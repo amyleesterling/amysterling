@@ -105,16 +105,55 @@ function focusFor(structure) {
   return { struct: structure.name, region: structure.region, byRegion: true };
 }
 
+// ---------- real anatomy, where a stop has it ----------
+const realIds = new Set(), realCache = {};
+function loadReal(id) {
+  if (!realIds.has(id) || !scene) return null;
+  if (!realCache[id]) {
+    realCache[id] = { ready: false };
+    realCache[id].promise = Promise.all([
+      fetch(`meshes/${id}.json`).then(r => r.json()),
+      fetch(`meshes/${id}.bin`).then(r => r.arrayBuffer()),
+    ]).then(([man, buf]) => { Object.assign(realCache[id], { man, buf, ready: true }); })
+      .catch(() => { realIds.delete(id); });
+  }
+  return realCache[id];
+}
+// stand-ins so labels, focus and tagging treat a real mesh like a schematic
+function realModel(man) {
+  const parts = man.chunks.map(c => ({ key: c.name, region: c.region, struct: c.struct || null, label: c.label,
+    inner: !!c.inner, ghost: false, p: c.centre, s: [c.radius, c.radius, c.radius] }));
+  Object.keys(man.group_structs || {}).concat(Object.keys(man.chunk_structs || {})).forEach(k =>
+    parts.push({ key: k, region: "neocortex", struct: k, inner: true, ghost: false, p: [0, 0, 0], s: [0, 0, 0] }));
+  if (man.emphasis && man.emphasis.centre) {
+    parts.push({ key: "emphasis", region: "central_complex", struct: null, label: man.emphasis.label, inner: false,
+      ghost: false, p: man.emphasis.centre, s: [0.14, 0.14, 0.14], first: true });
+  }
+  return { parts, beads: [], yaw: man.view.yaw, pitch: man.view.pitch, real: man };
+}
+function stage(stop, instant) {
+  const r = loadReal(stop.id);
+  if (r && r.ready) {
+    model = realModel(r.man);
+    scene.setModel({ parts: [], beads: [], yaw: model.yaw, pitch: model.pitch }, instant);
+    scene.setReal(stop.id, r.man, r.buf);
+  } else {
+    model = buildModel(stop.id);
+    if (scene) { scene.setReal(null); scene.setModel(model, instant); }
+    if (r) r.promise.then(() => { if (r.ready && stops[at] === stop) { stage(stop, false); syncFocus(); } });
+  }
+  if (scene) scene.setFeatured(featuredFor(stop));
+  $("kind").textContent = model.real ? "real anatomy" : "schematic model";
+  setLabels();
+}
+
 function go(i, instant) {
   i = Math.max(0, Math.min(stops.length - 1, i));
   const moved = i !== at;
   at = i;
   const stop = stops[at];
-  model = buildModel(stop.id);
-  if (scene) {
-    scene.setModel(model, instant);
-    scene.setFeatured(featuredFor(stop));
-  }
+  stage(stop, instant);
+  if (stops[at + 1]) loadReal(stops[at + 1].id);   // have the next one waiting
   document.documentElement.style.setProperty("--bt-progress", (at / (stops.length - 1)).toFixed(3));
   document.body.dataset.stop = stop.id;
 
@@ -123,7 +162,6 @@ function go(i, instant) {
   void head.offsetWidth;
   head.classList.add("is-in");
   $("era").textContent = stop.era_text || era(stop.diverged_mya.value);
-  setLabels();
   $("title").textContent = shortTitle(stop);
   closePlate();
   $("who").innerHTML = stop.exemplars.map((e, i) => e.illustration
@@ -282,7 +320,7 @@ function setLabels() {
   const seen = new Set(), picks = [];
   const nameOf = o => o.label || REGION_NAMES[o.region];
   model.parts.filter(p => !p.ghost && !p.inner && nameOf(p) && p.s[0] * p.s[1] > 0.012)
-    .sort((a, b) => b.s[0] * b.s[1] - a.s[0] * a.s[1])
+    .sort((a, b) => (b.first ? 9 : b.s[0] * b.s[1]) - (a.first ? 9 : a.s[0] * a.s[1]))
     .forEach(p => {
       const name = nameOf(p);
       // for a left and right pair, label the one facing the viewer
@@ -319,8 +357,9 @@ function placeLabels() {
     const up = k % 2 === 0;
     let dy = big ? (up ? -rpx * 0.35 : rpx * 0.35) : (up ? -(rpx + 16) : rpx + 16);
     let y = p.y + dy;
-    placed.forEach(q => { if (Math.abs(q.x - p.x) < 74 && Math.abs(q.y - y) < 22) y += (up ? -24 : 24); });
-    placed.push({ x: p.x, y });
+    const w = els[i].offsetWidth || 80;
+    placed.forEach(q => { if (Math.abs(q.x - p.x) < (q.w + w) / 2 + 6 && Math.abs(q.y - y) < 24) y += (up ? -26 : 26); });
+    placed.push({ x: p.x, y, w });
     els[i].style.transform = `translate(${p.x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
     els[i].dataset.side = big ? "on" : up ? "up" : "down";
     els[i].style.setProperty("--stem", Math.max(4, Math.abs(y - p.y) - rpx * 0.5 - 10).toFixed(0) + "px");
@@ -367,7 +406,7 @@ function onPick(hit) {
   if (!hit) { if (tab !== "story") pickTab("story"); return; }
   const stop = stops[at];
   let i = hit.struct ? stop.structures.findIndex(s => s.name === hit.struct) : -1;
-  if (i < 0) i = stop.structures.findIndex(s => s.region === hit.region);
+  if (i < 0 && !model.real) i = stop.structures.findIndex(s => s.region === hit.region);
   if (i < 0) return;
   if (tab !== "new") pickTab("new");
   const card = $("cards").querySelector(`[data-struct="${i}"]`);
@@ -420,6 +459,9 @@ function drawSources() {
   $("src-note").textContent = `${list.length} papers behind “${shortTitle(stop)}”.`;
   const refs = stop.references || [];
   $("refs-h").hidden = !refs.length;
+  const credits = model.real ? model.real.credits : [];
+  $("model-h").hidden = !credits.length;
+  $("model-credits").innerHTML = credits.map(c => `<li>${esc(c)}</li>`).join("");
   $("refs").innerHTML = refs.map(r => `<li><b>${esc(r.figure)}</b>, ${esc(r.species)}: ${esc(r.shows)} ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">paper</a>` : ""}</li>`).join("");
   $("sources").innerHTML = list.map(s => {
     const href = s.doi ? "https://doi.org/" + s.doi : s.url;
@@ -450,6 +492,7 @@ async function start() {
   sources = data.sources;
 
   scene = createScene($("stage"), { reduced, onPick });
+  try { (await (await fetch("meshes/index.json")).json()).forEach(id => realIds.add(id)); } catch (e) { /* schematics only */ }
   if (!scene) document.body.classList.add("no-webgl");
 
   const rail = $("rail");

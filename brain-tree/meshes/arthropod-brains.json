@@ -1,0 +1,84 @@
+{
+ "kind": "Fruit fly brain regions",
+ "view": {
+  "yaw": 1.35,
+  "pitch": 0.08
+ },
+ "credits": [
+  "FlyWire FAFB brain region meshes; see codex.flywire.ai for terms. Dorkenwald et al., Nature 634:124 (2024)."
+ ],
+ "scale": 4.882961516159551e-05,
+ "chunks": [
+  {
+   "name": "midbrain",
+   "label": "central brain",
+   "region": "cerebral_ganglia",
+   "inner": false,
+   "verts": 4815,
+   "tris": 9000,
+   "pos": 0,
+   "shade": 28892,
+   "centre": [
+    -0.042,
+    0.0223,
+    0.0284
+   ],
+   "radius": 0.1946,
+   "index": 33708
+  },
+  {
+   "name": "optic",
+   "label": "visual lobes",
+   "region": "optic_lobe",
+   "struct": "Visual lobes",
+   "inner": false,
+   "verts": 4016,
+   "tris": 8000,
+   "pos": 87708,
+   "shade": 111804,
+   "centre": [
+    0.0738,
+    -0.0332,
+    0.0334
+   ],
+   "radius": 0.1979,
+   "index": 115820
+  },
+  {
+   "name": "mushroom-body",
+   "label": "mushroom body",
+   "region": "mushroom_body",
+   "inner": true,
+   "verts": 2284,
+   "tris": 4532,
+   "pos": 163820,
+   "shade": 177524,
+   "centre": [
+    -0.1422,
+    0.0884,
+    0.0224
+   ],
+   "radius": 0.1932,
+   "index": 179808
+  },
+  {
+   "name": "central-complex",
+   "label": "compass",
+   "region": "central_complex",
+   "struct": "Heading compass",
+   "inner": true,
+   "verts": 1225,
+   "tris": 2436,
+   "pos": 207000,
+   "shade": 214352,
+   "centre": [
+    -0.1176,
+    0.0297,
+    0.0259
+   ],
+   "radius": 0.1209,
+   "index": 215580
+  }
+ ],
+ "bytes": 230196
+}

@@ -144,6 +144,51 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+// Real anatomy, where a stop has it: measured meshes packed by
+// tools/build_meshes.py. Folds are shaded from the mesh's own geometry, and a
+// cortex can carry an atlas group per vertex so single areas can light up.
+const REAL_VERT = /* glsl */`
+attribute float aShade;
+attribute float aGroup;
+uniform float uHot[24];
+uniform float uTint[24];
+varying vec3 vN, vV;
+varying float vShade, vHot, vTint;
+void main() {
+  int g = int(aGroup + 0.5);
+  vShade = aShade; vHot = uHot[g]; vTint = uTint[g];
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vN = normalize(normalMatrix * normal);
+  vV = normalize(-mv.xyz);
+  gl_Position = projectionMatrix * mv;
+}`;
+const REAL_FRAG = /* glsl */`
+uniform vec3 uColor, uTintColor;
+uniform float uAlpha, uGlow, uTime, uAnyHot;
+varying vec3 vN, vV;
+varying float vShade, vHot, vTint;
+void main() {
+  vec3 N = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);
+  vec3 L = normalize(vec3(-0.35, 0.8, 0.5));
+  float nv = clamp(dot(N, vV), 0.0, 1.0);
+  float fres = pow(1.0 - nv, 2.4);
+  vec3 irid = 0.5 + 0.5 * cos(6.2831 * (fres * 1.1 + uTime * 0.045 + vec3(0.0, 0.33, 0.67)));
+  vec3 col = mix(uColor, uTintColor, vTint);
+  float hot = max(uGlow, vHot);
+  // with one area picked out, the rest of the surface steps back to grey
+  col = mix(col, vec3(dot(col, vec3(0.333))) * 0.78, uAnyHot * (1.0 - vHot));
+  float light = 0.5 + 0.5 * dot(N, L);
+  float fold = mix(0.3, 1.14, smoothstep(0.12, 0.8, vShade));
+  vec3 base = col * (0.34 + 0.76 * light) * fold;
+  float spec = pow(max(dot(reflect(-vV, N), L), 0.0), 22.0) * vShade;
+  float pulse = 0.5 + 0.5 * sin(uTime * 2.2);
+  vec3 outc = mix(base, irid, fres * 0.3) + fres * 0.1 + spec * 0.22 + col * hot * (0.16 + 0.2 * pulse) * fold;
+  float solid = max(smoothstep(0.15, 0.6, uAlpha), vHot);
+  outc = mix(mix(col, irid, 0.5) * (0.75 + fres), outc, solid);
+  gl_FragColor = vec4(outc, mix(fres * 0.4 + 0.04, 1.0, solid) * smoothstep(0.0, 0.12, uAlpha + vHot));
+  #include <colorspace_fragment>
+}`;
+
 export function createScene(canvas, opts = {}) {
   const reduced = !!opts.reduced;
   let renderer;
@@ -229,6 +274,74 @@ export function createScene(canvas, opts = {}) {
     cur[i * 7] = Math.cos(a) * r; cur[i * 7 + 1] = ((i * 0.618) % 1 - 0.5) * 1.6; cur[i * 7 + 2] = Math.sin(a) * r;
   }
 
+  // ---- real anatomy ----
+  const reals = new Map();   // stop id -> built meshes
+  let real = null;           // the one on stage
+  const realRoot = new THREE.Group();
+  spin.add(realRoot);
+  function buildReal(id, man, buf) {
+    const group = new THREE.Group();
+    group.visible = false;
+    realRoot.add(group);
+    const chunks = man.chunks.map(rec => {
+      const q = new Int16Array(buf, rec.pos, rec.verts * 3);
+      const pos = new Float32Array(rec.verts * 3);
+      for (let i = 0; i < pos.length; i++) pos[i] = q[i] * man.scale;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute("aShade", new THREE.BufferAttribute(new Uint8Array(buf, rec.shade, rec.verts), 1, true));
+      const groups = rec.groups != null ? new Uint8Array(buf, rec.groups, rec.verts) : new Uint8Array(rec.verts);
+      geo.setAttribute("aGroup", new THREE.BufferAttribute(groups, 1));
+      geo.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, rec.index, rec.tris * 3), 1));
+      geo.computeVertexNormals();
+      const tint = new Float32Array(24);
+      if (rec.groups != null && man.emphasis) man.emphasis.groups.forEach(g => { tint[g] = 1; });
+      const mat = new THREE.ShaderMaterial({
+        vertexShader: REAL_VERT, fragmentShader: REAL_FRAG, side: THREE.DoubleSide,
+        uniforms: {
+          uColor: { value: colorOf(rec.region).clone() }, uTintColor: { value: new THREE.Color("#ffc46b") },
+          uAlpha: { value: 0 }, uGlow: { value: 0 }, uTime: { value: 0 }, uAnyHot: { value: 0 },
+          uHot: { value: new Float32Array(24) }, uTint: { value: tint },
+        },
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.renderOrder = rec.inner ? 1 : 2;
+      group.add(mesh);
+      return { rec, mesh, mat, groups: rec.groups != null ? groups : null, alpha: 0, talpha: 0, glow: 0, tglow: 0,
+        hot: new Float32Array(24), thot: new Float32Array(24), anyHot: 0, tanyHot: 0 };
+    });
+    const built = { id, man, group, chunks, grow: 0.86 };
+    reals.set(id, built);
+    return built;
+  }
+  function lookReal() {
+    if (!real) return;
+    const man = real.man, gs = man.group_structs || {}, cs = man.chunk_structs || {};
+    const hotGroups = focus && gs[focus.struct] ? gs[focus.struct] : null;
+    const hitChunk = c => !!focus && (c.rec.struct === focus.struct || (cs[focus.struct] || []).includes(c.rec.name)
+      || (focus.byRegion && c.rec.region === focus.region));
+    const innerHit = real.chunks.some(c => c.rec.inner && hitChunk(c));
+    real.chunks.forEach(c => {
+      const hit = hitChunk(c), grouped = !!(hotGroups && c.groups);
+      c.thot.fill(0);
+      if (grouped) hotGroups.forEach(g => { c.thot[g] = 1; });
+      c.tanyHot = grouped ? 1 : 0;
+      if (c.rec.inner) { c.talpha = hit ? 1 : 0; c.tglow = hit ? 0.7 : 0; }
+      else if (!focus) { c.talpha = 1; c.tglow = 0; }
+      else if (hit) { c.talpha = 1; c.tglow = grouped ? 0 : 0.7; }
+      else { c.talpha = innerHit ? 0.16 : grouped ? 1 : hotGroups ? 1 : 0.16; c.tglow = 0; }
+    });
+  }
+  function setReal(id, man, buf) {
+    if (real) { real.group.visible = false; real = null; }
+    if (!id) return;
+    real = reals.get(id) || buildReal(id, man, buf);
+    real.group.visible = true;
+    real.grow = 0.86;
+    real.chunks.forEach(c => { c.alpha = 0; c.glow = 0; });
+    lookReal();
+  }
+
   let featured = null;   // { structs:Set, regions:Set } pulsing softly at this stop
   let focus = null;      // { struct, region } lit hard, everything else dimmed
   let yaw = 0.4, pitch = 0.2, tyaw = 0.4, tpitch = 0.2, vyaw = 0, dragging = false;
@@ -246,6 +359,7 @@ export function createScene(canvas, opts = {}) {
   }
 
   function applyLook() {
+    lookReal();
     blobs.forEach(b => {
       if (!b.live) return;
       const hit = hits(b), feat = isFeatured(b);
@@ -307,6 +421,7 @@ export function createScene(canvas, opts = {}) {
     });
     cur.set(tgt);
     yaw = tyaw; pitch = tpitch;
+    if (real) { real.grow = 1; real.chunks.forEach(c => { c.alpha = c.talpha; c.glow = c.tglow; c.hot.set(c.thot); c.anyHot = c.tanyHot; }); }
   }
 
   // ---- interaction: drag to turn, tap to pick ----
@@ -338,6 +453,19 @@ export function createScene(canvas, opts = {}) {
       const r = canvas.getBoundingClientRect();
       ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(ndc, camera);
+      if (real) {
+        const hits = ray.intersectObjects(real.chunks.filter(c => c.alpha > 0.5).map(c => c.mesh), false);
+        if (!hits.length) return void (opts.onPick(null), (down = null));
+        const c = real.chunks.find(k => k.mesh === hits[0].object);
+        let struct = c.rec.struct || null;
+        if (!struct && c.groups) {
+          const g = c.groups[hits[0].face.a], gs = real.man.group_structs || {};
+          struct = Object.keys(gs).find(k => gs[k].includes(g)) || null;
+        }
+        opts.onPick({ region: c.rec.region, struct });
+        down = null;
+        return;
+      }
       const list = [];
       blobs.forEach(b => { if (b.live && !b.ghost) list.push(b.mesh); });
       const found = ray.intersectObjects(list, false);
@@ -426,6 +554,19 @@ export function createScene(canvas, opts = {}) {
         nSurf++;
       }
     });
+    if (real) {
+      real.grow += (1 - real.grow) * (1 - Math.exp(-dt * 5));
+      real.group.scale.setScalar(real.grow);
+      real.chunks.forEach(c => {
+        c.alpha += (c.talpha - c.alpha) * eu; c.glow += (c.tglow - c.glow) * eu; c.anyHot += (c.tanyHot - c.anyHot) * eu;
+        for (let g = 0; g < 24; g++) c.hot[g] += (c.thot[g] - c.hot[g]) * eu;
+        const u = c.mat.uniforms, solid = c.alpha > 0.97;
+        u.uAlpha.value = c.alpha; u.uGlow.value = c.glow; u.uTime.value = time; u.uAnyHot.value = c.anyHot;
+        u.uHot.value.set(c.hot);
+        c.mesh.visible = c.alpha > 0.01;
+        if (c.mat.transparent === solid) { c.mat.transparent = !solid; c.mat.depthWrite = solid; c.mat.needsUpdate = true; }
+      });
+    }
     surfU.uCount.value = nSurf;
     surfU.uTime.value = time;
     surface.visible = nSurf > 0;
@@ -477,6 +618,7 @@ export function createScene(canvas, opts = {}) {
       const r = canvas.getBoundingClientRect();
       return { x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (-v.y * 0.5 + 0.5) * r.height, unit: frame.size * 0.5 * 0.94 };
     },
+    setReal,
     setModel, setFrame, resize,
     setFeatured(f) { featured = f; applyLook(); },
     setFocus(f) { focus = f; applyLook(); },

@@ -52,7 +52,7 @@
       <img id="plate-img" alt="">
       <figcaption id="plate-cap"></figcaption>
     </figure>
-    <span class="bt-schematic">schematic model</span>
+    <span class="bt-schematic" id="kind">schematic model</span>
     <p class="bt-hint" id="hint">drag to turn · tap a part</p>
   </div>
 
@@ -88,9 +88,11 @@
   <header><h2 id="src-h">Sources</h2><button class="bt-x" type="button" data-close aria-label="Close">×</button></header>
   <p class="bt-note" id="src-note"></p>
   <ol class="bt-sources" id="sources"></ol>
+  <h3 class="bt-sub" id="model-h" hidden>The 3D model at this stop</h3>
+  <ul class="bt-sources" id="model-credits"></ul>
   <h3 class="bt-sub" id="refs-h">Figures for modelling this stop</h3>
   <ul class="bt-sources" id="refs"></ul>
-  <p class="bt-note">The 3D shapes are schematics drawn from standard comparative anatomy, not measured data. How the research was checked: <a href="RESEARCH_NOTES.md">research notes</a>.</p>
+  <p class="bt-note">Stops marked “real anatomy” show measured meshes. Every other 3D shape is a schematic drawn from standard comparative anatomy, not measured data. How the research was checked: <a href="RESEARCH_NOTES.md">research notes</a>.</p>
 </dialog>
 
 <noscript><p class="bt-noscript">Brain Tree needs JavaScript to draw its models.</p></noscript>

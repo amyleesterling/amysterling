@@ -1,0 +1,310 @@
+{
+ "kind": "Mouse reference brain",
+ "view": {
+  "yaw": 0.55,
+  "pitch": 0.5
+ },
+ "credits": [
+  "Allen Mouse Brain Common Coordinate Framework v3, structure meshes, decimated. Wang et al., Cell 181:936 (2020). Allen Institute terms of use."
+ ],
+ "scale": 4.882961516159551e-05,
+ "chunks": [
+  {
+   "name": "isocortex",
+   "label": "neocortex",
+   "region": "neocortex",
+   "struct": "Six-layer neocortex",
+   "inner": false,
+   "verts": 4504,
+   "tris": 9000,
+   "pos": 0,
+   "shade": 27024,
+   "centre": [
+    0.0493,
+    0.161,
+    0.0071
+   ],
+   "radius": 0.362,
+   "index": 31528
+  },
+  {
+   "name": "olfactory-bulb",
+   "label": "smell bulb",
+   "region": "olfactory_bulb",
+   "inner": false,
+   "verts": 4506,
+   "tris": 9000,
+   "pos": 85528,
+   "shade": 112564,
+   "centre": [
+    0.7432,
+    -0.0694,
+    0.0021
+   ],
+   "radius": 0.2557,
+   "index": 117072
+  },
+  {
+   "name": "olfactory-areas",
+   "label": "smell cortex",
+   "region": "pallium",
+   "inner": false,
+   "verts": 4510,
+   "tris": 8999,
+   "pos": 171072,
+   "shade": 198132,
+   "centre": [
+    0.4076,
+    -0.2122,
+    0.0048
+   ],
+   "radius": 0.3161,
+   "index": 202644
+  },
+  {
+   "name": "cerebellum",
+   "label": "cerebellum",
+   "region": "cerebellum",
+   "inner": false,
+   "verts": 4493,
+   "tris": 9000,
+   "pos": 256640,
+   "shade": 283600,
+   "centre": [
+    -0.6707,
+    -0.0111,
+    0.0087
+   ],
+   "radius": 0.3524,
+   "index": 288096
+  },
+  {
+   "name": "midbrain",
+   "label": "midbrain",
+   "region": "midbrain_tectum",
+   "inner": false,
+   "verts": 4492,
+   "tris": 8999,
+   "pos": 342096,
+   "shade": 369048,
+   "centre": [
+    -0.3399,
+    -0.0198,
+    0.0004
+   ],
+   "radius": 0.3863,
+   "index": 373540
+  },
+  {
+   "name": "pons",
+   "label": "hindbrain",
+   "region": "hindbrain",
+   "inner": false,
+   "verts": 4556,
+   "tris": 8999,
+   "pos": 427536,
+   "shade": 454872,
+   "centre": [
+    -0.4668,
+    -0.2267,
+    0.0031
+   ],
+   "radius": 0.2451,
+   "index": 459428
+  },
+  {
+   "name": "medulla",
+   "label": "hindbrain",
+   "region": "hindbrain",
+   "inner": false,
+   "verts": 4530,
+   "tris": 8998,
+   "pos": 513424,
+   "shade": 540604,
+   "centre": [
+    -0.6633,
+    -0.3203,
+    0.0074
+   ],
+   "radius": 0.2409,
+   "index": 545136
+  },
+  {
+   "name": "hippocampal-formation",
+   "label": "hippocampus",
+   "region": "hippocampus",
+   "inner": true,
+   "verts": 4507,
+   "tris": 8998,
+   "pos": 599124,
+   "shade": 626168,
+   "centre": [
+    -0.2036,
+    0.036,
+    0.0008
+   ],
+   "radius": 0.3672,
+   "index": 630676
+  },
+  {
+   "name": "striatum",
+   "label": "basal ganglia",
+   "region": "basal_ganglia",
+   "inner": true,
+   "verts": 4495,
+   "tris": 9000,
+   "pos": 684664,
+   "shade": 711636,
+   "centre": [
+    0.1954,
+    -0.2031,
+    0.0009
+   ],
+   "radius": 0.3417,
+   "index": 716132
+  },
+  {
+   "name": "thalamus",
+   "label": "thalamus",
+   "region": "diencephalon",
+   "inner": true,
+   "verts": 4508,
+   "tris": 9000,
+   "pos": 770132,
+   "shade": 797180,
+   "centre": [
+    -0.0757,
+    -0.011,
+    -0.0006
+   ],
+   "radius": 0.1927,
+   "index": 801688
+  },
+  {
+   "name": "hypothalamus",
+   "label": "hypothalamus",
+   "region": "diencephalon",
+   "inner": true,
+   "verts": 4536,
+   "tris": 9000,
+   "pos": 855688,
+   "shade": 882904,
+   "centre": [
+    0.0331,
+    -0.2593,
+    0.0022
+   ],
+   "radius": 0.221,
+   "index": 887440
+  },
+  {
+   "name": "ccb",
+   "label": "corpus callosum",
+   "region": "other",
+   "struct": "Corpus callosum",
+   "inner": true,
+   "verts": 1203,
+   "tris": 2398,
+   "pos": 941440,
+   "shade": 948660,
+   "centre": [
+    0.1145,
+    0.1669,
+    0.0062
+   ],
+   "radius": 0.1976,
+   "index": 949864
+  },
+  {
+   "name": "ccg",
+   "label": "corpus callosum",
+   "region": "other",
+   "struct": "Corpus callosum",
+   "inner": true,
+   "verts": 1210,
+   "tris": 2400,
+   "pos": 964252,
+   "shade": 971512,
+   "centre": [
+    0.3363,
+    0.0813,
+    -0.0038
+   ],
+   "radius": 0.1089,
+   "index": 972724
+  },
+  {
+   "name": "ccs",
+   "label": "corpus callosum",
+   "region": "other",
+   "struct": "Corpus callosum",
+   "inner": true,
+   "verts": 1202,
+   "tris": 2400,
+   "pos": 987124,
+   "shade": 994336,
+   "centre": [
+    -0.0983,
+    0.2493,
+    0.0048
+   ],
+   "radius": 0.2278,
+   "index": 995540
+  },
+  {
+   "name": "aco",
+   "label": "anterior commissure",
+   "region": "other",
+   "struct": "Anterior commissure",
+   "inner": true,
+   "verts": 1202,
+   "tris": 2400,
+   "pos": 1009940,
+   "shade": 1017152,
+   "centre": [
+    0.4713,
+    -0.1825,
+    0.0024
+   ],
+   "radius": 0.1117,
+   "index": 1018356
+  },
+  {
+   "name": "act",
+   "label": "anterior commissure",
+   "region": "other",
+   "struct": "Anterior commissure",
+   "inner": true,
+   "verts": 609,
+   "tris": 1214,
+   "pos": 1032756,
+   "shade": 1036412,
+   "centre": [
+    0.1848,
+    -0.2409,
+    -0.0026
+   ],
+   "radius": 0.0691,
+   "index": 1037024
+  },
+  {
+   "name": "SSp-bfd",
+   "label": "whisker area",
+   "region": "neocortex",
+   "struct": "Whisker touch area",
+   "inner": true,
+   "verts": 1203,
+   "tris": 2398,
+   "pos": 1044308,
+   "shade": 1051528,
+   "centre": [
+    -0.0136,
+    0.303,
+    0.0111
+   ],
+   "radius": 0.1468,
+   "index": 1052732
+  }
+ ],
+ "bytes": 1067120
+}
