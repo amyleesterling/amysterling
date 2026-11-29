@@ -328,8 +328,10 @@ function syncFocus() {
   cards.forEach(c => c.classList.toggle("is-on", c === best));
   const idx = best.dataset.struct;
   const f = idx != null ? focusFor(stop.structures[+idx]) : null;
+  // a power points at its part without taking the brain apart; the Parts tab does the dissection
+  if (f) f.soft = tab !== "new";
   scene.setFocus(f);
-  document.body.classList.toggle("is-focused", !!f);
+  document.body.classList.toggle("is-focused", !!f && !f.soft);
 }
 
 // A few plain-language labels pinned to the model, so the shapes read as

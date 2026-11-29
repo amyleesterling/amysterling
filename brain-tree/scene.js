@@ -130,7 +130,7 @@ float map(vec3 p) {
 }
 void main() {
   vec3 rd = normalize(vObj - uCam);
-  float t = max(length(vObj - uCam) - 0.02, 0.0), tmax = t + 4.4;
+  float t = max(length(vObj - uCam) - 0.02, 0.0), tmax = t + 5.4;
   float d = 1.0;
   bool hit = false;
   for (int k = 0; k < 44; k++) {
@@ -174,7 +174,7 @@ void main() {
   // a part that is not the one being read about turns to clear glass
   float glass = 1.0 - smoothstep(0.15, 0.6, look.x);
   outc = mix(outc, mix(col, irid, 0.5) * (0.75 + fres), glass);
-  float alpha = mix(mix(look.x, 1.0, fres * 0.6), fres * 0.4 + 0.04, glass);
+  float alpha = mix(mix(look.x, 1.0, fres * 0.6), fres * 0.5 + 0.09, glass);
   gl_FragColor = vec4(outc, alpha);
   #include <colorspace_fragment>
 }`;
@@ -303,6 +303,7 @@ export function createScene(canvas, opts = {}) {
   surface.frustumCulled = false;
   spin.add(surface);
   const camLocal = new THREE.Vector3();
+  let bound = 2.2, boundTarget = 2.2;
 
   // ---- beads ----
   const beadGeo = new THREE.IcosahedronGeometry(1, 1);
@@ -369,13 +370,15 @@ export function createScene(canvas, opts = {}) {
     const hotGroups = focus && gs[focus.struct] ? gs[focus.struct] : null;
     const hitChunk = c => !!focus && (c.rec.struct === focus.struct || (cs[focus.struct] || []).includes(c.rec.name)
       || (focus.byRegion && c.rec.region === focus.region));
-    const innerHit = real.chunks.some(c => c.rec.inner && hitChunk(c));
+    const soft = !!(focus && focus.soft);
+    const innerHit = !soft && real.chunks.some(c => c.rec.inner && hitChunk(c));
     real.chunks.forEach(c => {
       const hit = hitChunk(c), grouped = !!(hotGroups && c.groups);
       c.thot.fill(0);
       if (grouped) hotGroups.forEach(g => { c.thot[g] = 1; });
-      c.tanyHot = grouped ? 1 : 0;
-      if (c.rec.inner) { c.talpha = hit ? 1 : 0; c.tglow = hit ? 0.7 : 0; }
+      c.tanyHot = grouped && !soft ? 1 : 0;
+      if (c.rec.inner) { c.talpha = hit && !soft ? 1 : 0; c.tglow = hit ? 0.7 : 0; }
+      else if (soft) { c.talpha = 1; c.tglow = hit && !grouped ? 0.6 : 0; }
       else if (!focus) { c.talpha = 1; c.tglow = 0; }
       else if (hit) { c.talpha = 1; c.tglow = grouped ? 0 : 0.7; }
       else { c.talpha = innerHit ? 0.16 : grouped ? 1 : hotGroups ? 1 : 0.16; c.tglow = 0; }
@@ -408,25 +411,26 @@ export function createScene(canvas, opts = {}) {
   }
 
   function applyLook() {
+    const soft = !!(focus && focus.soft);
     lookReal();
     blobs.forEach(b => {
       if (!b.live) return;
       const hit = hits(b), feat = isFeatured(b);
       b.tglow = hit ? 1 : focus ? 0 : feat ? 0.32 : 0;
       const base = b.inner ? (feat ? 0.5 : 0.16) : 0.9;
-      b.talpha = focus ? (hit ? 0.96 : b.inner ? 0.06 : 0.16) : base;
+      b.talpha = !focus ? base : hit ? 0.96 : soft ? (b.inner ? 0.1 : 0.9) : b.inner ? 0.06 : 0.16;
     });
     for (let i = 0; i < MAX_BEADS; i++) {
       const m = meta[i];
       if (!m) continue;
       const hit = hits(m);
-      m.gain = focus ? (hit ? 1.5 : 0.22) : 1;
+      m.gain = focus ? (hit ? 1.5 : soft ? 0.7 : 0.22) : 1;
     }
     segs.forEach(g => {
       if (!g.live) return;
       const hit = hits(g);
       g.tglow = hit ? 1 : focus ? 0 : isFeatured(g) && g.struct ? 0.32 : 0;
-      g.talpha = focus ? (hit ? 0.96 : 0.16) : 0.9;
+      g.talpha = !focus || hit || soft ? 0.9 : 0.16;
     });
   }
 
@@ -459,6 +463,11 @@ export function createScene(canvas, opts = {}) {
       if (fresh || g.r1 + g.r2 < 1e-4) { g.a.copy(g.ta); g.b.copy(g.tb); g.color.copy(g.tcolor); }
     }
     segs.forEach(g => { if (!seenSeg.has(g.key)) { g.live = false; g.tr1 = 0; g.tr2 = 0; } });
+    let reach = 0.5;
+    for (const p of model.parts) if (!p.ghost && !p.inner) reach = Math.max(reach, Math.hypot(...p.p) + Math.max(...p.s));
+    for (const l of model.limbs || []) reach = Math.max(reach, Math.hypot(...l.a) + l.r1, Math.hypot(...l.b) + l.r2);
+    boundTarget = Math.min(2.6, reach + 0.2);
+    bound = Math.max(bound, boundTarget);     // grow at once; shrink only after the old shape has gone
 
     const n = Math.min(model.beads.length, MAX_BEADS);
     for (let i = 0; i < MAX_BEADS; i++) {
@@ -550,6 +559,15 @@ export function createScene(canvas, opts = {}) {
   canvas.addEventListener("pointerup", up);
   canvas.addEventListener("pointercancel", () => { down = null; dragging = false; });
 
+  // The surface costs most per pixel. If frames run slow, draw fewer pixels
+  // rather than fewer frames; never below one canvas pixel per CSS pixel.
+  let quality = 1.5, slow = 0, frames = 0;
+  function watchSpeed(dt) {
+    if (++frames < 40) return;            // let loading settle first
+    slow = dt > 0.03 ? slow + 1 : Math.max(0, slow - 2);
+    if (slow > 45 && quality > 1) { quality = Math.max(1, quality - 0.25); slow = 0; frames = 0; resize(); }
+  }
+
   // ---- layout ----
   function layout() {
     const wpp = 2 * DIST * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / H;
@@ -560,7 +578,7 @@ export function createScene(canvas, opts = {}) {
     const r = canvas.getBoundingClientRect();
     W = Math.max(1, r.width); H = Math.max(1, r.height);
     // the surface is ray-marched per pixel, so cap the density to keep phones smooth
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality));
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
@@ -576,6 +594,7 @@ export function createScene(canvas, opts = {}) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     time += dt;
+    watchSpeed(dt);
 
     if (!dragging && !reduced) {
       tyaw += vyaw; vyaw *= Math.pow(0.02, dt);
@@ -647,6 +666,8 @@ export function createScene(canvas, opts = {}) {
       }
     });
     surfU.uSegCount.value = nSeg;
+    bound += (boundTarget - bound) * (1 - Math.exp(-dt * 1.2));
+    surface.scale.setScalar(bound / 2.2);
     surfU.uCount.value = nSurf;
     surfU.uTime.value = time;
     surface.visible = nSurf + nSeg > 0;
