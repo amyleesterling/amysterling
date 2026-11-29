@@ -69,7 +69,7 @@ function builder() {
     parts, beads,
     part(key, region, p, s, o = {}) {
       parts.push({ key, region, p, s, rz: o.rz || 0, ghost: !!o.ghost, gyri: o.gyri || 0,
-        inner: !!o.inner, struct: o.struct || null, alpha: o.alpha });
+        inner: !!o.inner, struct: o.struct || null, alpha: o.alpha, label: o.label });
     },
     pair(key, region, p, s, o = {}) {
       api.part(key + "L", region, [p[0], p[1], p[2]], s, o);
@@ -83,7 +83,7 @@ function builder() {
         const taper = o.taper ? 1 - t * o.taper : 1;
         const knot = o.knot && i % o.knot === 0 ? 1.7 : 1;
         beads.push({ x: p[0], y: p[1], z: p[2], s: size * taper * knot, region,
-          struct: o.struct || null, w: t, g: o.g != null ? o.g : g, dim: o.dim || 1, nofit: !!o.nofit });
+          struct: o.struct || null, w: t, g: o.g != null ? o.g : g, dim: o.dim || 1, nofit: !!o.nofit, label: o.label });
       }
     },
     ring(c, r, n, size, region, o = {}) {
@@ -102,7 +102,7 @@ function builder() {
     },
     dot(p, size, region, o = {}) {
       beads.push({ x: p[0], y: p[1], z: p[2], s: size, region, struct: o.struct || null,
-        w: o.w || 0, g: o.g || 0, dim: o.dim || 1 });
+        w: o.w || 0, g: o.g || 0, dim: o.dim || 1, label: o.label });
     },
   };
   return api;
@@ -164,9 +164,9 @@ const RECIPES = {
       const x = Math.sin(ph) * Math.cos(a) * 0.98, z = Math.sin(ph) * Math.sin(a) * 0.98;
       const y = 0.25 + Math.cos(ph) * 0.88;
       b.dot([x, y, z], 0.016 + r() * 0.016, "nerve_net",
-        { w: ph / (Math.PI / 2), g: 0, struct: i % 2 ? "Continuous nerve net" : "Body-wide activity networks" });
+        { w: ph / (Math.PI / 2), g: 0 });
     }
-    b.ring([0, 0.27, 0], 0.99, 110, 0.03, "nerve_net", { struct: "Body-wide activity networks" });
+    b.ring([0, 0.27, 0], 0.99, 110, 0.03, "nerve_net");
     for (let k = 0; k < 4; k++) {
       const a = k * Math.PI / 2 + Math.PI / 4;
       const x = Math.cos(a) * 0.99, z = Math.sin(a) * 0.99;
@@ -183,7 +183,7 @@ const RECIPES = {
   "heads"(b) {
     b.part("hull", "body", [-0.1, 0, 0], [1.85, 0.1, 0.42], { ghost: true });
     b.pair("cg", "cerebral_ganglia", [1.25, 0.0, 0.13], [0.26, 0.085, 0.13], { struct: "Planarian brain" });
-    b.pair("eye", "other", [1.42, 0.07, 0.1], [0.045, 0.035, 0.045], { struct: "Search circuit" });
+    b.pair("eye", "other", [1.42, 0.07, 0.1], [0.045, 0.035, 0.045]);
     for (const s of [1, -1]) {
       b.strand([[1.15, 0, 0.16 * s], [0.5, 0, 0.21 * s], [-0.5, 0, 0.21 * s], [-1.4, 0, 0.13 * s], [-1.8, 0, 0.03 * s]],
         84, 0.03, "nerve_cord", { taper: 0.4, struct: "Longitudinal nerve bundles", g: 0.1 });
@@ -473,6 +473,36 @@ const RECIPES = {
     }
     b.ring([-1.7, 0, 0], 0.17, 30, 0.02, "cellular", { axis: "x", struct: "Hatchling swimming band" });
     return { yaw: 0.35, pitch: 0.22 };
+  },
+
+  // Not an animal. A layered artificial network, drawn the way engineers
+  // draw one, above a grid of spiking chip cores.
+  "silicon-brains"(b) {
+    const r = rng(101);
+    const sizes = [9, 16, 16, 16, 6], layers = [];
+    sizes.forEach((n, k) => {
+      const x = -1.2 + k * 0.6, side = Math.ceil(Math.sqrt(n)), nodes = [];
+      b.part("layer" + k, "body", [x, 0.15, 0], [0.05, 0.66, 0.66], { ghost: true, struct: "Stacked layers" });
+      for (let i = 0; i < n; i++) {
+        const u = (i % side) - (side - 1) / 2, v = Math.floor(i / side) - (Math.ceil(n / side) - 1) / 2;
+        const p = [x, 0.15 + v * 0.3, u * 0.3];
+        nodes.push(p);
+        b.dot(p, 0.05, "cellular", { w: k / 4, g: 0, struct: "Perceptron units", label: "units" });
+      }
+      layers.push(nodes);
+    });
+    for (let k = 0; k < 4; k++) {
+      for (let i = 0; i < 30; i++) {
+        const a = layers[k][Math.floor(r() * layers[k].length)], c = layers[k + 1][Math.floor(r() * layers[k + 1].length)];
+        b.strand([a, [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2], c], 9, 0.013, "nerve_net",
+          { dim: 0.55, g: 0, struct: "Adjustable connections", label: "connections" });
+      }
+    }
+    for (let i = 0; i < 64; i++) {
+      b.dot([-0.7 + (i % 8) * 0.2, -1.0, -0.7 + Math.floor(i / 8) * 0.2], 0.03, "mushroom_body",
+        { w: ((i % 8) + Math.floor(i / 8)) / 14, g: 0.4, struct: "Spiking cores", label: "chip cores" });
+    }
+    return { yaw: 0.6, pitch: 0.28 };
   },
 
   // A human: the same parts as the mouse, with cortex over everything.

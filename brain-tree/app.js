@@ -19,12 +19,20 @@ const ORIGIN = {
   new: "new here",
   elaborated: "built on older parts",
   convergent: "evolved separately",
+  engineered: "engineered, brain-inspired",
+};
+// plain names for the labels pinned to the model
+const REGION_NAMES = {
+  olfactory_bulb: "smell", pallium: "forebrain", neocortex: "neocortex", midbrain_tectum: "vision",
+  cerebellum: "cerebellum", hindbrain: "hindbrain", diencephalon: "relay hub", nerve_cord: "nerve cord",
+  cerebral_ganglia: "brain", optic_lobe: "visual lobe", mushroom_body: "mushroom body",
+  central_complex: "compass", vertical_lobe: "memory lobe", nerve_net: "nerve net",
 };
 const TWIST = { myth: "myth", debate: "open debate", exception: "exception" };
 const MAPPED = { complete: "Fully mapped", partial: "Partly mapped", none: "Not mapped yet" };
 
 let data, stops, sources, scene, model;
-let at = 0, tab = "story", finaleDone = false, hintGone = false;
+let at = 0, tab = "story", finaleDone = false, hintGone = false, finaleId = "";
 
 // ---------- formatting ----------
 function bigNumber(v) {
@@ -114,7 +122,8 @@ function go(i, instant) {
   head.classList.remove("is-in");
   void head.offsetWidth;
   head.classList.add("is-in");
-  $("era").textContent = era(stop.diverged_mya.value);
+  $("era").textContent = stop.era_text || era(stop.diverged_mya.value);
+  setLabels();
   $("title").textContent = shortTitle(stop);
   closePlate();
   $("who").innerHTML = stop.exemplars.map((e, i) => e.illustration
@@ -135,7 +144,7 @@ function go(i, instant) {
   if (location.hash.slice(1) !== stop.id) history.replaceState(null, "", "#" + stop.id);
   document.title = shortTitle(stop) + " · Brain Tree";
 
-  if (at === stops.length - 1 && !finaleDone && moved && !instant && window.holoburst) {
+  if (stop.id === finaleId && !finaleDone && moved && !instant && window.holoburst) {
     finaleDone = true;
     setTimeout(() => window.holoburst("default", 2), 650);
   }
@@ -154,7 +163,7 @@ function drawCount(stop, instant) {
   }
   const who = commonName(stop, h.species);
   const where = (h.region || "").split(";")[0].trim();
-  l.innerHTML = "neurons · " + esc(who) + (where ? " · " + esc(where) : "");
+  l.innerHTML = esc(h.unit || "neurons") + " · " + esc(who) + (where ? " · " + esc(where) : "");
   if (h.value == null) {
     n.textContent = "a few thousand";
     if (!/few thousand/.test(h.estimate_text || "")) n.textContent = "uncounted";
@@ -191,10 +200,11 @@ function dot(region) {
 function cardsFor(stop) {
   if (tab === "story") {
     const d = stop.diverged_mya;
+    const dated = stop.era_note || `The date is for this branch point: ${d.node}, ${Math.round(d.min)} to ${Math.round(d.max)} million years ago.`;
     return [`<article class="holopanel bt-card bt-card-story">
       <p class="bt-lede">${esc(stop.summary)}</p>
       ${brainMass(stop) ? `<p class="bt-tags"><span class="bt-tag">${esc(brainMass(stop))}</span></p>` : ""}
-      <p class="bt-fine">The date is for this branch point: ${esc(d.node)}, ${Math.round(d.min)} to ${Math.round(d.max)} million years ago.</p>
+      <p class="bt-fine">${esc(dated)}</p>
     </article>`];
   }
   if (tab === "new") {
@@ -260,7 +270,61 @@ function syncFocus() {
   });
   cards.forEach(c => c.classList.toggle("is-on", c === best));
   const idx = best.dataset.struct;
-  scene.setFocus(idx != null && tab !== "story" ? focusFor(stop.structures[+idx]) : null);
+  const f = idx != null && tab !== "story" ? focusFor(stop.structures[+idx]) : null;
+  scene.setFocus(f);
+  document.body.classList.toggle("is-focused", !!f);
+}
+
+// A few plain-language labels pinned to the model, so the shapes read as
+// parts of a nervous system. One per region, biggest regions first.
+let labels = [];
+function setLabels() {
+  const seen = new Set(), picks = [];
+  const nameOf = o => o.label || REGION_NAMES[o.region];
+  model.parts.filter(p => !p.ghost && !p.inner && nameOf(p) && p.s[0] * p.s[1] > 0.012)
+    .sort((a, b) => b.s[0] * b.s[1] - a.s[0] * a.s[1])
+    .forEach(p => {
+      const name = nameOf(p);
+      // for a left and right pair, label the one facing the viewer
+      if (seen.has(name) || (p.p[2] < -0.02 && model.parts.some(q => nameOf(q) === name && q.p[2] > 0.02))) return;
+      seen.add(name);
+      picks.push({ name, region: p.region, x: p.p[0], y: p.p[1], z: p.p[2], r: p.s[1] });
+    });
+  // a net or a cord made of beads gets a label partway along it
+  const groups = {};
+  model.beads.forEach(b => { if (!b.nofit && nameOf(b)) (groups[nameOf(b)] = groups[nameOf(b)] || []).push(b); });
+  Object.keys(groups).forEach(name => {
+    if (seen.has(name) || groups[name].length < 30) return;
+    const list = groups[name], m = list[Math.floor(list.length * 0.3)];
+    picks.push({ name, region: m.region, x: m.x, y: m.y, z: m.z, r: 0.05 });
+  });
+  labels = picks.slice(0, 5);
+  $("labels").innerHTML = labels.map(l =>
+    `<span class="bt-label" style="--c:${REGION_COLORS[l.region]}">${esc(l.name)}</span>`).join("");
+  $("labels").classList.remove("is-in");
+  clearTimeout(setLabels.t);
+  setLabels.t = setTimeout(() => $("labels").classList.add("is-in"), 700);
+}
+function placeLabels() {
+  requestAnimationFrame(placeLabels);
+  if (!scene || !labels.length || document.hidden) return;
+  const els = $("labels").children;
+  const pts = labels.map(l => scene.toScreen(l.x, l.y, l.z));
+  // small parts get a label beside them on a stem, alternating above and
+  // below from left to right; a big part carries its label on itself
+  const order = pts.map((p, i) => i).sort((a, b) => pts[a].x - pts[b].x);
+  const placed = [];
+  order.forEach((i, k) => {
+    const p = pts[i], rpx = labels[i].r * p.unit, big = rpx > 36;
+    const up = k % 2 === 0;
+    let dy = big ? (up ? -rpx * 0.35 : rpx * 0.35) : (up ? -(rpx + 16) : rpx + 16);
+    let y = p.y + dy;
+    placed.forEach(q => { if (Math.abs(q.x - p.x) < 74 && Math.abs(q.y - y) < 22) y += (up ? -24 : 24); });
+    placed.push({ x: p.x, y });
+    els[i].style.transform = `translate(${p.x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+    els[i].dataset.side = big ? "on" : up ? "up" : "down";
+    els[i].style.setProperty("--stem", Math.max(4, Math.abs(y - p.y) - rpx * 0.5 - 10).toFixed(0) + "px");
+  });
 }
 
 // the species plates: tap a thumbnail and the animal takes the stage
@@ -278,6 +342,7 @@ function openPlate(i) {
   $("plate-cap").innerHTML = `<b>${esc(e.common)}</b> <i>${esc(e.scientific)}</i><small>${esc(e.illustration.medium || "Illustration")}</small>`;
   $("plate").hidden = false;
   document.body.classList.add("plate-open");
+  if (scene) scene.setActive(false);
   $("who").querySelectorAll(".bt-thumb").forEach(t => t.classList.toggle("is-on", +t.dataset.plate === i));
 }
 function closePlate() {
@@ -285,6 +350,7 @@ function closePlate() {
   plateOn = -1;
   $("plate").hidden = true;
   document.body.classList.remove("plate-open");
+  if (scene) scene.setActive(true);
   $("who").querySelectorAll(".bt-thumb").forEach(t => t.classList.remove("is-on"));
 }
 
@@ -372,7 +438,14 @@ function measure() {
 async function start() {
   const res = await fetch("data.json");
   data = await res.json();
+  // the silicon epilogue lives in its own file, apart from the animal research
+  try {
+    const extra = await (await fetch("silicon.json")).json();
+    data.stops = data.stops.concat(extra.stops);
+    data.sources = data.sources.concat(extra.sources);
+  } catch (e) { /* the animal trail stands on its own */ }
   trailLength = Math.max(...data.stops.filter(s => s.branch === "trunk").map(s => s.order)) + 1;
+  finaleId = data.stops.filter(s => s.branch === "trunk").sort((a, b) => b.order - a.order)[0].id;
   stops = sequence(data.stops.slice());
   sources = data.sources;
 
@@ -451,6 +524,7 @@ async function start() {
   at = -1;
   go(first >= 0 ? first : 0, true);
   measure();
+  placeLabels();
   document.body.classList.add("is-ready");
 }
 

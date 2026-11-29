@@ -49,9 +49,98 @@ void main() {
   float a = mix(uAlpha, 1.0, fres * 0.7);
   if (uGhost > 0.5) {
     col = mix(uColor, irid, 0.6) * (0.6 + fres);
-    a = fres * 0.42 + 0.025;
+    a = fres * 0.42 + 0.025 + uGlow * 0.16;
   }
   gl_FragColor = vec4(col, a);
+  #include <colorspace_fragment>
+}`;
+
+// The brain itself is one fused surface, not a pile of spheres: every outer
+// region is an ellipsoid in a distance field, joined with a smooth union so
+// neighbouring lobes melt into each other the way they do in a real brain.
+const MAX_PARTS = 18;
+const SURF_VERT = /* glsl */`
+varying vec3 vObj;
+void main() {
+  vObj = position;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+const SURF_FRAG = /* glsl */`
+precision highp float;
+uniform vec3 uCam;
+uniform float uTime;
+uniform int uCount;
+uniform vec3 uPos[${MAX_PARTS}];
+uniform vec3 uRad[${MAX_PARTS}];
+uniform vec3 uCol[${MAX_PARTS}];
+uniform vec4 uLook[${MAX_PARTS}];   // alpha, glow, gyri, rotation about z
+varying vec3 vObj;
+
+float gyri(vec3 p) {
+  return sin(p.x * 21.0 + sin(p.y * 16.0) * 2.0) * sin(p.y * 19.0 + sin(p.z * 14.0) * 2.0)
+       * sin(p.z * 21.0 + sin(p.x * 12.0) * 2.0);
+}
+float part(int i, vec3 p) {
+  vec3 q = p - uPos[i];
+  float c = cos(uLook[i].w), s = sin(uLook[i].w);
+  q.xy = vec2(c * q.x + s * q.y, -s * q.x + c * q.y);
+  vec3 r = max(uRad[i], vec3(0.002));
+  float k0 = length(q / r), k1 = length(q / (r * r));
+  float d = k0 * (k0 - 1.0) / max(k1, 1e-4);
+  return d - uLook[i].z * 0.012 * gyri(q);
+}
+float smin(float a, float b, float k) {
+  float h = max(k - abs(a - b), 0.0) / k;
+  return min(a, b) - h * h * k * 0.25;
+}
+float map(vec3 p) {
+  float d = 1e9;
+  for (int i = 0; i < ${MAX_PARTS}; i++) {
+    if (i >= uCount) break;
+    d = smin(d, part(i, p), 0.085);
+  }
+  return d;
+}
+void main() {
+  vec3 rd = normalize(vObj - uCam);
+  float t = max(length(vObj - uCam) - 0.02, 0.0), tmax = t + 4.4;
+  float d = 1.0;
+  bool hit = false;
+  for (int k = 0; k < 44; k++) {
+    d = map(uCam + rd * t);
+    if (d < 0.0025) { hit = true; break; }
+    t += d * 0.9;
+    if (t > tmax) break;
+  }
+  if (!hit) discard;
+  vec3 p = uCam + rd * t;
+  vec2 e = vec2(0.004, -0.004);
+  vec3 n = normalize(e.xyy * map(p + e.xyy) + e.yyx * map(p + e.yyx) + e.yxy * map(p + e.yxy) + e.xxx * map(p + e.xxx));
+
+  // each region tints the surface near it
+  vec3 col = vec3(0.0); vec3 look = vec3(0.0); float wsum = 0.0;
+  for (int i = 0; i < ${MAX_PARTS}; i++) {
+    if (i >= uCount) break;
+    float w = exp(-max(part(i, p), 0.0) * 34.0);
+    col += uCol[i] * w; look += uLook[i].xyz * w; wsum += w;
+  }
+  col /= max(wsum, 1e-4); look /= max(wsum, 1e-4);
+
+  float nv = clamp(dot(n, -rd), 0.0, 1.0);
+  float fres = pow(1.0 - nv, 2.2);
+  vec3 irid = 0.5 + 0.5 * cos(6.2831 * (fres * 1.1 + p.y * 0.2 + uTime * 0.045 + vec3(0.0, 0.33, 0.67)));
+  float light = 0.5 + 0.5 * dot(n, normalize(vec3(-0.35, 0.8, 0.5)));
+  float groove = smoothstep(-0.25, 0.3, gyri(p));
+  vec3 base = col * (0.42 + 0.7 * light) * mix(1.0, 0.62 + 0.38 * groove, look.z);
+  float spec = pow(max(dot(reflect(rd, n), normalize(vec3(-0.35, 0.8, 0.5))), 0.0), 26.0);
+  vec3 outc = mix(base, irid, fres * 0.5) + fres * 0.16 + spec * 0.3;
+  float pulse = 0.5 + 0.5 * sin(uTime * 2.2);
+  outc += col * look.y * (0.2 + 0.28 * pulse) + irid * look.y * fres * 0.4;
+  // a part that is not the one being read about turns to clear glass
+  float glass = 1.0 - smoothstep(0.15, 0.6, look.x);
+  outc = mix(outc, mix(col, irid, 0.5) * (0.75 + fres), glass);
+  float alpha = mix(mix(look.x, 1.0, fres * 0.6), fres * 0.4 + 0.04, glass);
+  gl_FragColor = vec4(outc, alpha);
   #include <colorspace_fragment>
 }`;
 
@@ -99,11 +188,27 @@ export function createScene(canvas, opts = {}) {
       p: new THREE.Vector3(), s: new THREE.Vector3(0, 0, 0), pv: new THREE.Vector3(), sv: new THREE.Vector3(),
       tp: new THREE.Vector3(), ts: new THREE.Vector3(0, 0, 0), rz: 0, trz: 0,
       gyri: 0, tgyri: 0, glow: 0, tglow: 0, alpha: 0.6, talpha: 0.6, kick: 0,
-      tcolor: new THREE.Color("#fff"), fresh: true,
+      tcolor: new THREE.Color("#fff"), fresh: true, fused: false,
     };
     blobs.set(key, b);
     return b;
   }
+
+  // ---- the fused surface ----
+  const surfU = {
+    uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uCount: { value: 0 },
+    uPos: { value: Array.from({ length: MAX_PARTS }, () => new THREE.Vector3()) },
+    uRad: { value: Array.from({ length: MAX_PARTS }, () => new THREE.Vector3(0.002, 0.002, 0.002)) },
+    uCol: { value: Array.from({ length: MAX_PARTS }, () => new THREE.Color()) },
+    uLook: { value: Array.from({ length: MAX_PARTS }, () => new THREE.Vector4()) },
+  };
+  const surface = new THREE.Mesh(new THREE.SphereGeometry(2.2, 32, 20), new THREE.ShaderMaterial({
+    vertexShader: SURF_VERT, fragmentShader: SURF_FRAG, uniforms: surfU, transparent: true, depthWrite: false,
+  }));
+  surface.renderOrder = 2;
+  surface.frustumCulled = false;
+  spin.add(surface);
+  const camLocal = new THREE.Vector3();
 
   // ---- beads ----
   const beadGeo = new THREE.IcosahedronGeometry(1, 1);
@@ -145,8 +250,8 @@ export function createScene(canvas, opts = {}) {
       if (!b.live) return;
       const hit = hits(b), feat = isFeatured(b);
       b.tglow = hit ? 1 : focus ? 0 : feat ? 0.32 : 0;
-      const base = b.inner ? 0.78 : 0.5;
-      b.talpha = focus ? (hit ? 0.92 : 0.1) : base;
+      const base = b.inner ? (feat ? 0.5 : 0.16) : 0.9;
+      b.talpha = focus ? (hit ? 0.96 : b.inner ? 0.06 : 0.16) : base;
     });
     for (let i = 0; i < MAX_BEADS; i++) {
       const m = meta[i];
@@ -167,7 +272,8 @@ export function createScene(canvas, opts = {}) {
       b.trz = p.rz; b.tgyri = p.gyri;
       b.tcolor.copy(colorOf(p.region));
       b.mat.uniforms.uGhost.value = p.ghost ? 1 : 0;
-      b.mesh.renderOrder = p.ghost ? 3 : p.inner ? 1 : 2;
+      b.mesh.renderOrder = p.ghost ? 4 : 3;
+      b.fused = !p.ghost && !p.inner;
       if (b.fresh) {            // a new part swells up in place, it does not fly in
         b.p.copy(b.tp); b.rz = b.trz; b.mat.uniforms.uColor.value.copy(b.tcolor); b.fresh = false;
       }
@@ -259,7 +365,8 @@ export function createScene(canvas, opts = {}) {
   function resize() {
     const r = canvas.getBoundingClientRect();
     W = Math.max(1, r.width); H = Math.max(1, r.height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // the surface is ray-marched per pixel, so cap the density to keep phones smooth
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
@@ -286,6 +393,7 @@ export function createScene(canvas, opts = {}) {
     spin.position.y = reduced ? 0 : Math.sin(time * 0.8) * 0.02;
 
     const damp = Math.exp(-dt * 11), kS = 90, kP = 60, eu = 1 - Math.exp(-dt * 6);
+    let nSurf = 0;
     blobs.forEach(b => {
       // spring, slightly under-damped, so parts settle with a soft overshoot
       b.sv.x = (b.sv.x + (b.ts.x - b.s.x) * kS * dt) * damp;
@@ -303,14 +411,26 @@ export function createScene(canvas, opts = {}) {
       b.kick *= Math.exp(-dt * 4.5);
       const k = 1 + Math.sin(b.kick * 9) * b.kick * 0.16;
       const sx = Math.max(b.s.x, 0.0001), sy = Math.max(b.s.y, 0.0001), sz = Math.max(b.s.z, 0.0001);
-      b.mesh.visible = sx > 0.002;
+      b.mesh.visible = sx > 0.002 && !b.fused;
       b.mesh.position.copy(b.p);
       b.mesh.scale.set(sx * k, sy * (2 - k), sz * k);
       b.mesh.rotation.z = b.rz;
       const u = b.mat.uniforms;
       u.uTime.value = time; u.uGyri.value = b.gyri; u.uGlow.value = b.glow; u.uAlpha.value = b.alpha;
       u.uColor.value.lerp(b.tcolor, eu);
+      if (b.fused && sx > 0.004 && nSurf < MAX_PARTS) {
+        surfU.uPos.value[nSurf].copy(b.p);
+        surfU.uRad.value[nSurf].copy(b.mesh.scale);
+        surfU.uCol.value[nSurf].copy(u.uColor.value);
+        surfU.uLook.value[nSurf].set(b.alpha, b.glow, b.gyri, b.rz);
+        nSurf++;
+      }
     });
+    surfU.uCount.value = nSurf;
+    surfU.uTime.value = time;
+    surface.visible = nSurf > 0;
+    spin.updateMatrixWorld(true);
+    surfU.uCam.value.copy(spin.worldToLocal(camLocal.copy(camera.position)));
 
     for (let i = 0; i < MAX_BEADS; i++) {
       const o = i * 7, m = meta[i];
@@ -340,12 +460,23 @@ export function createScene(canvas, opts = {}) {
 
   resize();
   raf = requestAnimationFrame(tick);
-  document.addEventListener("visibilitychange", () => {
-    running = !document.hidden;
+  // drawing stops while the tab is hidden or a plate covers the stage
+  let active = true;
+  function updateVisibility() {
+    running = active && !document.hidden;
+    if (!running && raf) { cancelAnimationFrame(raf); raf = 0; }
     if (running && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
-  });
+  }
+  document.addEventListener("visibilitychange", updateVisibility);
 
   return {
+    setActive(value) { active = value; updateVisibility(); },
+    // where a point in model space lands on the page, and how many pixels one model unit spans
+    toScreen(x, y, z) {
+      const v = spin.localToWorld(new THREE.Vector3(x, y, z)).project(camera);
+      const r = canvas.getBoundingClientRect();
+      return { x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (-v.y * 0.5 + 0.5) * r.height, unit: frame.size * 0.5 * 0.94 };
+    },
     setModel, setFrame, resize,
     setFeatured(f) { featured = f; applyLook(); },
     setFocus(f) { focus = f; applyLook(); },
