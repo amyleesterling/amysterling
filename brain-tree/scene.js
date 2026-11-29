@@ -59,6 +59,7 @@ void main() {
 // region is an ellipsoid in a distance field, joined with a smooth union so
 // neighbouring lobes melt into each other the way they do in a real brain.
 const MAX_PARTS = 18;
+const MAX_SEGS = 10;
 const SURF_VERT = /* glsl */`
 varying vec3 vObj;
 void main() {
@@ -73,7 +74,12 @@ uniform int uCount;
 uniform vec3 uPos[${MAX_PARTS}];
 uniform vec3 uRad[${MAX_PARTS}];
 uniform vec3 uCol[${MAX_PARTS}];
-uniform vec4 uLook[${MAX_PARTS}];   // alpha, glow, gyri, rotation about z
+uniform vec4 uLook[${MAX_PARTS}];   // alpha, glow, folds (negative = cerebellar stripes), rotation about z
+uniform int uSegCount;
+uniform vec3 uSegA[${MAX_SEGS}];
+uniform vec3 uSegB[${MAX_SEGS}];
+uniform vec4 uSegR[${MAX_SEGS}];    // radius at a, radius at b, alpha, glow
+uniform vec3 uSegCol[${MAX_SEGS}];
 varying vec3 vObj;
 
 float gyri(vec3 p) {
@@ -87,7 +93,24 @@ float part(int i, vec3 p) {
   vec3 r = max(uRad[i], vec3(0.002));
   float k0 = length(q / r), k1 = length(q / (r * r));
   float d = k0 * (k0 - 1.0) / max(k1, 1e-4);
-  return d - uLook[i].z * 0.012 * gyri(q);
+  float f = uLook[i].z;
+  // cortex folds in blotches; a cerebellum folds in fine parallel leaves
+  return d - (f >= 0.0 ? f * 0.012 * gyri(q) : -f * 0.009 * sin(q.x * 52.0 + q.y * 16.0));
+}
+// a tapered, round-ended segment: nerve cords, tracts and stalks
+float seg(int i, vec3 p) {
+  vec3 a = uSegA[i], b = uSegB[i];
+  float r1 = uSegR[i].x, r2 = uSegR[i].y;
+  vec3 ba = b - a;
+  float l2 = max(dot(ba, ba), 1e-6), rr = r1 - r2, a2 = l2 - rr * rr, il2 = 1.0 / l2;
+  vec3 pa = p - a;
+  float y = dot(pa, ba), z = y - l2;
+  vec3 xv = pa * l2 - ba * y;
+  float x2 = dot(xv, xv), y2 = y * y * l2, z2 = z * z * l2;
+  float k = sign(rr) * rr * rr * x2;
+  if (sign(z) * a2 * z2 > k) return sqrt(x2 + z2) * il2 - r2;
+  if (sign(y) * a2 * y2 < k) return sqrt(x2 + y2) * il2 - r1;
+  return (sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;
 }
 float smin(float a, float b, float k) {
   float h = max(k - abs(a - b), 0.0) / k;
@@ -97,7 +120,11 @@ float map(vec3 p) {
   float d = 1e9;
   for (int i = 0; i < ${MAX_PARTS}; i++) {
     if (i >= uCount) break;
-    d = smin(d, part(i, p), 0.085);
+    d = smin(d, part(i, p), 0.07);
+  }
+  for (int i = 0; i < ${MAX_SEGS}; i++) {
+    if (i >= uSegCount) break;
+    d = smin(d, seg(i, p), 0.05);
   }
   return d;
 }
@@ -122,20 +149,28 @@ void main() {
   for (int i = 0; i < ${MAX_PARTS}; i++) {
     if (i >= uCount) break;
     float w = exp(-max(part(i, p), 0.0) * 34.0);
-    col += uCol[i] * w; look += uLook[i].xyz * w; wsum += w;
+    col += uCol[i] * w; look += vec3(uLook[i].xy, abs(uLook[i].z)) * w; wsum += w;
+  }
+  for (int i = 0; i < ${MAX_SEGS}; i++) {
+    if (i >= uSegCount) break;
+    float w = exp(-max(seg(i, p), 0.0) * 34.0);
+    col += uSegCol[i] * w; look += vec3(uSegR[i].zw, 0.0) * w; wsum += w;
   }
   col /= max(wsum, 1e-4); look /= max(wsum, 1e-4);
 
+  // lit the same way as the real meshes, so the two kinds of model sit together
+  vec3 L = normalize(vec3(-0.35, 0.8, 0.5));
   float nv = clamp(dot(n, -rd), 0.0, 1.0);
-  float fres = pow(1.0 - nv, 2.2);
-  vec3 irid = 0.5 + 0.5 * cos(6.2831 * (fres * 1.1 + p.y * 0.2 + uTime * 0.045 + vec3(0.0, 0.33, 0.67)));
-  float light = 0.5 + 0.5 * dot(n, normalize(vec3(-0.35, 0.8, 0.5)));
-  float groove = smoothstep(-0.25, 0.3, gyri(p));
-  vec3 base = col * (0.42 + 0.7 * light) * mix(1.0, 0.62 + 0.38 * groove, look.z);
-  float spec = pow(max(dot(reflect(rd, n), normalize(vec3(-0.35, 0.8, 0.5))), 0.0), 26.0);
-  vec3 outc = mix(base, irid, fres * 0.5) + fres * 0.16 + spec * 0.3;
+  float fres = pow(1.0 - nv, 2.4);
+  vec3 irid = 0.5 + 0.5 * cos(6.2831 * (fres * 1.1 + uTime * 0.045 + vec3(0.0, 0.33, 0.67)));
+  float light = 0.5 + 0.5 * dot(n, L);
+  // soft shadow where lobes meet, from how crowded the field is just off the surface
+  float occ = clamp(map(p + n * 0.09) / 0.09, 0.0, 1.0);
+  float groove = mix(1.0, 0.55 + 0.45 * smoothstep(-0.25, 0.3, gyri(p)), min(look.z, 1.0));
+  vec3 base = col * (0.34 + 0.76 * light) * mix(0.55, 1.08, occ) * groove;
+  float spec = pow(max(dot(reflect(rd, n), L), 0.0), 22.0) * occ;
   float pulse = 0.5 + 0.5 * sin(uTime * 2.2);
-  outc += col * look.y * (0.2 + 0.28 * pulse) + irid * look.y * fres * 0.4;
+  vec3 outc = mix(base, irid, fres * 0.3) + fres * 0.1 + spec * 0.22 + col * look.y * (0.16 + 0.2 * pulse);
   // a part that is not the one being read about turns to clear glass
   float glass = 1.0 - smoothstep(0.15, 0.6, look.x);
   outc = mix(outc, mix(col, irid, 0.5) * (0.75 + fres), glass);
@@ -246,7 +281,21 @@ export function createScene(canvas, opts = {}) {
     uRad: { value: Array.from({ length: MAX_PARTS }, () => new THREE.Vector3(0.002, 0.002, 0.002)) },
     uCol: { value: Array.from({ length: MAX_PARTS }, () => new THREE.Color()) },
     uLook: { value: Array.from({ length: MAX_PARTS }, () => new THREE.Vector4()) },
+    uSegCount: { value: 0 },
+    uSegA: { value: Array.from({ length: MAX_SEGS }, () => new THREE.Vector3()) },
+    uSegB: { value: Array.from({ length: MAX_SEGS }, () => new THREE.Vector3()) },
+    uSegR: { value: Array.from({ length: MAX_SEGS }, () => new THREE.Vector4()) },
+    uSegCol: { value: Array.from({ length: MAX_SEGS }, () => new THREE.Color()) },
   };
+  const segs = new Map();
+  function makeSeg(key, l) {
+    const g = { key, live: false, region: null, struct: null,
+      a: new THREE.Vector3(...l.a), b: new THREE.Vector3(...l.b), ta: new THREE.Vector3(), tb: new THREE.Vector3(),
+      r1: 0, r2: 0, tr1: 0, tr2: 0, alpha: 0.9, talpha: 0.9, glow: 0, tglow: 0,
+      color: new THREE.Color(), tcolor: new THREE.Color() };
+    segs.set(key, g);
+    return g;
+  }
   const surface = new THREE.Mesh(new THREE.SphereGeometry(2.2, 32, 20), new THREE.ShaderMaterial({
     vertexShader: SURF_VERT, fragmentShader: SURF_FRAG, uniforms: surfU, transparent: true, depthWrite: false,
   }));
@@ -373,6 +422,12 @@ export function createScene(canvas, opts = {}) {
       const hit = hits(m);
       m.gain = focus ? (hit ? 1.5 : 0.22) : 1;
     }
+    segs.forEach(g => {
+      if (!g.live) return;
+      const hit = hits(g);
+      g.tglow = hit ? 1 : focus ? 0 : isFeatured(g) && g.struct ? 0.32 : 0;
+      g.talpha = focus ? (hit ? 0.96 : 0.16) : 0.9;
+    });
   }
 
   function setModel(model, instant) {
@@ -394,6 +449,16 @@ export function createScene(canvas, opts = {}) {
       if (b.s.lengthSq() < 1e-6) { b.p.copy(b.tp); b.rz = b.trz; b.mat.uniforms.uColor.value.copy(b.tcolor); }
     }
     blobs.forEach(b => { if (!seen.has(b.key)) { b.live = false; b.ts.set(0, 0, 0); } });
+    const seenSeg = new Set();
+    for (const l of model.limbs || []) {
+      const fresh = !segs.has(l.key), g = segs.get(l.key) || makeSeg(l.key, l);
+      seenSeg.add(l.key);
+      g.live = true; g.region = l.region; g.struct = l.struct;
+      g.ta.set(...l.a); g.tb.set(...l.b); g.tr1 = l.r1; g.tr2 = l.r2;
+      g.tcolor.copy(colorOf(l.region));
+      if (fresh || g.r1 + g.r2 < 1e-4) { g.a.copy(g.ta); g.b.copy(g.tb); g.color.copy(g.tcolor); }
+    }
+    segs.forEach(g => { if (!seenSeg.has(g.key)) { g.live = false; g.tr1 = 0; g.tr2 = 0; } });
 
     const n = Math.min(model.beads.length, MAX_BEADS);
     for (let i = 0; i < MAX_BEADS; i++) {
@@ -420,6 +485,7 @@ export function createScene(canvas, opts = {}) {
       b.gyri = b.tgyri; b.glow = b.tglow; b.alpha = b.talpha; b.mat.uniforms.uColor.value.copy(b.tcolor);
     });
     cur.set(tgt);
+    segs.forEach(g => { g.a.copy(g.ta); g.b.copy(g.tb); g.r1 = g.tr1; g.r2 = g.tr2; g.alpha = g.talpha; g.glow = g.tglow; g.color.copy(g.tcolor); });
     yaw = tyaw; pitch = tpitch;
     if (real) { real.grow = 1; real.chunks.forEach(c => { c.alpha = c.talpha; c.glow = c.tglow; c.hot.set(c.thot); c.anyHot = c.tanyHot; }); }
   }
@@ -567,9 +633,23 @@ export function createScene(canvas, opts = {}) {
         if (c.mat.transparent === solid) { c.mat.transparent = !solid; c.mat.depthWrite = solid; c.mat.needsUpdate = true; }
       });
     }
+    let nSeg = 0;
+    segs.forEach(g => {
+      g.a.lerp(g.ta, eu); g.b.lerp(g.tb, eu);
+      g.r1 += (g.tr1 - g.r1) * eu; g.r2 += (g.tr2 - g.r2) * eu;
+      g.alpha += (g.talpha - g.alpha) * eu; g.glow += (g.tglow - g.glow) * eu;
+      g.color.lerp(g.tcolor, eu);
+      if (g.r1 + g.r2 > 0.006 && nSeg < MAX_SEGS) {
+        surfU.uSegA.value[nSeg].copy(g.a); surfU.uSegB.value[nSeg].copy(g.b);
+        surfU.uSegR.value[nSeg].set(g.r1, g.r2, g.alpha, g.glow);
+        surfU.uSegCol.value[nSeg].copy(g.color);
+        nSeg++;
+      }
+    });
+    surfU.uSegCount.value = nSeg;
     surfU.uCount.value = nSurf;
     surfU.uTime.value = time;
-    surface.visible = nSurf > 0;
+    surface.visible = nSurf + nSeg > 0;
     spin.updateMatrixWorld(true);
     surfU.uCam.value.copy(spin.worldToLocal(camLocal.copy(camera.position)));
 

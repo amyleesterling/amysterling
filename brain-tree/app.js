@@ -9,9 +9,9 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 const TABS = [
-  { id: "story", label: "Story" },
-  { id: "new", label: "Parts" },
   { id: "does", label: "Powers" },
+  { id: "new", label: "Parts" },
+  { id: "story", label: "Story" },
   { id: "twist", label: "Plot twists" },
   { id: "map", label: "Mapped?" },
 ];
@@ -32,7 +32,9 @@ const TWIST = { myth: "myth", debate: "open debate", exception: "exception" };
 const MAPPED = { complete: "Fully mapped", partial: "Partly mapped", none: "Not mapped yet" };
 
 let data, stops, sources, scene, model;
-let at = 0, tab = "story", finaleDone = false, hintGone = false, finaleId = "";
+const HOME_TAB = "does";
+let journey = { parts: [], stops: {} };
+let at = 0, tab = HOME_TAB, finaleDone = false, hintGone = false, finaleId = "";
 
 // ---------- formatting ----------
 function bigNumber(v) {
@@ -52,6 +54,7 @@ function commonName(stop, scientific) {
   return hit ? hit.common : scientific;
 }
 const shortTitle = stop => stop.title.split(":")[0];
+const powerOf = stop => (journey.stops[stop.id] || {}).power || shortTitle(stop);
 function mass(g) {
   if (g >= 1000) return trim(g / 1000) + " kg";
   if (g >= 1) return trim(g) + " g";
@@ -161,8 +164,12 @@ function go(i, instant) {
   head.classList.remove("is-in");
   void head.offsetWidth;
   head.classList.add("is-in");
-  $("era").textContent = stop.era_text || era(stop.diverged_mya.value);
-  $("title").textContent = shortTitle(stop);
+  const j = journey.stops[stop.id] || {};
+  const partAt = journey.parts.findIndex(p => p.id === j.part);
+  $("era").textContent = partAt < 0 ? "" : `Part ${partAt + 1} of ${journey.parts.length} · ${journey.parts[partAt].title}`;
+  $("title").textContent = powerOf(stop);
+  $("group").textContent = shortTitle(stop) + " · " + (stop.era_text || era(stop.diverged_mya.value)).replace("≈ ", "").replace(/^B/, "b");
+  $("peek-text").textContent = `${stop.abilities.length} experiments that show it`;
   closePlate();
   $("who").innerHTML = stop.exemplars.map((e, i) => e.illustration
     ? `<button type="button" class="bt-thumb" data-plate="${i}" aria-label="Show the ${esc(e.common)}">
@@ -171,7 +178,7 @@ function go(i, instant) {
   $("who").scrollLeft = 0;
 
   drawCount(stop, instant || !moved);
-  if (moved) tab = "story";
+  if (moved) tab = HOME_TAB;
   drawTabs();
   drawCards(stop);
 
@@ -180,7 +187,7 @@ function go(i, instant) {
   const rail = $("rail");
   if (rail.holobar && rail.holobar.step !== at + 1) rail.holobar.step = at + 1;
   if (location.hash.slice(1) !== stop.id) history.replaceState(null, "", "#" + stop.id);
-  document.title = shortTitle(stop) + " · Brain Tree";
+  document.title = powerOf(stop) + " · Brain Tree";
 
   if (stop.id === finaleId && !finaleDone && moved && !instant && window.holoburst) {
     finaleDone = true;
@@ -320,7 +327,7 @@ function syncFocus() {
   });
   cards.forEach(c => c.classList.toggle("is-on", c === best));
   const idx = best.dataset.struct;
-  const f = idx != null && tab !== "story" ? focusFor(stop.structures[+idx]) : null;
+  const f = idx != null ? focusFor(stop.structures[+idx]) : null;
   scene.setFocus(f);
   document.body.classList.toggle("is-focused", !!f);
 }
@@ -415,7 +422,7 @@ function pickTab(id) {
 function onPick(hit) {
   if (!hintGone) { hintGone = true; $("hint").classList.add("is-gone"); }
   if (plateOn >= 0) return closePlate();
-  if (!hit) { if (tab !== "story") pickTab("story"); else setOpen(false); return; }
+  if (!hit) { if (tab !== HOME_TAB) pickTab(HOME_TAB); else setOpen(false); return; }
   const stop = stops[at];
   let i = hit.struct ? stop.structures.findIndex(s => s.name === hit.struct) : -1;
   if (i < 0 && !model.real) i = stop.structures.findIndex(s => s.region === hit.region);
@@ -447,10 +454,10 @@ function drawTree() {
   });
   stops.forEach(s => {
     const x = X(s), y = Y(s), anchor = "start", tx = x + 16;
-    nodes += `<g class="bt-node${s.seq === at ? " is-here" : ""}" data-go="${s.seq}" tabindex="0" role="button" aria-label="${esc(s.title)}">
+    nodes += `<g class="bt-node${s.seq === at ? " is-here" : ""}" data-go="${s.seq}" tabindex="0" role="button" aria-label="${esc(powerOf(s))}, ${esc(shortTitle(s))}">
       <circle cx="${x}" cy="${y}" r="20" class="hit"/><circle cx="${x}" cy="${y}" r="${s.seq === at ? 9 : 6.5}" class="pip"/>
-      <text x="${tx}" y="${y - 2}" text-anchor="${anchor}">${esc(shortTitle(s))}</text>
-      <text x="${tx}" y="${y + 12}" text-anchor="${anchor}" class="sub">${esc(s.exemplars[0].common.toLowerCase())}</text></g>`;
+      <text x="${tx}" y="${y - 2}" text-anchor="${anchor}">${esc(powerOf(s))}</text>
+      <text x="${tx}" y="${y + 12}" text-anchor="${anchor}" class="sub">${esc(shortTitle(s).toLowerCase())}</text></g>`;
   });
   $("tree").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Branching tree of the stops">
     <defs><linearGradient id="bt-grad" gradientUnits="userSpaceOnUse" x1="0" y1="${H}" x2="0" y2="0">
@@ -469,7 +476,7 @@ function drawSources() {
   })(stop);
   const byId = Object.fromEntries(sources.map(s => [s.id, s]));
   const list = [...ids].map(i => byId[i]).filter(Boolean).sort((a, b) => a.citation.localeCompare(b.citation));
-  $("src-note").textContent = `${list.length} papers behind “${shortTitle(stop)}”.`;
+  $("src-note").textContent = `${list.length} papers behind “${powerOf(stop)}” (${shortTitle(stop).toLowerCase()}).`;
   const refs = stop.references || [];
   $("refs-h").hidden = !refs.length;
   const credits = model.real ? model.real.credits : [];
@@ -499,6 +506,7 @@ async function start() {
     data.stops = data.stops.concat(extra.stops);
     data.sources = data.sources.concat(extra.sources);
   } catch (e) { /* the animal trail stands on its own */ }
+  try { journey = await (await fetch("journey.json")).json(); } catch (e) { /* stops keep their plain names */ }
   trailLength = Math.max(...data.stops.filter(s => s.branch === "trunk").map(s => s.order)) + 1;
   finaleId = data.stops.filter(s => s.branch === "trunk").sort((a, b) => b.order - a.order)[0].id;
   stops = sequence(data.stops.slice());
@@ -584,6 +592,16 @@ async function start() {
   at = -1;
   go(first >= 0 ? first : 0, true);
   setOpen(false);
+  // a first visit opens on the premise; a shared link goes straight to its stop
+  if (first < 0 && journey.tagline) {
+    $("intro-h").textContent = journey.tagline;
+    $("intro-p").textContent = journey.intro;
+    $("intro").hidden = false;
+    document.body.classList.add("has-intro");
+    const begin = () => { document.body.classList.remove("has-intro"); setTimeout(() => { $("intro").hidden = true; }, 700); };
+    $("start").addEventListener("click", begin);
+    $("intro").addEventListener("click", e => { if (e.target === $("intro")) begin(); });
+  }
   measure();
   placeLabels();
   document.body.classList.add("is-ready");

@@ -34,11 +34,18 @@
   <div class="bt-top-actions">
     <button class="bt-pill" id="open-tree" type="button">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18V9M10 13 5 9V5M10 9l5-3V3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5" cy="4" r="1.6" fill="currentColor"/><circle cx="15" cy="3" r="1.6" fill="currentColor"/></svg>
-      Tree
+      Journey
     </button>
     <button class="bt-pill" id="open-sources" type="button">Sources</button>
   </div>
 </header>
+
+<div class="bt-intro" id="intro" hidden>
+  <p class="bt-intro-k">Brain Tree</p>
+  <h2 id="intro-h"></h2>
+  <p id="intro-p"></p>
+  <button class="bt-start" id="start" type="button">Begin</button>
+</div>
 
 <main class="bt-main">
   <div class="bt-stage" id="frame">
@@ -61,11 +68,12 @@
     <div class="bt-head" id="head" aria-live="polite">
       <p class="bt-era" id="era"></p>
       <h1 class="bt-title" id="title">Brain Tree</h1>
+      <p class="bt-group" id="group"></p>
       <p class="bt-count"><b class="bt-count-n" id="count-n"></b> <span id="count-u"></span></p>
     </div>
     <div class="bt-who" id="who" aria-label="Animals at this stop"></div>
     <button class="bt-peek" id="peek" type="button">
-      <span>Story, parts and plot twists</span>
+      <span id="peek-text">How we know</span>
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 12 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
 
@@ -81,7 +89,7 @@
 </main>
 
 <dialog class="bt-sheet holopanel" id="tree-sheet" aria-labelledby="tree-h">
-  <header><h2 id="tree-h">The tree</h2><button class="bt-x" type="button" data-close aria-label="Close">×</button></header>
+  <header><h2 id="tree-h">The journey</h2><button class="bt-x" type="button" data-close aria-label="Close">×</button></header>
   <div class="bt-tree" id="tree"></div>
   <p class="bt-note">Each stop is a living animal standing in for an old branch. None of them is the ancestor of the next.</p>
 </dialog>
