@@ -56,21 +56,23 @@
     <p class="bt-hint" id="hint">drag to turn · tap a part</p>
   </div>
 
-  <section class="bt-info">
+  <section class="bt-info" id="info">
+    <button class="bt-grip" id="grip" type="button" aria-expanded="false" aria-controls="more" aria-label="Show the story"><i></i></button>
     <div class="bt-head" id="head" aria-live="polite">
       <p class="bt-era" id="era"></p>
       <h1 class="bt-title" id="title">Brain Tree</h1>
+      <p class="bt-count"><b class="bt-count-n" id="count-n"></b> <span id="count-u"></span></p>
     </div>
     <div class="bt-who" id="who" aria-label="Animals at this stop"></div>
+    <button class="bt-peek" id="peek" type="button">
+      <span>Story, parts and plot twists</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 12 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
 
-    <div class="bt-count" id="count">
-      <b class="bt-count-n" id="count-n"></b>
-      <span class="bt-count-l" id="count-l"></span>
-      <span class="bt-mag" id="mag" aria-hidden="true"></span>
+    <div class="bt-more" id="more">
+      <div class="bt-tabs" id="tabs" role="tablist" aria-label="About this stop"></div>
+      <div class="bt-cards" id="cards" role="tabpanel" tabindex="0" aria-label="Cards for this stop"></div>
     </div>
-
-    <div class="bt-tabs" id="tabs" role="tablist" aria-label="About this stop"></div>
-    <div class="bt-cards" id="cards" role="tabpanel" tabindex="0" aria-label="Cards for this stop"></div>
   </section>
 
   <footer class="bt-foot">

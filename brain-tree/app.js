@@ -190,29 +190,15 @@ function go(i, instant) {
 
 let countRaf = 0;
 function drawCount(stop, instant) {
-  const h = headline(stop);
-  const n = $("count-n"), l = $("count-l"), mag = $("mag");
+  const h = headline(stop), n = $("count-n"), u = $("count-u");
   cancelAnimationFrame(countRaf);
-  if (!h) {
-    n.textContent = "not counted";
-    l.textContent = "no whole-brain neuron count yet";
-    mag.innerHTML = "";
+  if (!h || h.value == null) {
+    n.textContent = h && /few thousand/.test(h.estimate_text || "") ? "a few thousand" : "not yet counted";
+    u.textContent = h && /few thousand/.test(h.estimate_text || "") ? "neurons" : "";
     return;
   }
-  const who = commonName(stop, h.species);
-  const where = (h.region || "").split(";")[0].trim();
-  l.innerHTML = esc(h.unit || "neurons") + " · " + esc(who) + (where ? " · " + esc(where) : "");
-  if (h.value == null) {
-    n.textContent = "a few thousand";
-    if (!/few thousand/.test(h.estimate_text || "")) n.textContent = "uncounted";
-    l.innerHTML = esc(h.estimate_text || "");
-    mag.innerHTML = "";
-    return;
-  }
+  u.textContent = h.unit || "neurons";
   const approx = h.estimate_text || h.value >= 1e6 ? "≈ " : "";
-  const digits = h.value > 0 ? Math.floor(Math.log10(h.value)) + 1 : 0;
-  mag.innerHTML = Array.from({ length: 12 }, (_, i) => `<i${i < digits ? ' class="on"' : ""} style="--i:${i}"></i>`).join("");
-  mag.title = digits + " digits";
   if (instant || reduced || h.value === 0) { n.textContent = approx + bigNumber(h.value); return; }
   const t0 = performance.now(), dur = 900, top = Math.log10(h.value + 1);
   (function step(now) {
@@ -220,6 +206,16 @@ function drawCount(stop, instant) {
     n.textContent = approx + bigNumber(k === 1 ? h.value : Math.pow(10, top * e) - 1);
     if (k < 1) countRaf = requestAnimationFrame(step);
   })(t0);
+}
+// where the number came from, and how many digits long it is
+function countNote(stop) {
+  const h = headline(stop);
+  if (!h) return "";
+  if (h.value == null) return h.estimate_text ? `<p class="bt-fine">${esc(h.estimate_text)}</p>` : "";
+  const digits = h.value > 0 ? Math.floor(Math.log10(h.value)) + 1 : 0;
+  const where = (h.region || "").split(";")[0].trim();
+  return `<div class="bt-scale" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i${i < digits ? ' class="on"' : ""} style="--i:${i}"></i>`).join("")}</div>
+    <p class="bt-fine">${esc(bigNumber(h.value))} ${esc(h.unit || "neurons")}: ${esc(commonName(stop, h.species))}${where ? ", " + esc(where) : ""}.</p>`;
 }
 
 function drawTabs() {
@@ -238,9 +234,13 @@ function dot(region) {
 function cardsFor(stop) {
   if (tab === "story") {
     const d = stop.diverged_mya;
+    const cut = stop.summary.search(/[.!?] /);
+    const first = cut < 0 ? stop.summary : stop.summary.slice(0, cut + 1), rest = cut < 0 ? "" : stop.summary.slice(cut + 2);
     const dated = stop.era_note || `The date is for this branch point: ${d.node}, ${Math.round(d.min)} to ${Math.round(d.max)} million years ago.`;
     return [`<article class="holopanel bt-card bt-card-story">
-      <p class="bt-lede">${esc(stop.summary)}</p>
+      <p class="bt-lede">${esc(first)}</p>
+      ${rest ? `<p class="bt-rest">${esc(rest)}</p>` : ""}
+      ${countNote(stop)}
       ${brainMass(stop) ? `<p class="bt-tags"><span class="bt-tag">${esc(brainMass(stop))}</span></p>` : ""}
       <p class="bt-fine">${esc(dated)}</p>
     </article>`];
@@ -294,12 +294,24 @@ function drawCards(stop) {
   syncFocus();
 }
 
+// The story sheet. Closed, the model has the screen; open, the cards come up.
+let sheetOpen = false;
+function setOpen(v) {
+  if (matchMedia("(min-width: 900px)").matches) v = true;
+  sheetOpen = v;
+  document.body.classList.toggle("sheet-open", v);
+  $("grip").setAttribute("aria-expanded", v);
+  $("grip").setAttribute("aria-label", v ? "Hide the story" : "Show the story");
+  if (v) requestAnimationFrame(syncFocus);
+  else if (scene) { scene.setFocus(null); document.body.classList.remove("is-focused"); }
+}
+
 // whichever card sits in the middle of the carousel lights its part
 function syncFocus() {
   if (!scene) return;
   const box = $("cards"), stop = stops[at];
   const cards = [...box.querySelectorAll(".bt-card")];
-  if (!cards.length) return;
+  if (!cards.length || !sheetOpen) return;
   const mid = box.getBoundingClientRect().left + box.clientWidth / 2;
   let best = cards[0], bd = 1e9;
   cards.forEach(c => {
@@ -403,11 +415,12 @@ function pickTab(id) {
 function onPick(hit) {
   if (!hintGone) { hintGone = true; $("hint").classList.add("is-gone"); }
   if (plateOn >= 0) return closePlate();
-  if (!hit) { if (tab !== "story") pickTab("story"); return; }
+  if (!hit) { if (tab !== "story") pickTab("story"); else setOpen(false); return; }
   const stop = stops[at];
   let i = hit.struct ? stop.structures.findIndex(s => s.name === hit.struct) : -1;
   if (i < 0 && !model.real) i = stop.structures.findIndex(s => s.region === hit.region);
   if (i < 0) return;
+  setOpen(true);
   if (tab !== "new") pickTab("new");
   const card = $("cards").querySelector(`[data-struct="${i}"]`);
   if (card) card.scrollIntoView({ behavior: reduced ? "auto" : "smooth", inline: "center", block: "nearest" });
@@ -527,14 +540,18 @@ async function start() {
   $("plate").addEventListener("click", closePlate);
 
   // swipe the title block sideways to change stop
-  let sx = null;
-  const head = $("head");
-  head.addEventListener("pointerdown", e => { sx = e.clientX; });
-  head.addEventListener("pointerup", e => {
+  let sx = null, sy = 0;
+  const info = $("head");
+  info.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; });
+  info.addEventListener("pointerup", e => {
     if (sx == null) return;
-    const d = e.clientX - sx; sx = null;
-    if (Math.abs(d) > 44) go(at + (d < 0 ? 1 : -1));
+    const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) go(at + (dx < 0 ? 1 : -1));
+    else if (Math.abs(dy) > 30) setOpen(dy < 0);
   });
+  $("grip").addEventListener("click", () => setOpen(!sheetOpen));
+  $("peek").addEventListener("click", () => setOpen(true));
+  matchMedia("(min-width: 900px)").addEventListener("change", () => setOpen(sheetOpen));
 
   document.addEventListener("keydown", e => {
     if (e.target.closest && e.target.closest(".holobar, dialog, .bt-cards")) return;
@@ -566,6 +583,7 @@ async function start() {
   const first = stops.findIndex(s => s.id === location.hash.slice(1));
   at = -1;
   go(first >= 0 ? first : 0, true);
+  setOpen(false);
   measure();
   placeLabels();
   document.body.classList.add("is-ready");
