@@ -66,22 +66,9 @@ button { font: inherit; color: inherit; }
 .bt-sky-dawn {
   opacity: clamp(0, calc((var(--bt-progress) - .7) * 3.4), 1);
   background:
-    radial-gradient(70% 45% at 78% 0%, rgb(255 200 130 / .42), transparent 70%),
-    radial-gradient(80% 50% at 10% 20%, rgb(255 143 191 / .2), transparent 70%),
+    radial-gradient(120% 40% at 50% 0%, rgb(255 190 150 / .12), transparent 75%),
     radial-gradient(90% 55% at 50% 38%, rgb(120 120 220 / .3), transparent 70%),
     linear-gradient(180deg, #2c2a5c 0%, #17344e 52%, #0a2a34 100%);
-}
-/* the sun: a warm core inside a slow rainbow ring */
-.bt-sky .bt-sun {
-  inset: auto; top: -110px; right: -90px; width: 320px; height: 320px; border-radius: 50%;
-  opacity: calc(.34 + var(--bt-progress) * .4);
-  background:
-    radial-gradient(circle, rgb(255 226 150 / .95) 0 18%, rgb(255 209 102 / .35) 34%, transparent 56%),
-    conic-gradient(from var(--bt-turn), var(--bt-rainbow));
-  -webkit-mask: radial-gradient(circle, #000 0 30%, rgb(0 0 0 / .55) 46%, transparent 68%);
-          mask: radial-gradient(circle, #000 0 30%, rgb(0 0 0 / .55) 46%, transparent 68%);
-  filter: blur(22px) saturate(1.2);
-  animation: bt-turn 40s linear infinite;
 }
 .bt-sky .bt-haze {
   background:
@@ -119,8 +106,7 @@ button { font: inherit; color: inherit; }
 /* the silicon epilogue trades the dawn for a cooler, violet sky */
 [data-stop="silicon-brains"] .bt-sky-dawn {
   background:
-    radial-gradient(70% 45% at 78% 0%, rgb(201 162 255 / .4), transparent 70%),
-    radial-gradient(80% 50% at 10% 20%, rgb(95 230 210 / .2), transparent 70%),
+    radial-gradient(120% 40% at 50% 0%, rgb(201 162 255 / .14), transparent 75%),
     linear-gradient(180deg, #241f52 0%, #152a4c 52%, #0a2030 100%);
 }
 .bt-tag-engineered { color: #1c2440; background: #9fd0ff; }
@@ -423,7 +409,7 @@ dialog.bt-sheet::backdrop { background: rgb(3 18 26 / .6); -webkit-backdrop-filt
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bt-sky .bt-sun, .bt-home span { animation: none; }
+  .bt-home span { animation: none; }
   .bt-head.is-in, .bt-card.holopanel, dialog.bt-sheet[open] { animation: none; }
   * { transition-duration: .01ms !important; }
 }
