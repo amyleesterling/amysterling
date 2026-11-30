@@ -402,21 +402,19 @@ const RECIPES = {
     return { yaw: 0.5, pitch: 0.24 };
   },
 
-  // An elephant: a folded cortex, and a cerebellum that holds most of the
-  // neurons in the brain.
+  // Egyptian fruit bat. Reference-guided exterior, with an internal
+  // hippocampal position from Jacobsen et al. Figure 1.
   "mammal-radiations"(b) {
-    vertebrate(b, {
-      ob: [[1.12, -0.36, 0.2], [0.26, 0.12, 0.14]],
-      ncx: [[0.25, 0.3, 0.42], [0.98, 0.72, 0.5]], ncxO: { gyri: 1 },
-      hip: [[0.0, -0.08, 0.3], [0.3, 0.12, 0.12]], hipO: { struct: "Three-dimensional place cells" },
-      bg: [[0.35, 0.08, 0.22], [0.26, 0.2, 0.16]],
-      di: [[0.05, -0.05, 0], [0.24, 0.2, 0.24]], diInner: true,
-      tec: [[-0.4, -0.12, 0.1], [0.11, 0.1, 0.1]],
-      cb: [[-0.78, -0.24, 0], [0.5, 0.46, 0.78]], cbO: { gyri: 1, struct: "Neuron-rich cerebellum" },
-      hb: [[-0.42, -0.58, 0], [0.36, 0.2, 0.25]], hbO: { struct: "Echo-ranging system" },
-      cord: [[-0.75, -0.72, 0], [-1.1, -0.95, 0], [-1.45, -1.35, 0]], cordFit: true, cordR: 0.1,
-    });
-    return { yaw: 0.5, pitch: 0.16 };
+    b.pair("ncx", "neocortex", [0.16, 0.18, 0.27], [0.83, 0.42, 0.40],
+      { rz: 0.09, gyri: 0.12, label: "Cerebral hemispheres" });
+    b.pair("ob", "olfactory_bulb", [0.91, -0.11, 0.16], [0.19, 0.095, 0.105],
+      { label: "Olfactory bulbs" });
+    b.part("cb", "cerebellum", [-0.72, -0.01, 0], [0.31, 0.28, 0.49], { gyri: 0.66 });
+    b.part("hb", "hindbrain", [-0.70, -0.26, 0], [0.41, 0.15, 0.18], { label: "Brainstem" });
+    b.limb("medulla-end", "hindbrain", [-0.94, -0.28, 0], [-1.16, -0.33, 0], 0.112, 0.067);
+    b.pair("hip", "hippocampus", [-0.13, -0.04, 0.31], [0.34, 0.085, 0.14],
+      { inner: true, rz: 0.19, struct: "Three-dimensional place cells" });
+    return { yaw: 0.40, pitch: 0.36 };
   },
 
   // A ragworm larva, three days old: a small brain with eyespots, a short
