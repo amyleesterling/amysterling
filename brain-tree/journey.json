@@ -28,7 +28,7 @@
     "before-neurons": {
       "part": "one",
       "power": "Coordinate a whole body",
-      "takeaway": "A wave of squeezing travels through a freshwater sponge and flushes its canals. Coordinated action is already possible here, before a single neuron enters the story.",
+      "takeaway": "A wave of squeezing travels through a freshwater sponge and flushes its canals. Coordinated action is already possible here, before a single neuron enters the story. Tap an animal below the model to see its whole-body illustration.",
       "source_ids": [
         "spongA"
       ]
@@ -44,11 +44,12 @@
     },
     "heads": {
       "part": "way",
-      "power": "Weigh competing senses",
+      "power": "Weigh competing cues",
       "takeaway": "Give a planarian an attractive chemical cue and a bright light, and the strength of the light can change which way it goes. Several senses feed into a choice at the head.",
       "source_ids": [
         "flat"
-      ]
+      ],
+      "detour": true
     },
     "arthropod-brains": {
       "part": "way",
@@ -75,7 +76,8 @@
       "takeaway": "In a ragworm larva, light striking one eyespot changes the beat of nearby swimming hairs. A few connected cells can turn a difference between the two sides of the body into a change of course.",
       "source_ids": [
         "ragphoto"
-      ]
+      ],
+      "detour": true
     },
     "echinoderm-sea-urchin": {
       "part": "way",
@@ -92,7 +94,8 @@
       "takeaway": "In the acorn worm, nerves run beneath the skin, with a dense cluster at the base of the snout. A nerve net can have a center of concentration. Whether sensory signals are combined there is an open question.",
       "source_ids": [
         "acorn"
-      ]
+      ],
+      "detour": true
     },
     "chordate-origins": {
       "part": "way",
@@ -112,10 +115,17 @@
     },
     "jawed-fish": {
       "part": "choose",
-      "power": "Remember a destination",
-      "takeaway": "A goldfish can reach a familiar place from a new starting point. Damage to part of its forebrain disrupts that ability, tying a particular piece of brain tissue to memory for places.",
+      "power": "A new layout at the back of the brain",
+      "takeaway": "Look behind the visual centers. The jawed-fish model has a rounded cerebellum perched over the brainstem. Lampreys already use the hindbrain to send movement commands. In zebrafish, the cerebellum adds a layered circuit to that inherited region.",
       "source_ids": [
-        "pall"
+        "lampA",
+        "cer2",
+        "btFishLayers"
+      ],
+      "partsFirst": [
+        "Hindbrain",
+        "Layered cerebellum",
+        "Myelin"
       ]
     },
     "onto-land": {
