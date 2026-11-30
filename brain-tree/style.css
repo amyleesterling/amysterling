@@ -442,3 +442,13 @@ dialog.bt-sheet::backdrop { background: rgb(3 18 26 / .6); -webkit-backdrop-filt
   .bt-head.is-in, .bt-card.holopanel, dialog.bt-sheet[open] { animation: none; }
   * { transition-duration: .01ms !important; }
 }
+
+.bt-card details { margin-top: .55rem; }
+.bt-card summary { color: var(--bt-ink); cursor: pointer; padding: .3rem 0; }
+.bt-card details ul { padding-left: 1.1rem; overflow-wrap: anywhere; }
+.bt-card details li + li { margin-top: .5rem; }
+
+.bt-mass-row { margin: .55rem 0; font-size: .82rem; }
+.bt-mass-row a { text-decoration: underline; }
+.bt-mass-track { display: block; height: 5px; background: rgb(255 255 255 / .13); margin-top: 4px; }
+.bt-mass-track > span { display: block; height: 100%; background: #78ddca; }

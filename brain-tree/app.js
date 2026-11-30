@@ -9,11 +9,9 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 const TABS = [
-  { id: "does", label: "Powers" },
+  { id: "takeaway", label: "Takeaway" },
   { id: "new", label: "Parts" },
-  { id: "story", label: "Story" },
-  { id: "twist", label: "Plot twists" },
-  { id: "map", label: "Mapped?" },
+  { id: "research", label: "Research" },
 ];
 const ORIGIN = {
   new: "new here",
@@ -28,11 +26,10 @@ const REGION_NAMES = {
   cerebral_ganglia: "brain", optic_lobe: "visual lobe", mushroom_body: "mushroom body",
   central_complex: "compass", vertical_lobe: "memory lobe", nerve_net: "nerve net",
 };
-const TWIST = { myth: "myth", debate: "open debate", exception: "exception" };
 const MAPPED = { complete: "Fully mapped", partial: "Partly mapped", none: "Not mapped yet" };
 
-let data, stops, sources, scene, model;
-const HOME_TAB = "does";
+let data, stops, guidedStops, sources, scene, model;
+const HOME_TAB = "takeaway";
 let journey = { parts: [], stops: {} };
 let at = 0, tab = HOME_TAB, finaleDone = false, hintGone = false, finaleId = "";
 
@@ -55,15 +52,6 @@ function commonName(stop, scientific) {
 }
 const shortTitle = stop => stop.title.split(":")[0];
 const powerOf = stop => (journey.stops[stop.id] || {}).power || shortTitle(stop);
-function mass(g) {
-  if (g >= 1000) return trim(g / 1000) + " kg";
-  if (g >= 1) return trim(g) + " g";
-  return trim(g * 1000) + " mg";
-}
-function brainMass(stop) {
-  const m = (stop.brain_dimensions || []).find(d => d.mass_g != null);
-  return m ? `brain ≈ ${mass(m.mass_g)} · ${commonName(stop, m.species).toLowerCase()}` : "";
-}
 const thumbOf = path => path.replace("illustrations/", "illustrations/thumbs/");
 
 // Stops are walked in tree order. Optional side branches added later carry
@@ -72,6 +60,9 @@ const thumbOf = path => path.replace("illustrations/", "illustrations/thumbs/");
 function sequence(all) {
   const base = all.filter(s => !isExtra(s)).sort((a, b) => a.order - b.order);
   all.filter(isExtra).sort((a, b) => a.order - b.order).forEach(x => {
+    const before = journey.stops[x.id]?.visitBefore;
+    const anchor = before ? base.findIndex(s => s.id === before) : -1;
+    if (anchor >= 0) { base.splice(anchor, 0, x); return; }
     let i = -1;
     base.forEach((s, k) => { if (s.parent === x.parent && s.branch === "side") i = k; });
     if (i < 0) i = base.findIndex(s => s.id === x.parent);
@@ -83,10 +74,23 @@ function sequence(all) {
 let trailLength = 0;
 const isExtra = s => s.order >= trailLength;
 
+function guidedNeighbor(index, direction) {
+  for (let i = index + direction; i >= 0 && i < stops.length; i += direction) {
+    if (!journey.stops[stops[i].id]?.detour) return i;
+  }
+  return index;
+}
+
+function showsRecord(stop, record) {
+  const entry = journey.stops[stop.id];
+  return !entry?.omitRecords?.includes(record.name || record.claim)
+    && !entry?.omitSpecies?.includes(record.species || record.scientific);
+}
+
 function headline(stop) {
-  const withValue = stop.neuron_counts.find(n => n.value != null);
+  const withValue = stop.neuron_counts.find(n => showsRecord(stop, n) && n.value != null);
   if (withValue) return withValue;
-  return stop.neuron_counts.find(n => n.estimate_text) || null;
+  return stop.neuron_counts.find(n => showsRecord(stop, n) && n.estimate_text) || null;
 }
 
 // ---------- the stop ----------
@@ -146,7 +150,7 @@ function stage(stop, instant) {
     if (r) r.promise.then(() => { if (r.ready && stops[at] === stop) { stage(stop, false); syncFocus(); } });
   }
   if (scene) scene.setFeatured(featuredFor(stop));
-  $("kind").textContent = model.real ? "real anatomy" : "schematic model";
+  $("kind").textContent = model.real ? "Anatomical reconstruction" : "Schematic · enlarged to fit";
   setLabels();
 }
 
@@ -157,7 +161,9 @@ function go(i, instant) {
   const stop = stops[at];
   stage(stop, instant);
   if (stops[at + 1]) loadReal(stops[at + 1].id);   // have the next one waiting
-  document.documentElement.style.setProperty("--bt-progress", (at / (stops.length - 1)).toFixed(3));
+  const routeIndex = guidedStops.indexOf(stop);
+  const progressIndex = routeIndex >= 0 ? routeIndex : guidedStops.indexOf(stops[guidedNeighbor(at, -1)]);
+  document.documentElement.style.setProperty("--bt-progress", (progressIndex / Math.max(1, guidedStops.length - 1)).toFixed(3));
   document.body.dataset.stop = stop.id;
 
   const head = $("head");
@@ -166,12 +172,14 @@ function go(i, instant) {
   head.classList.add("is-in");
   const j = journey.stops[stop.id] || {};
   const partAt = journey.parts.findIndex(p => p.id === j.part);
-  $("era").textContent = partAt < 0 ? "" : `Part ${partAt + 1} of ${journey.parts.length} · ${journey.parts[partAt].title}`;
+  $("era").textContent = j.detour ? "Optional branch" : partAt < 0 ? "" : `Part ${partAt + 1} of ${journey.parts.length} · ${journey.parts[partAt].title}`;
   $("title").textContent = powerOf(stop);
-  $("group").textContent = shortTitle(stop) + " · " + (stop.era_text || era(stop.diverged_mya.value)).replace("≈ ", "").replace(/^B/, "b");
-  $("peek-text").textContent = `${stop.abilities.length} experiments that show it`;
+  const split = journey.stops[stop.id]?.datedSplit;
+  $("group").textContent = split ? split + " · " + era(stop.diverged_mya.value)
+    : shortTitle(stop) + " · " + (stop.era_text || era(stop.diverged_mya.value)).replace("≈ ", "").replace(/^B/, "b");
+  $("peek-text").textContent = "See the takeaway and anatomy";
   closePlate();
-  $("who").innerHTML = stop.exemplars.map((e, i) => e.illustration
+  $("who").innerHTML = stop.exemplars.map((e, i) => !showsRecord(stop, e) ? "" : e.illustration
     ? `<button type="button" class="bt-thumb" data-plate="${i}" aria-label="Show the ${esc(e.common)}">
         <img src="${esc(thumbOf(e.illustration.path))}" alt="" loading="lazy" decoding="async"><span>${esc(e.common)}</span></button>`
     : `<span class="bt-thumb bt-thumb-text"><span>${esc(e.common)}</span></span>`).join("");
@@ -182,10 +190,10 @@ function go(i, instant) {
   drawTabs();
   drawCards(stop);
 
-  $("prev").disabled = at === 0;
-  $("next").disabled = at === stops.length - 1;
+  $("prev").disabled = guidedNeighbor(at, -1) === at;
+  $("next").disabled = guidedNeighbor(at, 1) === at;
   const rail = $("rail");
-  if (rail.holobar && rail.holobar.step !== at + 1) rail.holobar.step = at + 1;
+  if (rail.holobar) rail.holobar.step = progressIndex + 1;
   if (location.hash.slice(1) !== stop.id) history.replaceState(null, "", "#" + stop.id);
   document.title = powerOf(stop) + " · Brain Tree";
 
@@ -200,11 +208,12 @@ function drawCount(stop, instant) {
   const h = headline(stop), n = $("count-n"), u = $("count-u");
   cancelAnimationFrame(countRaf);
   if (!h || h.value == null) {
-    n.textContent = h && /few thousand/.test(h.estimate_text || "") ? "a few thousand" : "not yet counted";
-    u.textContent = h && /few thousand/.test(h.estimate_text || "") ? "neurons" : "";
+    n.textContent = h && /few thousand/.test(h.estimate_text || "") ? "a few thousand" : "";
+    u.textContent = h && /few thousand/.test(h.estimate_text || "") ? "neurons · frog hatchling nervous system" : "";
     return;
   }
-  u.textContent = h.unit || "neurons";
+  u.textContent = stop.id === "jawed-fish" && h.species === "Danio rerio"
+    ? "neurons · larval zebrafish brain" : h.unit || "neurons";
   const approx = h.estimate_text || h.value >= 1e6 ? "≈ " : "";
   if (instant || reduced || h.value === 0) { n.textContent = approx + bigNumber(h.value); return; }
   const t0 = performance.now(), dur = 900, top = Math.log10(h.value + 1);
@@ -220,7 +229,7 @@ function countNote(stop) {
   if (!h) return "";
   if (h.value == null) return h.estimate_text ? `<p class="bt-fine">${esc(h.estimate_text)}</p>` : "";
   const digits = h.value > 0 ? Math.floor(Math.log10(h.value)) + 1 : 0;
-  const where = (h.region || "").split(";")[0].trim();
+  const where = (h.region || "").trim();
   return `<div class="bt-scale" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i${i < digits ? ' class="on"' : ""} style="--i:${i}"></i>`).join("")}</div>
     <p class="bt-fine">${esc(bigNumber(h.value))} ${esc(h.unit || "neurons")}: ${esc(commonName(stop, h.species))}${where ? ", " + esc(where) : ""}.</p>`;
 }
@@ -238,57 +247,65 @@ function dot(region) {
   return `<i class="bt-dot" style="--c:${REGION_COLORS[region] || "#cfe"}"></i>`;
 }
 
+function massComparison(stop) {
+  if (!["jawed-fish", "onto-land"].includes(stop.id)) return "";
+  const specimens = [
+    ["jawed-fish", "Danio rerio", "Zebrafish · 100 days"],
+    ["onto-land", "Xenopus laevis", "Adult African clawed frog"],
+  ];
+  const measurements = specimens.map(([id, species, label]) => ({
+    label, record: stops.find(s => s.id === id)?.brain_dimensions?.find(r =>
+      r.species === species && r.region.toLowerCase() === "whole brain" && typeof r.mass_g === "number")
+  }));
+  if (measurements.some(m => !m.record)) return "";
+  const max = Math.max(...measurements.map(m => m.record.mass_g));
+  const rows = measurements.map(({label, record}) => `<div class="bt-mass-row">
+    <span>${esc(label)} · <a href="${esc(record.url)}" target="_blank" rel="noopener">≈ ${Math.round(record.mass_g * 1000)} mg</a></span>
+    <span class="bt-mass-track" aria-hidden="true"><span style="width:${record.mass_g / max * 100}%"></span></span>
+  </div>`).join("");
+  return `<details><summary>Compare measured brain sizes</summary>
+    <p class="bt-fine">Whole-brain mass in two published samples</p>${rows}
+    <p class="bt-fine">The bars share a mass scale. The 3D schematics use their own display sizes.</p>
+  </details>`;
+}
+
 function cardsFor(stop) {
-  if (tab === "story") {
-    const d = stop.diverged_mya;
-    const cut = stop.summary.search(/[.!?] /);
-    const first = cut < 0 ? stop.summary : stop.summary.slice(0, cut + 1), rest = cut < 0 ? "" : stop.summary.slice(cut + 2);
-    const dated = stop.era_note || `The date is for this branch point: ${d.node}, ${Math.round(d.min)} to ${Math.round(d.max)} million years ago.`;
+  if (tab === HOME_TAB) {
+    const entry = journey.stops[stop.id];
+    const links = (entry?.source_ids || []).map(id => sources.find(s => s.id === id))
+      .filter(Boolean).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.citation)}</a></li>`).join("");
     return [`<article class="holopanel bt-card bt-card-story">
-      <p class="bt-lede">${esc(first)}</p>
-      ${rest ? `<p class="bt-rest">${esc(rest)}</p>` : ""}
-      ${countNote(stop)}
-      ${brainMass(stop) ? `<p class="bt-tags"><span class="bt-tag">${esc(brainMass(stop))}</span></p>` : ""}
-      <p class="bt-fine">${esc(dated)}</p>
+      <p class="bt-lede">${esc(entry?.takeaway || stop.summary)}</p>
+      ${massComparison(stop)}
+      ${stop.id === "early-mammals" ? `<p><a class="bt-link" href="./mouse/">Explore the mouse brain ↗</a></p>` : ""}
+      ${links ? `<details><summary>Evidence for this takeaway</summary><ul>${links}</ul></details>` : ""}
     </article>`];
   }
   if (tab === "new") {
-    return stop.structures.map((s, i) => `<article class="holopanel bt-card" data-struct="${i}">
+    const preferred = journey.stops[stop.id]?.partsFirst || [];
+    const rank = name => preferred.includes(name) ? preferred.indexOf(name) : preferred.length;
+    return stop.structures.map((s, i) => ({s, i})).filter(({s}) => showsRecord(stop, s))
+      .sort((a, b) => rank(a.s.name) - rank(b.s.name)).map(({s, i}) => `<article class="holopanel bt-card" data-struct="${i}">
       <h3>${dot(s.region)}${esc(s.name)}</h3>
       <p>${esc(s.description)}</p>
+      ${s.origin_scope ? `<details><summary>Evolution and evidence</summary><p>${esc(s.origin_scope)}</p></details>` : ""}
       <p class="bt-tags">${s.origin ? `<span class="bt-tag bt-tag-${s.origin}">${ORIGIN[s.origin]}</span>` : `<span class="bt-tag">origin unknown</span>`}${conf(s.confidence)}</p>
     </article>`);
   }
-  if (tab === "does") {
-    return stop.abilities.map(a => {
-      const linked = (a.linked_structures || []).map(n => stop.structures.findIndex(s => s.name === n)).filter(i => i >= 0);
-      const first = linked.length ? stop.structures[linked[0]] : null;
-      return `<article class="holopanel bt-card"${linked.length ? ` data-struct="${linked[0]}"` : ""}>
-        <h3>${first ? dot(first.region) : ""}${esc(a.name)}</h3>
-        <p>${esc(a.description)}</p>
-        <p class="bt-tags">${first ? `<span class="bt-tag">uses: ${esc(first.name.toLowerCase())}</span>` : ""}${conf(a.confidence)}</p>
-      </article>`;
-    });
+  const sections = [];
+  function section(label, html) {
+    if (html) sections.push(`<details><summary>${esc(label)}</summary>${html}</details>`);
   }
-  if (tab === "twist") {
-    return stop.nuances.map(n => `<article class="holopanel bt-card bt-card-twist">
-      <p class="bt-kicker">${TWIST[n.type] || n.type}</p>
-      <h3>${n.type === "debate" ? esc(n.claim) : "“" + esc(n.claim) + "”"}</h3>
-      <p>${esc(n.reality)}</p>
-    </article>`);
-  }
-  const c = stop.connectome, q = stop.open_question, out = [];
-  out.push(`<article class="holopanel bt-card">
-    <p class="bt-kicker">wiring diagram</p>
-    <h3>${MAPPED[c.status] || "Mapping status unclear"}</h3>
-    <p>${esc(c.description || "")}</p>
-    <p class="bt-tags">${(c.projects || []).map(p => `<a class="bt-tag bt-link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)} ${p.year || ""}</a>`).join("")}</p>
-  </article>`);
-  if (q && q.text) out.push(`<article class="holopanel bt-card bt-card-twist">
-    <p class="bt-kicker">still unknown</p>
-    <h3>${esc(q.text)}</h3>
-  </article>`);
-  return out;
+  section("Experiments", stop.abilities.filter(a => showsRecord(stop, a)).map(a => `<p><b>${esc(a.name)}</b><br>${esc(a.description)} ${conf(a.confidence)}</p>`).join(""));
+  section("Debates and exceptions", stop.nuances.filter(n => showsRecord(stop, n)).map(n => `<p><b>${esc(n.claim)}</b><br>${esc(n.reality)}</p>`).join(""));
+  const c = stop.connectome;
+  section("Wiring diagrams", `<p>${esc(c.description || MAPPED[c.status] || "Mapping status unclear")}</p>` +
+    (c.projects || []).map(p => `<p><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)} ${p.year || ""}</a></p>`).join(""));
+  if (stop.open_question?.text) section("Open question", `<p>${esc(stop.open_question.text)}</p>`);
+  const d = stop.diverged_mya;
+  const date = stop.era_note || (d ? `${d.node}, ${Math.round(d.min)} to ${Math.round(d.max)} million years ago.` : "");
+  section("Dates and measurements", `<p>${esc(date)}</p>${countNote(stop)}`);
+  return [`<article class="holopanel bt-card bt-card-story">${sections.join("")}</article>`];
 }
 
 function drawCards(stop) {
@@ -357,7 +374,7 @@ function setLabels() {
     const list = groups[name], m = list[Math.floor(list.length * 0.3)];
     picks.push({ name, region: m.region, x: m.x, y: m.y, z: m.z, r: 0.05 });
   });
-  labels = picks.slice(0, 5);
+  labels = picks.slice(0, matchMedia("(max-width: 600px)").matches ? 3 : 5);
   $("labels").innerHTML = labels.map(l =>
     `<span class="bt-label" style="--c:${REGION_COLORS[l.region]}">${esc(l.name)}</span>`).join("");
   $("labels").classList.remove("is-in");
@@ -369,6 +386,7 @@ function placeLabels() {
   if (!scene || !labels.length || document.hidden) return;
   const els = $("labels").children;
   const pts = labels.map(l => scene.toScreen(l.x, l.y, l.z));
+  const bounds = $("frame").getBoundingClientRect();
   // small parts get a label beside them on a stem, alternating above and
   // below from left to right; a big part carries its label on itself
   const order = pts.map((p, i) => i).sort((a, b) => pts[a].x - pts[b].x);
@@ -380,8 +398,10 @@ function placeLabels() {
     let y = p.y + dy;
     const w = els[i].offsetWidth || 80;
     placed.forEach(q => { if (Math.abs(q.x - p.x) < (q.w + w) / 2 + 6 && Math.abs(q.y - y) < 24) y += (up ? -26 : 26); });
-    placed.push({ x: p.x, y, w });
-    els[i].style.transform = `translate(${p.x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+    const x = Math.max(bounds.left + w / 2 + 6, Math.min(p.x, bounds.right - w / 2 - 6));
+    y = Math.max(bounds.top + 30, Math.min(y, bounds.bottom - 20));
+    placed.push({ x, y, w });
+    els[i].style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
     els[i].dataset.side = big ? "on" : up ? "up" : "down";
     els[i].style.setProperty("--stem", Math.max(4, Math.abs(y - p.y) - rpx * 0.5 - 10).toFixed(0) + "px");
   });
@@ -428,7 +448,7 @@ function onPick(hit) {
   const stop = stops[at];
   let i = hit.struct ? stop.structures.findIndex(s => s.name === hit.struct) : -1;
   if (i < 0 && !model.real) i = stop.structures.findIndex(s => s.region === hit.region);
-  if (i < 0) return;
+  if (i < 0 || !showsRecord(stop, stop.structures[i])) return;
   setOpen(true);
   if (tab !== "new") pickTab("new");
   const card = $("cards").querySelector(`[data-struct="${i}"]`);
@@ -459,7 +479,7 @@ function drawTree() {
     nodes += `<g class="bt-node${s.seq === at ? " is-here" : ""}" data-go="${s.seq}" tabindex="0" role="button" aria-label="${esc(powerOf(s))}, ${esc(shortTitle(s))}">
       <circle cx="${x}" cy="${y}" r="20" class="hit"/><circle cx="${x}" cy="${y}" r="${s.seq === at ? 9 : 6.5}" class="pip"/>
       <text x="${tx}" y="${y - 2}" text-anchor="${anchor}">${esc(powerOf(s))}</text>
-      <text x="${tx}" y="${y + 12}" text-anchor="${anchor}" class="sub">${esc(shortTitle(s).toLowerCase())}</text></g>`;
+      <text x="${tx}" y="${y + 12}" text-anchor="${anchor}" class="sub">${esc(shortTitle(s).toLowerCase())}${journey.stops[s.id]?.detour ? " · optional" : ""}</text></g>`;
   });
   $("tree").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Branching tree of the stops">
     <defs><linearGradient id="bt-grad" gradientUnits="userSpaceOnUse" x1="0" y1="${H}" x2="0" y2="0">
@@ -475,11 +495,17 @@ function drawSources() {
     if (Array.isArray(o.source_ids)) o.source_ids.forEach(i => ids.add(i));
     if (o.source_id) ids.add(o.source_id);
     Object.values(o).forEach(walk);
-  })(stop);
+  })({ ...stop, structures: stop.structures.filter(r => showsRecord(stop, r)),
+    abilities: stop.abilities.filter(r => showsRecord(stop, r)), nuances: stop.nuances.filter(r => showsRecord(stop, r)),
+    references: (stop.references || []).filter(r => showsRecord(stop, r)),
+    brain_dimensions: (stop.brain_dimensions || []).filter(r => showsRecord(stop, r)),
+    neuron_counts: stop.neuron_counts.filter(r => showsRecord(stop, r)) });
+  (journey.stops[stop.id]?.source_ids || []).forEach(id => ids.add(id));
+  (journey.stops[stop.id]?.omitSources || []).forEach(id => ids.delete(id));
   const byId = Object.fromEntries(sources.map(s => [s.id, s]));
   const list = [...ids].map(i => byId[i]).filter(Boolean).sort((a, b) => a.citation.localeCompare(b.citation));
   $("src-note").textContent = `${list.length} papers behind “${powerOf(stop)}” (${shortTitle(stop).toLowerCase()}).`;
-  const refs = stop.references || [];
+  const refs = (stop.references || []).filter(r => showsRecord(stop, r));
   $("refs-h").hidden = !refs.length;
   const credits = model.real ? model.real.credits : [];
   $("model-h").hidden = !credits.length;
@@ -512,6 +538,7 @@ async function start() {
   trailLength = Math.max(...data.stops.filter(s => s.branch === "trunk").map(s => s.order)) + 1;
   finaleId = data.stops.filter(s => s.branch === "trunk").sort((a, b) => b.order - a.order)[0].id;
   stops = sequence(data.stops.slice());
+  guidedStops = stops.filter(s => !journey.stops[s.id]?.detour);
   sources = data.sources;
 
   scene = createScene($("stage"), { reduced, onPick });
@@ -519,14 +546,15 @@ async function start() {
   if (!scene) document.body.classList.add("no-webgl");
 
   const rail = $("rail");
-  rail.setAttribute("data-steps", stops.length);
+  rail.setAttribute("data-steps", guidedStops.length);
   rail.addEventListener("holobar:change", e => {
     const n = (e.detail && e.detail.step) || +rail.getAttribute("data-step");
-    if (n - 1 !== at) go(n - 1);
+    const target = guidedStops[n - 1];
+    if (target && target.seq !== at) go(target.seq);
   });
 
-  $("prev").addEventListener("click", () => go(at - 1));
-  $("next").addEventListener("click", () => go(at + 1));
+  $("prev").addEventListener("click", () => go(guidedNeighbor(at, -1)));
+  $("next").addEventListener("click", () => go(guidedNeighbor(at, 1)));
   $("tabs").addEventListener("click", e => {
     const b = e.target.closest("[data-tab]");
     if (b) pickTab(b.dataset.tab);
@@ -538,7 +566,7 @@ async function start() {
   }, { passive: true });
   $("cards").addEventListener("click", e => {
     const c = e.target.closest(".bt-card");
-    if (!c || e.target.closest("a")) return;
+    if (!c || e.target.closest("a, details")) return;
     c.scrollIntoView({ behavior: reduced ? "auto" : "smooth", inline: "center", block: "nearest" });
     if (c.dataset.struct != null && scene) scene.kick(stops[at].structures[+c.dataset.struct].name);
   });
@@ -556,7 +584,7 @@ async function start() {
   info.addEventListener("pointerup", e => {
     if (sx == null) return;
     const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) go(at + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) go(guidedNeighbor(at, dx < 0 ? 1 : -1));
     else if (Math.abs(dy) > 30) setOpen(dy < 0);
   });
   $("grip").addEventListener("click", () => setOpen(!sheetOpen));
@@ -565,8 +593,8 @@ async function start() {
 
   document.addEventListener("keydown", e => {
     if (e.target.closest && e.target.closest(".holobar, dialog, .bt-cards")) return;
-    if (e.key === "ArrowRight") go(at + 1);
-    else if (e.key === "ArrowLeft") go(at - 1);
+    if (e.key === "ArrowRight") go(guidedNeighbor(at, 1));
+    else if (e.key === "ArrowLeft") go(guidedNeighbor(at, -1));
   });
 
   $("open-tree").addEventListener("click", () => { drawTree(); $("tree-sheet").showModal(); });
