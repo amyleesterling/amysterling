@@ -742,7 +742,7 @@
         }
       ],
       "diverged_mya": {
-        "value": 642.0,
+        "value": 642,
         "min": 595.7,
         "max": 688.3,
         "node": "Crown bilaterians; shared ancestral context for the trail",
@@ -2327,6 +2327,17 @@
           "source_ids": [
             "lampA"
           ]
+        },
+        {
+          "name": "Hypothalamus and pituitary",
+          "region": "diencephalon",
+          "origin": null,
+          "description": "Lampreys already link brain activity to hormones. The hypothalamus sends a chemical signal to the pituitary gland, which helps regulate reproduction. Hormones let the brain influence organs beyond its own nerve circuits.",
+          "confidence": "well supported",
+          "source_ids": [
+            "btLampHormones"
+          ],
+          "evidence_quote": "central regulator of lamprey reproductive physiology"
         }
       ],
       "abilities": [
@@ -2676,23 +2687,28 @@
           "name": "Myelin",
           "region": "cellular",
           "origin": "new",
-          "description": "In jawed vertebrates, support cells wrap nerve fibers in compact layers of insulation. This entry dates the vertebrate version of the wrap.",
+          "description": "Support cells wrap nerve fibers in insulation. The signal is refreshed at gaps in the wrap, moving quickly along a thin fiber. Compact vertebrate myelin is found in jawed vertebrates. Some invertebrates evolved similar wraps independently.",
           "confidence": "well supported",
-          "evidence_quote": "in ancestors of the living cartilaginous fishes",
+          "evidence_quote": "increase conduction speeds along axons of relatively small caliber",
           "source_ids": [
-            "myelin"
-          ]
+            "myelin",
+            "btRapid"
+          ],
+          "origin_scope": "Lampreys and hagfish lack compact vertebrate myelin. Fast signals can also travel along wider nerve fibers, which take up more room. Speed is the benefit. The exact pressures behind its origin remain uncertain."
         },
         {
           "name": "Layered cerebellum",
           "region": "cerebellum",
           "origin": "elaborated",
-          "description": "Two signature types of cerebellar neuron develop in distinct places. The shared layout is recognizable across living jawed vertebrates.",
+          "description": "In much of the adult zebrafish cerebellum, three layers separate tiny granule cells, large Purkinje cells, and a surface zone where their branches connect. Some other parts of the zebrafish cerebellum arrange these cells differently.",
           "confidence": "well supported",
           "evidence_quote": "shared in all extant jawed vertebrates",
           "source_ids": [
-            "cer2"
-          ]
+            "cer2",
+            "btFishLayers",
+            "cer3"
+          ],
+          "origin_scope": "Sugahara and colleagues found some shared developmental machinery in jawless vertebrates. Lamanna and colleagues did not find clear mature counterparts of the characteristic cell types in lamprey."
         },
         {
           "name": "Spatial-memory forebrain",
@@ -2736,6 +2752,18 @@
             "eFish"
           ],
           "origin_scope": "The observation is documented. The available evidence does not date the origin of this particular feature."
+        },
+        {
+          "name": "Hindbrain",
+          "region": "hindbrain",
+          "origin": "elaborated",
+          "description": "The lamprey already has a hindbrain that sends movement commands to the spinal cord. The rounded cerebellum above the brainstem is the conspicuous addition in this comparison. It develops from the front of the hindbrain.",
+          "confidence": "well supported",
+          "source_ids": [
+            "lampA",
+            "cer2"
+          ],
+          "evidence_quote": "downstream reticulospinal circuits"
         }
       ],
       "abilities": [
@@ -3018,7 +3046,7 @@
             "atlas10f46bc5"
           ],
           "stage": "Age unspecified; body mass about 9 kg",
-          "mass_g": 9.0
+          "mass_g": 9
         },
         {
           "species": "Danio rerio",
@@ -3069,7 +3097,7 @@
       "diverged_mya": {
         "value": 346.1,
         "min": 338.2,
-        "max": 354.0,
+        "max": 354,
         "node": "Crown tetrapods; amphibian versus amniote lineages",
         "value_basis": "Midpoint of the published composite interval, table 1; millions of years.",
         "confidence": "well supported",
@@ -3388,7 +3416,7 @@
       ],
       "diverged_mya": {
         "value": 324.8,
-        "min": 318.0,
+        "min": 318,
         "max": 331.5,
         "node": "Crown amniotes; reptile and mammal lineages",
         "value_basis": "Midpoint of the published composite interval, table 1; millions of years.",
@@ -5217,7 +5245,7 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6499874/",
           "length_mm": 174.9,
           "length_sd_mm": 7.6,
-          "width_mm": 134.0,
+          "width_mm": 134,
           "width_sd_mm": 5.6,
           "height_mm": 117.7,
           "height_sd_mm": 5,
@@ -7314,6 +7342,30 @@
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6499874/",
       "id": "atlas41e229c9",
       "type": "primary"
+    },
+    {
+      "id": "btRapid",
+      "citation": "Hartline DK, Colman DR (2007). Rapid conduction and the evolution of giant axons and myelinated fibers. Current Biology.",
+      "doi": "10.1016/j.cub.2006.11.042",
+      "url": "https://docs.backyardbrains.com/assets/files/Hartline_Colman_2007_MyelinReview-927546fcc5943940cc14db122cb42091.pdf",
+      "year": 2007,
+      "type": "review"
+    },
+    {
+      "id": "btFishLayers",
+      "citation": "Bae YK et al. (2009). Anatomy of zebrafish cerebellum and screen for mutations affecting its development. Developmental Biology.",
+      "doi": "10.1016/j.ydbio.2009.04.013",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0012160609002450/pdf",
+      "year": 2009,
+      "type": "primary"
+    },
+    {
+      "id": "btLampHormones",
+      "citation": "Sower SA (2013). Integrative neuro-endocrine pathways in the control of reproduction in lamprey: a brief review. Frontiers in Endocrinology.",
+      "doi": "10.3389/fendo.2013.00151",
+      "url": "https://www.frontiersin.org/journals/endocrinology/articles/10.3389/fendo.2013.00151/full",
+      "year": 2013,
+      "type": "review"
     }
   ]
 }
