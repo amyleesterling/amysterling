@@ -213,7 +213,8 @@
       "power": "Recognize an identity across images",
       "takeaway": "Different pictures of the same person can activate the same neuron deep in the human temporal lobe. What those pictures share is an identity, even as the image reaching the eyes changes.",
       "source_ids": [
-        "humanMem"
+        "humanMem",
+        "btPrimateMRI"
       ],
       "omitRecords": [
         "Action-responsive motor cortex",
@@ -225,7 +226,9 @@
       "omitSources": [
         "macaqueA",
         "macaque"
-      ]
+      ],
+      "comparison": "In the same MRI comparison, humans had the largest share of prefrontal white matter among the three species sampled. That is a difference in proportions of shared anatomy.",
+      "prefrontalComparison": true
     },
     "silicon-brains": {
       "part": "minds",
@@ -234,6 +237,61 @@
       "source_ids": [
         "lecun"
       ]
+    },
+    "tree-shrews": {
+      "part": "learn",
+      "power": "A mammal on a nearby branch",
+      "takeaway": "A tree shrew is a close relative of primates. Its MRI atlas shows a mix of features: the cerebellum resembles primates in some measures, while the hippocampus follows a size pattern more like that of rodents.",
+      "source_ids": [
+        "btShrewMRI"
+      ],
+      "visitBefore": "primates-and-humans",
+      "evidenceView": {
+        "label": "MRI atlas",
+        "url": "https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.3003773#pbio.3003773.g001"
+      }
+    },
+    "lemurs": {
+      "part": "learn",
+      "power": "Pay attention to what others can see",
+      "takeaway": "Ring-tailed lemurs used visual information about what another individual could see when deciding where to approach food. This behavior shows up on the lemur branch of the primate tree, too.",
+      "source_ids": [
+        "btLemurGaze"
+      ],
+      "visitBefore": "primates-and-humans",
+      "evidenceView": {
+        "label": "Behavior study",
+        "url": "https://link.springer.com/article/10.1007/s10071-013-0705-0"
+      }
+    },
+    "monkeys": {
+      "part": "learn",
+      "power": "Find a shared frontal region",
+      "takeaway": "MRI maps identify a prefrontal region in both macaques and humans. It lies toward the front of the cortex. The comparison lets us ask how the proportions of a shared region vary across primates.",
+      "source_ids": [
+        "btPrimateMRI"
+      ],
+      "visitBefore": "primates-and-humans",
+      "evidenceView": {
+        "label": "Comparative MRI figures",
+        "url": "https://www.pnas.org/doi/10.1073/pnas.1721653115"
+      },
+      "comparison": "Compared with the tree shrew atlas, this stop focuses on a different question: how much of the brain’s wiring lies under the frontal cortex? The MRI comparison tracks that question from macaques to apes and humans.",
+      "prefrontalComparison": true
+    },
+    "great-apes": {
+      "part": "learn",
+      "power": "Compare the wiring under the frontal cortex",
+      "takeaway": "In one MRI comparison, the white matter beneath the prefrontal cortex made up 7% of all cortical white matter in chimpanzees, versus 5% in macaques and 12% in humans. White matter is mostly bundles of nerve fibers.",
+      "source_ids": [
+        "btPrimateMRI"
+      ],
+      "visitBefore": "primates-and-humans",
+      "evidenceView": {
+        "label": "Comparative MRI figures",
+        "url": "https://www.pnas.org/doi/10.1073/pnas.1721653115"
+      },
+      "prefrontalComparison": true
     }
   }
 }
