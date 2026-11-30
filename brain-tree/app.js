@@ -9,11 +9,9 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 const TABS = [
-  { id: "does", label: "Powers" },
-  { id: "new", label: "Parts" },
-  { id: "story", label: "Story" },
-  { id: "twist", label: "Plot twists" },
-  { id: "map", label: "Mapped?" },
+  { id: "takeaway", label: "Takeaway" },
+  { id: "new", label: "Anatomy" },
+  { id: "research", label: "Research" },
 ];
 const ORIGIN = {
   new: "new here",
@@ -28,11 +26,10 @@ const REGION_NAMES = {
   cerebral_ganglia: "brain", optic_lobe: "visual lobe", mushroom_body: "mushroom body",
   central_complex: "compass", vertical_lobe: "memory lobe", nerve_net: "nerve net",
 };
-const TWIST = { myth: "myth", debate: "open debate", exception: "exception" };
 const MAPPED = { complete: "Fully mapped", partial: "Partly mapped", none: "Not mapped yet" };
 
 let data, stops, sources, scene, model;
-const HOME_TAB = "does";
+const HOME_TAB = "takeaway";
 let journey = { parts: [], stops: {} };
 let at = 0, tab = HOME_TAB, finaleDone = false, hintGone = false, finaleId = "";
 
@@ -55,15 +52,6 @@ function commonName(stop, scientific) {
 }
 const shortTitle = stop => stop.title.split(":")[0];
 const powerOf = stop => (journey.stops[stop.id] || {}).power || shortTitle(stop);
-function mass(g) {
-  if (g >= 1000) return trim(g / 1000) + " kg";
-  if (g >= 1) return trim(g) + " g";
-  return trim(g * 1000) + " mg";
-}
-function brainMass(stop) {
-  const m = (stop.brain_dimensions || []).find(d => d.mass_g != null);
-  return m ? `brain ≈ ${mass(m.mass_g)} · ${commonName(stop, m.species).toLowerCase()}` : "";
-}
 const thumbOf = path => path.replace("illustrations/", "illustrations/thumbs/");
 
 // Stops are walked in tree order. Optional side branches added later carry
@@ -205,7 +193,7 @@ function drawCount(stop, instant) {
   const h = headline(stop), n = $("count-n"), u = $("count-u");
   cancelAnimationFrame(countRaf);
   if (!h || h.value == null) {
-    n.textContent = h && /few thousand/.test(h.estimate_text || "") ? "a few thousand" : "not yet counted";
+    n.textContent = h && /few thousand/.test(h.estimate_text || "") ? "a few thousand" : "";
     u.textContent = h && /few thousand/.test(h.estimate_text || "") ? "neurons" : "";
     return;
   }
@@ -225,7 +213,7 @@ function countNote(stop) {
   if (!h) return "";
   if (h.value == null) return h.estimate_text ? `<p class="bt-fine">${esc(h.estimate_text)}</p>` : "";
   const digits = h.value > 0 ? Math.floor(Math.log10(h.value)) + 1 : 0;
-  const where = (h.region || "").split(";")[0].trim();
+  const where = (h.region || "").trim();
   return `<div class="bt-scale" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i${i < digits ? ' class="on"' : ""} style="--i:${i}"></i>`).join("")}</div>
     <p class="bt-fine">${esc(bigNumber(h.value))} ${esc(h.unit || "neurons")}: ${esc(commonName(stop, h.species))}${where ? ", " + esc(where) : ""}.</p>`;
 }
@@ -244,17 +232,13 @@ function dot(region) {
 }
 
 function cardsFor(stop) {
-  if (tab === "story") {
-    const d = stop.diverged_mya;
-    const cut = stop.summary.search(/[.!?] /);
-    const first = cut < 0 ? stop.summary : stop.summary.slice(0, cut + 1), rest = cut < 0 ? "" : stop.summary.slice(cut + 2);
-    const dated = stop.era_note || `The date is for this branch point: ${d.node}, ${Math.round(d.min)} to ${Math.round(d.max)} million years ago.`;
+  if (tab === HOME_TAB) {
+    const entry = journey.stops[stop.id];
+    const links = (entry?.source_ids || []).map(id => sources.find(s => s.id === id))
+      .filter(Boolean).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.citation)}</a></li>`).join("");
     return [`<article class="holopanel bt-card bt-card-story">
-      <p class="bt-lede">${esc(first)}</p>
-      ${rest ? `<p class="bt-rest">${esc(rest)}</p>` : ""}
-      ${countNote(stop)}
-      ${brainMass(stop) ? `<p class="bt-tags"><span class="bt-tag">${esc(brainMass(stop))}</span></p>` : ""}
-      <p class="bt-fine">${esc(dated)}</p>
+      <p class="bt-lede">${esc(entry?.takeaway || stop.summary)}</p>
+      ${links ? `<details><summary>Evidence for this takeaway</summary><ul>${links}</ul></details>` : ""}
     </article>`];
   }
   if (tab === "new") {
@@ -264,36 +248,20 @@ function cardsFor(stop) {
       <p class="bt-tags">${s.origin ? `<span class="bt-tag bt-tag-${s.origin}">${ORIGIN[s.origin]}</span>` : `<span class="bt-tag">origin unknown</span>`}${conf(s.confidence)}</p>
     </article>`);
   }
-  if (tab === "does") {
-    return stop.abilities.map(a => {
-      const linked = (a.linked_structures || []).map(n => stop.structures.findIndex(s => s.name === n)).filter(i => i >= 0);
-      const first = linked.length ? stop.structures[linked[0]] : null;
-      return `<article class="holopanel bt-card"${linked.length ? ` data-struct="${linked[0]}"` : ""}>
-        <h3>${first ? dot(first.region) : ""}${esc(a.name)}</h3>
-        <p>${esc(a.description)}</p>
-        <p class="bt-tags">${first ? `<span class="bt-tag">uses: ${esc(first.name.toLowerCase())}</span>` : ""}${conf(a.confidence)}</p>
-      </article>`;
-    });
+  const sections = [];
+  function section(label, html) {
+    if (html) sections.push(`<details><summary>${esc(label)}</summary>${html}</details>`);
   }
-  if (tab === "twist") {
-    return stop.nuances.map(n => `<article class="holopanel bt-card bt-card-twist">
-      <p class="bt-kicker">${TWIST[n.type] || n.type}</p>
-      <h3>${n.type === "debate" ? esc(n.claim) : "“" + esc(n.claim) + "”"}</h3>
-      <p>${esc(n.reality)}</p>
-    </article>`);
-  }
-  const c = stop.connectome, q = stop.open_question, out = [];
-  out.push(`<article class="holopanel bt-card">
-    <p class="bt-kicker">wiring diagram</p>
-    <h3>${MAPPED[c.status] || "Mapping status unclear"}</h3>
-    <p>${esc(c.description || "")}</p>
-    <p class="bt-tags">${(c.projects || []).map(p => `<a class="bt-tag bt-link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)} ${p.year || ""}</a>`).join("")}</p>
-  </article>`);
-  if (q && q.text) out.push(`<article class="holopanel bt-card bt-card-twist">
-    <p class="bt-kicker">still unknown</p>
-    <h3>${esc(q.text)}</h3>
-  </article>`);
-  return out;
+  section("Experiments", stop.abilities.map(a => `<p><b>${esc(a.name)}</b><br>${esc(a.description)} ${conf(a.confidence)}</p>`).join(""));
+  section("Debates and exceptions", stop.nuances.map(n => `<p><b>${esc(n.claim)}</b><br>${esc(n.reality)}</p>`).join(""));
+  const c = stop.connectome;
+  section("Wiring diagrams", `<p>${esc(c.description || MAPPED[c.status] || "Mapping status unclear")}</p>` +
+    (c.projects || []).map(p => `<p><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)} ${p.year || ""}</a></p>`).join(""));
+  if (stop.open_question?.text) section("Open question", `<p>${esc(stop.open_question.text)}</p>`);
+  const d = stop.diverged_mya;
+  const date = stop.era_note || (d ? `${d.node}, ${Math.round(d.min)} to ${Math.round(d.max)} million years ago.` : "");
+  section("Dates and measurements", `<p>${esc(date)}</p>${countNote(stop)}`);
+  return [`<article class="holopanel bt-card bt-card-story">${sections.join("")}</article>`];
 }
 
 function drawCards(stop) {
@@ -543,7 +511,7 @@ async function start() {
   }, { passive: true });
   $("cards").addEventListener("click", e => {
     const c = e.target.closest(".bt-card");
-    if (!c || e.target.closest("a")) return;
+    if (!c || e.target.closest("a, details")) return;
     c.scrollIntoView({ behavior: reduced ? "auto" : "smooth", inline: "center", block: "nearest" });
     if (c.dataset.struct != null && scene) scene.kick(stops[at].structures[+c.dataset.struct].name);
   });
