@@ -4939,8 +4939,8 @@
       "order": 13,
       "branch": "trunk",
       "parent": "mammal-radiations",
-      "title": "Primates and humans",
-      "clade": "Primates: apes and Old World monkeys",
+      "title": "Humans",
+      "clade": "Homo sapiens",
       "exemplars": [
         {
           "common": "Rhesus macaque",
@@ -6036,6 +6036,157 @@
         }
       ],
       "optional": true
+    },
+    {
+      "id": "tree-shrews",
+      "order": 17,
+      "branch": "side",
+      "parent": "early-mammals",
+      "title": "Tree shrews",
+      "clade": "Scandentia",
+      "era_text": "Scandentia",
+      "exemplars": [
+        {
+          "common": "Northern tree shrew",
+          "scientific": "Tupaia belangeri"
+        }
+      ],
+      "summary": "A tree shrew is a close relative of primates. Its MRI atlas shows a mix of features: the cerebellum resembles primates in some measures, while the hippocampus follows a size pattern more like that of rodents.",
+      "structures": [
+        {
+          "name": "Cerebellum",
+          "region": "cerebellum",
+          "description": "The cerebellum at the back of the tree shrew brain has patterns in its long-distance wiring that resemble those seen in primates.",
+          "source_ids": [
+            "btShrewMRI"
+          ],
+          "evidence_quote": "connectivity gradients recapitulating those of primates",
+          "confidence": "single study"
+        }
+      ],
+      "abilities": [],
+      "nuances": [],
+      "inherited": [],
+      "references": [],
+      "neuron_counts": [],
+      "brain_dimensions": [],
+      "connectome": {
+        "status": null,
+        "description": "See the linked study for the evidence shown at this stop."
+      }
+    },
+    {
+      "id": "lemurs",
+      "order": 18,
+      "branch": "side",
+      "parent": "early-mammals",
+      "title": "Lemurs",
+      "clade": "Strepsirrhini",
+      "era_text": "Strepsirrhini",
+      "exemplars": [
+        {
+          "common": "Ring-tailed lemur",
+          "scientific": "Lemur catta"
+        }
+      ],
+      "summary": "Ring-tailed lemurs used visual information about what another individual could see when deciding where to approach food. This behavior shows up on the lemur branch of the primate tree, too.",
+      "structures": [],
+      "abilities": [
+        {
+          "name": "Use another individual’s visual perspective",
+          "description": "Ring-tailed lemurs used visual information about what another individual could see when deciding where to approach food. This behavior shows up on the lemur branch of the primate tree, too.",
+          "source_ids": [
+            "btLemurGaze"
+          ],
+          "evidence_quote": "sensitive to the visual and auditory perception of others",
+          "confidence": "single study"
+        }
+      ],
+      "nuances": [],
+      "inherited": [],
+      "references": [],
+      "neuron_counts": [],
+      "brain_dimensions": [],
+      "connectome": {
+        "status": null,
+        "description": "See the linked study for the evidence shown at this stop."
+      }
+    },
+    {
+      "id": "monkeys",
+      "order": 19,
+      "branch": "side",
+      "parent": "early-mammals",
+      "title": "Monkeys",
+      "clade": "Cercopithecoidea",
+      "era_text": "Cercopithecoidea",
+      "exemplars": [
+        {
+          "common": "Rhesus macaque",
+          "scientific": "Macaca mulatta"
+        }
+      ],
+      "summary": "MRI maps identify a prefrontal region in both macaques and humans. It lies toward the front of the cortex. The comparison lets us ask how the proportions of a shared region vary across primates.",
+      "structures": [
+        {
+          "name": "Prefrontal cortex",
+          "region": "neocortex",
+          "description": "The MRI comparison used surface maps to estimate how much tissue belongs to the prefrontal region. The numbers depend on where researchers draw that region’s boundary.",
+          "source_ids": [
+            "btPrimateMRI"
+          ],
+          "evidence_quote": "MRI-derived cortical surfaces",
+          "confidence": "single study"
+        }
+      ],
+      "abilities": [],
+      "nuances": [],
+      "inherited": [],
+      "references": [],
+      "neuron_counts": [],
+      "brain_dimensions": [],
+      "connectome": {
+        "status": null,
+        "description": "See the linked study for the evidence shown at this stop."
+      }
+    },
+    {
+      "id": "great-apes",
+      "order": 20,
+      "branch": "side",
+      "parent": "early-mammals",
+      "title": "Other great apes",
+      "clade": "Hominidae",
+      "era_text": "Hominidae",
+      "exemplars": [
+        {
+          "common": "Chimpanzee",
+          "scientific": "Pan troglodytes"
+        }
+      ],
+      "summary": "In one MRI comparison, the white matter beneath the prefrontal cortex made up 7% of all cortical white matter in chimpanzees, versus 5% in macaques and 12% in humans. White matter is mostly bundles of nerve fibers.",
+      "structures": [
+        {
+          "name": "Prefrontal white matter",
+          "region": "neocortex",
+          "description": "White matter under the prefrontal cortex contains bundles of fibers. The MRI comparison measures the share of white matter here. It does not measure a cognitive ability.",
+          "source_ids": [
+            "btPrimateMRI"
+          ],
+          "evidence_quote": "a larger fraction of total white matter",
+          "confidence": "single study"
+        }
+      ],
+      "abilities": [],
+      "nuances": [],
+      "inherited": [],
+      "references": [],
+      "neuron_counts": [],
+      "brain_dimensions": [],
+      "connectome": {
+        "status": null,
+        "description": "See the linked study for the evidence shown at this stop."
+      }
     }
   ],
   "sources": [
@@ -7406,6 +7557,30 @@
       "url": "https://www.weizmann.ac.il/brain-sciences/labs/ulanovsky/sites/brain-sciences.labs.ulanovsky/files/2024-11/Jacobsen2023.pdf",
       "year": 2023,
       "type": "primary"
+    },
+    {
+      "id": "btShrewMRI",
+      "citation": "Zhu X et al. (2026). An anatomical and connectivity atlas of the tree shrew brain to bridge rodent and primate neuroanatomy. PLOS Biology.",
+      "url": "https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.3003773",
+      "doi": "10.1371/journal.pbio.3003773",
+      "type": "primary",
+      "year": 2026
+    },
+    {
+      "id": "btLemurGaze",
+      "citation": "Ring-tailed lemurs (Lemur catta) exploit information about what others can see but not what they can hear. Animal Cognition (2014).",
+      "url": "https://link.springer.com/article/10.1007/s10071-013-0705-0",
+      "doi": "10.1007/s10071-013-0705-0",
+      "type": "primary",
+      "year": 2014
+    },
+    {
+      "id": "btPrimateMRI",
+      "citation": "Donahue CJ et al. (2018). Quantitative assessment of prefrontal cortex in humans relative to nonhuman primates. PNAS.",
+      "url": "https://www.pnas.org/doi/10.1073/pnas.1721653115",
+      "doi": "10.1073/pnas.1721653115",
+      "type": "primary",
+      "year": 2018
     }
   ]
 }
