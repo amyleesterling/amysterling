@@ -10,7 +10,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&am
 
 const TABS = [
   { id: "takeaway", label: "Takeaway" },
-  { id: "new", label: "Anatomy" },
+  { id: "new", label: "Parts" },
   { id: "research", label: "Research" },
 ];
 const ORIGIN = {
@@ -28,7 +28,7 @@ const REGION_NAMES = {
 };
 const MAPPED = { complete: "Fully mapped", partial: "Partly mapped", none: "Not mapped yet" };
 
-let data, stops, sources, scene, model;
+let data, stops, guidedStops, sources, scene, model;
 const HOME_TAB = "takeaway";
 let journey = { parts: [], stops: {} };
 let at = 0, tab = HOME_TAB, finaleDone = false, hintGone = false, finaleId = "";
@@ -73,6 +73,13 @@ function sequence(all) {
 }
 let trailLength = 0;
 const isExtra = s => s.order >= trailLength;
+
+function guidedNeighbor(index, direction) {
+  for (let i = index + direction; i >= 0 && i < stops.length; i += direction) {
+    if (!journey.stops[stops[i].id]?.detour) return i;
+  }
+  return index;
+}
 
 function headline(stop) {
   const withValue = stop.neuron_counts.find(n => n.value != null);
@@ -148,7 +155,9 @@ function go(i, instant) {
   const stop = stops[at];
   stage(stop, instant);
   if (stops[at + 1]) loadReal(stops[at + 1].id);   // have the next one waiting
-  document.documentElement.style.setProperty("--bt-progress", (at / (stops.length - 1)).toFixed(3));
+  const routeIndex = guidedStops.indexOf(stop);
+  const progressIndex = routeIndex >= 0 ? routeIndex : guidedStops.indexOf(stops[guidedNeighbor(at, -1)]);
+  document.documentElement.style.setProperty("--bt-progress", (progressIndex / Math.max(1, guidedStops.length - 1)).toFixed(3));
   document.body.dataset.stop = stop.id;
 
   const head = $("head");
@@ -157,12 +166,12 @@ function go(i, instant) {
   head.classList.add("is-in");
   const j = journey.stops[stop.id] || {};
   const partAt = journey.parts.findIndex(p => p.id === j.part);
-  $("era").textContent = partAt < 0 ? "" : `Part ${partAt + 1} of ${journey.parts.length} · ${journey.parts[partAt].title}`;
+  $("era").textContent = j.detour ? "Optional branch" : partAt < 0 ? "" : `Part ${partAt + 1} of ${journey.parts.length} · ${journey.parts[partAt].title}`;
   $("title").textContent = powerOf(stop);
   const split = journey.stops[stop.id]?.datedSplit;
   $("group").textContent = split ? split + " · " + era(stop.diverged_mya.value)
     : shortTitle(stop) + " · " + (stop.era_text || era(stop.diverged_mya.value)).replace("≈ ", "").replace(/^B/, "b");
-  $("peek-text").textContent = `${stop.abilities.length} experiments that show it`;
+  $("peek-text").textContent = "See the takeaway and anatomy";
   closePlate();
   $("who").innerHTML = stop.exemplars.map((e, i) => e.illustration
     ? `<button type="button" class="bt-thumb" data-plate="${i}" aria-label="Show the ${esc(e.common)}">
@@ -175,10 +184,10 @@ function go(i, instant) {
   drawTabs();
   drawCards(stop);
 
-  $("prev").disabled = at === 0;
-  $("next").disabled = at === stops.length - 1;
+  $("prev").disabled = guidedNeighbor(at, -1) === at;
+  $("next").disabled = guidedNeighbor(at, 1) === at;
   const rail = $("rail");
-  if (rail.holobar && rail.holobar.step !== at + 1) rail.holobar.step = at + 1;
+  if (rail.holobar) rail.holobar.step = progressIndex + 1;
   if (location.hash.slice(1) !== stop.id) history.replaceState(null, "", "#" + stop.id);
   document.title = powerOf(stop) + " · Brain Tree";
 
@@ -242,9 +251,13 @@ function cardsFor(stop) {
     </article>`];
   }
   if (tab === "new") {
-    return stop.structures.map((s, i) => `<article class="holopanel bt-card" data-struct="${i}">
+    const preferred = journey.stops[stop.id]?.partsFirst || [];
+    const rank = name => preferred.includes(name) ? preferred.indexOf(name) : preferred.length;
+    return stop.structures.map((s, i) => ({s, i}))
+      .sort((a, b) => rank(a.s.name) - rank(b.s.name)).map(({s, i}) => `<article class="holopanel bt-card" data-struct="${i}">
       <h3>${dot(s.region)}${esc(s.name)}</h3>
       <p>${esc(s.description)}</p>
+      ${s.origin_scope ? `<details><summary>Evolution and evidence</summary><p>${esc(s.origin_scope)}</p></details>` : ""}
       <p class="bt-tags">${s.origin ? `<span class="bt-tag bt-tag-${s.origin}">${ORIGIN[s.origin]}</span>` : `<span class="bt-tag">origin unknown</span>`}${conf(s.confidence)}</p>
     </article>`);
   }
@@ -432,7 +445,7 @@ function drawTree() {
     nodes += `<g class="bt-node${s.seq === at ? " is-here" : ""}" data-go="${s.seq}" tabindex="0" role="button" aria-label="${esc(powerOf(s))}, ${esc(shortTitle(s))}">
       <circle cx="${x}" cy="${y}" r="20" class="hit"/><circle cx="${x}" cy="${y}" r="${s.seq === at ? 9 : 6.5}" class="pip"/>
       <text x="${tx}" y="${y - 2}" text-anchor="${anchor}">${esc(powerOf(s))}</text>
-      <text x="${tx}" y="${y + 12}" text-anchor="${anchor}" class="sub">${esc(shortTitle(s).toLowerCase())}</text></g>`;
+      <text x="${tx}" y="${y + 12}" text-anchor="${anchor}" class="sub">${esc(shortTitle(s).toLowerCase())}${journey.stops[s.id]?.detour ? " · optional" : ""}</text></g>`;
   });
   $("tree").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Branching tree of the stops">
     <defs><linearGradient id="bt-grad" gradientUnits="userSpaceOnUse" x1="0" y1="${H}" x2="0" y2="0">
@@ -485,6 +498,7 @@ async function start() {
   trailLength = Math.max(...data.stops.filter(s => s.branch === "trunk").map(s => s.order)) + 1;
   finaleId = data.stops.filter(s => s.branch === "trunk").sort((a, b) => b.order - a.order)[0].id;
   stops = sequence(data.stops.slice());
+  guidedStops = stops.filter(s => !journey.stops[s.id]?.detour);
   sources = data.sources;
 
   scene = createScene($("stage"), { reduced, onPick });
@@ -492,14 +506,15 @@ async function start() {
   if (!scene) document.body.classList.add("no-webgl");
 
   const rail = $("rail");
-  rail.setAttribute("data-steps", stops.length);
+  rail.setAttribute("data-steps", guidedStops.length);
   rail.addEventListener("holobar:change", e => {
     const n = (e.detail && e.detail.step) || +rail.getAttribute("data-step");
-    if (n - 1 !== at) go(n - 1);
+    const target = guidedStops[n - 1];
+    if (target && target.seq !== at) go(target.seq);
   });
 
-  $("prev").addEventListener("click", () => go(at - 1));
-  $("next").addEventListener("click", () => go(at + 1));
+  $("prev").addEventListener("click", () => go(guidedNeighbor(at, -1)));
+  $("next").addEventListener("click", () => go(guidedNeighbor(at, 1)));
   $("tabs").addEventListener("click", e => {
     const b = e.target.closest("[data-tab]");
     if (b) pickTab(b.dataset.tab);
@@ -529,7 +544,7 @@ async function start() {
   info.addEventListener("pointerup", e => {
     if (sx == null) return;
     const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) go(at + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) go(guidedNeighbor(at, dx < 0 ? 1 : -1));
     else if (Math.abs(dy) > 30) setOpen(dy < 0);
   });
   $("grip").addEventListener("click", () => setOpen(!sheetOpen));
@@ -538,8 +553,8 @@ async function start() {
 
   document.addEventListener("keydown", e => {
     if (e.target.closest && e.target.closest(".holobar, dialog, .bt-cards")) return;
-    if (e.key === "ArrowRight") go(at + 1);
-    else if (e.key === "ArrowLeft") go(at - 1);
+    if (e.key === "ArrowRight") go(guidedNeighbor(at, 1));
+    else if (e.key === "ArrowLeft") go(guidedNeighbor(at, -1));
   });
 
   $("open-tree").addEventListener("click", () => { drawTree(); $("tree-sheet").showModal(); });
