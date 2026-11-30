@@ -88,6 +88,7 @@ function showsRecord(stop, record) {
 }
 
 function headline(stop) {
+  if (stop.id === "mammal-radiations") return null;
   const withValue = stop.neuron_counts.find(n => showsRecord(stop, n) && n.value != null);
   if (withValue) return withValue;
   return stop.neuron_counts.find(n => showsRecord(stop, n) && n.estimate_text) || null;
@@ -139,18 +140,26 @@ function realModel(man) {
   return { parts, beads: [], yaw: man.view.yaw, pitch: man.view.pitch, real: man };
 }
 function stage(stop, instant) {
+  const note = $("comparison-stage");
+  const view = journey.stops[stop.id]?.evidenceView;
+  note.hidden = !view;
+  if (view) {
+    note.innerHTML = `<p>${esc(stop.exemplars.map(e => e.common).join(" · "))}</p>
+      <a class="bt-pill" href="${esc(view.url)}" target="_blank" rel="noopener">${esc(view.label)} ↗</a>`;
+  }
+  $("hint").hidden = !!view;
   const r = loadReal(stop.id);
   if (r && r.ready) {
     model = realModel(r.man);
     scene.setModel({ parts: [], beads: [], yaw: model.yaw, pitch: model.pitch }, instant);
     scene.setReal(stop.id, r.man, r.buf);
   } else {
-    model = buildModel(stop.id);
+    model = view ? { parts: [], beads: [], limbs: [], yaw: 0, pitch: 0 } : buildModel(stop.id);
     if (scene) { scene.setReal(null); scene.setModel(model, instant); }
     if (r) r.promise.then(() => { if (r.ready && stops[at] === stop) { stage(stop, false); syncFocus(); } });
   }
   if (scene) scene.setFeatured(featuredFor(stop));
-  $("kind").textContent = stop.id === "mammal-radiations" ? "Egyptian fruit bat · schematic"
+  $("kind").textContent = view ? "" : stop.id === "mammal-radiations" ? "Egyptian fruit bat · schematic"
     : model.real ? "Anatomical reconstruction" : "Schematic · enlarged to fit";
   setLabels();
 }
@@ -247,6 +256,15 @@ function dot(region) {
   return `<i class="bt-dot" style="--c:${REGION_COLORS[region] || "#cfe"}"></i>`;
 }
 
+function prefrontalComparison() {
+  const samples = [["Rhesus macaques", 5], ["Chimpanzees", 7], ["Humans", 12]];
+  const rows = samples.map(([label, percent]) => `<div class="bt-mass-row">${label} · ${percent}%
+    <span class="bt-mass-track" aria-hidden="true"><span style="width:${percent}%"></span></span></div>`).join("");
+  return `<details><summary>Compare the three MRI samples</summary>
+    <p class="bt-fine">Share of cortical white matter beneath the prefrontal cortex</p>${rows}
+    <p class="bt-fine">Each track represents 100% of cortical white matter.</p></details>`;
+}
+
 function massComparison(stop) {
   if (!["jawed-fish", "onto-land"].includes(stop.id)) return "";
   const specimens = [
@@ -277,6 +295,9 @@ function cardsFor(stop) {
     return [`<article class="holopanel bt-card bt-card-story">
       <p class="bt-lede">${esc(entry?.takeaway || stop.summary)}</p>
       ${massComparison(stop)}
+      ${entry?.prefrontalComparison ? prefrontalComparison() : ""}
+      ${entry?.comparison ? `<p class="bt-fine">${esc(entry.comparison)}</p>` : ""}
+      ${stop.id === "silicon-brains" ? `<p><a class="bt-link" href="./ai/">Open the AI lab ↗</a></p>` : ""}
       ${stop.id === "early-mammals" ? `<p><a class="bt-link" href="./mouse/">Explore the mouse brain ↗</a></p>` : ""}
       ${links ? `<details><summary>Evidence for this takeaway</summary><ul>${links}</ul></details>` : ""}
     </article>`];
@@ -597,6 +618,22 @@ async function start() {
     else if (e.key === "ArrowLeft") go(guidedNeighbor(at, -1));
   });
 
+  const groups = [
+    ["Before neurons", "before-neurons"], ["Nerve nets", "nerve-nets"],
+    ["Insects and cephalopods", "arthropod-brains"], ["Fish", "jawed-fish"],
+    ["Amphibians", "onto-land"], ["Reptiles and birds", "reptiles"],
+    ["Mammals", "early-mammals"], ["Primate relatives", "tree-shrews"],
+    ["Primates", "lemurs"], ["Humans", "primates-and-humans"],
+  ];
+  const picker = $("group-jump");
+  for (const [label, id] of groups) {
+    if (stops.some(s => s.id === id)) picker.add(new Option(label, id));
+  }
+  picker.addEventListener("change", () => {
+    const target = stops.find(s => s.id === picker.value);
+    if (target) { $("tree-sheet").close(); go(target.seq); }
+    picker.value = "";
+  });
   $("open-tree").addEventListener("click", () => { drawTree(); $("tree-sheet").showModal(); });
   $("open-sources").addEventListener("click", () => { drawSources(); $("sources-sheet").showModal(); });
   $("tree").addEventListener("click", e => {
