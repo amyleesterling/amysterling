@@ -81,10 +81,16 @@ function guidedNeighbor(index, direction) {
   return index;
 }
 
+function showsRecord(stop, record) {
+  const entry = journey.stops[stop.id];
+  return !entry?.omitRecords?.includes(record.name || record.claim)
+    && !entry?.omitSpecies?.includes(record.species || record.scientific);
+}
+
 function headline(stop) {
-  const withValue = stop.neuron_counts.find(n => n.value != null);
+  const withValue = stop.neuron_counts.find(n => showsRecord(stop, n) && n.value != null);
   if (withValue) return withValue;
-  return stop.neuron_counts.find(n => n.estimate_text) || null;
+  return stop.neuron_counts.find(n => showsRecord(stop, n) && n.estimate_text) || null;
 }
 
 // ---------- the stop ----------
@@ -144,7 +150,7 @@ function stage(stop, instant) {
     if (r) r.promise.then(() => { if (r.ready && stops[at] === stop) { stage(stop, false); syncFocus(); } });
   }
   if (scene) scene.setFeatured(featuredFor(stop));
-  $("kind").textContent = model.real ? "real anatomy" : "schematic model";
+  $("kind").textContent = model.real ? "Anatomical reconstruction" : "Schematic · enlarged to fit";
   setLabels();
 }
 
@@ -173,7 +179,7 @@ function go(i, instant) {
     : shortTitle(stop) + " · " + (stop.era_text || era(stop.diverged_mya.value)).replace("≈ ", "").replace(/^B/, "b");
   $("peek-text").textContent = "See the takeaway and anatomy";
   closePlate();
-  $("who").innerHTML = stop.exemplars.map((e, i) => e.illustration
+  $("who").innerHTML = stop.exemplars.map((e, i) => !showsRecord(stop, e) ? "" : e.illustration
     ? `<button type="button" class="bt-thumb" data-plate="${i}" aria-label="Show the ${esc(e.common)}">
         <img src="${esc(thumbOf(e.illustration.path))}" alt="" loading="lazy" decoding="async"><span>${esc(e.common)}</span></button>`
     : `<span class="bt-thumb bt-thumb-text"><span>${esc(e.common)}</span></span>`).join("");
@@ -203,10 +209,11 @@ function drawCount(stop, instant) {
   cancelAnimationFrame(countRaf);
   if (!h || h.value == null) {
     n.textContent = h && /few thousand/.test(h.estimate_text || "") ? "a few thousand" : "";
-    u.textContent = h && /few thousand/.test(h.estimate_text || "") ? "neurons" : "";
+    u.textContent = h && /few thousand/.test(h.estimate_text || "") ? "neurons · frog hatchling nervous system" : "";
     return;
   }
-  u.textContent = h.unit || "neurons";
+  u.textContent = stop.id === "jawed-fish" && h.species === "Danio rerio"
+    ? "neurons · larval zebrafish brain" : h.unit || "neurons";
   const approx = h.estimate_text || h.value >= 1e6 ? "≈ " : "";
   if (instant || reduced || h.value === 0) { n.textContent = approx + bigNumber(h.value); return; }
   const t0 = performance.now(), dur = 900, top = Math.log10(h.value + 1);
@@ -240,6 +247,28 @@ function dot(region) {
   return `<i class="bt-dot" style="--c:${REGION_COLORS[region] || "#cfe"}"></i>`;
 }
 
+function massComparison(stop) {
+  if (!["jawed-fish", "onto-land"].includes(stop.id)) return "";
+  const specimens = [
+    ["jawed-fish", "Danio rerio", "Zebrafish · 100 days"],
+    ["onto-land", "Xenopus laevis", "Adult African clawed frog"],
+  ];
+  const measurements = specimens.map(([id, species, label]) => ({
+    label, record: stops.find(s => s.id === id)?.brain_dimensions?.find(r =>
+      r.species === species && r.region.toLowerCase() === "whole brain" && typeof r.mass_g === "number")
+  }));
+  if (measurements.some(m => !m.record)) return "";
+  const max = Math.max(...measurements.map(m => m.record.mass_g));
+  const rows = measurements.map(({label, record}) => `<div class="bt-mass-row">
+    <span>${esc(label)} · <a href="${esc(record.url)}" target="_blank" rel="noopener">≈ ${Math.round(record.mass_g * 1000)} mg</a></span>
+    <span class="bt-mass-track" aria-hidden="true"><span style="width:${record.mass_g / max * 100}%"></span></span>
+  </div>`).join("");
+  return `<details><summary>Compare measured brain sizes</summary>
+    <p class="bt-fine">Whole-brain mass in two published samples</p>${rows}
+    <p class="bt-fine">The bars share a mass scale. The 3D schematics use their own display sizes.</p>
+  </details>`;
+}
+
 function cardsFor(stop) {
   if (tab === HOME_TAB) {
     const entry = journey.stops[stop.id];
@@ -247,13 +276,14 @@ function cardsFor(stop) {
       .filter(Boolean).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.citation)}</a></li>`).join("");
     return [`<article class="holopanel bt-card bt-card-story">
       <p class="bt-lede">${esc(entry?.takeaway || stop.summary)}</p>
+      ${massComparison(stop)}
       ${links ? `<details><summary>Evidence for this takeaway</summary><ul>${links}</ul></details>` : ""}
     </article>`];
   }
   if (tab === "new") {
     const preferred = journey.stops[stop.id]?.partsFirst || [];
     const rank = name => preferred.includes(name) ? preferred.indexOf(name) : preferred.length;
-    return stop.structures.map((s, i) => ({s, i}))
+    return stop.structures.map((s, i) => ({s, i})).filter(({s}) => showsRecord(stop, s))
       .sort((a, b) => rank(a.s.name) - rank(b.s.name)).map(({s, i}) => `<article class="holopanel bt-card" data-struct="${i}">
       <h3>${dot(s.region)}${esc(s.name)}</h3>
       <p>${esc(s.description)}</p>
@@ -265,8 +295,8 @@ function cardsFor(stop) {
   function section(label, html) {
     if (html) sections.push(`<details><summary>${esc(label)}</summary>${html}</details>`);
   }
-  section("Experiments", stop.abilities.map(a => `<p><b>${esc(a.name)}</b><br>${esc(a.description)} ${conf(a.confidence)}</p>`).join(""));
-  section("Debates and exceptions", stop.nuances.map(n => `<p><b>${esc(n.claim)}</b><br>${esc(n.reality)}</p>`).join(""));
+  section("Experiments", stop.abilities.filter(a => showsRecord(stop, a)).map(a => `<p><b>${esc(a.name)}</b><br>${esc(a.description)} ${conf(a.confidence)}</p>`).join(""));
+  section("Debates and exceptions", stop.nuances.filter(n => showsRecord(stop, n)).map(n => `<p><b>${esc(n.claim)}</b><br>${esc(n.reality)}</p>`).join(""));
   const c = stop.connectome;
   section("Wiring diagrams", `<p>${esc(c.description || MAPPED[c.status] || "Mapping status unclear")}</p>` +
     (c.projects || []).map(p => `<p><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)} ${p.year || ""}</a></p>`).join(""));
@@ -343,7 +373,7 @@ function setLabels() {
     const list = groups[name], m = list[Math.floor(list.length * 0.3)];
     picks.push({ name, region: m.region, x: m.x, y: m.y, z: m.z, r: 0.05 });
   });
-  labels = picks.slice(0, 5);
+  labels = picks.slice(0, matchMedia("(max-width: 600px)").matches ? 3 : 5);
   $("labels").innerHTML = labels.map(l =>
     `<span class="bt-label" style="--c:${REGION_COLORS[l.region]}">${esc(l.name)}</span>`).join("");
   $("labels").classList.remove("is-in");
@@ -355,6 +385,7 @@ function placeLabels() {
   if (!scene || !labels.length || document.hidden) return;
   const els = $("labels").children;
   const pts = labels.map(l => scene.toScreen(l.x, l.y, l.z));
+  const bounds = $("frame").getBoundingClientRect();
   // small parts get a label beside them on a stem, alternating above and
   // below from left to right; a big part carries its label on itself
   const order = pts.map((p, i) => i).sort((a, b) => pts[a].x - pts[b].x);
@@ -366,8 +397,10 @@ function placeLabels() {
     let y = p.y + dy;
     const w = els[i].offsetWidth || 80;
     placed.forEach(q => { if (Math.abs(q.x - p.x) < (q.w + w) / 2 + 6 && Math.abs(q.y - y) < 24) y += (up ? -26 : 26); });
-    placed.push({ x: p.x, y, w });
-    els[i].style.transform = `translate(${p.x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+    const x = Math.max(bounds.left + w / 2 + 6, Math.min(p.x, bounds.right - w / 2 - 6));
+    y = Math.max(bounds.top + 30, Math.min(y, bounds.bottom - 20));
+    placed.push({ x, y, w });
+    els[i].style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
     els[i].dataset.side = big ? "on" : up ? "up" : "down";
     els[i].style.setProperty("--stem", Math.max(4, Math.abs(y - p.y) - rpx * 0.5 - 10).toFixed(0) + "px");
   });
@@ -414,7 +447,7 @@ function onPick(hit) {
   const stop = stops[at];
   let i = hit.struct ? stop.structures.findIndex(s => s.name === hit.struct) : -1;
   if (i < 0 && !model.real) i = stop.structures.findIndex(s => s.region === hit.region);
-  if (i < 0) return;
+  if (i < 0 || !showsRecord(stop, stop.structures[i])) return;
   setOpen(true);
   if (tab !== "new") pickTab("new");
   const card = $("cards").querySelector(`[data-struct="${i}"]`);
@@ -461,11 +494,17 @@ function drawSources() {
     if (Array.isArray(o.source_ids)) o.source_ids.forEach(i => ids.add(i));
     if (o.source_id) ids.add(o.source_id);
     Object.values(o).forEach(walk);
-  })(stop);
+  })({ ...stop, structures: stop.structures.filter(r => showsRecord(stop, r)),
+    abilities: stop.abilities.filter(r => showsRecord(stop, r)), nuances: stop.nuances.filter(r => showsRecord(stop, r)),
+    references: (stop.references || []).filter(r => showsRecord(stop, r)),
+    brain_dimensions: (stop.brain_dimensions || []).filter(r => showsRecord(stop, r)),
+    neuron_counts: stop.neuron_counts.filter(r => showsRecord(stop, r)) });
+  (journey.stops[stop.id]?.source_ids || []).forEach(id => ids.add(id));
+  (journey.stops[stop.id]?.omitSources || []).forEach(id => ids.delete(id));
   const byId = Object.fromEntries(sources.map(s => [s.id, s]));
   const list = [...ids].map(i => byId[i]).filter(Boolean).sort((a, b) => a.citation.localeCompare(b.citation));
   $("src-note").textContent = `${list.length} papers behind “${powerOf(stop)}” (${shortTitle(stop).toLowerCase()}).`;
-  const refs = stop.references || [];
+  const refs = (stop.references || []).filter(r => showsRecord(stop, r));
   $("refs-h").hidden = !refs.length;
   const credits = model.real ? model.real.credits : [];
   $("model-h").hidden = !credits.length;
