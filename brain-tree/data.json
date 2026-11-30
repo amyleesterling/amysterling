@@ -2802,6 +2802,16 @@
           "source_ids": [
             "eFish"
           ]
+        },
+        {
+          "name": "Watch a living zebrafish brain",
+          "description": "A thin sheet of light swept through the larval brain. A fluorescent marker reported changes in calcium, a sign of activity. Researchers tracked activity in more than 80% of its neurons at single-cell resolution.",
+          "linked_structures": [],
+          "confidence": "single study",
+          "evidence_quote": "capturing more than 80% of all neurons at single-cell resolution",
+          "source_ids": [
+            "btZfishLightSheet"
+          ]
         }
       ],
       "inherited": [
@@ -3112,7 +3122,7 @@
           "value": null,
           "region": "hatchling nervous system",
           "method": "Anatomical and physiological literature synthesis; approximate scale only.",
-          "estimate_text": "A hatchling clawed frog has a few thousand neurons.",
+          "estimate_text": "A hatchling clawed frog has a few thousand neurons across its nervous system.",
           "confidence": "well supported",
           "evidence_quote": "a few thousand neurons",
           "source_ids": [
@@ -7366,6 +7376,14 @@
       "url": "https://www.frontiersin.org/journals/endocrinology/articles/10.3389/fendo.2013.00151/full",
       "year": 2013,
       "type": "review"
+    },
+    {
+      "id": "btZfishLightSheet",
+      "citation": "Ahrens MB, Orger MB, Robson DN, Li JM, Keller PJ (2013). Whole-brain functional imaging at cellular resolution using light-sheet microscopy. Nature Methods.",
+      "doi": "10.1038/nmeth.2434",
+      "url": "https://www.ahrenslab.org/pubs/ahrens_etal_nmeth_2013.pdf",
+      "year": 2013,
+      "type": "primary"
     }
   ]
 }
