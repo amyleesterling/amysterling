@@ -61,11 +61,21 @@
     },
     "cephalopods": {
       "part": "way",
-      "power": "Let an arm organize a reach",
+      "power": "Put much of the nervous system in the arms",
       "datedSplit": "Nautilus and octopus lineages split",
-      "takeaway": "A stimulated octopus arm can extend in a coordinated reach even after its connection to the brain is cut. Some of the work of organizing movement happens in the limb itself.",
+      "takeaway": "Most of the common octopus’s neurons are in its arms. Each arm contains long nerve cords and circuitry near the suckers. The octopus puts much of its nervous system out in the parts of the body that touch and explore its surroundings.",
       "source_ids": [
-        "oct2"
+        "young",
+        "octAlt"
+      ],
+      "omitRecords": [
+        "Extend an arm",
+        "Acquire lasting memories",
+        "Arm nerve cords"
+      ],
+      "omitSources": [
+        "oct2",
+        "octA"
       ]
     },
     "annelid-ragworm": {
@@ -116,16 +126,25 @@
     "jawed-fish": {
       "part": "choose",
       "power": "A new layout at the back of the brain",
-      "takeaway": "Look behind the visual centers. The jawed-fish model has a rounded cerebellum perched over the brainstem. Lampreys already use the hindbrain to send movement commands. In zebrafish, the cerebellum adds a layered circuit to that inherited region.",
+      "takeaway": "Look behind the visual centers. The jawed-fish model has a rounded cerebellum perched over the brainstem. Lampreys already use the hindbrain to send movement commands. In zebrafish, the cerebellum adds a layered circuit to that inherited region. A larval zebrafish is small enough for researchers to watch activity across its living brain with a sheet of light.",
       "source_ids": [
         "lampA",
         "cer2",
-        "btFishLayers"
+        "btFishLayers",
+        "btZfishLightSheet"
       ],
       "partsFirst": [
         "Hindbrain",
         "Layered cerebellum",
         "Myelin"
+      ],
+      "omitRecords": [
+        "Remember a place",
+        "A fish has no counterpart to the mammalian memory forebrain.",
+        "Spatial-memory forebrain"
+      ],
+      "omitSources": [
+        "pall"
       ]
     },
     "onto-land": {
@@ -134,13 +153,26 @@
       "takeaway": "In a hatchling clawed frog, nerve cells near the back of the brain build up activity after a touch. Once that activity is strong enough, swimming begins. Between sensing and moving there is a threshold to cross.",
       "source_ids": [
         "frog"
+      ],
+      "omitRecords": [
+        "Steer after a touch",
+        "Midbrain steering pathways"
       ]
     },
     "reptiles": {
       "part": "choose",
-      "power": "Change the way home",
-      "takeaway": "A turtle with damage to a particular forebrain region can relearn a maze. Change the test, though, and its new strategy shows through. Two animals reaching the same goal can be solving different problems.",
+      "power": "Find familiar cell types in a different brain",
+      "takeaway": "Turtle and lizard forebrains look different from ours. Comparing which genes their cells use reveals shared families of neurons. The same kinds of cells can be arranged in different ways across the branches of the tree.",
       "source_ids": [
+        "reptile"
+      ],
+      "omitRecords": [
+        "Find a place from a new start",
+        "Change a learned route",
+        "A memory area has to look like a human hippocampus to do similar work.",
+        "Medial cortex"
+      ],
+      "omitSources": [
         "turtle",
         "pall"
       ]
@@ -159,6 +191,9 @@
       "takeaway": "Move one opossum whisker and neurons in its touch cortex respond. A single neuron can respond to several neighboring whiskers, with one drawing the strongest response. The brain represents touch through overlapping signals.",
       "source_ids": [
         "oposA"
+      ],
+      "omitRecords": [
+        "Locate a source of electricity"
       ]
     },
     "mammal-radiations": {
@@ -171,10 +206,21 @@
     },
     "primates-and-humans": {
       "part": "minds",
-      "power": "Recognize the same person across images",
+      "power": "Recognize an identity across images",
       "takeaway": "Different pictures of the same person can activate the same neuron deep in the human temporal lobe. What those pictures share is an identity, even as the image reaching the eyes changes.",
       "source_ids": [
         "humanMem"
+      ],
+      "omitRecords": [
+        "Action-responsive motor cortex",
+        "Represent observed actions"
+      ],
+      "omitSpecies": [
+        "Macaca mulatta"
+      ],
+      "omitSources": [
+        "macaqueA",
+        "macaque"
       ]
     },
     "silicon-brains": {
