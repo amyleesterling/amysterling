@@ -277,6 +277,7 @@ function cardsFor(stop) {
     return [`<article class="holopanel bt-card bt-card-story">
       <p class="bt-lede">${esc(entry?.takeaway || stop.summary)}</p>
       ${massComparison(stop)}
+      ${stop.id === "early-mammals" ? `<p><a class="bt-link" href="./mouse/">Explore the mouse brain ↗</a></p>` : ""}
       ${links ? `<details><summary>Evidence for this takeaway</summary><ul>${links}</ul></details>` : ""}
     </article>`];
   }
