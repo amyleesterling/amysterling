@@ -72,6 +72,9 @@ const thumbOf = path => path.replace("illustrations/", "illustrations/thumbs/");
 function sequence(all) {
   const base = all.filter(s => !isExtra(s)).sort((a, b) => a.order - b.order);
   all.filter(isExtra).sort((a, b) => a.order - b.order).forEach(x => {
+    const before = journey.stops[x.id]?.visitBefore;
+    const anchor = before ? base.findIndex(s => s.id === before) : -1;
+    if (anchor >= 0) { base.splice(anchor, 0, x); return; }
     let i = -1;
     base.forEach((s, k) => { if (s.parent === x.parent && s.branch === "side") i = k; });
     if (i < 0) i = base.findIndex(s => s.id === x.parent);
@@ -168,7 +171,9 @@ function go(i, instant) {
   const partAt = journey.parts.findIndex(p => p.id === j.part);
   $("era").textContent = partAt < 0 ? "" : `Part ${partAt + 1} of ${journey.parts.length} · ${journey.parts[partAt].title}`;
   $("title").textContent = powerOf(stop);
-  $("group").textContent = shortTitle(stop) + " · " + (stop.era_text || era(stop.diverged_mya.value)).replace("≈ ", "").replace(/^B/, "b");
+  const split = journey.stops[stop.id]?.datedSplit;
+  $("group").textContent = split ? split + " · " + era(stop.diverged_mya.value)
+    : shortTitle(stop) + " · " + (stop.era_text || era(stop.diverged_mya.value)).replace("≈ ", "").replace(/^B/, "b");
   $("peek-text").textContent = `${stop.abilities.length} experiments that show it`;
   closePlate();
   $("who").innerHTML = stop.exemplars.map((e, i) => e.illustration
