@@ -202,6 +202,10 @@
       "takeaway": "As a fruit bat flies around a room, individual neurons in its hippocampus become active in particular volumes of space. Together those cells represent position in three dimensions, including height.",
       "source_ids": [
         "bat"
+      ],
+      "omitRecords": [
+        "Echo-ranging system",
+        "Neuron-rich cerebellum"
       ]
     },
     "primates-and-humans": {
