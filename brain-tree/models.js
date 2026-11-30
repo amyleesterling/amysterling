@@ -34,6 +34,7 @@ export const REGION_COLORS = {
   cellular: "#ffd27d",
   other: "#f6b6ff",
   body: "#9fd8e8",
+  eye: "#eef4ff",
 };
 
 function rng(seed) {
@@ -63,13 +64,17 @@ function spline(pts, t) {
 }
 
 function builder() {
-  const parts = [], beads = [];
+  const parts = [], beads = [], limbs = [];
   let group = 0;
   const api = {
-    parts, beads,
+    parts, beads, limbs,
+    // a tapered segment fused into the surface: a cord, a tract, a stalk
+    limb(key, region, a, c, r1, r2, o = {}) {
+      limbs.push({ key, region, a, b: c, r1, r2, struct: o.struct || null, nofit: !!o.nofit });
+    },
     part(key, region, p, s, o = {}) {
       parts.push({ key, region, p, s, rz: o.rz || 0, ghost: !!o.ghost, gyri: o.gyri || 0,
-        inner: !!o.inner, struct: o.struct || null, alpha: o.alpha });
+        inner: !!o.inner, struct: o.struct || null, alpha: o.alpha, label: o.label });
     },
     pair(key, region, p, s, o = {}) {
       api.part(key + "L", region, [p[0], p[1], p[2]], s, o);
@@ -83,7 +88,7 @@ function builder() {
         const taper = o.taper ? 1 - t * o.taper : 1;
         const knot = o.knot && i % o.knot === 0 ? 1.7 : 1;
         beads.push({ x: p[0], y: p[1], z: p[2], s: size * taper * knot, region,
-          struct: o.struct || null, w: t, g: o.g != null ? o.g : g, dim: o.dim || 1, nofit: !!o.nofit });
+          struct: o.struct || null, w: t, g: o.g != null ? o.g : g, dim: o.dim || 1, nofit: !!o.nofit, label: o.label });
       }
     },
     ring(c, r, n, size, region, o = {}) {
@@ -102,7 +107,7 @@ function builder() {
     },
     dot(p, size, region, o = {}) {
       beads.push({ x: p[0], y: p[1], z: p[2], s: size, region, struct: o.struct || null,
-        w: o.w || 0, g: o.g || 0, dim: o.dim || 1 });
+        w: o.w || 0, g: o.g || 0, dim: o.dim || 1, label: o.label });
     },
   };
   return api;
@@ -118,11 +123,30 @@ function vertebrate(b, v) {
   if (v.hip) b.pair("hip", "hippocampus", v.hip[0], v.hip[1], { inner: true, ...v.hipO });
   if (v.di) b.part("di", "diencephalon", v.di[0], v.di[1], { inner: v.diInner });
   if (v.tec) b.pair("tec", "midbrain_tectum", v.tec[0], v.tec[1], v.tecO);
-  if (v.cb) b.part("cb", "cerebellum", v.cb[0], v.cb[1], v.cbO);
+  if (v.cb) b.part("cb", "cerebellum", v.cb[0], v.cb[1], { ...v.cbO, gyri: -((v.cbO && v.cbO.gyri) || 0.45) });
   if (v.hb) b.part("hb", "hindbrain", v.hb[0], v.hb[1], v.hbO);
-  // a spinal cord trails out of frame unless the stop asks to fit it
-  if (v.cord) b.strand(v.cord, v.cordN || 40, v.cordS || 0.036, "hindbrain",
-    { taper: 0.8, dim: 0.8, nofit: !v.cordFit, struct: v.cordStruct, ...(v.cordO || {}) });
+  // the spinal cord is part of the same organ, so it is part of the same
+  // surface: two tapering segments that run out of frame unless asked to fit
+  if (v.cord) {
+    const r = v.cordR || 0.085, [c0, c1, c2] = v.cord;
+    b.limb("cordA", "hindbrain", c0, c1, r, r * 0.72, { nofit: !v.cordFit, struct: v.cordStruct });
+    b.limb("cordB", "hindbrain", c1, c2, r * 0.72, r * 0.3, { nofit: !v.cordFit, struct: v.cordStruct });
+  }
+  if (v.di && v.hb && !v.noStem) {
+    const d = v.di[0], h = v.hb[0], r = Math.min(v.hb[1][1], v.di[1][1]) * 0.82;
+    b.limb("stem", "hindbrain", [d[0] + v.di[1][0] * 0.4, d[1] - v.di[1][1] * 0.35, 0], [h[0], h[1], 0], r * 0.85, r);
+  }
+  // smell bulbs out on stalks
+  if (v.tract) for (const sgn of [1, -1]) {
+    b.limb("tract" + (sgn > 0 ? "L" : "R"), "olfactory_bulb", [v.tract[0][0], v.tract[0][1], v.tract[0][2] * sgn],
+      [v.tract[1][0], v.tract[1][1], v.tract[1][2] * sgn], v.tract[2], v.tract[2], { struct: v.tractStruct });
+  }
+  // eyes, and the nerve from each to the brain: not brain, but they show which way is forward
+  if (v.eye) for (const sgn of [1, -1]) {
+    const e = [v.eye[0][0], v.eye[0][1], v.eye[0][2] * sgn], rad = v.eye[1];
+    b.part("eye" + (sgn > 0 ? "L" : "R"), "eye", e, [rad, rad, rad], { label: "eye" });
+    b.limb("optic" + (sgn > 0 ? "L" : "R"), "eye", e, [v.di[0][0] + 0.05, v.di[0][1] - v.di[1][1] * 0.7, 0.03 * sgn], rad * 0.3, rad * 0.22);
+  }
 }
 
 function beadsPush(b, p, size, region, t) {
@@ -141,7 +165,7 @@ const RECIPES = {
       const rad = (0.34 + 0.2 * Math.sin((y + 1) * 1.7)) * (0.94 + r() * 0.1);
       const a = r() * Math.PI * 2;
       b.dot([Math.cos(a) * rad, y * 1.0, Math.sin(a) * rad], 0.013 + r() * 0.014,
-        i % 5 === 0 ? "nerve_cord" : "cellular",
+        i % 5 === 0 ? "body" : "cellular",
         { w: (y + 1) / 2, g: 0, struct: i % 3 === 0 ? "Contractile sheets" : "Digestive-chamber signaling" });
     }
     b.ring([0, 1.0, 0], 0.3, 34, 0.018, "cellular", { struct: "Contractile sheets" });
@@ -164,9 +188,9 @@ const RECIPES = {
       const x = Math.sin(ph) * Math.cos(a) * 0.98, z = Math.sin(ph) * Math.sin(a) * 0.98;
       const y = 0.25 + Math.cos(ph) * 0.88;
       b.dot([x, y, z], 0.016 + r() * 0.016, "nerve_net",
-        { w: ph / (Math.PI / 2), g: 0, struct: i % 2 ? "Continuous nerve net" : "Body-wide activity networks" });
+        { w: ph / (Math.PI / 2), g: 0 });
     }
-    b.ring([0, 0.27, 0], 0.99, 110, 0.03, "nerve_net", { struct: "Body-wide activity networks" });
+    b.ring([0, 0.27, 0], 0.99, 110, 0.03, "nerve_net");
     for (let k = 0; k < 4; k++) {
       const a = k * Math.PI / 2 + Math.PI / 4;
       const x = Math.cos(a) * 0.99, z = Math.sin(a) * 0.99;
@@ -183,7 +207,7 @@ const RECIPES = {
   "heads"(b) {
     b.part("hull", "body", [-0.1, 0, 0], [1.85, 0.1, 0.42], { ghost: true });
     b.pair("cg", "cerebral_ganglia", [1.25, 0.0, 0.13], [0.26, 0.085, 0.13], { struct: "Planarian brain" });
-    b.pair("eye", "other", [1.42, 0.07, 0.1], [0.045, 0.035, 0.045], { struct: "Search circuit" });
+    b.pair("eye", "other", [1.42, 0.07, 0.1], [0.045, 0.035, 0.045]);
     for (const s of [1, -1]) {
       b.strand([[1.15, 0, 0.16 * s], [0.5, 0, 0.21 * s], [-0.5, 0, 0.21 * s], [-1.4, 0, 0.13 * s], [-1.8, 0, 0.03 * s]],
         84, 0.03, "nerve_cord", { taper: 0.4, struct: "Longitudinal nerve bundles", g: 0.1 });
@@ -232,6 +256,14 @@ const RECIPES = {
         [0.8 + curl, -1.2 + cy * 0.6, cz * 1.5],
       ], 74, 0.036, "nerve_cord", { taper: 0.72, knot: 6, struct: "Arm nerve cords", g: i * 0.11 });
     }
+    // the skin is run straight from the brain: pigment organs and bump muscles
+    const r = rng(41);
+    for (let i = 0; i < 150; i++) {
+      const u = r() * 2 - 1, a = r() * Math.PI * 2, q = Math.sqrt(1 - u * u);
+      b.dot([-0.95 + q * Math.cos(a) * 0.75, 0.42 + u * 0.58, q * Math.sin(a) * 0.55], 0.014 + r() * 0.012,
+        i % 3 ? "cellular" : "other",
+        { w: (u + 1) / 2, g: 0.6, dim: 0.8, struct: i % 3 ? "Skin pigment organs" : "Skin bump muscles and nerves" });
+    }
     return { yaw: 0.35, pitch: 0.18 };
   },
 
@@ -264,8 +296,9 @@ const RECIPES = {
       tec: [[0.2, 0.1, 0.15], [0.24, 0.17, 0.16]], tecO: { struct: "Visual orienting center" },
       hb: [[-0.36, -0.02, 0], [0.5, 0.2, 0.22]], hbO: { struct: "Descending movement pathways" },
       cord: [[-0.8, -0.03, 0], [-1.3, -0.04, 0], [-1.9, -0.04, 0]], cordStruct: "Descending movement pathways",
+      eye: [[0.62, 0.0, 0.42], 0.13],
     });
-    return { yaw: 0.45, pitch: 0.2 };
+    return { yaw: 0.62, pitch: 0.62 };
   },
 
   // A fish: a real cerebellum arrives, the visual lobes swell, and the long
@@ -279,19 +312,18 @@ const RECIPES = {
       tec: [[0.3, 0.18, 0.24], [0.38, 0.3, 0.26]],
       cb: [[-0.25, 0.28, 0], [0.34, 0.32, 0.3]], cbO: { struct: "Layered cerebellum", gyri: 0.25 },
       hb: [[-0.5, -0.08, 0], [0.55, 0.22, 0.24]], hbO: { struct: "Electric-sense lobe" },
+      cord: [[-0.95, -0.1, 0], [-1.45, -0.12, 0], [-2.0, -0.1, 0]],
+      tract: [[1.42, 0, 0.14], [1.2, 0.04, 0.19], 0.045], tractStruct: "Paired smell inputs",
+      eye: [[0.7, 0.0, 0.52], 0.17],
     });
-    for (const s of [1, -1]) {
-      b.strand([[1.42, 0, 0.14 * s], [1.3, 0.02, 0.17 * s], [1.2, 0.04, 0.19 * s]], 6, 0.022,
-        "olfactory_bulb", { struct: "Paired smell inputs" });
-    }
     // the cord, wrapped: fat insulated stretches with gaps between them
     const cord = [[-0.95, -0.1, 0], [-1.45, -0.12, 0], [-2.0, -0.1, 0]];
     for (let i = 0; i < 44; i++) {
       const t = i / 43, p = spline(cord, t);
       const gap = i % 5 === 4;
-      beadsPush(b, p, gap ? 0.016 : 0.04 * (1 - t * 0.7), gap ? "hindbrain" : "cellular", t);
+      if (!gap) beadsPush(b, [p[0], p[1] + 0.1 * (1 - t * 0.6), p[2]], 0.03 * (1 - t * 0.6), "cellular", t);
     }
-    return { yaw: 0.45, pitch: 0.2 };
+    return { yaw: 0.62, pitch: 0.62 };
   },
 
   // A frog: long forebrain, a cerebellum reduced to a thin plate.
@@ -304,9 +336,10 @@ const RECIPES = {
       tec: [[0.1, 0.15, 0.2], [0.28, 0.24, 0.22]], tecO: { struct: "Visual orienting center" },
       cb: [[-0.22, 0.2, 0], [0.08, 0.16, 0.3]],
       hb: [[-0.56, -0.02, 0], [0.46, 0.2, 0.24]], hbO: { struct: "Swimming command neurons" },
-      cord: [[-0.98, -0.03, 0], [-1.5, -0.05, 0], [-2.1, -0.05, 0]], cordStruct: "Midbrain steering pathways",
+      cord: [[-0.98, -0.03, 0], [-1.5, -0.05, 0], [-2.0, -0.05, 0]], cordStruct: "Midbrain steering pathways",
+      eye: [[0.62, 0.02, 0.5], 0.18],
     });
-    return { yaw: 0.45, pitch: 0.2 };
+    return { yaw: 0.62, pitch: 0.62 };
   },
 
   // A lizard: the forebrain thickens, with a thin three-layer cortex on top.
@@ -320,12 +353,11 @@ const RECIPES = {
       tec: [[0.15, 0.2, 0.2], [0.26, 0.22, 0.2]],
       cb: [[-0.2, 0.25, 0], [0.16, 0.22, 0.26]],
       hb: [[-0.56, 0, 0], [0.46, 0.2, 0.22]],
-      cord: [[-0.98, -0.02, 0], [-1.5, -0.04, 0], [-2.1, -0.04, 0]],
+      cord: [[-0.98, -0.02, 0], [-1.5, -0.04, 0], [-2.0, -0.04, 0]],
+      tract: [[1.6, 0, 0.1], [1.27, 0.05, 0.17], 0.04],
+      eye: [[0.7, 0.0, 0.5], 0.16],
     });
-    for (const s of [1, -1]) {
-      b.strand([[1.58, 0, 0.1 * s], [1.42, 0.02, 0.13 * s], [1.27, 0.05, 0.17 * s]], 8, 0.02, "olfactory_bulb");
-    }
-    return { yaw: 0.45, pitch: 0.2 };
+    return { yaw: 0.62, pitch: 0.62 };
   },
 
   // A crow: a big round forebrain packed with neurons, visual lobes pushed
@@ -340,7 +372,8 @@ const RECIPES = {
       tec: [[0.05, -0.22, 0.42], [0.26, 0.22, 0.18]],
       cb: [[-0.45, 0.12, 0], [0.3, 0.4, 0.3]], cbO: { gyri: 0.7, struct: "Tool-related circuits" },
       hb: [[-0.42, -0.4, 0], [0.34, 0.2, 0.22]],
-      cord: [[-0.7, -0.5, 0], [-1.1, -0.75, 0], [-1.5, -1.15, 0]], cordN: 26, cordFit: true,
+      cord: [[-0.7, -0.5, 0], [-1.1, -0.75, 0], [-1.5, -1.15, 0]], cordFit: true,
+      eye: [[0.75, -0.2, 0.5], 0.26],
     });
     b.pair("voc", "pallium", [0.72, 0.16, 0.34], [0.12, 0.1, 0.09], { inner: true, struct: "Parrot vocal core and shell" });
     return { yaw: 0.5, pitch: 0.16 };
@@ -359,7 +392,7 @@ const RECIPES = {
       tec: [[-0.3, 0.2, 0.12], [0.14, 0.12, 0.12]],
       cb: [[-0.65, 0.15, 0], [0.26, 0.3, 0.42]], cbO: { gyri: 0.7 },
       hb: [[-0.75, -0.18, 0], [0.4, 0.18, 0.24]],
-      cord: [[-1.1, -0.22, 0], [-1.5, -0.26, 0], [-2.0, -0.26, 0]], cordN: 30,
+      cord: [[-1.1, -0.22, 0], [-1.5, -0.26, 0], [-2.0, -0.26, 0]], 
     });
     b.pair("s1", "neocortex", [0.62, 0.36, 0.3], [0.16, 0.08, 0.13], { struct: "Whisker touch area" });
     b.strand([[0.45, 0.24, -0.24], [0.45, 0.34, -0.1], [0.45, 0.36, 0], [0.45, 0.34, 0.1], [0.45, 0.24, 0.24]],
@@ -381,9 +414,120 @@ const RECIPES = {
       tec: [[-0.4, -0.12, 0.1], [0.11, 0.1, 0.1]],
       cb: [[-0.78, -0.24, 0], [0.5, 0.46, 0.78]], cbO: { gyri: 1, struct: "Neuron-rich cerebellum" },
       hb: [[-0.42, -0.58, 0], [0.36, 0.2, 0.25]], hbO: { struct: "Echo-ranging system" },
-      cord: [[-0.75, -0.72, 0], [-1.1, -0.95, 0], [-1.45, -1.35, 0]], cordN: 24, cordS: 0.045, cordFit: true,
+      cord: [[-0.75, -0.72, 0], [-1.1, -0.95, 0], [-1.45, -1.35, 0]], cordFit: true, cordR: 0.1,
     });
     return { yaw: 0.5, pitch: 0.16 };
+  },
+
+  // A ragworm larva, three days old: a small brain with eyespots, a short
+  // ladder of nerve cords, and bands of beating hairs around the body.
+  "annelid-ragworm"(b) {
+    const r = rng(57);
+    b.part("hull", "body", [0, 0, 0], [1.05, 0.56, 0.56], { ghost: true });
+    b.pair("cg", "cerebral_ganglia", [0.62, 0.12, 0.16], [0.22, 0.17, 0.17]);
+    b.pair("eye", "other", [0.8, 0.2, 0.3], [0.06, 0.06, 0.06], { struct: "Larval eyespots" });
+    b.pair("uv", "cellular", [0.6, 0.16, 0.1], [0.07, 0.06, 0.06], { inner: true, struct: "Ultraviolet-sensitive cells" });
+    for (const s of [1, -1]) {
+      b.strand([[0.45, -0.1, 0.14 * s], [0.1, -0.3, 0.16 * s], [-0.5, -0.32, 0.14 * s], [-0.95, -0.2, 0.05 * s]],
+        46, 0.03, "nerve_cord", { taper: 0.4, g: 0.2 });
+    }
+    for (let i = 0; i < 7; i++) {
+      const x = 0.15 - i * 0.16;
+      b.strand([[x, -0.31, -0.15], [x, -0.33, 0], [x, -0.31, 0.15]], 6, 0.017, "nerve_cord", { dim: 0.7, g: 0.2 + i * 0.03 });
+    }
+    for (const [x, rad] of [[0.38, 0.52], [-0.2, 0.55], [-0.7, 0.4]]) {
+      b.ring([x, 0, 0], rad, 44, 0.02, "body", { axis: "x", dim: 0.7 });
+    }
+    for (let i = 0; i < 46; i++) {
+      const a = r() * Math.PI * 2, x = 0.9 - r() * 1.7, rad = 0.56 * Math.sqrt(Math.max(0.05, 1 - (x / 1.05) ** 2));
+      b.dot([x, Math.cos(a) * rad, Math.sin(a) * rad], 0.022, "cellular",
+        { w: (0.9 - x) / 1.7, g: 0.5, struct: "Water-motion receptors" });
+    }
+    return { yaw: 0.45, pitch: 0.2 };
+  },
+
+  // A sea urchin: no brain at all. A nerve ring around the mouth and five
+  // radial nerves, on a body covered in light-sensitive tube feet.
+  "echinoderm-sea-urchin"(b) {
+    const r = rng(71);
+    b.part("hull", "body", [0, 0, 0], [0.8, 0.66, 0.8], { ghost: true });
+    b.ring([0, -0.6, 0], 0.26, 54, 0.032, "nerve_net", { struct: "Mouth nerve ring" });
+    for (let k = 0; k < 5; k++) {
+      const a = k / 5 * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a);
+      b.strand([[c * 0.26, -0.6, sn * 0.26], [c * 0.62, -0.42, sn * 0.62], [c * 0.8, 0, sn * 0.8],
+        [c * 0.6, 0.44, sn * 0.6], [c * 0.16, 0.65, sn * 0.16]], 58, 0.034, "nerve_cord",
+        { taper: 0.5, struct: "Radial nerves", g: k * 0.2 });
+    }
+    for (let i = 0; i < 170; i++) {
+      const u = r() * 2 - 1, a = r() * Math.PI * 2, q = Math.sqrt(1 - u * u);
+      b.dot([q * Math.cos(a) * 0.82, u * 0.68, q * Math.sin(a) * 0.82], 0.012 + r() * 0.008, "cellular",
+        { w: (u + 1) / 2, g: 0.5, dim: 0.7, struct: "Body-surface light sensors" });
+    }
+    for (let i = 0; i < 70; i++) {
+      const u = r() * 1.7 - 0.7, a = r() * Math.PI * 2, q = Math.sqrt(Math.max(0, 1 - u * u));
+      const d = [q * Math.cos(a), u, q * Math.sin(a)], len = 1.3 + r() * 0.3;
+      b.strand([[d[0] * 0.82, d[1] * 0.68, d[2] * 0.82], [d[0] * 0.82 * len, d[1] * 0.68 * len, d[2] * 0.82 * len]],
+        6, 0.011, "body", { taper: 0.7, dim: 0.3, g: r() });
+    }
+    return { yaw: 0.3, pitch: -0.42 };
+  },
+
+  // An acorn worm: a nerve net under the skin, densest at the base of the
+  // snout, and two cords along the trunk.
+  "hemichordate-acorn-worm"(b) {
+    const r = rng(83);
+    b.part("hull", "body", [1.15, 0.05, 0], [0.5, 0.3, 0.3], { ghost: true });
+    b.part("hull2", "body", [0.55, 0.02, 0], [0.2, 0.32, 0.32], { ghost: true });
+    b.part("hull3", "body", [-0.75, 0, 0], [1.25, 0.24, 0.24], { ghost: true });
+    for (let i = 0; i < 300; i++) {
+      // crowded toward the base of the snout
+      const t = Math.pow(r(), 2.2), x = 0.68 + t * 0.95, a = r() * Math.PI * 2;
+      const rad = 0.3 * Math.sqrt(Math.max(0.02, 1 - ((x - 1.15) / 0.5) ** 2));
+      b.dot([x, 0.05 + Math.cos(a) * rad, Math.sin(a) * rad], 0.014 + r() * 0.012, "nerve_net",
+        { w: t, g: 0, struct: "Snout nerve network" });
+    }
+    b.ring([0.55, 0.02, 0], 0.32, 40, 0.024, "nerve_net", { axis: "x", struct: "Snout nerve network" });
+    for (const y of [0.22, -0.22]) {
+      b.strand([[0.5, y * 1.2, 0], [0, y, 0], [-1.0, y, 0], [-1.95, y * 0.5, 0]], 90, 0.032, "nerve_cord",
+        { taper: 0.45, struct: "Back and belly nerve cords", g: y > 0 ? 0.1 : 0.55 });
+    }
+    for (let i = 0; i < 150; i++) {
+      const x = 0.4 - r() * 2.2, a = r() * Math.PI * 2;
+      const rad = 0.24 * Math.sqrt(Math.max(0.05, 1 - ((x + 0.75) / 1.25) ** 2));
+      b.dot([x, Math.cos(a) * rad, Math.sin(a) * rad], 0.012 + r() * 0.008, "nerve_net", { w: r(), g: 0.3, dim: 0.6 });
+    }
+    b.ring([-1.7, 0, 0], 0.17, 30, 0.02, "cellular", { axis: "x", struct: "Hatchling swimming band" });
+    return { yaw: 0.35, pitch: 0.22 };
+  },
+
+  // Not an animal. A layered artificial network, drawn the way engineers
+  // draw one, above a grid of spiking chip cores.
+  "silicon-brains"(b) {
+    const r = rng(101);
+    const sizes = [9, 16, 16, 16, 6], layers = [];
+    sizes.forEach((n, k) => {
+      const x = -1.2 + k * 0.6, side = Math.ceil(Math.sqrt(n)), nodes = [];
+      b.part("layer" + k, "body", [x, 0.15, 0], [0.05, 0.66, 0.66], { ghost: true, struct: "Stacked layers" });
+      for (let i = 0; i < n; i++) {
+        const u = (i % side) - (side - 1) / 2, v = Math.floor(i / side) - (Math.ceil(n / side) - 1) / 2;
+        const p = [x, 0.15 + v * 0.3, u * 0.3];
+        nodes.push(p);
+        b.dot(p, 0.05, "cellular", { w: k / 4, g: 0, struct: "Perceptron units", label: "units" });
+      }
+      layers.push(nodes);
+    });
+    for (let k = 0; k < 4; k++) {
+      for (let i = 0; i < 30; i++) {
+        const a = layers[k][Math.floor(r() * layers[k].length)], c = layers[k + 1][Math.floor(r() * layers[k + 1].length)];
+        b.strand([a, [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2], c], 9, 0.013, "nerve_net",
+          { dim: 0.55, g: 0, struct: "Adjustable connections", label: "connections" });
+      }
+    }
+    for (let i = 0; i < 64; i++) {
+      b.dot([-0.7 + (i % 8) * 0.2, -1.0, -0.7 + Math.floor(i / 8) * 0.2], 0.03, "mushroom_body",
+        { w: ((i % 8) + Math.floor(i / 8)) / 14, g: 0.4, struct: "Spiking cores", label: "chip cores" });
+    }
+    return { yaw: 0.6, pitch: 0.28 };
   },
 
   // A human: the same parts as the mouse, with cortex over everything.
@@ -397,7 +541,7 @@ const RECIPES = {
       tec: [[-0.22, -0.2, 0.06], [0.07, 0.06, 0.06]],
       cb: [[-0.6, -0.36, 0], [0.36, 0.26, 0.56]], cbO: { gyri: 1 },
       hb: [[-0.2, -0.58, 0], [0.17, 0.36, 0.18]], hbO: { rz: -0.2 },
-      cord: [[-0.26, -0.92, 0], [-0.32, -1.3, 0], [-0.34, -1.75, 0]], cordN: 22, cordS: 0.05, cordFit: true,
+      cord: [[-0.26, -0.92, 0], [-0.32, -1.3, 0], [-0.34, -1.75, 0]], cordFit: true, cordR: 0.1,
     });
     b.pair("m1", "neocortex", [0.12, 0.74, 0.3], [0.08, 0.17, 0.2], { inner: true, struct: "Action-responsive motor cortex", rz: -0.15 });
     b.pair("par", "neocortex", [-0.34, 0.54, 0.4], [0.18, 0.16, 0.1], { inner: true, struct: "Speech-sensitive parietal cortex" });
@@ -426,6 +570,7 @@ export function buildModel(id) {
   };
   b.parts.forEach(p => grow(p.p, p.s));
   b.beads.forEach(d => { if (!d.nofit) grow([d.x, d.y, d.z], [d.s, d.s, d.s]); });
+  b.limbs.forEach(l => { if (!l.nofit) { grow(l.a, [l.r1, l.r1, l.r1]); grow(l.b, [l.r2, l.r2, l.r2]); } });
   const c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
   let half = 0.001;
   for (const sway of [-0.22, 0, 0.22]) {
@@ -447,5 +592,10 @@ export function buildModel(id) {
     d.x = (d.x - c[0]) * k; d.y = (d.y - c[1]) * k; d.z = (d.z - c[2]) * k;
     d.s = Math.max(d.s * k, 0.011);
   });
-  return { parts: b.parts, beads: b.beads, yaw: view.yaw, pitch: view.pitch };
+  b.limbs.forEach(l => {
+    l.a = [(l.a[0] - c[0]) * k, (l.a[1] - c[1]) * k, (l.a[2] - c[2]) * k];
+    l.b = [(l.b[0] - c[0]) * k, (l.b[1] - c[1]) * k, (l.b[2] - c[2]) * k];
+    l.r1 *= k; l.r2 *= k;
+  });
+  return { parts: b.parts, beads: b.beads, limbs: b.limbs, yaw: view.yaw, pitch: view.pitch };
 }

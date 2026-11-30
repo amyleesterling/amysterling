@@ -1,0 +1,149 @@
+{
+  "_note": "An epilogue stop that is not an animal, kept apart from data.json so the animal research can be regenerated without touching it. Same schema as a stop in data.json, plus era_text, era_note and kind. Every evidence_quote is copied from the paper's PubMed abstract or, for the 1958 paper, its title. Checked against PubMed on 2026-11-29.",
+  "stops": [
+    {
+      "id": "silicon-brains",
+      "kind": "silicon",
+      "order": 100,
+      "branch": "side",
+      "parent": "primates-and-humans",
+      "title": "Silicon brains",
+      "clade": "Not an animal: engineered networks",
+      "era_text": "Built since 1958",
+      "era_note": "This stop has no branch date. It sits on no branch of the animal tree: people designed these systems, starting with the perceptron in 1958.",
+      "exemplars": [
+        { "common": "Deep neural network", "scientific": "software" },
+        { "common": "Spiking chip", "scientific": "IBM TrueNorth" }
+      ],
+      "neuron_counts": [
+        {
+          "species": "IBM TrueNorth",
+          "value": 1000000,
+          "unit": "silicon units",
+          "region": "programmable spiking units on one chip",
+          "method": "Design specification of the chip.",
+          "confidence": "settled",
+          "evidence_quote": "1 million programmable spiking neurons and 256 million configurable synapses",
+          "source_ids": ["merolla"]
+        }
+      ],
+      "summary": "People built these after studying brains. A deep network stacks layers of simple units and learns by changing the numbers that link them. One brain-inspired chip runs a million spiking units on 63 milliwatts while watching video. None of it is alive, and one unit is far simpler than one neuron.",
+      "structures": [
+        {
+          "name": "Perceptron units",
+          "region": "cellular",
+          "origin": "engineered",
+          "description": "The perceptron, published in 1958, was proposed as a model of how a brain stores and organizes information.",
+          "confidence": "settled",
+          "evidence_quote": "a probabilistic model for information storage and organization in the brain",
+          "source_ids": ["rosenblatt"]
+        },
+        {
+          "name": "Stacked layers",
+          "region": "other",
+          "origin": "engineered",
+          "description": "A deep network passes data through many processing layers. Each layer describes the data at a more abstract level than the one before.",
+          "confidence": "settled",
+          "evidence_quote": "composed of multiple processing layers to learn representations of data with multiple levels of abstraction",
+          "source_ids": ["lecun"]
+        },
+        {
+          "name": "Adjustable connections",
+          "region": "nerve_net",
+          "origin": "engineered",
+          "description": "A method called backpropagation tells the network how to change its internal numbers so that the next answer is better.",
+          "confidence": "settled",
+          "evidence_quote": "using the backpropagation algorithm to indicate how a machine should change its internal parameters",
+          "source_ids": ["lecun"]
+        },
+        {
+          "name": "Spiking cores",
+          "region": "mushroom_body",
+          "origin": "engineered",
+          "description": "One chip holds 4,096 cores that send spikes to each other, with a million programmable units and 256 million connections between them.",
+          "confidence": "settled",
+          "evidence_quote": "4096 neurosynaptic cores interconnected via an intrachip network",
+          "source_ids": ["merolla"]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "See the way visual cortex does",
+          "description": "A network trained only to name objects ended up predicting how neurons in monkey visual cortex respond to the same pictures.",
+          "linked_structures": ["Stacked layers"],
+          "confidence": "well supported",
+          "evidence_quote": "its top output layer turns out to be highly predictive of IT spiking responses",
+          "source_ids": ["yamins"]
+        },
+        {
+          "name": "Grow a sense of place",
+          "description": "A network trained to keep track of its own movement developed units that fire in grid patterns, like the grid cells mammals navigate with.",
+          "linked_structures": ["Perceptron units"],
+          "confidence": "single study",
+          "evidence_quote": "leading to the emergence of representations resembling grid cells",
+          "source_ids": ["banino"]
+        },
+        {
+          "name": "Watch video on a trickle of power",
+          "description": "While detecting objects in video at 30 frames a second, the chip used 63 milliwatts.",
+          "linked_structures": ["Spiking cores"],
+          "confidence": "single study",
+          "evidence_quote": "the chip consumes 63 milliwatts",
+          "source_ids": ["merolla"]
+        }
+      ],
+      "inherited": [],
+      "nuances": [
+        {
+          "type": "myth",
+          "claim": "An artificial neuron is a digital copy of a real one.",
+          "reality": "It took a deep network five to eight layers deep to reproduce the input and output of one modeled cortical neuron.",
+          "confidence": "single study",
+          "evidence_quote": "A temporally convolutional DNN with five to eight layers was required",
+          "source_ids": ["beniaguev"]
+        },
+        {
+          "type": "debate",
+          "claim": "Do brains learn the way deep networks do?",
+          "reality": "Backpropagation was long viewed as biologically implausible. Lillicrap and colleagues argue that feedback connections in the cortex could approximate it. The question is open.",
+          "confidence": "disputed",
+          "evidence_quote": "historically it has been viewed as biologically problematic",
+          "source_ids": ["lillicrap"]
+        },
+        {
+          "type": "myth",
+          "claim": "Silicon brains are the next branch of the tree.",
+          "reality": "They sit on no branch. Engineers borrowed ideas from brains, so the link is inspiration, not descent.",
+          "confidence": "settled",
+          "evidence_quote": "Inspired by the brain's structure",
+          "source_ids": ["merolla"]
+        }
+      ],
+      "connectome": {
+        "status": "complete",
+        "description": "The wiring is known by design. The chip's 256 million connections are configurable, so each one is set by the people programming it.",
+        "projects": [],
+        "confidence": "settled",
+        "evidence_quote": "256 million configurable synapses",
+        "source_ids": ["merolla"]
+      },
+      "open_question": {
+        "text": "Could feedback connections in the cortex carry the kind of error signal that deep networks learn from?",
+        "confidence": "disputed",
+        "evidence_quote": "it is difficult to see how they could deliver the error signals required by strict formulations of backpropagation",
+        "source_ids": ["lillicrap"]
+      },
+      "references": [],
+      "brain_dimensions": []
+    }
+  ],
+  "sources": [
+    { "id": "rosenblatt", "citation": "Rosenblatt F (1958). The perceptron: a probabilistic model for information storage and organization in the brain. Psychological Review.", "doi": "10.1037/h0042519", "url": "https://pubmed.ncbi.nlm.nih.gov/13602029/", "year": 1958, "type": "primary" },
+    { "id": "lecun", "citation": "LeCun Y, Bengio Y, Hinton G (2015). Deep learning. Nature.", "doi": "10.1038/nature14539", "url": "https://pubmed.ncbi.nlm.nih.gov/26017442/", "year": 2015, "type": "review" },
+    { "id": "merolla", "citation": "Merolla PA et al (2014). A million spiking-neuron integrated circuit with a scalable communication network and interface. Science.", "doi": "10.1126/science.1254642", "url": "https://pubmed.ncbi.nlm.nih.gov/25104385/", "year": 2014, "type": "primary" },
+    { "id": "yamins", "citation": "Yamins DLK, Hong H, Cadieu CF, Solomon EA, Seibert D, DiCarlo JJ (2014). Performance-optimized hierarchical models predict neural responses in higher visual cortex. Proceedings of the National Academy of Sciences.", "doi": "10.1073/pnas.1403112111", "url": "https://pubmed.ncbi.nlm.nih.gov/24812127/", "year": 2014, "type": "primary" },
+    { "id": "banino", "citation": "Banino A et al (2018). Vector-based navigation using grid-like representations in artificial agents. Nature.", "doi": "10.1038/s41586-018-0102-6", "url": "https://pubmed.ncbi.nlm.nih.gov/29743670/", "year": 2018, "type": "primary" },
+    { "id": "beniaguev", "citation": "Beniaguev D, Segev I, London M (2021). Single cortical neurons as deep artificial neural networks. Neuron.", "doi": "10.1016/j.neuron.2021.07.002", "url": "https://pubmed.ncbi.nlm.nih.gov/34380016/", "year": 2021, "type": "primary" },
+    { "id": "lillicrap", "citation": "Lillicrap TP, Santoro A, Marris L, Akerman CJ, Hinton G (2020). Backpropagation and the brain. Nature Reviews Neuroscience.", "doi": "10.1038/s41583-020-0277-3", "url": "https://pubmed.ncbi.nlm.nih.gov/32303713/", "year": 2020, "type": "review" }
+  ]
+}

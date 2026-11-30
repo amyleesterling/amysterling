@@ -22,58 +22,73 @@
 
 <div class="bt-sky" aria-hidden="true">
   <i class="bt-sky-sea"></i><i class="bt-sky-land"></i><i class="bt-sky-dawn"></i>
-  <i class="bt-sun"></i><i class="bt-haze"></i>
+  <i class="bt-haze"></i>
 </div>
 
 <canvas id="stage" aria-label="A schematic 3D model of this animal's nervous system. Drag to turn it, tap a part to read about it."></canvas>
+
+<div class="bt-labels" id="labels" aria-hidden="true"></div>
 
 <header class="bt-top">
   <a class="bt-home" href="../" aria-label="Amy Sterling, home"><span aria-hidden="true"></span>Brain Tree</a>
   <div class="bt-top-actions">
     <button class="bt-pill" id="open-tree" type="button">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18V9M10 13 5 9V5M10 9l5-3V3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5" cy="4" r="1.6" fill="currentColor"/><circle cx="15" cy="3" r="1.6" fill="currentColor"/></svg>
-      Tree
+      Journey
     </button>
     <button class="bt-pill" id="open-sources" type="button">Sources</button>
   </div>
 </header>
 
+<div class="bt-intro" id="intro" hidden>
+  <p class="bt-intro-k">Brain Tree</p>
+  <h2 id="intro-h"></h2>
+  <p id="intro-p"></p>
+  <button class="bt-start" id="start" type="button">Begin</button>
+</div>
+
 <main class="bt-main">
   <div class="bt-stage" id="frame">
-    <button class="bt-arrow bt-prev" id="prev" type="button" aria-label="Previous stop">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-    <button class="bt-arrow bt-next" id="next" type="button" aria-label="Next stop">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-    <span class="bt-schematic">schematic model</span>
+    <figure class="bt-plate" id="plate" hidden>
+      <img id="plate-img" alt="">
+      <figcaption id="plate-cap"></figcaption>
+    </figure>
+    <span class="bt-schematic" id="kind">schematic model</span>
     <p class="bt-hint" id="hint">drag to turn · tap a part</p>
   </div>
 
-  <section class="bt-info">
+  <section class="bt-info" id="info">
+    <button class="bt-grip" id="grip" type="button" aria-expanded="false" aria-controls="more" aria-label="Show the story"><i></i></button>
     <div class="bt-head" id="head" aria-live="polite">
       <p class="bt-era" id="era"></p>
       <h1 class="bt-title" id="title">Brain Tree</h1>
-      <p class="bt-who" id="who"></p>
+      <p class="bt-meta"><span id="group"></span><span class="bt-count"><b class="bt-count-n" id="count-n"></b> <span id="count-u"></span></span></p>
     </div>
+    <div class="bt-who" id="who" aria-label="Animals at this stop"></div>
+    <button class="bt-peek" id="peek" type="button">
+      <span id="peek-text">How we know</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 12 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
 
-    <div class="bt-count" id="count">
-      <b class="bt-count-n" id="count-n"></b>
-      <span class="bt-count-l" id="count-l"></span>
-      <span class="bt-mag" id="mag" aria-hidden="true"></span>
+    <div class="bt-more" id="more">
+      <div class="bt-tabs" id="tabs" role="tablist" aria-label="About this stop"></div>
+      <div class="bt-cards" id="cards" role="tabpanel" tabindex="0" aria-label="Cards for this stop"></div>
     </div>
-
-    <div class="bt-tabs" id="tabs" role="tablist" aria-label="About this stop"></div>
-    <div class="bt-cards" id="cards" role="tabpanel" tabindex="0" aria-label="Cards for this stop"></div>
   </section>
 
   <footer class="bt-foot">
-    <div class="holobar" id="rail" data-steps="14" data-step="1" aria-label="Stops along the trail"></div>
+    <button class="bt-arrow bt-prev" id="prev" type="button" aria-label="Previous stop">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="holobar" id="rail" data-steps="18" data-step="1" aria-label="Stops along the trail"></div>
+    <button class="bt-arrow bt-next" id="next" type="button" aria-label="Next stop">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
   </footer>
 </main>
 
 <dialog class="bt-sheet holopanel" id="tree-sheet" aria-labelledby="tree-h">
-  <header><h2 id="tree-h">The tree</h2><button class="bt-x" type="button" data-close aria-label="Close">×</button></header>
+  <header><h2 id="tree-h">The journey</h2><button class="bt-x" type="button" data-close aria-label="Close">×</button></header>
   <div class="bt-tree" id="tree"></div>
   <p class="bt-note">Each stop is a living animal standing in for an old branch. None of them is the ancestor of the next.</p>
 </dialog>
@@ -82,7 +97,11 @@
   <header><h2 id="src-h">Sources</h2><button class="bt-x" type="button" data-close aria-label="Close">×</button></header>
   <p class="bt-note" id="src-note"></p>
   <ol class="bt-sources" id="sources"></ol>
-  <p class="bt-note">The 3D shapes are schematics drawn from standard comparative anatomy, not measured data. How the research was checked: <a href="RESEARCH_NOTES.md">research notes</a>.</p>
+  <h3 class="bt-sub" id="model-h" hidden>The 3D model at this stop</h3>
+  <ul class="bt-sources" id="model-credits"></ul>
+  <h3 class="bt-sub" id="refs-h">Figures for modelling this stop</h3>
+  <ul class="bt-sources" id="refs"></ul>
+  <p class="bt-note">Stops marked “real anatomy” show measured meshes. Every other 3D shape is a schematic drawn from standard comparative anatomy, not measured data. How the research was checked: <a href="RESEARCH_NOTES.md">research notes</a>.</p>
 </dialog>
 
 <noscript><p class="bt-noscript">Brain Tree needs JavaScript to draw its models.</p></noscript>

@@ -1,0 +1,32 @@
+{
+  "_note": "The editorial spine of Brain Tree: the journey told as powers a nervous system made possible. Each headline is a short paraphrase of that stop's researched abilities in data.json (or silicon.json) and must stay within what those records show. Parts are narrative groupings, not clades and not a ranking.",
+  "tagline": "From cells that act as one to minds that build new minds.",
+  "intro": "Every stop is something a nervous system made possible, and the experiments that showed it.",
+  "parts": [
+    { "id": "one", "title": "Acting as one" },
+    { "id": "way", "title": "Finding the way" },
+    { "id": "choose", "title": "Choosing and remembering" },
+    { "id": "learn", "title": "Learning the world" },
+    { "id": "minds", "title": "Minds that share" }
+  ],
+  "stops": {
+    "before-neurons": { "part": "one", "power": "Act as one body" },
+    "nerve-nets": { "part": "one", "power": "React, then learn" },
+    "heads": { "part": "way", "power": "Choose a direction" },
+    "arthropod-brains": { "part": "way", "power": "Keep a heading" },
+    "cephalopods": { "part": "way", "power": "Think with the body" },
+    "annelid-ragworm": { "part": "way", "power": "Steer by light" },
+    "echinoderm-sea-urchin": { "part": "way", "power": "See without eyes" },
+    "hemichordate-acorn-worm": { "part": "way", "power": "Read the current" },
+    "chordate-origins": { "part": "way", "power": "Swim toward light" },
+    "first-vertebrates": { "part": "choose", "power": "Choose what to do" },
+    "jawed-fish": { "part": "choose", "power": "Remember a place" },
+    "onto-land": { "part": "choose", "power": "Turn touch into action" },
+    "reptiles": { "part": "choose", "power": "Find a new route" },
+    "birds": { "part": "learn", "power": "Learn a voice, use a tool" },
+    "early-mammals": { "part": "learn", "power": "Feel in fine detail" },
+    "mammal-radiations": { "part": "learn", "power": "Map space with sound" },
+    "primates-and-humans": { "part": "minds", "power": "Read others, hold words" },
+    "silicon-brains": { "part": "minds", "power": "Build a new kind of brain" }
+  }
+}

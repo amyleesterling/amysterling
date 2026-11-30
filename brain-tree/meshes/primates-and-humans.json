@@ -1,0 +1,363 @@
+{
+ "kind": "Group-average human brain",
+ "view": {
+  "yaw": 0.55,
+  "pitch": 0.1
+ },
+ "groups": {
+  "1": "Primary Visual",
+  "2": "Early Visual",
+  "3": "Dorsal Stream Visual",
+  "4": "Ventral Stream Visual",
+  "5": "MT+ Complex and Neighboring Visual Areas",
+  "6": "Somatosensory and Motor",
+  "7": "Paracentral Lobular and Mid Cingulate",
+  "8": "Premotor",
+  "9": "Posterior Opercular",
+  "10": "Early Auditory",
+  "11": "Auditory Association",
+  "12": "Insular and Frontal Opercular",
+  "13": "Medial Temporal",
+  "14": "Lateral Temporal",
+  "15": "Temporo-Parieto-Occipital Junction",
+  "16": "Superior Parietal",
+  "17": "Inferior Parietal",
+  "18": "Posterior Cingulate",
+  "19": "Anterior Cingulate and Medial Prefrontal",
+  "20": "Orbital and Polar Frontal",
+  "21": "Inferior Frontal",
+  "22": "Dorsolateral Prefrontal"
+ },
+ "emphasis": {
+  "label": "prefrontal cortex",
+  "groups": [
+   22,
+   21,
+   20,
+   19
+  ],
+  "centre": [
+   0.5861,
+   0.1837,
+   0.4904
+  ]
+ },
+ "group_structs": {
+  "Action-responsive motor cortex": [
+   8,
+   6
+  ],
+  "Speech-sensitive parietal cortex": [
+   17
+  ],
+  "Identity-sensitive temporal neurons": [
+   13
+  ]
+ },
+ "chunk_structs": {
+  "Identity-sensitive temporal neurons": [
+   "HIP-lh",
+   "HIP-rh",
+   "AMY-lh",
+   "AMY-rh"
+  ]
+ },
+ "credits": [
+  "Cortex: HCP S1200 group-average midthickness surface, Van Essen et al., NeuroImage 80:62 (2013), under the HCP Open Access Data Use Terms.",
+  "Cortical areas: HCP-MMP1, Glasser et al., Nature 536:171 (2016), doi:10.1038/nature18933.",
+  "Cerebellum and brainstem: MNI152NLin2009cAsym brain mask, Fonov et al., NeuroImage 54:313 (2011), CC BY 4.0, simplified.",
+  "Deep structures: Melbourne Subcortex Atlas, Tian et al., Nat Neurosci 23:1421 (2020)."
+ ],
+ "scale": 4.882961516159551e-05,
+ "chunks": [
+  {
+   "name": "cortexL",
+   "label": "cerebral cortex",
+   "region": "neocortex",
+   "verts": 32492,
+   "tris": 64980,
+   "pos": 0,
+   "shade": 194952,
+   "centre": [
+    -0.0565,
+    0.1844,
+    -0.3155
+   ],
+   "radius": 0.5544,
+   "groups": 227444,
+   "index": 259936
+  },
+  {
+   "name": "cortexR",
+   "label": "cerebral cortex",
+   "region": "neocortex",
+   "verts": 32492,
+   "tris": 64980,
+   "pos": 649816,
+   "shade": 844768,
+   "centre": [
+    -0.0287,
+    0.1852,
+    0.368
+   ],
+   "radius": 0.5657,
+   "groups": 877260,
+   "index": 909752
+  },
+  {
+   "name": "rest",
+   "label": "cerebellum",
+   "region": "cerebellum",
+   "verts": 12064,
+   "tris": 24102,
+   "pos": 1299632,
+   "shade": 1372016,
+   "centre": [
+    -0.4844,
+    -0.2988,
+    -0.0414
+   ],
+   "radius": 0.9147,
+   "index": 1384080
+  },
+  {
+   "name": "HIP-lh",
+   "label": "hippocampus",
+   "region": "hippocampus",
+   "inner": true,
+   "verts": 806,
+   "tris": 1608,
+   "pos": 1528692,
+   "shade": 1533528,
+   "centre": [
+    -0.0771,
+    -0.1842,
+    -0.2655
+   ],
+   "radius": 0.1814,
+   "index": 1534336
+  },
+  {
+   "name": "HIP-rh",
+   "label": "hippocampus",
+   "region": "hippocampus",
+   "inner": true,
+   "verts": 806,
+   "tris": 1608,
+   "pos": 1543984,
+   "shade": 1548820,
+   "centre": [
+    -0.0771,
+    -0.1842,
+    0.323
+   ],
+   "radius": 0.1821,
+   "index": 1549628
+  },
+  {
+   "name": "AMY-lh",
+   "label": "amygdala",
+   "region": "other",
+   "inner": true,
+   "verts": 394,
+   "tris": 784,
+   "pos": 1559276,
+   "shade": 1561640,
+   "centre": [
+    0.1472,
+    -0.2503,
+    -0.2374
+   ],
+   "radius": 0.09,
+   "index": 1562036
+  },
+  {
+   "name": "AMY-rh",
+   "label": "amygdala",
+   "region": "other",
+   "inner": true,
+   "verts": 394,
+   "tris": 784,
+   "pos": 1566740,
+   "shade": 1569104,
+   "centre": [
+    0.1472,
+    -0.2503,
+    0.295
+   ],
+   "radius": 0.0915,
+   "index": 1569500
+  },
+  {
+   "name": "THA-lh",
+   "label": "thalamus",
+   "region": "diencephalon",
+   "inner": true,
+   "verts": 930,
+   "tris": 1856,
+   "pos": 1574204,
+   "shade": 1579784,
+   "centre": [
+    -0.0236,
+    0.0426,
+    -0.0986
+   ],
+   "radius": 0.1276,
+   "index": 1580716
+  },
+  {
+   "name": "THA-rh",
+   "label": "thalamus",
+   "region": "diencephalon",
+   "inner": true,
+   "verts": 930,
+   "tris": 1856,
+   "pos": 1591852,
+   "shade": 1597432,
+   "centre": [
+    -0.0236,
+    0.0427,
+    0.1562
+   ],
+   "radius": 0.1277,
+   "index": 1598364
+  },
+  {
+   "name": "CAU-lh",
+   "label": "basal ganglia",
+   "region": "basal_ganglia",
+   "inner": true,
+   "verts": 556,
+   "tris": 1116,
+   "pos": 1609500,
+   "shade": 1612836,
+   "centre": [
+    0.3071,
+    0.0848,
+    -0.1219
+   ],
+   "radius": 0.1207,
+   "index": 1613392
+  },
+  {
+   "name": "CAU-rh",
+   "label": "basal ganglia",
+   "region": "basal_ganglia",
+   "inner": true,
+   "verts": 556,
+   "tris": 1116,
+   "pos": 1620088,
+   "shade": 1623424,
+   "centre": [
+    0.3072,
+    0.0848,
+    0.1795
+   ],
+   "radius": 0.1212,
+   "index": 1623980
+  },
+  {
+   "name": "PUT-lh",
+   "label": "basal ganglia",
+   "region": "basal_ganglia",
+   "inner": true,
+   "verts": 890,
+   "tris": 1776,
+   "pos": 1630676,
+   "shade": 1636016,
+   "centre": [
+    0.1886,
+    -0.0255,
+    -0.2679
+   ],
+   "radius": 0.1366,
+   "index": 1636908
+  },
+  {
+   "name": "PUT-rh",
+   "label": "basal ganglia",
+   "region": "basal_ganglia",
+   "inner": true,
+   "verts": 890,
+   "tris": 1776,
+   "pos": 1647564,
+   "shade": 1652904,
+   "centre": [
+    0.1886,
+    -0.0254,
+    0.3255
+   ],
+   "radius": 0.1368,
+   "index": 1653796
+  },
+  {
+   "name": "GP-lh",
+   "label": "basal ganglia",
+   "region": "basal_ganglia",
+   "inner": true,
+   "verts": 294,
+   "tris": 584,
+   "pos": 1664452,
+   "shade": 1666216,
+   "centre": [
+    0.1489,
+    -0.0505,
+    -0.1928
+   ],
+   "radius": 0.0556,
+   "index": 1666512
+  },
+  {
+   "name": "GP-rh",
+   "label": "basal ganglia",
+   "region": "basal_ganglia",
+   "inner": true,
+   "verts": 294,
+   "tris": 584,
+   "pos": 1670016,
+   "shade": 1671780,
+   "centre": [
+    0.1489,
+    -0.0504,
+    0.2503
+   ],
+   "radius": 0.0554,
+   "index": 1672076
+  },
+  {
+   "name": "NAc-lh",
+   "label": "basal ganglia",
+   "region": "basal_ganglia",
+   "inner": true,
+   "verts": 305,
+   "tris": 610,
+   "pos": 1675580,
+   "shade": 1677412,
+   "centre": [
+    0.3588,
+    -0.0932,
+    -0.1087
+   ],
+   "radius": 0.0659,
+   "index": 1677720
+  },
+  {
+   "name": "NAc-rh",
+   "label": "basal ganglia",
+   "region": "basal_ganglia",
+   "inner": true,
+   "verts": 305,
+   "tris": 610,
+   "pos": 1681380,
+   "shade": 1683212,
+   "centre": [
+    0.3589,
+    -0.0933,
+    0.1662
+   ],
+   "radius": 0.0658,
+   "index": 1683520
+  }
+ ],
+ "bytes": 1687180
+}
