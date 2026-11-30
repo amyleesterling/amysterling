@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101e34">
+<title>AI Lab · Brain Tree</title>
+<style>
+:root{color-scheme:dark;background:#101e34;color:#edf6ff;font:1.05rem/1.55 system-ui,sans-serif}
+main{width:min(90%,59rem);margin:auto;padding:2rem 0 4rem}
+a{color:#a7e8ff;text-underline-offset:.2em}
+h1{font:400 clamp(2.8rem,8vw,6rem)/1 Georgia,serif;margin:.55em 0 .25em}
+h2{font:400 2rem Georgia,serif;margin:0 0 .4em}
+p{max-width:66ch}section{margin:1.6rem 0;padding:clamp(1rem,3vw,2rem);background:#192d46;border:1px solid #476385;border-radius:1rem}
+button{font:inherit;color:#eef7ff;background:#273f5b;border:1px solid #81a5c3;border-radius:1rem;padding:.4rem .8rem;cursor:pointer}
+button[aria-pressed=true]{background:#a7e8ff;color:#142742}button:focus-visible,a:focus-visible{outline:3px solid #ffdd86;outline-offset:4px}
+.choices{display:flex;flex-wrap:wrap;gap:.5rem}.bars{display:grid;gap:.55rem;margin-top:1rem}.row{display:grid;gap:.25rem}
+.track{background:#34506c;height:.5rem;border-radius:1rem;overflow:hidden}.fill{background:#96ddf7;height:100%;border-radius:1rem}
+output{display:block;margin-top:.65rem}.small{color:#bfd0e6}
+.contents { margin-top: 1.4rem; gap: .65rem 1.15rem }
+.generated { background: #101e34; padding: .8rem 1rem; border-radius: .6rem; font: 1.35rem Georgia,serif; line-height: 1.4 }
+.actions { margin: 1rem 0 }
+button:disabled { opacity: .55; cursor: default }
+label[for="temperature"] output { display: inline; margin: 0; font-variant-numeric: tabular-nums }
+#temperature { display: block; width: min(100%, 20rem); min-height: 28px; accent-color: #a7e8ff }
+details { margin-top: .85rem }
+summary { color: #a7e8ff; cursor: pointer }
+</style>
+</head>
+<body><main>
+<a href="../#silicon-brains">← Brain Tree</a>
+<h1>Inside a language model</h1>
+<p>Train a tiny model, step through a generation, and test how well it handles new sentences. Each experiment runs in your browser with a small, visible dataset.</p>
+<nav class="choices contents" aria-label="Jump to an experiment"><a href="#prediction">Prediction</a><a href="#training">Training</a><a href="#attention-lab">Attention</a><a href="#generation">Generation</a><a href="#evaluation">Evaluation</a></nav>
+<section id="prediction"><h2>Predict what comes next</h2>
+<p>This little model learns by counting words in six example sentences. Choose how much context it can use.</p>
+<p id="prompt">The owl sat on the …</p>
+<div class="choices" id="context"><button data-size="1" aria-pressed="false">Last word</button><button data-size="5" aria-pressed="true">Last five words</button></div>
+<div id="predictions" class="bars" aria-live="polite"></div>
+<details><summary>See the training sentences</summary><ul id="examples"></ul></details>
+</section>
+<section id="training"><h2>Watch a model learn</h2>
+<p>Start with three equally likely replies to <b>The owl sat on the …</b>. Each training step reads the three matching examples above and adjusts the scores to make their endings more probable.</p>
+<div class="choices"><button id="train-one">Train 1 step</button><button id="train-ten">Train 10 steps</button><button id="train-reset">Reset</button></div>
+<div id="training-bars" class="bars" aria-live="polite"></div>
+<output id="train-status"></output>
+<details><summary>How the update works</summary><p>Softmax turns the three scores into probabilities. Each step raises a score when the model predicts that word less often than the training examples use it. Loss is the average of −ln(probability assigned to the observed word). Here, smaller means the model assigned more probability to the training examples.</p></details>
+</section>
+<section id="attention-lab"><h2>Share attention across the context</h2>
+<p>In a transformer, each attention head scores how relevant different positions are, then uses those scores to mix information. This example uses scores chosen for the demo. Add or remove a word to see how the weights change.</p>
+<p><b>The bat caught the moth because it …</b></p>
+<div class="choices" id="attention"><button data-token="bat" aria-pressed="true">bat</button><button data-token="caught" aria-pressed="true">caught</button><button data-token="moth" aria-pressed="true">moth</button></div>
+<div id="weights" class="bars" aria-live="polite"></div>
+<p class="small">The bars show weights in one illustrative head. Real language models learn their own scores and combine information across many heads and layers.</p>
+<a href="https://arxiv.org/abs/1706.03762">Read the transformer paper</a></section>
+<section id="generation"><h2>Build a sentence one word at a time</h2>
+<p>This model learned which words follow each other in the story fragments below. Pick a starting phrase, then choose a word or let the model sample one. Each choice becomes part of the context for the next prediction.</p>
+<div class="choices" id="seeds" aria-label="Choose a starting phrase"></div>
+<output id="generated" class="generated" aria-live="polite"></output>
+<label for="temperature">Temperature <output id="temp-value" for="temperature">1.0</output></label>
+<input id="temperature" type="range" min="0.2" max="2" step="0.1" value="1">
+<p class="small">Low temperature concentrates probability on common choices. High temperature gives rarer choices more room.</p>
+<div class="choices" id="next-words" aria-label="Choose the next word"></div>
+<div id="generation-bars" class="bars"></div>
+<div class="choices actions"><button id="sample-next">Sample next word</button><button id="undo-word">Undo last word</button><button id="reset-story">Start over</button></div>
+<details><summary>See this model’s training fragments</summary><ul id="stories"></ul></details>
+</section>
+<section id="evaluation"><h2>Does more context always help?</h2>
+<p>Test the counting model from the first experiment on three sentences held out from training. Compare how likely each rule thinks the actual next word is.</p>
+<div class="choices" id="holdouts" aria-label="Choose a test sentence"></div>
+<p id="test-sentence" class="generated" aria-live="polite"></p>
+<div id="test-bars" class="bars"></div>
+<p id="test-result" class="small" aria-live="polite"></p>
+<details><summary>How the comparison works</summary><p>Each rule gives every possible ending one spare count before reading the training data. That keeps an unseen combination from receiving zero probability. The context rules add counts from matching training sentences. The overall loss averages −ln(probability assigned to the actual ending) across all three test sentences.</p><p id="test-loss"></p></details>
+</section>
+</main>
+<script>
+const examples = [
+  "the owl sat on the branch","the owl sat on the branch","the owl sat on the roof",
+  "the cat slept on the rug","the cat slept on the rug","we left it on the table"
+];
+const bars = (target, rows) => {
+  target.replaceChildren(...rows.map(([label, share, detail]) => {
+    const row = document.createElement("div"), text = document.createElement("span");
+    const track = document.createElement("div"), fill = document.createElement("div");
+    row.className = "row"; track.className = "track"; fill.className = "fill";
+    text.textContent = label + " · " + Math.round(share * 100) + "%" + (detail || "");
+    track.setAttribute("aria-hidden", "true"); fill.style.width = (share * 100) + "%";
+    track.append(fill); row.append(text, track); return row;
+  }));
+};
+const context = document.getElementById("context");
+function predict(size) {
+  const prefix = "the owl sat on the".split(" ").slice(-size).join(" ");
+  const counts = new Map();
+  for (const sentence of examples) {
+    const words = sentence.split(" ");
+    for (let i = size; i < words.length; i++) {
+      if (words.slice(i - size, i).join(" ") !== prefix) continue;
+      counts.set(words[i], (counts.get(words[i]) || 0) + 1);
+    }
+  }
+  const total = [...counts.values()].reduce((sum, n) => sum + n, 0);
+  bars(document.getElementById("predictions"), [...counts.entries()].sort((a,b)=>b[1]-a[1])
+    .map(([word, n]) => [word, n / total, " (" + n + " of " + total + " matches)"]));
+}
+context.onclick = (event) => {
+  const button = event.target.closest("button"); if (!button) return;
+  for (const item of context.querySelectorAll("button")) item.setAttribute("aria-pressed", String(item === button));
+  predict(Number(button.dataset.size));
+};
+const list = document.getElementById("examples");
+for (const sentence of examples) {
+  const item = document.createElement("li"); item.textContent = sentence; list.append(item);
+}
+const attention = document.getElementById("attention");
+const scores = { bat: 2, caught: .25, moth: 1.4 };
+function updateAttention() {
+  const buttons = [...attention.querySelectorAll('[aria-pressed="true"]')];
+  const active = buttons.map(button => [button.dataset.token, Math.exp(scores[button.dataset.token])]);
+  const total = active.reduce((sum, row) => sum + row[1], 0);
+  bars(document.getElementById("weights"), active.map(([word, weight]) => [word, weight / total, " (score " + scores[word] + ")"]));
+  const single = buttons.length === 1;
+  for (const button of attention.querySelectorAll("button")) button.disabled = single && button === buttons[0];
+}
+attention.onclick = (event) => {
+  const button = event.target.closest("button"); if (!button || button.disabled) return;
+  button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true")); updateAttention();
+};
+predict(5); updateAttention();
+
+const byId = id => document.getElementById(id);
+function softmax(scores) {
+  const peak = Math.max(...scores);
+  const weights = scores.map(score => Math.exp(score - peak));
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  return weights.map(weight => weight / total);
+}
+
+const trainingWords = ["branch", "roof", "rug"];
+const trainingMatches = examples.filter(sentence => sentence.startsWith("the owl sat on the "));
+const observed = trainingWords.map(word =>
+  trainingMatches.filter(sentence => sentence.split(" ").at(-1) === word).length / trainingMatches.length
+);
+let logits = trainingWords.map(() => 0);
+let steps = 0;
+function showTraining() {
+  const probabilities = softmax(logits);
+  const loss = observed.reduce((sum, share, i) => sum - share * Math.log(probabilities[i]), 0);
+  bars(byId("training-bars"), trainingWords.map((word, i) => [word, probabilities[i]]));
+  byId("train-status").textContent = "Steps: " + steps + " · Training loss: " + loss.toFixed(3);
+}
+function train(count) {
+  for (let i = 0; i < count; i++) {
+    const predicted = softmax(logits);
+    logits = logits.map((value, word) => value + 1.2 * (observed[word] - predicted[word]));
+  }
+  steps += count;
+  showTraining();
+}
+byId("train-one").onclick = () => train(1);
+byId("train-ten").onclick = () => train(10);
+byId("train-reset").onclick = () => {
+  logits = trainingWords.map(() => 0);
+  steps = 0;
+  showTraining();
+};
+showTraining();
+
+const fragments = [
+  "the owl sat on the branch and watched the moon",
+  "the owl sat on the branch and watched the river",
+  "the owl sat on the roof and watched the stars",
+  "the owl crept along the branch and called",
+  "the cat slept on the rug and dreamed",
+  "the cat sat on the roof and watched the moon",
+  "the cat sat on the rug and listened",
+  "we left it on the table and walked away"
+];
+for (const fragment of fragments) {
+  const item = document.createElement("li");
+  item.textContent = fragment + ".";
+  byId("stories").append(item);
+}
+const END = ".";
+const storyTokens = fragments.map(fragment => [...fragment.split(" "), END]);
+const openingChoices = ["the owl", "the cat", "we left"];
+let opening = openingChoices[0];
+let story = opening.split(" ");
+function createChoice(label, action, selected) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  if (typeof selected === "boolean") button.setAttribute("aria-pressed", String(selected));
+  button.onclick = action;
+  return button;
+}
+function showStory() {
+  const finished = story.at(-1) === END || story.length >= 18;
+  const counts = new Map();
+  if (!finished) {
+    for (const width of [2, 1]) {
+      const tail = story.slice(-width).join(" ");
+      for (const sentence of storyTokens) {
+        for (let i = width; i < sentence.length; i++) {
+          if (sentence.slice(i - width, i).join(" ") !== tail) continue;
+          counts.set(sentence[i], (counts.get(sentence[i]) || 0) + 1);
+        }
+      }
+      if (counts.size) break;
+    }
+  }
+  const temperature = Number(byId("temperature").value);
+  const choices = [...counts].sort((a, b) => b[1] - a[1]);
+  const probabilities = choices.length ? softmax(choices.map(([, count]) => Math.log(count) / temperature)) : [];
+  byId("temp-value").textContent = temperature.toFixed(1);
+  byId("generated").textContent = story.join(" ").replace(/ \./g, ".") + (finished ? "" : " …");
+  byId("seeds").replaceChildren(...openingChoices.map(phrase => createChoice(phrase, () => {
+    opening = phrase;
+    story = phrase.split(" ");
+    showStory();
+    [...byId("seeds").children].find(button => button.textContent === phrase).focus();
+  }, phrase === opening)));
+  byId("next-words").replaceChildren(...choices.map(([word]) => createChoice(word === END ? "End sentence" : word, () => {
+    story.push(word);
+    showStory();
+    (byId("next-words").firstElementChild || byId("undo-word")).focus();
+  })));
+  bars(byId("generation-bars"), choices.map(([word], i) => [word === END ? "End sentence" : word, probabilities[i]]));
+  byId("sample-next").disabled = choices.length === 0;
+  byId("sample-next").onclick = () => {
+    let draw = Math.random();
+    const index = probabilities.findIndex(probability => (draw -= probability) < 0);
+    story.push(choices[index < 0 ? choices.length - 1 : index][0]);
+    showStory();
+    if (byId("sample-next").disabled) byId("undo-word").focus();
+  };
+  byId("undo-word").disabled = story.length <= opening.split(" ").length;
+}
+byId("temperature").oninput = showStory;
+byId("undo-word").onclick = () => { story.pop(); showStory(); };
+byId("reset-story").onclick = () => { story = opening.split(" "); showStory(); };
+showStory();
+
+const tests = [
+  { label: "Familiar pattern", prefix: "the owl sat on the", result: "branch" },
+  { label: "Unexpected ending", prefix: "the cat slept on the", result: "roof" },
+  { label: "New phrasing", prefix: "later they waited by the", result: "table" }
+];
+const rules = [["No context", 0], ["Last word", 1], ["Last five words", 5]];
+const endings = [...new Set(examples.map(sentence => sentence.split(" ").at(-1)))];
+function score(test, size) {
+  const suffix = text => size === 0 ? "" : text.split(" ").slice(-size).join(" ");
+  let matches = 0;
+  let correct = 0;
+  for (const sentence of examples) {
+    const words = sentence.split(" ");
+    if (suffix(words.slice(0, -1).join(" ")) !== suffix(test.prefix)) continue;
+    matches++;
+    if (words.at(-1) === test.result) correct++;
+  }
+  return (correct + 1) / (matches + endings.length);
+}
+function showTest(index) {
+  const test = tests[index];
+  byId("test-sentence").textContent = test.prefix + " " + test.result + ".";
+  bars(byId("test-bars"), rules.map(([name, size]) => [name, score(test, size)]));
+  const notes = [
+    "The longer context helps here. The owl phrase often ends in “branch” in the training set.",
+    "The longer context hurts here. It makes “rug” more likely even though this sentence ends in “roof.”",
+    "The five-word phrase is missing from training, so that rule gives all endings the same probability."
+  ];
+  byId("test-result").textContent = notes[index];
+  for (const [i, button] of [...byId("holdouts").children].entries()) {
+    button.setAttribute("aria-pressed", String(i === index));
+  }
+}
+byId("holdouts").append(...tests.map((test, i) => createChoice(test.label, () => showTest(i), i === 0)));
+byId("test-loss").textContent = "Average test loss · " + rules.map(([name, size]) => {
+  const loss = tests.reduce((sum, test) => sum - Math.log(score(test, size)), 0) / tests.length;
+  return name + " " + loss.toFixed(3);
+}).join(" · ");
+showTest(0);
+
+</script>
+</body></html>

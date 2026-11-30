@@ -742,7 +742,7 @@
         }
       ],
       "diverged_mya": {
-        "value": 642.0,
+        "value": 642,
         "min": 595.7,
         "max": 688.3,
         "node": "Crown bilaterians; shared ancestral context for the trail",
@@ -2327,6 +2327,17 @@
           "source_ids": [
             "lampA"
           ]
+        },
+        {
+          "name": "Hypothalamus and pituitary",
+          "region": "diencephalon",
+          "origin": null,
+          "description": "Lampreys already link brain activity to hormones. The hypothalamus sends a chemical signal to the pituitary gland, which helps regulate reproduction. Hormones let the brain influence organs beyond its own nerve circuits.",
+          "confidence": "well supported",
+          "source_ids": [
+            "btLampHormones"
+          ],
+          "evidence_quote": "central regulator of lamprey reproductive physiology"
         }
       ],
       "abilities": [
@@ -2676,23 +2687,28 @@
           "name": "Myelin",
           "region": "cellular",
           "origin": "new",
-          "description": "In jawed vertebrates, support cells wrap nerve fibers in compact layers of insulation. This entry dates the vertebrate version of the wrap.",
+          "description": "Support cells wrap nerve fibers in insulation. The signal is refreshed at gaps in the wrap, moving quickly along a thin fiber. Compact vertebrate myelin is found in jawed vertebrates. Some invertebrates evolved similar wraps independently.",
           "confidence": "well supported",
-          "evidence_quote": "in ancestors of the living cartilaginous fishes",
+          "evidence_quote": "increase conduction speeds along axons of relatively small caliber",
           "source_ids": [
-            "myelin"
-          ]
+            "myelin",
+            "btRapid"
+          ],
+          "origin_scope": "Lampreys and hagfish lack compact vertebrate myelin. Fast signals can also travel along wider nerve fibers, which take up more room. Speed is the benefit. The exact pressures behind its origin remain uncertain."
         },
         {
           "name": "Layered cerebellum",
           "region": "cerebellum",
           "origin": "elaborated",
-          "description": "Two signature types of cerebellar neuron develop in distinct places. The shared layout is recognizable across living jawed vertebrates.",
+          "description": "In much of the adult zebrafish cerebellum, three layers separate tiny granule cells, large Purkinje cells, and a surface zone where their branches connect. Some other parts of the zebrafish cerebellum arrange these cells differently.",
           "confidence": "well supported",
           "evidence_quote": "shared in all extant jawed vertebrates",
           "source_ids": [
-            "cer2"
-          ]
+            "cer2",
+            "btFishLayers",
+            "cer3"
+          ],
+          "origin_scope": "Sugahara and colleagues found some shared developmental machinery in jawless vertebrates. Lamanna and colleagues did not find clear mature counterparts of the characteristic cell types in lamprey."
         },
         {
           "name": "Spatial-memory forebrain",
@@ -2736,6 +2752,18 @@
             "eFish"
           ],
           "origin_scope": "The observation is documented. The available evidence does not date the origin of this particular feature."
+        },
+        {
+          "name": "Hindbrain",
+          "region": "hindbrain",
+          "origin": "elaborated",
+          "description": "The lamprey already has a hindbrain that sends movement commands to the spinal cord. The rounded cerebellum above the brainstem is the conspicuous addition in this comparison. It develops from the front of the hindbrain.",
+          "confidence": "well supported",
+          "source_ids": [
+            "lampA",
+            "cer2"
+          ],
+          "evidence_quote": "downstream reticulospinal circuits"
         }
       ],
       "abilities": [
@@ -2773,6 +2801,16 @@
           "evidence_quote": "reconcile learning and signaling functions without switching its mode of operation",
           "source_ids": [
             "eFish"
+          ]
+        },
+        {
+          "name": "Watch a living zebrafish brain",
+          "description": "A thin sheet of light swept through the larval brain. A fluorescent marker reported changes in calcium, a sign of activity. Researchers tracked activity in more than 80% of its neurons at single-cell resolution.",
+          "linked_structures": [],
+          "confidence": "single study",
+          "evidence_quote": "capturing more than 80% of all neurons at single-cell resolution",
+          "source_ids": [
+            "btZfishLightSheet"
           ]
         }
       ],
@@ -3018,7 +3056,7 @@
             "atlas10f46bc5"
           ],
           "stage": "Age unspecified; body mass about 9 kg",
-          "mass_g": 9.0
+          "mass_g": 9
         },
         {
           "species": "Danio rerio",
@@ -3069,7 +3107,7 @@
       "diverged_mya": {
         "value": 346.1,
         "min": 338.2,
-        "max": 354.0,
+        "max": 354,
         "node": "Crown tetrapods; amphibian versus amniote lineages",
         "value_basis": "Midpoint of the published composite interval, table 1; millions of years.",
         "confidence": "well supported",
@@ -3084,7 +3122,7 @@
           "value": null,
           "region": "hatchling nervous system",
           "method": "Anatomical and physiological literature synthesis; approximate scale only.",
-          "estimate_text": "A hatchling clawed frog has a few thousand neurons.",
+          "estimate_text": "A hatchling clawed frog has a few thousand neurons across its nervous system.",
           "confidence": "well supported",
           "evidence_quote": "a few thousand neurons",
           "source_ids": [
@@ -3388,7 +3426,7 @@
       ],
       "diverged_mya": {
         "value": 324.8,
-        "min": 318.0,
+        "min": 318,
         "max": 331.5,
         "node": "Crown amniotes; reptile and mammal lineages",
         "value_basis": "Midpoint of the published composite interval, table 1; millions of years.",
@@ -4782,6 +4820,20 @@
           "view": "external, labelled regions"
         },
         {
+          "species": "Rousettus aegyptiacus",
+          "figure": "Figure 1a–b",
+          "shows": "The view from below shows the exterior outline. The inset to the 3D diagram locates the hippocampus and nearby cortex within that outline.",
+          "evidence_quote": "Overview of the hippocampal formation (HF) and entorhinal cortex (EC)",
+          "confidence": "single study",
+          "paper": "Organization of projections from the entorhinal cortex to the hippocampal formation of the Egyptian fruit bat Rousettus aegyptiacus",
+          "doi": "10.1002/hipo.23517",
+          "url": "https://www.weizmann.ac.il/brain-sciences/labs/ulanovsky/sites/brain-sciences.labs.ulanovsky/files/2024-11/Jacobsen2023.pdf",
+          "source_ids": [
+            "btBatHippocampusFigure"
+          ],
+          "view": "external, labelled regions"
+        },
+        {
           "species": "Tursiops truncatus",
           "figure": "Figure 1a–b",
           "shows": "MRI reconstruction of an adult female dolphin brain seen from above and at an angle that exposes the front, both sides and part of the underside.",
@@ -4887,8 +4939,8 @@
       "order": 13,
       "branch": "trunk",
       "parent": "mammal-radiations",
-      "title": "Primates and humans",
-      "clade": "Primates: apes and Old World monkeys",
+      "title": "Humans",
+      "clade": "Homo sapiens",
       "exemplars": [
         {
           "common": "Rhesus macaque",
@@ -5217,7 +5269,7 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6499874/",
           "length_mm": 174.9,
           "length_sd_mm": 7.6,
-          "width_mm": 134.0,
+          "width_mm": 134,
           "width_sd_mm": 5.6,
           "height_mm": 117.7,
           "height_sd_mm": 5,
@@ -5984,6 +6036,157 @@
         }
       ],
       "optional": true
+    },
+    {
+      "id": "tree-shrews",
+      "order": 17,
+      "branch": "side",
+      "parent": "early-mammals",
+      "title": "Tree shrews",
+      "clade": "Scandentia",
+      "era_text": "Scandentia",
+      "exemplars": [
+        {
+          "common": "Northern tree shrew",
+          "scientific": "Tupaia belangeri"
+        }
+      ],
+      "summary": "A tree shrew is a close relative of primates. Its MRI atlas shows a mix of features: the cerebellum resembles primates in some measures, while the hippocampus follows a size pattern more like that of rodents.",
+      "structures": [
+        {
+          "name": "Cerebellum",
+          "region": "cerebellum",
+          "description": "The cerebellum at the back of the tree shrew brain has patterns in its long-distance wiring that resemble those seen in primates.",
+          "source_ids": [
+            "btShrewMRI"
+          ],
+          "evidence_quote": "connectivity gradients recapitulating those of primates",
+          "confidence": "single study"
+        }
+      ],
+      "abilities": [],
+      "nuances": [],
+      "inherited": [],
+      "references": [],
+      "neuron_counts": [],
+      "brain_dimensions": [],
+      "connectome": {
+        "status": null,
+        "description": "See the linked study for the evidence shown at this stop."
+      }
+    },
+    {
+      "id": "lemurs",
+      "order": 18,
+      "branch": "side",
+      "parent": "early-mammals",
+      "title": "Lemurs",
+      "clade": "Strepsirrhini",
+      "era_text": "Strepsirrhini",
+      "exemplars": [
+        {
+          "common": "Ring-tailed lemur",
+          "scientific": "Lemur catta"
+        }
+      ],
+      "summary": "Ring-tailed lemurs used visual information about what another individual could see when deciding where to approach food. This behavior shows up on the lemur branch of the primate tree, too.",
+      "structures": [],
+      "abilities": [
+        {
+          "name": "Use another individual’s visual perspective",
+          "description": "Ring-tailed lemurs used visual information about what another individual could see when deciding where to approach food. This behavior shows up on the lemur branch of the primate tree, too.",
+          "source_ids": [
+            "btLemurGaze"
+          ],
+          "evidence_quote": "sensitive to the visual and auditory perception of others",
+          "confidence": "single study"
+        }
+      ],
+      "nuances": [],
+      "inherited": [],
+      "references": [],
+      "neuron_counts": [],
+      "brain_dimensions": [],
+      "connectome": {
+        "status": null,
+        "description": "See the linked study for the evidence shown at this stop."
+      }
+    },
+    {
+      "id": "monkeys",
+      "order": 19,
+      "branch": "side",
+      "parent": "early-mammals",
+      "title": "Monkeys",
+      "clade": "Cercopithecoidea",
+      "era_text": "Cercopithecoidea",
+      "exemplars": [
+        {
+          "common": "Rhesus macaque",
+          "scientific": "Macaca mulatta"
+        }
+      ],
+      "summary": "MRI maps identify a prefrontal region in both macaques and humans. It lies toward the front of the cortex. The comparison lets us ask how the proportions of a shared region vary across primates.",
+      "structures": [
+        {
+          "name": "Prefrontal cortex",
+          "region": "neocortex",
+          "description": "The MRI comparison used surface maps to estimate how much tissue belongs to the prefrontal region. The numbers depend on where researchers draw that region’s boundary.",
+          "source_ids": [
+            "btPrimateMRI"
+          ],
+          "evidence_quote": "MRI-derived cortical surfaces",
+          "confidence": "single study"
+        }
+      ],
+      "abilities": [],
+      "nuances": [],
+      "inherited": [],
+      "references": [],
+      "neuron_counts": [],
+      "brain_dimensions": [],
+      "connectome": {
+        "status": null,
+        "description": "See the linked study for the evidence shown at this stop."
+      }
+    },
+    {
+      "id": "great-apes",
+      "order": 20,
+      "branch": "side",
+      "parent": "early-mammals",
+      "title": "Other great apes",
+      "clade": "Hominidae",
+      "era_text": "Hominidae",
+      "exemplars": [
+        {
+          "common": "Chimpanzee",
+          "scientific": "Pan troglodytes"
+        }
+      ],
+      "summary": "In one MRI comparison, the white matter beneath the prefrontal cortex made up 7% of all cortical white matter in chimpanzees, versus 5% in macaques and 12% in humans. White matter is mostly bundles of nerve fibers.",
+      "structures": [
+        {
+          "name": "Prefrontal white matter",
+          "region": "neocortex",
+          "description": "White matter under the prefrontal cortex contains bundles of fibers. The MRI comparison measures the share of white matter here. It does not measure a cognitive ability.",
+          "source_ids": [
+            "btPrimateMRI"
+          ],
+          "evidence_quote": "a larger fraction of total white matter",
+          "confidence": "single study"
+        }
+      ],
+      "abilities": [],
+      "nuances": [],
+      "inherited": [],
+      "references": [],
+      "neuron_counts": [],
+      "brain_dimensions": [],
+      "connectome": {
+        "status": null,
+        "description": "See the linked study for the evidence shown at this stop."
+      }
     }
   ],
   "sources": [
@@ -7314,6 +7517,70 @@
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6499874/",
       "id": "atlas41e229c9",
       "type": "primary"
+    },
+    {
+      "id": "btRapid",
+      "citation": "Hartline DK, Colman DR (2007). Rapid conduction and the evolution of giant axons and myelinated fibers. Current Biology.",
+      "doi": "10.1016/j.cub.2006.11.042",
+      "url": "https://docs.backyardbrains.com/assets/files/Hartline_Colman_2007_MyelinReview-927546fcc5943940cc14db122cb42091.pdf",
+      "year": 2007,
+      "type": "review"
+    },
+    {
+      "id": "btFishLayers",
+      "citation": "Bae YK et al. (2009). Anatomy of zebrafish cerebellum and screen for mutations affecting its development. Developmental Biology.",
+      "doi": "10.1016/j.ydbio.2009.04.013",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0012160609002450/pdf",
+      "year": 2009,
+      "type": "primary"
+    },
+    {
+      "id": "btLampHormones",
+      "citation": "Sower SA (2013). Integrative neuro-endocrine pathways in the control of reproduction in lamprey: a brief review. Frontiers in Endocrinology.",
+      "doi": "10.3389/fendo.2013.00151",
+      "url": "https://www.frontiersin.org/journals/endocrinology/articles/10.3389/fendo.2013.00151/full",
+      "year": 2013,
+      "type": "review"
+    },
+    {
+      "id": "btZfishLightSheet",
+      "citation": "Ahrens MB, Orger MB, Robson DN, Li JM, Keller PJ (2013). Whole-brain functional imaging at cellular resolution using light-sheet microscopy. Nature Methods.",
+      "doi": "10.1038/nmeth.2434",
+      "url": "https://www.ahrenslab.org/pubs/ahrens_etal_nmeth_2013.pdf",
+      "year": 2013,
+      "type": "primary"
+    },
+    {
+      "id": "btBatHippocampusFigure",
+      "citation": "Jacobsen B, Ulanovsky N, Witter MP (2023). Organization of projections from the entorhinal cortex to the hippocampal formation of the Egyptian fruit bat Rousettus aegyptiacus. Hippocampus.",
+      "doi": "10.1002/hipo.23517",
+      "url": "https://www.weizmann.ac.il/brain-sciences/labs/ulanovsky/sites/brain-sciences.labs.ulanovsky/files/2024-11/Jacobsen2023.pdf",
+      "year": 2023,
+      "type": "primary"
+    },
+    {
+      "id": "btShrewMRI",
+      "citation": "Zhu X et al. (2026). An anatomical and connectivity atlas of the tree shrew brain to bridge rodent and primate neuroanatomy. PLOS Biology.",
+      "url": "https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.3003773",
+      "doi": "10.1371/journal.pbio.3003773",
+      "type": "primary",
+      "year": 2026
+    },
+    {
+      "id": "btLemurGaze",
+      "citation": "Ring-tailed lemurs (Lemur catta) exploit information about what others can see but not what they can hear. Animal Cognition (2014).",
+      "url": "https://link.springer.com/article/10.1007/s10071-013-0705-0",
+      "doi": "10.1007/s10071-013-0705-0",
+      "type": "primary",
+      "year": 2014
+    },
+    {
+      "id": "btPrimateMRI",
+      "citation": "Donahue CJ et al. (2018). Quantitative assessment of prefrontal cortex in humans relative to nonhuman primates. PNAS.",
+      "url": "https://www.pnas.org/doi/10.1073/pnas.1721653115",
+      "doi": "10.1073/pnas.1721653115",
+      "type": "primary",
+      "year": 2018
     }
   ]
 }

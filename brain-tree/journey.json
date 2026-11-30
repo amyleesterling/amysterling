@@ -1,32 +1,297 @@
 {
   "_note": "The editorial spine of Brain Tree: the journey told as powers a nervous system made possible. Each headline is a short paraphrase of that stop's researched abilities in data.json (or silicon.json) and must stay within what those records show. Parts are narrative groupings, not clades and not a ranking.",
-  "tagline": "From cells that act as one to minds that build new minds.",
-  "intro": "Every stop is something a nervous system made possible, and the experiments that showed it.",
+  "tagline": "What can a nervous system do?",
+  "intro": "Explore what it takes to coordinate a body, choose a movement, remember a place and recognize an individual. Different branches of the animal tree solve these problems in different ways.",
   "parts": [
-    { "id": "one", "title": "Acting as one" },
-    { "id": "way", "title": "Finding the way" },
-    { "id": "choose", "title": "Choosing and remembering" },
-    { "id": "learn", "title": "Learning the world" },
-    { "id": "minds", "title": "Minds that share" }
+    {
+      "id": "one",
+      "title": "Acting as one"
+    },
+    {
+      "id": "way",
+      "title": "Finding the way"
+    },
+    {
+      "id": "choose",
+      "title": "Choosing and remembering"
+    },
+    {
+      "id": "learn",
+      "title": "Learning the world"
+    },
+    {
+      "id": "minds",
+      "title": "Minds that share"
+    }
   ],
   "stops": {
-    "before-neurons": { "part": "one", "power": "Act as one body" },
-    "nerve-nets": { "part": "one", "power": "React, then learn" },
-    "heads": { "part": "way", "power": "Choose a direction" },
-    "arthropod-brains": { "part": "way", "power": "Keep a heading" },
-    "cephalopods": { "part": "way", "power": "Think with the body" },
-    "annelid-ragworm": { "part": "way", "power": "Steer by light" },
-    "echinoderm-sea-urchin": { "part": "way", "power": "See without eyes" },
-    "hemichordate-acorn-worm": { "part": "way", "power": "Read the current" },
-    "chordate-origins": { "part": "way", "power": "Swim toward light" },
-    "first-vertebrates": { "part": "choose", "power": "Choose what to do" },
-    "jawed-fish": { "part": "choose", "power": "Remember a place" },
-    "onto-land": { "part": "choose", "power": "Turn touch into action" },
-    "reptiles": { "part": "choose", "power": "Find a new route" },
-    "birds": { "part": "learn", "power": "Learn a voice, use a tool" },
-    "early-mammals": { "part": "learn", "power": "Feel in fine detail" },
-    "mammal-radiations": { "part": "learn", "power": "Map space with sound" },
-    "primates-and-humans": { "part": "minds", "power": "Read others, hold words" },
-    "silicon-brains": { "part": "minds", "power": "Build a new kind of brain" }
+    "before-neurons": {
+      "part": "one",
+      "power": "Coordinate a whole body",
+      "takeaway": "A wave of squeezing travels through a freshwater sponge and flushes its canals. Coordinated action is already possible here, before a single neuron enters the story. Tap an animal below the model to see its whole-body illustration.",
+      "source_ids": [
+        "spongA"
+      ]
+    },
+    "nerve-nets": {
+      "part": "one",
+      "power": "Learn near the eyes",
+      "takeaway": "A box jellyfish can learn to steer clear of obstacles. Experiments traced that learning to the small sensory centers on its bell, where visual signals arrive.",
+      "source_ids": [
+        "jelly",
+        "jellyN"
+      ]
+    },
+    "heads": {
+      "part": "way",
+      "power": "Weigh competing cues",
+      "takeaway": "Give a planarian an attractive chemical cue and a bright light, and the strength of the light can change which way it goes. Several senses feed into a choice at the head.",
+      "source_ids": [
+        "flat"
+      ],
+      "detour": true
+    },
+    "arthropod-brains": {
+      "part": "way",
+      "power": "Keep a direction in mind",
+      "takeaway": "When the lights go out, a walking fruit fly keeps track of which way it faces. A shifting patch of activity in a ring of brain tissue follows its heading through each turn.",
+      "source_ids": [
+        "compass"
+      ]
+    },
+    "cephalopods": {
+      "part": "way",
+      "power": "Put much of the nervous system in the arms",
+      "datedSplit": "Nautilus and octopus lineages split",
+      "takeaway": "Most of the common octopus’s neurons are in its arms. Each arm contains long nerve cords and circuitry near the suckers. The octopus puts much of its nervous system out in the parts of the body that touch and explore its surroundings.",
+      "source_ids": [
+        "young",
+        "octAlt"
+      ],
+      "omitRecords": [
+        "Extend an arm",
+        "Acquire lasting memories",
+        "Arm nerve cords"
+      ],
+      "omitSources": [
+        "oct2",
+        "octA"
+      ]
+    },
+    "annelid-ragworm": {
+      "part": "way",
+      "power": "Turn light into a steering signal",
+      "datedSplit": "Annelid and mollusc lineages split",
+      "visitBefore": "cephalopods",
+      "takeaway": "In a ragworm larva, light striking one eyespot changes the beat of nearby swimming hairs. A few connected cells can turn a difference between the two sides of the body into a change of course.",
+      "source_ids": [
+        "ragphoto"
+      ],
+      "detour": true
+    },
+    "echinoderm-sea-urchin": {
+      "part": "way",
+      "power": "Find direction with a radial body",
+      "takeaway": "A long-spined sea urchin moves toward a broad dark shape and aims its spines toward an approaching one. Its five radial nerves meet at a ring. How signals around that ring produce a direction is still an open question.",
+      "source_ids": [
+        "urchExp",
+        "urchModel"
+      ]
+    },
+    "hemichordate-acorn-worm": {
+      "part": "way",
+      "power": "Can a nerve net have a center?",
+      "takeaway": "In the acorn worm, nerves run beneath the skin, with a dense cluster at the base of the snout. A nerve net can have a center of concentration. Whether sensory signals are combined there is an open question.",
+      "source_ids": [
+        "acorn"
+      ],
+      "detour": true
+    },
+    "chordate-origins": {
+      "part": "way",
+      "power": "Give light two routes to movement",
+      "takeaway": "A sea squirt larva can steer by the direction of light or escape when the light suddenly fades. Different light-sensitive cells feed separate routes to the swimming muscles.",
+      "source_ids": [
+        "squirtA"
+      ]
+    },
+    "first-vertebrates": {
+      "part": "choose",
+      "power": "Choose between approach and escape",
+      "takeaway": "A slowly moving target and a rapidly looming one recruit different outputs from the lamprey’s visual midbrain. The same sensory center can help turn the animal toward an object or away from it.",
+      "source_ids": [
+        "lampA"
+      ]
+    },
+    "jawed-fish": {
+      "part": "choose",
+      "power": "A new layout at the back of the brain",
+      "takeaway": "Look behind the visual centers. The jawed-fish model has a rounded cerebellum perched over the brainstem. Lampreys already use the hindbrain to send movement commands. In zebrafish, the cerebellum adds a layered circuit to that inherited region. A larval zebrafish is small enough for researchers to watch activity across its living brain with a sheet of light.",
+      "source_ids": [
+        "lampA",
+        "cer2",
+        "btFishLayers",
+        "btZfishLightSheet"
+      ],
+      "partsFirst": [
+        "Hindbrain",
+        "Layered cerebellum",
+        "Myelin"
+      ],
+      "omitRecords": [
+        "Remember a place",
+        "A fish has no counterpart to the mammalian memory forebrain.",
+        "Spatial-memory forebrain"
+      ],
+      "omitSources": [
+        "pall"
+      ]
+    },
+    "onto-land": {
+      "part": "choose",
+      "power": "Turn a touch into a decision to swim",
+      "takeaway": "In a hatchling clawed frog, nerve cells near the back of the brain build up activity after a touch. Once that activity is strong enough, swimming begins. Between sensing and moving there is a threshold to cross.",
+      "source_ids": [
+        "frog"
+      ],
+      "omitRecords": [
+        "Steer after a touch",
+        "Midbrain steering pathways"
+      ]
+    },
+    "reptiles": {
+      "part": "choose",
+      "power": "Find familiar cell types in a different brain",
+      "takeaway": "Turtle and lizard forebrains look different from ours. Comparing which genes their cells use reveals shared families of neurons. The same kinds of cells can be arranged in different ways across the branches of the tree.",
+      "source_ids": [
+        "reptile"
+      ],
+      "omitRecords": [
+        "Find a place from a new start",
+        "Change a learned route",
+        "A memory area has to look like a human hippocampus to do similar work.",
+        "Medial cortex"
+      ],
+      "omitSources": [
+        "turtle",
+        "pall"
+      ]
+    },
+    "birds": {
+      "part": "learn",
+      "power": "From seeing to reporting",
+      "takeaway": "In a carrion crow judging a faint target, early brain activity tracks the strength of the light. Later activity predicts what the crow will report seeing. Recordings let us distinguish the signal arriving from the choice that follows.",
+      "source_ids": [
+        "crow"
+      ]
+    },
+    "early-mammals": {
+      "part": "learn",
+      "power": "Build a map of touch",
+      "takeaway": "Move one opossum whisker and neurons in its touch cortex respond. A single neuron can respond to several neighboring whiskers, with one drawing the strongest response. The brain represents touch through overlapping signals.",
+      "source_ids": [
+        "oposA"
+      ],
+      "omitRecords": [
+        "Locate a source of electricity"
+      ]
+    },
+    "mammal-radiations": {
+      "part": "learn",
+      "power": "Map the space you fly through",
+      "takeaway": "As a fruit bat flies around a room, individual neurons in its hippocampus become active in particular volumes of space. Together those cells represent position in three dimensions, including height.",
+      "source_ids": [
+        "bat"
+      ],
+      "omitRecords": [
+        "Echo-ranging system",
+        "Neuron-rich cerebellum"
+      ]
+    },
+    "primates-and-humans": {
+      "part": "minds",
+      "power": "Recognize an identity across images",
+      "takeaway": "Different pictures of the same person can activate the same neuron deep in the human temporal lobe. What those pictures share is an identity, even as the image reaching the eyes changes.",
+      "source_ids": [
+        "humanMem",
+        "btPrimateMRI"
+      ],
+      "omitRecords": [
+        "Action-responsive motor cortex",
+        "Represent observed actions"
+      ],
+      "omitSpecies": [
+        "Macaca mulatta"
+      ],
+      "omitSources": [
+        "macaqueA",
+        "macaque"
+      ],
+      "comparison": "In the same MRI comparison, humans had the largest share of prefrontal white matter among the three species sampled. That is a difference in proportions of shared anatomy.",
+      "prefrontalComparison": true
+    },
+    "silicon-brains": {
+      "part": "minds",
+      "power": "Build a network that can learn",
+      "takeaway": "In an artificial neural network, training changes the strength of connections between units. Stacking layers lets later units combine patterns detected earlier. Here the journey turns to an idea people borrowed from brains and built into machines.",
+      "source_ids": [
+        "lecun"
+      ]
+    },
+    "tree-shrews": {
+      "part": "learn",
+      "power": "A mammal on a nearby branch",
+      "takeaway": "A tree shrew is a close relative of primates. Its MRI atlas shows a mix of features: the cerebellum resembles primates in some measures, while the hippocampus follows a size pattern more like that of rodents.",
+      "source_ids": [
+        "btShrewMRI"
+      ],
+      "visitBefore": "primates-and-humans",
+      "evidenceView": {
+        "label": "MRI atlas",
+        "url": "https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.3003773#pbio.3003773.g001"
+      }
+    },
+    "lemurs": {
+      "part": "learn",
+      "power": "Pay attention to what others can see",
+      "takeaway": "Ring-tailed lemurs used visual information about what another individual could see when deciding where to approach food. This behavior shows up on the lemur branch of the primate tree, too.",
+      "source_ids": [
+        "btLemurGaze"
+      ],
+      "visitBefore": "primates-and-humans",
+      "evidenceView": {
+        "label": "Behavior study",
+        "url": "https://link.springer.com/article/10.1007/s10071-013-0705-0"
+      }
+    },
+    "monkeys": {
+      "part": "learn",
+      "power": "Find a shared frontal region",
+      "takeaway": "MRI maps identify a prefrontal region in both macaques and humans. It lies toward the front of the cortex. The comparison lets us ask how the proportions of a shared region vary across primates.",
+      "source_ids": [
+        "btPrimateMRI"
+      ],
+      "visitBefore": "primates-and-humans",
+      "evidenceView": {
+        "label": "Comparative MRI figures",
+        "url": "https://www.pnas.org/doi/10.1073/pnas.1721653115"
+      },
+      "comparison": "Compared with the tree shrew atlas, this stop focuses on a different question: how much of the brain’s wiring lies under the frontal cortex? The MRI comparison tracks that question from macaques to apes and humans.",
+      "prefrontalComparison": true
+    },
+    "great-apes": {
+      "part": "learn",
+      "power": "Compare the wiring under the frontal cortex",
+      "takeaway": "In one MRI comparison, the white matter beneath the prefrontal cortex made up 7% of all cortical white matter in chimpanzees, versus 5% in macaques and 12% in humans. White matter is mostly bundles of nerve fibers.",
+      "source_ids": [
+        "btPrimateMRI"
+      ],
+      "visitBefore": "primates-and-humans",
+      "evidenceView": {
+        "label": "Comparative MRI figures",
+        "url": "https://www.pnas.org/doi/10.1073/pnas.1721653115"
+      },
+      "prefrontalComparison": true
+    }
   }
 }

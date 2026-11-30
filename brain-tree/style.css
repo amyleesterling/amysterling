@@ -442,3 +442,20 @@ dialog.bt-sheet::backdrop { background: rgb(3 18 26 / .6); -webkit-backdrop-filt
   .bt-head.is-in, .bt-card.holopanel, dialog.bt-sheet[open] { animation: none; }
   * { transition-duration: .01ms !important; }
 }
+
+.bt-card details { margin-top: .55rem; }
+.bt-card summary { color: var(--bt-ink); cursor: pointer; padding: .3rem 0; }
+.bt-card details ul { padding-left: 1.1rem; overflow-wrap: anywhere; }
+.bt-card details li + li { margin-top: .5rem; }
+
+.bt-mass-row { margin: .55rem 0; font-size: .82rem; }
+.bt-mass-row a { text-decoration: underline; }
+.bt-mass-track { display: block; height: 5px; background: rgb(255 255 255 / .13); margin-top: 4px; }
+.bt-mass-track > span { display: block; height: 100%; background: #78ddca; }
+
+.bt-jump { display: grid; gap: .35rem; margin: .85rem 0; }
+.bt-jump select { font: inherit; color: inherit; border: 1px solid #8ccfc5; border-radius: .6rem; padding: .55rem; background: #122e3c; }
+#comparison-stage { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; color: var(--bt-ink); text-align: center; padding: 1rem; pointer-events: none; }
+#comparison-stage[hidden] { display: none; }
+#comparison-stage p { font-size: clamp(1.4rem, 4vw, 3rem); margin: 0 0 .6em; }
+#comparison-stage a { pointer-events: auto; text-decoration: none; }

@@ -49,6 +49,7 @@
 
 <main class="bt-main">
   <div class="bt-stage" id="frame">
+    <div id="comparison-stage" hidden></div>
     <figure class="bt-plate" id="plate" hidden>
       <img id="plate-img" alt="">
       <figcaption id="plate-cap"></figcaption>
@@ -80,7 +81,7 @@
     <button class="bt-arrow bt-prev" id="prev" type="button" aria-label="Previous stop">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <div class="holobar" id="rail" data-steps="18" data-step="1" aria-label="Stops along the trail"></div>
+    <div class="holobar" id="rail" data-steps="19" data-step="1" aria-label="Stops along the trail"></div>
     <button class="bt-arrow bt-next" id="next" type="button" aria-label="Next stop">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
@@ -89,8 +90,10 @@
 
 <dialog class="bt-sheet holopanel" id="tree-sheet" aria-labelledby="tree-h">
   <header><h2 id="tree-h">The journey</h2><button class="bt-x" type="button" data-close aria-label="Close">×</button></header>
+  <label class="bt-jump">Jump to a group <select id="group-jump"><option value="">Choose a group</option></select></label>
+  <p><a class="bt-link" href="./ai/">Explore artificial intelligence ↗</a></p>
   <div class="bt-tree" id="tree"></div>
-  <p class="bt-note">Each stop is a living animal standing in for an old branch. None of them is the ancestor of the next.</p>
+  <p class="bt-note">Follow the guided route or jump to a group. The branches connect tour stops. Each living animal represents its own lineage.</p>
 </dialog>
 
 <dialog class="bt-sheet holopanel" id="sources-sheet" aria-labelledby="src-h">

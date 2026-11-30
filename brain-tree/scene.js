@@ -43,10 +43,10 @@ void main() {
   float groove = smoothstep(-0.2, 0.3, vG);
   base *= mix(1.0, 0.5 + 0.5 * groove, uGyri);
   float pulse = 0.5 + 0.5 * sin(uTime * 2.2 + uSeed);
-  vec3 col = mix(base, irid, fres * 0.6) + fres * 0.22;
+  vec3 col = mix(base, irid, fres * 0.18) + fres * 0.12;
   col += uColor * uGlow * (0.22 + 0.3 * pulse);
   col += irid * uGlow * fres * 0.5;
-  float a = mix(uAlpha, 1.0, fres * 0.7);
+  float a = mix(uAlpha, 1.0, fres * 0.38);
   if (uGhost > 0.5) {
     col = mix(uColor, irid, 0.6) * (0.6 + fres);
     a = fres * 0.42 + 0.025 + uGlow * 0.16;
