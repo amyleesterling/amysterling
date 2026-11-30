@@ -28,7 +28,7 @@
   },
   {
    "name": "optic",
-   "label": "visual lobes",
+   "label": "optic lobes",
    "region": "optic_lobe",
    "struct": "Visual lobes",
    "inner": false,
@@ -37,11 +37,11 @@
    "pos": 87708,
    "shade": 111804,
    "centre": [
-    0.0738,
-    -0.0332,
-    0.0334
+    0.0736,
+    -0.0421,
+    0.7689
    ],
-   "radius": 0.1979,
+   "radius": 0.1944,
    "index": 115820
   },
   {
