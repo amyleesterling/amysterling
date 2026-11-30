@@ -150,7 +150,8 @@ function stage(stop, instant) {
     if (r) r.promise.then(() => { if (r.ready && stops[at] === stop) { stage(stop, false); syncFocus(); } });
   }
   if (scene) scene.setFeatured(featuredFor(stop));
-  $("kind").textContent = model.real ? "Anatomical reconstruction" : "Schematic · enlarged to fit";
+  $("kind").textContent = stop.id === "mammal-radiations" ? "Egyptian fruit bat · schematic"
+    : model.real ? "Anatomical reconstruction" : "Schematic · enlarged to fit";
   setLabels();
 }
 
@@ -240,8 +241,7 @@ function drawTabs() {
 }
 
 function conf(c) {
-  if (!c || c === "settled" || c === "well supported") return "";
-  return `<span class="bt-conf bt-conf-${c === "disputed" ? "d" : "s"}">${c === "disputed" ? "scientists disagree" : "one study so far"}</span>`;
+  return c === "disputed" ? '<span class="bt-conf bt-conf-d">scientists disagree</span>' : "";
 }
 function dot(region) {
   return `<i class="bt-dot" style="--c:${REGION_COLORS[region] || "#cfe"}"></i>`;

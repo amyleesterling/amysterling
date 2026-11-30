@@ -4820,6 +4820,20 @@
           "view": "external, labelled regions"
         },
         {
+          "species": "Rousettus aegyptiacus",
+          "figure": "Figure 1a–b",
+          "shows": "The view from below shows the exterior outline. The inset to the 3D diagram locates the hippocampus and nearby cortex within that outline.",
+          "evidence_quote": "Overview of the hippocampal formation (HF) and entorhinal cortex (EC)",
+          "confidence": "single study",
+          "paper": "Organization of projections from the entorhinal cortex to the hippocampal formation of the Egyptian fruit bat Rousettus aegyptiacus",
+          "doi": "10.1002/hipo.23517",
+          "url": "https://www.weizmann.ac.il/brain-sciences/labs/ulanovsky/sites/brain-sciences.labs.ulanovsky/files/2024-11/Jacobsen2023.pdf",
+          "source_ids": [
+            "btBatHippocampusFigure"
+          ],
+          "view": "external, labelled regions"
+        },
+        {
           "species": "Tursiops truncatus",
           "figure": "Figure 1a–b",
           "shows": "MRI reconstruction of an adult female dolphin brain seen from above and at an angle that exposes the front, both sides and part of the underside.",
@@ -7383,6 +7397,14 @@
       "doi": "10.1038/nmeth.2434",
       "url": "https://www.ahrenslab.org/pubs/ahrens_etal_nmeth_2013.pdf",
       "year": 2013,
+      "type": "primary"
+    },
+    {
+      "id": "btBatHippocampusFigure",
+      "citation": "Jacobsen B, Ulanovsky N, Witter MP (2023). Organization of projections from the entorhinal cortex to the hippocampal formation of the Egyptian fruit bat Rousettus aegyptiacus. Hippocampus.",
+      "doi": "10.1002/hipo.23517",
+      "url": "https://www.weizmann.ac.il/brain-sciences/labs/ulanovsky/sites/brain-sciences.labs.ulanovsky/files/2024-11/Jacobsen2023.pdf",
+      "year": 2023,
       "type": "primary"
     }
   ]
