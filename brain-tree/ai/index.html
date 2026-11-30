@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101e34">
+<title>AI Lab · Brain Tree</title>
+<style>
+:root{color-scheme:dark;background:#101e34;color:#edf6ff;font:1.05rem/1.55 system-ui,sans-serif}
+main{width:min(90%,59rem);margin:auto;padding:2rem 0 4rem}
+a{color:#a7e8ff;text-underline-offset:.2em}
+h1{font:400 clamp(2.8rem,8vw,6rem)/1 Georgia,serif;margin:.55em 0 .25em}
+h2{font:400 2rem Georgia,serif;margin:0 0 .4em}
+p{max-width:66ch}section{margin:1.6rem 0;padding:clamp(1rem,3vw,2rem);background:#192d46;border:1px solid #476385;border-radius:1rem}
+button{font:inherit;color:#eef7ff;background:#273f5b;border:1px solid #81a5c3;border-radius:1rem;padding:.4rem .8rem;cursor:pointer}
+button[aria-pressed=true]{background:#a7e8ff;color:#142742}button:focus-visible,a:focus-visible{outline:3px solid #ffdd86;outline-offset:4px}
+.choices{display:flex;flex-wrap:wrap;gap:.5rem}.bars{display:grid;gap:.55rem;margin-top:1rem}.row{display:grid;gap:.25rem}
+.track{background:#34506c;height:.5rem;border-radius:1rem;overflow:hidden}.fill{background:#96ddf7;height:100%;border-radius:1rem}
+output{display:block;margin-top:.65rem}.small{color:#bfd0e6}
+</style>
+</head>
+<body><main>
+<a href="../#silicon-brains">← Brain Tree</a>
+<h1>Inside a language model</h1>
+<p>Change the context and watch the prediction move. These two small demonstrations expose the arithmetic so you can test it yourself.</p>
+<section><h2>Predict what comes next</h2>
+<p>This little model learns by counting words in six example sentences. Choose how much context it can use.</p>
+<p id="prompt">The owl sat on the …</p>
+<div class="choices" id="context"><button data-size="1" aria-pressed="false">Last word</button><button data-size="5" aria-pressed="true">Last five words</button></div>
+<div id="predictions" class="bars" aria-live="polite"></div>
+<details><summary>See the training sentences</summary><ul id="examples"></ul></details>
+</section>
+<section><h2>Share attention across the context</h2>
+<p>In a transformer, each attention head scores how relevant different positions are, then uses those scores to mix information. This example uses scores chosen for the demo. Add or remove a word to see how the weights change.</p>
+<p><b>The bat caught the moth because it …</b></p>
+<div class="choices" id="attention"><button data-token="bat" aria-pressed="true">bat</button><button data-token="caught" aria-pressed="true">caught</button><button data-token="moth" aria-pressed="true">moth</button></div>
+<div id="weights" class="bars" aria-live="polite"></div>
+<p class="small">The bars show weights in one illustrative head. Real language models learn their own scores and combine information across many heads and layers.</p>
+<a href="https://arxiv.org/abs/1706.03762">Read the transformer paper</a></section>
+</main>
+<script>
+const examples = [
+  "the owl sat on the branch","the owl sat on the branch","the owl sat on the roof",
+  "the cat slept on the rug","the cat slept on the rug","we left it on the table"
+];
+const bars = (target, rows) => {
+  target.replaceChildren(...rows.map(([label, share, detail]) => {
+    const row = document.createElement("div"), text = document.createElement("span");
+    const track = document.createElement("div"), fill = document.createElement("div");
+    row.className = "row"; track.className = "track"; fill.className = "fill";
+    text.textContent = label + " · " + Math.round(share * 100) + "%" + (detail || "");
+    track.setAttribute("aria-hidden", "true"); fill.style.width = (share * 100) + "%";
+    track.append(fill); row.append(text, track); return row;
+  }));
+};
+const context = document.getElementById("context");
+function predict(size) {
+  const prefix = "the owl sat on the".split(" ").slice(-size).join(" ");
+  const counts = new Map();
+  for (const sentence of examples) {
+    const words = sentence.split(" ");
+    for (let i = size; i < words.length; i++) {
+      if (words.slice(i - size, i).join(" ") !== prefix) continue;
+      counts.set(words[i], (counts.get(words[i]) || 0) + 1);
+    }
+  }
+  const total = [...counts.values()].reduce((sum, n) => sum + n, 0);
+  bars(document.getElementById("predictions"), [...counts.entries()].sort((a,b)=>b[1]-a[1])
+    .map(([word, n]) => [word, n / total, " (" + n + " of " + total + " matches)"]));
+}
+context.onclick = (event) => {
+  const button = event.target.closest("button"); if (!button) return;
+  for (const item of context.querySelectorAll("button")) item.setAttribute("aria-pressed", String(item === button));
+  predict(Number(button.dataset.size));
+};
+const list = document.getElementById("examples");
+for (const sentence of examples) {
+  const item = document.createElement("li"); item.textContent = sentence; list.append(item);
+}
+const attention = document.getElementById("attention");
+const scores = { bat: 2, caught: .25, moth: 1.4 };
+function updateAttention() {
+  const buttons = [...attention.querySelectorAll('[aria-pressed="true"]')];
+  const active = buttons.map(button => [button.dataset.token, Math.exp(scores[button.dataset.token])]);
+  const total = active.reduce((sum, row) => sum + row[1], 0);
+  bars(document.getElementById("weights"), active.map(([word, weight]) => [word, weight / total, " (score " + scores[word] + ")"]));
+  const single = buttons.length === 1;
+  for (const button of attention.querySelectorAll("button")) button.disabled = single && button === buttons[0];
+}
+attention.onclick = (event) => {
+  const button = event.target.closest("button"); if (!button || button.disabled) return;
+  button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true")); updateAttention();
+};
+predict(5); updateAttention();
+</script>
+</body></html>
