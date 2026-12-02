@@ -1,348 +1,8 @@
 {
-  "generated_at": "2026-11-01T18:11:34.082921",
-  "month": "November",
+  "generated_at": "2026-12-02T11:27:06.455915",
+  "month": "December",
   "year": 2026,
   "comedians": [
-    {
-      "name": "Michael Rapaport",
-      "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Michael_Rapaport_on_the_Public_Morals_Red_Carpet.png/330px-Michael_Rapaport_on_the_Public_Morals_Red_Carpet.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-      "shows": [
-        {
-          "comedian": "Michael Rapaport",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-11-04T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": [
-        {
-          "title": "Michael Rapaport destroys a Heckler at his NYC show",
-          "video_id": "bCvJbQ98W1U",
-          "thumbnail": "https://i.ytimg.com/vi/bCvJbQ98W1U/hqdefault.jpg",
-          "views": 26281,
-          "duration": 61
-        },
-        {
-          "title": "Mustache Man #michaelrapaport #comedy I\u2019m performing in #chicago this weekend at City Winery",
-          "video_id": "PzvJ4PtCfKY",
-          "thumbnail": "https://i.ytimg.com/vi/PzvJ4PtCfKY/hqdefault.jpg",
-          "views": 11861,
-          "duration": 61
-        }
-      ]
-    },
-    {
-      "name": "Comedic Cody Smith",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Comedic Cody Smith",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-11-05T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": [
-        {
-          "title": "COMEDIC RELIEF : THE TOUR!",
-          "video_id": "m3SXTpeQzbs",
-          "thumbnail": "https://i.ytimg.com/vi/m3SXTpeQzbs/hqdefault.jpg",
-          "views": 5892,
-          "duration": 62
-        },
-        {
-          "title": "comedic Cody",
-          "video_id": "bErlbWIvF0A",
-          "thumbnail": "https://i.ytimg.com/vi/bErlbWIvF0A/hqdefault.jpg",
-          "views": 153,
-          "duration": 44
-        }
-      ]
-    },
-    {
-      "name": "Dirty Disney",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Dirty Disney",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-11-06T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": [
-        {
-          "title": "Robin Williams on Donald Trump from 2012",
-          "video_id": "kupZj_TN_XI",
-          "thumbnail": "https://i.ytimg.com/vi/kupZj_TN_XI/hqdefault.jpg",
-          "views": 3706311,
-          "duration": 68
-        }
-      ]
-    },
-    {
-      "name": "Joe Fenti",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Joe Fenti",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-11-06T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": []
-    },
-    {
-      "name": "Tina Friml",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Tina Friml",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-11-07T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": []
-    },
-    {
-      "name": "Lil Mo Mozzarella",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Lil Mo Mozzarella",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-11-08T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": [
-        {
-          "title": "Lil Mo Mozzarella - Sidetalk",
-          "video_id": "wAYtGHE_tMc",
-          "thumbnail": "https://i.ytimg.com/vi/wAYtGHE_tMc/hqdefault.jpg",
-          "views": 313504,
-          "duration": 58
-        },
-        {
-          "title": "Lil Mo Mozzarella & Cugine Tuxedo Shoppin @ karakosuits",
-          "video_id": "pQMmMwvg9xc",
-          "thumbnail": "https://i.ytimg.com/vi/pQMmMwvg9xc/hqdefault.jpg",
-          "views": 8483,
-          "duration": 41
-        }
-      ]
-    },
-    {
-      "name": "Mohanad Elshieky",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Mohanad Elshieky",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-11-13T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": [
-        {
-          "title": "Mohanad Elshieky's Funniest Joke",
-          "video_id": "y9xPiCi5_Og",
-          "thumbnail": "https://i.ytimg.com/vi/y9xPiCi5_Og/hqdefault.jpg",
-          "views": 2268,
-          "duration": 21
-        },
-        {
-          "title": "Joke for the Well-Read #34",
-          "video_id": "p7HEfbwv7A4",
-          "thumbnail": "https://i.ytimg.com/vi/p7HEfbwv7A4/hqdefault.jpg",
-          "views": 40,
-          "duration": 39
-        }
-      ]
-    },
-    {
-      "name": "Salty Mom Comedy",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Salty Mom Comedy",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-11-14T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": []
-    },
-    {
-      "name": "Rocky Dale Davis",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Rocky Dale Davis",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-11-14T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": [
-        {
-          "title": "Rocky Dale Davis - White Trash | Unprotected Sets",
-          "video_id": "gKH6AaOBZBc",
-          "thumbnail": "https://i.ytimg.com/vi/gKH6AaOBZBc/hqdefault.jpg",
-          "views": 6713,
-          "duration": 65
-        }
-      ]
-    },
-    {
-      "name": "Shannon Fielder",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Shannon Fielder",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-11-15T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": [
-        {
-          "title": "Shannon Fiedler Stand-Up: The Conference Call",
-          "video_id": "KCLzkc1wu_8",
-          "thumbnail": "https://i.ytimg.com/vi/KCLzkc1wu_8/hqdefault.jpg",
-          "views": 7597,
-          "duration": 45
-        }
-      ]
-    },
-    {
-      "name": "Michael Palascak",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Michael Palascak",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-11-18T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": []
-    },
-    {
-      "name": "Maggie High DePalo",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Maggie High DePalo",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-11-19T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": []
-    },
-    {
-      "name": "Deric Cahill",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Deric Cahill",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-11-20T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": [
-        {
-          "title": "road rage",
-          "video_id": "Ipyf-byFLCw",
-          "thumbnail": "https://i.ytimg.com/vi/Ipyf-byFLCw/hqdefault.jpg",
-          "views": 1864,
-          "duration": 43
-        },
-        {
-          "title": "Bwoccowi Teens",
-          "video_id": "6rycIpPBs7k",
-          "thumbnail": "https://i.ytimg.com/vi/6rycIpPBs7k/hqdefault.jpg",
-          "views": 1508,
-          "duration": 61
-        }
-      ]
-    },
-    {
-      "name": "Ian Lara",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Ian Lara",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-11-27T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": [
-        {
-          "title": "Don't spend money on dates | Ian Lara",
-          "video_id": "yEjaDUQ3axk",
-          "thumbnail": "https://i.ytimg.com/vi/yEjaDUQ3axk/hqdefault.jpg",
-          "views": 389,
-          "duration": 62
-        }
-      ]
-    },
-    {
-      "name": "Janet McNamara",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Janet McNamara",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-11-28T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": [
-        {
-          "title": "Do Neurotypical people just say things they don't mean?",
-          "video_id": "kJF1gFFiPYg",
-          "thumbnail": "https://i.ytimg.com/vi/kJF1gFFiPYg/hqdefault.jpg",
-          "views": 1313,
-          "duration": 19
-        }
-      ]
-    },
     {
       "name": "Gabby Bryan",
       "photo": null,
@@ -357,6 +17,37 @@
         }
       ],
       "clips": []
+    },
+    {
+      "name": "Dirty Disney",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Dirty Disney",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2026-12-04T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        },
+        {
+          "comedian": "Dirty Disney",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2026-12-18T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": [
+        {
+          "title": "Sammy Presents Dirty Disney",
+          "video_id": "WGXRxDN5Fjs",
+          "thumbnail": "https://i.ytimg.com/vi/WGXRxDN5Fjs/hqdefault.jpg",
+          "views": 2372,
+          "duration": 25
+        }
+      ]
     },
     {
       "name": "Sarper G\u00fcven",
@@ -388,18 +79,18 @@
       ],
       "clips": [
         {
+          "title": "Steve And Brad FINALLY Reunite On Set!",
+          "video_id": "8Rag20pHuxg",
+          "thumbnail": "https://i.ytimg.com/vi/8Rag20pHuxg/hqdefault.jpg",
+          "views": 15891,
+          "duration": 24
+        },
+        {
           "title": "Merry Christmas from Steve Burton & Bradford Anderson",
           "video_id": "5sfuFdLQ1wI",
           "thumbnail": "https://i.ytimg.com/vi/5sfuFdLQ1wI/hqdefault.jpg",
-          "views": 4387,
+          "views": 4391,
           "duration": 28
-        },
-        {
-          "title": "Stone Cold and The Jackal",
-          "video_id": "ZRNSq-QGKSM",
-          "thumbnail": "https://i.ytimg.com/vi/ZRNSq-QGKSM/hqdefault.jpg",
-          "views": 3015,
-          "duration": 33
         }
       ]
     },
@@ -412,6 +103,269 @@
           "venue": "Laugh Boston",
           "venue_city": "Boston",
           "date": "2026-12-10T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": [
+        {
+          "title": "Peter Liu is from the NOT Politically Corrupt China | Virtual Stand Up",
+          "video_id": "qqpnSdGU4Lg",
+          "thumbnail": "https://i.ytimg.com/vi/qqpnSdGU4Lg/hqdefault.jpg",
+          "views": 100,
+          "duration": 18
+        }
+      ]
+    },
+    {
+      "name": "Jeff Dye",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Jeff Dye",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2026-12-11T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": []
+    },
+    {
+      "name": "Matt Lopes",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Matt Lopes",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2026-12-17T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": []
+    },
+    {
+      "name": "Leah Rudick",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Leah Rudick",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2026-12-18T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": []
+    },
+    {
+      "name": "Success Jr.",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Success Jr.",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2026-12-20T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": [
+        {
+          "title": "Haitian Parents Always Think You\u2019re Trying To Be Like Someone - Success Jr",
+          "video_id": "ixLyPqRFK_Q",
+          "thumbnail": "https://i.ytimg.com/vi/ixLyPqRFK_Q/hqdefault.jpg",
+          "views": 45365,
+          "duration": 60
+        },
+        {
+          "title": "Bringing a Friends To A Haitian Home - Success Jr",
+          "video_id": "VwvOfEDxhO8",
+          "thumbnail": "https://i.ytimg.com/vi/VwvOfEDxhO8/hqdefault.jpg",
+          "views": 43343,
+          "duration": 60
+        }
+      ]
+    },
+    {
+      "name": "New Year's Eve Best in Boston Showcase",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "New Year's Eve Best in Boston Showcase",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2026-12-31T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": []
+    },
+    {
+      "name": "Chris Tabb",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Chris Tabb",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-01T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": [
+        {
+          "title": "Chris Tabb does his hilarious \"Slinky Toy\" bit at Niagara Coffee Haus 1/24/16",
+          "video_id": "U8Sezn0sF1U",
+          "thumbnail": "https://i.ytimg.com/vi/U8Sezn0sF1U/hqdefault.jpg",
+          "views": 91,
+          "duration": 69
+        },
+        {
+          "title": "The Comedy Scene Experience: You Don't Want To Miss This",
+          "video_id": "SawejroF8jU",
+          "thumbnail": "https://i.ytimg.com/vi/SawejroF8jU/hqdefault.jpg",
+          "views": 50,
+          "duration": 61
+        }
+      ]
+    },
+    {
+      "name": "Steven Rogers",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Steven Rogers",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-02T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": []
+    },
+    {
+      "name": "Kyle Kinane",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Kyle Kinane",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-07T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": [
+        {
+          "title": "Kyle Kinane - The Quandary of an Unsliced Pizza",
+          "video_id": "CGOQ6TiCtM0",
+          "thumbnail": "https://i.ytimg.com/vi/CGOQ6TiCtM0/hqdefault.jpg",
+          "views": 10198,
+          "duration": 65
+        },
+        {
+          "title": "Kyle Kinane - Mass Shooting Wardrobe",
+          "video_id": "oBxDrBCkS9A",
+          "thumbnail": "https://i.ytimg.com/vi/oBxDrBCkS9A/hqdefault.jpg",
+          "views": 5941,
+          "duration": 37
+        }
+      ]
+    },
+    {
+      "name": "Yurie Collins",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Yurie Collins",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-10T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": []
+    },
+    {
+      "name": "Petty Crimes Podcast",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Petty Crimes Podcast",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-14T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": []
+    },
+    {
+      "name": "Steve Furey",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Steve Furey",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-16T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": []
+    },
+    {
+      "name": "Chris Kattan",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Chris Kattan",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-21T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": [
+        {
+          "title": "Funny Chris Kattan Sketch | Another Annoying Afternoon",
+          "video_id": "aJQu6Bdgeew",
+          "thumbnail": "https://i.ytimg.com/vi/aJQu6Bdgeew/hqdefault.jpg",
+          "views": 87177,
+          "duration": 61
+        },
+        {
+          "title": "Chris Kattan Sketch | That tastes awful! #shorts",
+          "video_id": "LbzTvY5f63g",
+          "thumbnail": "https://i.ytimg.com/vi/LbzTvY5f63g/hqdefault.jpg",
+          "views": 14081,
+          "duration": 61
+        }
+      ]
+    },
+    {
+      "name": "Ian Fidance",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Ian Fidance",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-22T00:00:00",
           "url": "https://laughboston.com/",
           "source": "laughboston.com"
         }
