@@ -107,9 +107,12 @@ def pack(stop, chunks, rot, meta):
         assert len(p) < 65536, c["name"]
         q = np.clip(np.round(p * 32767 / 1.6), -32767, 32767).astype("<i2")   # +-1.6 page units of range
         rec = {key: c[key] for key in ("name", "label", "region", "struct", "inner") if c.get(key) is not None}
+        # a mesh that holds a left and a right lobe is labelled on the lobe nearer the viewer,
+        # not at their midpoint, which would put the label on whatever sits between them
+        near = p[p[:, 2] > np.percentile(p[:, 2], 65)] if c.get("paired") else p
         rec.update(verts=len(p), tris=len(c["tri"]), pos=put(q), shade=put(shade(p, c["tri"])),
-                   centre=[round(float(v), 4) for v in p.mean(axis=0)],
-                   radius=round(float(np.percentile(np.abs(p - p.mean(axis=0))[:, 1], 95)), 4))
+                   centre=[round(float(v), 4) for v in near.mean(axis=0)],
+                   radius=round(float(np.percentile(np.abs(near - near.mean(axis=0))[:, 1], 95)), 4))
         if c.get("groups") is not None:
             rec["groups"] = put(c["groups"].astype(np.uint8))
         rec["index"] = put(c["tri"].astype("<u2"))
@@ -204,13 +207,13 @@ pack("early-mammals", chunks, [[-1, 0, 0], [0, -1, 0], [0, 0, 1]], {   # CCF: x 
 # ---------------- fruit fly: FAFB brain regions ----------------
 F = f"{WB}/fly/meshes/regions"
 spec = [("midbrain", "central brain", "cerebral_ganglia", None, False, False),
-        ("optic", "visual lobes", "optic_lobe", "Visual lobes", False, False),
+        ("optic", "optic lobes", "optic_lobe", "Visual lobes", False, True),
         ("mushroom-body", "mushroom body", "mushroom_body", None, True, False),
         ("central-complex", "compass", "central_complex", "Heading compass", True, False)]
 chunks = []
-for f, label, region, struct_, inner, nofit in spec:
+for f, label, region, struct_, inner, paired in spec:
     pos, tri = read_glb(f"{F}/{f}.glb")
-    chunks.append(dict(name=f, label=label, region=region, struct=struct_, inner=inner, nofit=nofit, pos=pos, tri=tri))
+    chunks.append(dict(name=f, label=label, region=region, struct=struct_, inner=inner, paired=paired, pos=pos, tri=tri))
 pack("arthropod-brains", chunks, [[0, 0, -1], [0, -1, 0], [-1, 0, 0]], {   # FAFB: x across, y down, z back
     "kind": "Fruit fly brain regions", "view": {"yaw": 1.35, "pitch": 0.08},
     "credits": ["FlyWire FAFB brain region meshes; see codex.flywire.ai for terms. Dorkenwald et al., Nature 634:124 (2024)."],

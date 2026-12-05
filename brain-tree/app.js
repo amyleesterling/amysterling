@@ -23,7 +23,7 @@ const ORIGIN = {
 const REGION_NAMES = {
   olfactory_bulb: "smell", pallium: "forebrain", neocortex: "neocortex", midbrain_tectum: "vision",
   cerebellum: "cerebellum", hindbrain: "hindbrain", diencephalon: "relay hub", nerve_cord: "nerve cord",
-  cerebral_ganglia: "brain", optic_lobe: "visual lobe", mushroom_body: "mushroom body",
+  cerebral_ganglia: "brain", optic_lobe: "optic lobe", mushroom_body: "mushroom body",
   central_complex: "compass", vertical_lobe: "memory lobe", nerve_net: "nerve net",
 };
 const MAPPED = { complete: "Fully mapped", partial: "Partly mapped", none: "Not mapped yet" };
@@ -50,6 +50,10 @@ function commonName(stop, scientific) {
   const hit = stop.exemplars.find(e => e.scientific === scientific);
   return hit ? hit.common : scientific;
 }
+// The research file's wording, corrected for display where anatomy has a standard
+// name. The file's own names stay as they are, because the models tag parts by them.
+const SAY = { "Visual lobes": "Optic lobes" };
+const say = name => SAY[name] || name;
 const shortTitle = stop => stop.title.split(":")[0];
 const powerOf = stop => (journey.stops[stop.id] || {}).power || shortTitle(stop);
 const thumbOf = path => path.replace("illustrations/", "illustrations/thumbs/");
@@ -307,7 +311,7 @@ function cardsFor(stop) {
     const rank = name => preferred.includes(name) ? preferred.indexOf(name) : preferred.length;
     return stop.structures.map((s, i) => ({s, i})).filter(({s}) => showsRecord(stop, s))
       .sort((a, b) => rank(a.s.name) - rank(b.s.name)).map(({s, i}) => `<article class="holopanel bt-card" data-struct="${i}">
-      <h3>${dot(s.region)}${esc(s.name)}</h3>
+      <h3>${dot(s.region)}${esc(say(s.name))}</h3>
       <p>${esc(s.description)}</p>
       ${s.origin_scope ? `<details><summary>Evolution and evidence</summary><p>${esc(s.origin_scope)}</p></details>` : ""}
       <p class="bt-tags">${s.origin ? `<span class="bt-tag bt-tag-${s.origin}">${ORIGIN[s.origin]}</span>` : `<span class="bt-tag">origin unknown</span>`}${conf(s.confidence)}</p>
