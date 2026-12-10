@@ -1,6 +1,6 @@
 {
  "owner": "amyleesterling",
- "updated": "2026-12-08T21:37:08Z",
+ "updated": "2026-12-10T00:24:33Z",
  "year": 2026,
  "commit_rule": "Commits on each default branch since Jan 1 2026 authored by amyleesterling. Bot commits are not counted.",
  "rooms": {
@@ -42,34 +42,6 @@
  },
  "repos": [
   {
-   "name": "findmytown",
-   "title": "FindMyTown",
-   "description": "A real estate dashboard that searches thirty seven towns north of Boston every morning at seven.",
-   "language": "HTML",
-   "room": "tools",
-   "repo": "https://github.com/amyleesterling/findmytown",
-   "live": "https://amyleesterling.github.io/findmytown/",
-   "pushed": "2026-12-08",
-   "created": "2026-03-21",
-   "stars": 0,
-   "fork": false,
-   "commits": 46,
-   "months": [
-    0,
-    0,
-    38,
-    0,
-    0,
-    0,
-    0,
-    8,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
    "name": "is-a-sale-really-a-sale",
    "title": "is a sale really a sale",
    "description": "Is Black Friday scamming everyone",
@@ -77,11 +49,11 @@
    "room": "toys",
    "repo": "https://github.com/amyleesterling/is-a-sale-really-a-sale",
    "live": "https://amyleesterling.github.io/is-a-sale-really-a-sale/",
-   "pushed": "2026-12-08",
+   "pushed": "2026-12-09",
    "created": "2026-11-29",
    "stars": 0,
    "fork": false,
-   "commits": 18,
+   "commits": 19,
    "months": [
     0,
     0,
@@ -94,7 +66,35 @@
     0,
     0,
     9,
-    9
+    10
+   ]
+  },
+  {
+   "name": "matrix-play",
+   "title": "matrix play",
+   "description": "playful but super serial UIUX for matrix.flywire.ai",
+   "language": "HTML",
+   "room": "toys",
+   "repo": "https://github.com/amyleesterling/matrix-play",
+   "live": "https://amyleesterling.github.io/matrix-play/",
+   "pushed": "2026-12-09",
+   "created": "2026-12-09",
+   "stars": 0,
+   "fork": false,
+   "commits": 6,
+   "months": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    6
    ]
   },
   {
@@ -105,7 +105,7 @@
    "room": "brains",
    "repo": "https://github.com/amyleesterling/ng-extend",
    "live": "",
-   "pushed": "2026-12-08",
+   "pushed": "2026-12-09",
    "created": "2025-03-24",
    "stars": 0,
    "fork": true,
@@ -133,7 +133,7 @@
    "room": "brains",
    "repo": "https://github.com/amyleesterling/seunglabdata",
    "live": "https://amyleesterling.github.io/seunglabdata/",
-   "pushed": "2026-12-08",
+   "pushed": "2026-12-09",
    "created": "2026-02-02",
    "stars": 0,
    "fork": false,
@@ -161,7 +161,7 @@
    "room": "tools",
    "repo": "https://github.com/amyleesterling/amysterling",
    "live": "https://amyleesterling.github.io/amysterling/",
-   "pushed": "2026-12-07",
+   "pushed": "2026-12-08",
    "created": "2026-02-06",
    "stars": 4,
    "fork": false,
@@ -178,6 +178,34 @@
     0,
     30,
     44,
+    0
+   ]
+  },
+  {
+   "name": "findmytown",
+   "title": "FindMyTown",
+   "description": "A real estate dashboard that searches thirty seven towns north of Boston every morning at seven.",
+   "language": "HTML",
+   "room": "tools",
+   "repo": "https://github.com/amyleesterling/findmytown",
+   "live": "https://amyleesterling.github.io/findmytown/",
+   "pushed": "2026-12-08",
+   "created": "2026-03-21",
+   "stars": 0,
+   "fork": false,
+   "commits": 46,
+   "months": [
+    0,
+    0,
+    38,
+    0,
+    0,
+    0,
+    0,
+    8,
+    0,
+    0,
+    0,
     0
    ]
   },
@@ -247,7 +275,7 @@
    "live": "https://amyleesterling.github.io/extremely-strange/",
    "pushed": "2026-12-02",
    "created": "2026-07-03",
-   "stars": 0,
+   "stars": 1,
    "fork": false,
    "commits": 6,
    "months": [
@@ -779,7 +807,7 @@
    "live": "https://amyleesterling.github.io/humanoid-robot/",
    "pushed": "2026-09-26",
    "created": "2026-08-06",
-   "stars": 0,
+   "stars": 1,
    "fork": false,
    "commits": 475,
    "months": [
