@@ -18,7 +18,12 @@
     "cost": "Opens without sign-up",
     "screen": true,
     "featured": true,
-    "listed": true
+    "listed": true,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "explore"
+    ]
   },
   {
     "id": "garden",
@@ -40,7 +45,12 @@
     "screen": true,
     "featured": true,
     "listed": true,
-    "imageCredit": "Desktop browser capture · Sparksbud · Dellon"
+    "imageCredit": "Desktop browser capture · Sparksbud · Dellon",
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "still"
+    ]
   },
   {
     "id": "aqua",
@@ -61,7 +71,12 @@
     "cost": "Free · no account",
     "screen": true,
     "featured": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "still"
+    ]
   },
   {
     "id": "train",
@@ -81,7 +96,12 @@
     "cost": "Browser experience",
     "screen": true,
     "listed": false,
-    "editorialNote": "Removed after user review: visual quality does not meet the collection brief."
+    "editorialNote": "Removed after user review: visual quality does not meet the collection brief.",
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "explore"
+    ]
   },
   {
     "id": "lanterns",
@@ -101,7 +121,12 @@
     "status": "Creator documents Quest WebXR",
     "cost": "Free · no account",
     "screen": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "still"
+    ]
   },
   {
     "id": "aquarium",
@@ -120,7 +145,12 @@
     "status": "Creator describes WebXR",
     "cost": "Browser experience",
     "screen": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "explore"
+    ]
   },
   {
     "id": "camp",
@@ -140,7 +170,12 @@
     "status": "Creator documents Quest WebXR",
     "cost": "Free · no account",
     "screen": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "still"
+    ]
   },
   {
     "id": "gate",
@@ -159,7 +194,12 @@
     "status": "Creator documents Quest WebXR",
     "cost": "Free · no account",
     "screen": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "still"
+    ]
   },
   {
     "id": "flowerbed",
@@ -180,7 +220,14 @@
     "screen": true,
     "listed": true,
     "image": "images/flower.jpg",
-    "imageCredit": "Desktop browser capture · Meta · open-source WebXR"
+    "imageCredit": "Desktop browser capture · Meta · open-source WebXR",
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "build",
+      "explore"
+    ],
+    "priority": 3
   },
   {
     "id": "solaris",
@@ -199,7 +246,12 @@
     "status": "Creator documents WebXR",
     "cost": "Browser launch offered",
     "screen": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "explore"
+    ]
   },
   {
     "id": "dinos",
@@ -218,7 +270,12 @@
     "status": "Current creator page checked",
     "cost": "Open-source browser experience",
     "screen": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "explore"
+    ]
   },
   {
     "id": "lumen",
@@ -237,7 +294,12 @@
     "status": "Creator documents Quest WebXR",
     "cost": "Free · no account",
     "screen": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "explore"
+    ]
   },
   {
     "id": "reflections",
@@ -256,7 +318,12 @@
     "status": "Older project · compatibility untested",
     "cost": "Browser artwork",
     "screen": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "explore"
+    ]
   },
   {
     "id": "koi",
@@ -275,7 +342,12 @@
     "status": "Older experiment · compatibility untested",
     "cost": "Independent web experiment",
     "screen": false,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "still"
+    ]
   },
   {
     "id": "glider",
@@ -296,7 +368,12 @@
     "cost": "Free browser flight",
     "screen": true,
     "new": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "explore"
+    ]
   },
   {
     "id": "planets",
@@ -316,7 +393,12 @@
     "cost": "Browser experience · optional support",
     "screen": true,
     "new": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "still"
+    ]
   },
   {
     "id": "pet-me",
@@ -328,15 +410,23 @@
     "color": "mint",
     "url": "https://xrpet.me/",
     "source": "https://github.com/toji/xr-critter",
-    "description": "A brush. A wonderfully round cat-like creature. A little forest house. Sometimes that is quite enough of an adventure.",
+    "description": "A fuzzy orange cat-creature sits outside its little house. Pick up the brush in VR and groom it. A small creature toy, rather than a whole world to explore.",
     "motion": "Gentle hand interaction · no race or mission",
-    "note": "A small WebXR toy rather than a world tour. The creator describes its entire purpose as petting the cat-thing.",
-    "controls": "Enter VR and use the brush to pet the creature. The project’s source credits its forest-house environment, brush model and music.",
-    "status": "Official WebXR project checked",
+    "note": "The creature scene rendered in a desktop browser. Brushing needs a VR controller; there is no desktop substitute for that interaction.",
+    "controls": "Enter VR and use a tracked controller to hold the brush.",
+    "status": "Desktop scene reviewed · headset untested",
     "cost": "Open-source browser experience",
     "screen": false,
     "new": true,
-    "listed": false
+    "listed": true,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "creatures"
+    ],
+    "image": "images/pet.jpg",
+    "imageCredit": "Browser capture · Brandon Jones",
+    "priority": 4
   },
   {
     "id": "lofi",
@@ -358,7 +448,12 @@
     "new": true,
     "listed": true,
     "image": "images/lofi.jpg",
-    "imageCredit": "Desktop browser capture · World Labs / Spark"
+    "imageCredit": "Desktop browser capture · World Labs / Spark",
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "explore"
+    ]
   },
   {
     "id": "solar-toy",
@@ -378,7 +473,12 @@
     "cost": "Browser toy",
     "screen": true,
     "new": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "explore"
+    ]
   },
   {
     "id": "hot-spring",
@@ -398,7 +498,12 @@
     "cost": "Browser experience",
     "screen": true,
     "new": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "still"
+    ]
   },
   {
     "id": "express",
@@ -418,7 +523,12 @@
     "cost": "Free browser experience",
     "screen": true,
     "new": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "explore"
+    ]
   },
   {
     "id": "stars",
@@ -438,7 +548,12 @@
     "cost": "Browser planetarium",
     "screen": true,
     "new": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "still"
+    ]
   },
   {
     "id": "aurora",
@@ -460,7 +575,12 @@
     "screen": true,
     "new": true,
     "listed": true,
-    "imageCredit": "Desktop browser capture · Sparksbud · Dellon"
+    "imageCredit": "Desktop browser capture · Sparksbud · Dellon",
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "still"
+    ]
   },
   {
     "id": "butterflies",
@@ -480,6 +600,247 @@
     "cost": "Browser experiment",
     "screen": true,
     "new": true,
-    "listed": false
+    "listed": false,
+    "platform": "web",
+    "price": "Free",
+    "tags": [
+      "explore"
+    ]
+  },
+  {
+    "id": "castle",
+    "title": "Castle Builder",
+    "maker": "Needle Tools",
+    "kind": "explore",
+    "theme": "Build castles",
+    "color": "blue",
+    "url": "https://castle.needle.tools/",
+    "source": "https://castle.needle.tools/",
+    "description": "Take towers, walls, houses and trees from the surrounding trays and arrange your own miniature kingdom. Add a dragon or a unicorn as a finishing touch.",
+    "motion": "Tabletop building · grab and place pieces",
+    "note": "The building scene loaded in a desktop browser. Placement is optimized for VR. Start solo; the older shared-room service has not been verified.",
+    "controls": "In VR, grab pieces from the palettes and place them on the stage. The Info menu explains desktop controls.",
+    "status": "Desktop scene reviewed · headset untested",
+    "cost": "Free browser project",
+    "tags": [
+      "build"
+    ],
+    "priority": 1,
+    "platform": "web",
+    "price": "Free",
+    "screen": true,
+    "listed": true,
+    "image": "images/castle.jpg",
+    "imageCredit": "Desktop browser capture · Needle Tools"
+  },
+  {
+    "id": "forest",
+    "title": "Enchanted Forest",
+    "maker": "Synestra · VIVERSE",
+    "kind": "explore",
+    "theme": "Find woodland creatures",
+    "color": "mint",
+    "url": "https://worlds.viverse.com/hp3X3BA",
+    "source": "https://worlds.viverse.com/hp3X3BA",
+    "description": "Wander through green woods and stone arches, following a quest to awaken the little Woodyleaf creatures. An explorable community-made forest with a musical theme.",
+    "motion": "Walk or teleport · VIVERSE world",
+    "note": "Guest entry and desktop movement were checked; the creature quest was not completed. VIVERSE includes social/chat features and user-created recommendations. Explore this chosen world together.",
+    "controls": "Desktop uses WASD and the mouse. On Quest, use the VIVERSE in-world menu to enter VR and follow its movement controls.",
+    "status": "Guest scene and desktop movement checked",
+    "cost": "Free guest world · no install",
+    "tags": [
+      "explore",
+      "creatures"
+    ],
+    "priority": 2,
+    "platform": "web",
+    "price": "Free",
+    "screen": true,
+    "listed": true,
+    "image": "images/forest.jpg",
+    "imageCredit": "Desktop browser capture · Synestra · VIVERSE"
+  },
+  {
+    "id": "stellar",
+    "title": "Stellarium",
+    "maker": "Mechanical Whispers · VIVERSE",
+    "kind": "explore",
+    "theme": "Explore an observatory",
+    "color": "blue",
+    "url": "https://worlds.viverse.com/F9oHFda",
+    "source": "https://worlds.viverse.com/F9oHFda",
+    "description": "A grand wood-paneled observatory with a huge mechanical model of the planets, glowing constellations and astronomy exhibits. Look for the information markers around the hall.",
+    "motion": "Walk or teleport · interactive exhibits",
+    "note": "Guest entry, the observatory scene and desktop movement were checked. VIVERSE has shared spaces and chat; stay in this selected world when exploring as a family.",
+    "controls": "Desktop uses WASD and the mouse. Quest uses the in-world VR and movement menu. Approach the exhibit markers to investigate.",
+    "status": "Guest scene and desktop movement checked",
+    "cost": "Free guest world · no install",
+    "tags": [
+      "explore"
+    ],
+    "priority": 5,
+    "platform": "web",
+    "price": "Free",
+    "screen": true,
+    "listed": true,
+    "image": "images/stellar.jpg",
+    "imageCredit": "Desktop browser capture · Mechanical Whispers · VIVERSE"
+  },
+  {
+    "id": "fujii",
+    "title": "Fujii",
+    "maker": "Funktronic Labs",
+    "theme": "Explore & grow",
+    "color": "mint",
+    "url": "https://www.meta.com/experiences/fujii-a-magical-gardening-adventure/2033429253367669/",
+    "price": "$9.99",
+    "description": "Explore three glowing fantasy biomes, meet gentle critters and a gnome, collect seeds, and bring unusual plants home to your own garden. The strongest match here for a beautiful, playful journey.",
+    "motion": "Solo exploration · gardening · gentle puzzles",
+    "note": "Released Quest game. Current US store price checked December 13, 2026; confirm compatibility and the final regional price on the store page.",
+    "controls": "Quest controllers. Explore the biomes, collect seeds and tend your garden.",
+    "tags": [
+      "explore",
+      "creatures",
+      "build"
+    ],
+    "platform": "quest",
+    "kind": "explore",
+    "listed": true,
+    "screen": false,
+    "image": "images/fujii.jpg",
+    "imageCredit": "Creator preview · Funktronic Labs",
+    "source": "https://www.meta.com/experiences/fujii-a-magical-gardening-adventure/2033429253367669/",
+    "status": "Released · official store listing checked",
+    "cost": "$9.99 USD · Quest installation"
+  },
+  {
+    "id": "sea",
+    "title": "Garden of the Sea",
+    "maker": "Neat Corporation",
+    "theme": "Islands, creatures & crafting",
+    "color": "sky",
+    "url": "https://www.meta.com/experiences/garden-of-the-sea/3684804704932159/",
+    "price": "$9.99",
+    "description": "Make friends with the island creatures, grow vegetables, craft furniture and decorate a home. Then take your little boat out to discover more islands. A much fuller place to play and explore.",
+    "motion": "Solo · boat exploration · farming & crafting",
+    "note": "Released Quest game. Teleportation, turning and movement speeds are adjustable, and the game supports seated play with height adjustment. US price checked December 13, 2026.",
+    "controls": "Quest controllers. Garden, craft, complete gentle quests and unlock boat trips.",
+    "tags": [
+      "explore",
+      "creatures",
+      "build"
+    ],
+    "platform": "quest",
+    "kind": "explore",
+    "listed": true,
+    "screen": false,
+    "image": "images/sea.jpg",
+    "imageCredit": "Creator preview · Neat Corporation",
+    "source": "https://www.meta.com/experiences/garden-of-the-sea/3684804704932159/",
+    "status": "Released · official store listing checked",
+    "cost": "$9.99 USD · Quest installation"
+  },
+  {
+    "id": "town",
+    "title": "Townscaper VR",
+    "maker": "Oskar Stålberg · Raw Fury",
+    "theme": "Build a waterfront town",
+    "color": "blue",
+    "url": "https://www.meta.com/experiences/townscaper-vr/4529223267133070/",
+    "price": "$9.99",
+    "description": "Place colored blocks over the water and watch them become pastel houses, stairways, bridges and courtyards. Build a tiny harbor or a wonderfully impractical tower-city.",
+    "motion": "Solo building toy · tabletop-scale towns",
+    "note": "Released Quest game focused on building. There are no creature quests or adventure campaign. US price checked December 13, 2026.",
+    "controls": "Use Quest controllers to place and remove buildings, change colors and move around your town.",
+    "tags": [
+      "build"
+    ],
+    "platform": "quest",
+    "kind": "explore",
+    "listed": true,
+    "screen": false,
+    "image": "images/town.jpg",
+    "imageCredit": "Creator preview · Oskar Stålberg · Raw Fury",
+    "source": "https://www.meta.com/experiences/townscaper-vr/4529223267133070/",
+    "status": "Released · official store listing checked",
+    "cost": "$9.99 USD · Quest installation"
+  },
+  {
+    "id": "little-planet",
+    "title": "Little Planet",
+    "maker": "VRWOOD",
+    "theme": "Make a planet & meet its pals",
+    "color": "mint",
+    "url": "https://www.meta.com/experiences/little-planet/5749790791804399/",
+    "price": "Free",
+    "description": "Sculpt your own planet, build and decorate a home, make toys and meet the furry Planet Pals. A colorful sandbox with a solo option as well as visits with friends.",
+    "motion": "World building · crafting · NPC friends",
+    "note": "Quest 3 / 3S on the current store listing. Free to start with optional in-app purchases; internet required. Start in solo play rather than public social spaces.",
+    "controls": "Quest controllers. Follow the opening tutorial for terraforming, crafting and decorating.",
+    "tags": [
+      "build",
+      "creatures",
+      "explore"
+    ],
+    "platform": "quest",
+    "kind": "explore",
+    "listed": true,
+    "screen": false,
+    "image": "images/little-planet.jpg",
+    "imageCredit": "Creator preview · VRWOOD",
+    "source": "https://www.meta.com/experiences/little-planet/5749790791804399/",
+    "status": "Released · official store listing checked",
+    "cost": "Free USD · Quest installation"
+  },
+  {
+    "id": "open-brush",
+    "title": "Open Brush",
+    "maker": "Icosa Foundation",
+    "theme": "Paint a world around you",
+    "color": "violet",
+    "url": "https://www.meta.com/experiences/open-brush-3d-painting/3600360710032222/",
+    "price": "Free",
+    "description": "Draw in midair with stars, glowing light, water and other animated brushes. Make a cave, a garden or an entire make-believe world, then walk around what you painted.",
+    "motion": "3D painting · standing or seated",
+    "note": "Released, free and open source. This is a creative tool rather than a guided adventure; an adult can help choose brushes and demonstrate the menu.",
+    "controls": "Quest controllers act as brush and palette. Begin with a few bright brushes and a blank scene.",
+    "tags": [
+      "build"
+    ],
+    "platform": "quest",
+    "kind": "explore",
+    "listed": true,
+    "screen": false,
+    "image": "images/open-brush.jpg",
+    "imageCredit": "Creator preview · Icosa Foundation",
+    "source": "https://www.meta.com/experiences/open-brush-3d-painting/3600360710032222/",
+    "status": "Released · official store listing checked",
+    "cost": "Free USD · Quest installation"
+  },
+  {
+    "id": "living-room",
+    "title": "Living Room",
+    "maker": "Thoughtfish",
+    "theme": "Tiny animal habitats at home",
+    "color": "mint",
+    "url": "https://www.meta.com/experiences/living-room/7778145568911617/",
+    "price": "$19.99",
+    "description": "Turn your furniture into little animal islands, shape their habitats and decorate an oasis in your actual room. Choose Creative Mode for open-ended building with the animals.",
+    "motion": "Mixed reality · habitat building · animal care",
+    "note": "The higher-priced pick in this list. Released for Quest 2 / Pro / 3 / 3S. Creative Mode is the easiest starting point; Normal Mode adds habitat management. US price checked December 13, 2026.",
+    "controls": "Hands or controllers. Set up your room, create islands and populate the habitats.",
+    "tags": [
+      "build",
+      "creatures"
+    ],
+    "platform": "quest",
+    "kind": "explore",
+    "listed": true,
+    "screen": false,
+    "image": "images/living-room.jpg",
+    "imageCredit": "Creator preview · Thoughtfish",
+    "source": "https://www.meta.com/experiences/living-room/7778145568911617/",
+    "status": "Released · official store listing checked",
+    "cost": "$19.99 USD · Quest installation"
   }
 ]

@@ -16,7 +16,7 @@
     const query = search.value.trim().toLowerCase();
     let visible = 0;
     cards.forEach(card => {
-      const category = selected === 'all' || card.dataset.kind === selected || (selected === 'new' && card.dataset.new === 'true') || (selected === 'saved' && saved.has(card.id));
+      const category = selected === 'all' || card.dataset.platform === selected || (card.dataset.tags || '').split(' ').includes(selected) || (selected === 'saved' && saved.has(card.id));
       card.hidden = !category || !card.textContent.toLowerCase().includes(query);
       if (!card.hidden) visible++;
       const save = card.querySelector('.save');
@@ -25,7 +25,8 @@
       save.setAttribute('aria-label', `${isSaved ? 'Remove' : 'Save'} ${card.dataset.title}${isSaved ? ' from your list' : ''}`);
       save.textContent = isSaved ? '★' : '☆';
     });
-    count.textContent = `${visible} of ${cards.length} destinations${selected === 'saved' ? ' · saved on this browser' : ''}`;
+    document.querySelectorAll('[data-results-section]').forEach(section => { section.hidden = !section.querySelector('.card:not([hidden])'); });
+    count.textContent = `${visible} of ${cards.length} experiences${selected === 'saved' ? ' · saved on this browser' : ''}`;
     empty.hidden = visible > 0;
     empty.textContent = selected === 'saved' && saved.size === 0 ? 'Tap a star on an experience to save it here.' : 'No worlds match that search. Try another word or choose All experiences.';
   }
@@ -40,9 +41,9 @@
     try { localStorage.setItem(storageKey, JSON.stringify([...saved])); } catch (_) { /* Keep this session's list. */ }
     update();
   }));
-  document.querySelectorAll('[data-trip]').forEach(link => link.addEventListener('click', () => {
-    selected = 'all'; search.value = '';
-    filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === 'all')));
+  document.querySelectorAll('[data-show]').forEach(link => link.addEventListener('click', () => {
+    selected = link.dataset.show; search.value = '';
+    filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === selected)));
     update();
   }));
   document.querySelector('#surprise').addEventListener('click', () => {
