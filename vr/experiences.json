@@ -1,0 +1,114 @@
+[
+  {
+    "id": "journey", "title": "Journey XR", "maker": "RCWeb", "kind": "ride", "theme": "Dream worlds", "icon": "✧", "color": "violet",
+    "url": "https://rcweb.live/journey-xr/", "source": "https://rcweb.live/journey-xr/appinfo", "image": "https://rcweb.live/journey-xr/screenshot.png",
+    "description": "Glide through luminous imaginary worlds: crystal architecture, floating skyways, glowing reefs and a miniature breakfast-table voyage. The closest match here to a sit-back-and-fly exhibit.",
+    "motion": "Automatic flight · adjustable speed", "note": "Start with a slow drift. A phone companion can change worlds and speed. Some scenes are dark or surreal; choose the bright worlds together.",
+    "controls": "Quest: thumbstick up/down changes speed; A/X changes worlds. Desktop: drag to look, Space to pause, N/P for worlds. Phone remote linked from the opening screen.",
+    "status": "Desktop scene checked", "cost": "Opens without sign-up", "screen": true, "featured": true
+  },
+  {
+    "id": "garden", "title": "The Garden", "maker": "Sparksbud · Dellon", "kind": "still", "theme": "Glass flowers", "icon": "❀", "color": "mint",
+    "url": "https://sparksbud.com/?view=360&world=elysian", "source": "https://sparksbud.com/worlds/garden-of-light/", "image": "https://sparksbud.com/assets/world-thumbnails/elysian.png",
+    "description": "A conservatory of glass flowers, floating lilies and butterflies above the water. Look up, look down, linger. There is nothing to win and nowhere you have to go.",
+    "motion": "Fixed viewpoint · moving plants and light", "note": "A lovely first stop for someone who wants wonder without a moving camera. Bright, intricate visuals; reduce brightness if desired.",
+    "controls": "Look around in VR. On screen, drag to look and press Space to pause. Settings adjust speed and brightness; music is optional.",
+    "status": "Creator documents Quest WebXR", "cost": "Free · no account", "screen": true, "featured": true
+  },
+  {
+    "id": "aqua", "title": "Aqua Ballet", "maker": "Sparksbud · Dellon", "kind": "still", "theme": "Under the sea", "icon": "≈", "color": "blue",
+    "url": "https://sparksbud.com/?view=360&world=ballet", "source": "https://sparksbud.com/worlds/aqua-ballet/", "image": "https://sparksbud.com/assets/world-thumbnails/ballet.png",
+    "description": "Be the tiny visitor in a big blue reef. Whales, rays, turtles, jellyfish and schools of fish move around you while you stay among the coral.",
+    "motion": "Fixed viewpoint · swimming wildlife", "note": "No chase or scoring. The animals can feel enormous. The live experience is marked beta.",
+    "controls": "Look around in VR or drag on screen. Space pauses scene motion on desktop. Settings lower speed and brightness. Sound starts only when requested.",
+    "status": "Desktop scene checked · beta", "cost": "Free · no account", "screen": true, "featured": true
+  },
+  {
+    "id": "train", "title": "The Endless Trip", "maker": "44z", "kind": "ride", "theme": "Window-seat adventures", "icon": "▤", "color": "sky",
+    "url": "https://vr.44z.me/endless-traveling/", "source": "https://vr.44z.me/endless-traveling/",
+    "description": "A panorama train travels through a world that makes itself as you go: lakes, farmland, alpine valleys, tunnels, deserts and snow. Bring an imaginary sandwich.",
+    "motion": "Continuous train ride · tunnels", "note": "A ride rather than a challenge. The passing scenery supplies continuous visual motion; preview a short stretch before settling in.",
+    "controls": "Creator targets Quest 3. Y opens the paused ride/comfort menu; A/X changes seats. A desktop ride is also offered. Allow time for materials to generate.",
+    "status": "Launch screen checked", "cost": "Browser experience", "screen": true
+  },
+  {
+    "id": "lanterns", "title": "Lantern Sea", "maker": "Sparksbud · Dellon", "kind": "still", "theme": "Make a wish", "icon": "♧", "color": "violet",
+    "url": "https://sparksbud.com/?view=360&world=lanterns", "source": "https://sparksbud.com/worlds/lantern-sea/", "image": "https://sparksbud.com/assets/world-thumbnails/lanterns.png",
+    "description": "A moonlit meadow fills with paper lanterns and fireflies. Watch the lights drift, or release a wish lantern of your own.",
+    "motion": "Fixed viewpoint · drifting lanterns", "note": "A quiet nighttime world. Optional music and adjustable brightness; no timed objective.",
+    "controls": "Use Release a wish in the scene controls. Desktop: E or a tap also releases a lantern, Space pauses, and M toggles music.",
+    "status": "Creator documents Quest WebXR", "cost": "Free · no account", "screen": true
+  },
+  {
+    "id": "aquarium", "title": "The Aquarium", "maker": "44z", "kind": "explore", "theme": "Ocean observatory", "icon": "◉", "color": "blue",
+    "url": "https://vr.44z.me/grand-aquarium/", "source": "https://vr.44z.me/grand-aquarium/",
+    "description": "Visit a giant ocean window, an underwater tunnel and a towering reef. An aquarium outing from the sofa, with a field guide for curious animal-watchers.",
+    "motion": "Explore with teleportation", "note": "More interaction than the sit-back worlds. Large animals and dark aquarium spaces deserve a quick grown-up preview.",
+    "controls": "Creator describes left-stick teleport, right-stick turning and trigger or pinch interaction. Look toward animals for the field guide. Supports headset/browser viewing.",
+    "status": "Creator describes WebXR", "cost": "Browser experience", "screen": true
+  },
+  {
+    "id": "camp", "title": "High Camp", "maker": "Sparksbud · Dellon", "kind": "still", "theme": "Above the clouds", "icon": "△", "color": "sky",
+    "url": "https://sparksbud.com/?view=360&world=summit", "source": "https://sparksbud.com/worlds/high-camp/", "image": "https://sparksbud.com/assets/world-thumbnails/summit.png",
+    "description": "A little tent, a little campfire, an absolutely enormous view. Watch cloud seas and mountain valleys, then change the season around the same campsite.",
+    "motion": "Fixed viewpoint · high lookout", "note": "You stay at camp. The sensation of height may still feel strong, even without a moving camera.",
+    "controls": "Choose a season with the vibe control; Call the wind adds a small response. Desktop: drag to look, Space pauses, M enables music.",
+    "status": "Creator documents Quest WebXR", "cost": "Free · no account", "screen": true
+  },
+  {
+    "id": "gate", "title": "Golden Gate", "maker": "Sparksbud · Dellon", "kind": "still", "theme": "A landmark lookout", "icon": "Π", "color": "sky",
+    "url": "https://sparksbud.com/?view=360&world=gate", "source": "https://sparksbud.com/worlds/above-the-gate/",
+    "description": "Look out from the Golden Gate Bridge's south tower as fog, ships, traffic and gulls move below. A real-world landmark reimagined as a surrounding scene.",
+    "motion": "Fixed viewpoint · pronounced height", "note": "For people who like lofty views. Start on a regular screen if a bridge tower sounds a little too lofty.",
+    "controls": "Choose First light or Blue hour. Sound the horn sends a response through the fog. Settings adjust brightness and movement; desktop Space pauses.",
+    "status": "Creator documents Quest WebXR", "cost": "Free · no account", "screen": true
+  },
+  {
+    "id": "flowerbed", "title": "Project Flowerbed", "maker": "Meta · open-source WebXR", "kind": "explore", "theme": "An island of your own", "icon": "✿", "color": "mint",
+    "url": "https://meta-quest.github.io/ProjectFlowerbed/", "source": "https://meta-quest.github.io/ProjectFlowerbed/",
+    "description": "Wander a tranquil island, plant flowers and trees, and photograph the garden as it grows. A gentle creative activity with room to simply look around.",
+    "motion": "Teleport or glide · hands/controllers", "note": "Made by Meta, but this is the browser project, not a store download. Choose teleportation if smooth movement feels uncomfortable.",
+    "controls": "The opening page includes a controller guide. Desktop offers WASD glide and Space teleport. The current version keeps gardens and photos on your device.",
+    "status": "Current WebXR project page checked", "cost": "Open source · no store install", "screen": true
+  },
+  {
+    "id": "solaris", "title": "Solaris", "maker": "Solaris", "kind": "explore", "theme": "Among the planets", "icon": "♄", "color": "violet",
+    "url": "https://solarisvr.com/", "source": "https://solarisvr.com/",
+    "description": "Stand among the planets in a surrounding solar-system model. Inspect rings, moons and planetary surfaces, and pause time for a longer look.",
+    "motion": "Interactive model · camera travel", "note": "A science outing rather than a mission. The creator compresses distances and time, so this is not a literal scale model of the real solar system.",
+    "controls": "Choose Launch Solaris, then Enter VR on a compatible headset. Search/focus controls select objects; the time slider pauses or accelerates orbital motion.",
+    "status": "Creator documents WebXR", "cost": "Browser launch offered", "screen": true
+  },
+  {
+    "id": "dinos", "title": "XR Dinosaurs", "maker": "Brandon Jones", "kind": "explore", "theme": "Prehistoric visitors", "icon": "♧", "color": "mint",
+    "url": "https://xrdinosaurs.com/", "source": "https://xrdinosaurs.com/",
+    "description": "Meet a friendly park of prehistoric animals in your browser, in VR, or through AR. Enjoy the astonishing size of a brachiosaurus without a dinosaur survival mission.",
+    "motion": "Choose and observe animals", "note": "Friendly is the creator's description. Big teeth, stomps and very large creatures may still be startling; start with a gentle-looking animal.",
+    "controls": "Choose browser viewing, virtual reality or augmented reality on the opening page. The browser option makes a useful adult preview.",
+    "status": "Current creator page checked", "cost": "Open-source browser experience", "screen": true
+  },
+  {
+    "id": "lumen", "title": "Lumen Tunnels", "maker": "Sparksbud · Dellon", "kind": "ride", "theme": "Rivers of light", "icon": "◇", "color": "blue",
+    "url": "https://sparksbud.com/?view=360&world=lumen", "source": "https://sparksbud.com/worlds/lumen-tunnels/",
+    "description": "Travel through branching, glowing tunnels while the route chooses itself. Pure visual spectacle for someone who loved an exhibit's flying sensation.",
+    "motion": "Continuous flight · bright patterns", "note": "The most visually intense Sparksbud pick here. Try the slower speed and lower brightness first; skip it if moving patterns feel unpleasant.",
+    "controls": "Look freely as the ride follows its own route. Choose a colour vibe; settings adjust speed and brightness. Desktop Space pauses motion, M toggles music.",
+    "status": "Creator documents Quest WebXR", "cost": "Free · no account", "screen": true
+  },
+  {
+    "id": "reflections", "title": "Magical Reflections", "maker": "makemepulse · Alte Nationalgalerie", "kind": "explore", "theme": "Walk into a painting", "icon": "▧", "color": "violet",
+    "url": "https://www.magische-spiegelungen.de/", "source": "https://www.makemepulse.com/news/magical-reflections-a-webxr-experience-powered-by-nanogl",
+    "description": "Enter a dreamy gallery and step inside Johann Erdmann Hummel's painting of Berlin's Lustgarten. Explore the scene from within rather than looking at it in a frame.",
+    "motion": "Explore a gallery and painted scene", "note": "An older project: the live page responds, but its scene and modern Quest compatibility have not been tested here. Treat this as a bonus experiment.",
+    "controls": "Follow the site's entry prompts. The studio documents Quest 2 browser/WebXR support; current headset behavior may vary.",
+    "status": "Older project · compatibility untested", "cost": "Browser artwork", "screen": true
+  },
+  {
+    "id": "koi", "title": "XR Koi Garden", "maker": "Ada Rose Cannon", "kind": "still", "theme": "A tiny peaceful pond", "icon": "≈", "color": "mint",
+    "url": "https://ada.is/xrgarden/", "source": "https://ada.is/blog/2020/10/19/audio-on-the-web-for-games-and-vr/",
+    "description": "A small VR garden with koi, water and spatial music. A lovely example of an individual creator building a quiet place on the open web.",
+    "motion": "A garden to look around", "note": "A 2020 experiment. The URL responds, but the scene and modern headset compatibility are unverified. Try it as a curiosity, with the newer gardens as fallbacks.",
+    "controls": "Use the page's audio toggle for sound and its VR entry control if available. The creator describes piano notes paired with ripples on the water.",
+    "status": "Older experiment · compatibility untested", "cost": "Independent web experiment", "screen": false
+  }
+]
