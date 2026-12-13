@@ -27,7 +27,7 @@
     });
     count.textContent = `${visible} of ${cards.length} destinations${selected === 'saved' ? ' · saved on this browser' : ''}`;
     empty.hidden = visible > 0;
-    empty.textContent = selected === 'saved' && saved.size === 0 ? 'Your little list is waiting. Tap a star on any experience to save it here.' : 'No worlds match that search. Try another word or choose All experiences.';
+    empty.textContent = selected === 'saved' && saved.size === 0 ? 'Tap a star on an experience to save it here.' : 'No worlds match that search. Try another word or choose All experiences.';
   }
   filters.forEach(button => button.addEventListener('click', () => {
     selected = button.dataset.filter;

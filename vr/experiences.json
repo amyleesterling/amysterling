@@ -17,7 +17,8 @@
     "status": "Desktop scene checked",
     "cost": "Opens without sign-up",
     "screen": true,
-    "featured": true
+    "featured": true,
+    "listed": true
   },
   {
     "id": "garden",
@@ -29,15 +30,17 @@
     "color": "mint",
     "url": "https://sparksbud.com/?view=360&world=elysian",
     "source": "https://sparksbud.com/worlds/garden-of-light/",
-    "image": "https://sparksbud.com/assets/world-thumbnails/elysian.png",
-    "description": "A conservatory of glass flowers, floating lilies and butterflies above the water. Look up, look down, linger. There is nothing to win and nowhere you have to go.",
+    "image": "images/garden.jpg",
+    "description": "Giant translucent flowers above a pond crowded with bright lilies. Petals and butterflies drift through the scene. A fixed viewpoint lets you watch the animation without traveling.",
     "motion": "Fixed viewpoint · moving plants and light",
-    "note": "A lovely first stop for someone who wants wonder without a moving camera. Bright, intricate visuals; reduce brightness if desired.",
+    "note": "Rendered and visually reviewed in a desktop browser. The creator labels this world beta.",
     "controls": "Look around in VR. On screen, drag to look and press Space to pause. Settings adjust speed and brightness; music is optional.",
-    "status": "Creator documents Quest WebXR",
+    "status": "Desktop scene reviewed · headset untested",
     "cost": "Free · no account",
     "screen": true,
-    "featured": true
+    "featured": true,
+    "listed": true,
+    "imageCredit": "Desktop browser capture · Sparksbud · Dellon"
   },
   {
     "id": "aqua",
@@ -57,7 +60,8 @@
     "status": "Desktop scene checked · beta",
     "cost": "Free · no account",
     "screen": true,
-    "featured": true
+    "featured": true,
+    "listed": false
   },
   {
     "id": "train",
@@ -75,7 +79,9 @@
     "controls": "Creator targets Quest 3. Y opens the paused ride/comfort menu; A/X changes seats. A desktop ride is also offered. Allow time for materials to generate.",
     "status": "Launch screen checked",
     "cost": "Browser experience",
-    "screen": true
+    "screen": true,
+    "listed": false,
+    "editorialNote": "Removed after user review: visual quality does not meet the collection brief."
   },
   {
     "id": "lanterns",
@@ -94,7 +100,8 @@
     "controls": "Use Release a wish in the scene controls. Desktop: E or a tap also releases a lantern, Space pauses, and M toggles music.",
     "status": "Creator documents Quest WebXR",
     "cost": "Free · no account",
-    "screen": true
+    "screen": true,
+    "listed": false
   },
   {
     "id": "aquarium",
@@ -112,7 +119,8 @@
     "controls": "Creator describes left-stick teleport, right-stick turning and trigger or pinch interaction. Look toward animals for the field guide. Supports headset/browser viewing.",
     "status": "Creator describes WebXR",
     "cost": "Browser experience",
-    "screen": true
+    "screen": true,
+    "listed": false
   },
   {
     "id": "camp",
@@ -131,7 +139,8 @@
     "controls": "Choose a season with the vibe control; Call the wind adds a small response. Desktop: drag to look, Space pauses, M enables music.",
     "status": "Creator documents Quest WebXR",
     "cost": "Free · no account",
-    "screen": true
+    "screen": true,
+    "listed": false
   },
   {
     "id": "gate",
@@ -149,7 +158,8 @@
     "controls": "Choose First light or Blue hour. Sound the horn sends a response through the fog. Settings adjust brightness and movement; desktop Space pauses.",
     "status": "Creator documents Quest WebXR",
     "cost": "Free · no account",
-    "screen": true
+    "screen": true,
+    "listed": false
   },
   {
     "id": "flowerbed",
@@ -161,13 +171,16 @@
     "color": "mint",
     "url": "https://meta-quest.github.io/ProjectFlowerbed/",
     "source": "https://meta-quest.github.io/ProjectFlowerbed/",
-    "description": "Wander a tranquil island, plant flowers and trees, and photograph the garden as it grows. A gentle creative activity with room to simply look around.",
+    "description": "A pink-sky island with paths, ponds and a gazebo. Plant flowers and trees, then photograph your garden. More hands-on than the other selections; includes a tutorial.",
     "motion": "Teleport or glide · hands/controllers",
     "note": "Made by Meta, but this is the browser project, not a store download. Choose teleportation if smooth movement feels uncomfortable.",
     "controls": "The opening page includes a controller guide. Desktop offers WASD glide and Space teleport. The current version keeps gardens and photos on your device.",
-    "status": "Current WebXR project page checked",
+    "status": "Desktop scene reviewed · headset untested",
     "cost": "Open source · no store install",
-    "screen": true
+    "screen": true,
+    "listed": true,
+    "image": "images/flower.jpg",
+    "imageCredit": "Desktop browser capture · Meta · open-source WebXR"
   },
   {
     "id": "solaris",
@@ -185,7 +198,8 @@
     "controls": "Choose Launch Solaris, then Enter VR on a compatible headset. Search/focus controls select objects; the time slider pauses or accelerates orbital motion.",
     "status": "Creator documents WebXR",
     "cost": "Browser launch offered",
-    "screen": true
+    "screen": true,
+    "listed": false
   },
   {
     "id": "dinos",
@@ -203,7 +217,8 @@
     "controls": "Choose browser viewing, virtual reality or augmented reality on the opening page. The browser option makes a useful adult preview.",
     "status": "Current creator page checked",
     "cost": "Open-source browser experience",
-    "screen": true
+    "screen": true,
+    "listed": false
   },
   {
     "id": "lumen",
@@ -221,7 +236,8 @@
     "controls": "Look freely as the ride follows its own route. Choose a colour vibe; settings adjust speed and brightness. Desktop Space pauses motion, M toggles music.",
     "status": "Creator documents Quest WebXR",
     "cost": "Free · no account",
-    "screen": true
+    "screen": true,
+    "listed": false
   },
   {
     "id": "reflections",
@@ -239,7 +255,8 @@
     "controls": "Follow the site's entry prompts. The studio documents Quest 2 browser/WebXR support; current headset behavior may vary.",
     "status": "Older project · compatibility untested",
     "cost": "Browser artwork",
-    "screen": true
+    "screen": true,
+    "listed": false
   },
   {
     "id": "koi",
@@ -257,7 +274,8 @@
     "controls": "Use the page's audio toggle for sound and its VR entry control if available. The creator describes piano notes paired with ripples on the water.",
     "status": "Older experiment · compatibility untested",
     "cost": "Independent web experiment",
-    "screen": false
+    "screen": false,
+    "listed": false
   },
   {
     "id": "glider",
@@ -277,7 +295,8 @@
     "status": "Creator documents Quest 3 WebXR",
     "cost": "Free browser flight",
     "screen": true,
-    "new": true
+    "new": true,
+    "listed": false
   },
   {
     "id": "planets",
@@ -296,7 +315,8 @@
     "status": "Author documents WebVR / WebXR",
     "cost": "Browser experience · optional support",
     "screen": true,
-    "new": true
+    "new": true,
+    "listed": false
   },
   {
     "id": "pet-me",
@@ -315,7 +335,8 @@
     "status": "Official WebXR project checked",
     "cost": "Open-source browser experience",
     "screen": false,
-    "new": true
+    "new": true,
+    "listed": false
   },
   {
     "id": "lofi",
@@ -327,14 +348,17 @@
     "color": "violet",
     "url": "https://lofiworlds.ai/",
     "source": "https://worldlabs.ai/blog/spark-2.0",
-    "description": "Step into atmospheric, dreamlike 3D places made with World Labs’ world-generation tools. A collection of environments to wander and absorb rather than levels to beat.",
+    "description": "A sunlit village of thatched cottages and cobbled paths, built as a soft, painterly 3D environment. The worlds use AI-generated Gaussian splats, which can look hazy at close range.",
     "motion": "Look and explore · scene-dependent movement",
     "note": "These worlds are AI-generated environments. World Labs recommends the VR experience on Quest 3 or Vision Pro; allow time for the scenes to load.",
     "controls": "Open in the Quest browser and use the experience’s VR entry and scene controls. Its developers describe hand interaction with the 3D scenes on supported headsets.",
-    "status": "Official World Labs showcase verified",
+    "status": "Desktop scene reviewed · headset untested",
     "cost": "Browser world showcase",
     "screen": true,
-    "new": true
+    "new": true,
+    "listed": true,
+    "image": "images/lofi.jpg",
+    "imageCredit": "Desktop browser capture · World Labs / Spark"
   },
   {
     "id": "solar-toy",
@@ -353,7 +377,8 @@
     "status": "Author documents Quest WebXR",
     "cost": "Browser toy",
     "screen": true,
-    "new": true
+    "new": true,
+    "listed": false
   },
   {
     "id": "hot-spring",
@@ -372,7 +397,8 @@
     "status": "Creator describes Quest 3 WebXR",
     "cost": "Browser experience",
     "screen": true,
-    "new": true
+    "new": true,
+    "listed": false
   },
   {
     "id": "express",
@@ -391,7 +417,8 @@
     "status": "Creator documents WebXR · beta",
     "cost": "Free browser experience",
     "screen": true,
-    "new": true
+    "new": true,
+    "listed": false
   },
   {
     "id": "stars",
@@ -410,7 +437,8 @@
     "status": "Desktop scene checked · older experiment",
     "cost": "Browser planetarium",
     "screen": true,
-    "new": true
+    "new": true,
+    "listed": false
   },
   {
     "id": "aurora",
@@ -422,15 +450,17 @@
     "color": "mint",
     "url": "https://sparksbud.com/?view=360&world=aurora",
     "source": "https://sparksbud.com/worlds/aurorafy/",
-    "image": "https://sparksbud.com/assets/world-thumbnails/aurora.png",
-    "description": "Jade and violet northern lights roll above a still alpine lake. Snowy islands, birds and mist give the sky a little company; touch the lake to send light through its reflection.",
+    "image": "images/aurora.jpg",
+    "description": "Green and violet aurora over a dark lake, with snowy hills and birds passing overhead. The light reflects in the water while the viewpoint stays on the shore.",
     "motion": "Fixed lakeshore viewpoint · moving aurora",
     "note": "A quiet nighttime scene with optional music. Stay by the shore while the sky does the traveling.",
     "controls": "Choose Touch the lake, tap the scene or press E on desktop. Space pauses, M toggles music, and settings adjust speed and brightness. Enter VR in a compatible headset browser.",
-    "status": "Creator documents Quest WebXR",
+    "status": "Desktop scene reviewed · headset untested",
     "cost": "Free · no account",
     "screen": true,
-    "new": true
+    "new": true,
+    "listed": true,
+    "imageCredit": "Desktop browser capture · Sparksbud · Dellon"
   },
   {
     "id": "butterflies",
@@ -449,6 +479,7 @@
     "status": "Desktop scene and instructions checked",
     "cost": "Browser experiment",
     "screen": true,
-    "new": true
+    "new": true,
+    "listed": false
   }
 ]
