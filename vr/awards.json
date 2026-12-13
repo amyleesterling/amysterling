@@ -31,16 +31,5 @@
     "alt": "Rainbow particles swirling around a tracked hand",
     "description": "Pull rainbow particles into a cloud, send them swirling, or sculpt them with your hands. A colorful sensory sandbox; the demo includes bright, fast-moving effects.",
     "access": "Native Meta Store app · demo reference, not browser-playable"
-  },
-  {
-    "title": "EyeJack Books",
-    "maker": "EyeJack · Lukasz Karluk",
-    "award": "Runner-up · Adapted / Updated Entertainment",
-    "demo": "https://www.youtube.com/watch?v=jOIa3IkgerE",
-    "source": "https://devpost.com/software/eyejack-books",
-    "image": "https://d112y698adiu2z.cloudfront.net/photos/production/software_photos/005/946/028/datas/original.jpg",
-    "alt": "A historic book and floating illustrations in a blue underwater environment",
-    "description": "Turn the pages of Twenty Thousand Leagues Under the Sea while narration, illustrations and underwater atmosphere surround the book. Readers can adjust the amount of immersion.",
-    "access": "Built for WebXR · public browser launch not located"
   }
 ]
