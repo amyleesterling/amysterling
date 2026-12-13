@@ -16,7 +16,7 @@
     const query = search.value.trim().toLowerCase();
     let visible = 0;
     cards.forEach(card => {
-      const category = selected === 'all' || card.dataset.kind === selected || (selected === 'saved' && saved.has(card.id));
+      const category = selected === 'all' || card.dataset.kind === selected || (selected === 'new' && card.dataset.new === 'true') || (selected === 'saved' && saved.has(card.id));
       card.hidden = !category || !card.textContent.toLowerCase().includes(query);
       if (!card.hidden) visible++;
       const save = card.querySelector('.save');
@@ -57,5 +57,12 @@
   });
   document.querySelectorAll('[data-enhanced]').forEach(element => { element.hidden = false; });
   document.querySelectorAll('img').forEach(img => img.addEventListener('error', () => { img.hidden = true; }));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('reveal-ready');
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('in-view'); observer.unobserve(entry.target); }
+    }), { rootMargin: '80px 0px', threshold: 0.01 });
+    cards.forEach(card => observer.observe(card));
+  }
   update();
 })();

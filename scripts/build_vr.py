@@ -1,82 +1,66 @@
-"""Build the static VR field guide. Run from the repository root."""
+"""Build the static browser VR collection. Run from the repository root."""
 import json
 from html import escape
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-items = json.loads((ROOT / 'vr/experiences.json').read_text())
-
-def e(value):
-    return escape(str(value), quote=True)
-
+ROOT=Path(__file__).resolve().parents[1]
+items=json.loads((ROOT/'vr/experiences.json').read_text())
+def e(value): return escape(str(value),quote=True)
+def art(item):
+    ident=item['id']
+    color={'mint':'#58dcc0','blue':'#5abfe9','sky':'#a4d9ef','violet':'#aea1ed'}[item['color']]
+    # Original editorial illustration; these are clearly labelled, never passed off as screenshots.
+    shapes='<path d="M0 295Q180 220 350 280T800 245V500H0Z" fill="#112f43"/><path d="M0 335Q200 285 400 340T800 305V500H0Z" fill="#0a2234"/>'
+    if ident in ['solaris','planets','solar-toy','stars']:
+        shapes+='<circle cx="490" cy="225" r="95" fill="'+color+'"/><ellipse cx="490" cy="225" rx="170" ry="35" fill="none" stroke="#ccefff" stroke-width="5" transform="rotate(-25 490 225)"/><circle cx="240" cy="160" r="15" fill="#eafff7"/>'
+    elif ident in ['aquarium','koi','hot-spring']:
+        shapes+='<path d="M80 410V150Q80 70 160 70H640Q720 70 720 150V410Z" fill="#0e4c64" stroke="#8ee3da" stroke-width="2"/><path d="M220 230q70-70 140 0-70 70-140 0l-40-30v60Z" fill="'+color+'"/><path d="M470 180q45-45 90 0-45 45-90 0l-25-20v40Z" fill="#b9eaff"/><path d="M415 330q55-55 110 0-55 55-110 0l-30-22v44Z" fill="#73bace"/>'
+    elif ident in ['train','express','glider']:
+        shapes+='<path d="M0 350L180 120 320 310 480 160 720 350Z" fill="#517a89"/><path d="M127 190l53-70 68 100-62-27-20 21Z" fill="#d4ecef"/><path d="M0 390Q200 300 400 390T800 340V500H0Z" fill="#276374"/>'
+        if ident=='glider':shapes+='<path d="M250 235l145 8 28-42 5 44 125 35-145-15-60 25 35-35Z" fill="#f0f9ff"/>'
+        else:shapes+='<path d="M25 500V80Q25 30 80 30H720Q775 30 775 80V500" fill="none" stroke="#0c1c2c" stroke-width="42"/><path d="M385 30V500" stroke="#0c1c2c" stroke-width="20"/>'
+    elif ident=='gate':shapes+='<path d="M210 400V140H260V400M540 400V140H590V400M0 350H800M0 200Q230 500 235 145Q560 500 565 145Q650 350 800 250" fill="none" stroke="#93d7df" stroke-width="12"/>'
+    elif ident=='lumen':
+        shapes=''.join(f'<ellipse cx="400" cy="250" rx="{w}" ry="{w*.7}" fill="none" stroke="{color}" stroke-width="2" opacity="{1-i*.1}"/>' for i,w in enumerate([330,240,170,115,70,35,12]))
+    elif ident in ['flowerbed','butterflies','aurora']:
+        shapes+='<path d="M260 430Q230 240 120 170M260 430Q290 220 390 170M500 430Q480 300 620 160" fill="none" stroke="#94d6d0" stroke-width="5"/><ellipse cx="158" cy="205" rx="65" ry="22" fill="'+color+'" transform="rotate(25 158 205)"/><ellipse cx="350" cy="220" rx="65" ry="22" fill="'+color+'" transform="rotate(-35 350 220)"/><ellipse cx="560" cy="245" rx="65" ry="22" fill="'+color+'" transform="rotate(-35 560 245)"/><circle cx="395" cy="160" r="35" fill="#d2fff0" opacity=".7"/>'
+    else:shapes+='<path d="M260 400V180A140 140 0 0 1 540 180V400" fill="none" stroke="'+color+'" stroke-width="5"/><path d="M290 400V180A110 110 0 0 1 510 180V400" fill="none" stroke="#d5efff" opacity=".5"/><ellipse cx="400" cy="400" rx="140" ry="20" fill="'+color+'" opacity=".25"/>'
+    stars=''.join(f'<circle cx="{(i*137+33)%780}" cy="{(i*79+21)%245}" r="{1+(i%3)*.4}" fill="#e0f9ff" opacity=".65"/>' for i in range(20))
+    return f'<svg class="editorial-art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="800" height="500" fill="#103046"/><circle cx="620" cy="95" r="52" fill="{color}" opacity=".22"/>{stars}{shapes}</svg>'
 def card(item):
-    art = f'<div class="illustration" aria-hidden="true"><span>{e(item["icon"])}</span></div>'
-    if item.get('image'):
-        art += f'<img src="{e(item["image"])}" alt="{e(item["title"])} — creator preview" loading="lazy" width="640" height="360" style="position:absolute;inset:0">'
-    return f'''<article class="card {e(item['color'])}" id="{e(item['id'])}" data-kind="{e(item['kind'])}" data-title="{e(item['title'])}">
-  <div class="visual">{art}<span class="ribbon">{e(item['theme'])}</span></div>
-  <div class="card-body">
-    <p class="maker">{e(item['maker'])}</p>
-    <h3 tabindex="-1">{e(item['title'])}</h3>
-    <p class="desc">{e(item['description'])}</p>
-    <p class="motion">{e(item['motion'])}</p>
-    <p class="note">{e(item['note'])}</p>
-    <div class="card-actions"><a class="button" href="{e(item['url'])}" target="_blank" rel="noopener noreferrer" aria-label="Open {e(item['title'])} in a new tab">Open experience</a><button type="button" class="save" aria-label="Save {e(item['title'])}" aria-pressed="false" data-enhanced hidden>☆</button></div>
-    <p class="facts"><span>{e(item['cost'])}</span><span>{e(item['status'])}</span></p>
-    <details><summary>Controls &amp; creator source</summary><p>{e(item['controls'])}</p><p><a href="{e(item['source'])}" target="_blank" rel="noopener noreferrer">Read the creator’s description</a></p></details>
-  </div>
-</article>'''
-
-html = '''<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Little Trips, Big Wonder — Browser VR Experiences | Amy Sterling</title>
-<meta name="description" content="A family-minded field guide to beautiful browser VR: dreamy flights, glowing gardens, underwater worlds and gentle adventures. Direct WebXR links and Meta Quest tips.">
-<link rel="canonical" href="https://amysterling.org/vr/">
-<meta property="og:title" content="Little trips. Big wonder. — Amy Sterling">
-<meta property="og:description" content="14 beautiful places to visit through your browser. Dream flights, glass gardens, giant whales. A family-minded WebXR field guide.">
-<meta property="og:url" content="https://amysterling.org/vr/">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#080d18">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='27' font-size='29'%3E✧%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="vr.css">
-<script src="vr.js" defer></script>
-</head>
-<body>
+    visual=art(item)
+    if item.get('image'):visual+=f'<img src="{e(item["image"])}" alt="{e(item["title"])} — creator preview" loading="lazy" width="800" height="500">'
+    badge='<span class="new-badge">Just discovered</span>' if item.get('new') else ''
+    caption='Creator preview' if item.get('image') else 'Editorial illustration'
+    return f'''<article class="card {e(item['color'])}" id="{e(item['id'])}" data-kind="{e(item['kind'])}" data-title="{e(item['title'])}" data-new="{'true' if item.get('new') else 'false'}">
+    <a class="visual" href="{e(item['url'])}" target="_blank" rel="noopener noreferrer" aria-label="Open {e(item['title'])} in a new tab">{visual}<span class="visual-shade"></span>{badge}<span class="world-kind">{e(item['theme'])}</span><h3 tabindex="-1">{e(item['title'])}</h3><span class="art-credit">{caption}</span></a>
+    <div class="card-body"><div class="card-meta"><p class="maker">{e(item['maker'])}</p><button class="save" type="button" aria-label="Save {e(item['title'])}" aria-pressed="false" data-enhanced hidden>☆</button></div>
+    <p class="desc">{e(item['description'])}</p><p class="motion">{e(item['motion'])}</p>
+    <div class="card-bottom"><a class="text-link" href="{e(item['url'])}" target="_blank" rel="noopener noreferrer" aria-label="Visit {e(item['title'])}">Step inside</a><details><summary>Before you go</summary><div class="details-body"><p>{e(item['note'])}</p><p>{e(item['controls'])}</p><p class="facts">{e(item['cost'])}<br>{e(item['status'])}</p><a href="{e(item['source'])}" target="_blank" rel="noopener noreferrer">Creator &amp; source</a></div></details></div></div></article>'''
+html='''<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Somewhere Else — Beautiful Browser VR | Amy Sterling</title>
+<meta name="description" content="Extraordinary worlds built for the open web. Dream flights, glowing gardens, underwater escapes and family-minded VR experiences for Meta Quest.">
+<link rel="canonical" href="https://amysterling.org/vr/"><meta property="og:title" content="Somewhere Else — Beautiful Browser VR"><meta property="og:description" content="COUNT places to leave the ordinary. Browser VR experiences, collected by Amy Sterling."><meta property="og:url" content="https://amysterling.org/vr/"><meta property="og:type" content="website"><meta name="theme-color" content="#08262e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%239cead6' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="vr.css?v=2"><script src="vr.js?v=2" defer></script><script src="scenery.js?v=2" defer></script></head><body>
 <a class="skip" href="#experiences">Skip to experiences</a>
-<header class="top"><div class="wrap"><a class="brand" href="/"><span aria-hidden="true">✧</span>Amy Sterling</a><nav aria-label="Main navigation"><a href="#experiences" aria-current="page">The collection</a><a href="#quest">Quest guide</a><a href="#about">About</a></nav></div></header>
-<main class="wrap">
-<section class="hero" aria-labelledby="title">
-  <div><p class="eyebrow">A field guide to the wondrous web</p><h1 id="title">Little trips.<br><em>Big wonder.</em></h1>
-  <p class="lede">Fly through a dream. Meet a whale. Wander a garden made of glass. Beautiful places people built for us to step inside, right in a browser.</p>
-  <div class="actions"><a class="button primary" href="#experiences">Find a little adventure</a><button class="button" id="surprise" type="button" data-enhanced hidden>Surprise me</button></div>
-  <p class="meta-line">14 destinations · 8 creators · no store downloads<br>Curated December 13, 2026</p></div>
-  <figure class="hero-art"><img src="https://rcweb.live/journey-xr/screenshot.png" alt="A luminous imaginary world from Journey XR" width="720" height="640" fetchpriority="high"><figcaption>A glimpse of <a href="#journey" data-trip>Journey XR</a> · image by RCWeb</figcaption></figure>
-</section>
-<p class="story">This collection began with the feeling of a beautiful VR exhibit: <strong>the sky opens, something impossible floats past, and you forget you’re in a room.</strong> Here are web experiences with that spirit, chosen for wonder, gentle curiosity and family appeal. Most are places to visit; a few invite you to plant, explore or look a little closer.</p>
-<section class="first-stops" aria-labelledby="first"><div><h2 id="first">Three lovely places to begin</h2><p>A garden, a reef, then a flying dream.</p></div><ol><li><a href="#garden" data-trip>The Garden</a><small>Stay still. Let the world sparkle.</small></li><li><a href="#aqua" data-trip>Aqua Ballet</a><small>Watch the gentle giants pass.</small></li><li><a href="#journey" data-trip>Journey XR</a><small>Try a slow glide into the imaginary.</small></li></ol></section>
-<section id="experiences" aria-labelledby="collection">
-  <header class="browse-head"><h2 id="collection">Where shall we go?</h2><p>Choose the feeling first. Every link opens the creator’s site in a new tab.</p></header>
-  <div class="tools" data-enhanced hidden><div class="filters" role="group" aria-label="Filter experiences"><button type="button" data-filter="all" aria-pressed="true">All experiences</button><button type="button" data-filter="still" aria-pressed="false">Stay &amp; wonder</button><button type="button" data-filter="ride" aria-pressed="false">Drift &amp; ride</button><button type="button" data-filter="explore" aria-pressed="false">Explore &amp; tinker</button><button type="button" data-filter="saved" aria-pressed="false">My little list</button></div><label class="search"><span class="sr">Search experiences</span><input id="search" type="search" placeholder="Whales, flowers, planets…" autocomplete="off"></label></div>
-  <p class="results" id="results" role="status" aria-live="polite">14 destinations to explore</p>
-  <div class="grid">CARDS_PLACEHOLDER</div>
-  <p class="empty" id="empty" hidden></p>
-  <noscript><p>All experiences and source links work without JavaScript. Search and saved favorites need JavaScript.</p></noscript>
-</section>
-<section class="guide" id="quest" aria-labelledby="quest-title">
-  <div><p class="eyebrow">The doorway is a browser</p><h2 id="quest-title">Opening these<br>on Meta Quest</h2><p>WebXR is today’s browser VR standard, the successor to WebVR. These links lead to the experiences themselves.</p></div>
-  <ol><li><strong>Open this page inside the headset’s browser.</strong> Type <a href="https://amysterling.org/vr/">amysterling.org/vr</a> into Meta Quest Browser.</li><li><strong>Choose Open experience.</strong> Wait for the world to load, then choose its Enter VR button and follow the browser’s prompts. If a project offers a quality setting, start with its Quest setting.</li><li><strong>Begin with a fixed viewpoint.</strong> The Garden or Aqua Ballet gives you a world to look around. Flights and train rides add camera motion; try a slower speed where available.</li><li><strong>Preview together on a regular screen.</strong> Most links also offer mouse/touch or desktop viewing. If Enter VR is unavailable, check that you opened the actual world in the headset browser; older experiments may no longer be compatible.</li></ol>
-  <p class="age"><strong>For families:</strong> child-friendly subject matter and headset age limits are separate things. Meta currently sets a minimum age of 10; follow the guidance for your headset and region. Younger children can enjoy supported screen versions. For eligible headset users, supervise, keep the space clear, take breaks, and stop if anything feels uncomfortable. <a href="https://www.meta.com/quest/parent-info/" target="_blank" rel="noopener noreferrer">Meta’s parent guidance</a>.</p>
-</section>
-<section class="about" id="about" aria-labelledby="about-title"><p class="eyebrow">A curious parent’s shortlist</p><h2 id="about-title">Chosen for the feeling of wonder</h2><p>This is an editorial collection of family-minded content ideas, not formal age ratings. An adult should preview each world. Motion notes describe the design, not a guarantee of comfort. Some experiences are works in progress.</p><p>Creator pages and links were reviewed on December 13, 2026. Journey XR and Aqua Ballet rendered in desktop previews; The Endless Trip’s launch screen was checked. <strong>No headset sessions have been tested for this guide.</strong> Older experiments are labeled individually. Several destinations belong to the same maker; the collection spans eight creators rather than fourteen separate apps.</p>
-<details><summary>How this list was researched</summary><p>Searches covered current WebXR directories, independent creator portfolios, open-source demos, immersive art, nature worlds, educational scenes and passive rides. Each card links to its creator’s description or project page. The shortlist favors self-contained experiences over public social worlds, combat, scores and store installs.</p><p>Six distinct Sparksbud worlds appear because they offer different experiences: a garden, reef, lantern meadow, mountain lookout, bridge tower and light-tunnel ride. <a href="https://sparksbud.com/worlds/" target="_blank" rel="noopener noreferrer">Explore the maker’s wider catalog</a>. Discovery also drew on <a href="https://wolvic.com/en/start/" target="_blank" rel="noopener noreferrer">Wolvic’s browser experience directory</a> and <a href="https://vrsites.com/" target="_blank" rel="noopener noreferrer">VR Sites</a>; creator pages take precedence over directory descriptions.</p></details>
-<details><summary>A few promising things that didn’t make the main list</summary><ul><li><strong>Hello WebXR:</strong> a landmark demo, but its original host is gone, and its rooms include darkness and a vertigo scene. An <a href="https://vrsites.com/news/hello-webxr-rescued.php" target="_blank" rel="noopener noreferrer">archive documents a restored copy</a>. Better as an adult-led curiosity than a blanket children’s recommendation.</li><li><strong>VR Endless Forest:</strong> its <a href="https://github.com/reality2-roycdavies/vr-forest" target="_blank" rel="noopener noreferrer">source description</a> includes animal surprises and storm effects. A peaceful title alone isn’t enough for this list.</li><li><strong>EyeTripVR:</strong> an intriguing <a href="https://eyetripvr.com/" target="_blank" rel="noopener noreferrer">browser art flythrough</a>, with optional collection mechanics and visually intense passages. Preview first; this guide does not evaluate the site’s health-related marketing.</li></ul></details>
-<p>Preview images belong to their respective creators: RCWeb and Sparksbud. Symbol illustrations are navigation artwork, not screenshots. Stars save favorites only in this browser; they do not create an account or send a list anywhere.</p>
-</section>
-</main><footer><div class="wrap"><p><a href="/">Amy Sterling</a> · Small portals. Enormous possibilities.</p><p>Links checked December 13, 2026 · <a href="#title">Back to the stars</a></p></div></footer>
-</body></html>'''
-html = html.replace('CARDS_PLACEHOLDER', '\n'.join(card(item) for item in items))
-(ROOT / 'vr/index.html').write_text(html)
-print(f'Built {len(items)} VR experience cards.')
+<header class="top"><a class="brand" href="/">Amy Sterling<span>Places worth a detour</span></a><nav aria-label="Main navigation"><a href="#experiences">The collection <sup>COUNT</sup></a><a href="#quest">Quest guide</a></nav></header>
+<main>
+<section class="hero" aria-labelledby="title"><div class="scenery-fallback" aria-hidden="true"></div><canvas id="scenery" aria-hidden="true"></canvas><div class="hero-shade" aria-hidden="true"></div>
+<div class="hero-content"><p class="eyebrow">Extraordinary worlds. Open to everyone.</p><h1 id="title"><span>Somewhere</span><span class="else">else.</span></h1><p class="hero-intro">A window seat in the impossible.<br>Beautiful VR experiences, just a browser away.</p><div class="hero-actions"><a class="button light" href="#experiences">Explore the collection</a><button class="surprise" id="surprise" type="button" data-enhanced hidden>Choose my first stop</button></div></div>
+<div class="hero-bottom"><p>COUNT destinations<br><span>Collected with curiosity. Made by people.</span></p><div class="scenery-controls"><div class="sky-switch" role="group" aria-label="Scenery atmosphere"><button type="button" data-sky="day" aria-pressed="true">Daydream</button><button type="button" data-sky="night" aria-pressed="false">Moonrise</button></div><button type="button" id="motion" aria-pressed="false"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1V11M9 1V11" stroke="currentColor" stroke-width="2"/></svg><span>Pause scenery</span></button></div><a class="scroll-cue" href="#first">Keep wandering<span aria-hidden="true"></span></a></div></section>
+<section class="opening wrap" id="first"><p class="eyebrow">For the sheer joy of being there</p><h2>No scores.<br>No finish lines.<br><em>Just a little awe.</em></h2><p>That feeling when the sky opens, a whale drifts past, or a garden does something impossible. This is a collection of places to experience together, made by artists, curious developers and people who wanted to build a little wonder.</p></section>
+<section class="postcards wrap" aria-label="Three places to begin">
+<a class="postcard postcard-garden" href="#garden" data-trip><img src="https://sparksbud.com/assets/world-thumbnails/elysian.png" alt="The Garden — a glass-flower conservatory" width="800" height="500" loading="lazy"><span class="postcard-caption"><small>For the daydreamers</small><strong>The Garden</strong></span></a>
+<a class="postcard postcard-aqua" href="#aqua" data-trip><img src="https://sparksbud.com/assets/world-thumbnails/ballet.png" alt="Aqua Ballet — a world of swimming giants" width="800" height="500" loading="lazy"><span class="postcard-caption"><small>For the wide-eyed</small><strong>Aqua Ballet</strong></span></a>
+<a class="postcard postcard-journey" href="#journey" data-trip><img src="https://rcweb.live/journey-xr/screenshot.png" alt="Journey XR — a luminous imaginary world" width="800" height="500" loading="lazy"><span class="postcard-caption"><small>For the sky wanderers</small><strong>Journey XR</strong></span></a></section>
+<section class="collection wrap" id="experiences" aria-labelledby="collection-title"><header class="browse-head"><div><p class="eyebrow">The collection</p><h2 id="collection-title">Follow your<br><em>curiosity.</em></h2></div><p>Pick a place. Take your time.<br>Every experience opens on its creator’s site.</p></header>
+<div class="tools" data-enhanced hidden><div class="filters" role="group" aria-label="Filter experiences"><button type="button" data-filter="all" aria-pressed="true">Everything</button><button type="button" data-filter="new" aria-pressed="false">Just discovered · NEW_COUNT</button><button type="button" data-filter="still" aria-pressed="false">Stay &amp; wonder</button><button type="button" data-filter="ride" aria-pressed="false">Drift &amp; ride</button><button type="button" data-filter="explore" aria-pressed="false">Explore &amp; tinker</button><button type="button" data-filter="saved" aria-pressed="false">Saved places</button></div><label class="search"><span class="sr">Search experiences</span><input type="search" id="search" placeholder="Find your kind of wonder" autocomplete="off"></label></div>
+<p class="results" id="results" role="status" aria-live="polite">COUNT places to wander</p><div class="grid">CARDS</div><p class="empty" id="empty" hidden></p><noscript><p>All links work without JavaScript. Search and saved places need JavaScript.</p></noscript></section>
+<section class="breather" aria-label="A moment of wonder"><div class="breather-orbit" aria-hidden="true"></div><p>Sometimes the best thing<br>to do is <em>look around.</em></p></section>
+<section class="guide wrap" id="quest" aria-labelledby="quest-title"><div><p class="eyebrow">A door, not a download</p><h2 id="quest-title">Your browser<br>is the ticket.</h2><p>On Meta Quest, open <a href="https://amysterling.org/vr/">amysterling.org/vr</a> in the headset browser. Modern browser VR is called WebXR, the successor to WebVR.</p></div><ol><li><strong>Choose a world.</strong> Open an experience, give it a moment to load, then choose Enter VR. Follow that site’s prompts.</li><li><strong>Find your pace.</strong> Fixed viewpoints let you look around while the world moves. Flights and rides add camera motion. Each listing describes what to expect.</li><li><strong>Make a little list.</strong> Tap the star on a place you love. Favorites stay in this browser, ready for another visit.</li></ol><p class="age">For families: content suitability and headset age limits are separate. Meta currently sets a minimum age of 10; follow the guidance for your device and region. Younger children can use supported screen versions. Preview worlds, supervise eligible headset users, take breaks and stop if uncomfortable. <a href="https://www.meta.com/quest/parent-info/" target="_blank" rel="noopener noreferrer">Meta’s parent guidance</a>.</p></section>
+<section class="about wrap" id="about" aria-labelledby="about-title"><h2 id="about-title">A few field notes.</h2><details><summary>What “family-minded” means here</summary><p>This is an editorial collection of content ideas, not formal age ratings. The aim is wonder and curiosity: places to look around, gentle creative toys and a few hands-on explorations. An adult should preview every world. Motion notes describe the design, not a guarantee of comfort. Several projects are experimental, and older ones are labeled.</p></details><details><summary>What has been checked</summary><p>Creator sources and launch pages were reviewed December 13, 2026. Journey XR and Aqua Ballet rendered in desktop previews; The Endless Trip’s launch screen was checked. <strong>No headset sessions have been tested for this guide.</strong> Sources are linked under Before you go. Several destinations belong to the same creator.</p></details><details><summary>Sources, artwork &amp; the open web</summary><p>Discovery draws on creator portfolios, official project repositories, <a href="https://wolvic.com/en/start/">Wolvic</a>, <a href="https://vrsites.com/">VR Sites</a>, <a href="https://goxr.io/">GoXR</a> and <a href="https://www.nxtwebxr.com/">NXT/WebXR</a>. Creator descriptions take precedence over directory labels.</p><p>Preview images belong to their credited creators. Cards marked Editorial illustration use original artwork, not screenshots. The animated seascape is made for this page; it is not a preview of a linked experience. It supports reduced motion, a pause control and a static fallback. Saved places remain only in this browser.</p><p>Hello WebXR’s original host has gone offline; <a href="https://vrsites.com/news/hello-webxr-rescued.php">a restored archive</a> exists. Its dark and vertigo rooms make it a better adult-led curiosity than a default first stop. VR Endless Forest includes animal surprises and storm effects, so it was left out.</p></details></section>
+</main><footer><a href="/">Amy Sterling</a><p>The world is full of doors.</p><a href="#title">Back to somewhere else</a></footer></body></html>'''
+html=html.replace('NEW_COUNT',str(sum(bool(i.get('new')) for i in items))).replace('COUNT',str(len(items))).replace('CARDS','\n'.join(card(i) for i in items))
+(ROOT/'vr/index.html').write_text(html)
+print(f'Built {len(items)} destinations.')
