@@ -22,9 +22,9 @@ def card(item):
 html='''<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Somewhere Else — Playful VR Worlds | Amy Sterling</title>
-<meta name="description" content="Fly with a red-tailed tropicbird in On the Wing, a free interactive 3D flight. Free browser VR first, plus released Quest games from free to $19.99.">
+<meta name="description" content="Fly with a red-tailed tropicbird in On the Wing or meet 35 animals in First Light, a free 3D safari. Explore browser VR and Quest games.">
 <link rel="canonical" href="https://amysterling.org/vr/"><meta property="og:title" content="Somewhere Else — Playful VR Worlds"><meta property="og:description" content="Playful worlds to explore and build in. Browser VR and affordable Quest games, selected by Amy Sterling."><meta property="og:url" content="https://amysterling.org/vr/"><meta property="og:type" content="website"><meta name="theme-color" content="#d8f2fa">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="vr.css?v=10"><script src="vr.js?v=7" defer></script><script src="scenery.js?v=3" defer></script><link rel="icon" href="/favicon.ico?v=sunshine-1" sizes="16x16 32x32 48x48">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="vr.css?v=11"><script src="worlds.js" defer></script><script src="vr.js?v=7" defer></script><script src="scenery.js?v=3" defer></script><link rel="icon" href="/favicon.ico?v=sunshine-1" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunshine-1" sizes="any">
 </head><body>
 <a class="skip" href="#our-experiences">Skip to our experiences</a>
@@ -34,8 +34,12 @@ html='''<!doctype html><html lang="en"><head>
 <div class="studio" id="our-experiences">
 <div class="studio-heading"><h1 id="title">Our <em>experiences</em></h1>
 <a class="button light" href="https://interactive-worlds-two.vercel.app/" aria-label="Open On the Wing in its own tab" target="_blank" rel="noopener">Open full page <span aria-hidden="true">↗</span></a></div>
+<nav class="worlds" aria-label="Choose a wildlife experience">
+<a data-world="sky" href="https://interactive-worlds-two.vercel.app/" aria-current="true">On the Wing</a>
+<a data-world="safari" href="https://interactive-worlds-two.vercel.app/safari/">First Light · Safari</a>
+</nav>
 <iframe class="flight-player" title="On the Wing — interactive 3D flight with a red-tailed tropicbird" src="https://interactive-worlds-two.vercel.app/" allow="fullscreen; xr-spatial-tracking; autoplay" allowfullscreen></iframe>
-<div class="studio-caption"><p>Free 3D flight · Touch, mouse or arrow keys<br>Headset mode · Guided VR from a fixed viewpoint</p><a href="#experiences">Browse the collection ↓</a></div>
+<div class="studio-caption"><p data-caption="sky">Free 3D flight · Touch, mouse or arrow keys<br>Headset mode · Guided VR from a fixed viewpoint</p><p data-caption="safari" hidden>Free 3D safari · 35 species and a field guide<br>Headset mode · Look around from the jeep</p><a href="#experiences">Browse the collection ↓</a></div>
 </div>
 <section class="savanna" aria-labelledby="savanna-title">
 <div><h2 id="savanna-title">The Sunset Safari</h2><p>Join Sophia and Cora for seven story stops and 25 more discoveries.<br>3D browser game · No immersive VR mode.</p></div>

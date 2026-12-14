@@ -188,3 +188,9 @@
   .savanna { display:block; padding:20px; }
   .savanna-links { margin-top:14px; }
 }
+
+.worlds { display:flex; gap:6px; margin:0 0 14px; width:fit-content; max-width:100%; border-radius:28px; padding:4px; border:1px solid #f5ffff; background:#f3ffffba; }
+.worlds a { padding:10px 19px; font-weight:600; font-size:15px; border-radius:22px; text-decoration:none; text-align:center; color:#194946; }
+.worlds a[aria-current=true] { color:white; background:#235f50; box-shadow:0 2px 7px #002a2624; }
+.worlds a:hover { text-decoration:underline; }
+@media(max-width:650px){ .worlds a { font-size:13px; padding:9px 12px; } }
