@@ -39,7 +39,7 @@ html='''<!doctype html><html lang="en"><head>
 <a data-world="safari" href="https://interactive-worlds-two.vercel.app/safari/">First Light · Safari</a>
 </nav>
 <iframe class="flight-player" title="On the Wing — interactive 3D flight with a red-tailed tropicbird" src="https://interactive-worlds-two.vercel.app/" allow="fullscreen; xr-spatial-tracking; autoplay" allowfullscreen></iframe>
-<div class="studio-caption"><p data-caption="sky">Free 3D flight · Touch, mouse or arrow keys<br>Headset mode · Guided VR from a fixed viewpoint</p><p data-caption="safari" hidden>Free 3D safari · 35 species and a field guide<br>Headset mode · Look around from the jeep</p><a href="#experiences">Browse the collection ↓</a></div>
+<div class="studio-caption"><p data-caption="sky">Free 3D flight · Touch, mouse or arrow keys<br>VR · Pinch to fly or pause. Choose Steer myself to turn.</p><p data-caption="safari" hidden>Free 3D safari · 35 species and a field guide<br>VR · Pinch the wheel and push the throttle, or choose Next.</p><a href="#experiences">Browse the collection ↓</a></div>
 </div>
 <section class="savanna" aria-labelledby="savanna-title">
 <div><h2 id="savanna-title">The Sunset Safari</h2><p>Join Sophia and Cora for seven story stops and 25 more discoveries.<br>3D browser game · No immersive VR mode.</p></div>
