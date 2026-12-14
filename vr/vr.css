@@ -56,3 +56,96 @@
 @media (max-width: 650px) {
   .expedition-list { grid-template-columns: 1fr; }
 }
+
+/* A sunlit, welcoming cover with restrained movement. */
+.top { color: #153e47; }
+.top sup { color: #24635e; }
+.top a:hover { color: #28765a; }
+.hero {
+  background: #d8f2fa;
+  color: #153e47;
+}
+.hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform-origin: 65% 60%;
+  animation: sunlit-drift 34s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.scenery-playing .hero-art { animation-play-state: running; }
+@keyframes sunlit-drift {
+  from { transform: scale(1.015) translateY(0); }
+  to { transform: scale(1.045) translateY(-7px); }
+}
+.hero-shade {
+  background: linear-gradient(90deg, rgba(247,253,252,.87), rgba(245,253,252,.62) 29%, rgba(241,251,253,.1) 57%, transparent 72%),
+              linear-gradient(0deg, rgba(245,253,252,.86), transparent 20%, transparent 86%, rgba(241,251,253,.42));
+}
+.hero-content { top: 25%; max-width: 850px; }
+.hero h1 {
+  font-size: clamp(78px, 9vw, 154px);
+  line-height: .98;
+  letter-spacing: -.065em;
+  text-shadow: none;
+}
+.hero h1 .else {
+  color: #26745e;
+  font-size: 1.13em;
+  line-height: .94;
+  margin-left: 1px;
+}
+.hero-intro { color: #244c54; font-size: 20px; margin-top: 35px; }
+.button.light {
+  background: #245e4e;
+  border-color: #245e4e;
+  color: #fff;
+  box-shadow: 0 5px 22px #235f3f20;
+}
+.button.light:hover { background: #174f40; border-color: #174f40; color: #fff; }
+.surprise { color: #234c52; border-color: #638d8c; }
+.surprise:hover { border-color: #234c52; }
+.hero-bottom { color: #1d4a51; }
+.hero-bottom p span { opacity: .9; }
+.scenery-controls>button {
+  color: #234c52;
+  border: 1px solid #87aaa8;
+  border-radius: 25px;
+  background: #f6fdfaab;
+  padding: 8px 14px;
+}
+.scroll-cue { color: #234c52; }
+.scroll-cue span { border-color: #638d8c; }
+.scroll-cue span::after { background: #467d73; }
+@media (min-width: 1800px) {
+  .hero-content { top: 27%; }
+  .hero h1 { font-size: 154px; }
+}
+@media (max-width: 1000px) {
+  .hero-content { top: 24%; }
+  .hero-art { object-position: 61% center; }
+  .hero-shade {
+    background: linear-gradient(90deg, #f4fcf7dd, #f3fcf7a8 44%, #f3fcf72b 80%),
+                linear-gradient(0deg, #f5fdfbdb, transparent 25%);
+  }
+}
+@media (max-width: 650px) {
+  .hero { height: max(760px, 100svh); }
+  .hero-content { top: 24%; }
+  .hero h1 { font-size: 17vw; margin-bottom: 25px; }
+  .hero h1 .else { font-size: 1.06em; }
+  .hero-intro { font-size: 17px; margin-top: 28px; }
+  .hero-art { object-position: 64% center; }
+  .hero-shade {
+    background: linear-gradient(90deg, #f5fcf9e8, #f5fcf9b8 48%, #f5fcf95c),
+                linear-gradient(0deg, #f5fcf9e0, transparent 26%);
+  }
+  .scenery-controls>button { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-art { animation: none; transform: none; }
+}
