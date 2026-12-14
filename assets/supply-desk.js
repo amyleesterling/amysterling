@@ -9,12 +9,12 @@
   });
   const groups=['Desk','Art','Tools','Sewing'];
   const fixed=[0,1,2,11,18];
-  const defaults=[0,0,0,0,0,0,1,2,2,0,2,0,3,3,2,1,1,2,0,3,3,0,0];
+  const defaults=[0,0,0,0,0,1,1,2,2,0,2,0,3,3,2,1,1,2,0,3,3,1,0];
   const notes=['The table that holds it all.','An adjustable light for close work.','A little company by the window.','The pink scalloped mat under our projects.','Our dual-temperature Gorilla glue gun.','Sturdy paper for folding little boxes.','For sketches and patterns.','For measuring before a cut.','Draw a shape in three dimensions.','We use real scissors with a grown-up nearby.','A home for pencils and small tools.','Soph used this to sew a dress.','A landing spot for pins.','Small pieces for sewing projects.','Refills for the mini glue gun.','Fine tips for tiny details.','For permanent designs on wood.','A set of hand tools for small builds.','See-through drawers make it easy to find things.','Thread, fabric stickers and starter pins.','For holding pieces together.','Bend them into arms for a little character.','Mix different sizes for a funny face.'];
   const box=document.createElement('section');
   box.className='sd';box.setAttribute('aria-label','Explore the supplies');
   box.innerHTML=`
-    <div class="sd-intro">Pick a supply to see its details. Drag it into a drawer or use the buttons below.</div>
+    <div class="sd-intro">Tap a supply to explore it, or drag it between the desk and drawers.</div>
     <div class="sd-scene">
       <div class="sd-back"></div>
       <div class="sd-top" aria-label="On the desk"></div>
@@ -26,7 +26,7 @@
     <div class="sd-foot"><span role="status"></span><button data-reset>Reset desk</button></div>`;
   grid.before(box);
   const q=s=>box.querySelector('.sd-'+s);
-  let selected=null,opened=0,drag=null;
+  let selected=null,opened=1,drag=null;
   const key='amy:maker-drawers:1';
   let places={};
   try {places=JSON.parse(localStorage.getItem(key))||{};} catch {}
@@ -40,6 +40,8 @@
   function render(){
     q('top').innerHTML=ids.filter(i=>!place(i)).map(piece).join('')||'All tucked away. Open a drawer to take something out.';
     q('front').innerHTML=groups.map((name,d)=>d?`<button data-drawer="${d}" aria-controls="open-drawer" aria-expanded="${d===opened}">${name} <small>${ids.filter(i=>place(i)===d).length}</small></button>`:'').join('');
+    box.dataset.open=opened;
+    q('tray').setAttribute('aria-label',groups[opened]+' drawer');
     q('tray').hidden=!opened;
     q('tray').innerHTML=opened?(ids.filter(i=>place(i)===opened).map(piece).join('')||'Empty drawer. Drop a supply here.'):'';
     detail();
@@ -48,7 +50,7 @@
     box.querySelectorAll('[data-item]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.item)===selected));
     const it=items[selected];
     const panel=q('panel');
-    if(!it){panel.textContent=opened?'Choose a supply to take it out.':'What’s in the drawers? Pull one open.';return;}
+    if(!it){panel.textContent=opened?(ids.some(i=>place(i)===opened)?'Pick an item from the '+groups[opened]+' drawer to take it out.':''):'Pull a drawer open to see what’s inside.';return;}
     panel.innerHTML=`<div><b>${esc(it.name)}</b> · ${notes[selected]||''}</div><div class="sd-actions"></div>`;
     const actions=q('actions');
     if(it.link){
@@ -81,7 +83,7 @@
       q('front').children[+a.drawer-1].focus({preventScroll:true});
       if(opened)q('tray').scrollIntoView({block:'nearest'});
     }else if('move' in a)move(selected,+a.move);
-    else if('reset' in a){places={};opened=0;selected=null;render();save('Desk reset.');}
+    else if('reset' in a){places={};opened=1;selected=null;render();save('Desk reset.');}
   });
   function target(e){
     const zone=e.target.closest('[data-drawer],.sd-tray,.sd-top');
