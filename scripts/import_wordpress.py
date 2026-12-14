@@ -182,11 +182,12 @@ PAGE = """<!doctype html>
 <title>{title_txt} · Amy Sterling</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="https://amysterling.org/blog/{path}">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='6' fill='%237cc4ff'/%3E%3Cpath d='M16 10V2M16 22v8M10 16H2M22 16h8M11.5 11.5 6 6M20.5 20.5 26 26' stroke='%237cc4ff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/site.css">
+<link rel="icon" href="/favicon.ico?v=sunshine-1" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunshine-1" sizes="any">
 </head>
 <body>
 <header class="top">
@@ -204,7 +205,7 @@ PAGE = """<!doctype html>
 
 <main class="block blog">
   <article class="post">
-    <p class="eyebrow"><a href="../">Blog</a> · {date_long}</p>
+    <div class="post-meta-row"><p class="eyebrow"><a href="../">Blog</a> · {date_long}</p><a class="edit-post" href="https://github.com/amyleesterling/amysterling/edit/main/blog/{edit_path}" target="_blank" rel="noopener" title="Edit this post in GitHub (opens in a new tab)">Edit post</a></div>
     <h1 class="blog-title">{title_html}</h1>
     <div class="post-html">
 {body}
@@ -247,7 +248,7 @@ def main():
         nav = lambda q, label: (f'<a href="../{q["path"]}">{label} {html.escape(html.unescape(q["title"]).strip() or "Untitled")}</a>' if q else "<span></span>")
         page = PAGE.format(
             title_txt=html.escape(shown), title_html=html.escape(shown), desc=html.escape(dek),
-            path=p["path"], date_long=date_long, body=body, url=html.escape(p["URL"]), site=SITE,
+            path=p["path"], edit_path=urllib.parse.quote(p["path"], safe="/"), date_long=date_long, body=body, url=html.escape(p["URL"]), site=SITE,
             prev=nav(prev, "← "), next=nav(nxt, "→"))
         out = os.path.join(ROOT, "blog", p["path"])
         os.makedirs(os.path.dirname(out), exist_ok=True)
