@@ -750,3 +750,41 @@ body.light .dot { box-shadow: none; }
 html:has(body.has-recipe-bar) { scroll-padding-top: 112px; }
 body.has-recipe-bar .blog { padding-top: 160px; }
 @media (max-width: 600px) { .recipe-bar a { padding: 9px 8px; font-size: 13px; } body.has-recipe-bar .blog { padding-top: 140px; } }
+
+/* The journal */
+body:has(main.blog) {
+  color-scheme: light;
+  --bg: #fffcf6;
+  --bg-2: #fff;
+  --panel: #fff;
+  --ink: #152f48;
+  --ink-2: #364d5d;
+  --ink-3: #526575;
+  --accent: #175ba3;
+  --accent-2: #12477d;
+  --line: #cbd6da;
+  --line-2: #879da9;
+  background: var(--bg);
+  color: var(--ink);
+}
+body:has(main.blog) .top { background: rgb(255 252 246 / 96%); }
+body:has(main.blog) .top nav a.on { background: #e3eef5; }
+main.blog:has(.posts) { max-width: 1160px; }
+.blog:has(.posts) .block-head { border-bottom: 3px solid var(--ink); padding-bottom: 28px; }
+.blog:has(.posts) .blog-title { font-size: clamp(4.5rem, 11vw, 9rem); letter-spacing: -.055em; }
+.blog .posts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.blog .posts > li:first-child { grid-column: 1 / -1; }
+.blog .posts > li:first-child .post-link { grid-template-columns: 1.1fr 1fr; gap: clamp(22px, 5vw, 68px); border-top: 0; }
+.blog .posts > li:first-child img { width: 100%; height: auto; max-height: 470px; object-fit: contain; background: #eee8dd; border-radius: 2px; }
+.blog .posts > li:first-child .post-title { font-size: clamp(2.4rem, 5vw, 4.7rem); letter-spacing: -.045em; line-height: 1.03; }
+.blog .posts .post-dek { line-height: 1.55; }
+.blog .posts > li:first-child .fine { color: var(--accent); margin-bottom: 10px; }
+.blog .blog-sub { margin-block: 40px; padding: clamp(20px, 4vw, 42px); background: #eaf2f7; border-top: 2px solid var(--accent); }
+.blog .blog-sub button { color: white; background: #175ba3; }
+.blog .arch-year { color: var(--accent); }
+.blog .post-body { line-height: 1.65; }
+@media (max-width: 700px) {
+  .blog .posts { grid-template-columns: 1fr; gap: 0; }
+  .blog .posts > li:first-child .post-link { grid-template-columns: 1fr; }
+  .blog .posts > li:first-child img { max-height: 380px; }
+}
