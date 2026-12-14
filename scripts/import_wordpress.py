@@ -205,7 +205,7 @@ PAGE = """<!doctype html>
 
 <main class="block blog">
   <article class="post">
-    <div class="post-meta-row"><p class="eyebrow"><a href="../">Blog</a> · {date_long}</p><a class="edit-post" href="https://github.com/amyleesterling/amysterling/edit/main/blog/{edit_path}" target="_blank" rel="noopener" title="Edit this post in GitHub (opens in a new tab)">Edit post</a></div>
+    <div class="post-meta-row"><p class="eyebrow"><a href="../">Blog</a> · {date_long}</p><a class="edit-post" href="/editor/?post=blog%2F{edit_path}" target="_blank" rel="noopener" title="Edit this post visually">Edit post</a></div>
     <h1 class="blog-title">{title_html}</h1>
     <div class="post-html">
 {body}
@@ -248,7 +248,7 @@ def main():
         nav = lambda q, label: (f'<a href="../{q["path"]}">{label} {html.escape(html.unescape(q["title"]).strip() or "Untitled")}</a>' if q else "<span></span>")
         page = PAGE.format(
             title_txt=html.escape(shown), title_html=html.escape(shown), desc=html.escape(dek),
-            path=p["path"], edit_path=urllib.parse.quote(p["path"], safe="/"), date_long=date_long, body=body, url=html.escape(p["URL"]), site=SITE,
+            path=p["path"], edit_path=urllib.parse.quote(p["path"], safe=""), date_long=date_long, body=body, url=html.escape(p["URL"]), site=SITE,
             prev=nav(prev, "← "), next=nav(nxt, "→"))
         out = os.path.join(ROOT, "blog", p["path"])
         os.makedirs(os.path.dirname(out), exist_ok=True)

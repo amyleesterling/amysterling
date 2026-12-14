@@ -432,6 +432,9 @@ html { scrollbar-color: rgba(110, 168, 255, 0.35) var(--bg); }
 .edit-post { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 6px; color: var(--accent); font: 500 15px/1.4 var(--sans); text-decoration: none; white-space: nowrap; }
 .edit-post:hover { background: var(--bg-2); border-color: var(--accent); }
 .edit-post svg { flex: none; }
+.post-photo { margin: 1.4em 0; }
+.post-photo img { width: 100%; height: auto; }
+.post-photo figcaption { margin-top: 9px; font: 14px/1.5 var(--sans); color: var(--ink-3); }
 @media (max-width: 450px) { .post-meta-row { align-items: flex-start; } .edit-post { padding: 8px 11px; } }
 .posts { list-style: none; margin: 8px 0 0; padding: 0; }
 .post-link { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; align-items: center; padding: 20px 0; border-top: 1px solid var(--line); text-decoration: none; }
