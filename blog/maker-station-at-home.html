@@ -73,7 +73,7 @@ body.maker-post{--bg:#f6fafc;--bg-2:#eaf3f7;--panel:#fff;--line:rgba(25,57,75,.1
 .maker-post .post-html .tool-plate h2{font:500 clamp(32px,4vw,50px)/1.1 var(--serif);letter-spacing:-.035em;margin:0 0 22px;text-align:center;text-wrap:balance}
 .maker-post .tool-plate .tools{counter-reset:tool;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));list-style:none;padding:8px 1.5% 18px;margin:0;background:radial-gradient(#b4d5e280 .85px,transparent 1px) 0 0/16px 16px,#eff7fa;border-block:1px solid #aecdd9}
 .maker-post .tools li{counter-increment:tool;grid-column:span 4;margin:0;padding:20px 2px 16px;text-align:center;font:500 16px/1.35 var(--sans)}
-.maker-post .tools li:nth-child(-n+4){grid-column:span 5}
+.maker-post .tools li:nth-child(-n+4),.maker-post .tools li:nth-last-child(-n+4){grid-column:span 5}
 .maker-post .tools li>*{display:block;text-underline-offset:4px}
 .maker-post .tools li>*>span:before{content:counter(tool,decimal-leading-zero);font:500 12px var(--mono,monospace);color:#47687d;margin-right:6px;vertical-align:2px;display:inline-block}
 .maker-post .tools img{width:min(90%,175px);height:auto;margin:0 auto 8px;display:block;transition:transform .22s}
@@ -90,6 +90,8 @@ body.maker-post{--bg:#f6fafc;--bg-2:#eaf3f7;--panel:#fff;--line:rgba(25,57,75,.1
 @media(prefers-reduced-motion:reduce){.maker-post .tools a:is(:hover,:focus-visible) img{transform:none}}
 </style>
 <style>.maker-post .maker-bench{width:min(100%,480px);margin:40px auto 56px;scroll-margin-top:78px}.maker-bench a{display:block}</style>
+<link rel="stylesheet" href="/assets/supply-desk.css?v=1">
+<script defer src="/assets/supply-desk.js?v=1"></script>
 </head>
 <body class="maker-post">
 <header class="top">
@@ -142,23 +144,32 @@ body.maker-post{--bg:#f6fafc;--bg-2:#eaf3f7;--panel:#fff;--line:rgba(25,57,75,.1
     <h2>What’s at our maker station</h2>
     <ol class="tools" role="list">
       <li><a href="https://www.amazon.com/dp/B08BNZDB57?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/maker-desk.svg" width="200" height="144" alt="" loading="lazy"><span>Maker desk</span></a></li>
-      <li><span><img src="/media/blog/2026/tools/desk-lamp.svg" width="200" height="144" alt="" loading="lazy"><span>Desk lamp</span></span></li>
+      <li><a href="https://www.amazon.com/dp/B07R56PTMS?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/desk-lamp.svg" width="200" height="144" alt="" loading="lazy"><span>Architect lamp</span></a></li>
       <li><span><img src="/media/blog/2026/tools/desk-plant.svg" width="200" height="144" alt="" loading="lazy"><span>Desk plant</span></span></li>
       <li><a href="https://www.target.com/p/portable-desk-mat-pink-scallop-up-38-up-8482/-/A-94724550#lnk=sametab"><img src="/media/blog/2026/tools/craft-mat.svg" width="200" height="144" alt="" loading="lazy"><span>Craft mat</span></a></li>
-      <li><span><img src="/media/blog/2026/tools/mini-hot-glue-gun.svg" width="200" height="144" alt="" loading="lazy"><span>Mini hot glue gun</span></span></li>
+      <li><a href="https://www.amazon.com/dp/B07K798MK9?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/mini-hot-glue-gun.svg" width="200" height="144" alt="" loading="lazy"><span>Gorilla mini glue gun</span></a></li>
       <li><a href="https://www.amazon.com/dp/B0CJX2153R?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/card-stock.svg" width="200" height="144" alt="" loading="lazy"><span>Card stock</span></a></li>
       <li><a href="https://www.amazon.com/dp/B0CQ6QY3WH?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/mechanical-pencils.svg" width="200" height="144" alt="" loading="lazy"><span>Mechanical pencils</span></a></li>
       <li><a href="https://www.amazon.com/dp/B0FMNW48JD?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/tape-measure.svg" width="200" height="144" alt="" loading="lazy"><span>Tape measure</span></a></li>
       <li><a href="https://www.amazon.com/dp/B086JQQHPK?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/3doodler-3d-pen.svg" width="200" height="144" alt="" loading="lazy"><span>3Doodler 3D pen</span></a></li>
-      <li><span><img src="/media/blog/2026/tools/scissors.svg" width="200" height="144" alt="" loading="lazy"><span>Scissors</span></span></li>
+      <li><a href="https://www.amazon.com/dp/B001BKHHGS?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/scissors.svg" width="200" height="144" alt="" loading="lazy"><span>Scissors</span></a></li>
       <li><span><img src="/media/blog/2026/tools/pencil-box.svg" width="200" height="144" alt="" loading="lazy"><span>Pencil box</span></span></li>
       <li><span><img src="/media/blog/2026/tools/sewing-machine.svg" width="200" height="144" alt="" loading="lazy"><span>Sewing machine</span></span></li>
       <li><span><img src="/media/blog/2026/tools/pincushion.svg" width="200" height="144" alt="" loading="lazy"><span>Pincushion</span></span></li>
-      <li><span><img src="/media/blog/2026/tools/fabric.svg" width="200" height="144" alt="" loading="lazy"><span>Fabric</span></span></li>
+      <li><a href="https://www.amazon.com/dp/B06XKZTSP7?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/fabric.svg" width="200" height="144" alt="" loading="lazy"><span>Fabric squares</span></a></li>
+      <li><a href="https://www.amazon.com/dp/B06W2NBCW5?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/glue-sticks.svg" width="200" height="144" alt="" loading="lazy"><span>Mini glue sticks</span></a></li>
+      <li><a href="https://www.amazon.com/dp/B0DQLW54M8?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/washable-markers.svg" width="200" height="144" alt="" loading="lazy"><span>Washable markers</span></a></li>
+      <li><a href="https://www.amazon.com/dp/B0BN822KLT?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/paint-markers.svg" width="200" height="144" alt="" loading="lazy"><span>Acrylic paint markers</span></a></li>
+      <li><a href="https://www.amazon.com/dp/B09YHGXRGJ?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/tool-set.svg" width="200" height="144" alt="" loading="lazy"><span>Kids’ tool set</span></a></li>
+      <li><a href="https://www.amazon.com/dp/B08V3445D9?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/storage-drawers.svg" width="200" height="144" alt="" loading="lazy"><span>Storage drawers</span></a></li>
+      <li><a href="https://www.amazon.com/dp/B0FX59Q3HZ?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/sewing-kit.svg" width="200" height="144" alt="" loading="lazy"><span>Sewing kit</span></a></li>
+      <li><a href="https://www.amazon.com/dp/B0D2K2GMSX?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/safety-pins.svg" width="200" height="144" alt="" loading="lazy"><span>Safety pins</span></a></li>
+      <li><a href="https://www.amazon.com/dp/B09LYG8WQ9?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/pipe-cleaners.svg" width="200" height="144" alt="" loading="lazy"><span>Pipe cleaners</span></a></li>
+      <li><a href="https://www.amazon.com/dp/B0CYWP8KPK?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/googly-eyes.svg" width="200" height="144" alt="" loading="lazy"><span>Googly eyes</span></a></li>
     </ol>
     <figcaption>We use a Gorilla mini hot glue gun, but a lot of parents I know use low-temp ones. For scissors, we use real scissors, not kid ones.</figcaption>
     </figure>
-    <p class="disclosure">The linked items are the ones we own. As an Amazon Associate I earn from qualifying purchases. I’ll add the remaining supply links as I gather them.</p>
+    <p class="disclosure">The linked items are the ones we own. As an Amazon Associate I earn from qualifying purchases.</p>
     <p>One thing you won’t see in the list above is the rather large collection of electronics and robotics kits I’ve imported from China. I’m not linking to those here because I honestly have no idea how safe they are.</p>
     <p>We also use a soldering iron at home, which I wouldn’t generally recommend for kids as young as mine. I work alongside my kids and show them how to use the tools. They’re used to working with adult tools, they’re mindful of safety, and they never work on dangerous projects alone.</p>
     <p>I would love to hear what other maker-type stuff your kids like. What gets used? What do they keep coming back to? <a href="mailto:amysterling@princeton.edu?subject=Our%20kids%27%20maker%20station">Please feel free to reach out to me!</a></p>
