@@ -37,27 +37,35 @@ body.maker-post{--bg:#f6fafc;--bg-2:#eaf3f7;--panel:#fff;--line:rgba(25,57,75,.1
 <meta name="twitter:description" content="A year with our home maker station: the supplies Sophia uses, her favorite hot glue gun, her first solo dress, and our virtual woodshop and electronics bench."><meta name="twitter:title" content="Setting up a maker station at home for kids"><meta property="article:modified_time" content="2026-12-13"><meta name="amy-editor-version" content="7c4b9b10-d126-4f44-9a13-57149c8ef95b"><meta name="twitter:image" content="https://amysterling.org/media/blog/2026/maker-station-robot-arm.webp"><link rel="alternate" type="application/rss+xml" title="Amy Sterling · Notes" href="https://amysterling.org/blog/feed.xml">
 <style>
 .maker-post main.blog{max-width:1280px;width:90%;padding:clamp(92px,8vw,132px) 0 56px}
-.maker-opening{display:grid;grid-template-columns:1.2fr 1fr;column-gap:6%;align-content:center;grid-template-rows:1fr auto 1fr;margin-bottom:clamp(32px,4vw,64px)}
-.maker-opening .post-meta-row{align-self:end;justify-content:start;margin-bottom:24px}
+.maker-spread{display:grid;grid-template-columns:1.18fr 1fr;gap:6%;align-items:start;margin-bottom:clamp(42px,5vw,74px)}
+.maker-opening .post-meta-row{justify-content:start;margin-bottom:24px}
 .maker-opening .edit-post{background:none;border:0;font-size:13px;padding:4px}
-.maker-post .maker-opening .blog-title{font-size:clamp(48px,5.6vw,86px);font-weight:500;letter-spacing:-.045em;line-height:1.02;max-width:none;margin:0;text-wrap:balance}
-.maker-opening .maker-lead{grid-column:2;grid-row:1/4;margin:0;width:100%;max-width:none;align-self:center}
-.maker-opening .maker-lead img{aspect-ratio:4/5;object-fit:cover;border-radius:2px}
-.maker-opening figcaption{text-align:left}
+.maker-post .maker-opening .blog-title{font-size:clamp(48px,5.3vw,80px);font-weight:500;letter-spacing:-.045em;line-height:1.02;max-width:none;margin:0;text-wrap:balance}
+.maker-photos .maker-lead{margin:0;width:100%;max-width:none}
+.maker-photos .maker-lead img{aspect-ratio:4/5;object-fit:cover}
+.maker-photos figcaption{text-align:left;font:14px/1.45 var(--sans)}
 .maker-post .post-html{max-width:680px;margin-inline:auto}
-.maker-post .maker-action{max-width:1040px;margin:56px auto}
+.maker-post .maker-action{margin:26px 0 0}
+.maker-action-grid{gap:16px}
 .maker-action-grid img{aspect-ratio:3/4;object-fit:cover}
-.maker-opening .post-html{display:contents}
-.maker-opening .post-html p:first-child{margin:22px 0 0;font-size:clamp(19px,1.65vw,25px);line-height:1.5;max-width:43ch}
-.maker-opening .post-html p:not(:first-child){grid-column:1/-1;max-width:680px;width:100%;margin:20px auto 0}
-.maker-opening .post-html p:nth-child(2){margin-top:48px}
-@media(max-width:780px){.maker-opening .post-html p:nth-child(n){margin:0}.maker-opening .post-html{display:flex;flex-direction:column;gap:18px}}
-
-@media(max-width:780px){
-.maker-opening{display:flex;flex-direction:column;gap:18px}
-.maker-opening .post-meta-row{align-self:stretch;justify-content:space-between;margin:0;gap:4px}
+.maker-post .maker-opening .post-html{margin:0;font-size:clamp(19px,1.62vw,23px);line-height:1.56}
+.maker-opening .post-html p{margin:1em 0 0}
+.maker-opening .post-html p:first-child{font-size:1.1em;line-height:1.5;color:var(--ink)}
+.maker-opening>p{font:clamp(19px,1.62vw,23px)/1.56 var(--serif);margin:1em 0 0;color:var(--ink-2)}
+@media(min-width:901px){
+.maker-photos{width:100%;max-width:482px;justify-self:center}
+.maker-action h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(max-width:900px){
+.maker-spread{display:flex;flex-direction:column;align-items:stretch;gap:18px;max-width:680px;margin-inline:auto}
+.maker-opening,.maker-photos{display:contents}
+.maker-opening .post-meta-row{justify-content:space-between;margin:0;gap:4px}
 .maker-post .maker-opening .blog-title{font-size:clamp(40px,9vw,60px)}
-.maker-opening .maker-lead{max-width:460px}
+.maker-photos .maker-lead{max-width:460px;align-self:center}
+.maker-post .maker-opening .post-html{order:1}
+.maker-opening .post-html p:first-child{margin:0}
+.maker-post .maker-action{order:2;margin:12px 0}
+.maker-opening>p{order:3;margin:0}
 .maker-post .post-html{font-size:20px}
 }
 </style><style>
@@ -89,16 +97,14 @@ body.maker-post{--bg:#f6fafc;--bg-2:#eaf3f7;--panel:#fff;--line:rgba(25,57,75,.1
 </header>
 <main class="block blog">
 <article class="post">
+  <div class="maker-spread">
   <header class="maker-opening">
   <div class="post-meta-row">
     <p class="eyebrow"><a href="./">Blog</a> · <time datetime="2026-12-13">December 13, 2026</time></p>
     <a class="edit-post" href="/editor/?post=blog%2Fmaker-station-at-home.html" target="_blank" rel="noopener" title="Edit this post visually"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m15.5 4.5 4 4M4 20l4.5-1 12-12a2.8 2.8 0 0 0-4-4l-12 12L4 20Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>Edit post</a>
   </div>
   <h1 class="blog-title">Setting up a maker station at home for kids</h1>
-  <figure class="maker-photo maker-lead">
-        <a href="../media/blog/2026/maker-station-robot-arm.webp"><img src="../media/blog/2026/maker-station-robot-arm.webp" alt="A wooden robotic arm with a claw and visible motors on the maker desk, beside its wired controller and a screwdriver." width="841" height="1120" fetchpriority="high"></a>
-        <figcaption class="fine">A robotic arm and its controller.</figcaption>
-  </figure>
+
 
   <div class="post-html">
     <p>About a year ago, I set up a maker station in our house. About a year and a half ago, I started researching how to set one up. And surprisingly, I couldn’t find any guides.</p>
@@ -106,7 +112,13 @@ body.maker-post{--bg:#f6fafc;--bg-2:#eaf3f7;--panel:#fff;--line:rgba(25,57,75,.1
     <p>The hot glue gun is definitely the favorite.</p>
     <p>She also loves the sewing machine. Just yesterday, for the first time, she sewed a dress completely by herself! She loaded fabric, did the sewing machine foot, backstitched and cut the thread, all by herself!</p>
   </div>
+    <p>I’ll be adding more pictures and videos of projects made at our maker station. In the meantime, here are some of the things we use, if you want to set up a station at home for your own kids.</p>
   </header>
+  <div class="maker-photos">
+  <figure class="maker-photo maker-lead">
+        <a href="../media/blog/2026/maker-station-robot-arm.webp"><img src="../media/blog/2026/maker-station-robot-arm.webp" alt="A wooden robotic arm with a claw and visible motors on the maker desk, beside its wired controller and a screwdriver." width="841" height="1120" fetchpriority="high"></a>
+        <figcaption class="fine">A robotic arm and its controller.</figcaption>
+  </figure>
   <section class="maker-action" aria-labelledby="maker-action-title">
     <h2 id="maker-action-title">Maker station in action</h2>
     <div class="maker-action-grid">
@@ -120,10 +132,11 @@ body.maker-post{--bg:#f6fafc;--bg-2:#eaf3f7;--panel:#fff;--line:rgba(25,57,75,.1
       </figure>
 </div>
   </section>
+  </div>
+  </div>
   <div class="post-html">
-    <p>I’ll be adding more pictures and videos of projects made at our maker station. In the meantime, here are some of the things we use, if you want to set up a station at home for your own kids.</p>
     <figure class="tool-plate" id="supplies">
-    <h2>What’s on our maker station</h2>
+    <h2>What’s at our maker station</h2>
     <ol class="tools" role="list">
       <li><a href="https://www.amazon.com/dp/B08BNZDB57?tag=sophandcoco-20" rel="sponsored"><img src="/media/blog/2026/tools/maker-desk.svg" width="200" height="144" alt="" loading="lazy"><span>Maker desk</span></a></li>
       <li><span><img src="/media/blog/2026/tools/desk-lamp.svg" width="200" height="144" alt="" loading="lazy"><span>Desk lamp</span></span></li>
