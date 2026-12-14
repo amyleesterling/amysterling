@@ -9,9 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/site.css?v=subscribe-2">
 <link rel="icon" href="/favicon.ico?v=sunshine-1" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunshine-1" sizes="any">
+<link rel="alternate" type="application/rss+xml" title="Amy Sterling · Notes" href="https://amysterling.org/blog/feed.xml">
 </head>
 <body>
 <header class="top">
@@ -45,6 +46,19 @@
     <p class="fine post-origin">First published on my old blog, <a href="https://amyrobinson.wordpress.com/2013/01/08/what-if-google-ads-were-replaced-with-inspirational-words-its-happening-to-me/">amyrobinson.wordpress.com</a>, January 8, 2013.</p>
     <nav class="post-nav" aria-label="More posts"><a href="../2012/live-broadcast-from-the-shoulders-of-giants-or-how-funny-videos-augment-science-communication.html">←  Live Broadcast from the Shoulders of Giants or How (Funny) Videos Augment Science Communication</a><a href="../2013/its-human-nature-to-want-to-explore.html">→ It’s human nature to want to explore</a></nav>
   </article>
+
+  <form class="subscribe blog-sub" id="subscribe" aria-labelledby="sub-title" action="https://buttondown.com/api/emails/embed-subscribe/amysterling" method="post">
+    <h2 id="sub-title">A rare email</h2>
+    <p>I don’t often write a newsletter, but when I do I promise it won’t be boring.</p>
+    <input type="hidden" name="embed" value="1">
+    <label class="sr" for="sub-email">Email address</label>
+    <div class="sub-row">
+      <input id="sub-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby="sub-help">
+      <button class="btn primary" type="submit">Subscribe</button>
+    </div>
+    <p class="sub-help" id="sub-help">Finish signing up on <a href="https://buttondown.com/amysterling">Buttondown</a>, then check your inbox.</p>
+    <p class="sub-feed">Want every post? <a href="/blog/feed.xml">Follow via RSS</a></p>
+  </form>
 </main>
 
 <footer class="foot">

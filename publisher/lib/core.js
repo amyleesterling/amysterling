@@ -1,5 +1,6 @@
 import {parseHTML} from 'linkedom';
 import {createHash} from 'node:crypto';
+import {buildFeed} from './feed.js';
 
 export const REPO = 'amyleesterling/amysterling';
 export const API = `https://api.github.com/repos/${REPO}`;
@@ -71,7 +72,12 @@ export function buildPublication(currentHTML, indexHTML, catalogueText, data) {
   }
   Object.assign(record,{title:title.trim(),description:description.trim(),date});
   const published = serial(doc);
-  return {html:published, fileSha:sha(published), entries:[{path,mode:'100644',type:'blob',content:published},{path:'blog/index.html',mode:'100644',type:'blob',content:serial(index)},{path:'data/editor-posts.json',mode:'100644',type:'blob',content:JSON.stringify(catalogue,null,2)+'\n'}]};
+  return {html:published, fileSha:sha(published), entries:[
+    {path,mode:'100644',type:'blob',content:published},
+    {path:'blog/index.html',mode:'100644',type:'blob',content:serial(index)},
+    {path:'data/editor-posts.json',mode:'100644',type:'blob',content:JSON.stringify(catalogue,null,2)+'\n'},
+    {path:'blog/feed.xml',mode:'100644',type:'blob',content:buildFeed(catalogue.posts)}
+  ]};
 }
 export async function publish({request, data, uploads=[]}) {
   if (!validPost(data.path) || !/^[a-f0-9]{40}$/.test(data.expectedSha || '')) throw new Problem(400,'Choose a valid post and reload its published version.');

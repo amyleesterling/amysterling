@@ -24,6 +24,10 @@ import re
 import sys
 import urllib.parse
 import urllib.request
+if __package__:
+    from .newsletter import add_newsletter
+else:
+    from newsletter import add_newsletter
 
 import bleach
 from PIL import Image
@@ -252,7 +256,7 @@ def main():
             prev=nav(prev, "← "), next=nav(nxt, "→"))
         out = os.path.join(ROOT, "blog", p["path"])
         os.makedirs(os.path.dirname(out), exist_ok=True)
-        open(out, "w", encoding="utf-8").write(page)
+        open(out, "w", encoding="utf-8").write(add_newsletter(page, 'blog/' + p["path"]))
         first_img = re.search(r'<img src="\.\./\.\./(media/blog/[^"]+)"', body)
         index.append({"title": shown, "date": p["date"][:10], "path": f"blog/{p['path']}", "words": words,
                       "dek": dek, "image": first_img.group(1) if first_img else None, "original": p["URL"]})

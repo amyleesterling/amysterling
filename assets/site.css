@@ -263,9 +263,19 @@ h3 { font-size: 22px; line-height: 1.2; }
 .socials a { display: inline-block; font-size: 14px; border: 1px solid var(--line-2); border-radius: 999px; padding: 6px 12px; text-decoration: none; }
 .socials a:hover { border-color: var(--accent); }
 .elsewhere li { color: var(--ink-3); font-size: 15px; padding: 4px 0; }
-.subscribe p { color: var(--ink-2); font-size: 15px; margin: 0 0 10px; }
-.sub-row { display: flex; gap: 8px; }
-.sub-row input[type=email] { flex: 1; min-width: 0; font: 400 15px var(--sans); color: var(--ink); background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 8px; padding: 0 12px; height: 44px; }
+.subscribe { scroll-margin-top: 52px; }
+.subscribe :is(h2, h3) { font: 500 30px/1.15 var(--serif); margin: 0 0 8px; }
+.subscribe p { color: var(--ink-2); font-size: 16px; line-height: 1.5; margin: 0 0 16px; }
+.subscribe a, .sub-jump { color: var(--accent); text-decoration-color: currentColor; }
+.subscribe a:hover, .sub-jump:hover { color: var(--ink); }
+.subscribe .sub-help, .subscribe .sub-feed { font-size: 14px; margin: 10px 0 0; }
+.subscribe .sub-feed { margin-top: 4px; }
+.sub-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.sub-row input[type=email] { flex: 4 1 190px; min-width: 0; font: 400 16px var(--sans); color: var(--ink); background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 8px; padding: 0 12px; height: 46px; }
+.sub-row input::placeholder { color: var(--ink-3); opacity: 1; }
+.sub-row .btn.primary { flex: 1 0 auto; justify-content: center; min-height: 46px; color: var(--bg); }
+.sub-jump { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 16px; }
+@media print { .subscribe, .sub-jump { display: none; } }
 .hp { position: absolute; left: -9999px; }
 
 .foot { max-width: var(--max); margin: 96px auto 0; padding: 32px var(--gutter) 48px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -449,8 +459,9 @@ html { scrollbar-color: rgba(110, 168, 255, 0.35) var(--bg); }
 .post-grid a { display: block; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
 .post-grid a:hover { border-color: var(--indigo); }
 .post-grid img { width: 100%; height: auto; display: block; }
-.blog-sub { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); max-width: 520px; }
-.blog-sub p { color: var(--ink-2); }
+.blog-sub { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); }
+.blog-sub > * { max-width: 500px; }
+.posts + .blog-sub { margin-top: 12px; }
 @media (max-width: 600px) {
   .post-link { grid-template-columns: 80px minmax(0, 1fr); gap: 14px; }
   .post-link img { width: 80px; height: 107px; }
@@ -510,10 +521,6 @@ html { scrollbar-color: rgba(110, 168, 255, 0.35) var(--bg); }
 /* blog: older writing */
 .older { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); }
 .older p { color: var(--ink-2); font-size: 17px; max-width: 62ch; }
-/* sign up: after submitting, the form gives way to the thank you */
-form.subscribe.done .sub-row, form.subscribe.done > p:not(.sub-msg) { display: none; }
-form.subscribe.done .sub-msg { font: 400 17px/1.5 var(--sans); color: var(--ink); background: rgba(124, 196, 255, 0.08); border: 1px solid rgba(124, 196, 255, 0.35); border-radius: 10px; padding: 14px 16px; letter-spacing: 0; }
-form.subscribe.done .sub-msg strong { color: var(--accent); }
 
 /* blog archive list */
 .archive { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); }

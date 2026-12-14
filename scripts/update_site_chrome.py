@@ -1,10 +1,15 @@
-"""Apply the shared sunshine favicon and per-post editing links.
+"""Apply the shared favicon, editing links, newsletter signup and RSS feed.
 
 Run after adding handwritten pages: python3 scripts/update_site_chrome.py
 Existing article text, media, and embedded experiences are preserved.
 """
 from pathlib import Path
 import re
+import subprocess
+if __package__:
+    from .newsletter import add_newsletter
+else:
+    from newsletter import add_newsletter
 from urllib.parse import quote
 import html
 import json
@@ -33,11 +38,13 @@ def edit_link(path):
 def update():
     changed = 0
     for path in sorted(ROOT.rglob('*.html')):
-        if '.git' in path.parts:
+        if any(part in {'.git', 'node_modules', 'publisher', '.venv'} for part in path.relative_to(ROOT).parts):
             continue
         original = path.read_text()
-        text = favicon(original)
+        text = original if FAVICON in original else favicon(original)
         relative = path.relative_to(ROOT).as_posix()
+        if relative in {'index.html', 'blog/index.html'} or (relative.startswith('blog/') and '<article class="post">' in text):
+            text = add_newsletter(text, relative)
         if relative.startswith('blog/') and '<article class="post">' in text:
             if 'class="edit-post"' in text:
                 text = re.sub(r'<a\b[^>]*class="edit-post"[^>]*>.*?</a>', lambda _: edit_link(relative), text, count=1, flags=re.S)
@@ -69,6 +76,7 @@ def update():
         posts.append({'path': path.relative_to(ROOT).as_posix(), 'title': html.unescape(re.sub('<[^>]+>', '', title[1])), 'date': date_value, 'description': html.unescape(desc[1]) if desc else ''})
     (ROOT / 'data/editor-posts.json').write_text(json.dumps({'posts': posts}, ensure_ascii=False, indent=2) + '\n')
     print(f'Indexed {len(posts)} posts for the visual editor')
+    subprocess.run(['node', 'scripts/update_feed.mjs'], cwd=ROOT, check=True)
 
 
 if __name__ == '__main__':

@@ -15,9 +15,10 @@
 <link rel="stylesheet" href="assets/scifi-ui/hologram.css">
 <link rel="stylesheet" href="assets/scifi-ui/ambient.css">
 <link rel="stylesheet" href="assets/scifi-ui/data-readout.css">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=subscribe-2">
 <link rel="icon" href="/favicon.ico?v=sunshine-1" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunshine-1" sizes="any">
+<link rel="alternate" type="application/rss+xml" title="Amy Sterling · Notes" href="https://amysterling.org/blog/feed.xml">
 </head>
 <body>
 <a class="skip" href="#brains">Skip to content</a>
@@ -518,15 +519,17 @@
       <li><a href="https://xhslink.com/m/3g8HLlRoJ7v">Rednote</a></li>
     </ul>
 
-    <form class="subscribe" id="subscribe" hidden>
-      <h3 class="mini">A rare email</h3>
-      <p>I don't often write a newsletter, but when I do I promise it won't be boring.</p>
+    <form class="subscribe" id="subscribe" aria-labelledby="sub-title" action="https://buttondown.com/api/emails/embed-subscribe/amysterling" method="post">
+      <h3 id="sub-title">A rare email</h3>
+      <p>I don’t often write a newsletter, but when I do I promise it won’t be boring.</p>
+      <input type="hidden" name="embed" value="1">
       <label class="sr" for="sub-email">Email address</label>
       <div class="sub-row">
-        <input id="sub-email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
-        <button class="btn primary" type="submit">Sign up</button>
+        <input id="sub-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby="sub-help">
+        <button class="btn primary" type="submit">Subscribe</button>
       </div>
-      <p class="fine sub-msg" id="sub-msg" role="status"></p>
+      <p class="sub-help" id="sub-help">Finish signing up on <a href="https://buttondown.com/amysterling">Buttondown</a>, then check your inbox.</p>
+      <p class="sub-feed">Want every post? <a href="/blog/feed.xml">Follow via RSS</a></p>
     </form>
 
     <h3 class="mini">Elsewhere on this site</h3>
@@ -559,6 +562,5 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script type="module" src="assets/site.js"></script>
 <script type="module" src="assets/netmap.js"></script>
-<script type="module" src="assets/subscribe.js"></script>
 </body>
 </html>

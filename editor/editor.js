@@ -135,6 +135,8 @@ function preserveMap() {
 
 function prepareDocument(html, editing) {
   const doc = parser.parseFromString(html, 'text/html');
+  // Signup belongs to the published page. Never collect an email in a sandboxed draft.
+  doc.querySelectorAll('form.subscribe').forEach(form => form.remove());
   doc.querySelectorAll('base').forEach(el => el.remove());
   const base = doc.createElement('base'); base.href = postURL(); doc.head.prepend(base);
   doc.querySelectorAll('script').forEach(el => el.remove());

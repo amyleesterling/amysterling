@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {DOMParser} from 'linkedom';
 import {owner,photo,validPost,buildPublication,publish,sha,Problem} from '../lib/core.js';
 import {readFile} from 'node:fs/promises';
 const source=await readFile(new URL('../../blog/maker-station-at-home.html',import.meta.url),'utf8');
@@ -21,8 +22,32 @@ test('server preserves page chrome and widget, updates metadata and derived inde
  const output=buildPublication(source,index,catalogue,{...data,html:source.replace('<title>','<title>tampered ').replace('<p>About a year ago','<p>Last winter')});
  assert.match(output.html,/<p>Last winter/); assert.match(output.html,/<title>A maker station ☀ · Amy Sterling<\/title>/); assert.match(output.html,/https:\/\/sophandcoco.com\/maker.html/);
  assert.match(output.html,/amy-editor-version/); assert.match(output.entries[2].content,/A maker station ☀/); assert.equal(output.fileSha,sha(output.html));
- assert.deepEqual(output.entries.map(e=>e.path),[data.path,'blog/index.html','data/editor-posts.json']);
+ for (const page of [output.html, output.entries[1].content]) {
+   const doc = new DOMParser().parseFromString(page, 'text/html');
+   const forms = doc.querySelectorAll('form.subscribe');
+   assert.equal(forms.length, 1);
+   assert.equal(forms[0].getAttribute('action'), 'https://buttondown.com/api/emails/embed-subscribe/amysterling');
+   assert.equal(forms[0].closest('article'), null);
+ }
+ assert.deepEqual(output.entries.map(e=>e.path),[data.path,'blog/index.html','data/editor-posts.json','blog/feed.xml']);
  assert.throws(()=>buildPublication(source,index,catalogue,{...data,html:source.replace('</article>','<script>alert(1)</script></article>')}),e=>e.status===400);
+});
+test('edits replace the RSS item under its original permalink and preserve XML-sensitive text',()=>{
+ const edit={...data,title:'Arts & crafts ☀',description:'Measure < twice & cut > once'};
+ const sample=JSON.stringify({posts:[
+   {path:'blog/older.html',title:'Older',date:'2016-06-03',description:''},
+   {path:data.path,title:'Old title',date:data.date,description:''}
+ ]});
+ const output=buildPublication(source,index,sample,edit);
+ const rss=output.entries.find(entry=>entry.path==='blog/feed.xml').content;
+ const doc=new DOMParser().parseFromString(rss,'text/xml');
+ const items=[...doc.querySelectorAll('item')];
+ const matches=items.filter(item=>item.querySelector('guid').textContent==='https://amysterling.org/'+data.path);
+ assert.equal(matches.length,1);
+ assert.equal(matches[0].querySelector('title').textContent,edit.title);
+ assert.equal(matches[0].querySelector('description').textContent,edit.description);
+ const dates=items.map(item=>Date.parse(item.querySelector('pubDate').textContent));
+ assert.ok(dates.every((date,i)=>Number.isFinite(date) && (!i || date<=dates[i-1])));
 });
 function fake({conflict=false,race=false,lost=false}={}) {
  let patchCount=0; const writes=[]; let live=source;
