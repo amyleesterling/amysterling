@@ -11,45 +11,8 @@
 <link rel="icon" href="/favicon.ico?v=sunshine-1" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunshine-1" sizes="any">
 <link rel="alternate" type="application/rss+xml" title="Amy Sterling · Notes" href="https://amysterling.org/blog/feed.xml">
-<style>
-body.journal-home {
-  background: linear-gradient(156deg, #eefaff 0, #fcfeff 35rem, #fff 75rem);
-}
-.journal-home .blog .block-head {
-  max-width: none;
-  display: grid;
-  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-  align-items: center;
-  gap: clamp(24px, 4vw, 60px);
-  border: 0;
-  padding-bottom: 0;
-}
-.journal-home .blog .blog-title {
-  font-size: clamp(4.4rem, 8vw, 7.7rem);
-  line-height: .94;
-  max-width: 6ch;
-  margin: .14em 0 .2em;
-  color: #133a61;
-}
-.journal-home .intro { max-width: 36ch; }
-.journal-home .journal-art { margin: 0; min-width: 0; }
-.journal-art a { display: block; }
-.journal-art img { width: 100%; height: auto; display: block; border-radius: 3px; }
-.journal-art figcaption {
-  margin-top: .7rem;
-  font: .84rem/1.5 var(--sans);
-  color: #465d73;
-}
-.journal-home .posts { padding-top: 22px; border-top: 2px solid #337ca4; }
-.journal-home .blog .posts > li:first-child img { background: #eff5fa; }
-.journal-home .blog .blog-sub {
-  background: linear-gradient(115deg, #e5f7fd, #f3f2fc);
-}
-@media (max-width: 760px) {
-  .journal-home .blog .block-head { grid-template-columns: 1fr; }
-  .journal-home .blog .blog-title { max-width: none; }
-}
-</style>
+<link rel="stylesheet" href="/assets/journal.css?v=art-2">
+<script src="/assets/journal.js?v=art-2" defer></script>
 </head>
 <body class="journal-home">
 <header class="top">
@@ -70,9 +33,9 @@ body.journal-home {
     <div class="journal-heading">
     <h1 class="blog-title">Amy’s notes</h1>
     <p class="intro">Mapping the brain, the art around it, and things built along the way. For longer pieces, see my <a href="https://www.forbes.com/sites/amysterling/">Forbes column</a>.</p>
-    <a class="sub-jump" href="#subscribe"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Subscribe to my newsletter</a>
+    <a class="sub-jump" href="#subscribe"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Subscribe to my newsletter</a><br><a class="journal-edit" href="/editor/blog.html">Edit this page</a>
     </div>
-    <figure class="journal-art"><a href="../media/full/rainbow-neurons.webp" aria-label="Open Rainbow neurons at full size"><img src="../media/full/rainbow-neurons.webp" width="5000" height="2812" alt="Neuron branches rendered in a spectrum of colors" fetchpriority="high"></a><figcaption><i>Rainbow neurons</i> · Amy Sterling</figcaption></figure>
+    <figure class="journal-art"><a class="art-link" href="../media/full/rainbow-neurons.webp" aria-label="Open Rainbow neurons at full size"><img src="../media/full/rainbow-neurons.webp" width="5000" height="2812" alt="Neuron branches rendered in a spectrum of colors" fetchpriority="high"><span class="art-open">View artwork ↗</span></a><figcaption><i>Rainbow neurons</i> · Amy Sterling</figcaption></figure>
   </header>
 
   <ol class="posts">
@@ -286,3 +249,4 @@ body.journal-home {
 
 
 </body></html>
+

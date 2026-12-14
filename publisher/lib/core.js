@@ -79,8 +79,38 @@ export function buildPublication(currentHTML, indexHTML, catalogueText, data) {
     {path:'blog/feed.xml',mode:'100644',type:'blob',content:buildFeed(catalogue.posts)}
   ]};
 }
+export function buildIntroduction(currentHTML, data) {
+  if (typeof data.title !== 'string' || !data.title.trim() || data.title.length > 500 ||
+      typeof data.intro !== 'string' || data.intro.length > 6000 ||
+      typeof data.caption !== 'string' || data.caption.length > 500 ||
+      !/^[a-f0-9-]{36}$/.test(data.version || '')) throw new Problem(400, 'Add a heading, introduction, and caption.');
+  const doc = htmlDoc(currentHTML);
+  const heading = doc.querySelector('.journal-heading h1');
+  const intro = doc.querySelector('.journal-heading .intro');
+  const caption = doc.querySelector('.journal-art figcaption');
+  if (!heading || !intro || !caption) throw new Problem(400, 'The blog introduction could not be found.');
+  const copy = htmlDoc('<!doctype html><html><body>' + data.intro + '</body></html>');
+  const allowed = new Set(['A', 'STRONG', 'EM', 'B', 'I', 'BR', 'P', 'DIV', 'SPAN']);
+  for (const node of copy.body.querySelectorAll('*')) {
+    if (!allowed.has(node.tagName)) throw new Problem(400, 'Use text, links, bold, or italic in the introduction.');
+    const href = node.tagName === 'A' ? node.getAttribute('href') : null;
+    for (const attr of [...node.attributes]) node.removeAttribute(attr.name);
+    if (href) {
+      let url;
+      try { url = new URL(href, 'https://amysterling.org/blog/'); } catch { throw new Problem(400, 'Use a valid link.'); }
+      if (!['https:', 'http:', 'mailto:'].includes(url.protocol)) throw new Problem(400, 'Use a web address or email link.');
+      node.setAttribute('href', url.href);
+    }
+  }
+  heading.textContent = data.title.trim();
+  intro.innerHTML = copy.body.innerHTML;
+  caption.textContent = data.caption;
+  meta(doc, 'meta[name="amy-editor-version"]', data.version);
+  const html = serial(doc);
+  return {html, fileSha: sha(html), entries: [{path: 'blog/index.html', mode: '100644', type: 'blob', content: html}]};
+}
 export async function publish({request, data, uploads=[]}) {
-  if (!validPost(data.path) || !/^[a-f0-9]{40}$/.test(data.expectedSha || '')) throw new Problem(400,'Choose a valid post and reload its published version.');
+  if (!(validPost(data.path) || data.path === 'blog/index.html') || !/^[a-f0-9]{40}$/.test(data.expectedSha || '')) throw new Problem(400,'Choose a valid post and reload its published version.');
   for (let attempt=0;attempt<3;attempt++) {
     const ref=await request('/git/ref/heads/main'), head=ref.object.sha;
     const [commit,current,index,catalogue]=await Promise.all([request(`/git/commits/${head}`),request(`/contents/${data.path}?ref=${head}`),request(`/contents/blog/index.html?ref=${head}`),request(`/contents/data/editor-posts.json?ref=${head}`)]);
@@ -88,7 +118,7 @@ export async function publish({request, data, uploads=[]}) {
     const currentHTML=decode(current);
     if (htmlDoc(currentHTML).querySelector('meta[name="amy-editor-version"]')?.getAttribute('content')===data.version) return {sha:head,fileSha:current.sha,html:currentHTML};
     if(current.sha!==data.expectedSha) throw new Problem(409,'This post changed since you opened it. Your draft is safe. Start from the latest published version before publishing.');
-    const output=buildPublication(currentHTML,decode(index),decode(catalogue),data);
+    const output=data.path === 'blog/index.html' ? buildIntroduction(currentHTML,data) : buildPublication(currentHTML,decode(index),decode(catalogue),data);
     const tree=await request('/git/trees',{method:'POST',body:{base_tree:commit.tree.sha,tree:[...output.entries,...uploads]}});
     const next=await request('/git/commits',{method:'POST',body:{message:'Edit blog post: '+data.title.trim(),tree:tree.sha,parents:[head]}});
     try { await request('/git/refs/heads/main',{method:'PATCH',body:{sha:next.sha,force:false}}); return {sha:next.sha,fileSha:output.fileSha,html:output.html}; }
@@ -101,3 +131,4 @@ export async function publish({request, data, uploads=[]}) {
   }
   throw new Problem(409,'The site is changing right now. Your draft is safe; try again in a moment.');
 }
+
