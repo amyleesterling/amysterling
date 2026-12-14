@@ -35,10 +35,10 @@ html='''<!doctype html><html lang="en"><head>
 <div class="studio-heading"><h1 id="title">Our <em>experiences</em></h1>
 <a class="button light" href="https://interactive-worlds-two.vercel.app/" aria-label="Open On the Wing in its own tab" target="_blank" rel="noopener">Open full page <span aria-hidden="true">↗</span></a></div>
 <iframe class="flight-player" title="On the Wing — interactive 3D flight with a red-tailed tropicbird" src="https://interactive-worlds-two.vercel.app/" allow="fullscreen; xr-spatial-tracking; autoplay" allowfullscreen></iframe>
-<div class="studio-caption"><p>Free 3D flight · Touch, mouse or arrow keys</p><a href="#experiences">Browse the collection ↓</a></div>
+<div class="studio-caption"><p>Free 3D flight · Touch, mouse or arrow keys<br>Headset mode · Guided VR from a fixed viewpoint</p><a href="#experiences">Browse the collection ↓</a></div>
 </div>
 <section class="savanna" aria-labelledby="savanna-title">
-<div><h2 id="savanna-title">The Sunset Safari</h2><p>Join Sophia and Cora for seven story stops and 25 more discoveries in the savanna.</p></div>
+<div><h2 id="savanna-title">The Sunset Safari</h2><p>Join Sophia and Cora for seven story stops and 25 more discoveries.<br>3D browser game · No immersive VR mode.</p></div>
 <div class="savanna-links"><a class="button light" href="https://amyleesterling.github.io/the-animal-game/safari.html">Play free in browser ↗</a><a href="https://amyleesterling.github.io/the-animal-game/animal-lab.html">Explore the 3D animals ↗</a></div>
 </section>
 <div class="hero-bottom"><button class="surprise" id="surprise" type="button" data-enhanced hidden>Pick one for me</button><div class="scenery-controls"><button type="button" id="motion" aria-pressed="false"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1V11M9 1V11" stroke="currentColor" stroke-width="2"/></svg><span>Pause scenery</span></button></div></div></section>
