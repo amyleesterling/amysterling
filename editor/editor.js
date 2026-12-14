@@ -1,10 +1,11 @@
-import {API, validPost, encodeBytes, decodeText, publishPost, ConflictError} from './github.js';
+import {API, validPost, encodeBytes, decodeText} from './github.js';
+import {publishing} from './auth.js?v=google-1';
 
 const $ = id => document.getElementById(id);
 const parser = new DOMParser();
 const frame = $('page-editor');
 const state = {posts: [], path: '', source: '', sha: '', base: null, uploads: [], range: null, image: null, dirty: false, version: 0, saved: -1, conflict: false, publishing: false};
-let token = ''; // Deliberately never persisted, placed in a URL, or included in a draft.
+const publisher = publishing({notify, beforeSetup: async () => { await saveDraft(); if (state.path) sessionStorage.setItem('amy-writing-post', state.path); }});
 let saveTimer;
 let liveTimer;
 let dbPromise;
@@ -20,17 +21,10 @@ function status(message) { $('save-status').textContent = message; }
 function postURL(path = state.path) { return new URL('/' + path, location.origin).href; }
 function contentPath(path, ref = 'main') { return `/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(ref)}`; }
 
-async function request(path, {method = 'GET', body} = {}, credential = token) {
-  const headers = {Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'};
-  if (credential) headers.Authorization = `Bearer ${credential}`;
-  if (body) headers['Content-Type'] = 'application/json';
-  const response = await fetch(API + path, {method, headers, body: body ? JSON.stringify(body) : undefined, credentials: 'omit', cache: 'no-store'});
+async function request(path) {
+  const response = await fetch(API + path, {headers:{Accept:'application/vnd.github+json'}, credentials:'omit', cache:'no-store'});
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(response.status === 401 ? 'That publishing token was not accepted.' : response.status === 403 ? 'GitHub did not allow this request. Check that your token has Contents: Read and write for amysterling, or connect publishing if the public read limit was reached.' : data.message || `GitHub returned ${response.status}.`);
-    error.status = response.status;
-    throw error;
-  }
+  if (!response.ok) throw new Error('Could not read the published post.');
   return data;
 }
 
@@ -281,7 +275,7 @@ function openPhoto(image = null) {
 async function uploadRecord(file) {
   const extensions = {'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'};
   if (!extensions[file.type]) throw new Error('Choose a PNG, JPEG, WebP, or GIF photo.');
-  if (file.size > 10 * 1024 * 1024) throw new Error('Please choose a photo smaller than 10 MB.');
+  if (file.size > 3 * 1024 * 1024) throw new Error('Please choose a photo smaller than 3 MB.');
   const base64 = encodeBytes(new Uint8Array(await file.arrayBuffer()));
   const image = {path: `media/blog/uploads/${crypto.randomUUID()}.${extensions[file.type]}`, base64, mime: file.type};
   state.uploads.push(image); return image;
@@ -346,31 +340,17 @@ function preview() {
 
 async function publish() {
   if (state.publishing || state.conflict) return;
-  if (!token) { $('connect-error').textContent = ''; $('connect-dialog').showModal(); return; }
+  if (!publisher.ready()) { await publisher.open(); return; }
   let html, version;
   try { version = crypto.randomUUID(); html = publishedDocument(version); } catch (error) { notify(error.message, true); return; }
   state.publishing = true; $('writing').inert = true; document.querySelector('.sidebar').inert = true; $('connect').disabled = true; $('preview').disabled = true;
   await saveDraft(); $('publish').disabled = true; status('Publishing…'); notify('');
   const uploads = state.uploads.filter(u => html.includes('/' + u.path));
   try {
-    const result = await publishPost({request, path: state.path, expectedSha: state.sha, uploads, message: 'Edit blog post: ' + $('post-title').value.trim(), buildEntries: async head => {
-      const [indexFile, catalogueFile] = await Promise.all([request(contentPath('blog/index.html', head)), request(contentPath('data/editor-posts.json', head))]);
-      const index = parser.parseFromString(decodeText(indexFile.content), 'text/html');
-      const relative = state.path.slice(5);
-      const link = [...index.querySelectorAll('a[href]')].find(a => a.getAttribute('href') === relative);
-      if (link) {
-        const title = link.querySelector('.post-title,.arch-title'); if (title) title.textContent = $('post-title').value.trim();
-        const dek = link.querySelector('.post-dek,.arch-dek'); if (dek) dek.textContent = $('post-description').value.trim();
-        const date = link.querySelector('.fine'); if (date) date.textContent = humanDate($('post-date').value);
-        const image = link.querySelector('img'); const first = parser.parseFromString(html, 'text/html').querySelector('article.post img'); if (image && first) image.setAttribute('src', new URL(first.getAttribute('src'), postURL()).href);
-      }
-      const catalogue = JSON.parse(decodeText(catalogueFile.content));
-      const record = catalogue.posts.find(p => p.path === state.path);
-      if (!record) throw new Error('This post is missing from the editor catalogue. Your draft is safe.');
-      Object.assign(record, {title: $('post-title').value.trim(),date: $('post-date').value,description: $('post-description').value.trim()});
-      return [{path:state.path,mode:'100644',type:'blob',content:html},{path:'blog/index.html',mode:'100644',type:'blob',content:'<!doctype html>\n'+index.documentElement.outerHTML+'\n'},{path:'data/editor-posts.json',mode:'100644',type:'blob',content:JSON.stringify(catalogue,null,2)+'\n'}];
-    }});
-    state.sha = await blobSHA(html); state.source = html; state.base = parser.parseFromString(html,'text/html'); state.dirty = false; state.saved = state.version; state.uploads = [];
+    for (const image of uploads) await publisher.call('photo', image);
+    const result = await publisher.call('publish', {path:state.path, expectedSha:state.sha, html, version, title:$('post-title').value.trim(), date:$('post-date').value, description:$('post-description').value.trim(), uploads:uploads.map(image=>image.path)});
+    html = result.html;
+    state.sha = result.fileSha; state.source = html; state.base = parser.parseFromString(html,'text/html'); state.dirty = false; state.saved = state.version; state.uploads = [];
     await deleteDraft(state.path);
     Object.assign(state.posts.find(p => p.path === state.path), {title:$('post-title').value.trim(),date:$('post-date').value,description:$('post-description').value.trim()}); renderPosts();
     status('Saved to website • publishing'); notify('Your changes are saved. The website is publishing them now; you can keep this tab open to see when they are live.');
@@ -378,7 +358,8 @@ async function publish() {
     renderEditable(null);
     watchLive(state.path, version, result.sha);
   } catch (error) {
-    if (error instanceof ConflictError) state.conflict = true;
+    if (error.status === 409) state.conflict = true;
+    if (error.status === 401) await publisher.open();
     notify(error.message, true); status('Draft kept on this device');
   } finally { state.publishing = false; $('writing').inert = false; document.querySelector('.sidebar').inert = false; $('connect').disabled = false; $('preview').disabled = false; $('publish').disabled = state.conflict; }
 }
@@ -405,15 +386,6 @@ $('add-photo').addEventListener('click', () => openPhoto());
 $('preview').addEventListener('click', preview);
 $('publish').addEventListener('click', publish);
 document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => $(button.dataset.close).close()));
-$('connect').addEventListener('click', () => { if (token) { token = ''; $('connect').textContent = 'Connect publishing'; notify('Publishing disconnected. Your draft is still saved on this device.'); } else { $('connect-error').textContent = ''; $('connect-dialog').showModal(); } });
-$('connect-form').addEventListener('submit', async event => {
-  event.preventDefault(); const value = $('github-token').value.trim(); $('github-token').value = '';
-  if (!value.startsWith('github_pat_')) { $('connect-error').textContent = 'Use a fine-grained GitHub token limited to the amysterling repository.'; return; }
-  const button = event.submitter; button.disabled = true; $('connect-error').textContent = 'Connecting…';
-  try { const repo = await request('', {}, value); if (!repo.permissions?.push) throw new Error('This account does not have permission to publish to amysterling.'); token = value; $('connect-dialog').close(); $('connect').textContent = 'Disconnect publishing'; notify('Publishing connected for this tab. Review your changes, then choose Publish changes.'); }
-  catch (error) { $('connect-error').textContent = error.message; }
-  finally { button.disabled = false; }
-});
 $('photo-form').addEventListener('submit', async event => {
   event.preventDefault(); $('photo-error').textContent = '';
   try {
@@ -457,6 +429,6 @@ try {
   if (!response.ok) throw new Error('The post list could not be loaded. Refresh the editor in a moment.');
   state.posts = (await response.json()).posts.sort((a,b) => b.date.localeCompare(a.date));
   renderPosts();
-  const path = new URLSearchParams(location.search).get('post');
+  const path = new URLSearchParams(location.search).get('post') || sessionStorage.getItem('amy-writing-post');
   if (path) { await loadPost(path); if (matchMedia('(max-width:700px)').matches) $('post-list').closest('details').open = false; }
 } catch (error) { notify(error.message,true); status('Could not load posts'); }
