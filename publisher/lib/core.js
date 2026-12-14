@@ -79,6 +79,18 @@ export function buildPublication(currentHTML, indexHTML, catalogueText, data) {
     {path:'blog/feed.xml',mode:'100644',type:'blob',content:buildFeed(catalogue.posts)}
   ]};
 }
+function applyFrames(doc,frames) {
+  if (!frames) return;
+  [...doc.querySelectorAll('.journal-art img,.posts .post-link img')].forEach((img,i)=>{
+    const frame = frames[i];
+    if (!frame) return;
+    const {x,y,shape} = frame;
+    if (![x,y].every(n=>Number.isInteger(n)&&n>=0&&n<=100) || !['auto','4/5','1/1','3/2','16/9'].includes(shape)) throw new Problem(400,'Invalid image framing');
+    img.style.setProperty('--x',x+'%');
+    img.style.setProperty('--y',y+'%');
+    if (i) img.style.setProperty('--frame',shape);
+  });
+}
 export function buildIntroduction(currentHTML, data) {
   if (typeof data.title !== 'string' || !data.title.trim() || data.title.length > 500 ||
       typeof data.intro !== 'string' || data.intro.length > 6000 ||
@@ -105,6 +117,7 @@ export function buildIntroduction(currentHTML, data) {
   heading.textContent = data.title.trim();
   intro.innerHTML = copy.body.innerHTML;
   caption.textContent = data.caption;
+  applyFrames(doc,data.frames);
   meta(doc, 'meta[name="amy-editor-version"]', data.version);
   const html = serial(doc);
   return {html, fileSha: sha(html), entries: [{path: 'blog/index.html', mode: '100644', type: 'blob', content: html}]};

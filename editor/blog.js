@@ -4,8 +4,49 @@ const $ = id => document.getElementById(id);
 const key = 'amy-blog-introduction-v1';
 const parser = new DOMParser();
 let source, expectedSha, base, conflict = false;
+let frames=[];
+function applyFrames(doc,frames) {
+  if (!frames) return;
+  [...doc.querySelectorAll('.journal-art img,.posts .post-link img')].forEach((img,i)=>{
+    const frame = frames[i];
+    if (!frame) return;
+    const {x,y,shape} = frame;
+    if (![x,y].every(n=>Number.isInteger(n)&&n>=0&&n<=100) || !['auto','4/5','1/1','3/2','16/9'].includes(shape)) throw new Error('Invalid image framing');
+    img.style.setProperty('--x',x+'%');
+    img.style.setProperty('--y',y+'%');
+    if (i) img.style.setProperty('--frame',shape);
+  });
+}
+function setupFrames(draft){
+  const images=[...base.querySelectorAll('.journal-art img,.posts .post-link img')];
+  const picker=$('picture'), sample=$('sample');
+  frames=images.map((img,i)=>{
+    picker.add(new Option(i?img.closest('a').querySelector('.post-title').textContent:'Neuron banner',i));
+    const prop=k=>img.style.getPropertyValue('--'+k).trim();
+    return draft?.frames?.[i]??{x:parseInt(prop('x')||50),y:parseInt(prop('y')||50),shape:prop('frame')||'auto'};
+  });
+  function paint(){
+    const i=picker.selectedIndex,frame=frames[i];
+    sample.src=new URL(images[i].getAttribute('src'),'https://amysterling.org/blog/').href;
+    sample.classList.toggle('banner',i===0);
+    sample.style.aspectRatio=i?frame.shape:'100/29';
+    sample.style.objectPosition=frame.x+'% '+frame.y+'%';
+    $('shape').parentElement.hidden=!i;
+    $('shape').parentElement.style.display=i?'block':'none';
+    $('x').disabled=!i;
+  }
+  picker.onchange=()=>{
+    for(const k of ['x','y','shape']) $(k).value=frames[picker.selectedIndex][k];
+    paint();
+  };
+  for(const k of ['x','y','shape']) $(k).oninput=()=>{
+    frames[picker.selectedIndex][k]=k==='shape'?$(k).value:Number($(k).value);
+    paint();save();
+  };
+  $('frames').disabled=false;picker.onchange();
+}
 function notify(text) { $('notice').textContent = text; }
-function values() { return {title: $('heading').value, intro: $('intro').innerHTML, caption: $('caption').value}; }
+function values() { return {frames,title: $('heading').value, intro: $('intro').innerHTML, caption: $('caption').value}; }
 function save() {
   if (!source) return;
   try { localStorage.setItem(key, JSON.stringify({...values(), expectedSha})); $('save-status').textContent = 'Draft saved on this device'; }
@@ -15,6 +56,7 @@ const publisher = publishing({notify, beforeSetup: async () => save()});
 function previewDocument() {
   const doc = parser.parseFromString(source, 'text/html');
   const data = values();
+  applyFrames(doc,frames);
   doc.querySelector('.journal-heading h1').textContent = data.title;
   const copy = doc.querySelector('.journal-heading .intro');
   copy.replaceChildren(...parser.parseFromString(data.intro, 'text/html').body.childNodes);
@@ -61,6 +103,7 @@ try {
     $('intro').replaceChildren(...doc.body.childNodes);
   }
   $('caption').value = draft?.caption ?? base.querySelector('.journal-art figcaption').textContent;
+  setupFrames(draft);
   if (draft) { expectedSha = draft.expectedSha; conflict = file.sha !== expectedSha; }
   $('save-status').textContent = draft ? 'Draft restored' : 'Published version';
   if (conflict) notify('The page changed since this draft began. Download your draft, then reload the published version before publishing.');
