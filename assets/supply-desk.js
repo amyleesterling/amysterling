@@ -7,9 +7,9 @@
     const img=li.querySelector('img');
     return {img:img.src,key:img.src.split('/').pop(),name:li.textContent.trim(),link:li.querySelector('a')};
   });
-  const groups=['Desk','Art','Tools','Sewing'];
+  const groups=['Desk','Crafts','Tools','Sewing'];
   const fixed=[0,1,2,11,18];
-  const defaults=[0,0,0,0,0,1,1,2,2,0,2,0,3,3,2,1,1,2,0,3,3,1,0];
+  const defaults=[0,0,0,0,0,1,1,2,2,0,2,0,3,3,2,1,1,2,0,3,3,1,1];
   const notes=['The table that holds it all.','An adjustable light for close work.','A little company by the window.','The pink scalloped mat under our projects.','Our dual-temperature Gorilla glue gun.','Sturdy paper for folding little boxes.','For sketches and patterns.','For measuring before a cut.','Draw a shape in three dimensions.','We use real scissors with a grown-up nearby.','A home for pencils and small tools.','Soph used this to sew a dress.','A landing spot for pins.','Small pieces for sewing projects.','Refills for the mini glue gun.','Fine tips for tiny details.','For permanent designs on wood.','A set of hand tools for small builds.','See-through drawers make it easy to find things.','Thread, fabric stickers and starter pins.','For holding pieces together.','Bend them into arms for a little character.','Mix different sizes for a funny face.'];
   const box=document.createElement('section');
   box.className='sd';box.setAttribute('aria-label','Explore the supplies');
@@ -30,6 +30,7 @@
   const key='amy:maker-drawers:1';
   let places={};
   try {places=JSON.parse(localStorage.getItem(key))||{};} catch {}
+  if (Object.hasOwn(places,'scissors.svg') && !Object.hasOwn(places,'scissors-cup.svg')) places['scissors-cup.svg']=places['scissors.svg'];
   const place=i=>fixed.includes(i)?0:[0,1,2,3].includes(places[items[i].key])?places[items[i].key]:defaults[i]||0;
   const ids=items.map((_,i)=>i).filter(i=>!fixed.includes(i));
   const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -38,7 +39,9 @@
     return `<button type="button" class="sd-piece" aria-label="${esc(it.name)}" title="${esc(it.name)}" data-item="${i}" draggable="${!fixed.includes(i)}"><img alt="" draggable="false" src="${esc(it.img)}"><span>${esc(it.name)}</span></button>`;
   }
   function render(){
-    q('top').innerHTML=ids.filter(i=>!place(i)).map(piece).join('')||'All tucked away. Open a drawer to take something out.';
+    const top=ids.filter(i=>!place(i));
+    q('top').innerHTML=top.map(piece).join('')||'All tucked away. Open a drawer to take something out.';
+    q('top').classList.toggle('sd-fresh', top.every(i=>[3,4,9].includes(i)));
     q('front').innerHTML=groups.map((name,d)=>d?`<button data-drawer="${d}" aria-controls="open-drawer" aria-expanded="${d===opened}">${name} <small>${ids.filter(i=>place(i)===d).length}</small></button>`:'').join('');
     box.dataset.open=opened;
     q('tray').setAttribute('aria-label',groups[opened]+' drawer');

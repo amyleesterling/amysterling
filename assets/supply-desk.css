@@ -69,3 +69,21 @@
 .sd button[aria-pressed=true]:not(.sd-piece){text-decoration:underline}
 .sd-panel a:focus-visible{outline-color:#f8c350}
 .sd-tray{scroll-margin-top:70px}
+
+/* The mat itself is the clickable work surface. */
+.sd-top{position:relative;isolation:isolate;min-height:clamp(110px,16vw,185px);padding-block:20px}
+.sd-top .sd-piece[data-item="3"]{position:absolute;inset:8% 15% 10%;max-width:none;z-index:0;transform:perspective(550px) rotateX(17deg);border-radius:15px;background:linear-gradient(90deg,#df85974f 1px,transparent 1px) center/20px 20px,linear-gradient(#df85974f 1px,transparent 1px) center/20px 20px,linear-gradient(125deg,#ffdadb,#ffb6c2);box-shadow:0 3px #c87380,0 7px 10px #633e2726}
+.sd-top [data-item="3"]:before{content:"";position:absolute;inset:5px;border:2px dashed #fff9;border-radius:12px}
+.sd-top [data-item="3"] img{display:none}
+.sd-top .sd-piece[data-item="3"] span{min-width:auto;bottom:8px;left:12px}
+.sd-top .sd-piece:not([data-item="3"]){z-index:1}
+.sd-top .sd-piece[data-item="9"]{transform:none}
+.sd-top.sd-fresh .sd-piece:not([data-item="3"]){position:absolute;left:24%;width:24%;max-width:225px}
+.sd-top.sd-fresh .sd-piece[data-item="9"]{left:auto;right:6%;width:20%;bottom:14%;max-width:200px}
+.sd-tray .sd-piece{flex-basis:15.5%}
+@media(max-width:700px){
+.sd-top .sd-piece[data-item="3"]{inset:10% 17% 11% 6%}
+.sd-top.sd-fresh .sd-piece:not([data-item="3"]){left:11%;width:31%}
+.sd-top.sd-fresh .sd-piece[data-item="9"]{left:auto;right:0;width:33%}
+.sd-tray .sd-piece{flex-basis:32%}
+}
