@@ -1,3 +1,4 @@
+import {route,roadZ} from './route.js';
 import {additions} from './floodplain.js';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
@@ -65,8 +66,9 @@ export function woodland(scene,floor,bank,tile,time){
  }));
  const ferns=plant('../cretaceous/assets/fern').then(ms=>ms.map(m=>{breeze(m.material,time);return m}));
  // Repeat the riverbank in short sections so distant plants can leave the draw list.
- for(let i=-1;i<=18;i++){
-   const z0=-26*i,far=group(scene),near=group(scene),close=group(scene);
+ for(let n=-1;n<=route.length;n++){
+   const i=route[n]??n;
+   const z0=-26*n,far=group(scene),near=group(scene),close=group(scene);
    zones.push({z:z0-5,far,near,close});
    const stems=[],canopy=[],trees=[],cycads=[],patches=[[],[],[],[]],stones=[],debris=[],roots=new Garden();
    const forest=(x,z,h,w)=>{
@@ -138,6 +140,7 @@ export function woodland(scene,floor,bank,tile,time){
    }
    for(let j=0;j<76;j++){
      const z=z0+rand(-18,8),x=bank(z)-rand(.45,1.4);
+     if(i===0&&z<z0-4.5&&z>z0-10)continue;
      if(j%7===0)shoots(roots,x,floor(x,z)-.05,z,rand(.37,1.15));
      if(j%5===0)rock(x,z,rand(.12,.6));
    }
@@ -212,8 +215,8 @@ export function woodland(scene,floor,bank,tile,time){
    for(let j=0;j<m.count;j++){
      const at=16*j,px=state.base[at+12]-x,pz=state.base[at+14]-z;
      const u=Math.min(.84,Math.max(0,(dx*px+dz*pz)/(dx*dx+dz*dz||1)));
-     const ford=target&&Math.abs(target.z+6.25)<.001&&Math.abs(target.x-15.75)<.001&&
-       state.base[at+12]>11.8&&state.base[at+12]<17&&state.base[at+14]<-4.5&&state.base[at+14]>-10;
+     const ford=target&&Math.abs(target.z-roadZ(0)+6.25)<.001&&Math.abs(target.x-bank(target.z))<.2&&
+       state.base[at+12]>11.8&&state.base[at+12]<target.x+1.25&&state.base[at+14]<target.z+1.75&&state.base[at+14]>target.z-3.75;
      const hide=Number(ford||!!target && (px*px+pz*pz<3.85 || (px-u*dx)**2+(pz-u*dz)**2<1.22));
      if(hide===state.hidden[j])continue;
      state.hidden[j]=hide;

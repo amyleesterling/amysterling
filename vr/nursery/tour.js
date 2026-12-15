@@ -1,3 +1,4 @@
+import {route} from './route.js';
 import * as T from 'three';
 import {offerVR} from '../enter.js';
 const $=s=>document.querySelector(s);
@@ -18,13 +19,13 @@ const stops=[
 let index=0,refresh=()=>{};
 function show(i){
  index=(i+stops.length)%stops.length;
- const [pic,place,title,prompt,note,alt]=stops[index];
+ const [pic,place,title,prompt,note,alt]=stops[route[index]];
  window.speechSynthesis?.cancel();
  $('details').open=false;
  $('small').textContent='Little Giants  ·  '+String(index+1).padStart(2,'0')+' / '+stops.length+'  ·  '+place;
  $('h1').textContent=title;$('p').textContent=prompt;$('details div').textContent=note;
  $('header a').href='./?stop='+(index+1);
- $('img').src=pic+(index>=5?'.webp':'.png?v=2');$('img').alt=alt;$('#next').textContent=index===stops.length-1?'Start again ↻':'Next family →';
+ $('img').src=pic+(route[index]>=5?'.webp':'.png?v=2');$('img').alt=alt;$('#next').textContent=index===stops.length-1?'Start again ↻':'Next family →';
  refresh();
 }
 const start=Number(new URLSearchParams(location.search).get('stop'));
@@ -34,7 +35,7 @@ addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(index-1);if(e.key==='
 if(window.speechSynthesis){
  $('#voice').hidden=false;
  $('#voice').onclick=()=>{
-   speechSynthesis.cancel();const s=new SpeechSynthesisUtterance(stops[index].slice(2,5).join('. '));s.lang='en-US';s.rate=.92;speechSynthesis.speak(s);
+   speechSynthesis.cancel();const s=new SpeechSynthesisUtterance(stops[route[index]].slice(2,5).join('. '));s.lang='en-US';s.rate=.92;speechSynthesis.speak(s);
  };
  addEventListener('pagehide',()=>speechSynthesis.cancel());
 }

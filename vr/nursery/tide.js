@@ -9,7 +9,7 @@ const path=new T.CatmullRomCurve3([
 const length=path.getLength();
 const pulse=(u,a,b,c,d)=>smooth(u,a,b)-smooth(u,c,d);
 const sin=Math.sin;
-export const chapters={call:0,rest:4.5,swim:19,visit:18};
+export const chapters={call:0,rest:4.5,swim:19,visit:20.4};
 export function tide(mom,speak){
  const {root,skin,shade,tail,tip}=mom;
  const skull=skin.getObjectByName('Skull');

@@ -1,4 +1,4 @@
-"""Audit the 39 embedded dinosaur skeletons used in the Jeep tour (NumPy)."""
+"""Audit the 40 embedded dinosaur skeletons used in the Jeep tour (NumPy)."""
 from pathlib import Path
 import json
 import struct
@@ -6,7 +6,7 @@ import numpy as np
 
 folder = Path(__file__).parent / 'assets' / 'rigs'
 models = dict(crest=11, chick=15, runner=11, stripe=15, frill=17, calf=21,
-              amber=17, cinnamon=16, pepper=16, honey=16, sorrel=22, pip=22, fern=22)
+              amber=17, cobalt=16, cinnamon=16, pepper=16, honey=16, sorrel=22, pip=22, fern=22)
 
 
 for key in 'stego anky para dilo psitta pachy brachio maia theri deino spino sino micro'.split():

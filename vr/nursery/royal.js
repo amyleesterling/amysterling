@@ -1,7 +1,7 @@
 import {plumage} from './plumage.js?v=down2';
-import {maleModel,beachPlay,watch} from './family_beach.js';
+import {beachPlay,watch} from './family_beach.js?v=plates1';
 import {leap,cycles} from './leap.js?v=giants1';
-import {tide} from './tide.js?v=cobalt1';
+import {tide} from './tide.js?v=plates1';
 import {mouth} from './mouth.js?v=shallows2';
 import * as T from 'three';
 import {group,V,shadow,smooth,mix,add,meshes} from '../cretaceous/field.js';
@@ -91,13 +91,13 @@ function playground(root,rocks,wood,red,dark){
 }
 
 export async function royal(root,load){
- const [amber,cinnamon,pepper,honey,eggs,rocks,wood,soil]=await Promise.all([
-   ...['amber','cinnamon','pepper','honey'].map(k=>load('assets/rigs/'+k)),
+ const [amber,cobalt,cinnamon,pepper,honey,eggs,rocks,wood,soil]=await Promise.all([
+   ...['amber','cobalt','cinnamon','pepper','honey'].map(k=>load('assets/rigs/'+k)),
    load('../cretaceous/assets/nest'),load('assets/rock_moss_set_01'),load('assets/dead_tree_trunk'),
    new T.TextureLoader().loadAsync('assets/soil.webp')
  ]);
  soil.colorSpace=T.SRGBColorSpace;soil.wrapS=soil.wrapT=T.RepeatWrapping;
- const dad=actor(root,maleModel(amber),'Cobalt',4.45,.65);
+ const dad=actor(root,cobalt,'Cobalt',4.86,.65);
  dad.root.visible=false;
  const mom=actor(root,amber,'Amber',4.05,.65);
  const speak=mouth(mom.skin);

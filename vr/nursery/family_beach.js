@@ -4,34 +4,6 @@ import {V,smooth,mix,group} from '../cretaceous/field.js';
 const {sin,cos,PI}=Math;
 const pulse=(u,a,b,c,d)=>smooth(u,a,b)-smooth(u,c,d);
 
-// Reuse the adult bind and texture set. The male has his own skeleton,
-// a broader chest and brow, and a turquoise, copper and gold display pattern.
-export function maleModel(amber){
- const scene=amber.scene.clone(true);
- scene.traverse(m=>{
-   if(!m.isSkinnedMesh)return;
-   const skeleton=m.skeleton.clone();
-   skeleton.bones=skeleton.bones.map(b=>scene.getObjectByName(b.name));
-   m.bind(skeleton,m.bindMatrix);
-   const geo=m.geometry=m.geometry.clone(),p=geo.attributes.position;
-   const colors=[],color=new T.Color();
-   const copper=new T.Color(1.72,.61,.29),teal=new T.Color(.16,2.13,3.93),gold=new T.Color(2.04,1.51,.45);
-   for(let j=0;j<p.count;j++){
-     const x=p.getX(j),y=p.getY(j),z=p.getZ(j);
-     const chest=smooth(y,.39,.62)*(1-smooth(z,.48,.74));
-     p.setX(j,x*(1+.11*chest+.054*smooth(y,.8,.95)));
-     const band=sin(26*z+3.4*sin(7*y)+x*1.8);
-     color.copy(copper).lerp(teal,smooth(band,-.52,.23)*smooth(y,.46,.77))
-       .lerp(gold,smooth(y,.77,.9)*smooth(z,.52,.82))
-       .lerp(teal,smooth(z,.71,.88)*(1-smooth(y,.77,.85)));
-     colors.push(color.r,color.g,color.b);
-   }
-   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-   m.material=m.material.clone();m.material.vertexColors=true;
- });
- return {scene};
-}
-
 // Carry the gaze between the viewer and the young. Body turns take part
 // of the yaw so the neck never has to rotate through a half circle.
 export function watch(mom,viewer,t,age,onBeach,rest=0){
@@ -95,8 +67,8 @@ export function beachPlay(root,red,dark,dad){
      dad.root.visible=true;
      const enter=smooth(u,15.6,23.8),turn=smooth(u,26,30),exit=smooth(u,30,38.8);
      const weight=pulse(u,15.6,17,22.5,23.8)+.52*pulse(u,26,26.6,29.4,30)+pulse(u,30,31,37.5,38.8);
-     walk(dad,t,-14.5+12.36*(enter-exit),-2.28-.16*cos(u),1.34-2.72*turn,
-       12.36*(enter+exit)/(4.45*.65)+turn*2,weight,-.76*(1-2*turn),.086+.14*sin(t*.93),.099*sin(t*1.18));
+     walk(dad,t,-14.5+12.36*(enter-exit),-2.28-.16*cos(u),1.36-2.72*turn,
+       12.36*(enter+exit)/(dad.skin.scale.y*.65)+turn*2,weight,-.76*(1-2*turn),.086+.14*sin(t*.93),.099*sin(t*1.18));
    }
  };
 }

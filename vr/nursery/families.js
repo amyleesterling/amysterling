@@ -1,4 +1,5 @@
-import {follow} from './follow.js?v=giants1';
+import {roadZ} from './route.js';
+import {follow} from './follow.js?v=plates1';
 import {additions} from './floodplain.js';
 import {crossing} from './crossing.js';
 import {raptors} from './raptors.js';
@@ -7,7 +8,7 @@ import {gaitFor} from './legs.js?v=cobalt1';
 import {encounter,strides} from './arrival.js?v=steps';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=giants1';
+import {royal} from './royal.js?v=plates1';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
@@ -120,7 +121,7 @@ export async function build(i){
    ticks.push(sculpt(root,models[0],spec.pair[0],strides[i],...spec.adult),sculpt(root,models[1],spec.pair[1],strides[i],...spec.young,true));
  }
  root.rotation.y=-.64;
- root.position.set(Math.sin(.64)*spec.distance,0,-26*i-Math.cos(.64)*spec.distance);
+ root.position.set(Math.sin(.64)*spec.distance,0,roadZ(i)-Math.cos(.64)*spec.distance);
  if(spec.key)return crossing(root,load,spec);
  if(i===4)return raptors(root,load);
  if(i===3)return royal(root,load);

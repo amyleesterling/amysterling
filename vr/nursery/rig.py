@@ -8,6 +8,8 @@ assets = Path(__file__).parent / 'assets'
 # Hip, tail, neck base, middle neck, atlas (z,y), leg y levels, limb z coordinates.
 # Coordinates in standing heights, measured from the tip of each animal's tail.
 rex = {
+    'cobalt': (1.49,1.03,(1.81,.695),(1.94,.746),(2.065,.804),
+               (.487,.222,.060,.391),[(1.535,1.60,1.665),(1.422,1.363,1.342)]),
     'amber': (1.14,.78,(1.49,.69),(1.61,.74),(1.74,.78),
               (.445,.22,.056,.365),[(1.19,1.25,1.36),(1.045,.92,.94)]),
     'cinnamon': (1.05,.76,(1.32,.56),(1.38,.655),(1.415,.745),
@@ -37,6 +39,7 @@ fits = {
 # Add a forward knee under the feathered thigh and a hinge at the toe pads.
 # Values are knee elevation, forward bow from the hip-hock line, toe offset.
 articulated = {
+    'cobalt': (.338,.094,.076),
     'amber': (.31,.067,.077),
     'cinnamon': (.245,.049,.074), 'pepper': (.246,.046,.069),
     'honey': (.25,.052,.07), 'chick': (.208,.034,.052),
@@ -100,7 +103,7 @@ def rig(name,fit):
     # Keep the entire cranium (including beak, horns and crest) on one transform.
     if name in rex:
         # Cut across the cervical axis below the jaw, isolating the short arms.
-        adult = name=='amber'
+        adult = name in ('amber','cobalt')
         slope = .16 if adult else .54
         s = z+slope*(y-atlas[1])
         cut = atlas[0] - (.014 if adult else .046)
@@ -108,7 +111,7 @@ def rig(name,fit):
         if adult:
             # The underside of the snout is lower than the tops of the arms.
             # The arm mask must end at the neck, well behind the jaw joint.
-            gate = np.maximum(gate,smooth(z,1.69,1.79))
+            gate = np.maximum(gate,smooth(z,atlas[0]-.05,atlas[0]+.05))
         a,b,c = [smooth(s,cut-d-.108,cut-d)*gate for d in (.189,.10,0)]
     elif len(rows)==4:
         s = z+.24*(y-.53)
@@ -169,7 +172,7 @@ def rig(name,fit):
         if len(rows)==4:
             high=smooth(y,knee-.052,knee+.054)
             low=1-smooth(y,foot+.007,foot+.068)
-        if name=='amber':
+        if name in ('amber','cobalt'):
             # Claw roots extend above the ankle. Keep the whole toe box
             # rigid with the foot, tapering only around the metatarsus.
             pad_mask = smooth(z-f,.005,.057)

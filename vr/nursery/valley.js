@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';
-import {woodland} from './woodland.js?v=cobalt1';
+import {woodland} from './woodland.js?v=plates1';
 import {impressions} from './tracks.js';
 import {air} from './air.js?v=vales1';
 
@@ -51,7 +51,7 @@ function terrain(scene,time){
    uniform sampler2D litter,relief,grain,mud,prints,sunrise;
    float track(vec2 q){
      float stop=clamp(floor((q.y+6.)/26.),0.,17.);
-     float size=stop<.5?.42:stop<1.5?.48:stop<2.5?.62:stop<3.5?.74:.29;
+     float size=stop<.5?.66:stop==5.?.42:stop<1.5?.48:stop<2.5?.62:stop<3.5?.74:.29;
      float gap=size*1.64;
      float z=q.y-stop*26.;
      float n=floor(z/gap+.5);
@@ -75,7 +75,7 @@ function terrain(scene,time){
      float bed=mottling(q*.65+vec2(9.7,1.4))+.06*sin(q.x*3.+q.y);
      float wet=smoothstep(.42,.71,bed+.11*road);
      float station=clamp(floor((q.y+6.)/26.),0.,17.);
-     float range=station<.5?4.5:station<1.5?5.65:station<2.5?8.65:station<3.5?10.8:4.62;
+     float range=station<.5?9.6:station==5.?4.5:station<1.5?5.65:station<2.5?8.65:station<3.5?10.8:4.62;
      vec2 local=q-vec2(.597*range,station*26.+.802*range);
      vec2 basin=mat2(.802,.597,-.597,.802)*local;
      float hollow=length((basin-vec2(-1.37,-.05))*vec2(.97,2.03));

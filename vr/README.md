@@ -1,5 +1,7 @@
 # OTHER LIVES · VR project handoff
 
+[Little Giants development handoff](nursery/HANDOFF.md) covers the current tour order, models, animation and release checks.
+
 [Open the VR collection](https://amysterling.org/VR) · [Ride the dinosaur Jeep](https://amysterling.org/vr/nursery/) · [Browse the 3D models](https://interactive-worlds-two.vercel.app/inventory/#families)
 
 **Start here if you’re taking over development.** This [VR directory](https://github.com/amyleesterling/amysterling/tree/main/vr) is the main home of OTHER LIVES. Explore the live tour, inspect the current code and check the asset inventory before replacing anything. The next priorities are dinosaur realism and a comfortable Jeep ride in WebXR.
@@ -38,12 +40,12 @@ Each stop depicts a separate reconstructed habitat. Colors and family behavior a
 
 | Stop | Family | Models in the tour |
 | --- | --- | --- |
-| 1 | Corythoraptor mother and blue chick | [crest](nursery/assets/rigs/crest.glb) and [chick](nursery/assets/rigs/chick.glb) |
+| 1 | [Stegosaurus](https://amysterling.org/vr/nursery/?stop=1) | [Larger animal](nursery/assets/rigs/stego.glb) and [young](nursery/assets/rigs/stegokid.glb) |
 | 2 | Ornithomimus mother and striped juvenile | [runner](nursery/assets/rigs/runner.glb) and [stripe](nursery/assets/rigs/stripe.glb) |
 | 3 | Triceratops mother and calf | [frill](nursery/assets/rigs/frill.glb) and [calf](nursery/assets/rigs/calf.glb) |
-| 4 | [T. rex at the beach](https://amysterling.org/vr/nursery/?stop=4&view=beach) | [Amber](nursery/assets/rigs/amber.glb), [Cinnamon](nursery/assets/rigs/cinnamon.glb), [Pepper](nursery/assets/rigs/pepper.glb) and [Honey](nursery/assets/rigs/honey.glb) |
+| 4 | [T. rex at the beach](https://amysterling.org/vr/nursery/?stop=4&view=beach) | [Amber](nursery/assets/rigs/amber.glb), [Cobalt](nursery/assets/rigs/cobalt.glb), [Cinnamon](nursery/assets/rigs/cinnamon.glb), [Pepper](nursery/assets/rigs/pepper.glb) and [Honey](nursery/assets/rigs/honey.glb) |
 | 5 | [Velociraptor practice jumps](https://amysterling.org/vr/nursery/?stop=5&view=chicks) | [Sorrel](nursery/assets/rigs/sorrel.glb), [Fern](nursery/assets/rigs/fern.glb) and [Pip](nursery/assets/rigs/pip.glb) |
-| 6 | [Stegosaurus](https://amysterling.org/vr/nursery/?stop=6) | [Larger animal](nursery/assets/rigs/stego.glb) and [young](nursery/assets/rigs/stegokid.glb) |
+| 6 | Corythoraptor mother and blue chick | [crest](nursery/assets/rigs/crest.glb) and [chick](nursery/assets/rigs/chick.glb) |
 | 7 | [Ankylosaurus](https://amysterling.org/vr/nursery/?stop=7) | [Larger animal](nursery/assets/rigs/anky.glb) and [young](nursery/assets/rigs/ankykid.glb) |
 | 8 | [Parasaurolophus](https://amysterling.org/vr/nursery/?stop=8) | [Larger animal](nursery/assets/rigs/para.glb) and [young](nursery/assets/rigs/parakid.glb) |
 | 9 | [Dilophosaurus](https://amysterling.org/vr/nursery/?stop=9) | [Larger animal](nursery/assets/rigs/dilo.glb) and [young](nursery/assets/rigs/dilokid.glb) |
@@ -57,7 +59,7 @@ Each stop depicts a separate reconstructed habitat. Colors and family behavior a
 | 17 | [Sinosauropteryx](https://amysterling.org/vr/nursery/?stop=17) | [Larger animal](nursery/assets/rigs/sino.glb) and [young](nursery/assets/rigs/sinokid.glb) |
 | 18 | [Microraptor](https://amysterling.org/vr/nursery/?stop=18) | [Larger animal](nursery/assets/rigs/micro.glb) and [young](nursery/assets/rigs/microkid.glb) |
 
-### Stops 6 through 18
+### Stops 1 and 7 through 18
 
 [Blender sources](https://github.com/amyleesterling/the-animal-game/tree/other-lives/floodplain-blender/blender) · [Meshy originals](https://github.com/amyleesterling/the-animal-game/tree/other-lives/floodplain/models) · [Generation records](https://github.com/amyleesterling/the-animal-game/actions/runs/49581700817)
 
@@ -89,11 +91,11 @@ The [initial generation](https://github.com/amyleesterling/the-animal-game/actio
 
 The Jeep stays at world scale. [families.js](nursery/families.js) enlarges each family together with its props so the nuzzle, nest and stream stay aligned. The scale factors are visual staging choices. [ride.js](nursery/ride.js) sets the viewing angles for the Jeep and beach. When adjusting scale, verify the landing heights and run the jump checks below.
 
-At [Corythoraptor River](https://amysterling.org/vr/nursery/?stop=1&view=river) wait for both animals to catch up. [follow.js](nursery/follow.js) stages the approach. Triceratops shoulder weights live in rig.py and foreleg flexion in legs.js.
+At [Corythoraptor River](https://amysterling.org/vr/nursery/?stop=6&view=river) wait for both animals to catch up. [follow.js](nursery/follow.js) stages the approach. Triceratops shoulder weights live in rig.py and foreleg flexion in legs.js.
 
 ### Amber and her three young
 
-On the shore Cinnamon investigates shells and Pepper runs along the water. [Dad](https://amysterling.org/vr/nursery/?stop=4&view=visit) cues Cobalt’s entrance from the left. He is an independently animated variant of Amber with a broader profile and teal and copper coloring. [family_beach.js](nursery/family_beach.js) also controls Amber’s gaze. **Exit beach** is an ordinary link back to the forest and works independently of the animation loop.
+On the shore Cinnamon investigates shells and Pepper runs along the water. [Dad](https://amysterling.org/vr/nursery/?stop=4&view=visit) cues Cobalt’s entrance from the left. He has a [separate model and rig](nursery/assets/rigs/cobalt.glb), a blue back, gold spots and an orange throat. His standing height is 20% greater than Amber’s. [family_beach.js](nursery/family_beach.js) also controls Amber’s gaze. **Exit beach** is an ordinary link back to the forest and works independently of the animation loop.
 
 For the babies, [down.py](nursery/down.py) smooths the original surface during rigging. [plumage.js](nursery/plumage.js) adds short curved strands with the same skin weights as their roots. Inspect the eyes, crown, shoulder and tail in side light after changing a model.
 
@@ -115,13 +117,13 @@ The beach loops every 39 seconds. [Call](https://amysterling.org/vr/nursery/?sto
 
 ## Late Cretaceous landscape
 
-[![Corythoraptor mother and chick seen from the Jeep among tree ferns](nursery/forest-preview.jpg)](https://amysterling.org/vr/nursery/)
+[![Corythoraptor mother and chick seen from the Jeep among tree ferns](nursery/forest-preview.jpg)](https://amysterling.org/vr/nursery/?stop=6)
 
 The 18 clearings share a reconstructed floodplain. [Valley](nursery/valley.js) blends scanned soil and leaf litter, lights the scene and shades the water using a dawn panorama. [Woodland](nursery/woodland.js) places the trees, rocks, logs and bankside horsetails. [Understory](nursery/understory.js) builds curved fern fronds and fallen leaves. The [shared botany module](cretaceous/botany.js) supplies tree ferns and cycads with a lighter mesh option for the Jeep route.
 
 Modern scans serve as visual analogues for Late Cretaceous vegetation. See **Help → Credits** for the Poly Haven sources. The mirror uses a fixed landscape texture. When changing plant placement, check the mobile view, ground teleport, side and baby cameras as well as the moving Jeep. Test performance on a physical headset before drawing conclusions from desktop render statistics.
 
-**Watch the families** — At the first two stops, the mothers plant each foot in turn as they walk toward their young. The Triceratops calf’s wandering loop curves toward the Jeep to clear its mother’s feet. Tap **Jeep** while seated to replay the startle, dash behind the mother and walk back. **Baby** starts a close-up of the youngster exploring. The babies take short walks and pause to look around between encounters. At [Triceratops](https://amysterling.org/vr/nursery/?stop=3), Mom takes a brisk stride toward the Jeep, then lowers her beak as the calf lifts its nose to nuzzle her. Tap **Baby** to replay the greeting up close. [Reunion](nursery/reunion.js) times the greeting using the scale of the two rigged models. These encounters are imagined behaviors. Pinch or use the mouse wheel to zoom up to 4× in a browser. Tap the zoom indicator to reset. [Zoom](nursery/zoom.js) leaves headset optics unchanged.
+**Watch the families** — At stops 2 and 6, the mothers plant each foot in turn as they walk toward their young. The Triceratops calf’s wandering loop curves toward the Jeep to clear its mother’s feet. Tap **Jeep** while seated to replay the startle, dash behind the mother and walk back. **Baby** starts a close-up of the youngster exploring. The babies take short walks and pause to look around between encounters. At [Triceratops](https://amysterling.org/vr/nursery/?stop=3), Mom takes a brisk stride toward the Jeep, then lowers her beak as the calf lifts its nose to nuzzle her. Tap **Baby** to replay the greeting up close. [Reunion](nursery/reunion.js) times the greeting using the scale of the two rigged models. These encounters are imagined behaviors. Pinch or use the mouse wheel to zoom up to 4× in a browser. Tap the zoom indicator to reset. [Zoom](nursery/zoom.js) leaves headset optics unchanged.
 
 **River and sound** — At any stop choose **River** and drag to look along the shallows. Use **Jeep** to return. Forest sound starts with the first interaction. **Sound** toggles it. With headphones you can hear where the river, vegetation and distant calls are as you turn. The calls are synthesized interpretations. The VR dashboard includes both controls.
 
@@ -140,7 +142,7 @@ python3 -m http.server 8000
 Open [the local tour](http://localhost:8000/vr/nursery/) and [the local collection](http://localhost:8000/vr/). Use an HTTPS deployment for headset testing. A headset’s localhost points to the headset itself.
 
 - [ride.js](nursery/ride.js) controls driving, camera positions, orbiting, teleportation, loading and transitions. [jeep.js](nursery/jeep.js) builds the cabin and [valley.js](nursery/valley.js) builds the landscape.
-- [families.js](nursery/families.js) defines the stops and drives the skeletons. Web-sized source meshes remain in assets. The tour loads [39 skinned GLBs](nursery/assets/rigs) with linked leg joints, two neck joints and a separate skull. The first ten use JavaScript animation. Rebuild those with `python vr/nursery/rig.py` from the repository root with NumPy installed. Run `python vr/nursery/check_rigs.py` to validate all 39 embedded skins. [Legs](nursery/legs.js) uses inverse kinematics with fixed limb lengths. The young bipeds have separate knee, hock, foot and toe motion. The Triceratops calf has four independent toe hinges. Cinnamon and Pepper transfer weight between six alternating foot placements per turn. Their leaps have a crouch, a ballistic arc with tucked legs and a bent-knee landing. Recheck both foot heights on the log and rock if changing either prop. [Arrival](nursery/arrival.js) sets the timing and paths for each family. Refit the landmarks if the geometry changes. [animals.js](cretaceous/animals.js) supplies the T. rex hatchling and nest behavior. Only the separate original Cretaceous encounter uses AnimalAnimator’s adult and Mint’s baby. The Jeep tour uses Honey’s own rig in the half shell.
+- [families.js](nursery/families.js) defines the stops and drives the skeletons. Web-sized source meshes remain in assets. The tour loads [40 skinned GLBs](nursery/assets/rigs) with linked leg joints, two neck joints and a separate skull. Eleven use JavaScript animation. Rebuild those with `python vr/nursery/rig.py` from the repository root with NumPy installed. Run `python vr/nursery/check_rigs.py` to validate all 39 embedded skins. [Legs](nursery/legs.js) uses inverse kinematics with fixed limb lengths. The young bipeds have separate knee, hock, foot and toe motion. The Triceratops calf has four independent toe hinges. Cinnamon and Pepper transfer weight between six alternating foot placements per turn. Their leaps have a crouch, a ballistic arc with tucked legs and a bent-knee landing. Recheck both foot heights on the log and rock if changing either prop. [Arrival](nursery/arrival.js) sets the timing and paths for each family. Refit the landmarks if the geometry changes. [animals.js](cretaceous/animals.js) supplies the T. rex hatchling and nest behavior. Only the separate original Cretaceous encounter uses AnimalAnimator’s adult and Mint’s baby. The Jeep tour uses Honey’s own rig in the half shell.
 - [enter.js](enter.js) handles WebXR entry. [cockpit.js](nursery/cockpit.js) handles the in-world dashboard, controller rays, grip and pinch input. Keep the immersive controls usable without desktop overlays.
 - Preserve realistic scale and grounded feet. Inspect limbs, folded wings, joints, posture, eyes and faces from both sides, front and rear. Check every close-up for clipping. Improve blinking, weight shifts and affectionate interactions as the rigs evolve.
 - Keep browser, touch and Quest controls working together. Retain instant travel and avoid forced head turns. Profile texture memory, draw calls, geometry and frame rate on Quest before increasing scene complexity.

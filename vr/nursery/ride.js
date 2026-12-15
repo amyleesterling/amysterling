@@ -1,13 +1,14 @@
+import {route,slot,roadZ} from './route.js';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {offerVR} from '../enter.js';
-import {valley,bank} from './valley.js?v=cobalt1';
-import {chapters} from './tide.js?v=cobalt1';
+import {valley,bank} from './valley.js?v=plates1';
+import {chapters} from './tide.js?v=plates1';
 import {soundscape} from './sound.js?v=cobalt1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=giants1';
+import {build,stops} from './families.js?v=plates1';
 import {cockpit} from './cockpit.js';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -25,7 +26,7 @@ const ring=new T.Mesh(new T.RingGeometry(.17,.21,40),new T.MeshBasicMaterial({co
 ring.rotation.x=-Math.PI/2;scene.add(ring);
 const veil=new T.Mesh(new T.SphereGeometry(.23,16,10),new T.MeshBasicMaterial({color:0x071914,transparent:true,depthTest:false,side:T.BackSide,fog:false}));
 veil.renderOrder=1000;rig.add(veil);
-let i=0,t=0,crack=Infinity,view='jeep',busy=true,trip=null,fade=null,angle=0,radius=0,pitch=0;
+let i=route[0],t=0,crack=Infinity,view='jeep',busy=true,trip=null,fade=null,angle=0,radius=0,pitch=0;
 let instant=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let target=V(),pointer=null,hover=null;
 let coast=false,follow=false;
@@ -39,15 +40,15 @@ function get(k){
 }
 function status(msg=''){$('aside').hidden=!msg;$('aside').textContent=msg}
 function sync(){
- $('header a').href='guide.html?stop='+(i+1);
+ $('header a').href='guide.html?stop='+(slot(i)+1);
  $('#choose').disabled=busy;
- const title=(i+1)+' / '+stops.length+'   ·   '+spec().title;
- $('small').textContent='Stop '+String(i+1).padStart(2,'0')+' / '+stops.length+'   ·   '+spec().place;
+ const title=(slot(i)+1)+' / '+stops.length+'   ·   '+spec().title;
+ $('small').textContent='Stop '+String(slot(i)+1).padStart(2,'0')+' / '+stops.length+'   ·   '+spec().place;
  $('h1').textContent=$('h3').textContent=spec().title;
  $('#fact').textContent=spec().fact;
  $('#tip').textContent=view==='river'?(i===0?'Tap River to replay their walk  ·  Jeep to return':i===3?'Amber and her young  ·  Drag to look around':'Drag to look along the bank  ·  Tap Jeep to return'):view==='jeep'?'Pinch or scroll to zoom  ·  Tap Jeep to replay':'Drag to orbit  ·  Tap Jeep to return';
- $('#next').textContent=i===stops.length-1?'Restart ↻':'Next stop →';
- $('#back').disabled=busy||i===0;
+ $('#next').textContent=slot(i)===stops.length-1?'Restart ↻':'Next stop →';
+ $('#back').disabled=busy||slot(i)===0;
  $('#river').textContent=i===3?'Beach':'River';
  $('#baby').textContent=i===3?'Play':i===4?'Chicks':'Baby';
  $('#moments').hidden=!coast;$('#leave').hidden=!coast;
@@ -60,8 +61,8 @@ function sync(){
  if(coast)list.push(['call','Call'],['rest','Rest'],['swim','Swim'],['visit','Dad']);
  list.push(['sound',$('#sound').getAttribute('aria-pressed')==='true'?'Mute':'Sound']);
  list.push(['motion',instant?'Instant':'Drive']);
- if(i)list.push(['back','Back']);
- list.push(['next',i===stops.length-1?'Restart':'Next']);
+ if(slot(i)>0)list.push(['back','Back']);
+ list.push(['next',slot(i)===stops.length-1?'Restart':'Next']);
  for(const b of document.querySelectorAll('nav button,#next'))b.disabled=busy;
  dash.set(busy?$('aside').textContent:title,busy?[]:list);
 }
@@ -129,8 +130,9 @@ function place(mode,point){
    rig.position.copy(local(-1.23,1.78/root.scale.y,8.36));
  }else if(mode==='river'&&i===0){
    loaded[0].river(t);
-   rig.position.set(17.07,1.04,-2.54);
-   target.set(15.75,.68,-6.25);
+   const z=roadZ(i),dx=bank(z-6.25)-bank(-6.25);
+   rig.position.set(17.07+dx,1.04,z-2.54);
+   target.set(15.75+dx,.68,z-6.25);
  }else if(mode==='river'){
    const z=car.position.z-4;
    rig.position.set(bank(z)-1.38,1.21,z);
@@ -163,12 +165,12 @@ function jump(mode,p){
 }
 function arrive(k){
  i=k;trip=null;busy=false;crack=Infinity;loaded[i].arrive(t);
- car.position.z=-26*i;
+ car.position.z=roadZ(i);
  loaded.forEach((o,j)=>o.root.visible=j===i);
  status();place('jeep');
  // Retain only neighboring new stops on memory-constrained phones.
  loaded.forEach((o,j)=>{
-   if(Math.abs(j-i)<=1)return;
+   if(Math.abs(slot(j)-slot(i))<=1)return;
    scene.remove(o.root);
    if(o.dispose)o.dispose();
    else{
@@ -188,12 +190,12 @@ function arrive(k){
 
 }
 async function travel(k){
- if(k<0||busy||fade)return;
+ if(!Number.isInteger(k)||k<0||busy||fade)return;
  busy=true;window.speechSynthesis?.cancel();
  status('Finding '+stops[k].title+'…');sync();
  try{
    await get(k);
-   const drive=!instant&&k===i+1;
+   const drive=!instant&&slot(k)===slot(i)+1;
    function start(){
      if(!drive)return arrive(k);
      status('Driving to '+stops[k].title+'…');place('jeep');
@@ -228,7 +230,7 @@ const actions={sound:()=>{
      $('#sound').setAttribute('aria-pressed',String(active));
      $('#sound').textContent=active?'Sound on':'Sound off';sync();
    }catch{$('#sound').textContent='No audio'}
- },next:()=>travel((i+1)%stops.length),back:()=>travel(i-1),motion:()=>{instant=!instant;sync()},
+ },next:()=>travel(route[(slot(i)+1)%route.length]),back:()=>travel(route[slot(i)-1]),motion:()=>{instant=!instant;sync()},
  cycle:()=>jump(view==='jeep'?'baby':view==='baby'?'side':'jeep')};
 for(const id of ['jeep','baby','side','river','hatch'])actions[id]=()=>jump(id);
 function replay(key){
@@ -299,7 +301,7 @@ new IntersectionObserver(([entry])=>{onscreen=entry.isIntersecting;audio.setVisi
 // Navigation stays available even if a mobile GPU loses the WebGL context.
 function recover(){
  const a=document.createElement('a');
- a.href='./?stop='+(i+1);a.textContent='Reload at the Jeep';a.style.color='white';
+ a.href='./?stop='+(slot(i)+1);a.textContent='Reload at the Jeep';a.style.color='white';
  status('3D paused. ');$('aside').append(a);
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();recover()});
@@ -317,7 +319,7 @@ renderer.setAnimationLoop(()=>{
  veil.visible=!!fade;
  if(trip){
    const u=Math.min(1,(t-trip.start)/5.6),f=smooth(u),bend=Math.sin(Math.PI*u)**2;
-   rig.position.z=car.position.z=-26*(i+f);
+   rig.position.z=car.position.z=-26*(slot(i)+f);
    if(!xr()){
      rig.rotation.y=mix(jeepYaw(i),jeepYaw(trip.k),f)*(1-bend);
      pitch=mix(trip.pitch,-.12,bend);
@@ -342,20 +344,21 @@ renderer.setAnimationLoop(()=>{
  renderer.render(scene,camera);
 });
 const picker=$('#stops');
-stops.forEach(({title},k)=>{
+route.forEach((k,n)=>{
+ const {title}=stops[k];
  const btn=document.createElement('button');
- btn.textContent=String(k+1).padStart(2,'0')+'   '+title;
+ btn.textContent=String(n+1).padStart(2,'0')+'   '+title;
  btn.onclick=()=>{picker.close();if(i!==k)travel(k)};
  $('#stops div').append(btn);
 });
 $('#choose').onclick=()=>{
- [...picker.querySelectorAll('div button')].forEach((btn,k)=>btn.setAttribute('aria-pressed',k===i));
+ [...picker.querySelectorAll('div button')].forEach((btn,k)=>btn.setAttribute('aria-pressed',route[k]===i));
  picker.showModal();
 };
 sync();
 const query=new URLSearchParams(location.search);
 const requested=Number(query.get('stop'));
-const first=Number.isInteger(requested)&&requested>=1&&requested<=stops.length?requested-1:0;
+const first=route[Number.isInteger(requested)&&requested>=1&&requested<=route.length?requested-1:0];
 get(first).then(()=>{
  arrive(first);
  if(first===0&&query.get('view')==='river')place('river');

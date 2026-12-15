@@ -1,0 +1,49 @@
+# Little Giants · Dinosaur VR handoff
+
+Start in [the Jeep](https://amysterling.org/vr/nursery/) or [visit Cobalt on the beach](https://amysterling.org/vr/nursery/?stop=4&view=visit). This is a browser and WebXR family safari for OTHER LIVES. The live source is [amyleesterling/amysterling on main](https://github.com/amyleesterling/amysterling/tree/main/vr/nursery). The [VR guide](../README.md) has the full roster, per-model links, controls and asset credits.
+
+## What matters to Amy
+
+Keep it gentle and close to the animals. The adults should tower above the Jeep. Babies have soft down, expressive faces, correct limbs and grounded feet. Give them things to do, like nuzzling, chasing a dragonfly, exploring shells or following their parent. No predation. Colors and family behavior are artistic interpretations. Keep fossil claims separate. Inspect the moving models from both sides and at phone size.
+
+## Where to look first
+
+| Stop | Encounter | Check |
+| --- | --- | --- |
+| [1](https://amysterling.org/vr/nursery/?stop=1) | Stegosaurus | Default opening. Two young splash in front of the adult. Next goes to Ornithomimus. |
+| [3](https://amysterling.org/vr/nursery/?stop=3) | Triceratops | Watch the front legs as Mom approaches. Baby replays the nuzzle. |
+| [4](https://amysterling.org/vr/nursery/?stop=4&view=play) | Tyrannosaurus rex | Cinnamon jumps onto the log and Pepper onto the rock. Hatch reveals Honey. |
+| [4 · Beach](https://amysterling.org/vr/nursery/?stop=4&view=visit) | Cobalt and Amber | Dad comes from the left while Amber swims. Check the turn near 28 seconds. Call opens Amber’s jaw. Exit beach returns to the forest. |
+| [5](https://amysterling.org/vr/nursery/?stop=5&view=chicks) | Velociraptor | Watch the two chicks practice jumps. |
+| [6](https://amysterling.org/vr/nursery/?stop=6&view=river) | Corythoraptor | Wait six seconds for the mother and chick at the water. Tap River to replay. |
+
+[route.js](route.js) maps the 18 public stop numbers to stable internal IDs. Stegosaurus is ID 5 at slot 0. Corythoraptor is ID 0 at slot 5. Use slot(id) for numbering and roadZ(id) for positions. Keep the Jeep, dashboard, guide, river, scenery and deep links in sync. The field guide uses [tour.js](tour.js). The main tour uses [ride.js](ride.js).
+
+## Models and animation
+
+- [families.js](families.js) loads skinned GLBs and scales whole encounters relative to the Jeep. Rex is 1.34×, Triceratops 1.32×, Stegosaurus 1.27×. The group includes landing props. Keep gravity in world units in [leap.js](leap.js).
+- [Cobalt](assets/rigs/cobalt.glb) has his own 16-joint rig and PBR textures. His model height is 4.86 local units versus Amber’s 4.05. Keep his blue back, turquoise cheeks, gold spotting and orange throat. [Reference and raw GLB](https://github.com/amyleesterling/the-animal-game/tree/other-lives/cobalt-display-source). The older muted design and striped Amber clone are retired. His jaw is fixed. Only Amber has an articulated jaw.
+- [royal.js](royal.js) builds the family. [family_beach.js](family_beach.js) controls Cobalt, Amber’s gaze and the chicks’ shore behavior. [tide.js](tide.js) controls the 39-second loop. Coordinate changes with [surf.js](surf.js), [shore.js](shore.js) and the camera in ride.js.
+- [rig.py](rig.py) fits skeletons from the source meshes in assets. [jaw.py](jaw.py) follows Amber’s lip seam. [down.py](down.py) smooths the juveniles and [plumage.js](plumage.js) binds short strands to the skeleton. [legs.js](legs.js) solves limb motion. [reunion.js](reunion.js) stages the Triceratops greeting.
+- [Blender source files](https://github.com/amyleesterling/the-animal-game/tree/other-lives/floodplain-blender/blender) cover Stegosaurus and stops 7–18. See [flood_rig.py](flood_rig.py) and [crossing.js](crossing.js) for export and playback. Siblings can share a mesh with independent skeletons.
+
+## Run and verify
+
+From the site repository root with Python and NumPy installed, run
+
+```sh
+python vr/nursery/check_rigs.py
+python -m http.server 8000
+```
+
+Open [the local tour](http://localhost:8000/vr/nursery/). In its browser console run `await import('./check_jumps.js')` to sample four jumps against the log and rock. To rebuild only Cobalt after editing his fit, run `python -c 'import rig; rig.rig("cobalt",rig.fits["cobalt"])'` from vr/nursery. Serve the repository root because the tour shares Three.js, assets and WebXR helpers with other VR pages.
+
+The rig audit covers 40 files. Chromium checks covered the opening encounter, Next and Back, the relocated river and all 18 guide entries. Physical Quest and iPhone Safari validation remains open. Amy reported a beach freeze. Retest repeated Beach, Dad, Swim, Exit beach, and Stops transitions on a phone. Monitor GPU memory, context loss and frame time. The independent exit link helps recovery. A browser pass alone cannot rule out the device issue.
+
+When publishing, check other work on main, update module version strings in importers, watch the GitHub Pages deployment, and verify served HTML, JS and GLBs match the commit. Avoid overwriting unrelated VR projects.
+
+## Credits and related work
+
+The recent 1,000-credit Meshy allocation covered 120 for Velociraptors, 780 for the next 26 models and 60 for two Cobalt versions. That leaves **40 of this allocation**. The account balance may differ. [Muted run](https://github.com/amyleesterling/the-animal-game/actions/runs/49593371146) and [display run](https://github.com/amyleesterling/the-animal-game/actions/runs/49593813015). Keep API credentials in GitHub Actions. Retrieve existing models before considering another paid generation.
+
+[Cheetah and living-animal handoff](https://github.com/amyleesterling/interactive-worlds/blob/main/safari/HANDOFF.md) · [Unicorn world](../unicorn/README.md)

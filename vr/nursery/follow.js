@@ -1,16 +1,17 @@
+import {roadZ} from './route.js';
 import * as T from 'three';
 import {V,smooth} from '../cretaceous/field.js';
-import {bank,floor} from './valley.js?v=cobalt1';
+import {bank,floor} from './valley.js?v=plates1';
 
 // The fade covers the long walk from the clearing. In view, mother and
 // chick pick their way down two separate paths to the edge of the water.
 export function follow(parent,height,stride,young){
- const end=young?-5.48:-6.94;
+ const z0=roadZ(0),end=z0+(young?-5.48:-6.94);
  const x=bank(end)+(young?.074:.275);
- const path=new T.CatmullRomCurve3((young?
-   [[12.2,-7.62],[13.54,-6.22],[14.7,-5.44],[x,end]]:
-   [[12.41,-9.42],[13.74,-8.36],[15.07,-7.43],[x,end]]
- ).map(([a,b])=>V(a,0,b)));
+ const waypoints=young?
+   [[12.2,-7.62],[13.54,-6.22],[14.7,-5.44],[x,end-z0]]:
+   [[12.41,-9.42],[13.74,-8.36],[15.07,-7.43],[x,end-z0]];
+ const path=new T.CatmullRomCurve3(waypoints.map(([a,b])=>V(a,0,b+z0)));
  const length=path.getLength();
  const ring=new T.Mesh(new T.RingGeometry(.93,1,40),new T.MeshBasicMaterial({
    transparent:true,depthWrite:false,color:0xf1f9eb,side:T.DoubleSide
