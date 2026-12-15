@@ -3,10 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Little Giants · A dinosaur family safari</title>
-<link rel="stylesheet" href="ride.css?v=stride2">
+<link rel="stylesheet" href="ride.css?v=vales1">
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
 <canvas id="world" aria-label="Dinosaur safari. Pinch to zoom. Drag to look around, tap the ground to move or use the viewpoint buttons."></canvas>
-<header><span>Little Giants</span><a href="guide.html">Field guide</a><button id="sound" aria-pressed="false">Sound off</button><button id="help">Help</button><button hidden id="vr">Enter VR</button></header>
+<header><span>Little Giants</span><a href="guide.html">Field guide</a><button id="choose" aria-haspopup="dialog">Stops</button><button id="sound" aria-pressed="false">Sound off</button><button id="help">Help</button><button hidden id="vr">Enter VR</button></header>
 <button id="scale" hidden aria-label="Reset zoom"></button>
 <aside role="status">Finding the first family…</aside>
 <footer>
@@ -21,7 +21,7 @@
 <button id="motion">Travel · Drive</button> <button id="listen">Listen</button>
 <h3></h3><p id="fact"></p><p>Each stop imagines a separate habitat. Colors and family behavior are reconstructions.</p>
 <details><summary>Credits</summary>
-<p>Ten original dinosaur models created with OpenAI images and Meshy, rigged for this tour. Built with <a href="../cretaceous/assets/THREE-LICENSE.txt">Three.js</a>.</p>
+<p>Thirty-nine original dinosaur models created with OpenAI images and Meshy, rigged for this tour. Built with <a href="../cretaceous/assets/THREE-LICENSE.txt">Three.js</a>.</p>
     <p>The separate <a href="../cretaceous/">original nest encounter</a> uses the Tyrannosaurus rex 3D model by <a href="https://animalanimator.com/free-3d-animated-t-rex-reference/">AnimalAnimator.com</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Scaled, relit and posed with the idle animation.</p>
     <p>Public domain assets across the two encounters include <a href="https://www.innerscene.com/tools/library/3d-parts/dinosaur-nest-with-8-eggs-3c046ee9">Innerscene’s nest and eggs</a>, Mint’s <a href="https://mint.gg/free-3d-models/baby-tyrannosaurus-rex">baby T. rex</a> and <a href="https://polyhaven.com/a/fern_02">Poly Haven ferns</a> and terrain textures.</p>
 <p>Tree ferns, cycads, horsetails and conifers represent Late Cretaceous plant groups. Modern scans stand in for some plants and ground surfaces. The river reflects an illustrated dawn panorama.</p>
@@ -34,5 +34,6 @@
 <a href="https://polyhaven.com/a/dead_tree_trunk">fallen timber</a>.</p>
 <p>New forest models created with OpenAI reference images and Meshy. The beach uses <a href="https://polyhaven.com/a/coast_sand_01">Coast Sand 01</a>. Additional CC0 surfaces from Poly Haven include <a href="https://polyhaven.com/a/mud_forest">forest mud</a> and <a href="https://polyhaven.com/a/river_small_rocks">river gravel</a>. The tracks, mist, insects and sounds are artistic reconstructions.</p>
 </details><p><a href="../" target="_top">Explore more VR worlds ↗</a></p></dialog>
-<script type="module" src="ride.js?v=raptor1"></script>
+<dialog id="stops"><form method="dialog"><button>Close</button></form><h2>Choose a stop</h2><div></div></dialog>
+<script type="module" src="ride.js?v=vales1"></script>
 </html>

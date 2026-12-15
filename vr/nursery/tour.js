@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {offerVR} from '../enter.js';
 const $=s=>document.querySelector(s);
+import {additions} from './floodplain.js';
 const stops=[
  ['crest','China','Corythoraptor','One chick is still wearing its eggshell. Can you find the tiny crest on the other one?',
  'A tall hollow crest survives on a skull from southern China. Related dinosaurs have been found brooding eggs. The blue feathers and this family scene are imagined.','A blue crested dinosaur beside two chicks and a nest of eggs'],
@@ -11,7 +12,8 @@ const stops=[
  ['rex','North America','Tyrannosaurus rex','Can you spot the dragonfly Cinnamon is chasing? Pepper watches from a rock while Honey peeks out of the shell.',
  'Fossils show that young T. rex had more slender builds than adults. The down, colors and family play are artistic interpretations.', 'Amber watches three youngsters at the beach, one leaping after a dragonfly, one on a rock and one in an egg'],
  ['raptors','Mongolia','Velociraptor','How do the chicks balance? Watch Pip spread both wings, then look for Fern’s smaller hop.',
- 'Quill knobs on a forearm fossil from Mongolia show that Velociraptor had long feathers on its arms. The colors and this family lesson are imagined.','A feathered mother with blue-green wing feathers watches two striped chicks practice jumping']
+ 'Quill knobs on a forearm fossil from Mongolia show that Velociraptor had long feathers on its arms. The colors and this family lesson are imagined.','A feathered mother with blue-green wing feathers watches two striped chicks practice jumping'],
+ ...additions.map(s=>['portraits/'+s.key,s.place,s.title,s.prompt,s.note+' Colors and behavior are imagined.',s.title+' character study'])
 ];
 let index=0,refresh=()=>{};
 function show(i){
@@ -19,10 +21,10 @@ function show(i){
  const [pic,place,title,prompt,note,alt]=stops[index];
  window.speechSynthesis?.cancel();
  $('details').open=false;
- $('small').textContent='Little Giants  ·  0'+(index+1)+' / 0'+stops.length+'  ·  '+place;
+ $('small').textContent='Little Giants  ·  '+String(index+1).padStart(2,'0')+' / '+stops.length+'  ·  '+place;
  $('h1').textContent=title;$('p').textContent=prompt;$('details div').textContent=note;
  $('header a').href='./?stop='+(index+1);
- $('img').src=pic+'.png?v=2';$('img').alt=alt;$('#next').textContent=index===stops.length-1?'Start again ↻':'Next family →';
+ $('img').src=pic+(index>=5?'.webp':'.png?v=2');$('img').alt=alt;$('#next').textContent=index===stops.length-1?'Start again ↻':'Next family →';
  refresh();
 }
 const start=Number(new URLSearchParams(location.search).get('stop'));

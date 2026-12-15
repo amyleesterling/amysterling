@@ -29,11 +29,11 @@ export function air(scene,time){
   }`});
  const beam=new T.CylinderGeometry(.22,1,16,14,1,true);
  const axis=V(-11,14,6).normalize();
- for(let k=0;k<5;k++){
+ for(let k=0;k<18;k++){
    const z=-26*k;
    for(let j=0;j<10;j++){
      const m=new T.Mesh(beam,sunbeam),w=rand(.27,1.21);
-     m.position.set(2+j*1.59,0,z-6-5*Math.sin(j*3.69+k));if(j<3)m.position.set(5.3+j*.87,0,z-4.85-k*1.6);
+     m.position.set(2+j*1.59,0,z-6-5*Math.sin(j*3.69+k));if(j<3)m.position.set(5.3+j*.87,0,z-4.85-(k%5)*1.6);
      m.position.addScaledVector(axis,7.1);
      m.quaternion.setFromUnitVectors(V(0,1,0),axis);m.scale.set(w,1,w);
      scene.add(m);shafts.push(m);
@@ -46,7 +46,7 @@ export function air(scene,time){
    }
  }
  const coords=new Float32Array(1150*3);
- for(let i=0;i<coords.length;i+=3)coords.set([rand(-7,19),rand(.17,5),rand(-101,10)],i);
+ for(let i=0;i<coords.length;i+=3)coords.set([rand(-7,19),rand(.17,5),rand(-36,36)],i);
  const dust=new T.BufferGeometry();dust.setAttribute('position',new T.BufferAttribute(coords,3));
  const pollen=new T.Points(dust,new T.PointsMaterial({size:.037,map:halo([[0,1],[.25,.85],[1,0]]),
   color:0xffdf86,opacity:.78,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
@@ -73,7 +73,7 @@ export function air(scene,time){
      f.m.position.x=f.x+2.4*Math.sin(t*.117+i);
      f.m.material.opacity=.26*T.MathUtils.smoothstep(d,9,17);f.m.visible=d<48;
    }
-   pollen.position.set(1.2*Math.sin(t*.27),.23*Math.sin(t*.86),1.4*Math.cos(t*.32));
+   pollen.position.set(1.2*Math.sin(t*.27),.23*Math.sin(t*.86),z+1.4*Math.cos(t*.32));
    for(const [i,{insect,hinges}] of flies.entries()){
      const a=t*(.67+i*.14)+i*2.1,base=-26*Math.round((-z-4)/26);
      insect.position.set((i===2?16:4)+2.5*Math.sin(a),.84+.24*Math.cos(a*3),base-3.9+1.4*Math.sin(2*a));

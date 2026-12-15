@@ -1,13 +1,13 @@
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {offerVR} from '../enter.js';
-import {valley,bank} from './valley.js?v=raptor1';
+import {valley,bank} from './valley.js?v=vales1';
 import {chapters} from './tide.js?v=stride2';
-import {soundscape} from './sound.js?v=raptor1';
+import {soundscape} from './sound.js?v=vales1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=raptor1';
+import {build,stops} from './families.js?v=vales1';
 import {cockpit} from './cockpit.js';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -40,8 +40,9 @@ function get(k){
 function status(msg=''){$('aside').hidden=!msg;$('aside').textContent=msg}
 function sync(){
  $('header a').href='guide.html?stop='+(i+1);
+ $('#choose').disabled=busy;
  const title=(i+1)+' / '+stops.length+'   ·   '+spec().title;
- $('small').textContent='Stop 0'+(i+1)+' / 0'+stops.length+'   ·   '+spec().place;
+ $('small').textContent='Stop '+String(i+1).padStart(2,'0')+' / '+stops.length+'   ·   '+spec().place;
  $('h1').textContent=$('h3').textContent=spec().title;
  $('#fact').textContent=spec().fact;
  $('#tip').textContent=view==='river'?(i===3?'Amber and her young  ·  Drag to look around':'Drag to look along the bank  ·  Tap Jeep to return'):view==='jeep'?'Pinch or scroll to zoom  ·  Tap Jeep to replay':'Drag to orbit  ·  Tap Jeep to return';
@@ -84,10 +85,22 @@ function place(mode,point){
  const [h,x,z]=young;
  car.visible=mode==='jeep';
  target=local(0,adult[0]*.43,0);
+ if(spec().key==='micro')target=local(0,1.8,0);
+ if(spec().key==='brachio')target=local(0,4.58,0);
  if(mode==='jeep')rig.position.set(0,2.12,car.position.z);
  if(mode==='baby'){
    loaded[i].settle(t);
-   if(i===3){
+   if(spec().key){
+     const fly=spec().key==='micro';
+     target=local(fly?0:x,fly?1.62:h*.64,fly?0:z);
+     rig.position.copy(local(fly?0:x,fly?1.38:Math.max(xr()?1:.38,h*.85),fly?5.9:z+Math.max(1.52,h*3.24)));
+     if(spec().key==='pachy'){
+       target=local(0,.68,0);rig.position.copy(local(0,1.23,5.7));
+     }
+     if(spec().key==='maia'){
+       target=local(.78,.21,bz);rig.position.copy(local(.78,.94,bz+2.25));
+     }
+   }else if(i===3){
      target=local(1.22,.89,1.7);rig.position.copy(local(1.28,1.19,4.61));
    }else if(i===4){
      target=local(-.32,.36,.38);rig.position.copy(local(-.58,xr()?1.1:.57,2.54));
@@ -122,6 +135,7 @@ function resize(){
  if(xr())return;
  camera.aspect=innerWidth/innerHeight;
  camera.fov=Math.min(93,Math.max(view==='jeep'?47:52,2*Math.atan(.49/camera.aspect)*180/Math.PI));
+ if(spec().key==='brachio'&&view==='jeep')camera.fov=Math.max(61,camera.fov);
  camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
 }
 function blink(fn){fade={start:t,fn}}
@@ -135,7 +149,13 @@ function arrive(k){
  i=k;trip=null;busy=false;crack=Infinity;loaded[i].arrive(t);
  car.position.z=-26*i;
  loaded.forEach((o,j)=>o.root.visible=j===i);
- status();place('jeep');if(i<stops.length-1)get(i+1).catch(()=>{});
+ status();place('jeep');
+ // Retain only neighboring new stops on memory-constrained phones.
+ loaded.forEach((o,j)=>{
+   if(j<5||Math.abs(j-i)<=1)return;
+   scene.remove(o.root);o.dispose();delete loaded[j];delete cache[j];
+ });
+ if(i<4)get(i+1).catch(()=>{});
 }
 async function travel(k){
  if(k<0||busy||fade)return;
@@ -204,7 +224,7 @@ $('#listen').onclick=()=>{
 };
 window.addEventListener('pagehide',()=>window.speechSynthesis?.cancel());
 window.onkeydown=e=>{
- if($('dialog').open)return;
+ if(document.querySelector('dialog[open]'))return;
  if(e.key==='ArrowRight')actions.next();
  if(e.key==='ArrowLeft')actions.back();
 };
@@ -282,12 +302,24 @@ renderer.setAnimationLoop(()=>{
  audio.tick(xr()?renderer.xr.getCamera():camera,i,bank,coast?loaded[3].sound:null,i===4?loaded[i]?.cycle:null);
  renderer.render(scene,camera);
 });
+const picker=$('#stops');
+stops.forEach(({title},k)=>{
+ const btn=document.createElement('button');
+ btn.textContent=String(k+1).padStart(2,'0')+'   '+title;
+ btn.onclick=()=>{picker.close();if(i!==k)travel(k)};
+ $('#stops div').append(btn);
+});
+$('#choose').onclick=()=>{
+ [...picker.querySelectorAll('div button')].forEach((btn,k)=>btn.setAttribute('aria-pressed',k===i));
+ picker.showModal();
+};
 sync();
 const query=new URLSearchParams(location.search);
 const requested=Number(query.get('stop'));
 const first=Number.isInteger(requested)&&requested>=1&&requested<=stops.length?requested-1:0;
 get(first).then(()=>{
  arrive(first);
+ if(first>=5&&query.get('view')==='baby')place('baby');
  if(first===4&&query.get('view')==='chicks')place('baby');
  if(first===3){
    const mode=new Map([['hatch','hatch'],['beach','river'],['play','baby']]).get(query.get('view'));

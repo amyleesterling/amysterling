@@ -1,3 +1,5 @@
+import {additions} from './floodplain.js';
+import {crossing} from './crossing.js';
 import {raptors} from './raptors.js';
 import {duration,reunion} from './reunion.js';
 import {gaitFor} from './legs.js?v=stride2';
@@ -74,7 +76,7 @@ export const stops=[
  {title:'Tyrannosaurus rex',place:'North America',adult:[4.05],young:[.98,1.26,1.7],distance:10.8,
  fact:'Watch Cinnamon chase a dragonfly and Pepper hop onto a rock. Tap Hatch to meet Honey or Beach to join Amber and her family at the water’s edge. We know very little about Tyrannosaurus nests. The egg, the hatchling and the mother watching over them are imagined.'},
  {title:'Velociraptor',place:'Mongolia',adult:[1.15],young:[.365,-.23,.71],distance:4.62,
- fact:'Watch Pip open both wings for balance. Can you spot Fern jumping a moment later? Quill knobs on a Velociraptor forearm from Mongolia show that long feathers attached there. We imagined their colors and how the chicks might practice together.'}
+ fact:'Watch Pip open both wings for balance. Can you spot Fern jumping a moment later? Quill knobs on a Velociraptor forearm from Mongolia show that long feathers attached there. We imagined their colors and how the chicks might practice together.'},...additions
 ];
 export async function build(i){
  const spec=stops[i],root=new T.Group(),ticks=[];
@@ -84,6 +86,7 @@ export async function build(i){
  }
  root.rotation.y=-.64;
  root.position.set(Math.sin(.64)*spec.distance,0,-26*i-Math.cos(.64)*spec.distance);
+ if(spec.key)return crossing(root,load,spec);
  if(i===4)return raptors(root,load);
  if(i===3)return royal(root,load);
  const sample=encounter(i,spec.young);

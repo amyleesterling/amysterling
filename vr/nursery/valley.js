@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';
-import {woodland} from './woodland.js?v=raptor1';
+import {woodland} from './woodland.js?v=vales1';
 import {impressions} from './tracks.js';
-import {air} from './air.js?v=raptor1';
+import {air} from './air.js?v=vales1';
 
 const {sin,cos,abs}=Math;
 const textures=new T.TextureLoader();
@@ -25,8 +25,8 @@ function floor(x,z){
 // Two scanned surfaces share a tangent frame. Break up the boundary between
 // leafy humus and exposed sediment with the same mask for colour and relief.
 function terrain(scene,time){
- const geo=new T.PlaneGeometry(88,172,106,210);
- geo.rotateX(-Math.PI/2);geo.translate(6,0,-55);
+ const geo=new T.PlaneGeometry(88,510,106,624);
+ geo.rotateX(-Math.PI/2);geo.translate(6,0,-224);
  const p=geo.attributes.position,colors=[];
  for(let j=0;j<p.count;j++){
    const x=p.getX(j),z=p.getZ(j),d=x-bank(z);
@@ -50,7 +50,7 @@ function terrain(scene,time){
    s.fragmentShader=`varying vec2 ground;
    uniform sampler2D litter,relief,grain,mud,prints,sunrise;
    float track(vec2 q){
-     float stop=clamp(floor((q.y+6.)/26.),0.,4.);
+     float stop=clamp(floor((q.y+6.)/26.),0.,17.);
      float size=stop<.5?.42:stop<1.5?.48:stop<2.5?.62:stop<3.5?.74:.29;
      float gap=size*1.64;
      float z=q.y-stop*26.;
@@ -74,7 +74,7 @@ function terrain(scene,time){
      vec3 light=mix(vec3(.38,.48,.52),vec3(1.35,1.2,.95),shade);
      float bed=mottling(q*.65+vec2(9.7,1.4))+.06*sin(q.x*3.+q.y);
      float wet=smoothstep(.42,.71,bed+.11*road);
-     float station=clamp(floor((q.y+6.)/26.),0.,4.);
+     float station=clamp(floor((q.y+6.)/26.),0.,17.);
      float range=station<.5?4.5:station<1.5?5.65:station<2.5?8.65:station<3.5?10.8:4.62;
      vec2 local=q-vec2(.597*range,station*26.+.802*range);
      vec2 basin=mat2(.802,.597,-.597,.802)*local;
@@ -105,6 +105,13 @@ function terrain(scene,time){
    `);
  };
  add(scene,geo,mat,false,true);
+ // The geometry is indexed row by row, starting at the north end of the map.
+ // Draw only the area within fog range, including the ground behind the Jeep.
+ return z=>{
+   const row=Math.round((31-z)*624/510);
+   const start=Math.max(0,row-114),end=Math.min(624,row+114);
+   geo.setDrawRange(636*start,636*(end-start));
+ };
 }
 
 // The distant landscape is projected at infinity. Only the river samples its
@@ -169,8 +176,8 @@ function river(scene,time){
     }`});
  }
  const sky=add(scene,new T.SphereGeometry(150,36,22),surface(false),false,false);
- const water=add(scene,new T.PlaneGeometry(21,170),surface(true),false,false);
- water.rotation.x=-Math.PI/2;water.position.set(23,-.085,-55);
+ const water=add(scene,new T.PlaneGeometry(21,510),surface(true),false,false);
+ water.rotation.x=-Math.PI/2;water.position.set(23,-.085,-224);
  return sky;
 }
 
@@ -183,11 +190,11 @@ export function valley(scene,renderer){
  scene.add(sun,sun.target,new T.HemisphereLight(0xe6f5ff,0xd9b79b,1.69));
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  const sky=river(scene,time);
- terrain(scene,time);
+ const ground=terrain(scene,time);
  const animate=woodland(scene,floor,bank,tile,time),haze=air(scene,time);
  return (t,x,z,target)=>{
    time.value=t;
-   sky.position.set(x,1.7,z);
+   ground(z);sky.position.set(x,1.7,z);
    sun.target.position.set(x,0,z-3);sun.position.set(x-11,14,z+3);
    animate(t,x,z,target);haze(t,x,z);
  };

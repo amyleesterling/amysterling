@@ -25,3 +25,7 @@ header,footer{gap:5px}button,header a{padding:11px 13px;font-size:13px}footer{fl
 #moments button{padding:8px 15px;background:#183c3ccf;border-color:#ffefcf91;color:#fff6de;font-size:13px}
 #moments button:hover,#moments button:focus-visible{background:#fff6de;color:#143531}
 @media(max-height:480px){#moments{position:absolute;right:3vw;bottom:65px}#moments button{padding:6px 10px}}
+#stops div{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));clear:both}
+#stops div button{text-align:left;font-size:14px;padding:11px;white-space:pre}
+#stops div button[aria-pressed=true]{background:#ffda81;color:#16332e}
+@media(max-width:440px){h1{font-size:clamp(24px,7.5vw,32px)}small{font-size:10px}header:has(#vr:not([hidden])) button,header:has(#vr:not([hidden])) a{padding-inline:5px;font-size:11px}}

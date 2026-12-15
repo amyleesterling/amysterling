@@ -1,4 +1,4 @@
-"""Audit the thirteen embedded dinosaur skeletons used in the Jeep tour (NumPy)."""
+"""Audit the 39 embedded dinosaur skeletons used in the Jeep tour (NumPy)."""
 from pathlib import Path
 import json
 import struct
@@ -8,6 +8,10 @@ folder = Path(__file__).parent / 'assets' / 'rigs'
 models = dict(crest=11, chick=15, runner=11, stripe=15, frill=17, calf=21,
               amber=17, cinnamon=16, pepper=16, honey=16, sorrel=22, pip=22, fern=22)
 
+
+for key in 'stego anky para dilo psitta pachy brachio maia theri deino spino sino micro'.split():
+    count=14 if key=='micro' else 26 if key in ('stego','anky','maia','brachio') else 20
+    models[key]=models[key+'kid']=count
 
 def verify(name, count):
     data = (folder / (name + '.glb')).read_bytes()
@@ -31,6 +35,13 @@ def verify(name, count):
     assert weights.shape == joints.shape and joints.max() < count, name
     names = {doc['nodes'][i]['name'] for i in bones}
     feet={'LFoot','RFoot'} if count==22 else {'HindLFoot','HindRFoot'}
+    if count in (14,20,26):
+        assert len(doc['animations'])==1
+        clip=doc['animations'][0]
+        tracked={channel['target']['node'] for channel in clip['channels']}
+        assert set(bones)<=tracked, name
+        if count==14:feet={'LWing','RWing','LHind','RHind'}
+        if count==26:feet.update({'ForeLFoot','ForeRFoot'})
     assert {'Skull','UpperNeck','Tail'} | feet <= names, name
     if count==22:
         assert len(doc['animations'])==1

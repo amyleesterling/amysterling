@@ -1,3 +1,4 @@
+import {additions} from './floodplain.js';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {C,V,TAU,group,rand,Garden,meshes,batch} from '../cretaceous/field.js';
@@ -64,7 +65,7 @@ export function woodland(scene,floor,bank,tile,time){
  }));
  const ferns=plant('../cretaceous/assets/fern').then(ms=>ms.map(m=>{breeze(m.material,time);return m}));
  // Repeat the riverbank in short sections so distant plants can leave the draw list.
- for(let i=-1;i<=5;i++){
+ for(let i=-1;i<=18;i++){
    const z0=-26*i,far=group(scene),near=group(scene),close=group(scene);
    zones.push({z:z0-5,far,near,close});
    const stems=[],canopy=[],trees=[],cycads=[],patches=[[],[],[],[]],stones=[],debris=[],roots=new Garden();
@@ -98,9 +99,9 @@ export function woodland(scene,floor,bank,tile,time){
    }
    // Frame each family in its own local coordinates. Keep a window across
    // the river for the runners and open space directly in front of the nest.
-   const d=[4.5,5.65,8.65,10.8,4.62][i]||6;
+   const d=[4.5,5.65,8.65,10.8,4.62][i]||additions[i-5]?.distance||6;
    const local=(x,z)=>[.597*(d-z)+.802*x,z0-.802*(d-z)+.597*x];
-   const width=[2.35,3.38,4.35,5.65,2.32][i]||3;
+   const width=[2.35,3.38,4.35,5.65,2.32][i]||d*.55;
    for(const side of [-1,1]){
      const [x,z]=local(side*(width+1.7),-2.55);
      if(x>2&&x<14&&i!==1)forest(x,z,rand(10,17),rand(.27,.56));
@@ -114,7 +115,7 @@ export function woodland(scene,floor,bank,tile,time){
      }
    }
    for(let j=0;j<47;j++){
-     const [x,z]=local(rand(-width-1.6,width+1.6),rand(-4.8,-1.72));
+     const [x,z]=local(rand(-width-1.6,width+1.6),rand(-5.4,i>4?-3.6:-1.72));
      if(x<1.85||x>14.45)continue;
      const scale=i===1?.53:i===3?.84:1;
      if(j%2===0)fern(x,z,rand(1.15,3.24)*scale,j/2);
@@ -148,7 +149,7 @@ export function woodland(scene,floor,bank,tile,time){
      stems.push([x,h*.5-.28,z,[.29,h,.29],j,'#806953']);
      canopy.push([x,0,z,[h*.25,h,h*.25],j,'#86a17d']);
    }
-   if(i>=0&&i<5){
+   if(i>=0&&i<18){
      const places=[[],[],[]];
      function specimen(k,x,z,h,rotation){
        if(x>1.85&&x<14.7||x< -2.25)places[k].push([x,floor(x,z)-.036*h,z,h,rotation,'#f2ebce']);

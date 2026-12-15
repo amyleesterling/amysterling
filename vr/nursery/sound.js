@@ -1,3 +1,4 @@
+import {additions} from './floodplain.js';
 import {surf} from './surf.js?v=stride2';
 import * as T from 'three';
 
@@ -57,15 +58,15 @@ export function soundscape(){
  }
  function call(z,i){
    const p=source((Math.random()>.5?1:-1)*(7+Math.random()*8),1.7,z-9+Math.random()*16,5);
-   const hz=[520,340,103,67,620][i]*(.91+Math.random()*.21);
-   const duration=(i<2||i===4)?.39:1.94;
+   const hz=([520,340,103,67,620][i]??additions[i-5].hz)*(.91+Math.random()*.21);
+   const duration=(hz>240)?.39:1.94;
    for(let j=0;j<3;j++){
      const osc=ctx.createOscillator(),amp=ctx.createGain(),f=hz*(j+1),start=ctx.currentTime+.025;
      osc.type='sine';osc.frequency.setValueAtTime(f*.83,start);
      osc.frequency.exponentialRampToValueAtTime(f*1.27,start+duration*.38);
      osc.frequency.exponentialRampToValueAtTime(f*.69,start+duration);
      amp.gain.setValueAtTime(.0001,start);
-     amp.gain.exponentialRampToValueAtTime(((i<2||i===4)?.064:.154)/(j+1),start+.18*duration);
+     amp.gain.exponentialRampToValueAtTime(((hz>240)?.064:.154)/(j+1),start+.18*duration);
      amp.gain.exponentialRampToValueAtTime(.0001,start+duration);
      osc.connect(amp).connect(p);osc.start(start);osc.stop(start+duration+.04);
      if(j===2)osc.onended=()=>p.disconnect();
@@ -114,7 +115,7 @@ export function soundscape(){
      if(beach)return;
      river.setPosition(bank(z)+1,.1,z-1.7);canopy.setPosition(-3.8,4,z+1);
      if(ctx.currentTime>=trill){chorus(z);trill=ctx.currentTime+1.44+Math.random()*3.13}
-     if(ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
+     if(ctx.currentTime>=next){call(z,index);next=ctx.currentTime+(index===7?2.6:5.5)+Math.random()*6}
    }
  };
 }
