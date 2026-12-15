@@ -29,7 +29,7 @@ export function air(scene,time){
   }`});
  const beam=new T.CylinderGeometry(.22,1,16,14,1,true);
  const axis=V(-11,14,6).normalize();
- for(let k=0;k<4;k++){
+ for(let k=0;k<5;k++){
    const z=-26*k;
    for(let j=0;j<10;j++){
      const m=new T.Mesh(beam,sunbeam),w=rand(.27,1.21);

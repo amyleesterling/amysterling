@@ -1,4 +1,4 @@
-"""Audit the ten embedded dinosaur skeletons used in the Jeep tour (NumPy)."""
+"""Audit the thirteen embedded dinosaur skeletons used in the Jeep tour (NumPy)."""
 from pathlib import Path
 import json
 import struct
@@ -6,7 +6,7 @@ import numpy as np
 
 folder = Path(__file__).parent / 'assets' / 'rigs'
 models = dict(crest=11, chick=15, runner=11, stripe=15, frill=17, calf=21,
-              amber=17, cinnamon=16, pepper=16, honey=16)
+              amber=17, cinnamon=16, pepper=16, honey=16, sorrel=22, pip=22, fern=22)
 
 
 def verify(name, count):
@@ -19,7 +19,9 @@ def verify(name, count):
         a = doc['accessors'][attrs[key]]
         v = doc['bufferViews'][a['bufferView']]
         offset = 28 + size + v.get('byteOffset', 0) + a.get('byteOffset', 0)
-        return np.ndarray((a['count'], width), dtype, data, offset)
+        item=np.dtype(dtype).itemsize
+        return np.ndarray((a['count'], width), dtype, data, offset,
+                          strides=(v.get('byteStride',width*item),item))
 
     joints, weights = read('JOINTS_0', 'u1'), read('WEIGHTS_0', '<f')
     bones = doc['skins'][0]['joints']
@@ -28,7 +30,19 @@ def verify(name, count):
     assert np.allclose(weights.sum(axis=1), 1) and weights.min() >= 0, name
     assert weights.shape == joints.shape and joints.max() < count, name
     names = {doc['nodes'][i]['name'] for i in bones}
-    assert {'Skull', 'UpperNeck', 'Tail', 'HindLFoot', 'HindRFoot'} <= names, name
+    feet={'LFoot','RFoot'} if count==22 else {'HindLFoot','HindRFoot'}
+    assert {'Skull','UpperNeck','Tail'} | feet <= names, name
+    if count==22:
+        assert len(doc['animations'])==1
+        clip=doc['animations'][0]
+        tracked={channel['target']['node'] for channel in clip['channels']}
+        assert set(bones)<=tracked
+        for side in 'LR':
+            for parts in [('Thigh','Shin','Hock','Foot','Toes'),('Wing','Forearm','Fan')]:
+                chain=[next(i for i in bones if doc['nodes'][i]['name']==side+part) for part in parts]
+                assert all(b in doc['nodes'][a]['children'] for a,b in zip(chain,chain[1:]))
+        clock=doc['accessors'][clip['samplers'][0]['input']]
+        assert abs(clock['max'][0]-clock['min'][0]-8)<.001
     if name=='amber':
         skull, jaw = [next(i for i in bones if doc['nodes'][i]['name']==key) for key in ('Skull','Jaw')]
         assert jaw in doc['nodes'][skull]['children']

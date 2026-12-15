@@ -1,13 +1,13 @@
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {offerVR} from '../enter.js';
-import {valley,bank} from './valley.js?v=rain1';
+import {valley,bank} from './valley.js?v=raptor1';
 import {chapters} from './tide.js?v=stride2';
-import {soundscape} from './sound.js?v=stride2';
+import {soundscape} from './sound.js?v=raptor1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=stride2';
+import {build,stops} from './families.js?v=raptor1';
 import {cockpit} from './cockpit.js';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -40,27 +40,27 @@ function get(k){
 function status(msg=''){$('aside').hidden=!msg;$('aside').textContent=msg}
 function sync(){
  $('header a').href='guide.html?stop='+(i+1);
- const title=(i+1)+' / 4   ·   '+spec().title;
- $('small').textContent='Stop 0'+(i+1)+' / 04   ·   '+spec().place;
+ const title=(i+1)+' / '+stops.length+'   ·   '+spec().title;
+ $('small').textContent='Stop 0'+(i+1)+' / 0'+stops.length+'   ·   '+spec().place;
  $('h1').textContent=$('h3').textContent=spec().title;
  $('#fact').textContent=spec().fact;
  $('#tip').textContent=view==='river'?(i===3?'Amber and her young  ·  Drag to look around':'Drag to look along the bank  ·  Tap Jeep to return'):view==='jeep'?'Pinch or scroll to zoom  ·  Tap Jeep to replay':'Drag to orbit  ·  Tap Jeep to return';
- $('#next').textContent=i===3?'Restart ↻':'Next stop →';
+ $('#next').textContent=i===stops.length-1?'Restart ↻':'Next stop →';
  $('#back').disabled=busy||i===0;
  $('#river').textContent=i===3?'Beach':'River';
- $('#baby').textContent=i===3?'Play':'Baby';
+ $('#baby').textContent=i===3?'Play':i===4?'Chicks':'Baby';
  $('#moments').hidden=!coast;
  $('#hatch').hidden=i!==3;
  $('#hatch').setAttribute('aria-pressed',String(view==='hatch'));
  $('#motion').textContent=instant?'Travel · Instant':'Travel · Drive';
- const list=[['jeep','Jeep'],['baby',i===3?'Play':'Baby'],['side','Side'],['river',i===3?'Beach':'River']];
+ const list=[['jeep','Jeep'],['baby',i===3?'Play':i===4?'Chicks':'Baby'],['side','Side'],['river',i===3?'Beach':'River']];
  for(const [key] of list)$('#'+key).setAttribute('aria-pressed',key===view);
  if(i===3)list.push(['hatch','Hatch']);
  if(coast)list.push(['call','Call'],['rest','Rest'],['swim','Swim']);
  list.push(['sound',$('#sound').getAttribute('aria-pressed')==='true'?'Mute':'Sound']);
  list.push(['motion',instant?'Instant':'Drive']);
  if(i)list.push(['back','Back']);
- list.push(['next',i===3?'Restart':'Next']);
+ list.push(['next',i===stops.length-1?'Restart':'Next']);
  for(const b of document.querySelectorAll('nav button,#next'))b.disabled=busy;
  dash.set(busy?$('aside').textContent:title,busy?[]:list);
 }
@@ -89,6 +89,8 @@ function place(mode,point){
    loaded[i].settle(t);
    if(i===3){
      target=local(1.22,.89,1.7);rig.position.copy(local(1.28,1.19,4.61));
+   }else if(i===4){
+     target=local(-.32,.36,.38);rig.position.copy(local(-.58,xr()?1.1:.57,2.54));
    }else if(i===2){
      target=local(-1.72,1.08,.77);
      rig.position.copy(local(-1.72,1.24,5.49));
@@ -133,7 +135,7 @@ function arrive(k){
  i=k;trip=null;busy=false;crack=Infinity;loaded[i].arrive(t);
  car.position.z=-26*i;
  loaded.forEach((o,j)=>o.root.visible=j===i);
- status();place('jeep');if(i<3)get(i+1).catch(()=>{});
+ status();place('jeep');if(i<stops.length-1)get(i+1).catch(()=>{});
 }
 async function travel(k){
  if(k<0||busy||fade)return;
@@ -176,7 +178,7 @@ const actions={sound:()=>{
      $('#sound').setAttribute('aria-pressed',String(active));
      $('#sound').textContent=active?'Sound on':'Sound off';sync();
    }catch{$('#sound').textContent='No audio'}
- },next:()=>travel((i+1)%4),back:()=>travel(i-1),motion:()=>{instant=!instant;sync()},
+ },next:()=>travel((i+1)%stops.length),back:()=>travel(i-1),motion:()=>{instant=!instant;sync()},
  cycle:()=>jump(view==='jeep'?'baby':view==='baby'?'side':'jeep')};
 for(const id of ['jeep','baby','side','river','hatch'])actions[id]=()=>jump(id);
 function replay(key){
@@ -277,7 +279,7 @@ renderer.setAnimationLoop(()=>{
  }
  const p=dash.tick()??(!xr()&&hover);
  ring.visible=!!p&&!busy&&!fade;if(p)ring.position.copy(p);
- audio.tick(xr()?renderer.xr.getCamera():camera,i,bank,coast?loaded[3].sound:null);
+ audio.tick(xr()?renderer.xr.getCamera():camera,i,bank,coast?loaded[3].sound:null,i===4?loaded[i]?.cycle:null);
  renderer.render(scene,camera);
 });
 sync();
@@ -286,6 +288,7 @@ const requested=Number(query.get('stop'));
 const first=Number.isInteger(requested)&&requested>=1&&requested<=stops.length?requested-1:0;
 get(first).then(()=>{
  arrive(first);
+ if(first===4&&query.get('view')==='chicks')place('baby');
  if(first===3){
    const mode=new Map([['hatch','hatch'],['beach','river'],['play','baby']]).get(query.get('view'));
    if(mode)place(mode);

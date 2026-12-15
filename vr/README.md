@@ -11,7 +11,7 @@ The goal is to feel present with a family of animals. Give the young soft, expre
 | Experience | Source and purpose |
 | --- | --- |
 | [VR collection](https://amysterling.org/vr/) | [index.html](index.html) and [worlds.js](worlds.js) switch among worlds. Keep the [neuroscience section](https://amysterling.org/vr/#brain) connected to [What Is a Brain?](https://whatisabrain.com/) for more interactives. |
-| [Little Giants](https://amysterling.org/vr/nursery/) | [nursery/](nursery/) contains the four-stop Jeep safari and [illustrated field guide](https://amysterling.org/vr/nursery/guide.html). |
+| [Little Giants](https://amysterling.org/vr/nursery/) | [nursery/](nursery/) contains the five-stop Jeep safari and [illustrated field guide](https://amysterling.org/vr/nursery/guide.html). |
 | [Ancient Egypt](https://amysterling.org/vr/egypt/) | [Sophie’s Time Machine](egypt/README.md) visits Giza in a mix of walkable 3D spaces and interactive stills. |
 | [Cloudberry Vale](https://amysterling.org/vr/unicorn/) | [unicorn/](unicorn/README.md) is home to twelve unicorns across seven habitats. |
 | [Cretaceous hatchling](https://amysterling.org/vr/cretaceous/) | [cretaceous/](cretaceous/) supplies the standalone encounter, shared Three.js files, T. rex family and nest. |
@@ -42,6 +42,15 @@ Each stop depicts a separate reconstructed habitat. Colors and family behavior a
 | 2 | Ornithomimus mother and striped juvenile | [runner](nursery/assets/rigs/runner.glb) and [stripe](nursery/assets/rigs/stripe.glb) |
 | 3 | Triceratops mother and calf | [frill](nursery/assets/rigs/frill.glb) and [calf](nursery/assets/rigs/calf.glb) |
 | 4 | [T. rex at the beach](https://amysterling.org/vr/nursery/?stop=4&view=beach) | [Amber](nursery/assets/rigs/amber.glb), [Cinnamon](nursery/assets/rigs/cinnamon.glb), [Pepper](nursery/assets/rigs/pepper.glb) and [Honey](nursery/assets/rigs/honey.glb) |
+| 5 | [Velociraptor practice jumps](https://amysterling.org/vr/nursery/?stop=5&view=chicks) | [Sorrel](nursery/assets/rigs/sorrel.glb), [Fern](nursery/assets/rigs/fern.glb) and [Pip](nursery/assets/rigs/pip.glb) |
+
+### Velociraptor
+
+[Editable Blender files](https://github.com/amyleesterling/the-animal-game/tree/other-lives/raptor-blender/blender) contain three 22-bone rigs. [raptors.js](nursery/raptors.js) synchronizes the eight-second clips baked at 40 fps. Watch for the chicks to crouch, lift their toes, spread their wings and land together on the last jump. Quill knobs support feathered forearms. The colors and family behavior are speculative.
+
+To rebuild, use the [Sorrel and Fern originals](https://github.com/amyleesterling/the-animal-game/tree/other-lives/raptor-models/models) and [corrected Pip](https://github.com/amyleesterling/the-animal-game/tree/other-lives/pip-model-v2/models/pip). See [raptor_rig.py](nursery/raptor_rig.py) for input paths. Run `blender -b -t 4 --python-exit-code 1 -P vr/nursery/raptor_rig.py -- work/raptors` from the repository root with Blender 4.3.2. Use glTF Transform jpeg at quality 88 for each web export in nursery/assets/rigs.
+
+The [initial generation](https://github.com/amyleesterling/the-animal-game/actions/runs/49575529454) and [replacement chick](https://github.com/amyleesterling/the-animal-game/actions/runs/49576678053) used 120 of the 1,000 authorized Meshy credits, including the discarded sideways-tail version. The [13 additional family studies and alternate colors](https://amysterling.org/vr/nursery/plates/) await character approval.
 
 ### Amber and her three young
 
@@ -61,7 +70,7 @@ The beach loops every 39 seconds. [Call](https://amysterling.org/vr/nursery/?sto
 
 [![Corythoraptor mother and chick seen from the Jeep among tree ferns](nursery/forest-preview.jpg)](https://amysterling.org/vr/nursery/)
 
-The four clearings share a reconstructed floodplain. [Valley](nursery/valley.js) blends scanned soil and leaf litter, lights the scene and shades the water using a dawn panorama. [Woodland](nursery/woodland.js) places the trees, rocks, logs and bankside horsetails. [Understory](nursery/understory.js) builds curved fern fronds and fallen leaves. The [shared botany module](cretaceous/botany.js) supplies tree ferns and cycads with a lighter mesh option for the Jeep route.
+The five clearings share a reconstructed floodplain. [Valley](nursery/valley.js) blends scanned soil and leaf litter, lights the scene and shades the water using a dawn panorama. [Woodland](nursery/woodland.js) places the trees, rocks, logs and bankside horsetails. [Understory](nursery/understory.js) builds curved fern fronds and fallen leaves. The [shared botany module](cretaceous/botany.js) supplies tree ferns and cycads with a lighter mesh option for the Jeep route.
 
 Modern scans serve as visual analogues for Late Cretaceous vegetation. See **Help → Credits** for the Poly Haven sources. The mirror uses a fixed landscape texture. When changing plant placement, check the mobile view, ground teleport, side and baby cameras as well as the moving Jeep. Test performance on a physical headset before drawing conclusions from desktop render statistics.
 
@@ -84,7 +93,7 @@ python3 -m http.server 8000
 Open [the local tour](http://localhost:8000/vr/nursery/) and [the local collection](http://localhost:8000/vr/). Use an HTTPS deployment for headset testing. A headset’s localhost points to the headset itself.
 
 - [ride.js](nursery/ride.js) controls driving, camera positions, orbiting, teleportation, loading and transitions. [jeep.js](nursery/jeep.js) builds the cabin and [valley.js](nursery/valley.js) builds the landscape.
-- [families.js](nursery/families.js) defines the stops and drives the skeletons. Web-sized source meshes remain in assets. The tour loads [ten skinned GLBs](nursery/assets/rigs) with linked leg joints, two neck joints and a separate skull. The animation runs in JavaScript. Rebuild with `python vr/nursery/rig.py` from the repository root with NumPy installed. Run `python vr/nursery/check_rigs.py` to validate all ten embedded skins. [Legs](nursery/legs.js) uses inverse kinematics with fixed limb lengths. The young bipeds have separate knee, hock, foot and toe motion. The Triceratops calf has four independent toe hinges. Cinnamon and Pepper transfer weight between six alternating foot placements per turn. Their leaps have a crouch, a ballistic arc with tucked legs and a bent-knee landing. Recheck both foot heights on the log and rock if changing either prop. [Arrival](nursery/arrival.js) sets the timing and paths for each family. Refit the landmarks if the geometry changes. [animals.js](cretaceous/animals.js) supplies the T. rex hatchling and nest behavior. Only the separate original Cretaceous encounter uses AnimalAnimator’s adult and Mint’s baby. The Jeep tour uses Honey’s own rig in the half shell.
+- [families.js](nursery/families.js) defines the stops and drives the skeletons. Web-sized source meshes remain in assets. The tour loads [thirteen skinned GLBs](nursery/assets/rigs) with linked leg joints, two neck joints and a separate skull. The first ten use JavaScript animation. Rebuild those with `python vr/nursery/rig.py` from the repository root with NumPy installed. Run `python vr/nursery/check_rigs.py` to validate all thirteen embedded skins. [Legs](nursery/legs.js) uses inverse kinematics with fixed limb lengths. The young bipeds have separate knee, hock, foot and toe motion. The Triceratops calf has four independent toe hinges. Cinnamon and Pepper transfer weight between six alternating foot placements per turn. Their leaps have a crouch, a ballistic arc with tucked legs and a bent-knee landing. Recheck both foot heights on the log and rock if changing either prop. [Arrival](nursery/arrival.js) sets the timing and paths for each family. Refit the landmarks if the geometry changes. [animals.js](cretaceous/animals.js) supplies the T. rex hatchling and nest behavior. Only the separate original Cretaceous encounter uses AnimalAnimator’s adult and Mint’s baby. The Jeep tour uses Honey’s own rig in the half shell.
 - [enter.js](enter.js) handles WebXR entry. [cockpit.js](nursery/cockpit.js) handles the in-world dashboard, controller rays, grip and pinch input. Keep the immersive controls usable without desktop overlays.
 - Preserve realistic scale and grounded feet. Inspect limbs, folded wings, joints, posture, eyes and faces from both sides, front and rear. Check every close-up for clipping. Improve blinking, weight shifts and affectionate interactions as the rigs evolve.
 - Keep browser, touch and Quest controls working together. Retain instant travel and avoid forced head turns. Profile texture memory, draw calls, geometry and frame rate on Quest before increasing scene complexity.
@@ -99,7 +108,7 @@ Maintain the [visual inventory](https://interactive-worlds-two.vercel.app/invent
 
 ### Test and release
 
-1. Test the standalone tour and the embedded collection in desktop and phone layouts. Drive through all four stops, switch to instant travel, try all viewpoints, teleport, orbit, hatch the egg and restart.
+1. Test the standalone tour and the embedded collection in desktop and phone layouts. Drive through all five stops, switch to instant travel, try all viewpoints, teleport, orbit, hatch the egg and restart.
 2. Check VR entry and exit, dashboard readability, trigger, grip, hand pinch, teleport accuracy, seated height and motion comfort on a physical Quest. Report simulated input separately.
 3. Commit focused changes, preserve working experiences and deploy the appropriate repository. The main site publishes from `main` through GitHub Pages. Verify the public page, model downloads and interactions, then share clickable test links.
 

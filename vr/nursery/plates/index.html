@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family studies · Little Giants</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbf3e4;color:#173c30;font:17px/1.55 system-ui}header,main{max-width:1150px;margin:auto;padding:0 5vw}header{padding-block:32px;border-bottom:1px solid #d2c8b5}a{color:inherit;text-underline-offset:4px}h1,h2{font:normal clamp(42px,6vw,78px)/1 Georgia;letter-spacing:-.045em;margin:26px 0 14px}header p{max-width:54ch}nav{display:flex;gap:10px;flex-wrap:wrap}nav a{border:1px solid #355747;border-radius:30px;padding:6px 14px;text-decoration:none;font-size:15px}nav a:hover,nav a:first-child{background:#173c30;color:#fff8ef}article{display:grid;grid-template-columns:3fr 2fr;gap:4vw;align-items:center;border-bottom:1px solid #d2c8b5;padding:44px 0}img{width:100%;display:block;border-radius:10px}h2{font-size:clamp(34px,4vw,54px);margin:14px 0 28px}small{color:#954724;letter-spacing:.14em;font-weight:700;text-transform:uppercase}strong{display:block}article p{margin:16px 0}article div a{font-size:14px} @media(max-width:720px){article{display:flex;flex-direction:column;align-items:stretch;padding:24px 0}article div{display:contents}article p,h2,small{margin:0}article>a{order:0}small,h2{order:-1}}
+#armour img{aspect-ratio:1199/1312}#river img,#wings img{aspect-ratio:2/3}#chicks img,#color img{aspect-ratio:3/4}
+</style>
+<header id="top"><a href="../?stop=5">← Little Giants · Meet the Velociraptors</a>
+<h1>Family studies</h1><p>Thirteen ideas for new stops on the Jeep tour. The last plate tries brighter markings borrowed from living lizards. Colors and family behavior are imagined. Tap a plate for the full-size illustration.</p>
+<nav><a href="#color">Lizard colors</a><a href="#armour">Armor</a><a href="#river">Water</a><a href="#wings">Feathers</a><a href="#chicks">First steps</a></nav></header>
+<main></main>
+<script>
+const plates=[
+['armour','Armor and scale',['Ankylosaurus','A little armored calf follows its mother through chest-high ferns.'],['Stegosaurus','The smallest plates bob above the stream as a calf splashes across.'],['Brachiosaurus','A mother leans over the Jeep while her calf inspects the passengers.']],
+['river','Water and song',['Parasaurolophus','Calls pass from one end of the herd to the other as they cross a river.'],['Spinosaurus','Sails rise above the shallows of a lagoon.'],['Deinocheirus','A shaggy youngster follows enormous feet through the reeds.']],
+['wings','Feathers and flight',['Therizinosaurus','A fluffy youngster copies the way its mother reaches for a branch.'],['Microraptor','Four feathered limbs catch the air between the trees.'],['Sinosauropteryx','Look for ginger rings as the youngsters disappear into the ferns.']],
+['chicks','First steps',['Pachycephalosaurus','Two youngsters take turns leading a chase.'],['Maiasaura','The crack of one shell sets off a chorus across the nesting colony.'],['Psittacosaurus','A procession of tiny beaks and quilled tails passes the Jeep.'],['Dilophosaurus','A curious chick tips its twin crests to one side.']],
+['color','Lizard colors',['Parasaurolophus','Turquoise bands and a coral crest inspired by panther chameleons.'],['Stegosaurus','Agama blue warming to orange at the edges of the plates.'],['Dilophosaurus','A bright throat patch inspired by a frilled lizard, with the twin crests intact.'],['Psittacosaurus','Leopard gecko spots and rosy cheeks on a golden base.']]];
+for(const [key,title,...rows] of plates){
+ document.querySelector('main').insertAdjacentHTML('beforeend',`<article id="${key}"><a href="${key}.png"><img loading="lazy" src="${key}.png" alt="${title} · ${rows.map(r=>r[0]).join(', ')}"></a><div><small>Plate 0${plates.findIndex(r=>r[0]===key)+1} / 05</small><h2>${title}</h2>${rows.map(([n,s])=>'<p><strong>'+n+'</strong>'+s+'</p>').join('')}<a href="#top">All plates ↑</a></div></article>`);
+}
+</script></html>

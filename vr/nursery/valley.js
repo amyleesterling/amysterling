@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';
-import {woodland} from './woodland.js?v=rain';
+import {woodland} from './woodland.js?v=raptor1';
 import {impressions} from './tracks.js';
-import {air} from './air.js';
+import {air} from './air.js?v=raptor1';
 
 const {sin,cos,abs}=Math;
 const textures=new T.TextureLoader();
@@ -25,8 +25,8 @@ function floor(x,z){
 // Two scanned surfaces share a tangent frame. Break up the boundary between
 // leafy humus and exposed sediment with the same mask for colour and relief.
 function terrain(scene,time){
- const geo=new T.PlaneGeometry(88,146,106,178);
- geo.rotateX(-Math.PI/2);geo.translate(6,0,-42);
+ const geo=new T.PlaneGeometry(88,172,106,210);
+ geo.rotateX(-Math.PI/2);geo.translate(6,0,-55);
  const p=geo.attributes.position,colors=[];
  for(let j=0;j<p.count;j++){
    const x=p.getX(j),z=p.getZ(j),d=x-bank(z);
@@ -50,8 +50,8 @@ function terrain(scene,time){
    s.fragmentShader=`varying vec2 ground;
    uniform sampler2D litter,relief,grain,mud,prints,sunrise;
    float track(vec2 q){
-     float stop=clamp(floor((q.y+6.)/26.),0.,3.);
-     float size=stop<.5?.42:stop<1.5?.48:stop<2.5?.62:.74;
+     float stop=clamp(floor((q.y+6.)/26.),0.,4.);
+     float size=stop<.5?.42:stop<1.5?.48:stop<2.5?.62:stop<3.5?.74:.29;
      float gap=size*1.64;
      float z=q.y-stop*26.;
      float n=floor(z/gap+.5);
@@ -74,8 +74,8 @@ function terrain(scene,time){
      vec3 light=mix(vec3(.38,.48,.52),vec3(1.35,1.2,.95),shade);
      float bed=mottling(q*.65+vec2(9.7,1.4))+.06*sin(q.x*3.+q.y);
      float wet=smoothstep(.42,.71,bed+.11*road);
-     float station=clamp(floor((q.y+6.)/26.),0.,3.);
-     float range=station<.5?4.5:station<1.5?5.65:station<2.5?8.65:10.8;
+     float station=clamp(floor((q.y+6.)/26.),0.,4.);
+     float range=station<.5?4.5:station<1.5?5.65:station<2.5?8.65:station<3.5?10.8:4.62;
      vec2 local=q-vec2(.597*range,station*26.+.802*range);
      vec2 basin=mat2(.802,.597,-.597,.802)*local;
      float hollow=length((basin-vec2(-1.37,-.05))*vec2(.97,2.03));
@@ -169,8 +169,8 @@ function river(scene,time){
     }`});
  }
  const sky=add(scene,new T.SphereGeometry(150,36,22),surface(false),false,false);
- const water=add(scene,new T.PlaneGeometry(21,144),surface(true),false,false);
- water.rotation.x=-Math.PI/2;water.position.set(23,-.085,-42);
+ const water=add(scene,new T.PlaneGeometry(21,170),surface(true),false,false);
+ water.rotation.x=-Math.PI/2;water.position.set(23,-.085,-55);
  return sky;
 }
 

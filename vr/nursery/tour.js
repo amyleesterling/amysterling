@@ -9,7 +9,9 @@ const stops=[
  ['horns','United States','Triceratops','Two small horns above the eyes, one bump on the nose. Can you spot the second calf hiding in the ferns?',
  'Young skulls show how the horns changed shape as Triceratops grew. We imagined this nuzzle, the coat of cinnamon-colored scales and the family group.','A cinnamon-colored calf leans against an adult while a second calf watches from ferns'],
  ['rex','North America','Tyrannosaurus rex','Can you spot the dragonfly Cinnamon is chasing? Pepper watches from a rock while Honey peeks out of the shell.',
- 'Fossils show that young T. rex had more slender builds than adults. The down, colors and family play are artistic interpretations.', 'Amber watches three youngsters at the beach, one leaping after a dragonfly, one on a rock and one in an egg']
+ 'Fossils show that young T. rex had more slender builds than adults. The down, colors and family play are artistic interpretations.', 'Amber watches three youngsters at the beach, one leaping after a dragonfly, one on a rock and one in an egg'],
+ ['raptors','Mongolia','Velociraptor','How do the chicks balance? Watch Pip spread both wings, then look for Fern’s smaller hop.',
+ 'Quill knobs on a forearm fossil from Mongolia show that Velociraptor had long feathers on its arms. The colors and this family lesson are imagined.','A feathered mother with blue-green wing feathers watches two striped chicks practice jumping']
 ];
 let index=0,refresh=()=>{};
 function show(i){
@@ -17,8 +19,9 @@ function show(i){
  const [pic,place,title,prompt,note,alt]=stops[index];
  window.speechSynthesis?.cancel();
  $('details').open=false;
- $('small').textContent='Little Giants  ·  0'+(index+1)+' / 04  ·  '+place;
+ $('small').textContent='Little Giants  ·  0'+(index+1)+' / 0'+stops.length+'  ·  '+place;
  $('h1').textContent=title;$('p').textContent=prompt;$('details div').textContent=note;
+ $('header a').href='./?stop='+(index+1);
  $('img').src=pic+'.png?v=2';$('img').alt=alt;$('#next').textContent=index===stops.length-1?'Start again ↻':'Next family →';
  refresh();
 }
@@ -45,7 +48,7 @@ if(navigator.xr){
    const id=index;
    await $('img').decode().catch(()=>{});
    if(index!==id||!$('img').naturalWidth)return;
-   ctx.fillStyle='#112b28';ctx.fillRect(0,0,1920,1400);ctx.drawImage($('img'),0,0,1920,1080);
+   ctx.fillStyle='#112b28';ctx.fillRect(0,0,1920,1400);const width=Math.min(1920,1080*$('img').naturalWidth/$('img').naturalHeight);ctx.drawImage($('img'),(1920-width)/2,0,width,1080);
    ctx.fillStyle='#ffedbc';ctx.font='66px Georgia';ctx.fillText(stops[id][2]+'   ·   '+stops[id][1],64,1164);
    ctx.fillStyle='#fff';ctx.font='38px sans-serif';ctx.fillText(stops[id][3],64,1244,1790);
    ctx.fillText('Illustrated reconstruction     /     Pinch or select for the next family     /     '+(id+1)+' of '+stops.length,64,1340);
