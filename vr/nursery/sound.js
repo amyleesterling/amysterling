@@ -1,0 +1,69 @@
+import * as T from 'three';
+
+// All sources, including the imagined animal calls, are generated locally.
+export function soundscape(){
+ let ctx,master,river,canopy,next=0,enabled=false;
+ const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
+ function source(x,y,z,reach){
+   const p=ctx.createPanner();
+   p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=reach;p.rolloffFactor=1.15;
+   p.setPosition(x,y,z);p.connect(master);return p;
+ }
+ function bed(out,center,band,level,speed){
+   const buf=ctx.createBuffer(1,ctx.sampleRate*7,ctx.sampleRate),samples=buf.getChannelData(0);
+   for(let j=0;j<samples.length;j++)samples[j]=Math.random()*2-1;
+   const loop=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+   loop.buffer=buf;loop.loop=true;
+   filter.type='bandpass';filter.frequency.value=center;filter.Q.value=band;
+   gain.gain.value=level;loop.connect(filter).connect(gain).connect(out);
+   const lfo=ctx.createOscillator(),amount=ctx.createGain();
+   lfo.frequency.value=speed;amount.gain.value=level*.52;
+   lfo.connect(amount).connect(gain.gain);lfo.start();loop.start();
+ }
+ function init(){
+   ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;
+   master.connect(ctx.destination);
+   river=source(17,0,0,4);canopy=source(-4,4,0,4);
+   bed(river,370,.46,.22,.12);bed(river,2450,.7,.075,.34);
+   bed(canopy,980,.64,.081,.16);bed(canopy,4800,.91,.038,.51);
+ }
+ function call(z,i){
+   const p=source((Math.random()>.5?1:-1)*(7+Math.random()*8),1.7,z-9+Math.random()*16,5);
+   const hz=[520,340,103,67][i]*(.91+Math.random()*.21);
+   const duration=i<2?.39:1.94;
+   for(let j=0;j<3;j++){
+     const osc=ctx.createOscillator(),amp=ctx.createGain(),f=hz*(j+1),start=ctx.currentTime+.025;
+     osc.type='sine';osc.frequency.setValueAtTime(f*.83,start);
+     osc.frequency.exponentialRampToValueAtTime(f*1.27,start+duration*.38);
+     osc.frequency.exponentialRampToValueAtTime(f*.69,start+duration);
+     amp.gain.setValueAtTime(.0001,start);
+     amp.gain.exponentialRampToValueAtTime((i<2?.064:.154)/(j+1),start+.18*duration);
+     amp.gain.exponentialRampToValueAtTime(.0001,start+duration);
+     osc.connect(amp).connect(p);osc.start(start);osc.stop(start+duration+.04);
+     if(j===2)osc.onended=()=>p.disconnect();
+   }
+ }
+ function sync(){
+   if(!ctx)return;
+   master.gain.setTargetAtTime(enabled&&!document.hidden ? .68 : 0,ctx.currentTime,.07);
+ }
+ document.addEventListener('visibilitychange',sync);
+ return {
+   toggle(){
+     if(!ctx)init();
+     ctx.resume();enabled=!enabled;sync();
+     if(enabled)next=ctx.currentTime+.8;
+     return enabled;
+   },
+   tick(cam,index,bank){
+     if(!enabled||!ctx||document.hidden)return;
+     cam.getWorldPosition(position);cam.getWorldQuaternion(orientation);
+     forward.set(0,0,-1).applyQuaternion(orientation);up.set(0,1,0).applyQuaternion(orientation);
+     const l=ctx.listener,z=position.z;
+     l.setPosition(position.x,position.y,z);
+     l.setOrientation(forward.x,forward.y,forward.z,up.x,up.y,up.z);
+     river.setPosition(bank(z)+1,.1,z-1.7);canopy.setPosition(-3.8,4,z+1);
+     if(ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
+   }
+ };
+}

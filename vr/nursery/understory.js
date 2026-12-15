@@ -46,12 +46,23 @@ function rosette(){
 }
 export function understory(time,floor,bank){
  const geo=rosette();
- const mat=new T.MeshLambertMaterial({side:T.DoubleSide,map:pinnae(),alphaTest:.39});
+ const mat=new T.MeshPhongMaterial({side:T.DoubleSide,map:pinnae(),alphaTest:.35,shininess:48,specular:0x788877});
  mat.onBeforeCompile=s=>{
    s.uniforms.time=time;
    s.vertexShader='uniform float time;\n'+s.vertexShader.replace('#include <begin_vertex>',`
     #include <begin_vertex>
+    // Stable per-plant variation in frond length, curl and spread.
+    float seed=dot(instanceMatrix[3].xz,vec2(7.53,13.71));
+    float frond=sin(seed+position.x*3.2+position.z*2.);
+    transformed.xz*=1.+.19*frond;
+    transformed.y*=1.+.27*cos(seed);
     transformed.y+=uv.y*uv.y*.034*sin(time*1.54+instanceMatrix[3].z+position.z*3.);
+   `);
+   s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+     float edge=1.-smoothstep(.34,.93,diffuseColor.a);
+     float light=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
+     outgoingLight+=diffuseColor.rgb*(edge*.92+light*.29);
+     #include <opaque_fragment>
    `);
  };
  return (near,close,z0,local,width,i)=>{

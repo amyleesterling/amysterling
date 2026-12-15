@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {C,V,TAU,group,rand,Garden,meshes,batch} from '../cretaceous/field.js';
-import {understory} from './understory.js';
+import {understory} from './understory.js?v=rain';
 import {crown} from '../cretaceous/botany.js?v=forest1';
 const {sin,cos,abs}=Math;
 
@@ -53,6 +53,15 @@ export function woodland(scene,floor,bank,tile,time){
  const green=breeze(new T.MeshStandardMaterial({vertexColors:true,roughness:.76,side:T.DoubleSide}),time);
  const plant=(name)=>loader.loadAsync(name+'.glb').then(m=>meshes(m.scene)).catch(e=>{console.warn(name,e);return []});
  const rocks=plant('assets/rock_moss_set_01'),logs=plant('assets/dead_tree_trunk');
+ const specimens=['buttress','magnolia','cycad'].map(name=>plant('assets/'+name).then(ms=>{
+   for(const m of ms){
+     const g=m.geometry;g.computeBoundingBox();
+     const b=g.boundingBox,c=b.getCenter(V()),size=1/(b.max.y-b.min.y);
+     g.translate(-c.x,-b.min.y,-c.z);g.scale(size,size,size);
+     m.material.metalness=0;m.material.roughness=name==='buttress'?.89:.49;
+   }
+   return ms;
+ }));
  const ferns=plant('../cretaceous/assets/fern').then(ms=>ms.map(m=>{breeze(m.material,time);return m}));
  // Repeat the riverbank in short sections so distant plants can leave the draw list.
  for(let i=-1;i<=4;i++){
@@ -139,6 +148,26 @@ export function woodland(scene,floor,bank,tile,time){
      stems.push([x,h*.5-.28,z,[.29,h,.29],j,'#806953']);
      canopy.push([x,0,z,[h*.25,h,h*.25],j,'#86a17d']);
    }
+   if(i>=0&&i<4){
+     const places=[[],[],[]];
+     function specimen(k,x,z,h,rotation){
+       if(x>1.85&&x<14.7||x< -2.25)places[k].push([x,floor(x,z)-.036*h,z,h,rotation,'#f2ebce']);
+     }
+     specimen(0,...local(width+.71,-2.96),3.7+i*.24,.46+i);
+     specimen(0,-3.6,z0-7.4,5.4,-.7);
+     specimen(1,...local(-width-.54,-2.54),1.87,-.55);
+     specimen(1,...local(width+.37,-1.18),1.27,-1.04);
+     specimen(2,...local(width-.23,-.94),1.06,.34);
+     specimen(2,bank(z0-4)-2.4,z0-6.7,1.54,.61);
+     specimens.forEach((ready,k)=>ready.then(ms=>{
+       if(places[k].length)for(const m of ms)batch(close,m.geometry,m.material,places[k],true);
+     }));
+   }
+   for(let j=0;j<23;j++){
+     const z=z0-15.2+j*1.04+.43*sin(j*4.36);
+     const x=bank(z)+(j%2===0?-.34:14.9)+.19*cos(4.8*j);
+     rock(x,z,.56+.31*cos(3.53*j));
+   }
    scatter(near,close,z0,local,width,i);
    roots.build(near);
    batch(far,trunk,wood,stems,true);
@@ -149,7 +178,7 @@ export function woodland(scene,floor,bank,tile,time){
    rocks.then(ms=>ms.forEach((m,k)=>{
      const geo=m.geometry.clone();geo.computeBoundingBox();const box=geo.boundingBox,c=box.getCenter(V()),size=box.getSize(V());
      geo.translate(-c.x,-box.min.y,-c.z);const s=1/Math.max(size.x,size.z);geo.scale(s,s,s);
-     batch(near,geo,m.material,stones.filter((p,j)=>j%ms.length===k),true);
+     batch(near,geo,m.material,stones.filter((p,j)=>j%ms.length===k),true).name='Stone';
    }));
    if(debris.length)logs.then(ms=>ms.forEach(m=>batch(near,m.geometry,m.material,debris,true)));
  }
@@ -158,6 +187,7 @@ export function woodland(scene,floor,bank,tile,time){
  const sight=new WeakMap(),matrix=new T.Matrix4();
  function clearView(m,x,z,target){
    if(!m.isInstancedMesh)return;
+   if(m.name==='Stone'&&x>13.5)target=null;
    let state=sight.get(m);
    if(!target&&!state)return;
    const buffer=m.instanceMatrix;

@@ -1,7 +1,9 @@
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {offerVR} from '../enter.js';
-import {valley} from './valley.js?v=forest1';
+import {valley,bank} from './valley.js?v=rain1';
+import {soundscape} from './sound.js';
+const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
 import {build,stops} from './families.js?v=forest1';
 import {cockpit} from './cockpit.js';
@@ -38,14 +40,15 @@ function sync(){
  $('small').textContent='Stop 0'+(i+1)+' / 04   ·   '+spec().place;
  $('h1').textContent=$('h3').textContent=spec().title;
  $('#fact').textContent=spec().fact;
- $('#tip').textContent=view==='jeep'?'Drag to look around  ·  Tap the ground to move':'Drag to orbit  ·  Tap Jeep to return';
+ $('#tip').textContent=view==='river'?'Drag to look along the bank  ·  Tap Jeep to return':view==='jeep'?'Drag to look around  ·  Tap the ground to move':'Drag to orbit  ·  Tap Jeep to return';
  $('#next').textContent=i===3?'Restart ↻':'Next stop →';
  $('#back').disabled=busy||i===0;
  $('#hatch').hidden=i!==3;
  $('#motion').textContent=instant?'Travel · Instant':'Travel · Drive';
- const list=[['jeep','Jeep'],['baby','Baby'],['side','Side']];
+ const list=[['jeep','Jeep'],['baby','Baby'],['side','Side'],['river','River']];
  for(const [key] of list)$('#'+key).setAttribute('aria-pressed',key===view);
  if(i===3)list.push(['hatch','Hatch']);
+ list.push(['sound',$('#sound').getAttribute('aria-pressed')==='true'?'Mute':'Sound']);
  list.push(['motion',instant?'Instant':'Drive']);
  if(i)list.push(['back','Back']);
  list.push(['next',i===3?'Restart':'Next']);
@@ -77,6 +80,11 @@ function place(mode,point){
  }
  if(mode==='hatch'){
    target=local(-1.24,.52,1.94);rig.position.copy(local(-1.54,1.25,3.65));crack=t;
+ }
+ if(mode==='river'){
+   const z=car.position.z-4;
+   rig.position.set(bank(z)-1.38,1.21,z);
+   target.set(bank(z)+1.23,-.11,z-1.38);
  }
  if(mode==='side')rig.position.copy(local(-distance*.74,adult[0]*.54,distance*.58));
  if(point)rig.position.copy(point).y=Math.min(1.75,adult[0]*.67);
@@ -118,7 +126,7 @@ async function travel(k){
  }
 }
 function landing(ray){
- if(busy||fade)return;
+ if(busy||fade||view==='river')return;
  const hit=ray.intersectPlane(ground,V());
  if(!hit||hit.distanceTo(rig.position)>19)return;
  const center=loaded[i].root.position;
@@ -129,9 +137,15 @@ function landing(ray){
  if(hit.x>13.5||hit.x< -10)return;
  return hit;
 }
-const actions={next:()=>travel((i+1)%4),back:()=>travel(i-1),motion:()=>{instant=!instant;sync()},
+const actions={sound:()=>{
+   try{
+     const active=audio.toggle();
+     $('#sound').setAttribute('aria-pressed',String(active));
+     $('#sound').textContent=active?'Sound on':'Sound off';sync();
+   }catch{$('#sound').textContent='No audio'}
+ },next:()=>travel((i+1)%4),back:()=>travel(i-1),motion:()=>{instant=!instant;sync()},
  cycle:()=>jump(view==='jeep'?'baby':view==='baby'?'side':'jeep')};
-for(const id of ['jeep','baby','side','hatch'])actions[id]=()=>jump(id);
+for(const id of ['jeep','baby','side','river','hatch'])actions[id]=()=>jump(id);
 const dash=cockpit(renderer,rig,actions,landing,p=>jump('ground',p));
 for(const [id,fn] of Object.entries(actions))if($('#'+id))$('#'+id).onclick=fn;
 $('#help').onclick=()=>$('dialog').showModal();
@@ -159,7 +173,7 @@ canvas.onpointermove=e=>{
  const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
  if(Math.hypot(dx,dy)>6)pointer.moved=true;
  if(!pointer.moved)return;
- if(view==='jeep'){
+ if(view==='jeep'||view==='river'){
    rig.rotation.y=pointer.yaw-dx*.005;
    pitch=T.MathUtils.clamp(pointer.pitch-dy*.004,-1.28,1.28);
  }else{
@@ -205,6 +219,7 @@ renderer.setAnimationLoop(()=>{
  loaded.forEach(o=>{if(o.root.visible)o.tick(t,dt,t-crack)});
  const p=dash.tick()??(!xr()&&hover);
  ring.visible=!!p&&!busy&&!fade;if(p)ring.position.copy(p);
+ audio.tick(xr()?renderer.xr.getCamera():camera,i,bank);
  renderer.render(scene,camera);
 });
 sync();

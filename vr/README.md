@@ -32,7 +32,7 @@ The goal is to feel present with a family of animals. Give the young soft, expre
 
 **Meta Quest** — Open [the full tour](https://amysterling.org/vr/nursery/) in Quest Browser and choose **Enter VR**. Stay seated during the ride. Look down toward the dashboard, point at a control and press the trigger or pinch. Squeeze the controller grip to cycle viewpoints. Point at the ground and select the landing ring to teleport. Switch **Drive** to **Instant** for stationary travel.
 
-**Desktop and mobile** — Drag to look around from the Jeep. Tap or click the ground to move, then drag to orbit the family. Choose **Baby** for a close-up, **Side** for another angle or **Jeep** to return. Select **Next stop** to drive. The arrow keys also change stops. Open **How to play** to switch travel modes, hear narration or read the fossil notes.
+**Desktop and mobile** — Drag to look around from the Jeep. Tap or click the ground to move, then drag to orbit the family. Choose **Baby** for a close-up, **Side** for another angle or **Jeep** to return. Select **Next stop** to drive. The arrow keys also change stops. Open **Help** to switch travel modes, hear narration or read the fossil notes.
 
 Each stop depicts a separate reconstructed habitat. Colors and family behavior are interpretations. Keep fossil evidence and artistic choices distinct in the notes.
 
@@ -49,7 +49,11 @@ Each stop depicts a separate reconstructed habitat. Colors and family behavior a
 
 The four clearings share a reconstructed floodplain. [Valley](nursery/valley.js) blends scanned soil and leaf litter, lights the scene and shades the water using a dawn panorama. [Woodland](nursery/woodland.js) places the trees, rocks, logs and bankside horsetails. [Understory](nursery/understory.js) builds curved fern fronds and fallen leaves. The [shared botany module](cretaceous/botany.js) supplies tree ferns and cycads with a lighter mesh option for the Jeep route.
 
-Modern scans serve as visual analogues for Late Cretaceous vegetation. See **How to play → Credits** for the Poly Haven sources. The mirror uses a fixed landscape texture. When changing plant placement, check the mobile view, ground teleport, side and baby cameras as well as the moving Jeep. Test performance on a physical headset before drawing conclusions from desktop render statistics.
+Modern scans serve as visual analogues for Late Cretaceous vegetation. See **Help → Credits** for the Poly Haven sources. The mirror uses a fixed landscape texture. When changing plant placement, check the mobile view, ground teleport, side and baby cameras as well as the moving Jeep. Test performance on a physical headset before drawing conclusions from desktop render statistics.
+
+**River and sound** — At any stop choose **River** and drag to look along the shallows. Use **Jeep** to return. **Sound** is opt-in. With headphones you can hear where the river, vegetation and distant calls are as you turn. The calls are synthesized interpretations. The VR dashboard includes both controls.
+
+[Air](nursery/air.js) animates drifting mist, light shafts, pollen and dragonflies. [Tracks](nursery/tracks.js) supplies footprint relief to the mud shader. The river shader approximates refraction into a textured bed, with a dawn panorama for reflections. [Sound](nursery/sound.js) uses Web Audio spatial panners. The vegetation combines repeated models with procedural variation in size, color, curvature and motion. The plant groups are visual reconstructions of Late Cretaceous habitats.
 
 ## Development guide
 
@@ -75,7 +79,7 @@ Maintain the [visual inventory](https://interactive-worlds-two.vercel.app/invent
 
 [The Animal Game](https://github.com/amyleesterling/the-animal-game) holds the GitHub Actions setup for Meshy. The [tagged generation workflow](https://github.com/amyleesterling/the-animal-game/tree/little-giants-meshes-v1) contains the six references and generation script. The workflow reads the GitHub environment secret named `MESHY_API_KEY`. Keep the key in GitHub Actions and out of browser code, commits, logs and chat.
 
-**Dinosaur budget at handoff** — Six textured models cost 30 Meshy credits each, totaling **180 of 500** approved credits. That left **320** for dinosaur generation at handoff. Check later runs and update this record before spending more. This figure is separate from Raspberry Mango and does not represent the account balance.
+**Meshy usage** — The six dinosaurs used 180 credits. Three [forest specimens](https://github.com/amyleesterling/the-animal-game/tree/little-giants-forest-v1) used another 90 credits in [this generation run](https://github.com/amyleesterling/the-animal-game/actions/runs/49455756125). The combined cost for these nine Little Giants assets was 270 credits. Raspberry Mango is tracked separately. Check subsequent generation runs for newer spending.
 
 ### Test and release
 

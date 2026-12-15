@@ -16,3 +16,6 @@ dialog{max-width:min(92vw,510px);border:none;border-radius:22px;padding:24px;bac
 header,footer{gap:5px}button,header a{padding:11px 13px;font-size:13px}footer{flex-wrap:wrap}section{width:100%}footer div{margin-left:auto}#tip{display:none}header span{font-size:20px}h1{font-size:32px}}
 @media(max-width:520px){header span{display:none}header a{margin-right:auto}footer{padding:10vh 2.5vw 2vh}nav,footer div{gap:3px}button,header a{padding:11px 9px;font-size:12px}#hatch{position:absolute;right:3vw;bottom:68px;background:#ffda81;color:#16332e}}
 @media(max-height:460px) and (min-width:660px){section{width:auto}h1{font-size:24px}small{font-size:10px}}
+@media(max-width:650px){header span{display:none}header a{margin-right:auto}nav,footer div{gap:3px}footer{padding-inline:2vw}button,header a{padding:10px 8px;font-size:12px}}
+@media(max-width:400px){footer button{padding-inline:6px}#back{padding-inline:8px}header{gap:3px}}
+@media(max-width:350px){footer div{margin:0}footer{justify-content:center}header a,header button{padding-inline:6px;font-size:11px}}
