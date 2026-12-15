@@ -14,7 +14,17 @@ Four new rigged figures and eight gestures have been generated and prepared for 
 
 ### Maker Station and music update
 
-[Check the final station](https://amysterling.org/vr/egypt/?stop=home) or [start at the dial](https://amysterling.org/vr/egypt/?stop=station). The end portal and gold **More VR experiences** button now open the collection. **Play again** starts a fresh journey. The speaker toggles a 3½-minute harp and flute instrumental with river ambience. The audio file is served locally and starts only after a gesture.
+[Check the final station](https://amysterling.org/vr/egypt/?stop=home) or [start at the dial](https://amysterling.org/vr/egypt/?stop=station). The end portal and gold **More VR experiences** button now open the collection. **Play again** starts a fresh journey. Tap the speaker to turn on sound. Under **Options → Background music**, choose **Follow the journey** or one piece to play anywhere. The volume slider is independent of the river ambience. The site streams its own files after opt-in, crossfades between places, pauses hidden tabs and softens music for spoken clues.
+
+| Listen | Automatic placement |
+| --- | --- |
+| [Where the Lotus Opens](https://amysterling.org/vr/egypt/estate/lotus.mp3) | Maker Station, boat, Nile and home |
+| [Morning at the Bread Stalls](https://amysterling.org/vr/egypt/estate/market.mp3) | Village market and baker |
+| [Sun on the Throne](https://amysterling.org/vr/egypt/estate/palace.mp3) | Palace and audience |
+| [Lion of the Horizon](https://amysterling.org/vr/egypt/estate/sphinx.mp3) | Sphinx |
+| [A Thread of Light](https://amysterling.org/vr/egypt/estate/pyramid.mp3) | Gallery and burial chamber |
+
+The first track was made with Suno. The other four use original scores and synthesized plucked strings, reed melodies, hand drums and resonances. All five are contemporary interpretations. No account or streaming service is required to listen.
 
 ## Next release and acceptance checks
 

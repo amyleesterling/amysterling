@@ -1,17 +1,87 @@
-// Where the Lotus Opens, an original instrumental created for this tour.
-// Stream on explicit opt-in. No third-party embeds or microphone access.
-let context,master,bed,track,scene=0,enabled=false,reading=false,near=0,quiet=false
-const mix=[.32,.34,.104,.096,.27,.24,.29,.43,.31,.23,.35,.28,.374]
+// Two streaming voices share a single level control. The current song keeps
+// playing until the next one actually starts, even on a slow connection.
+// Nothing is fetched until a visitor switches sound on.
+export const songs={
+ lotus:'Where the Lotus Opens',
+ market:'Morning at the Bread Stalls',
+ palace:'Sun on the Throne',
+ sphinx:'Lion of the Horizon',
+ pyramid:'A Thread of Light'
+}
+const score=['lotus','lotus','pyramid','pyramid','sphinx','palace','palace','lotus','market','market','lotus','palace','lotus']
+const mix=[.31,.34,.17,.15,.263,.27,.29,.425,.272,.231,.333,.284,.37]
+let context,master,bed,scene=0,enabled=false,reading=false,near=0,choice='auto',volume=1
+let current=null,pending=null,hidden=false
+const voices=[]
+const desired=()=>choice==='auto'?score[scene]||'lotus':choice
+const audible=()=>enabled&&!hidden&&!document.hidden
 function level(){
  if(!bed)return
- const goal=enabled&&!document.hidden&&!quiet?(mix[scene]??.31)*(reading?.17:1)*(1+.37*near):0
- bed.gain.setTargetAtTime(goal,context.currentTime,reading?.064:.43)
+ const gain=audible()?(mix[scene]??.31)*volume*(reading?.156:1)*(1+.43*near):0
+ bed.gain.setTargetAtTime(gain,context.currentTime,reading?.068:.38)
 }
-function start(){
- if(enabled&&track&&!document.hidden){
-  context.resume().catch(()=>{})
-  track.play().catch(()=>{ /* A subsequent user gesture can resume playback. */ })
+function report(error=false){
+ window.dispatchEvent(new CustomEvent('egypt-score',{detail:{
+  enabled,choice,title:songs[desired()],waiting:!!pending,error
+ }}))
+}
+function fade(slot,value){
+ clearTimeout(slot.stop)
+ const now=context.currentTime,g=slot.gain.gain
+ g.cancelScheduledValues(now)
+ g.setTargetAtTime(value,now,value?.415:.34)
+ if(!value)slot.stop=setTimeout(()=>{
+  if(slot!==current&&slot!==pending)slot.audio.pause()
+ },1820)
+}
+function voice(){
+ const gain=context.createGain(),audio=new Audio()
+ gain.gain.value=0;gain.connect(bed)
+ audio.preload='none';audio.loop=true;audio.setAttribute('playsinline','')
+ context.createMediaElementSource(audio).connect(gain)
+ const slot={gain,audio,key:'',stop:0}
+ slot.started=()=>{
+  if(pending!==slot||!audible()||slot.key!==desired()||audio.paused)return
+  if(current&&current!==slot)fade(current,0)
+  current=slot;pending=null
+  fade(slot,1);report()
  }
+ audio.addEventListener('playing',slot.started)
+ voices.push(slot)
+ return slot
+}
+function play(){
+ if(!context||!audible())return
+ if(context.state!=='running')context.resume().catch(()=>{})
+ const key=desired()
+ if(pending&&pending.key!==key){
+  pending.audio.pause();pending=null
+ }
+ if(current?.key===key&&!current.audio.paused){report();return}
+ if(pending?.key===key&&!pending.audio.paused)return
+ const slot=pending=voices.find(s=>s.key===key)||voices.find(s=>s!==current)||voice()
+ clearTimeout(slot.stop)
+ if(slot.key!==key||slot.audio.error){
+  slot.audio.pause();slot.key=key
+  slot.gain.gain.cancelScheduledValues(context.currentTime)
+  slot.gain.gain.value=0
+  slot.audio.src=new URL('./estate/'+key+'.mp3',import.meta.url).href
+ }
+ report()
+ slot.audio.play().then(slot.started).catch(err=>{
+  // Safari can require a fresh gesture after resuming an immersive session.
+  if(err.name!=='AbortError'&&pending===slot&&key===desired()){pending=null;report(true)}
+ })
+}
+function pause(){
+ pending=null
+ for(const v of voices){clearTimeout(v.stop);v.audio.pause()}
+ report()
+}
+function visibility(){
+ level()
+ if(!audible())pause()
+ else play()
 }
 export function music(ctx,on,stop){
  enabled=on;scene=stop
@@ -19,25 +89,25 @@ export function music(ctx,on,stop){
   context=ctx
   master=ctx.createGain();master.connect(ctx.destination)
   bed=ctx.createGain();bed.gain.value=0;bed.connect(master)
-  track=new Audio();track.preload='none';track.loop=true;track.setAttribute('playsinline','')
-  track.src=new URL('./estate/lotus.mp3',import.meta.url).href
-  ctx.createMediaElementSource(track).connect(bed)
-  window.addEventListener('pagehide',()=>track.pause())
-  window.addEventListener('pageshow',start)
-  document.addEventListener('visibilitychange',()=>{
-   level()
-   if(document.hidden)track.pause()
-   else start()
-  })
-  window.addEventListener('pointerdown',()=>{if(enabled&&track.paused)start()},{passive:true})
+  window.addEventListener('pagehide',()=>{hidden=true;visibility()})
+  window.addEventListener('pageshow',()=>{hidden=false;visibility()})
+  document.addEventListener('visibilitychange',visibility)
+  const resume=()=>{
+   if(audible()&&(!current||current.audio.paused||current.key!==desired()||context.state!=='running'))play()
+  }
+  window.addEventListener('pointerup',resume,{passive:true})
+  window.addEventListener('keydown',resume)
  }
  if(!ctx)return
  master.gain.setTargetAtTime(on?1:0,ctx.currentTime,.018)
- level()
- if(on)start()
- else track.pause()
+ visibility()
 }
-export function room(n){scene=n;near=0;level()}
+export function chooseMusic(value){
+ choice=Object.hasOwn(songs,value)?value:'auto'
+ report();play()
+}
+export function scoreVolume(value){volume=Math.max(0,Math.min(1.5,value));level()}
+export function room(n){scene=n;near=0;level();report();play()}
 export function duck(value){reading=value;level()}
 export function musician(distance){
  const weight=Math.min(1,Math.max(0,1-distance/14))

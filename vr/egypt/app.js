@@ -1,4 +1,4 @@
-import {music,room,duck,soundEffect} from './music.js?v=12a'
+import {music,room,duck,soundEffect,songs,chooseMusic,scoreVolume} from './music.js?v=12b'
 import {collect,found,finds,medallion} from './seal.js?v=1'
 import {show,move,visitTreasure,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=12a';
 const $=id=>document.getElementById(id), body=document.body
@@ -80,12 +80,24 @@ function riverSounds(){
  }
  if(riverGain)riverGain.gain.setTargetAtTime(wet?.24:0,audio.currentTime,.115)
 }
-$('listen').onclick=$('sound').onclick=()=>{
+for(const [id,title] of Object.entries(songs))$('musicChoice').add(new Option(title,id))
+$('musicChoice').onchange=e=>{
+ chooseMusic(e.target.value)
+ if(!sound)toggleSound()
+}
+$('scoreVolume').oninput=e=>scoreVolume(e.target.valueAsNumber/100)
+window.addEventListener('egypt-score',({detail})=>{
+ const {enabled,title,waiting,error}=detail
+ $('nowPlaying').textContent=enabled?error?'Tap to retry':waiting?'Tuning up…':title:'Sound is off'
+})
+$('listen').onclick=$('sound').onclick=toggleSound
+function toggleSound(){
  sound=!sound;audioIcon()
  if(!audio){audio=new AudioContext();let b=audio.createBuffer(1,audio.sampleRate*4,audio.sampleRate),v=b.getChannelData(0);for(let i=1;i<v.length;i++)v[i]=v[i-1]*.982+(Math.random()-.5)*.09
  let src=audio.createBufferSource();src.loop=true;src.buffer=b;ambience=audio.createGain();src.connect(ambience).connect(audio.destination);src.start()}
  if(sound)audio.resume()
  music(audio,sound,index);ambience.gain.value=sound?.03:0;riverSounds()
+ return sound
 }
 audioIcon()
 const voice=window.speechSynthesis

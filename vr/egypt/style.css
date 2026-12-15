@@ -407,3 +407,10 @@ body.arrived #advance small{font-size:13px}
  body.arrived #advance span{font-size:17px}
 }
 @media(max-width:348px){.home #brand span{display:none}body.arrived #advance small{font-size:11px}}
+
+.score{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 12px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid #ffdc913b}
+.score label{font-size:14px;color:#ffe0a4;font-weight:600}
+#nowPlaying{font-size:13px;line-height:1.25;color:#e5dfd3;text-align:right}
+#musicChoice{grid-column:1/-1;width:100%;padding:0 11px;border-radius:12px;color:#fff7e8;background:#28231c;border:1px solid #ffdb9c60;font:inherit;font-size:16px;min-height:46px}
+#scoreVolume{width:100%;min-width:0;height:36px;margin:0;accent-color:var(--gold)}
+@media (max-width:370px){.score label{font-size:13px}.score{column-gap:7px}#nowPlaying{font-size:12px}}
