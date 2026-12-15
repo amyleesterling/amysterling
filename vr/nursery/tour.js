@@ -4,8 +4,8 @@ const $=s=>document.querySelector(s);
 const stops=[
  ['crest','China','Corythoraptor','One chick is still wearing its eggshell. Can you find the tiny crest on the other one?',
  'A tall hollow crest survives on a skull from southern China. Related dinosaurs have been found brooding eggs. The blue feathers and this family scene are imagined.','A blue crested dinosaur beside two chicks and a nest of eggs'],
- ['wings','Canada','Ornithomimus','A little runner takes a flying leap. Compare its fuzzy arms with the long feather fans on the adult.',
- 'Alberta fossils preserve feathers on young and adult Ornithomimus. Adults had wing-like forelimbs. The stripes, splashes and family outing are imagined.','Two striped youngsters splash through a creek behind a feathered adult'],
+ ['wings','Canada','Ornithomimus','Follow the two long tails. Which way would each runner tip if its tail suddenly disappeared?',
+ 'Alberta fossils preserve feathers on young and adult Ornithomimus. Adults had wing-like forelimbs. Their long tails helped balance their bodies. The stripes and this family outing are imagined.','A striped youngster follows a feathered adult through the shallows'],
  ['horns','United States','Triceratops','Two small horns above the eyes, one bump on the nose. Can you spot the second calf hiding in the ferns?',
  'Young skulls show how the horns changed shape as Triceratops grew. We imagined this nuzzle, the coat of cinnamon-colored scales and the family group.','A cinnamon-colored calf leans against an adult while a second calf watches from ferns']
 ];
@@ -17,7 +17,7 @@ function show(i){
  $('details').open=false;
  $('small').textContent='Little Giants  ·  0'+(index+1)+' / 03  ·  '+place;
  $('h1').textContent=title;$('p').textContent=prompt;$('details div').textContent=note;
- $('img').src=pic+'.png';$('img').alt=alt;$('#next').textContent=index===2?'Start again ↻':'Next family →';
+ $('img').src=pic+'.png?v=2';$('img').alt=alt;$('#next').textContent=index===2?'Start again ↻':'Next family →';
  refresh();
 }
 show(0);
