@@ -1,11 +1,12 @@
-import {createNavigation} from './xr-navigation.js?v=9'
+import {createNavigation} from './xr-navigation.js?v=10'
 import {objects,calcite} from './treasures.js?v=8'
 import {HDRLoader} from './HDRLoader.js'
 import {collect,found,medallion} from './seal.js?v=1'
-import {buildNile} from './nile.js?v=1'
+import {buildNile} from './nile.js?v=10'
+import {buildVoyage,duration} from './voyage.js?v=10'
 import {pigments} from './paint.js?v=1'
 import {sovereign} from './royal.js?v=8'
-import {gathering} from './people.js?v=2'
+import {gathering} from './people.js?v=10'
 import {carve} from './sphinx.js?v=3'
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
@@ -193,7 +194,7 @@ let sunset,skyTint
 function desertSky(){
  skyTint={value:0}
  const sky=new T.Mesh(new T.SphereGeometry(243,40,24),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,uniforms:{river:{value:stop===7?1:0},dusk:skyTint,skyMap:{value:texture('sky.webp')}},
+  side:T.BackSide,depthWrite:false,uniforms:{river:{value:stop===7||stop===12?1:0},dusk:skyTint,skyMap:{value:texture('sky.webp')}},
   vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;}',
   fragmentShader:`varying vec3 dir; uniform sampler2D skyMap; uniform float dusk,river;
   void main(){
@@ -623,7 +624,7 @@ function court(audience=false){
  for(let a=-3;a<=3;a++)box('cedar',-3+a*.08,1.17+a*a*.012,-10,.088,.07,.22,0,0,.28*a)
  pick(-3,1.1,-10,.65,.5,.35,'Wooden headrest','A curved support cradled the head during sleep. Some headrests were beautifully carved.')
 }
-function palaceGate(){
+function riverGate(){
  // A real walk-through threshold, visible from the first row of stalls.
  const z=-22.7
  for(const sign of [-1,1]){
@@ -647,7 +648,7 @@ function palaceGate(){
    box('gold',side*.86,4.07-j*.09,z+.675,1.04-j*.12,.05,.07,0,0,.08*side)
  ring('gold',0,3.91,z+.69,.41,.05,true)
  oval('gold',0,3.91,z+.7,.33,.33,.085)
- // A glimpse of the shaded portico beyond the threshold
+ // The shaded entrance to the landing
  box('plaster',0,2.6,-37,15,5.2,.5)
  box('red',0,.65,-36.7,15,1.3,.15)
  box('wood',0,4.1,-34,15,.33,5.8)
@@ -657,7 +658,7 @@ function palaceGate(){
    box('gold',x,3.5,-31.5,.48,.1,.48)
  }
  box('wood',0,1.55,-36.55,2.1,3.1,.25)
- pick(0,2,z+.69,3,4.5,.24,'Palace gate','',advance)
+ pick(0,2,z+.69,3,4.5,.24,'River gate','',advance)
  exitZone=({x,z})=>Math.abs(x)<1.5&&z<-22.2
 }
 function canopy(s,i,z){
@@ -749,7 +750,7 @@ function market(){
   [1.18,-14.93,-.56,.94,'bearer',1],[1.13,-18.03,-2.3,1.04,'porter',0],
   [-.92,-19.72,.8,1.01,'official',2]
  ],ao,block,pick)
- limits=[-3.55,3.55,-23,-1];palaceGate()
+ limits=[-3.55,3.55,-23,-1];riverGate()
  box('sand',0,-.16,-14,240,.32,240)
  shape(new T.ConeGeometry(40,40,4).rotateY(PI/4),'stone',-2,19,-88)
  for(let s of [-1,1]){
@@ -829,7 +830,19 @@ function station(end){
  panelText(end?'MAKER STATION':'GIZA   /   2500 BCE',0,.67,-2.68,1.15,.25)
 }
 // Grounded shortcuts for touch explorers. Positive yaw looks left.
-let river=null,riverTime=0,paused=false,lastDraw=-Infinity
+let river=null,riverTime=0,paused=false,lastDraw=-Infinity,manualLook=false
+export function sailCommand(command){
+ if(stop!==12||!river)return
+ if(command==='dock')riverTime=duration
+ if(command==='forward'||command==='dock'){manualLook=false;yaw=0;pitch=-.115}
+ if(command==='go'||command==='dock')paused=false
+ if(command==='pause')paused=true
+ dirty=true
+}
+export function rideControls(label,destination,message){
+ xrMenu?.sailing(label,destination)
+ if(message)xrMenu?.message(message)
+}
 export function pauseRiver(value){paused=value;dirty=true}
 const angles={
  7:[[0,2.42,0,-.116],[0,2.42,0,-.254],[0,2.42,0,-.159],[.01,3.932,-.525,-.337]],
@@ -850,6 +863,7 @@ function lens(){
  cam.fov=mode==='sphinx'?(viewIndex===0?(portrait?41:30):viewIndex===-1?(portrait?45:39):viewIndex===1?(portrait?63:52):viewIndex===3?(portrait?83:65):portrait?79:66):(portrait?79:66)
  if(stop===5)cam.fov=(viewIndex===1?32:viewIndex===2?51:54)*(portrait?1:.74)
  if(stop===7)cam.fov=portrait?[72,64,83,72][viewIndex]:[57,46,72,62][viewIndex]
+ if(stop===12)cam.fov=portrait?85:65
  if(stop===8)cam.fov=viewIndex===0?(portrait?78:65):viewIndex===2?(portrait?87:48):65
  if(stop===6)cam.fov=viewIndex===0?(portrait?76:62):viewIndex===1?(portrait?87:45):69
  if(stop===3&&viewIndex)cam.fov=portrait?84:68
@@ -892,7 +906,7 @@ function setupXR(n,options){
   else lookAtStop(n,i)
   xrMenu.message(views[n][i])
  })
- xrMenu=createNavigation(rig,{...options,next:advance,changeView})
+ xrMenu=createNavigation(rig,{...options,next:advance,changeView:n===12?options.ride.toggle:changeView})
 }
 function init(){
  renderer=new T.WebGLRenderer({antialias:true,alpha:false})
@@ -905,6 +919,10 @@ function init(){
  canvas.onpointerdown=e=>{tap=null;canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]}
  canvas.onpointermove=e=>{
  if(!drag)return
+ if(stop===12&&!manualLook&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])>6){
+  drag[2]+=river.follow()
+  manualLook=true
+ }
  yaw=drag[2]-(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(drag[3]-(e.clientY-drag[1])*.005,-1.35,1.35);dirty=true
  }
  // A touch can synthesize a second click over a newly opened dialog.
@@ -932,6 +950,7 @@ function init(){
  renderer.setAnimationLoop(frame)
 }
 function travel(dx,dz){
+ if(stop===12)return
  if(mode==='sphinx'&&viewIndex===0){sphinxView(2);return}
  if(stop===7&&(viewIndex===1||viewIndex===2))return
  if(stop===5&&viewIndex===1){viewIndex=0;lens()}
@@ -942,10 +961,10 @@ function travel(dx,dz){
  if(exitZone?.(p)){exitZone=null;walk=0;keys.clear();advance()}
 }
 function frame(t){
- const dt=Math.min(.1,(t-then)/1000);then=t
+ const elapsed=Math.max(0,(t-then)/1000),dt=Math.min(.1,elapsed);then=t
  if(!scene||mode==='photo'&&!inVR())return
  const moving=river&&!paused&&!document.hidden&&!document.querySelector('dialog[open]')
- if(moving)riverTime+=dt
+ if(moving)riverTime+=stop===12?Math.min(.65,elapsed):dt
  if(river&&(dirty||inVR()||moving&&t-lastDraw>=33)){
   river.step(riverTime);lastDraw=t
  }
@@ -954,7 +973,7 @@ function frame(t){
  if(turn){yaw+=turn*dt*1.8;dirty=true}
  let f=walk+key('KeyW')-key('KeyS')+key('ArrowUp')-key('ArrowDown'),s=key('KeyD')-key('KeyA')
  if(f||s)travel((s*Math.cos(yaw)-f*Math.sin(yaw))*dt*2.6,(-s*Math.sin(yaw)-f*Math.cos(yaw))*dt*2.6)
- const track=river?river.follow(viewIndex,rig):0
+ const track=river&&!manualLook?river.follow(viewIndex,rig):0
  cam.rotation.set(pitch,yaw+track,0,'YXZ')
  }
  if(river&&(dirty||lastDraw===t||inVR())){
@@ -985,6 +1004,7 @@ export async function show(n,img,next,note,options){
  advance=next;inspect=note;stop=n;viewIndex=0
  sunset=null
  if(river){river.dispose();river=null}
+ manualLook=false
  if(scene){scene.remove(rig);scene.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose();if(o.material&&!Object.values(cache).includes(o.material)){if(!Object.values(cache).includes(o.material.map))o.material.map?.dispose();o.material.dispose()}})}
  exitZone=null;scene=new T.Scene();scene.add(rig);seed=16;blocked=[];items=[];limits=[-1,1,-1,1];floorY=()=>0;portal=null;drag=null;walk=0;keys.clear()
  const lit=[3,5,6,8].includes(n)
@@ -1008,6 +1028,12 @@ export async function show(n,img,next,note,options){
   limits=[-4.6,4.6,2.24,8.1];floorY=()=>.21
   riverTime=0;lastDraw=-Infinity
   river=buildNile(scene,{texture,rand,box,shape,palm,block,pick,rod,pot,desertSky})
+ }
+ if(n===12){
+  riverTime=options.ride.moored?duration:0;lastDraw=-Infinity
+  paused=options.ride.waiting
+  pitch=-.115
+  river=buildVoyage(scene,{texture,rand,box,shape,palm,rod,pot,oval,painting,ring,pick,desertSky},rig,options.ride)
  }
  if(n===8){market();pitch=.004}
  bake()

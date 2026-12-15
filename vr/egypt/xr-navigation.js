@@ -2,7 +2,7 @@
 // Keep a stable bearing during small head motions so targets stay easy to hit.
 import * as T from './three.module.min.js'
 
-export function createNavigation(rig,{action,destination,previous,next,exit,changeView}){
+export function createNavigation(rig,{action,destination,previous,next,exit,changeView,ride}){
  const root=new T.Group(),bar=new T.Group()
  rig.add(root);root.add(bar)
  bar.position.set(0,-.57,-1.48)
@@ -30,7 +30,7 @@ export function createNavigation(rig,{action,destination,previous,next,exit,chan
   buttons.push(mesh)
  }
  add(exit?'Exit VR':'← Back','',.244,previous)
- if(changeView)add('View','',.22,changeView)
+ if(changeView)add(ride?.label||'View','',ride ? .278 : .22,changeView)
  add(action+(action==='Next'?' →':''),action==='Play again'?'':destination,.322,next,true)
  let x=-buttons.reduce((v,b)=>v+b.geometry.parameters.width+.028,-.028)/2
  for(const b of buttons){
@@ -68,6 +68,15 @@ export function createNavigation(rig,{action,destination,previous,next,exit,chan
    if(!hit)return false
    hit.object.userData.click()
    return true
+  },
+  sailing(label,destination){
+   if(!ride)return
+   for(const [b,text,sub,gold] of [[buttons[1],label,'',false],[buttons[2],'Next →',destination,true]]){
+    const replacement=tile(text,sub,b.geometry.parameters.width,.146,gold)
+    b.material.map.dispose();b.material.dispose()
+    b.material=replacement.material
+    replacement.removeFromParent();replacement.geometry.dispose()
+   }
   },
   message(text){
    if(tag)remove(tag)

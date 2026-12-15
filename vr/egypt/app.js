@@ -1,5 +1,5 @@
 import {collect,found,finds,medallion} from './seal.js?v=1'
-import {show,move,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=9';
+import {show,move,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=10';
 const $=id=>document.getElementById(id), body=document.body
 const icon=(path,size=22,view=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 '+view+' '+view+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
 const arrow=icon('M3 12H21M14 5L21 12L14 19')
@@ -28,7 +28,7 @@ const pictures={
 [21,63,'A stone vessel','Artisans shaped fine vessels from translucent calcite. Look for the pale jars on the tables.']]]
 }
 // Stable scene IDs, shared by browser and headset. The market opens and closes the trip.
-const trip=[0,1,8,6,5,7,4,2,3,9,10]
+const trip=[0,1,8,12,6,5,7,4,2,3,9,10]
 
 let index=0,busy=false,sound=false,audio,ambience
 function audioIcon(){
@@ -45,7 +45,7 @@ function chime(){
 let riverGain
 function riverSounds(){
  if(!audio)return
- const wet=index===7&&sound
+ const wet=(index===7||index===12)&&sound
  if(wet&&!riverGain){
   const hz=22050,length=hz*16,buf=audio.createBuffer(2,length,hz)
   const left=buf.getChannelData(0),right=buf.getChannelData(1)
@@ -111,7 +111,7 @@ function narrate(text){
 }
 $('note').onclose=stopReading
 function progress(){
- $('kicker').textContent='Step 5 of 10  ·  '+found.size+'/3 found'
+ $('kicker').textContent='Step '+trip.indexOf(7)+' of '+mapStops.length+'  ·  '+found.size+'/3 found'
  for(const i of found)$('angles').children[i+1]?.classList.add('found')
  if(found.size===3)setHint('You earned a medal! Find it back home.')
 }
@@ -164,18 +164,89 @@ document.addEventListener('fullscreenchange',()=>{$('full').lastChild.textConten
 $('vr').onclick=async()=>{try{$('settings').close();await enterVR();go(index===0?1:index,'reset')}catch(e){note('Headset mode','Open this link in a WebXR browser on a compatible headset, such as Meta Quest Browser. On this device, choose Start journey to explore with touch or a mouse.','Enter VR')}}
 const mapStops=trip.slice(1)
 const trail=[]
-const labels=['Start','Maker Station','Pyramid','Chamber','Sphinx','King','Palace','Nile','Market','Baker','Home','Portrait']
-const names=['','Maker Station','Grand Gallery','King’s Chamber','Great Sphinx','King Menkaure','Royal palace','The Nile','Village market','The baker','Welcome home!','Royal portrait']
-const prompts=['','Tap the glowing dial or choose Next.','Look up at the giant stone steps.','Choose Explore to see the gifts.','Explore between the paws.','Tap the king’s striped headcloth.','Choose Explore to find the treasures.','Explore to find the crocodile!','Drag to look. Explore the stalls.','Tap the loaf or Next to go home.','You brought a loaf back through time!','Can you spot the scribe?']
+const labels=['Start','Maker Station','Pyramid','Chamber','Sphinx','King','Palace','Nile','Market','Baker','Home','Portrait','Boat ride']
+const names=['','Maker Station','Grand Gallery','King’s Chamber','Great Sphinx','King Menkaure','Royal palace','The Nile','Village market','The baker','Welcome home!','Royal portrait','Nile voyage']
+const prompts=['','Tap the glowing dial or choose Next.','Look up at the giant stone steps.','Choose Explore to see the gifts.','Explore between the paws.','Tap the king’s striped headcloth.','Choose Explore to find the treasures.','Explore to find the crocodile!','Drag to look. Explore the stalls.','Tap the loaf or Next to go home.','You brought a loaf back through time!','Can you spot the scribe?','Tap a passing boat to wave back!']
 const symbols={
+ 12:'M2 18Q16 24 30 18L26 25H6ZM8 19V11H24V19M5 11H27L23 7H9ZM2 29Q6 26 10 29T18 29T26 29',
  5:'M4 24H28L29 8L22 14L16 5L10 14L3 8ZM5 28H27',
  3:'M4 11L8 6H24L28 11V25H4ZM4 12H28M13 12V18H19V12',
  9:'M4 21Q-1 14 8 9Q16 3 26 9Q33 14 28 21Q24 27 4 21ZM8 9L12 15M15 7L18 13M22 8L25 13',
  10:'M2 15L16 3L30 15M6 12V28H26V12M13 28V19H19V28'
 }
+// The boat has its own controls. Next always leaves a route through the trip,
+// including when motion is reduced or the visitor prefers to skip the crossing.
+let rideState='off',greetingTimeout
+function drawRide(message){
+ const moored=rideState==='docked',moving=rideState==='sailing'
+ const destination=moored?'Palace':'Royal dock'
+ const label=moored?'Replay':moving?'Pause':rideState==='waiting'?'Set sail':'Resume'
+ $('sail').innerHTML=icon(moving?'M8 5V19M16 5V19':moored?'M3 5V11H9M3 11A9 9 0 1 1 6 19':'M7 4L20 12L7 20Z',17)+label
+ $('sail').dataset.state=rideState
+ $('name').textContent=moored?'Royal landing':rideState==='waiting'?'Market dock':'Nile voyage'
+ $('advance').querySelector('small').textContent=destination
+ $('advance').ariaLabel=moored?'Next to Palace':'Next to Royal dock'
+ setHint(message)
+ rideControls(label,destination,message)
+ return label
+}
+function toggleRide(){
+ if(busy||index!==12)return
+ if(rideState==='docked')return go(12,'again')
+ clearTimeout(greetingTimeout)
+ const moving=rideState==='sailing'
+ rideState=moving?'paused':'sailing'
+ sailCommand(moving?'pause':'go')
+ drawRide(moving?'Paused. Choose Resume or skip to the dock.':'Tap a passing boat to wave back!')
+}
+$('sail').onclick=toggleRide
+function prepareRide(reason,wasPalace){
+ const moored=reason==='back'&&wasPalace
+ const waiting=!moored&&reason!=='again'&&(inVR()||matchMedia('(prefers-reduced-motion: reduce)').matches)
+ rideState=moored?'docked':waiting?'waiting':'sailing'
+ const label=drawRide(moored?'Choose Next to enter the palace.':waiting?'Set sail or choose Next for the royal dock.':prompts[12])
+ let last=-1
+ return {moored,waiting,label,toggle:toggleRide,
+  progress(f){
+   const value=Math.floor(f*100)
+   if(value===last)return
+   last=value
+   $('wake').style.transform='scaleX('+f+')'
+  },
+  pass(i){
+   clearTimeout(greetingTimeout)
+   if(index!==12||rideState!=='sailing')return
+   const text=['Tap the grain boat to wave back!','Wave to the crew carrying reeds!','Wave to the shaded boat!'][i]||'Watch for the royal landing.'
+   setHint(text)
+   if(i!==-1)rideControls('Pause','Royal dock',i===1?'Wave to the boat on your right!':'Wave to the boat on your left!')
+  },
+  greet(count){
+   if(index!==12||rideState==='docked')return
+   $('kicker').textContent='Step '+trip.indexOf(12)+' of '+mapStops.length+' · '+count+'/3 waved'
+   chime()
+   const msg=count===3?'You waved to all three boats!':'They saw your wave!  '+count+' / 3'
+   setHint(msg)
+   rideControls($('sail').textContent,'Royal dock',msg)
+   clearTimeout(greetingTimeout)
+   greetingTimeout=setTimeout(()=>{if(index===12&&rideState==='sailing')setHint(count===3?'Watch for the palace gates!':'Look for the next friendly face.')},2600)
+  },
+  arrive(){
+   if(index!==12)return
+   clearTimeout(greetingTimeout)
+   rideState='docked'
+   drawRide('Welcome! Choose Next to enter the palace.')
+   if(!moored)chime()
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)sailCommand('pause')
+  }
+ }
+}
 function target(){return index===11?5:index===10?1:trip[trip.indexOf(index)+1]}
 function next(){
  if(busy)return
+ if(index===12&&rideState!=='docked'){
+  sailCommand('dock')
+  return
+ }
  if(index===11)return previous()
  if(index===10){found.clear();trail.length=0;return go(1,'replay')}
  return go(target())
@@ -196,8 +267,8 @@ const help=[
  'Try Gifts or Mummies for a closer look.', 'Pick a place to stand by the Sphinx.',
  'See the king up close or try the portrait.', 'Pick a spot in the palace.',
  'Tap the crocodile, boat and reeds to earn a medal.',
- 'Visit a stall or jump to the palace gate.', 'Swipe to look around. Tap the loaf to go home.',
- 'You’re back at Maker Station!', 'Swipe to find the people in the portrait.'
+ 'Visit a stall or find the river gate.', 'Swipe to look around. Tap the loaf to go home.',
+ 'You’re back at Maker Station!', 'Swipe to find the people in the portrait.', 'Tap a passing boat to wave. Next takes you straight to the dock.'
 ]
 function setHint(text){
  $('tip').textContent=text
@@ -207,7 +278,7 @@ $('hear').hidden=$('read').hidden
 $('hear').insertAdjacentHTML('afterbegin',icon('M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q25 12 19 19'))
 $('hear').onclick=()=>{
  $('places').close()
- const step=index===10?'Play again to start a new journey.':index===11?'Return to the king.':'Next takes you to '+labels[target()]+'.'
+ const step=index===10?'Play again to start a new journey.':index===11?'Return to the king.':index===12&&rideState!=='docked'?'Next takes you to the royal dock.':'Next takes you to '+labels[target()]+'.'
  narrate(names[index]+'. '+$('tip').textContent+' '+step)
 }
 const nav=mapStops.map((n,i)=>{
@@ -238,7 +309,7 @@ $('mapToggle').insertAdjacentHTML('afterbegin',icon('M2 5L9 2L15 5L22 2V19L15 22
 $('options').innerHTML=icon('M5 12h.01M12 12h.01M19 12h.01')
 $('explore').insertAdjacentHTML('afterbegin',icon('M3 12a9 9 0 1 1 18 0a9 9 0 1 1-18 0M16 8l-2.6 5.4L8 16l2.6-5.4Z'))
 $('resetView').insertAdjacentHTML('afterbegin',icon('M3 5V11H9M3 11A9 9 0 1 1 6 19'))
-$('resetView').onclick=()=>{$('places').close();go(index,'reset')}
+$('resetView').onclick=()=>{$('places').close();if(index===12)sailCommand('forward');else go(index,'reset')}
 $('walkToggle').onclick=()=>{
  $('places').close()
  if(body.classList.contains('tracking'))$('angles').firstChild.click()
@@ -273,7 +344,7 @@ const shortcuts={
 }
 const hints={
  7:[null,'Tap the crocodile’s eyes.','Drag to look around the deck. Tap the sail or cargo.','Tap a papyrus stalk or a blue water lily.'],
- 8:[null,'Tap the loaves to learn how bakers made bread.','Tap the blue vessel to discover its brilliant colour.','Tap the sun gate or walk through to the royal court.'],
+ 8:[null,'Tap the loaves to learn how bakers made bread.','Tap the blue vessel to discover its brilliant colour.','Tap the gate to board your boat.'],
  6:[null,'Tap the collar, mirror or copper jug.','Tap the scribe or find his two ink wells.'],
  5:[null,'Tap the rows of beads beneath the ceremonial beard.','Drag to look around the hall or tap the king’s headcloth.'],
  3:[null,'Tap the inlaid box. These gifts are our reconstruction.','Tap the linen models or the projected signs above them.']
@@ -334,8 +405,12 @@ async function go(n,reason='visit'){
  clearView(false);setWalking(false)
  $('dusk').setAttribute('aria-pressed','false');$('dusk').textContent='Dusk'
  $('views').querySelector('[aria-current]')?.removeAttribute('aria-current')
+ const wasPalace=index===6
+ clearTimeout(greetingTimeout)
+ $('sail').hidden=$('course').hidden=n!==12
+ $('wake').style.transform='scaleX(0)'
  $('views').hidden=n!==4;viewButtons(n);index=n;body.classList.toggle('home',n===0);body.classList.toggle('walk',!img)
- $('walkToggle').hidden=!!img
+ $('walkToggle').hidden=!!img||n===12
  nav.forEach((b,i)=>{
   const here=mapStops[i]===(n===11?5:n)
   if(here)b.setAttribute('aria-current','step')
@@ -349,7 +424,7 @@ async function go(n,reason='visit'){
  if(n===7)progress()
  if(n===10&&found.size===3)setHint('Tap your gold medal to save it.')
  const action=n===10?'Play again':n===11?'Return':'Next'
- const destination=labels[target()]
+ const destination=n===12?'Royal dock':labels[target()]
  $('advance').innerHTML='<span>'+action+(n===10?'':'<small>'+destination+'</small>')+'</span>'+arrow
  $('advance').ariaLabel=n===10?action:action+' to '+destination
  photo.replaceChildren();photo.removeAttribute('style')
@@ -359,7 +434,8 @@ async function go(n,reason='visit'){
  fit()
  pins?.forEach(([x,y,h,b])=>{const pin=document.createElement('button');pin.className='pin';pin.title=h;pin.ariaLabel=h;pin.style.left=x+'%';pin.style.top=y+'%';pin.onclick=()=>h==='bread'?next():note(h,b);photo.append(pin)})
  }
- await show(n,img,next,note,{previous,destination,action,exit:trail.length?trail.at(-1)===0:n===1})
+ const ride=n===12?prepareRide(reason,wasPalace):null
+ await show(n,img,next,note,{previous,ride,destination:ride?.moored?'Palace':destination,action,exit:trail.length?trail.at(-1)===0:n===1})
  }catch(e){console.error(e);note('Unable to load this stop','Check your connection and try again. The 3D rooms need WebGL 2.')}
  finally{body.classList.remove('changing');busy=false}
 }
@@ -394,7 +470,7 @@ for(const button of document.querySelectorAll('.museum')){
 const params=new URLSearchParams(location.search)
 if(params.get('stop')==='workshop')museum(null,true)
 else if(params.get('stop')==='artifacts'||params.has('artifact'))museum(Number(params.get('artifact')))
-const landing={chamber:3,sphinx:4,market:8,palace:6,king:5,nile:7}[new URLSearchParams(location.search).get('stop')]
+const landing={boat:12,chamber:3,sphinx:4,market:8,palace:6,king:5,nile:7}[new URLSearchParams(location.search).get('stop')]
 if(Number.isInteger(landing))go(landing).then(()=>{
  if(shortcuts[landing]){
   const view=new URLSearchParams(location.search).get('view')

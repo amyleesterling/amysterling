@@ -1,11 +1,11 @@
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
-import {gathering} from './people.js?v=2'
-import {riverSurface} from './current.js?v=1'
+import {gathering} from './people.js?v=10'
+import {riverSurface} from './current.js?v=10'
 import {swimmer} from './crocodile.js?v=1'
 const {sin,cos,abs,PI,pow,sqrt,max}=Math,TAU=2*PI
 const V=(...p)=>new T.Vector3(...p)
-function grid(n,m,fn){
+export function grid(n,m,fn){
  const xyz=[],uv=[],idx=[]
  for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
   const a=i/n,b=j/m,k=j*(n+1)+i
@@ -18,7 +18,7 @@ function grid(n,m,fn){
  return g
 }
 // Batch local geometry by material. Moving objects stay in their parent space.
-function works(group,texture){
+export function works(group,texture){
  const batches={}
  function add(k,g){(batches[k]??=[]).push(g)}
  function cord(k,points,r=.018){
@@ -37,13 +37,15 @@ function works(group,texture){
    const wood=k==='cedar'||k==='timber'
    const opt={side:T.DoubleSide,color:paint[k],roughness:.89}
    if(wood)opt.map=texture('rough_wood_diff.jpg')
-   if(k==='linen'||k==='fiber')opt.map=texture('white_plaster_rough_01_diff.jpg')
+   if(k==='linen'||k==='fiber')opt.map=texture('rough_linen_diff.jpg')
    group.add(new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial(opt)))
   }
  }
  return {add,beam,cord,orb,done}
 }
-function ship(texture){
+export function ship(texture,style="grain"){
+ const sailing=style==='grain'||style==='cargo'
+ const player=style==='passenger',royal=style==='canopy'
  const hull=new T.Group(),{add,cord,beam,orb,done}=works(hull,texture)
  // Curving planked hull, lashed steering oars, cargo, bipod mast and square sail.
  function hullPoint(u,v){
@@ -56,18 +58,21 @@ function ship(texture){
    const path=Array.from({length:28},(_,j)=>{const [x,y,z]=hullPoint(j/27,.29+.142*i);return [x,y,s*z]})
    cord(i===5?'cedar':i===4?'ochre':'timber',path,i===5?.055:.024)
   }
+  if(sailing){
   beam('cedar',[-.48,.71,.76*s],[-.48,7.97,.03*s],.096,.059)
   for(const i of [-1,1])cord('fiber',[[-.48,7.91,.024*s],[i*2.27,3.94,.19*s],[i*4.63,1.31,s*.27]])
 
+  }
   beam('cedar',[3.12,2,.45*s],[4.92,-.38,1.73*s],.046)
   add('timber',new T.SphereGeometry(1,12,8).scale(.129,.671,.055).rotateZ(.637).rotateY(-.57).translate(4.52,.12,1.464*s))
-  for(let j=-1;j<2;j++)cord('fiber',[[j*.078-.46,7.9,.05*s],[1.8+j*.069,3.99,s*.11],[4.7,1.44,.21*s]],.013)
+  if(sailing)for(let j=-1;j<2;j++)cord('fiber',[[j*.078-.46,7.9,.05*s],[1.8+j*.069,3.99,s*.11],[4.7,1.44,.21*s]],.013)
  }
  add('cedar',grid(42,5,(u,v)=>{const [x,y,z]=hullPoint(u,1);return [x,y-.025,z*(2*v-1)]}))
  for(let j=0;j<25;j++){
   const [x,y,z]=hullPoint(.08+.84*j/24,1)
   beam('timber',[x,y-.02,-z],[x,y-.02,z],.019)
  }
+ if(sailing){
  const sail=(u,v)=>{
   const h=v*PI,x=(u-.5)*(5.63+v*.44)
   return [x-.48-.87*sin(h)+.022*sin(u*56),3.555+3.89*v+.186*cos(u*TAU)+.09*x,x*.61+.56*sin(h)+.025*sin(u*56)]
@@ -93,13 +98,73 @@ function ship(texture){
    beam('fiber',[x,.69,z],[x,1.42,z],.248,.316)
    for(let l=0;l<8;l++)add(l%4?'fiber':'timber',new T.TorusGeometry(.265+.009*l,.021,5,19).rotateX(PI/2).translate(x,.78+.089*l,z))
    orb('light',x,1.406,z,.31,.095,.31)
-   for(let g=0;g<54;g++){
+   for(let g=0;g<(style==="grain"?54:14);g++){
     const a=g*2.4,r=.281*sqrt(g/54)
     orb(g%4?'fiber':'light',x+sin(a)*r,1.509-.085*(g/54),z+cos(a)*r,.028,.015,.012)
    }
   }
  }
+ }
+ if(!sailing){
+  const trim=royal?'blue':player?'ochre':'rush'
+  for(const s of [-1,1]){
+   for(let j=0;j<4;j++){
+    const path=Array.from({length:43},(_,i)=>{
+     const [x,y,z]=hullPoint(i/42,1)
+     return [x,y+.061*j+.058,s*z]
+    })
+    cord(j===0||j===3?'gold':trim,path,.043)
+   }
+   for(let j=0;j<=16;j++){
+    const [x,y,z]=hullPoint(j/16,1)
+    beam('fiber',[x,y-.045,z*s],[x,y+.27,z*s],.019)
+   }
+  }
+  for(let j=-4;j<=4;j++){
+   const path=Array.from({length:44},(_,i)=>{
+    const [x,y,z]=hullPoint(i/43,1)
+    return [x,y-.021,z*j*.21]
+   })
+   cord('timber',path,.009)
+  }
+  if(royal){
+   for(let s of [-1,1])for(let x of [.2,2.65]){
+    beam('cedar',[x,.7,.81*s],[x,3.14,.81*s],.055)
+    for(let y of [.84,2.61,2.81])beam('gold',[x,y,.81*s],[x,y+.085,.81*s],.069)
+   }
+   const canopy=(u,v)=>[-.16+u*3.18,3.02-.19*sin(PI*u)+.07*cos(v*TAU),2.2*v-1.1]
+   add('linen',grid(16,14,canopy))
+   for(let j=0;j<14;j++){
+    const u=j/14
+    add(j%2?'blue':'ochre',grid(2,16,(a,v)=>canopy(u+.028*a,v)))
+   }
+   for(let v of [0,1])cord('gold',Array.from({length:17},(_,j)=>canopy(j/16,v)),.057)
+  }
+  if(player){
+   // A furled linen sail is lashed behind the visitor for the downstream journey.
+   for(const s of [-1,1]){
+    beam('timber',[1.65,.71,s*.84],[1.65,5.54,s*.04],.09,.063)
+    cord('fiber',[[1.65,5.4,s*.04],[3.3,3.14,s*.24],[4.56,1.42,s*.28]])
+    for(let j=0;j<4;j++)cord('fiber',Array.from({length:29},(_,k)=>{
+     const a=TAU*k/28
+     return [-2.53+(.16+.022*j)*cos(a),.751+.012*j,s*.445+(.14+.022*j)*sin(a)]
+    }),.014)
+   }
+   beam('linen',[1.65,4.38,-2.52],[1.65,4.38,2.52],.154)
+   for(let z=-2.3;z<2.5;z+=.46)beam('fiber',[1.65,4.38,z],[1.65,4.38,z+.05],.172)
+   for(const s of [-1,1])for(let i=0;i<8;i++){
+    const a=i/7*1.5
+    beam(i%2?'blue':'gold',[-4.38,1.21,.04*s],[-4.38+.23*sin(a),1.21+.29*cos(a),s*.27*sin(a)],.02,.039)
+   }
+   orb('gold',-4.38,1.29,0,.128,.128,.128)
+  }
+  if(style==='skiff')for(let j=0;j<11;j++){
+   const y=.75+j%3*.058,z=(j%4-.5)*.106
+   beam(j%2?'rush':'reeds',[.36,y,z],[2.65,y+.065,z],.059)
+  }
+ }
  done()
+ if(style!=='grain')return hull
  const crew=new T.Group(),noop=()=>{}
  gathering(crew,[[-3.39,0,-1.35,.98,'official',0],[3.09,-.18,-1.3,1.02,'woman',2]],noop,noop,noop)
  crew.position.y=.831;hull.add(crew)
@@ -150,7 +215,7 @@ function wetlands(scene,rand,texture){
  }
  done()
 }
-function village(scene,texture,rand){
+export function village(scene,texture,rand){
  const {beam,add,orb,done}=works(scene,texture)
  // In the distance the fronds resolve to long bent leaves.
  for(let i=0;i<110;i++){
@@ -175,7 +240,7 @@ function village(scene,texture,rand){
  done()
 }
 // A flock glides across the west bank. Each wing folds around its shoulder.
-function flock(scene){
+export function flock(scene){
  const flock=new T.Group(),wings=[]
  const mat=new T.MeshStandardMaterial({color:0xfffce6,side:T.DoubleSide}),black=new T.MeshStandardMaterial({color:0x26221c,side:T.DoubleSide})
  for(let i=0;i<7;i++){

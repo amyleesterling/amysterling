@@ -25,12 +25,12 @@ function ripples(){
  m.generateMipmaps=true;m.needsUpdate=true
  return m
 }
-export function riverSurface(scene){
+export function riverSurface(scene,fleet=null){
  const mirror=new T.PerspectiveCamera(),target=new T.WebGLRenderTarget(400,400)
- const u={clock:{value:0},waves:{value:ripples()},image:{value:target.texture},vp:{value:new T.Matrix4()},
+ const u={traffic:{value:Array.from({length:3},()=>new T.Vector4())},clock:{value:0},waves:{value:ripples()},image:{value:target.texture},vp:{value:new T.Matrix4()},
     animal:{value:new T.Vector4()},craft:{value:new T.Vector4()},reflecting:{value:0}}
  const mesh=new T.Mesh(new T.PlaneGeometry(420,240).rotateX(-Math.PI/2),new T.ShaderMaterial({
- uniforms:u,vertexShader:`
+ defines:fleet?{VOYAGE:1}:{},uniforms:u,vertexShader:`
  varying vec3 p;
  void main(){
    p=(modelMatrix*vec4(position,1.)).xyz;
@@ -38,6 +38,7 @@ export function riverSurface(scene){
  }`,fragmentShader:`
  uniform float clock,reflecting;
  uniform vec4 animal,craft;
+ uniform vec4 traffic[3];
  uniform mat4 vp;
  uniform sampler2D waves,image;
  varying vec3 p;
@@ -56,6 +57,14 @@ export function riverSurface(scene){
    vec2 q=trail(animal);
    vec2 b=trail(craft);
    float wake=ridge(q,.135)+.55*ridge(q-vec2(.5,0.),.22)+.38*ridge(b*.43,.15);
+   float boatShade=1.;
+   #ifdef VOYAGE
+   for(int i=0;i<3;i++){
+    vec2 s=trail(traffic[i]);
+    wake+=.65*ridge(s*.4,.17);
+    boatShade*=1.-.7*exp(-pow(abs(s.x-5.)*.26,2.)-s.y*s.y*.52);
+   }
+   #endif
    vec2 t=vec2(clock*.039,clock*.023);
    vec3 a=texture2D(waves,p.xz*vec2(.083,.173)+t).xyz;
    vec3 c=texture2D(waves,p.zx*vec2(.393,.155)+vec2(-t.y,t.x)).xyz;
@@ -73,8 +82,10 @@ export function riverSurface(scene){
    vec3 reflected=mix(vec3(1.,.69,.39),vec3(.2,.49,.79),smoothstep(.07,.64,refl.y));
    if(reflecting>.5)reflected=texture2D(image,clamp(v,.002,.998)).rgb;
    vec3 body=mix(vec3(.007,.054,.079),vec3(.073,.27,.219),a.z*.93+r.y*.7);
+   #ifndef VOYAGE
    body=mix(body,vec3(.26,.239,.096),.74*smoothstep(-3.,2.,p.z));
-   vec3 col=mix(body,reflected,fac);
+   #endif
+   vec3 col=mix(body,reflected,fac)*boatShade;
    col*=.92+.43*r.y+.25*r.x;
    float bow=length((q-vec2(.12,0.))*vec2(.84,1.));
    col+=vec3(.66,.72,.57)*exp(-abs(bow-.216-.06*sin(clock*4.))*33.)*.77;
@@ -93,10 +104,14 @@ export function riverSurface(scene){
  let last=-Infinity
  function update(t,croc,ship){
   u.clock.value=t
-  for(const [obj,v,bow] of [[croc,u.animal.value,-1.54],[ship,u.craft.value,-4.6]]){
+  if(!croc)u.animal.value.set(900.,900.,1.,0.)
+  function frame(obj,v,bow){
    const x=Math.cos(obj.rotation.y),z=-Math.sin(obj.rotation.y)
    v.set(obj.position.x+bow*x,obj.position.z+bow*z,x,z)
   }
+  if(croc)frame(croc,u.animal.value,-1.54)
+  frame(ship,u.craft.value,-4.6)
+  fleet?.forEach((boat,i)=>frame(boat,u.traffic.value[i],-4.65))
  }
  function reflect(renderer,cam,force,t){
   if(renderer.xr.isPresenting){u.reflecting.value=0;return}

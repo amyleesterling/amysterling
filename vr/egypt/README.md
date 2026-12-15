@@ -1,7 +1,7 @@
 # A morning at Giza • browser prototype
 Serve the repository root over HTTPS and open /vr/egypt/. All JavaScript, fonts, textures and images are local. No build step or API keys. For embedding in the VR collection, allow xr-spatial-tracking and fullscreen and provide a direct link.
 
-The gold **Next** button shows where the trip goes next. All ten stops work without walking or completing a challenge. **Back** retraces visits, including jumps from the numbered **Map**. Tap the baker’s loaf or choose Next to return to Maker Station. Play again resets the route and the Nile medal.
+The gold **Next** button shows where the trip goes next. All eleven stops work without walking or completing a challenge. **Back** retraces visits, including jumps from the numbered **Map**. Tap the baker’s loaf or choose Next to return to Maker Station. Play again resets the route and the Nile medal.
 
 Choose **Explore** to see nearby objects, change viewpoints or open the artifact collection. On browsers with speech synthesis, **Hear hint** reads the current hint and next destination. Drag to turn. Choose **Walk** to show movement arrows, hold one to move and tap Done to put them away. WASD is also supported. **Look ahead** restores the opening view of the current stop.
 
@@ -15,13 +15,21 @@ The Sphinx, market and [palace](https://amysterling.org/vr/egypt/?stop=palace) i
 
 The shortcut buttons frame the market stalls, scribe’s table, king and burial exhibits. Use Hide buttons in the three-dot menu, then Show buttons to bring them back. Read aloud uses browser speech synthesis when supported. The optional Portrait button opens the earlier illustrated audience. The portrait and the final visit to the baker use AI-generated stills with detail markers in the browser and large picture panels in VR. The VR route uses the same stops without the browser's popup articles. No recorded narration or saved progress.
 
+## From the market to the palace
+
+The market gate and Next both lead to the [Nile voyage](https://amysterling.org/vr/egypt/?stop=boat). Ride on the foredeck, pass a grain boat, a reed carrier and a canopied boat, then dock at the royal landing. Tap a passing boat or point and select it to return the crew’s wave. The gates open on approach. Next at the dock takes you into the palace.
+
+The crossing takes about 36 seconds at regular frame rates. Choose Pause or Resume at any time. Next goes straight to the dock. Replay leaves from the market again. The browser turns toward each crew until you drag to look around. Explore → Look ahead restores the guided view. WebXR and reduced-motion visitors start moored and can choose Set sail or skip to the landing. The headset keeps a level horizon with no automated turns.
+
+The voyage is an imagined connection between the settlement and a royal residence. The channel, boats, greetings and palace dock are illustrative. The route is compressed for the experience. The [Old Kingdom sailing relief](https://amysterling.org/vr/egypt/?artifact=543894) and [later model boat](https://amysterling.org/vr/egypt/?artifact=544213) in the collection offer comparisons.
+
 ## On the Nile
 
 [Start at the landing](https://amysterling.org/vr/egypt/?stop=nile), [follow the crocodile](https://amysterling.org/vr/egypt/?stop=nile&view=crocodile) or [ride the boat](https://amysterling.org/vr/egypt/?stop=nile&view=sail). The tracked views are for touch and desktop. Bank and Reeds allow walking along the shore. Pause freezes the animation. A reduced motion preference starts the scene paused. Sound is opt-in and includes synthesized water and bird calls. The headset keeps a land-based viewpoint and uses sky reflections to avoid a mirrored render per eye.
 
 Tap a crocodile, either boat and a plant to earn a souvenir. The stamps in the field notes also jump to the three viewpoints. Press the gold medal at the Maker Station after returning with bread to save a PNG in the browser. Progress lasts until Play again or page reload.
 
-The composition imagines a Nile branch in the Giza floodplain. The distances, skyline, vegetation, rigging, crew, weather and wildlife behaviour are illustrative. The medal is a modern design. The river uses local geometry, textures and shaders in nile.js, crocodile.js and current.js. The crocodile swims using a travelling wave along the tail. The crew stand in fixed poses on the moving hulls.
+The composition imagines a Nile branch in the Giza floodplain. The distances, skyline, vegetation, rigging, crew, weather and wildlife behaviour are illustrative. The medal is a modern design. The river uses local geometry, textures and shaders in nile.js, crocodile.js and current.js. The crocodile swims using a travelling wave along the tail. This later wildlife stop is separate from the boat journey. The crew here stand in fixed poses on the moving hulls.
 
 ## References
 

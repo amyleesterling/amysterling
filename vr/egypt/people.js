@@ -3,11 +3,12 @@ import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
 const {sin,cos,PI}=Math
 const V=(...a)=>new T.Vector3(...a)
+const complexions=[0x814125,0x9c5530,0x61331f,0x904321]
 export function gathering(scene,entries,ao,block,pick){
  const shapes=[]
- function figure(x,z,turn,size,role,tone){
+ function figure(x,z,turn,size,role,tone,waving=false){
   const loc=new T.Matrix4().compose(V(x,.027,z),new T.Quaternion().setFromAxisAngle(V(0,1,0),turn),V(size,size,size))
-  const cloth=[0xe9d6ae,0xffedcf,0xfff5d7,0xe6c397][tone%4],skin=[0x814125,0x9c5530,0x61331f,0x904321][tone%4]
+  const cloth=[0xe9d6ae,0xffedcf,0xfff5d7,0xe6c397][tone%4],skin=complexions[tone%4]
   const black=0x211611,gold=0xf4b445,reed=0xc18a48,blue=0x196475
   const dressed=role==='bearer'||role==='woman',carry=role==='bearer'||role==='porter'
   function add(g,col){
@@ -101,6 +102,7 @@ export function gathering(scene,entries,ao,block,pick){
    }
   }
   for(let s of [-1,1]){
+   if(waving&&s===1)continue
    const held=carry&&s===1,fold=!carry&&s===-1
    const A=[.185*s,1.39,0],B=held?[.347,1.585,.06]:[.246*s,1.128,-.017],C=held?[.215,1.84,.044]:fold?[-.08,1.06,.175]:[s*.216,.868,.07]
    limb(A,B,[[-.07,.026],[.08,.066],[.35,.058],[.86,.041],[1,.042]])
@@ -123,4 +125,36 @@ export function gathering(scene,entries,ao,block,pick){
  const group=new T.Mesh(mergeGeometries(shapes),new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.91}))
  group.receiveShadow=group.castShadow=true
  scene.add(group)
+}
+
+// The torso and legs stay planted on deck. Each joint has its own pivot.
+export function greeter(role,tone,phase){
+ const person=new T.Group(),noop=()=>{}
+ gathering(person,[[0,0,0,1,role,tone,true]],noop,noop,noop)
+ const shadow=new T.Mesh(new T.CircleGeometry(1,20),new T.MeshBasicMaterial({color:0x1c0d05,transparent:true,opacity:.32,depthWrite:false}))
+ shadow.rotation.x=-PI/2;shadow.scale.set(.31,.18,1);shadow.position.set(0,.032,.03);person.add(shadow)
+ const arm=new T.Group(),elbow=new T.Group(),wrist=new T.Group()
+ person.add(arm);arm.add(elbow);elbow.add(wrist)
+ arm.position.set(.185,1.416,0)
+ elbow.position.y=.297;wrist.position.y=.258
+ const skin=new T.MeshStandardMaterial({color:complexions[tone],roughness:.86})
+ function segment(parent,parts){
+  parent.add(new T.Mesh(mergeGeometries(parts),skin))
+ }
+ const round=(r,y)=>new T.SphereGeometry(r,10,8).translate(0,y,0)
+ segment(arm,[round(.063,.012),new T.CylinderGeometry(.042,.061,.28,12).translate(0,.15,0)])
+ segment(elbow,[round(.045,0),new T.CylinderGeometry(.046,.042,.07,12).translate(0,.035,0),new T.CylinderGeometry(.028,.046,.19,12).translate(0,.164,0)])
+ const band=new T.Mesh(new T.CylinderGeometry(.033,.034,.034,12),new T.MeshStandardMaterial({color:0xffbf55,roughness:.31,metalness:.28}))
+ band.position.y=.234;elbow.add(band)
+ const hand=[new T.SphereGeometry(1,12,8).scale(.047,.068,.024).translate(0,.05,0)]
+ for(let j=-2;j<2;j++)hand.push(new T.CapsuleGeometry(.0095,.059-.008*Math.abs(j),4,6).translate(.021*(j+.5),.123,0).rotateZ(-.055*(j+.5)))
+ hand.push(new T.CapsuleGeometry(.014,.045,4,6).rotateZ(.65).translate(-.048,.066,.008))
+ segment(wrist,hand)
+ person.wave=(time,strength)=>{
+  const a=time*(6.4+phase*.14)+phase
+  arm.rotation.set(.29,-.12,-2.91+strength*(1.54+.062*sin(a)))
+  elbow.rotation.z=.08+strength*(1.06+.39*sin(a))
+  wrist.rotation.z=strength*.24*sin(a-.65)
+ }
+ return person
 }
