@@ -98,7 +98,7 @@ function place(mode,point){
        target=local(0,.68,0);rig.position.copy(local(0,1.23,5.7));
      }
      if(spec().key==='maia'){
-       target=local(.78,.21,bz);rig.position.copy(local(.78,.94,bz+2.25));
+       target=local(.78,.21,z);rig.position.copy(local(.78,.94,z+2.25));
      }
    }else if(i===3){
      target=local(1.22,.89,1.7);rig.position.copy(local(1.28,1.19,4.61));
