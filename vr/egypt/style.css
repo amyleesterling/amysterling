@@ -21,3 +21,8 @@ body{--edge:5vw;--foot:82px}#picture{background-position:75% center}.home #shade
 @media(max-height:560px){body{--foot:54px}header{top:12px}#brand{font-size:9px}#brand svg{width:36px}#begin,.round,.action,#vr{min-height:38px;height:38px;font-size:13px}#route button{flex-direction:row;font-size:11px}#route button svg{width:20px;height:20px}#intro{top:47%}h1{font-size:16vh}#hud{bottom:65px}#tip{font-size:11px}#name{font-size:30px;margin:6px 0}#pad{top:26%}#pad button{width:42px;height:42px}#date{font-size:10px}}
 [hidden]{display:none!important}
 @font-face{font-family:Glyph;src:url(glyph.ttf)}
+#views{position:fixed;top:max(4vh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;border-radius:32px;background:#24190f9c;border:1px solid #fff5;backdrop-filter:blur(10px)}
+#views button{font-size:13px;padding:0 17px;height:44px;border-radius:32px}
+#views button:hover,#views button:focus-visible{background:#ffdb9c;color:#271806}
+@media(max-width:980px){#views{top:calc(max(20px,env(safe-area-inset-top)) + 55px)}#views button{height:40px;padding:0 15px}}
+@media(max-height:560px){#views{top:12px}#views button{height:36px;padding:0 10px;font-size:11px}.tools{gap:5px}}

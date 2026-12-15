@@ -1,4 +1,4 @@
-import {show,move,enterVR,inVR} from './world.js?v=3';
+import {show,move,enterVR,inVR,sphinxView} from './world.js?v=4';
 const $=id=>document.getElementById(id), body=document.body
 const icon=(path,size=22,view=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 '+view+' '+view+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
 const arrow=icon('M3 12H21M14 5L21 12L14 19')
@@ -20,10 +20,7 @@ const scenes=[
 [0,'Maker Station','Tap the dial to land in Giza’s market. The king is waiting at the palace.','To the market'],
 [1,'The Grand Gallery','Hold the arrows to walk. Look up at the seven stone steps.','King’s Chamber'],
 [1,'King’s Chamber','Khufu’s walls were plain. Tap the coffer, or turn right for a display of possible burial gifts.','Back to the market'],
-[2,'The Great Sphinx','Explore the plateau. Select a + to look closer.','Enter the pyramid','sphinx',[
-[70,27,'A face in the rock','The Sphinx was carved from the limestone here at Giza. This reconstruction gives it back its nose. Its lion body stretches about 73 metres.'],
-[51,39,'Bright white stone','The pyramids once had a smooth outer skin of fine limestone. Imagine how brightly they would have shone in the sun.'],
-[90,76,'A potter’s work','A clay jar could keep water cool as moisture evaporated through its walls. Look for more jars in the palace.']]],
+[2,'The Great Sphinx','Drag to look around. Walk with the arrows or jump to a view.','Enter the pyramid'],
 [3,'An audience with Menkaure','The king’s scribe is recording a delivery. Can you find him?','Visit the Nile','court',[
 [51,40,'King Menkaure','The headcloth is called a nemes. A statue of Menkaure and a royal woman inspired this imagined audience.'],
 [64,32,'A royal woman','A close-fitting dress and a long wig appear on the paired statue from Giza. The woman’s identity is uncertain.'],
@@ -66,6 +63,7 @@ if(!document.fullscreenEnabled)$('full').hidden=true
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():body.requestFullscreen()
 $('vr').onclick=async()=>{try{await enterVR();go(index===0?1:index)}catch(e){note('Headset mode','Open this link in a WebXR browser on a compatible headset, such as Meta Quest Browser. On this device, choose Begin journey to explore with touch or a mouse.','Enter VR')}}
 $('route').innerHTML=tabs.map(({stop:[title,short,go,path]})=>'<button title="'+title+'">'+icon(path,32,32)+'<span>'+(innerWidth<730?short:title)+'</span></button>').join('<i></i>')
+$('views').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>sphinxView(i))
 const nav=[...$('route').querySelectorAll('button')]
 nav.forEach((b,i)=>b.onclick=()=>go(tabs[i].stop[2]))
 nav[0].classList.add('active')
@@ -92,7 +90,7 @@ async function go(n){
  let ready=Promise.resolve()
  if(img){const a=new Image();a.src=img+'.webp';ready=a.decode()}
  await Promise.all([ready,new Promise(r=>setTimeout(r,270))])
- index=n;body.classList.toggle('home',n===0);body.classList.toggle('walk',!img)
+ $('views').hidden=n!==4;index=n;body.classList.toggle('home',n===0);body.classList.toggle('walk',!img)
  nav.forEach((b,i)=>b.classList.toggle('active',area===tabs[i].id))
  $('kicker').textContent=n===10?'Journey complete':n===1?'Present day':'Giza  ·  2500 BCE'
  $('name').textContent=title;$('tip').textContent=tip+(img&&innerWidth<innerHeight?' Swipe to look around.':'')
@@ -111,5 +109,6 @@ async function go(n){
 for(const [id,d] of [['forward',1],['reverse',-1]]){
  let b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);move(d)};b.onlostpointercapture=()=>move(0)
 }
+if(new URLSearchParams(location.search).get('stop')==='sphinx')go(4)
 window.addEventListener('keydown',e=>{if($('note').open||inVR())return;if(e.key==='Escape')go(0);if(e.key==='Enter'&&e.target===body)next()})
 for(const img of ['court','market','nile']){const a=new Image();a.src=img+'.webp'}

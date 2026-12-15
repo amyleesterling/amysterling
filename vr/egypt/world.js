@@ -1,3 +1,4 @@
+import {carve} from './sphinx.js?v=1'
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
 let exitZone,renderer,scene,cam,rig,controller,mode,advance,inspect,walk=0,yaw=0,pitch=0,drag,then=0,dirty=true,seed=1,blocked=[],limits,items=[],floorY=()=>0,portal,panel
@@ -111,6 +112,80 @@ function lamp(x,y,z){
  oval('fire',x,y+1.22,z,.05,.14,.05);light(x,y+1.4,z,6,4);ao(x,y,z,.75,.75)
  pick(x,y+.67,z,.44,1.4,.44,'Light in the dark','These lamps are visitor lighting for the time machine. The pyramid did not have windows to light the way.')
 }
+const viewpoints=[
+ ['Front',0,39,0,.145],
+ ['Paws',0,14,0,.79],
+ ['Side',50,1,1.36,.055],
+ ['Tail',24,-64,2.42,.1]
+]
+let viewIndex=0
+export function sphinxView(i){
+ if(mode!=='sphinx')return
+ viewIndex=i
+ const [,x,z,turn,tilt]=viewpoints[i]
+ rig.position.set(x,0,z);yaw=turn;pitch=tilt;rig.rotation.y=inVR()?yaw:0
+ drag=null;walk=0;keys.clear();dirty=true
+}
+function plateau(){
+ mode='sphinx';limits=[-51,51,-68,58]
+ const sun=new T.DirectionalLight(0xffe0ac,3.59)
+ sun.position.set(-68,41,33);sun.target.position.set(0,0,-9)
+ sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-54,right:54,bottom:-44,top:44,near:1,far:162})
+ sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00018;sun.shadow.normalBias=.043
+ scene.add(sun,sun.target,new T.HemisphereLight(0xfff6f0,0xffcb91,1.04))
+ scene.fog=new T.FogExp2(0xffdfb1,.0056)
+ const sky=new T.Mesh(new T.SphereGeometry(212,40,24),new T.ShaderMaterial({
+  side:T.BackSide,depthWrite:false,
+  vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec3 dir;
+  void main(){
+    vec3 n=normalize(dir);
+    vec3 c=mix(vec3(1.,.799,.538),vec3(.065,.321,.575),smoothstep(-.06,.55,n.y));
+    float v=max(0.,dot(n,normalize(vec3(-53.,44.,48.))));
+    c+=vec3(1.,.8,.53)*(.34*pow(v,12.)+1.2*pow(v,150.)+4.*pow(v,5400.));
+    gl_FragColor=vec4(c,1.);
+    #include <colorspace_fragment>
+  }`
+ }))
+ scene.add(sky)
+ const m=cache.lion??=new T.MeshStandardMaterial({color:0xfff6dd,map:texture('limestone.jpg'),vertexColors:true,bumpMap:texture('limestone.jpg'),bumpScale:.14,roughness:.94,side:T.DoubleSide})
+ const monument=new T.Mesh(carve(),m);monument.castShadow=monument.receiveShadow=true;scene.add(monument)
+ block(0,-21,15.8,53);block(0,-47,13,2);block(0,-38,19.4,16);block(0,-8,17.2,18)
+ box('sand',0,-.21,-8,300,.4,300)
+ box('rock',0,.22,3.18,12,.46,5.2);ao(0,0,-21,33,98);ao(0,0,1,21,25)
+ for(const s of [-1,1]){
+   block(s*5.89,14,5.85,25.4);ao(s*5.89,0,14,11,42)
+   block(s*7,-27,4.2,17);
+   if(s<0)for(let i=0;i<3;i++)palm(s*(14+i*3.2),-49+rand()*3)
+   box('stone',s*5.87,.095,13.45,5.91,.21,26.65)
+   ao(s*7,0,-30,12,38)
+   for(let j=0;j<23;j++){
+     const h=3.4+rand()*3.3
+     box('rock',s*(58+rand()*1.5),h/2-.6,61-6*j,9,h,6.6)
+   }
+   for(let i=0;i<3;i++){palm(s*(30+i*4),34+rand()*4)}
+   for(let i=0;i<5;i++){
+     let h=1.8+rand()*2.7
+     box('stone',s*28,h/2,56-4*i,2.7,h,2.77)
+     block(s*28,56-4*i,2.7,2.77)
+   }
+ }
+ for(let i=0;i<45;i++){
+   const x=rand()*110-55
+   box('rock',x,1.44,-75-rand()*6,12,4+rand()*4,12)
+ }
+ for(let [x,z,r] of [[-9,-151,77],[104,-170,71],[-111,-107,42]]){
+   shape(new T.ConeGeometry(r,r*.94,4).rotateY(PI/4),'plaster',x,r*.47-2,z)
+ }
+ for(let j=0;j<195;j++){
+   let x=rand()*92-46,z=rand()*108-60,r=.035+rand()**3*.34
+   oval('stone',x,-.005,z,r*1.5,r*.57,r,rand()*PI)
+ }
+ pick(0,15,0,9.8,10.5,8.6,'The face of the Sphinx','This reconstruction restores the nose and striped royal headcloth. The ancient face was carved from the plateau itself.')
+ for(let s of [-1,1])pick(5.9*s,1.9,15,5.6,3.8,22,'Lion paws','Walk between the paws and look up. The head rises about 20 metres above the quarry floor.')
+ pick(0,4,-21,16,8,52,'A stone lion','Head to tail, the Sphinx and its extended forelegs measure about 73 metres. The rock layers wear away at different rates.')
+}
+
 function gallery(){
  const a=Math.atan(.5),len=46.7,h=len*Math.sin(a),d=len*Math.cos(a)
  limits=[-.29,.29,-d+.6,-.6];floorY=z=>-z*.5
@@ -329,6 +404,7 @@ function resize(){
 }
 function choose(){
  const hits=ray.intersectObjects(items,false)
+ if(inVR()&&mode==='sphinx'&&ray.ray.direction.y>=-.28){sphinxView((viewIndex+1)%4);return}
  if(hits.length){
  const {fn,title,desc}=hits[0].object.userData
  if(fn)fn()
@@ -349,7 +425,7 @@ function init(){
  renderer.xr.enabled=true;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.55))
  const canvas=renderer.domElement;document.getElementById('stage').append(canvas)
- cam=new T.PerspectiveCamera(65,1,.025,240);rig=new T.Group();rig.add(cam)
+ cam=new T.PerspectiveCamera(65,1,.025,400);rig=new T.Group();rig.add(cam)
  resize();window.addEventListener('resize',resize)
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]}
  canvas.onpointermove=e=>{
@@ -417,6 +493,7 @@ export async function show(n,[area,title,tip,label,img],next,note){
  if(n===1||n===10)station(n===10)
  if(n===2)gallery()
  if(n===3){king();yaw=1.54;pitch=-.06}
+ if(n===4){plateau();x=cam.aspect<.85?11:24;z=cam.aspect<.85?42:35;yaw=cam.aspect<.85?.32:.554;pitch=.118;viewIndex=0}
  if(n===6)court()
  if(n===8){market();pitch=.004}
  bake()
