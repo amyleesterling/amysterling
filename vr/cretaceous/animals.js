@@ -4,7 +4,7 @@ import {C,V,TAU,rand,smooth,mix,group,add,meshes,texture,shadow,Garden,batch,NES
 import {adult} from './roaming.js';
 
 // Add a soft, position-weighted skeleton to the unrigged hatchling mesh.
-function skeleton(source){
+export function skeleton(source){
   const geo=source.geometry.clone(),p=geo.attributes.position,indices=[],weights=[];
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
@@ -107,7 +107,7 @@ function eggshell(upper,mat){
   return new T.Mesh(geo,mat)
 }
 
-function nest(scene,gltf,makeBaby,soil){
+export function nest(scene,gltf,makeBaby,soil){
   const base=group(scene,NEST.x,0,NEST.z),model=gltf.scene;
   model.scale.setScalar(1.55);base.add(model);
   meshes(model).forEach(m=>{m.castShadow=true;m.receiveShadow=true});

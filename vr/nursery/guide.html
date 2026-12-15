@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Little Giants · A baby dinosaur tour</title>
+<style>
+*{box-sizing:border-box}body{background:#091b1a;color:#fffce9;margin:0;font:16px/1.45 system-ui}
+main{min-height:100svh;display:flex;align-items:center;justify-content:center;background:linear-gradient(0deg,#132b25,#071310)}
+figure{margin:0;width:100%;position:relative}img{display:block;width:100%;height:auto;max-height:100svh;object-fit:contain}
+header,footer{position:absolute;left:0;right:0;padding:3.5vh 4vw;display:flex;align-items:center;gap:10px}
+header{top:0;background:linear-gradient(#0009,transparent)}footer{bottom:0;align-items:end;background:linear-gradient(transparent,#031411ec 75%);padding-top:13vh}
+a,button{background:#08201bd9;border:1px solid #fff6;color:inherit;padding:11px 18px;border-radius:40px;font:600 15px system-ui;text-decoration:none;cursor:pointer}
+button:hover,a:hover,#next{background:#ffedbc;color:#16352d}
+a{margin-right:auto}small{color:#ffe2a1;letter-spacing:.16em;font:bold 12px system-ui;text-transform:uppercase}
+h1{font:normal clamp(36px,5.3vw,80px)/1 Georgia;margin:8px 0;letter-spacing:-.04em}
+p{max-width:560px;margin:.4em 0}section{margin-right:auto;text-shadow:0 1px 6px #000}
+nav{display:flex;gap:8px;white-space:nowrap}details{max-width:500px;font-size:15px}summary{cursor:pointer;color:#ffe2a1}
+@media(max-aspect-ratio:1/1),(max-height:520px){main{display:block}header,footer{position:static;padding:16px 5vw;background:none}footer{align-items:start;flex-direction:column;gap:18px}img{max-height:66svh}button,a{padding:10px 12px}h1{font-size:34px}}
+</style>
+<main><figure>
+<header><a href="./">← Jeep tour</a><button id="voice" hidden>Listen</button><button id="vr" hidden>Enter VR</button></header>
+<img alt="A blue crested dinosaur beside two chicks and a nest of eggs" src="crest.png">
+<footer><section aria-live="polite"><small></small><h1></h1><p></p><details><summary>What do fossils tell us?</summary><div></div></details></section>
+<nav><button id="back">← Back</button><button id="next">Next family →</button></nav></footer>
+</figure></main>
+<script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
+<script type="module" src="tour.js?v=2"></script></html>

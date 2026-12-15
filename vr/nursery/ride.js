@@ -1,0 +1,214 @@
+import * as T from 'three';
+import {V,group,smooth,mix} from '../cretaceous/field.js';
+import {offerVR} from '../enter.js';
+import {valley} from './valley.js';
+import {createJeep} from './jeep.js';
+import {build,stops} from './families.js';
+import {cockpit} from './cockpit.js';
+
+const $=s=>document.querySelector(s),canvas=$('#world');
+const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
+rig.add(camera);
+let renderer;
+try{renderer=new T.WebGLRenderer({canvas,antialias:true})}
+catch(error){
+ status('3D unavailable. Open Field guide.');
+ throw error;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+const weather=valley(scene,renderer),car=createJeep(scene);
+const ring=new T.Mesh(new T.RingGeometry(.17,.21,40),new T.MeshBasicMaterial({color:0xffdd84,side:T.DoubleSide}));
+ring.rotation.x=-Math.PI/2;scene.add(ring);
+const veil=new T.Mesh(new T.SphereGeometry(.23,16,10),new T.MeshBasicMaterial({color:0x071914,transparent:true,depthTest:false,side:T.BackSide,fog:false}));
+veil.renderOrder=1000;rig.add(veil);
+let i=0,t=0,crack=Infinity,view='jeep',busy=true,trip=null,fade=null,angle=0,radius=0,pitch=0;
+let instant=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let target=V(),pointer=null,hover=null;
+const cache=[],loaded=[],ground=new T.Plane(V(0,1,0),0),caster=new T.Raycaster();
+const xr=()=>renderer.xr.isPresenting;
+const spec=()=>stops[i];
+function get(k){
+ return cache[k]??=build(k).then(obj=>{
+   loaded[k]=obj;obj.root.visible=false;scene.add(obj.root);obj.root.updateMatrixWorld(true);return obj;
+ }).catch(e=>{cache[k]=null;throw e});
+}
+function status(msg=''){$('aside').hidden=!msg;$('aside').textContent=msg}
+function sync(){
+ const title=(i+1)+' / 4   ·   '+spec().title;
+ $('small').textContent='Stop 0'+(i+1)+' / 04   ·   '+spec().place;
+ $('h1').textContent=$('h3').textContent=spec().title;
+ $('#fact').textContent=spec().fact;
+ $('#tip').textContent=view==='jeep'?'Drag to look around  ·  Tap the ground to move':'Drag to orbit  ·  Tap Jeep to return';
+ $('#next').textContent=i===3?'Restart ↻':'Next stop →';
+ $('#back').disabled=busy||i===0;
+ $('#hatch').hidden=i!==3;
+ $('#motion').textContent=instant?'Travel · Instant':'Travel · Drive';
+ const list=[['jeep','Jeep'],['baby','Baby'],['side','Side']];
+ for(const [key] of list)$('#'+key).setAttribute('aria-pressed',key===view);
+ if(i===3)list.push(['hatch','Hatch']);
+ list.push(['motion',instant?'Instant':'Drive']);
+ if(i)list.push(['back','Back']);
+ list.push(['next',i===3?'Restart':'Next']);
+ for(const b of document.querySelectorAll('nav button,#next'))b.disabled=busy;
+ dash.set(busy?$('aside').textContent:title,busy?[]:list);
+}
+function aim(){
+ const d=target.clone().sub(rig.position);
+ rig.rotation.y=Math.atan2(-d.x,-d.z);
+ pitch=Math.atan2(d.y,Math.hypot(d.z,d.x));
+}
+function orbit(){
+ const r=Math.min(radius,(13.5-target.x)/Math.max(.01,Math.sin(angle)));
+ rig.position.x=target.x+r*Math.sin(angle);
+ rig.position.z=target.z+r*Math.cos(angle);
+ aim();
+}
+function place(mode,point){
+ view=mode;
+ const {adult,young,distance}=spec(),root=loaded[i].root;
+ const local=(x,y,z)=>root.localToWorld(V(x,y,z));
+ const [h,x,z]=young;
+ car.visible=mode==='jeep';
+ target=local(0,adult[0]*.43,0);
+ if(mode==='jeep')rig.position.set(0,2.12,car.position.z);
+ if(mode==='baby'){
+   target=local(x,h*.6,z);
+   rig.position.copy(local(x+.24,h*.93+.12,z+Math.max(1.32,h*2.05)));
+ }
+ if(mode==='hatch'){
+   target=local(-1.24,.52,1.94);rig.position.copy(local(-1.54,1.25,3.65));crack=t;
+ }
+ if(mode==='side')rig.position.copy(local(-distance*.74,adult[0]*.54,distance*.58));
+ if(point)rig.position.copy(point).y=Math.min(1.75,adult[0]*.67);
+ angle=Math.atan2(rig.position.x-target.x,rig.position.z-target.z);
+ radius=Math.hypot(rig.position.x-target.x,rig.position.z-target.z);
+ aim();if(mode==="jeep")pitch-=.044;hover=null;resize();sync();
+}
+function resize(){
+ if(xr())return;
+ camera.aspect=innerWidth/innerHeight;
+ camera.fov=Math.min(93,Math.max(view==='jeep'?47:52,2*Math.atan(.49/camera.aspect)*180/Math.PI));
+ camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+}
+function blink(fn){fade={start:t,fn}}
+function jump(mode,p){
+ if(!busy&&!fade&&(mode!=='hatch'||i===3))blink(()=>place(mode,p));
+}
+function arrive(k){
+ i=k;trip=null;busy=false;crack=Infinity;
+ car.position.z=-26*i;
+ loaded.forEach((o,j)=>o.root.visible=j===i);
+ status();place('jeep');if(i<3)get(i+1).catch(()=>{});
+}
+async function travel(k){
+ if(k<0||busy||fade)return;
+ busy=true;window.speechSynthesis?.cancel();
+ status('Finding '+stops[k].title+'…');sync();
+ try{
+   await get(k);
+   const drive=!instant&&k===i+1;
+   function start(){
+     if(!drive)return arrive(k);
+     status('Driving to '+stops[k].title+'…');place('jeep');
+     loaded[k].root.visible=true;trip={start:t,k,pitch};
+   }
+   if(drive&&view==="jeep"&&Math.abs(rig.rotation.y+.64)<.01)start();else blink(start);
+ }catch(e){
+   console.error(e);busy=false;status('Connection lost. Try again.');sync();
+ }
+}
+function landing(ray){
+ if(busy||fade)return;
+ const hit=ray.intersectPlane(ground,V());
+ if(!hit||hit.distanceTo(rig.position)>19)return;
+ const center=loaded[i].root.position;
+ const offset=hit.sub(center);
+ if(offset.length()<.1)return;
+ offset.clampLength(spec().distance*.82,spec().distance*1.27);
+ hit.add(center);hit.y=.015;
+ if(hit.x>13.5||hit.x< -10)return;
+ return hit;
+}
+const actions={next:()=>travel((i+1)%4),back:()=>travel(i-1),motion:()=>{instant=!instant;sync()},
+ cycle:()=>jump(view==='jeep'?'baby':view==='baby'?'side':'jeep')};
+for(const id of ['jeep','baby','side','hatch'])actions[id]=()=>jump(id);
+const dash=cockpit(renderer,rig,actions,landing,p=>jump('ground',p));
+for(const [id,fn] of Object.entries(actions))if($('#'+id))$('#'+id).onclick=fn;
+$('#help').onclick=()=>$('dialog').showModal();
+$('#listen').hidden=!window.speechSynthesis;
+$('#listen').onclick=()=>{
+ speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(spec().title+'. '+spec().fact));
+};
+window.addEventListener('pagehide',()=>window.speechSynthesis?.cancel());
+window.onkeydown=e=>{
+ if($('dialog').open)return;
+ if(e.key==='ArrowRight')actions.next();
+ if(e.key==='ArrowLeft')actions.back();
+};
+function cast(e){
+ caster.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
+ return landing(caster.ray);
+}
+canvas.onpointerdown=e=>{
+ if(busy||fade)return;
+ canvas.setPointerCapture(e.pointerId);
+ pointer={x:e.clientX,y:e.clientY,yaw:rig.rotation.y,angle,pitch};hover=null;
+};
+canvas.onpointermove=e=>{
+ if(!pointer){if(e.pointerType==='mouse')hover=cast(e);return}
+ const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
+ if(Math.hypot(dx,dy)>6)pointer.moved=true;
+ if(!pointer.moved)return;
+ if(view==='jeep'){
+   rig.rotation.y=pointer.yaw-dx*.005;
+   pitch=T.MathUtils.clamp(pointer.pitch-dy*.004,-1.28,1.28);
+ }else{
+   angle=pointer.angle-dx*.009;
+   orbit();
+ }
+};
+canvas.onpointerup=e=>{
+ if(pointer&&!pointer.moved){
+   const p=cast(e);if(p)jump('ground',p);
+ }
+ pointer=null;
+};
+canvas.onpointercancel=()=>pointer=null;
+canvas.onpointerleave=()=>hover=null;
+window.onresize=resize;resize();
+offerVR(renderer,$('#vr'),()=>{resize();if(!busy)place('jeep')});
+let onscreen=true;
+new IntersectionObserver(([entry])=>{onscreen=entry.isIntersecting}).observe(canvas);
+const clock=new T.Clock();
+renderer.setAnimationLoop(()=>{
+ if(!onscreen&&!xr()){clock.getDelta();return}
+ const dt=Math.min(.5,clock.getDelta());t+=dt;
+ if(fade){
+   const u=(t-fade.start)/.36;
+   if(u>=.5&&fade.fn){fade.fn();fade.fn=null}
+   if(u>=1)fade=null;
+   veil.material.opacity=Math.max(0,1-Math.abs(2*u-1));
+ }
+ veil.visible=!!fade;
+ if(trip){
+   const u=Math.min(1,(t-trip.start)/5.6),f=smooth(u),bend=Math.sin(Math.PI*u)**2;
+   rig.position.z=car.position.z=-26*(i+f);
+   if(!xr()){
+     rig.rotation.y=-.64*(1-bend);
+     pitch=mix(trip.pitch,-.12,bend);
+   }
+   if(u===1)arrive(trip.k);
+ }
+ if(!xr()){camera.position.set(0,0,0);camera.rotation.set(pitch,0,0)}
+ veil.position.copy(camera.position);
+ weather(t,rig.position.x,rig.position.z);
+ loaded.forEach(o=>{if(o.root.visible)o.tick(t,dt,t-crack)});
+ const p=dash.tick()??(!xr()&&hover);
+ ring.visible=!!p&&!busy&&!fade;if(p)ring.position.copy(p);
+ renderer.render(scene,camera);
+});
+sync();
+get(0).then(()=>arrive(0)).catch(e=>{
+ console.error(e);status('Could not load the family. ');
+ const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>location.reload();$('aside').append(retry);
+});

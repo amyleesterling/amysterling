@@ -1,0 +1,18 @@
+*{box-sizing:border-box}body{margin:0;background:#102726;color:ivory;font:16px/1.45 system-ui;overflow:hidden}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;gap:10px;padding:3vh 3vw;pointer-events:none;text-shadow:0 2px 8px #061c19}
+header{top:0;background:linear-gradient(#0315129c,transparent)}header span{font:italic 26px Georgia;margin-right:auto}
+footer{bottom:0;background:linear-gradient(transparent,#031813df);align-items:end;padding-top:9vh}
+nav,footer div{display:flex;gap:6px}section{margin-right:auto}
+button,header a{pointer-events:auto;cursor:pointer;border-radius:40px;border:1px solid #fff6;padding:12px 19px;color:ivory;background:#0b2926df;text-decoration:none;font:600 15px system-ui;white-space:nowrap}
+button:hover,header a:hover,button[aria-pressed=true]{background:ivory;color:#143531}#next,#vr{background:#ffda81;color:#16332e}
+button:disabled{opacity:.6;cursor:wait}
+small{font:bold 12px system-ui;letter-spacing:.15em;text-transform:uppercase;color:#ffe3a8}
+h1{font:normal clamp(34px,4.4vw,74px)/1 Georgia;letter-spacing:-.04em;margin:6px 0}
+#tip{margin:5px 0;font-size:14px}
+aside{position:fixed;left:50%;top:17%;transform:translateX(-50%);border-radius:22px;background:#102621ec;padding:10px 20px;text-align:center;white-space:nowrap}
+dialog{max-width:min(92vw,510px);border:none;border-radius:22px;padding:24px;background:#f9f6e7;color:#16332e}dialog::backdrop{background:#051b1a80}form{float:right}h2{margin:8px 0;font:32px Georgia}a{color:inherit}summary{cursor:pointer}
+@media(max-width:940px),(max-height:510px){
+header,footer{gap:5px}button,header a{padding:11px 13px;font-size:13px}footer{flex-wrap:wrap}section{width:100%}footer div{margin-left:auto}#tip{display:none}header span{font-size:20px}h1{font-size:32px}}
+@media(max-width:520px){header span{display:none}header a{margin-right:auto}footer{padding:10vh 2.5vw 2vh}nav,footer div{gap:3px}button,header a{padding:11px 9px;font-size:12px}#hatch{position:absolute;right:3vw;bottom:68px;background:#ffda81;color:#16332e}}
+@media(max-height:460px) and (min-width:660px){section{width:auto}h1{font-size:24px}small{font-size:10px}}

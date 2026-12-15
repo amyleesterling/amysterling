@@ -1,25 +1,27 @@
-<!doctype html><html lang="en"><meta charset="utf-8">
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Little Giants · A baby dinosaur tour</title>
-<style>
-*{box-sizing:border-box}body{background:#091b1a;color:#fffce9;margin:0;font:16px/1.45 system-ui}
-main{min-height:100svh;display:flex;align-items:center;justify-content:center;background:linear-gradient(0deg,#132b25,#071310)}
-figure{margin:0;width:100%;position:relative}img{display:block;width:100%;height:auto;max-height:100svh;object-fit:contain}
-header,footer{position:absolute;left:0;right:0;padding:3.5vh 4vw;display:flex;align-items:center;gap:10px}
-header{top:0;background:linear-gradient(#0009,transparent)}footer{bottom:0;align-items:end;background:linear-gradient(transparent,#031411ec 75%);padding-top:13vh}
-a,button{background:#08201bd9;border:1px solid #fff6;color:inherit;padding:11px 18px;border-radius:40px;font:600 15px system-ui;text-decoration:none;cursor:pointer}
-button:hover,a:hover,#next{background:#ffedbc;color:#16352d}
-a{margin-right:auto}small{color:#ffe2a1;letter-spacing:.16em;font:bold 12px system-ui;text-transform:uppercase}
-h1{font:normal clamp(36px,5.3vw,80px)/1 Georgia;margin:8px 0;letter-spacing:-.04em}
-p{max-width:560px;margin:.4em 0}section{margin-right:auto;text-shadow:0 1px 6px #000}
-nav{display:flex;gap:8px;white-space:nowrap}details{max-width:500px;font-size:15px}summary{cursor:pointer;color:#ffe2a1}
-@media(max-aspect-ratio:1/1),(max-height:520px){main{display:block}header,footer{position:static;padding:16px 5vw;background:none}footer{align-items:start;flex-direction:column;gap:18px}img{max-height:66svh}button,a{padding:10px 12px}h1{font-size:34px}}
-</style>
-<main><figure>
-<header><a href="../" target="_top">← VR worlds</a><button id="voice" hidden>Listen</button><button id="vr" hidden>Enter VR</button></header>
-<img alt="A blue crested dinosaur beside two chicks and a nest of eggs" src="crest.png">
-<footer><section aria-live="polite"><small></small><h1></h1><p></p><details><summary>What do fossils tell us?</summary><div></div></details></section>
-<nav><button id="back">← Back</button><button id="next">Next family →</button></nav></footer>
-</figure></main>
+<title>Little Giants · A dinosaur family safari</title>
+<link rel="stylesheet" href="ride.css">
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
-<script type="module" src="tour.js?v=2"></script></html>
+<canvas id="world" aria-label="Dinosaur safari. Drag to look around, tap the ground to move or use the viewpoint buttons."></canvas>
+<header><span>Little Giants</span><a href="guide.html">Field guide</a><button id="help">How to play</button><button hidden id="vr">Enter VR</button></header>
+<aside role="status">Finding the first family…</aside>
+<footer>
+<section><small></small><h1></h1><p id="tip"></p></section>
+<nav aria-label="Viewpoint"><button id="jeep">Jeep</button><button id="baby">Baby</button><button id="side">Side</button><button id="hatch" hidden>Hatch</button></nav>
+<div><button id="back" aria-label="Previous stop">←</button><button id="next">Next stop →</button></div>
+</footer>
+<dialog><form method="dialog"><button>Close</button></form><h2>Little Giants</h2>
+<p>Drag to look from the Jeep. Tap the ground for a new angle, then drag to orbit the family. Use Jeep to return to your seat. Arrow keys change stops.</p>
+<p>In VR, point at the dashboard or ground and press the trigger or pinch. Squeeze the grip to change views. The ring shows your landing spot. Stay seated while driving.</p>
+<button id="motion">Travel · Drive</button> <button id="listen">Listen</button>
+<h3></h3><p id="fact"></p><p>Each stop imagines a separate habitat. Colors and family behavior are reconstructions.</p>
+<details><summary>Credits</summary>
+<p>Six original models created with OpenAI images and Meshy, rigged for this tour. Built with <a href="../cretaceous/assets/THREE-LICENSE.txt">Three.js</a>.</p>
+    <p>Tyrannosaurus rex 3D model by <a href="https://animalanimator.com/free-3d-animated-t-rex-reference/">AnimalAnimator.com</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Scaled, relit and posed with the idle animation.</p>
+    <p>Public domain models include <a href="https://www.innerscene.com/tools/library/3d-parts/dinosaur-nest-with-8-eggs-3c046ee9">Innerscene’s nest and eggs</a>, Mint’s <a href="https://mint.gg/free-3d-models/baby-tyrannosaurus-rex">baby T. rex</a> and <a href="https://polyhaven.com/a/fern_02">Poly Haven ferns</a> and terrain textures.</p>
+</details><p><a href="../" target="_top">Explore more VR worlds ↗</a></p></dialog>
+<script type="module" src="ride.js"></script>
+</html>
