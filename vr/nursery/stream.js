@@ -1,3 +1,4 @@
+import {course,passage,turnAngle} from './footwork.js?v=pads1';
 import * as T from 'three';
 
 const smooth=T.MathUtils.smoothstep;
@@ -13,8 +14,15 @@ export function streamGame(index,z,h,model){
    [1.98,-.35],[1.38,-.65],[0,-.67],[-1.42,-.63],[-1.94,-.28],
    [-1.92,.22],[-1.52,.36],[-.96,.08],[-.745,0]
  ].map(([x,d])=>new T.Vector3(x*sign,.003,z+d*sign)));
- const length=curve.getLength(),direction=new T.Vector3();
- const steps=Math.round(length/(.28*h));
+ const direction=new T.Vector3();
+ const route=course(f=>{
+   const p=curve.getPointAt(f);
+   const d=curve.getPointAt(Math.min(1,f+.023)).sub(curve.getPointAt(Math.max(0,f-.023)));
+   const start=sign*Math.PI/2;
+   const face=smooth(f,0,.06)*smooth(1-f,0,.06);
+   return {x:p.x,z:p.z,yaw:start+face*turnAngle(Math.atan2(d.x,d.z)-start)};
+ },h);
+ const walk=passage(route,.34*h);
  const neck=model.getObjectByName('Neck'),skull=model.getObjectByName('Skull');
  const rotation=new T.Quaternion();
  function bend(bone,axis,radians){
@@ -34,17 +42,10 @@ export function streamGame(index,z,h,model){
      const progress=f<ramp ? f*f/(2*ramp) : f>1-ramp ? 1-ramp-(1-f)**2/(2*ramp) : f-ramp/2;
      const q=progress/(1-ramp);
      const pace=q-.14*Math.sin(4*Math.PI*q)/(4*Math.PI);
-     const distance=pace*length;
-     curve.getPointAt(pace,actor.position);
-     curve.getTangentAt(pace,direction);
-     const face=smooth(distance,0,.42)*(1-smooth(distance,length-.42,length));
-     const yaw=Math.atan2(direction.x*sign,direction.z*sign);
-     actor.rotation.y=(index?Math.PI:0)+Math.PI/2+face*Math.atan2(-Math.cos(yaw),Math.sin(yaw));
-     const motion=smooth(f,0,.115)*(1-smooth(f,.885,1));
      const greeting=(t+.1-index*.84)%cycle;
      nod=.24*(smooth(greeting,0,.4)-smooth(greeting,.45,.92));
-     look=.24*Math.sin(2*Math.PI*pace)*motion;
-     return {phase:pace*steps,motion};
+     look=.24*Math.sin(2*Math.PI*pace);
+     return walk(actor,pace);
    },
    restore(){
      neck.quaternion.copy(neckBase);

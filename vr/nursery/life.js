@@ -1,5 +1,6 @@
+import {riverside} from './riverside.js?v=pads1';
 import * as T from 'three';
-import {dragonfly} from './royal.js?v=kin1';
+import {dragonfly} from './royal.js?v=visor1';
 
 const {sin,cos,max}=Math;
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
@@ -30,6 +31,8 @@ export function familyLife(scene,i){
  const cast=i===3?['Amber','Cinnamon','Pepper','Honey','Cobalt'].map(n=>root.getObjectByName(n)):
    i===4?['sorrel','fern','pip'].map(n=>root.getObjectByName(n)):
    root.children.filter(a=>a.getObjectByName('Skull'));
+ const ford=i===3?null:riverside(scene,i,cast);
+ if(ford)scene.river=t=>{called=previous=-Infinity;start=t;return ford.visit(t)};
  const insect=[1,8,15,16].includes(i)?dragonfly(root):null;
  const insectTarget=insect?root.children.at(-1):null;
  if(insect&&i===16)insectTarget.scale.setScalar(.44);
@@ -39,7 +42,7 @@ export function familyLife(scene,i){
  scene.lead=cast[1];scene.hint=cues[i];scene.voices=voices;
  for(const method of ['arrive','settle']){
    const original=scene[method];
-   scene[method]=t=>{start=t;called=previous=-Infinity;original.call(scene,t)};
+   scene[method]=t=>{ford?.leave();start=t;called=previous=-Infinity;original.call(scene,t)};
  }
  scene.chirp=t=>{if(t-called>1.6)called=t};
  const players=cast.map((actor,j)=>{
@@ -129,9 +132,15 @@ export function familyLife(scene,i){
        roll+=.044*sin(clock)+.047*pulse((age+j*.59)%3,.55);
        pitch+=.041*cos(clock*.74);
      }
+     if(ford?.active&&(actor===ford.lead||i===0)){
+       const bend=.5+.5*cos(age*2+j);
+       pitch=pitch*.32+.065*sin(t*2)+.27*pulse((age+j*.66)%7-4.46,2);
+       yaw=.24*sin(t*1.59+j);roll=.2*bend-.045;
+       tail=.16*sin(t*1.92+j);
+     }
      if(insect&&kid){
        actor.worldToLocal(insectTarget.getWorldPosition(point));
-       yaw=.38*sin(Math.atan2(point.x,point.z));
+       yaw=.38*point.x/max(.38,Math.hypot(point.x,point.z));
      }
      if(listen){
        point.copy(eye??new T.Vector3());actor.worldToLocal(point);
@@ -151,7 +160,7 @@ export function familyLife(scene,i){
      turn('Tail',0,tail*.65,0);
      turn('TailTip',0,tail*.55,0);
      const when=chirping?called+delay+.47:t-cycle+note;
-     if(previous<when&&when<=t&&t-when<.55&&(!chirping||j<4)){
+     if(!(i===3&&j===3&&!actor.parent.visible)&&previous<when&&when<=t&&t-when<.55&&(!chirping||j<4)){
        const pos=(bones.Skull?.bone??actor).getWorldPosition(new T.Vector3());
        voices.push({pos,pitch:kid?1.74+.17*(j%3):.91});
      }
@@ -161,7 +170,9 @@ export function familyLife(scene,i){
    voices.length=0;
    for(const p of saved){p.bone.quaternion.copy(p.rest);p.used=false}
    saved.length=0;
+   ford?.restore();
    tick.call(scene,t,dt,f,eye);
+   ford?.tick(t);
    if(start==null)return;
    const age=max(0,t-start);
    if(insect){

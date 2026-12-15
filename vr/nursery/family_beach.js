@@ -12,7 +12,7 @@ export function watch(mom,viewer,t,age,onBeach,rest=0){
  if(!focus)return;
  const down=onBeach?pulse(u,6.1,7.34,8.96,10.35):pulse(u,5.6,7.52,9.68,11.69);
  const tilt=pulse(u,4.05,4.86,5.36,6.22)-.84*pulse(u,10.8,11.54,12.34,13.46);
- const yaw=mix(mom.root.rotation.y,-.56,focus);
+ const yaw=onBeach?mix(mom.root.rotation.y,-.56,focus):mom.root.rotation.y;
  mom.root.rotation.y=yaw;
  const eye=mom.root.position.clone().add(V(2.35*sin(yaw),3.27-1.09*rest,2.35*cos(yaw)));
  const target=viewer.clone().lerp(V(.76,.72,1.55),down).sub(eye);
@@ -48,7 +48,7 @@ export function beachPlay(root,red,dark,dad){
    dad.root.visible=false;
    if(!active)return;
    const u=age%60;
-   // Cinnamon inspects the shell bed in short bursts, then checks on the nest.
+   // Cinnamon investigates the shells in short bursts.
    const f=age%12;
    const v=2*PI*(.45*smooth(f,.3,3.9)+.55*smooth(f,6.4,11.63));
    const run=pulse(f,.3,1,3.18,3.9)+pulse(f,6.4,7.3,10.91,11.63);
@@ -62,7 +62,7 @@ export function beachPlay(root,red,dark,dad){
    const stride=(1.05*a-.21*sin(2*a))/(1.06*.51);
    walk(dark,t,-2.58+.62*cos(a),.23+1.42*sin(a),Math.atan2(-.62*sin(a),1.42*cos(a)),stride,trot,
      .46*sin(t*.96),-.1+.22*cos(t*1.68),.15*cos(t*2.6));
-   // Amber has come ashore on the right. Leave the nest in the foreground.
+   // Amber has come ashore on the right. Leave room for Cobalt on the left.
    if(u<=28||u>=56)return;
    dad.root.visible=true;
    const enter=smooth(u,28,35.7),turn=smooth(u,47,50.5),exit=smooth(u,50.5,56);

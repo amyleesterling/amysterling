@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';
-import {woodland} from './woodland.js?v=plates1';
+import {woodland} from './woodland.js?v=pads1-plates1';
 import {impressions} from './tracks.js';
 import {air} from './air.js?v=vales1';
 
@@ -13,15 +13,8 @@ function tile(url,color=true){
  tex.anisotropy=4;
  return tex;
 }
-export const bank=z=>16.7+1.55*sin(.137*z)+.44*sin(.63*z);
-export function floor(x,z){
- const d=x-bank(z),edge=Math.max(-x-6,d-16,0);
- const rise=smooth(abs(x),2,14);
- return .002*sin(2*x+.76*z)+rise*(.13+.12*cos(.6*z+.9*x))*smooth(d,-4,-2)
-  -.95*smooth(d,-1,2)*(1-smooth(d,10,15))
-  +edge*.25*(1+.52*cos(x*.36+z*.29))+.38*sin(z*.87)*smooth(edge,0,6);
-}
-
+import {bank,floor} from './riverbed.js?v=pads1';
+export {bank,floor};
 // Two scanned surfaces share a tangent frame. Break up the boundary between
 // leafy humus and exposed sediment with the same mask for colour and relief.
 function terrain(scene,time){
@@ -202,13 +195,13 @@ export function valley(scene,renderer){
    [0xf7daa2,.022],[0xb0cfbe,.038],[0x9abdb8,.034],[0xbad9de,.024],
    [0xf8c78c,.028],[0x9fb7cf,.041],[0xbfe3ef,.016]
  ].map(([hex,d])=>[new T.Color(hex),d]);
- return (t,x,z,target,station=0)=>{
+ return (t,x,z,target,station=0,ford=false)=>{
    const [color,density]=climates[x>150?18:station];
    scene.fog.color.lerp(color,.08);
    scene.fog.density+=(density-scene.fog.density)*.08;
    time.value=t;
    ground(z);sky.position.set(x,1.7,z);
    sun.target.position.set(x,0,z-3);sun.position.set(x-11,14,z+3);
-   animate(t,x,z,target);haze(t,x,z);
+   animate(t,x,z,target,ford);haze(t,x,z);
  };
 }

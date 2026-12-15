@@ -17,13 +17,17 @@ Keep it gentle and close to the animals. The adults should tower above the Jeep.
 | [5](https://amysterling.org/vr/nursery/?stop=5&view=chicks) | Velociraptor | Watch the two chicks practice jumps. |
 | [6](https://amysterling.org/vr/nursery/?stop=6&view=river) | Corythoraptor | Wait six seconds for the mother and chick at the water. Tap River to replay. |
 
-[route.js](route.js) maps the 18 public stop numbers to stable internal IDs. Stegosaurus is ID 5 at slot 0. Corythoraptor is ID 0 at slot 5. Use slot(id) for numbering and roadZ(id) for positions. Keep the Jeep, dashboard, guide, river, scenery and deep links in sync. The field guide uses [tour.js](tour.js). The main tour uses [ride.js](ride.js).
+[route.js](route.js) maps the 18 public stop numbers to stable internal IDs. Stegosaurus is ID 5 at slot 0. Corythoraptor is ID 0 at slot 5. Use slot(id) for numbering and roadZ(id) for positions. Keep the Jeep, dashboard, guide, river, scenery and deep links in sync. The pop-up field guide and WebXR panel use [records.js](records.js) and [fieldguide.js](fieldguide.js). The illustrations in assets/profiles.webp are side views rendered from the GLBs, arranged by internal ID in a three-column atlas. [tour.js](tour.js) powers the illustrated guide and links to sources. The ages are rounded snapshots. Diet and locomotion are inferred from fossils.
+
+The VR shortcut stays beside Help. [headset.js](headset.js) explains missing WebXR, unavailable sessions and blocked permissions. The immersive dashboard has its own Guide button. A select closes the card before ground navigation can resume.
+
+For a river visit use [riverside.js](riverside.js). [footwork.js](footwork.js) plans foot placements from movement and turning angle and uses the leg lengths in each skeleton to solve the joints. Check [check_banks.js](check_banks.js) in the browser console for all 17 approaches, replay and nest visibility at stop 4. [invitation.js](invitation.js) takes Amber toward the beach after she makes eye contact. The nest and Hatch option remain in the forest. The main tour uses [ride.js](ride.js).
 
 ## Family play and sound
 
 Use **Chirp** from the page or headset dashboard. The young turn first and the adults answer. The visible response works on mute. [life.js](life.js) adds gestures after the existing encounter tick and restores the joint rotations before the next tick. Keep that order so offsets never accumulate. [trails.js](trails.js) handles walking routes for nine families. [crossing.js](crossing.js) handles the nest, aerial chase, stream and ground games. [sound.js](sound.js) places synthesized replies at the skulls. Gestures and calls are artistic interpretations.
 
-Try [the nest colony](https://amysterling.org/vr/nursery/?stop=13&view=baby&v=kin1), [the claw imitation](https://amysterling.org/vr/nursery/?stop=14&v=kin1) and [the dragonfly chase](https://amysterling.org/vr/nursery/?stop=16&view=baby&v=kin1). In Baby view the browser pans after the lead on walking routes. Touch the canvas to take over. Headsets and reduced-motion mode skip automatic panning.
+Try [the nest colony](https://amysterling.org/vr/nursery/?stop=13&view=baby&v=visor1), [the claw imitation](https://amysterling.org/vr/nursery/?stop=14&v=visor1) and [the dragonfly chase](https://amysterling.org/vr/nursery/?stop=16&view=baby&v=visor1). In Baby view the browser pans after the lead on walking routes. Touch the canvas to take over. Headsets and reduced-motion mode skip automatic panning.
 
 For a desktop regression test import [check_families.js](check_families.js) from the tour console. It loads all stops sequentially and samples head transforms, voice events and travel. Also check contact, clipping, sound and framerate visually on device.
 

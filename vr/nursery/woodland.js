@@ -140,7 +140,7 @@ export function woodland(scene,floor,bank,tile,time){
    }
    for(let j=0;j<76;j++){
      const z=z0+rand(-18,8),x=bank(z)-rand(.45,1.4);
-     if(i===0&&z<z0-4.5&&z>z0-10)continue;
+     if(z<z0-2&&z>z0-14)continue;
      if(j%7===0)shoots(roots,x,floor(x,z)-.05,z,rand(.37,1.15));
      if(j%5===0)rock(x,z,rand(.12,.6));
    }
@@ -200,9 +200,9 @@ export function woodland(scene,floor,bank,tile,time){
  // Keep the line of sight open when a visitor steps into a plant bed.
  // Store original transforms once and restore them on return to the vehicle.
  const sight=new WeakMap(),matrix=new T.Matrix4();
- function clearView(m,x,z,target){
+ function clearView(m,x,z,target,byRiver){
    if(!m.isInstancedMesh)return;
-   if(m.name==='Stone'&&x>13.5)target=null;
+   if(!byRiver&&m.name==='Stone'&&x>13.5)target=null;
    let state=sight.get(m);
    if(!target&&!state)return;
    const buffer=m.instanceMatrix;
@@ -215,8 +215,8 @@ export function woodland(scene,floor,bank,tile,time){
    for(let j=0;j<m.count;j++){
      const at=16*j,px=state.base[at+12]-x,pz=state.base[at+14]-z;
      const u=Math.min(.84,Math.max(0,(dx*px+dz*pz)/(dx*dx+dz*dz||1)));
-     const ford=target&&Math.abs(target.z-roadZ(0)+6.25)<.001&&Math.abs(target.x-bank(target.z))<.2&&
-       state.base[at+12]>11.8&&state.base[at+12]<target.x+1.25&&state.base[at+14]<target.z+1.75&&state.base[at+14]>target.z-3.75;
+     const ford=byRiver&&target&&state.base[at+12]>bank(state.base[at+14])-3.3&&
+       state.base[at+12]<target.x+2&&state.base[at+14]<target.z+2&&state.base[at+14]>target.z-8;
      const hide=Number(ford||!!target && (px*px+pz*pz<3.85 || (px-u*dx)**2+(pz-u*dz)**2<1.22));
      if(hide===state.hidden[j])continue;
      state.hidden[j]=hide;
@@ -226,13 +226,13 @@ export function woodland(scene,floor,bank,tile,time){
    }
    if(!target)sight.delete(m);
  }
- return (t,x,z,target)=>{
+ return (t,x,z,target,byRiver)=>{
    for(const zone of zones){
      const distance=abs(z-zone.z);
      zone.far.visible=x<100&&distance<52;zone.near.visible=x<100&&distance<24;zone.close.visible=x<100&&distance<19;
      if(x>100)continue;
      for(const g of [zone.far,zone.near,zone.close]){
-       for(const m of g.children)clearView(m,x,z,distance<23?target:null);
+       for(const m of g.children)clearView(m,x,z,distance<23?target:null,byRiver);
      }
    }
  };

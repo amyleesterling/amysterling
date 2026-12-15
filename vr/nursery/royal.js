@@ -1,5 +1,6 @@
+import {invitation} from './invitation.js';
 import {plumage} from './plumage.js?v=down2';
-import {beachPlay,watch} from './family_beach.js?v=nest1';
+import {beachPlay,watch} from './family_beach.js?v=visor1';
 import {leap,cycles} from './leap.js?v=giants1';
 import {tide} from './tide.js?v=nest1';
 import {mouth} from './mouth.js?v=shallows2';
@@ -100,7 +101,7 @@ export async function royal(root,load){
  const dad=actor(root,cobalt,'Cobalt',4.86,.65);
  dad.root.visible=false;
  const mom=actor(root,amber,'Amber',4.05,.65);
- const speak=mouth(mom.skin);
+ const speak=mouth(mom.skin),invite=invitation(mom);
  const scene=tide(mom,speak);
  const red=actor(root,cinnamon,'Cinnamon',.98,.53);
  const dark=actor(root,pepper,'Pepper',1.06,.51);
@@ -108,21 +109,22 @@ export async function royal(root,load){
  const shorePlay=beachPlay(root,red,dark,dad);
  const viewer=V();
  const fly=dragonfly(root);
- let peekUp=0;
- const hatch=nest(root,eggs,parent=>{
+
+ const nursery=group(root);nursery.name='Forest nest';
+ const hatch=nest(nursery,eggs,parent=>{
    const little=actor(parent,honey,'Honey',1.48,.47);
    little.skin.position.y=-.716;little.shade.visible=false;
    little.tail.rotation.x=-.92;little.tip.rotation.x=-.83;
    return {g:little.root,peek(t,look,call){
-     little.skin.position.y=-.716+.45*peekUp;
-     little.pose(t,look*1.6-.38*peekUp,-.18*call+.11*Math.sin(2*t),.13*Math.cos(t*1.43),0,0,null,{flight:.44+.06*Math.sin(t*3),compression:.032});
+     little.skin.position.y=-.716;
+     little.pose(t,look*1.6,-.18*call+.11*Math.sin(2*t),.13*Math.cos(t*1.43),0,0,null,{flight:.44+.06*Math.sin(t*3),compression:.032});
    }};
  },soil,true);
  const beach=shoreline(root,rocks,wood);
  const home=V(10.8*Math.sin(.64),0,-78-10.8*Math.cos(.64));
- let start=0,onBeach=false;
+ let start=0,onBeach=false,leaving=false;
  function coast(active){
-   log.visible=stone.visible=!active;
+   nursery.visible=log.visible=stone.visible=!active;
    onBeach=active;beach.group.visible=active;
    root.position.copy(home);if(active)root.position.x+=240;
    root.updateMatrixWorld(true);
@@ -149,20 +151,16 @@ export async function royal(root,load){
    a.tail.rotation.x=.13*crouch+.09*absorb-.08*tuck;
    return x;
  }
- return {root,coast,sound:scene.sound,settle(t){if(t===undefined)coast(false);start=t??Infinity},arrive(t){start=t},tick(t,dt,sinceCrack,eye){
+ return {root,coast,get leaving(){return leaving},sound:scene.sound,settle(t){if(t===undefined)coast(false);start=t??Infinity},arrive(t){start=t;leaving=false},tick(t,dt,sinceCrack,eye){
    const age=Math.max(0,t-start);
+   leaving=!onBeach&&age>5.15;
    let wake;
    if(eye)root.worldToLocal(viewer.copy(eye));else viewer.set(0,1.8,10.58);
    if(onBeach)wake=scene.animate(t,age);
    else{
      scene.reset();
      speak(.72*(smooth(age,3.8,4.4)-smooth(age,4.7,5.53)));
-     const advance=smooth(age,.78,3.94),remaining=2.16*(1-advance);
-     const yaw=-1.25;
-     mom.root.position.set(.48-Math.sin(yaw)*remaining,0,-1.46-Math.cos(yaw)*remaining);
-     mom.root.rotation.y=yaw;
-     const watch=smooth(age,1.05,3.2)-smooth(age,6.3,8.55);
-     mom.pose(t,.76*watch+.145*Math.sin(.72*t),.14+.12*Math.sin(.89*t),.11*watch,advance,Math.sin(advance*Math.PI),2.16/4.05);
+     invite(t,age);
    }
    watch(mom,viewer,t,age,onBeach,wake?.rest);
    shorePlay(onBeach,t,age);
@@ -175,8 +173,7 @@ export async function royal(root,load){
    fly(t,x+.84+.38*Math.sin(age*2.1),1.39+red.skin.position.y,1.72,1.4*Math.sin(age*1.1));
    }
    // Honey stretches above the rim to watch. Preserve the original Hatch replay.
-   peekUp=onBeach&&!Number.isFinite(sinceCrack)?smooth(age%60,35,37)-smooth(age%60,47,49):0;
-   hatch(t,Number.isFinite(sinceCrack)?sinceCrack:age-.7);
+   if(!onBeach)hatch(t,Number.isFinite(sinceCrack)?sinceCrack:age-.7);
    if(onBeach){
      red.root.getWorldPosition(scene.sound.chick);
      dark.root.getWorldPosition(scene.sound.pepper);

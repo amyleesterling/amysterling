@@ -1,0 +1,71 @@
+import {record} from './records.js';
+import {slot} from './route.js';
+
+export function fieldGuide(link,current){
+ const card=document.querySelector('#field-card');
+ const text=(sel,t)=>card.querySelector(sel).textContent=t;
+ function open(){
+   const {id,spec}=current(),data=record(id,spec);
+   const {title,place,date,period,diet,movement,fossil,age}=data;
+   text('small','Stop '+String(slot(id)+1).padStart(2,'0')+'   ·   '+place);
+   text('h2',title);text('strong',period);text('time',date);
+   text('.diet',diet);text('.movement',movement);text('.fossil',fossil);
+   card.querySelector('a').href=link.href;
+   card.querySelector('.scan').style.backgroundPosition=(id%3)*50+'% '+Math.floor(id/3)*20+'%';
+   card.style.setProperty('--fossil-age',((201-age)/135)*100+'%');
+   card.show();card.scrollTop=0;
+   link.setAttribute('aria-expanded','true');
+   card.querySelector('button').focus({preventScroll:true});
+ }
+ link.setAttribute('aria-controls',card.id);
+ link.setAttribute('aria-haspopup','dialog');
+ link.setAttribute('aria-expanded','false');
+ link.addEventListener('click',e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();
+   if(card.open)card.close();else open();
+ });
+ card.addEventListener('close',()=>{
+   link.setAttribute('aria-expanded','false');
+   if(document.activeElement===document.body)link.focus({preventScroll:true});
+ });
+ document.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&card.open){
+     e.preventDefault();e.stopPropagation();card.close();
+   }
+ });
+ document.addEventListener('pointerdown',e=>{
+   if(card.open&&!card.contains(e.target)&&e.target!==link)card.close();
+ });
+ return {dismiss:()=>card.close()};
+}
+
+// The headset has no HTML overlay. Draw the same record on a stationary
+// panel and keep the choices large enough to aim at with a controller.
+export function drawRecord(ctx,data,atlas){
+ const {id,title,place,date,period,diet,movement,fossil}=data;
+ const bg=ctx.createLinearGradient(0,0,1000,1000);
+ bg.addColorStop(0,'#104549f8');bg.addColorStop(1,'#021a20fa');
+ ctx.clearRect(0,0,1100,1060);
+ ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(3,3,1094,1054,54);ctx.fill();
+ ctx.strokeStyle='#8cf2e4';ctx.lineWidth=4;ctx.stroke();
+ ctx.textAlign='left';ctx.fillStyle='#9beee1';ctx.font='bold 32px sans-serif';
+ ctx.fillText('FIELD GUIDE    /    '+place.toUpperCase(),56,74);
+ ctx.font='70px Georgia, serif';ctx.fillStyle='#fffce9';ctx.fillText(title,56,166,980);
+ if(atlas.naturalWidth)ctx.drawImage(atlas,(id%3)*504,Math.floor(id/3)*208,504,208,555,182,492,203);
+ ctx.font='bold 42px sans-serif';ctx.fillStyle='#ffdf9d';ctx.fillText(period,56,268);
+ ctx.font='36px sans-serif';ctx.fillStyle='#fffef2';ctx.fillText(date,56,325,490);
+ let y=438;
+ for(const [label,content] of [['Diet',diet],['Movement',movement],['Fossil clue',fossil]]){
+   ctx.font='bold 36px sans-serif';ctx.fillStyle='#93eadd';ctx.fillText(label,56,y);
+   ctx.font='37px sans-serif';ctx.fillStyle='#ffffff';
+   let row='';
+   for(const word of content.split(' ')){
+     if(ctx.measureText(row+word).width>760){ctx.fillText(row,283,y);y+=46;row=''}
+     row+=word+' ';
+   }
+   ctx.fillText(row,283,y);y+=76;
+ }
+ ctx.fillStyle='#ffdfa2';ctx.textAlign='center';ctx.font='bold 36px sans-serif';
+ ctx.fillText('Select this card to close',550,1000);
+}

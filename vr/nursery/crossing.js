@@ -1,5 +1,6 @@
-import {trail} from './trails.js?v=kin1';
-import {streamGame} from './stream.js';
+import {trail,approach,pursuit} from './trails.js?v=pads1';
+import {footwork} from './footwork.js?v=pads1';
+import {streamGame} from './stream.js?v=pads1';
 import * as T from 'three';
 import {group,shadow} from '../cretaceous/field.js';
 const {sin,cos,PI}=Math;
@@ -100,40 +101,33 @@ export async function crossing(root,load,spec){
  function animal(k,h,x,z,yaw,delay=0,steps=3,path=null,player=null){
    const {scene,animations}=models[k],model=copy(scene),actor=group(root,x,.003,z);
    actor.userData.young=!!k;
-   const walk=k&&!path?trail(spec,child++):null;
+
    actor.add(model);model.scale.setScalar(h);
    const game=player===null?null:streamGame(player,bz,h,model);
+   const stride=(['anky','stego','brachio'].includes(key)?.34:.5)*h;
+   const route=chase?pursuit(k,h):game?game.position:k&&!path?trail(spec,child++,stride):null;
+   const walk=route??(steps?approach(x,z,yaw,steps,stride,delay,k?.91:1.72):null);
+   const plant=walk?footwork(model):null;
    const mixer=new T.AnimationMixer(model),clip=animations[0];
    mixer.clipAction(clip).play();mixers.push(mixer);
    const pins=[];
-   model.traverse(b=>{if(b.isBone&&/^(Fore|Hind)/.test(b.name))pins.push([b,b.quaternion.clone()])});
+   model.traverse(b=>{if(!walk&&b.isBone&&/^(Fore|Hind)/.test(b.name))pins.push([b,b.quaternion.clone()])});
    const shade=shadow(actor,0,.009,0,h*.99,h*1.72,.58);
    const splash=wet&&(k||key!=='stego')?ripples(actor,h,level):null;
-   const stride=(['anky','stego','brachio'].includes(key)?.28:.42)*h;
-   const period=k?.91:1.72;
    ticks.push(t=>{
-     const age=Math.max(0,t-delay);
-     const duration=steps*period*1.45;
-     const cycles=steps?steps*ease(age/duration):0;
-     let motion=steps?ease(age/.28)*ease((duration-age)/.35):0;
-     const offset=stride*(cycles-steps*.68);
-     actor.position.set(x+sin(yaw)*offset,.003,z+cos(yaw)*offset);
+     actor.position.set(x,.003,z);
      actor.rotation.y=yaw;
-     let phase=cycles;
-     if(walk)({phase,motion}=walk(actor,t,stride));
-     if(game)({phase,motion}=game.position(actor,t));
-     if(path){
-       phase=path(actor,t,stride);motion=1;
-       if(fly){shade.position.y=.009-actor.position.y;shade.material.opacity=.16}
-     }
-     const idle=(walk?t-delay:steps?(age>=duration?age-duration:Math.min(0,t-delay)):t-delay)*.219;
+     const gait=walk?.(actor,t);
+     const clipTime=path?path(actor,t,stride):(t-delay)*(k?.224:.149);
+     if(fly){shade.position.y=.009-actor.position.y;shade.material.opacity=.16}
      game?.restore();
-     mixer.setTime(clip.tracks[0].times[0]+(motion?phase:(idle%1+1)%1)*clip.duration);
-     if(!fly){
-       for(const [b,bind] of pins)b.quaternion.slerp(bind,1-motion);
-     }
+     // The Blender clip supplies head, arms and tail, with a continuous
+     // clock so they don't snap when switching from walking to watching.
+     mixer.setTime(clip.tracks[0].times[0]+(clipTime%1+1)%1*clip.duration);
+     if(gait)plant(actor,gait);
+     else if(!fly)for(const [b,bind] of pins)b.quaternion.copy(bind);
      game?.pose();
-     splash?.(phase,motion);
+     if(splash&&gait)splash(gait.phase,gait.motion);
    });
  }
  if(fly){
@@ -145,18 +139,11 @@ export async function crossing(root,load,spec){
      return t*.68+.28*j;
    });
  }else if(chase){
-   for(let j=0;j<2;j++)animal(j,j?baby:height,0,0,0,0,0,(actor,t,stride)=>{
-     // A short feint, a catch-up sprint, then the leader pulls away.
-     const run=.53*t+.54*sin(.77*t-j*.93);
-     const a=run-1.77*j+.65;
-     actor.position.set(1.79*sin(a),.003,1.28*cos(a));
-     actor.rotation.y=Math.atan2(1.79*cos(a),-1.48*sin(a)+.21*sin(t*1.9));
-     return (1.55*run+.128*(sin(2*a)-sin(1.3-3.54*j)))/stride;
-   });
+   for(let j=0;j<2;j++)animal(j,j?baby:height,0,0,0,0,0);
  }else{
    const line=['psitta','anky','para','spino'].includes(key);
    const big=key==='brachio';
-   animal(0,big?height*.91:height,big?2.24:height*.17,big?-1.54:-height*.17,-1.16,0,big||key==='maia'||key==='theri'?0:1);
+   animal(0,big?height*.91:height,big?2.24:height*.17,big?-1.54:key==='anky'?-.54:-height*.17,-1.16,0,big||key==='maia'||key==='theri'?0:1);
    if(key==='stego'){
      animal(1,baby,0,bz,0,0,0,null,0);
      animal(1,baby*.934,0,bz,0,0,0,null,1);

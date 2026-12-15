@@ -91,7 +91,9 @@ The [initial generation](https://github.com/amyleesterling/the-animal-game/actio
 
 The Jeep stays at world scale. [families.js](nursery/families.js) enlarges each family together with its props so the nuzzle, nest and stream stay aligned. The scale factors are visual staging choices. [ride.js](nursery/ride.js) sets the viewing angles for the Jeep and beach. When adjusting scale, verify the landing heights and run the jump checks below.
 
-At [Corythoraptor River](https://amysterling.org/vr/nursery/?stop=6&view=river) wait for both animals to catch up. [follow.js](nursery/follow.js) stages the approach. Triceratops shoulder weights live in rig.py and foreleg flexion in legs.js.
+At [Corythoraptor River](https://amysterling.org/vr/nursery/?stop=6&view=river) wait for both animals to catch up. [riverside.js](nursery/riverside.js) stages all 17 river approaches. [footwork.js](nursery/footwork.js) solves planted feet through turns. Triceratops shoulder weights live in rig.py.
+
+**VR** opens setup help or changes to **Enter VR** on browsers that report immersive WebXR support. **Field guide** opens a card with a profile from the model, period, approximate fossil age, diet, movement and a fossil clue. Choose **Guide** on the WebXR dashboard. Select the card to dismiss it. The [illustrated guide](nursery/guide.html) includes references for each animal.
 
 ### Amber and her three young
 
@@ -125,7 +127,7 @@ Modern scans serve as visual analogues for Late Cretaceous vegetation. See **Hel
 
 **Watch the families** — At stops 2 and 6, the mothers plant each foot in turn as they walk toward their young. The Triceratops calf’s wandering loop curves toward the Jeep to clear its mother’s feet. Tap **Jeep** while seated to replay the startle, dash behind the mother and walk back. **Baby** starts a close-up of the youngster exploring. The babies take short walks and pause to look around between encounters. At [Triceratops](https://amysterling.org/vr/nursery/?stop=3), Mom takes a brisk stride toward the Jeep, then lowers her beak as the calf lifts its nose to nuzzle her. Tap **Baby** to replay the greeting up close. [Reunion](nursery/reunion.js) times the greeting using the scale of the two rigged models. These encounters are imagined behaviors. Pinch or use the mouse wheel to zoom up to 4× in a browser. Tap the zoom indicator to reset. [Zoom](nursery/zoom.js) leaves headset optics unchanged.
 
-**River and sound** — At any stop choose **River** and drag to look along the shallows. Use **Jeep** to return. Forest sound starts with the first interaction. **Sound** toggles it. With headphones you can hear where the river, vegetation and distant calls are as you turn. The calls are synthesized interpretations. The VR dashboard includes both controls.
+**River and sound** — Choose **River** to meet a youngster by the shallows. At T. rex choose **Follow to beach** when Amber starts walking. The nest stays in the forest. Use **Jeep** to return. Forest sound starts with the first interaction. **Sound** toggles it. With headphones you can hear where the river, vegetation and distant calls are as you turn. The calls are synthesized interpretations. The VR dashboard includes both controls.
 
 [Air](nursery/air.js) animates drifting mist, light shafts, pollen and dragonflies. [Tracks](nursery/tracks.js) supplies footprint relief to the mud shader. The river shader approximates refraction into a textured bed, with a dawn panorama for reflections. [Sound](nursery/sound.js) uses Web Audio spatial panners. The vegetation combines repeated models with procedural variation in size, color, curvature and motion. The plant groups are visual reconstructions of Late Cretaceous habitats.
 
