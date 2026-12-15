@@ -1,4 +1,5 @@
-import {cove} from './cove.js?v=roar1';
+import {standalone} from './quality.js?v=quest1';
+import {cove} from './cove.js?v=quest1';
 import {sandHeight} from './coastground.js?v=roar1';
 import {impressions} from './tracks.js';
 import * as T from 'three';
@@ -15,7 +16,7 @@ export function shoreline(root,rocks,wood){
    const pending=[];
    const loader=new T.TextureLoader();
    function tile(key,slot){
-     pending.push(loader.loadAsync('assets/coast_'+key+'.webp').then(tex=>{
+     pending.push(loader.loadAsync((standalone?'assets/mobile/coast_':'assets/coast_')+key+'.webp').then(tex=>{
        tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(24,24);tex.anisotropy=4;
        if(key==='Diffuse')tex.colorSpace=T.SRGBColorSpace;
        surface[slot]=tex;
@@ -23,12 +24,13 @@ export function shoreline(root,rocks,wood){
        surface.needsUpdate=true;
      }));
    }
-   const sand=new T.PlaneGeometry(96,96,124,132).rotateX(-Math.PI/2);
+   const width=standalone?72:124;
+   const sand=new T.PlaneGeometry(96,96,width,132).rotateX(-Math.PI/2);
    const p=sand.attributes.position,colors=[];
    for(let i=0;i<p.count;i++){
      // Concentrate the triangles in the breaker zone and along the
      // backshore. The dry, flat walking strip needs very few rings.
-     const row=Math.floor(i/125);
+     const row=Math.floor(i/(width+1));
      const x=p.getX(i),z=row<14?-48+row*2.75:row<50?-9.5+(row-14)/6:
        row<60?-3.5+(row-50)*1.15:8+(row-60)*(40/72);
      p.setZ(i,z);sand.attributes.uv.setY(i,.5-z/96);
@@ -58,7 +60,7 @@ export function shoreline(root,rocks,wood){
      `);
    };
    add(g,sand,surface);
-   const sea=new T.PlaneGeometry(190,96,104,128).rotateX(-Math.PI/2).translate(0,0,-50);
+   const sea=new T.PlaneGeometry(190,96,standalone?72:104,standalone?72:128).rotateX(-Math.PI/2).translate(0,0,-50);
    const mat=new T.ShaderMaterial({
      uniforms:{clock,trail,foam},side:T.DoubleSide,
      vertexShader:`varying vec3 pt;varying vec3 eye;uniform float clock;

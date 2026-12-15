@@ -1,3 +1,4 @@
+import {standalone} from './quality.js?v=quest1';
 import * as T from 'three';
 
 const {sin,cos,PI,exp,sqrt}=Math;
@@ -53,13 +54,22 @@ function patch(frame,material,name,n,m,sample,flex){
  mesh.name=name;mesh.frustumCulled=false;frame.add(mesh);
  if(moving.length){
    const temp=new T.Vector3();
+   // In a headset, rotate the bind normals with the lining. Avoid
+   // recalculating tens of thousands of face normals on the main thread.
+   const normal=g.attributes.normal;
+   if(standalone)for(const item of moving)item.n=temp.fromBufferAttribute(normal,item.k).clone();
    flex.push(angle=>{
-     for(const {k,p,weight} of moving){
+     for(const {k,p,weight,n} of moving){
        temp.copy(p).applyAxisAngle(along,angle).lerp(p,1-weight);
        v.setXYZ(k,temp.x,temp.y,temp.z);
+       if(standalone){
+         temp.copy(n).applyAxisAngle(along,angle*weight);
+         normal.setXYZ(k,temp.x,temp.y,temp.z);
+       }
      }
      v.needsUpdate=true;
-     g.computeVertexNormals();
+     if(standalone)normal.needsUpdate=true;
+     else g.computeVertexNormals();
    });
  }
  return mesh;
@@ -70,7 +80,7 @@ function patch(frame,material,name,n,m,sample,flex){
 function arcade(parent,sign,{section,tip},enamel,male){
  const upper=sign===-1,perHalf=upper?15:13;
  const profile=[[1,-.22],[1,0],[.95,.27],[.76,.56],[.51,.79],[.22,.955],[.10,.991],[0,1]];
- const tooth=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),14);
+ const tooth=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),standalone?9:14);
  const v=tooth.attributes.position,color=[];
  for(let i=0;i<v.count;i++){
    const u=v.getY(i),a=Math.atan2(v.getX(i),v.getZ(i));
@@ -152,7 +162,7 @@ export function mouth(skin,map,relief){
  const upper=mount(skull),lower=mount(jaw);
  for(const sign of [-1,1]){
    const bottom=sign===1;
-   patch(upper,tissue,bottom?'Mouth floor':'Ridged palate',32,rows.length-1,(s,t,i,j)=>{
+   patch(upper,tissue,bottom?'Mouth floor':'Ridged palate',standalone?16:32,rows.length-1,(s,t,i,j)=>{
      const z=rows[j],{x,y,w,rise}=sections[j];
      const a=s*2-1,b=Math.abs(a),f=1-a*a;
      const fossa=f*ramp(z,.119,.186)*(1-ramp(z,tip-.044,tip));

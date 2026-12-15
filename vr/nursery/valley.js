@@ -1,6 +1,7 @@
+import {standalone} from './quality.js?v=quest1';
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';
-import {woodland} from './woodland.js?v=shore2';
+import {woodland} from './woodland.js?v=quest1';
 import {impressions} from './tracks.js';
 import {air} from './air.js?v=wing1';
 
@@ -10,7 +11,7 @@ function tile(url,color=true){
  const tex=textures.load(url);
  if(color)tex.colorSpace=T.SRGBColorSpace;
  tex.wrapS=tex.wrapT=T.RepeatWrapping;
- tex.anisotropy=4;
+ tex.anisotropy=standalone?2:4;
  return tex;
 }
 import {bank,floor} from './riverbed.js?v=pads1';
@@ -18,7 +19,7 @@ export {bank,floor};
 // Two scanned surfaces share a tangent frame. Break up the boundary between
 // leafy humus and exposed sediment with the same mask for colour and relief.
 function terrain(scene,time){
- const geo=new T.PlaneGeometry(88,510,106,624);
+ const geo=new T.PlaneGeometry(88,510,standalone?74:106,standalone?432:624);
  geo.rotateX(-Math.PI/2);geo.translate(6,0,-224);
  const p=geo.attributes.position,colors=[];
  for(let j=0;j<p.count;j++){
@@ -107,7 +108,8 @@ function terrain(scene,time){
    path.visible=visible;
    if(!visible)return;
    const row=Math.round((z-first)*rows/(last-first));
-   const start=Math.max(0,row-114),end=Math.min(rows,row+114);
+   const span=standalone?68:114;
+   const start=Math.max(0,row-span),end=Math.min(rows,row+span);
    geo.setDrawRange(stride*start,stride*(end-start));
  };
 }
@@ -209,7 +211,7 @@ export function valley(scene,renderer){
    water.visible=x<150;ground(z,water.visible);sky.position.set(x,1.7,z);
    // In stereo keep the bone-following foot and body contact shadows
    // and skip the extra shadow pass over the entire valley.
-   sun.castShadow=renderer.shadowMap.enabled=!renderer.xr.isPresenting;
+   sun.castShadow=renderer.shadowMap.enabled=!standalone&&!renderer.xr.isPresenting;
    sun.target.position.set(x,0,z-3);sun.position.set(x-11,14,z+3);
    animate(t,x,z,target,ford);haze(t,x,z);
  };

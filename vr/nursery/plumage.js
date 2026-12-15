@@ -1,3 +1,4 @@
+import {standalone} from './quality.js?v=quest1';
 import * as T from 'three';
 
 // Each patch samples the skin beneath it and shares its four bone weights.
@@ -36,12 +37,12 @@ export function plumage(skin,name){
    v.fromBufferAttribute(position,i);
    const {y,z}=v;
    const cover=Math.max(clamp((face-z)/.108)*clamp((y-.28)/.14),clamp((y-.907)/.042)*clamp((face+.34-z)/.09));
-   if(random()>cover*Math.min(1,24000/position.count)||!cover)continue;
+   if(random()>cover*Math.min(1,(standalone?4800:24000)/position.count)||!cover)continue;
    axis.fromBufferAttribute(normal,i).normalize();
    side.set(random()-.5,random()-.5,random()-.5).cross(axis).normalize();
    const h=cover*(.026+.017*random()),base=p.length/3;
    for(const [u,w] of [[0,0],[1,0],[1,1],[0,1]]){
-     point.copy(v).addScaledVector(axis,w*h-.004).addScaledVector(side,(u-.5)*.035);
+     point.copy(v).addScaledVector(axis,w*h-.004).addScaledVector(side,(u-.5)*(standalone?.048:.035));
      point.z-=w*h*.47;
      p.push(...point);n.push(...axis);colorUV.push(uv.getX(i),uv.getY(i));strandUV.push(u,w);
      for(let k=0;k<4;k++){joints.push(skinIndex.getComponent(i,k));weights.push(skinWeight.getComponent(i,k))}

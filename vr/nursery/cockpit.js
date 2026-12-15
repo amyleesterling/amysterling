@@ -192,7 +192,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
    rig.add(c,hand);
    const laser=marker(c,beam,light,1013,.82);
    const rim=marker(c,dot,0x06231c,1014),tip=marker(c,dot,light,1015);
-   const pad={c,laser,hand,rim,tip,last:null,fired:-Infinity,origin:new T.Vector3(),direction:new T.Vector3()};
+   const pad={c,laser,hand,rim,tip,last:null,fired:-Infinity,ended:-Infinity,origin:new T.Vector3(),direction:new T.Vector3()};
    pads.push(pad);
    // The native target ray is fresh on selectstart. Three's pinchstart
    // runs BEFORE its target-ray update, so defer that fallback to tick.
@@ -201,10 +201,14 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
      if(!pad.used)fire(pad);
    });
    c.addEventListener('select',()=>{
-     if(!pad.native&&!pad.used)fire(pad);
+     if(!pad.native&&!pad.used&&performance.now()-pad.ended>100)fire(pad);
      pad.native=false;
    });
-   c.addEventListener('selectend',()=>{pad.native=false});
+   c.addEventListener('selectend',()=>{
+     // Runtimes can send select after selectend. A long press must not
+     // select again on the newly opened menu when the trigger is released.
+     pad.native=false;pad.ended=performance.now();
+   });
    hand.addEventListener('pinchstart',()=>{
      if(!pad.native)pad.pending=true;
    });
@@ -226,7 +230,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
  }
  function reset(pad){
    clearTimeout(gripTimer);pad.grip=pad.paired=pad.pending=pad.native=pad.used=false;
-   pad.fired=-Infinity;pad.last=null;
+   pad.fired=pad.ended=-Infinity;pad.last=null;
    pad.laser.visible=pad.rim.visible=pad.tip.visible=false;
  }
  function resetConsole(){

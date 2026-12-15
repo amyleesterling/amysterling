@@ -1,24 +1,25 @@
+import {standalone} from './quality.js?v=quest1';
 import {fieldGuide} from './fieldguide.js?v=wing1';
 import {record} from './records.js';
 import {route,slot,roadZ} from './route.js';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=jeep1';
-import {valley,bank} from './valley.js?v=jeep1';
+import {valley,bank} from './valley.js?v=quest1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=roar1';
 import {chapters} from './tide.js?v=roar1';
 import {soundscape} from './sound.js?v=jeep1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=jeep1';
-import {cockpit} from './cockpit.js?v=jeep1';
+import {build,stops} from './families.js?v=quest1';
+import {cockpit} from './cockpit.js?v=quest1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
 rig.add(camera);
 let renderer;
-try{renderer=new T.WebGLRenderer({canvas,antialias:true})}
+try{renderer=new T.WebGLRenderer({canvas,antialias:!standalone})}
 catch(error){
  status('3D unavailable. Open Field guide.');
  throw error;
@@ -250,9 +251,9 @@ function arrive(k){
  car.position.z=roadZ(i);
  loaded.forEach((o,j)=>o.root.visible=j===i);
  status();place('jeep');refreshGuide();
- // Retain only neighboring new stops on memory-constrained phones.
+ // Keep only the current stop in headset memory after each drive.
  loaded.forEach((o,j)=>{
-   if(Math.abs(slot(j)-slot(i))<=1)return;
+   if(Math.abs(slot(j)-slot(i))<=(standalone||xr()?0:1))return;
    scene.remove(o.root);
    if(o.dispose)o.dispose();
    else{

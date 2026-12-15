@@ -1,3 +1,4 @@
+import {standalone} from './quality.js?v=quest1';
 import * as T from 'three';
 
 const {sin,cos,pow,PI}=Math;
@@ -10,7 +11,7 @@ export function shellBank(parent){
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  function valve(x,z,yaw,r,buried,broken){
    const start=positions.length/3;
-   const cols=r>.15?58:34,rows=r>.15?11:6,tilt=(random()-.5)*.32;
+   const cols=standalone?24:r>.15?58:34,rows=standalone?4:r>.15?11:6,tilt=(random()-.5)*.32;
    const base=[0xe1c497,0xbb7952,0xe4d4b3,0x9d6553,0xbf9a7f,0xcca878][Math.floor(random()*6)];
    const ribs=11+Math.floor(random()*5);
    const scar=random()-.5;

@@ -1,0 +1,88 @@
+// Offline, deterministic mobile GLBs. Run from this folder with Node,
+// @gltf-transform/core, meshoptimizer and sharp installed. No Draco,
+// simplifier, extra texture decoding or hand-retargeting in the headset.
+import {NodeIO} from '@gltf-transform/core';
+import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
+import {MeshoptSimplifier as simplify} from 'meshoptimizer';
+import {mkdir} from 'node:fs/promises';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import sharp from 'sharp';
+const assets=process.argv[2]||'assets';
+const {irises}=await import(pathToFileURL(join(assets,'..','irises.js')));
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);
+await simplify.ready;
+await mkdir(join(assets,'mobile'),{recursive:true});
+const budgets={amber:25700,cobalt:25600,pepper:12300,cinnamon:12300,honey:8450,
+ dead_tree_trunk:2470,rock_moss_set_01:440};
+for(const [name,budget] of Object.entries(budgets)){
+ const rig=!!irises[name],adult=name==='amber'||name==='cobalt';
+ const doc=await io.read(join(assets,rig?'rigs':'',name+'.glb'));
+ const root=doc.getRoot(),bones=root.listSkins()[0]?.listJoints().map(n=>n.getName());
+ const color=root.listMaterials().map(m=>m.getBaseColorTexture());
+ for(const tex of root.listTextures()){
+   const limit=color.includes(tex)?(adult?1024:rig?768:512):512;
+   const image=sharp(tex.getImage()).resize(limit,limit,{fit:'inside',withoutEnlargement:true});
+   const data=await (tex.getMimeType()==='image/png'?image.png():tex.getMimeType()==='image/webp'?image.webp({quality:88}):image.jpeg({quality:90,mozjpeg:true})).toBuffer();
+   tex.setImage(new Uint8Array(data));
+ }
+ let initial=0,total=0;
+ for(const mesh of root.listMeshes())for(const prim of mesh.listPrimitives()){
+   const get=k=>prim.getAttribute(k)?.getArray();
+   const p=get('POSITION'),n=get('NORMAL'),uv=get('TEXCOORD_0');
+   const joints=get('JOINTS_0'),w=get('WEIGHTS_0'),lip=get('_LIP');
+   const indices=Uint32Array.from(prim.getIndices().getArray()),count=p.length/3;
+   const locks=new Uint8Array(count);
+   // Surface normals, UVs and the actual influence of every moving joint.
+   // Never interpolate joint indices or merge the two edges of a lip.
+   const features=5+(bones?.length??0);
+   const a=new Float32Array(features*count);
+   const weights=[.006,.006,.006,.135,.135,...(bones??[]).map(()=>.022)];
+   const jaw=bones?.indexOf('Jaw'),edges=new Map();
+   for(let i=0;i<count;i++){
+     const off=i*features;
+     for(let k=0;k<3;k++)a[off+k]=n[i*3+k];
+     a[off+3]=uv[2*i];a[off+4]=uv[2*i+1];
+     if(!bones)continue;
+     for(let k=4*i;k<4*i+4;k++)if(w[k])a[off+5+joints[k]]=w[k];
+     const [x,y,z]=p.subarray(i*3,i*3+3);
+     const eyes=irises[name];
+     if([0,5].some(k=>Math.hypot(x-eyes[k],y-eyes[k+1],z-eyes[k+2])<.041))locks[i]=1;
+     if(y<.004||lip?.[i]>.05)locks[i]=1;
+     if(adult){
+       const key=x+','+y+','+z,prev=edges.get(key);
+       if(prev!==undefined&&Math.abs(a[prev*features+5+jaw]-a[off+5+jaw])>.00001){
+         locks[i]=locks[prev]=1;
+       }else edges.set(key,i);
+     }
+   }
+   const [next]=simplify.simplifyWithAttributes(indices,p,3,a,features,weights,locks,
+     Math.min(indices.length,budget*3),rig?.032:.065,['Permissive','RegularizeLight']);
+   const [remap,size]=simplify.compactMesh(next);
+   if(!size)throw Error('Empty mesh '+name);
+   initial+=indices.length/3;total+=next.length/3;
+   for(const attr of prim.listAttributes()){
+     const array=attr.getArray(),width=attr.getElementSize();
+     const out=new array.constructor(size*width);
+     for(let i=0;i<count;i++)if(remap[i]!==0xffffffff){
+       out.set(array.subarray(i*width,(i+1)*width),remap[i]*width);
+     }
+     attr.setArray(out);
+   }
+   // Cutting the original jaw interpolates normals. Renormalize the
+   // result and clear unused influences on the exported mobile rig.
+   const normals=get('NORMAL'),ids=get('JOINTS_0'),powers=get('WEIGHTS_0');
+   for(let index=0;index<normals.length;index+=3){
+     const len=Math.hypot(normals[index],normals[index+1],normals[index+2]);
+     if(len)for(let j=0;j<3;j++)normals[index+j]/=len;
+     else normals[index+1]=1;
+   }
+   if(ids)for(let index=0;index<ids.length;index++)if(!powers[index])ids[index]=0;
+   prim.getIndices().setArray(size<65535?Uint16Array.from(next):next);
+ }
+ console.log(name,initial,'→',total);
+ await io.write(join(assets,'mobile',name+'.glb'),doc);
+}
+for(const id of ['coast_Diffuse','coast_nor_gl']){
+ await sharp(join(assets,id+'.webp')).resize(1024).webp({quality:90}).toFile(join(assets,'mobile',id+'.webp'));
+}

@@ -77,6 +77,12 @@ Open [the local tour](http://localhost:8000/vr/nursery/). In its browser console
 
 The rig audit covers 40 files. Chromium checks covered the opening encounter, Next and Back, the relocated river and all 18 guide entries. Physical Quest and iPhone Safari validation remains open. Amy reported a beach freeze. Retest repeated Beach, Dad, Swim, Back to Jeep, and Stops transitions on a phone. Monitor GPU memory, context loss and frame time. The independent exit link helps recovery. A browser pass alone cannot rule out the device issue.
 
+### Standalone headsets
+
+Quest Browser loads the smaller files in `assets/mobile` before entering stereo. Full-size rigs remain in `assets/rigs`. Keep the joint names and the jaw metadata identical across variants. Regenerate the lightweight bodies, logs, rocks and sand from this folder with `node standalone.mjs` using Node, sharp, meshoptimizer, @gltf-transform/core and @gltf-transform/extensions. The build preserves the lip seam and eye anchors. The headset keeps foot contact shadows, caps the time step, and releases a family as soon as the next drive finishes.
+
+Run `await import('./check_cockpit.js')` to check every dashboard control and the exit paths without a physical headset. A simulated session cannot establish frame rate, pointing precision with a real hand, or sustained headset memory use. During a hardware check, turn around on the beach, open Explore, select Dad, then leave VR during loading, with the guide open, and with no controllers. Re-enter and check both directions of travel.
+
 When publishing, check other work on main, update module version strings in importers, watch the GitHub Pages deployment, and verify served HTML, JS and GLBs match the commit. Avoid overwriting unrelated VR projects.
 
 ## Credits and related work

@@ -1,10 +1,11 @@
+import {standalone,modelPath} from './quality.js?v=quest1';
 import {rexGlade} from './clearing.js';
 import {route,roadZ} from './route.js';
 import {additions} from './floodplain.js';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {C,V,TAU,group,rand,Garden,meshes,batch} from '../cretaceous/field.js';
-import {understory} from './understory.js?v=shore2';
+import {understory} from './understory.js?v=quest1';
 import {crown} from '../cretaceous/botany.js?v=forest1';
 const {sin,cos,abs}=Math;
 
@@ -12,8 +13,9 @@ const {sin,cos,abs}=Math;
 // isolates one branch in the fir atlas. Each level has a different insertion angle.
 export function boughs(){
  const xyz=[],uv=[];
- for(let j=0;j<51;j++){
-  const t=j/51,a=j*2.4,r=(1-.82*t)*rand(.69,1.12);
+ const levels=standalone?31:51;
+ for(let j=0;j<levels;j++){
+  const t=j/levels,a=j*2.4,r=(1-.82*t)*rand(.69,1.12);
   const at=(f,s)=>{
    const w=s*r*.42,l=r*(f-.08);
    xyz.push(cos(a)*l-sin(a)*w,.28+.69*t+r*(.07*f*f-.04*abs(s)-.034*sin(f*3)),sin(a)*l+cos(a)*w);
@@ -50,11 +52,11 @@ export function woodland(scene,floor,bank,tile,time){
  const loader=new GLTFLoader(),zones=[];
  const bark=tile('../cretaceous/assets/bark_brown_02.jpg');bark.repeat.set(1.5,5);
  const wood=new T.MeshStandardMaterial({map:bark,bumpMap:bark,bumpScale:.095});
- const trunk=new T.CylinderGeometry(.14,1,1,10,3),branch=boughs();
+ const trunk=new T.CylinderGeometry(.14,1,1,standalone?7:10,standalone?1:3),branch=boughs();
  const needles=new T.MeshLambertMaterial({map:tile('assets/needles.webp'),alphaTest:.32,side:T.DoubleSide});
  const fronds=[crown(true,true),crown(false,true)];
  const green=breeze(new T.MeshStandardMaterial({vertexColors:true,roughness:.76,side:T.DoubleSide}),time);
- const plant=(name)=>loader.loadAsync(name+'.glb').then(m=>meshes(m.scene)).catch(e=>{console.warn(name,e);return []});
+ const plant=(name)=>loader.loadAsync(modelPath(name)+'.glb').then(m=>meshes(m.scene)).catch(e=>{console.warn(name,e);return []});
  const rocks=plant('assets/rock_moss_set_01'),logs=plant('assets/dead_tree_trunk');
  const specimens=['buttress','magnolia','cycad'].map(name=>plant('assets/'+name).then(ms=>{
    for(const m of ms){
@@ -238,7 +240,7 @@ export function woodland(scene,floor,bank,tile,time){
  return (t,x,z,target,byRiver)=>{
    for(const zone of zones){
      const distance=abs(z-zone.z);
-     zone.far.visible=x<100&&distance<52;zone.near.visible=x<100&&distance<24;zone.close.visible=x<100&&distance<19;
+     zone.far.visible=x<100&&distance<(standalone?39:52);zone.near.visible=x<100&&distance<(standalone?20:24);zone.close.visible=x<100&&distance<19;
      if(x>100)continue;
      for(const g of [zone.far,zone.near,zone.close]){
        for(const m of g.children)clearView(m,x,z,distance<23?target:null,byRiver);
