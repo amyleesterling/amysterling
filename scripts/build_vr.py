@@ -25,7 +25,7 @@ html='''<!doctype html><html lang="en"><head>
 <meta name="description" content="Meet baby dinosaurs, explore ancient Egypt, call a unicorn, fly with a tropicbird or travel through the brain. Explore in a browser or VR headset.">
 <link rel="canonical" href="https://amysterling.org/vr/"><meta property="og:title" content="Other Lives — Interactive Worlds"><meta property="og:description" content="Playful worlds to explore and build in. Browser VR and affordable Quest games, selected by Amy Sterling."><meta property="og:url" content="https://amysterling.org/vr/"><meta property="og:type" content="website"><meta name="theme-color" content="#09191a">
 <meta property="og:image" content="https://amysterling.org/vr/images/worlds/nursery.webp">
-<link rel="stylesheet" href="vr.css?v=14"><script src="worlds.js?v=4" defer></script><script src="vr.js?v=7" defer></script><script src="scenery.js?v=3" defer></script><link rel="icon" href="/favicon.ico?v=sunshine-1" sizes="16x16 32x32 48x48">
+<link rel="stylesheet" href="vr.css?v=14"><script src="worlds.js?v=4" defer></script><script src="vr.js?v=7" defer></script><script src="scenery.js?v=4" defer></script><link rel="icon" href="/favicon.ico?v=sunshine-1" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunshine-1" sizes="any">
 </head><body>
 <a class="skip" href="#our-experiences">Skip to our experiences</a>

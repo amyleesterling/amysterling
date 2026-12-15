@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const hero = document.querySelector('.hero');
+  const hero = document.querySelector('.feature');
   const motionButton = document.querySelector('#motion');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = reducedMotion.matches;
@@ -11,7 +11,8 @@
     const playing = !paused && visible && !document.hidden;
     hero.classList.toggle('scenery-playing', playing);
     motionButton.setAttribute('aria-pressed', String(paused));
-    motionButton.querySelector('span').textContent = paused ? 'Play scenery' : 'Pause scenery';
+    motionButton.title = paused ? 'Play scenery' : 'Pause scenery';
+    motionButton.querySelector('span').textContent = motionButton.title;
   }
 
   motionButton.addEventListener('click', () => {

@@ -307,7 +307,8 @@ button[hidden],[hidden]{display:none!important}
 .about{display:block;padding-bottom:60px}
 .about h2{font-size:38px;margin-bottom:25px}
 .about details{font-size:14px}footer{padding:30px 20px;display:grid;grid-template-columns:1fr 1fr;gap:25px;font-size:14px}footer p{grid-column:1/-1;grid-row:1;font-size:27px}footer a:last-child{text-align:right}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}
+/* scenery.js starts paused in reduced motion and allows explicit playback. */
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}
 .reveal-ready .card:not(.in-view){opacity:1;transform:none}}
 .collection{padding-bottom:90px}
 .play-label{position:absolute;top:18px;left:18px;padding:7px 13px;border-radius:24px;background:#f4fff8;color:#16383f;font-size:14px;font-weight:600;z-index:2;box-shadow:0 2px 16px #051e2922}
