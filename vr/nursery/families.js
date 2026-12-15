@@ -1,22 +1,22 @@
 import {standalone,modelPath} from './quality.js?v=quest1';
 import {wetEyes} from './eyes.js';
 import {footwork} from './footwork.js?v=roar1';
-import {familyLife} from './life.js?v=roar1';
+import {familyLife} from './life.js?v=fold2';
 import {roadZ} from './route.js';
 import {additions} from './floodplain.js';
 import {crossing} from './crossing.js?v=roar1';
-import {raptors} from './raptors.js';
+import {raptors} from './raptors.js?v=fold2';
 import {duration,greeting} from './reunion.js?v=roar1';
 import {gaitFor} from './legs.js?v=cobalt1';
 import {encounter,strides} from './arrival.js?v=roar1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=quest1';
+import {royal} from './royal.js?v=fold2';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
 const load=async name=>{
- const full=name+'.glb'+(/(amber|cobalt)$/.test(name)?'?v=roar1':/(dilo|theri)(kid)?$/.test(name)?'?v=wrist1':/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':'');
+ const full=name+'.glb'+(/(sorrel|pip|fern)$/.test(name)?'?v=fold2':/(amber|cobalt)$/.test(name)?'?v=roar1':/(dilo|theri)(kid)?$/.test(name)?'?v=wrist1':/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':'');
  const path=modelPath(name);
  const model=await (path===name?loader.loadAsync(full):loader.loadAsync(path+'.glb?v=quest1').catch(()=>loader.loadAsync(full)));
  // Cap the decoded surface maps on phones before the first GPU upload.

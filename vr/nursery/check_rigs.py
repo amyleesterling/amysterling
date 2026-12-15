@@ -29,7 +29,14 @@ def verify(name, count):
 
     joints, weights = read('JOINTS_0', 'u1'), read('WEIGHTS_0', '<f')
     bones = doc['skins'][0]['joints']
-    assert len(bones) == count and len(doc['images']) == 3, name
+    assert len(bones) == count and len(doc['images']) == (4 if name=='sorrel' else 3), name
+    if name=='sorrel':
+        # The remiges and the original body share one armature.
+        assert len(doc['skins'])==1 and len(doc['meshes'])==2
+        attrs=doc['meshes'][1]['primitives'][0]['attributes']
+        joints=np.concatenate((joints,read('JOINTS_0','u1')))
+        weights=np.concatenate((weights,read('WEIGHTS_0','<f')))
+        attrs=doc['meshes'][0]['primitives'][0]['attributes']
     assert set(joints[weights > .2]) == set(range(count)), name
     assert np.allclose(weights.sum(axis=1), 1) and weights.min() >= 0, name
     assert weights.shape == joints.shape and joints.max() < count, name

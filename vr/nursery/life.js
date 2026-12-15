@@ -1,5 +1,5 @@
 import {perch} from './perch.js';
-import {riverside} from './riverside.js?v=roar1';
+import {riverside} from './riverside.js?v=fold2';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
 
@@ -12,7 +12,7 @@ const cues=[
  'Who spots the dragonfly first?',
  'Watch the calf ask for another nose rub.',
  'Listen for the little ones calling Amber.',
- 'Watch the chicks check in after jump practice.',
+ 'Watch Pip fold his wings and Sorrel leap over the clearing.',
  'Watch the little swimmers trade splashes.',
  'Who can swing their tail like Mom?',
  'Listen for a high call and a deep echo.',

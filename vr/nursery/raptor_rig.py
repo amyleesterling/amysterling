@@ -7,6 +7,9 @@ from pathlib import Path
 from math import sin,cos,pi,atan2,hypot,acos
 import bpy
 import numpy as np
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from down import relax
+from flight_feathers import build_remiges
 from mathutils import Vector, Quaternion
 
 folder=Path(sys.argv[sys.argv.index('--')+1]).resolve()
@@ -21,7 +24,7 @@ fits={
            [(.341,.433,.37,.474),(.263,.318,.146,.172)])
 }
 # (toe release in seconds, duration of aerial phase)
-leaps={'sorrel':[], 'pip':[(1.2,.3),(3.9,.375),(6.5,.325)], 'fern':[(2.45,.225),(5.25,.275),(6.55,.3)]}
+leaps={'sorrel':[(4.775,.75)], 'pip':[(1.2,.3),(3.9,.375),(6.5,.325)], 'fern':[(2.45,.225),(5.25,.275),(6.55,.3)]}
 
 def smooth(x,a,b):
     f=np.clip((x-a)/(b-a),0.,1.)
@@ -43,8 +46,20 @@ def rig(name):
     coords[:,2]-=coords[:,2].min()
     coords/=coords[:,2].max()
     coords[:,1]+=hip
+    if not adult:
+        coords_y=coords[:,[0,2,1]].copy()
+        coords_y[:,2]*=-1
+        norm=np.array([v.normal[:] for v in mesh.data.vertices])[:,[0,2,1]]
+        norm[:,2]*=-1
+        tri=np.array([p.vertices[:] for p in mesh.data.polygons])
+        relax(coords_y,norm,tri,name)
+        coords=coords_y[:,[0,2,1]]
+        coords[:,1]*=-1
+        norm[:,2]*=-1
     mesh.data.vertices.foreach_set('co',coords.astype('f').ravel())
     mesh.data.update()
+    if not adult:
+        mesh.data.normals_split_custom_set_from_vertices(norm[:,[0,2,1]].tolist())
     x,y,z=coords[:,0],coords[:,2],hip-coords[:,1]
     arm=bpy.data.armatures.new(name.title()+' skeleton')
     obj=bpy.data.objects.new(name.title()+' rig',arm)
@@ -97,22 +112,33 @@ def rig(name):
         digit=low*smooth(z,f+.054,f+.11)
         overlay(mask,{side+'Thigh':high,side+'Shin':mid-high,side+'Hock':1-mid-low,side+'Foot':low-digit,side+'Toes':digit})
         shoulder=(hip+.135,.571,sign*.142)
-        if spread:
+        if adult:
+            shoulder=(hip+.193,.618,sign*.146)
+            elbow=(hip+.053,.60,.33*sign)
+            wrist=(hip+.117,.608,.551*sign)
+            tip=(hip+.06,.634,.932*sign)
+        elif spread:
+            shoulder=(hip+.097,.59,sign*.173)
             elbow=(.46,.656,.405*sign)
             wrist=(.422,.695,.718*sign)
             tip=(.345,.714,1.11*sign)
-            wing=smooth(abs(x),.159,.306)*smooth(y,.318,.455)
+            wing=smooth(abs(x),.205,.307)*smooth(y,.387,.55)
             q=abs(x)
             u,v=smooth(q,.34,.48),smooth(q,.64,.79)
         else:
             elbow=(hip,.55,.189*sign)
             wrist=(hip-.09,.57,.19*sign)
             tip=(hip-.222,.59,.142*sign)
-            wing=smooth(abs(x),.118,.219)*smooth(y,.373,.48)*(1-smooth(y,.633,.758))
+            # The folded wing tapers inward at the wrist. Follow its
+            # edge on each side, where the scan is slightly asymmetric.
+            distal=1-smooth(z,hip-.121,hip-.019)
+            taper=distal*(.060 if side=='L' else .032)
+            wing=smooth(abs(x)+taper,.118,.207)*smooth(y,.373,.48)*(1-smooth(y,.633,.758))
             u,v=1-smooth(z,hip-.032,hip+.055),1-smooth(z,hip-.147,hip-.055)
         chain('Pelvis',[side+s for s in ('Wing','Forearm','Fan')],[shoulder,elbow,wrist,tip])
-        overlay(wing*(sign*x>0),{side+'Wing':1-u,side+'Forearm':u-v,side+'Fan':v})
+        if not adult:overlay(wing*(sign*x>0),{side+'Wing':1-u,side+'Forearm':u-v,side+'Fan':v})
     bpy.ops.object.mode_set(mode='OBJECT')
+    if adult:build_remiges(obj)
     groups=[mesh.vertex_groups.new(name=k) for k in w]
     matrix=np.stack(list(w.values()),axis=1)
     assert matrix.min()>-1e-5 and np.allclose(matrix.sum(1),1)
@@ -133,27 +159,60 @@ def rig(name):
     def angle(a,b):return atan2(b[0]-a[0],a[1]-b[1])
     def dist(a,b):return hypot(b[0]-a[0],a[1]-b[1])
     def cosine(x):return acos(max(-1,min(x,1)))
+    def fold(side,sign,amount,sweep):
+        # Fold shoulder to body, lower elbow, then let the tips trail.
+        # Desired rotations are in the body frame, so a wrist never
+        # accidentally inherits three times the bend of the shoulder.
+        parent=Quaternion()
+        angles=([(1.05,-1.08,-.024),(1.61,-1.29,.18),(1.735,-1.06,.085)] if adult else
+                [(1.13,-1.05,-.144),(1.62,-1.27,.048),(1.66,-1.23,.166)])
+        for i,(part,(yaw,pitch,roll)) in enumerate(zip(('Wing','Forearm','Fan'),angles)):
+            f=min(1,max(0,amount*(1+.048*i)))
+            axis=sign*(roll*f+sweep*(1+i*.26))
+            q=Quaternion((0,0,1),sign*yaw*f)@Quaternion((1,0,0),pitch*f)@Quaternion((0,-1,0),axis)
+            key=side+part
+            bones[key].rotation_quaternion=rest[key].inverted()@parent.inverted()@q@rest[key]
+            bones[key].keyframe_insert('rotation_quaternion',frame=frame,group=key)
+            parent=q
     for frame in range(1,scene.frame_end+1):
         t=(frame-1)/fps
         phase=t*pi/4
-        load=tuck=air=absorb=0.
+        load=tuck=air=absorb=open_wing=stroke=bias=0.
         for start,flight in leaps[name]:
             dt=t-start
-            if not -.47<=dt<=flight+.33:continue
+            # Arms open during the push and fan out to steady the landing.
+            unfurl=smooth(dt,-.33,-.015)-smooth(dt,flight+.076,flight+.575)
+            open_wing=max(open_wing,unfurl)
+            if unfurl>0:
+                stroke=unfurl*(.34-.54*smooth(dt,-.041,flight*.31)+.38*smooth(dt,flight*.62,flight)-.23*smooth(dt,flight,flight+.21))
+            if not -.63<=dt<=flight+.46:continue
             # Spring extension and landing compression meet the speed of
             # a 9.81 m/s² ballistic arc. Feet stay planted during loading.
-            push=.09*height*3/(4.905*flight)
-            load=smooth(dt,-.46,-push-.06)-np.clip(1+dt/push,0,1)**3
-            absorb=1-(1-np.clip((dt-flight)/push,0,1))**3-smooth(dt,flight+push,flight+.33)
+            # The ride enlarges this entire stop by 1.38 for the seated
+            # observer. Compensate here so world acceleration is 9.81.
+            gravity=4.905/1.38
+            compression=.103 if adult else .09
+            push=compression*height*3/(gravity*flight)
+            load=smooth(dt,-.59 if adult else -.46,-push-.06)-np.clip(1+dt/push,0,1)**3
+            absorb=1-(1-np.clip((dt-flight)/push,0,1))**3-smooth(dt,flight+push,flight+.43)
             f=np.clip(dt/flight,0,1)
-            air=4.905*flight**2*f*(1-f)/height
+            air=gravity*flight**2*f*(1-f)/height
             tuck=sin(pi*f)**2
-        drop=.09*(load+absorb)+.005*(1-cos(phase*4))
+            if adult:
+                # The runtime track moves only while both feet are free.
+                # Lean ahead over planted toes, carry the same horizontal
+                # velocity through flight, then brake on the landing.
+                run=.1
+                speed=1.73/(flight+run)
+                lead=.5*speed*run
+                catch=np.clip((dt-flight)/run,0,1)
+                bias=lead*(np.clip(1+dt/run,0,1)**2-2*f+catch*(2-catch))/height
+        drop=(.103 if adult else .09)*(load+absorb)+.005*(1-cos(phase*4))*(1-open_wing)
         pelvis=bones['Pelvis']
-        pelvis.location=rest['Pelvis'].inverted()@Vector((0,0,air-drop))
+        pelvis.location=rest['Pelvis'].inverted()@Vector((0,-bias,air-drop))
         pelvis.keyframe_insert('location',frame=frame,group='Pelvis')
         if adult:
-            dip=.195+.16*sin(phase*2-.85)+.068*cos(phase*5)
+            dip=.195+.16*sin(phase*2-.85)+.068*cos(phase*5)+.16*load-.23*tuck+.18*absorb
             look=.26+.24*sin(phase*2)+.105*cos(phase*3)
         else:
             dip=(.066 if not spread else -.16)+.19*load+.12*absorb-.125*tuck+.067*cos(phase*5)
@@ -167,8 +226,8 @@ def rig(name):
             h,k,r,f=levels[:4]
             # Solve hip to hock and hock to pad, then the internal knee.
             m,n,b=dist(h,k),dist(k,r),dist(r,f)
-            reach=f[0]-h[0]-.046*tuck
-            depth=top-foot-drop-tuck*(.067+sign*.013)
+            reach=f[0]-h[0]-bias-(.095 if adult else .046)*tuck
+            depth=top-foot-drop-tuck*((.101 if adult else .067)+sign*.013)
             d=hypot(reach,depth)
             a=max(abs(m-n)+.003,abs(d-b),dist(h,r)-.415*max(0,dist(h,f)-d))
             hipangle=atan2(reach,depth)-cosine((a*a+d*d-b*b)/(2*a*d))
@@ -180,10 +239,12 @@ def rig(name):
             rotate(side+'Hock',ankle-shin)
             rotate(side+'Foot',.31*tuck-ankle)
             rotate(side+'Toes',.255*tuck)
-            flap=(.33*tuck-.24*load-.16*absorb+.048*sin(phase*6)-.1) if spread else .025*cos(phase*4)+.113*tuck
-            rotate(side+'Wing',0,0,sign*flap)
-            rotate(side+'Forearm',0,-sign*.03*sin(phase*4),sign*flap*.47)
-            rotate(side+'Fan',.035*sin(phase*5),0,sign*flap*.24)
+            if adult or spread:
+                fold(side,sign,1-open_wing,stroke+.018*sin(phase*6))
+            else:
+                rotate(side+'Wing',0,-sign*.19*open_wing,sign*(.032*cos(phase*4)+.245*open_wing))
+                rotate(side+'Forearm',0,-sign*.104*open_wing,sign*.155*open_wing)
+                rotate(side+'Fan',.045*sin(phase*5),0,sign*stroke*.42)
     obj.animation_data.action.name=name.title()+' | Jump school'
     scene.frame_set(1)
     bpy.ops.file.pack_all()
@@ -191,4 +252,4 @@ def rig(name):
     bpy.ops.export_scene.gltf(filepath=str(folder/(name+'.glb')),export_format='GLB',
         export_image_format='JPEG',export_jpeg_quality=91,export_animations=True,
         export_force_sampling=True,export_animation_mode='ACTIVE_ACTIONS',export_optimize_animation_size=True)
-for name in fits:rig(name)
+for name in (sys.argv[sys.argv.index('--')+2:] or fits):rig(name)

@@ -10,7 +10,7 @@ const clamp=T.MathUtils.clamp;
 
 // A detour uses the very same youngster as the clearing. Restore the
 // mixer's last pose before it runs again, including on replay and exit.
-function remember(nodes){
+export function remember(nodes){
  // Preserve yaw beyond a quarter turn. A quaternion round trip may
  // express the same facing as a half-roll plus a reversed Euler yaw.
  const poses=nodes.map(n=>[n,n.position.clone(),n.isBone?n.quaternion.clone():n.rotation.clone(),n.visible]);

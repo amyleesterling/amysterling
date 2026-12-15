@@ -14,7 +14,7 @@ Keep it gentle and close to the animals. The adults should tower above the Jeep.
 | [3](https://amysterling.org/vr/nursery/?stop=3) | Triceratops | Watch the front legs as Mom approaches. Baby replays the nuzzle. |
 | [4](https://amysterling.org/vr/nursery/?stop=4&view=play) | Tyrannosaurus rex | Cinnamon and Pepper jump onto the log and rock, then meet by the nest and chase each other. Watch for the play bows at 14–15 seconds. Hatch reveals Honey. |
 | [4 · Beach](https://amysterling.org/vr/nursery/?stop=4&view=visit) | Cobalt and Amber | Dad comes from the left while Amber returns. Check Pepper’s nuzzle at 39–41 seconds and Cinnamon’s at 43–45 seconds. Choose Call in Explore for Amber’s jaw. Jeep returns to the forest. |
-| [5](https://amysterling.org/vr/nursery/?stop=5&view=chicks) | Velociraptor | Watch the two chicks practice jumps. |
+| [5](https://amysterling.org/vr/nursery/?stop=5&view=chicks) | Velociraptor | Watch Pip fold and stretch his wings. At about five seconds Sorrel bounds behind the chicks. |
 | [6](https://amysterling.org/vr/nursery/?stop=6&view=river) | Corythoraptor | Wait six seconds for the mother and chick at the water. Tap River to replay. |
 
 [route.js](route.js) maps the 18 public stop numbers to stable internal IDs. Stegosaurus is ID 5 at slot 0. Corythoraptor is ID 0 at slot 5. Use slot(id) for numbering and roadZ(id) for positions. Keep the Jeep, dashboard, guide, river, scenery and deep links in sync. The pop-up field guide and WebXR panel use [records.js](records.js) and [fieldguide.js](fieldguide.js). The illustrations in assets/profiles.webp are side views rendered from the GLBs, arranged by internal ID in a three-column atlas. [tour.js](tour.js) powers the illustrated guide and links to sources. The ages are rounded snapshots. Diet and locomotion are inferred from fossils.
@@ -56,6 +56,12 @@ For a desktop regression test import [check_families.js](check_families.js) from
 - [royal.js](royal.js) builds the family. [family_beach.js](family_beach.js) controls Cobalt, Amber’s gaze and the chicks’ shore behavior. [tide.js](tide.js) controls the 60-second loop. Coordinate changes with [surf.js](surf.js), [shore.js](shore.js) and the camera in ride.js.
 - [rig.py](rig.py) fits skeletons from the source meshes in assets. [jaw.py](jaw.py) follows each adult’s lip seam. [theropod.py](theropod.py) measures the legs and weights each arm by surface distance from the fingers. [down.py](down.py) smooths the juveniles and [plumage.js](plumage.js) binds short strands to the skeleton. [legs.js](legs.js) solves limb motion. [reunion.js](reunion.js) stages the Triceratops greeting. Keep the beak weights on the skull below the cheek, as checked by check_rigs.py. [stream.js](stream.js) sets the Stegosaurus paths and timed greeting. The Blender gait follows distance along each curve.
 - [Blender source files](https://github.com/amyleesterling/the-animal-game/tree/other-lives/floodplain-blender/blender) cover Stegosaurus and stops 7–18. See [flood_rig.py](flood_rig.py) and [crossing.js](crossing.js) for export and playback. Siblings can share a mesh with independent skeletons.
+
+## Velociraptor
+
+The 40 fps Blender clips in [raptor_rig.py](raptor_rig.py) include shoulder, elbow and wrist joints on both sides. [flight_feathers.py](flight_feathers.py) adds individually weighted flight feathers to the mother. [down.py](down.py) relaxes the spiky relief on the chicks before skinning. The short down in [plumage.js](plumage.js) moves with the chicks. This is a wing-assisted leap, an imagined behavior. It does not imply Velociraptor could fly.
+
+From this directory run `blender -b -t 2 --python-exit-code 1 -P raptor_rig.py -- /path/to/work` with the original model folders inside `work/models`. Resize the exported GLB textures to 2048 pixels on each side or smaller. Keep both skinned meshes on Sorrel and update the rig version in families.js. The world scale of 1.38 is included in the jump calculation. The in-browser test `await import('./check_raptors.js')` measures wing opening, the jump arc, both landing contacts and loop continuity.
 
 ## Forest details
 

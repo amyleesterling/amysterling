@@ -32,12 +32,22 @@ export function plumage(skin,name){
  const p=[],n=[],colorUV=[],strandUV=[],joints=[],weights=[],idx=[];
  const v=new T.Vector3(),axis=v.clone(),side=v.clone(),point=v.clone();
  const clamp=x=>Math.min(1,Math.max(0,x));
- const face=name==='Pepper'?.35:.38;
+ const raptor=name==='pip'||name==='fern';
+ const face={Pepper:.35,pip:.57,fern:.266}[name]??.38;
  for(let i=0;i<position.count;i++){
    v.fromBufferAttribute(position,i);
    const {y,z}=v;
-   const cover=Math.max(clamp((face-z)/.108)*clamp((y-.28)/.14),clamp((y-.907)/.042)*clamp((face+.34-z)/.09));
-   if(random()>cover*Math.min(1,(standalone?4800:24000)/position.count)||!cover)continue;
+   let cover=Math.max(clamp((face-z)/.108)*clamp((y-.28)/.14),clamp((y-.907)/.042)*clamp((face+.34-z)/.09));
+   if(raptor){
+     // Use the same mask as the sculpt. Preserve the eyes, the beak
+     // and the long pennaceous feathers of the two flight surfaces.
+     const cheek=name==='pip'?.78:.889;
+     cover=Math.max(clamp((face-z)/.134)*clamp((y-.296)/.113),
+       clamp((y-cheek-.046)/.071)*clamp((face+.25-z)/.094));
+     const side=Math.abs(v.x);
+     cover*=name==='pip'?1-clamp((side-.147)/.158):1-.93*clamp((side-.106)/.07)*clamp((.65-y)/.085);
+   }
+   if(random()>cover*Math.min(1,(standalone?4800:raptor?17200:24000)/position.count)||!cover)continue;
    axis.fromBufferAttribute(normal,i).normalize();
    side.set(random()-.5,random()-.5,random()-.5).cross(axis).normalize();
    const h=cover*(.026+.017*random()),base=p.length/3;
