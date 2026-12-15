@@ -4,17 +4,18 @@
 body{margin:0;background:#172747 url(../cretaceous/assets/moonrise.png) center/cover;color:#fff8ed;font:16px/1.45 system-ui;overflow:hidden}
 canvas,aside{position:fixed;inset:0;touch-action:none}
 aside{pointer-events:none;background:linear-gradient(#06082575,transparent 25%,transparent 55%,#0c082ce8)}
-header,main{position:fixed;left:5vw;right:5vw}header{top:5vh;display:flex;justify-content:space-between}
+header,main{position:fixed;left:5vw;right:5vw}header{top:5vh;display:flex;gap:8px;justify-content:space-between}
 main{bottom:6vh;pointer-events:none}a,button{pointer-events:auto;cursor:pointer;color:white;font:600 15px system-ui;text-decoration:none;background:#211c45bc;border:1px solid #fff7;padding:12px 18px;border-radius:36px}
 button:hover,a:hover,#call,button[aria-pressed=true]{background:#ffe4fc;color:#2d2147}h1{font:normal clamp(44px,6vw,92px)/1 Georgia;letter-spacing:-.05em;margin:7px 0}
 small{font:bold 12px system-ui;letter-spacing:.23em;color:#f4caff}p{margin:8px 0 15px;max-width:460px;text-shadow:0 1px 5px #091129}nav{display:flex;gap:7px;flex-wrap:wrap}[hidden]{display:none!important}
-@media(max-width:600px),(max-height:530px){button,a{font-size:14px;padding:11px 13px}p{font-size:14px}h1{font-size:38px}main{bottom:4vh}}
+@media(max-width:600px),(max-height:530px){button,a{font-size:14px;padding:11px 13px}p{font-size:14px}h1{font-size:38px}main{bottom:4vh}header{flex-wrap:wrap}nav button{padding:10px 12px}}
+.raspberry section{position:fixed;left:5vw;top:16vh;text-shadow:0 1px 9px #081331}.raspberry h1{font-size:clamp(32px,3.6vw,70px);max-width:5em}.raspberry main{bottom:3.4vh}.raspberry p{margin:0 0 9px}.raspberry #switch{margin-left:auto}@media(max-aspect-ratio:4/5){.raspberry h1{max-width:none;font-size:36px}.raspberry main{bottom:6vh}}@media(max-height:460px){.raspberry section,.raspberry p{display:none}}
 </style>
-<canvas aria-label="Drag to look around Coco’s meadow"></canvas><aside></aside>
-<header><a href="../" target="_top">← VR worlds</a><button hidden id="vr">Enter VR</button></header>
+<canvas aria-label="Drag to look around the moonlit meadow"></canvas><aside></aside>
+<header><a href="../" target="_top">← VR worlds</a><a id="switch" href="?friend=coco">Meet Coco</a><button hidden id="vr">Enter VR</button></header>
 <main><section><small>UNICORNS &nbsp; / &nbsp; 01</small><h1>Moonlit Meadow</h1></section>
-<p role="status">Waiting for Coco…</p>
-<nav hidden><button id="call">Call Coco</button><button id="paint" aria-pressed="false">Paint light</button><button id="reset">Recenter</button></nav>
+<p role="status">Waiting for Raspberry…</p>
+<nav hidden><button id="call">Greet Raspberry</button><button id="paint" aria-pressed="false">Paint light</button><button id="reset">Recenter</button></nav>
 </main>
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
-<script type="module" src="meadow.js"></script></html>
+<script type="module" src="meadow.js?v=10"></script></html>

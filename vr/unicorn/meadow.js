@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {habitat} from '../cretaceous/habitat.js';
+import {habitat} from '../cretaceous/habitat.js?v=2';
 import {loadMeshyUnicorn} from './meshy-unicorn.js';
+import {raspberry} from './raspberry.js';
 import {offerVR} from '../enter.js';
 
 const $=s=>document.querySelector(s),canvas=$('canvas'),scene=new T.Scene();
@@ -12,24 +13,37 @@ const eye=new T.PerspectiveCamera(55,1,.035,400),observer=new T.Group();
 scene.add(observer);observer.add(eye);
 const {clamp,damp}=T.MathUtils;
 let yaw=0,pitch=0,close=false,paint=false,drag,pet=-10,t=0,progress=0;
+const coco=new URLSearchParams(location.search).get('friend')==='coco';
+if(coco){
+ $('#switch').textContent='Meet Raspberry';$('#switch').href='./';
+ $('#call').textContent='Call Coco';message('Waiting for Coco…');
+}else{
+ document.body.classList.add('raspberry');
+ $('small').textContent='MOONLIT MEADOW  /  M10';
+ $('h1').textContent='Raspberry Mango';
+}
 function resize(){
  if(r.xr.isPresenting)return;
  r.setPixelRatio(Math.min(devicePixelRatio,1.55));r.setSize(innerWidth,innerHeight);
  eye.aspect=innerWidth/innerHeight;eye.fov=eye.aspect<.82?65:48;eye.updateProjectionMatrix();
 }
 resize();addEventListener('resize',resize);
-function center(){yaw=0;pitch=0}
+function center(){yaw=0;pitch=0;if(!coco)$('section').hidden=false}
 $('#reset').onclick=center;
 function message(s){$('p').textContent=s}
 function greet(){
- $('section').hidden=true;center();
+ $('section').hidden=true;
+ if(!coco){
+   close=true;pet=t;message('Raspberry bows. Drag to walk around her or choose Paint light.');return;
+ }
+ center();
  if(!close){close=true;$('#call').textContent='Pet Coco';message('Coco is coming closer. Tap her mane to say hello.')}
  else{pet=t;message('A little bow! Choose Paint light and drag a ribbon through the air.')}
 }
 $('#call').onclick=greet;
 $('#paint').onclick=()=>{
  $('section').hidden=true;paint=!paint;$('#paint').setAttribute('aria-pressed',paint);
- message(paint?'Drag to draw an aurora. Tap Paint light again to look around.':'Drag to look around. Tap Coco for a greeting.');
+ message(paint?'Drag to draw an aurora. Tap Paint light again to look around.':'Drag to look around. Tap your unicorn for a greeting.');
 };
 
 // Pool luminous dots so a long painting session never grows the scene graph.
@@ -55,22 +69,23 @@ function fade(dt){
  paths.attributes.position.needsUpdate=paths.attributes.color.needsUpdate=true;
 }
 async function setup(){
- const a={},models=new GLTFLoader(),textures=new T.TextureLoader();
+ const a={clearMeadow:true},models=new GLTFLoader(),textures=new T.TextureLoader();
  const files={fern:'fern.glb',soil:'forrest_ground_01.jpg',bark:'bark_brown_02.jpg',sunrise:'sunrise.png',moonrise:'moonrise.png'};
- const [pony]=await Promise.all([loadMeshyUnicorn('assets/coco.glb'),...Object.entries(files).map(async([key,file])=>{
+ const [pony]=await Promise.all([coco?loadMeshyUnicorn('assets/coco.glb'):raspberry(models),...Object.entries(files).map(async([key,file])=>{
    a[key]=await (key==='fern'?models:textures).loadAsync('../cretaceous/assets/'+file);
    if(key!=='fern')a[key].colorSpace=T.SRGBColorSpace;
  })]);
  const animate=habitat(scene,a),shade=meadow();
  const rim=new T.PointLight(0xf8a1ff,15,7);rim.position.set(2,2,-5);
- const key=new T.PointLight(0xffdecf,8,6);key.position.set(-1,2.6,-.5);
- scene.add(rim,key,pony.root);pony.root.scale.setScalar(.59);
+ const key=new T.PointLight(0xffdecf,coco?8:15,7);key.position.set(-1,2.6,-.5);
+ scene.add(rim,key,pony.root);if(coco)pony.root.scale.setScalar(.59);
  // Keep the original sculpt's local gaze and the fitted eyelids aligned.
- pony.root.rotation.y=-2.39;
+ if(coco)pony.root.rotation.y=-2.39;
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch];if(paint)draw(e)};
  canvas.onpointermove=e=>{
    if(!drag)return;
    if(paint){draw(e);return}
+   if(!coco&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])>4)$('section').hidden=true;
    yaw=drag[2]+(e.clientX-drag[0])*.004;pitch=clamp(drag[3]+(e.clientY-drag[1])*.004,-1.2,1.2);
  };
  canvas.onpointerup=e=>{
@@ -101,29 +116,39 @@ async function setup(){
      }
    }
    openTime=open?openTime+dt:0;
-   if(!close&&openTime>.36)greet();
+   if(openTime>.36&&openTime-dt<=.36)greet();
    for(const c of held){c.getWorldPosition(point);dir.set(0,0,-1).transformDirection(c.matrixWorld);mark(point.addScaledVector(dir,.55))}
  }
  offerVR(r,$('#vr'),()=>{observer.position.y=0;held.clear();resize()});
  r.xr.addEventListener('sessionstart',()=>{observer.position.y=1.27});
- message('Drag to look around. In VR, hold out an open hand or press a trigger to call Coco.');
+ message(coco?'Drag to look around. In VR, hold out an open hand or press a trigger to call Coco.':'Drag to explore. In VR, raise a hand or press a trigger.');
  $('nav').hidden=false;
  let last=0;
  r.setAnimationLoop(now=>{
    const dt=clamp((now-last)/1000,0,.065);t+=dt;last=now;
    if(r.xr.isPresenting){gestures(dt);r.xr.getCamera().getWorldPosition(target)}
-   else{
+   else if(!coco){
+     const dist=Math.max(5.38,2.32/(eye.aspect*Math.tan(eye.fov*Math.PI/360)));
+     const angle=clamp(pitch,-.72/dist,.6);
+     eye.position.set(-Math.sin(yaw)*dist*Math.cos(angle),1.34+dist*Math.sin(angle),-4.15+Math.cos(yaw)*dist*Math.cos(angle));
+     eye.lookAt(0,1.14,-4.15);
+   }else{
      eye.position.set(0,1.12,eye.aspect<.82?1:0);
      eye.rotation.set(-.043+pitch,yaw,0,'YXZ');eye.getWorldPosition(target);
    }
-   progress=Math.min(1,progress+(close?dt*.31:0));
-   const u=progress*progress*(3-2*progress),walk=Math.sin(progress*Math.PI);
-   pony.root.position.set(.36-.66*u,0,-3.65+.98*u);
-   shade.position.x=pony.root.position.x;shade.position.z=pony.root.position.z;
-   pony.root.rotation.y=-2.39+.25*walk;
    const bow=Math.sin(Math.PI*clamp((t-pet)/1.7,0,1));
-   pony.update(t,{trot:walk,excitement:bow});pony.trackViewer(target,dt);
-   pony.rig.head.rotation.z-=bow*.24;
+   if(!coco){
+     pony.update(t,bow);
+     shade.position.z=-4.15;shade.scale.set(3.4,1.35,1);
+   }else{
+     progress=Math.min(1,progress+(close?dt*.31:0));
+     const u=progress*progress*(3-2*progress),walk=Math.sin(progress*Math.PI);
+     pony.root.position.set(.36-.66*u,0,-3.65+.98*u);
+     shade.position.x=pony.root.position.x;shade.position.z=pony.root.position.z;
+     pony.root.rotation.y=-2.39+.25*walk;
+     pony.update(t,{trot:walk,excitement:bow});pony.trackViewer(target,dt);
+     pony.rig.head.rotation.z-=bow*.24;
+   }
    animate(t,.91,bow);fade(dt);r.render(scene,eye);
  });
 }

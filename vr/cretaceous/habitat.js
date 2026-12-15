@@ -159,7 +159,7 @@ function forest(scene,a){
   // Whorled stems at the water's edge and clusters of low spear-shaped leaves.
   for(let i=0;i<315;i++){
     const x=rand(-10,10),z=i%2?rand(-16.48,-14.87):rand(-1.05,6.31);
-    if(Math.abs(x)<2.05&&z>-.9||Math.abs(x)<3.1&&z<-1&&z>-6.65||height(x,z)<-.14)continue;
+    if(a.clearMeadow&&Math.abs(x)<2.4&&z>-2||Math.abs(x)<2.05&&z>-.9||Math.abs(x)<3.1&&z<-1&&z>-6.65||height(x,z)<-.14)continue;
     const y=height(x,z)-.03,s=rand(.10,.54);
     for(let j=0;j<6;j++)undergrowth.blade(V(x,y,z),rand(0,TAU),s*rand(.2,.7),s*rand(.3,1),s*.23,s*.06,'#2a3821',i%4?'#87a846':'#c5bd53',3);
     if(i%5===0){
