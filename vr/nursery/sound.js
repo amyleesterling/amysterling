@@ -2,7 +2,7 @@ import * as T from 'three';
 
 // All sources, including the imagined animal calls, are generated locally.
 export function soundscape(){
- let ctx,master,river,canopy,next=0,enabled=false;
+ let ctx,master,river,canopy,next=0,trill=0,visible=true,enabled=false;
  const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
  function source(x,y,z,reach){
    const p=ctx.createPanner();
@@ -20,9 +20,34 @@ export function soundscape(){
    lfo.frequency.value=speed;amount.gain.value=level*.52;
    lfo.connect(amount).connect(gain.gain);lfo.start();loop.start();
  }
+ // Short irregular phrases from different distances between the trees.
+ function chorus(z){
+   const x=(Math.random()<.5?-1:1)*(4+Math.random()*8);
+   const out=source(x,3+Math.random()*6,z-9+Math.random()*18,5);
+   const insect=Math.random()<.56,n=insect?7:3,base=(insect?3900:1570)*(.86+Math.random()*.32);
+   for(let k=0;k<n;k++){
+     const osc=ctx.createOscillator(),env=ctx.createGain();
+     const a=ctx.currentTime+.03+k*(insect?.078:.21),d=insect?.051:.18;
+     const freq=base*(insect?1:[1,1.2,.93][k]);
+     osc.frequency.setValueAtTime(freq,a);
+     osc.frequency.exponentialRampToValueAtTime(freq*(insect?1.06:1.32),a+d*.35);
+     osc.frequency.exponentialRampToValueAtTime(freq*(insect?.99:.85),a+d);
+     env.gain.setValueAtTime(0,a);
+     env.gain.linearRampToValueAtTime((insect?.009:.021)*(1-k/n*.57),a+.014);
+     env.gain.exponentialRampToValueAtTime(.00001,a+d);
+     osc.connect(env).connect(out);osc.start(a);osc.stop(a+d+.01);
+     if(k===n-1)osc.onended=()=>out.disconnect();
+   }
+ }
  function init(){
    ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;
    master.connect(ctx.destination);
+   // Diffuse stereo foliage continues even far from the bank.
+   for(const side of [-1,1]){
+     const pan=ctx.createStereoPanner();pan.pan.value=.78*side;pan.connect(master);
+     bed(pan,420+side*53,.83,.075,.066+side*.023);
+     bed(pan,3650+side*390,6,.024,.22+side*.067);
+   }
    river=source(17,0,0,4);canopy=source(-4,4,0,4);
    bed(river,370,.46,.22,.12);bed(river,2450,.7,.075,.34);
    bed(canopy,980,.64,.081,.16);bed(canopy,4800,.91,.038,.51);
@@ -45,10 +70,11 @@ export function soundscape(){
  }
  function sync(){
    if(!ctx)return;
-   master.gain.setTargetAtTime(enabled&&!document.hidden ? .68 : 0,ctx.currentTime,.07);
+   master.gain.setTargetAtTime(enabled&&visible&&!document.hidden ? .68 : 0,ctx.currentTime,.07);
  }
  document.addEventListener('visibilitychange',sync);
  return {
+   setVisible(v){visible=v;sync()},
    toggle(){
      if(!ctx)init();
      ctx.resume();enabled=!enabled;sync();
@@ -56,13 +82,14 @@ export function soundscape(){
      return enabled;
    },
    tick(cam,index,bank){
-     if(!enabled||!ctx||document.hidden)return;
+     if(!enabled||!visible||!ctx||document.hidden)return;
      cam.getWorldPosition(position);cam.getWorldQuaternion(orientation);
      forward.set(0,0,-1).applyQuaternion(orientation);up.set(0,1,0).applyQuaternion(orientation);
      const l=ctx.listener,z=position.z;
      l.setPosition(position.x,position.y,z);
      l.setOrientation(forward.x,forward.y,forward.z,up.x,up.y,up.z);
      river.setPosition(bank(z)+1,.1,z-1.7);canopy.setPosition(-3.8,4,z+1);
+     if(ctx.currentTime>=trill){chorus(z);trill=ctx.currentTime+1.44+Math.random()*3.13}
      if(ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
    }
  };
