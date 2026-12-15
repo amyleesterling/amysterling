@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
-let renderer,scene,cam,rig,controller,mode,advance,inspect,walk=0,yaw=0,pitch=0,drag,then=0,dirty=true,seed=1,blocked=[],limits,items=[],floorY=()=>0,portal,panel
+let exitZone,renderer,scene,cam,rig,controller,mode,advance,inspect,walk=0,yaw=0,pitch=0,drag,then=0,dirty=true,seed=1,blocked=[],limits,items=[],floorY=()=>0,portal,panel
 const PI=Math.PI,rand=()=>((seed=seed*16807%2147483647)/2147483647),cache={},tex=new T.TextureLoader(),keys=new Set(),ray=new T.Raycaster()
 const maps=['white_plaster_rough_01','large_sandstone_blocks','rough_wood','sand_01','clay_plaster','monastery_stone_floor','granite_wall']
 const styles={
@@ -138,7 +138,19 @@ function king(){
  lamp(-3.25,0,a*1.84)
  }
  box('black',-3.85,.09,0,.86,.18,2.08);block(-3.85,0,1,2.28);ao(-3.85,0,0,2,3.7)
- pick(-3.85,.6,0,1.05,1.2,2.3,'Khufu’s coffer','A granite chest still stands at the west end of the chamber. No mummy of Khufu was found in it.')
+ light(-2.1,2.7,.4,16,6,0xffd7a0)
+ pick(-3.85,.6,0,1.05,1.2,2.3,'Khufu’s coffer','A granite chest still stands at the west end of the chamber. No mummy of Khufu was found in it. Precious burial goods may once have been here, but no inventory survives. The royal objects on the side display are examples from the period.')
+ // The museum display is deliberately separate from the original coffer.
+ table(2.45,-2.03,3.55)
+ for(const x of [1.07,1.42,3.6,3.99])pot(x,.85,-2.05,x===1.42?.47:.68,x===1.07?1:5)
+ box('blue',2.52,1.09,-2.05,1.14,.48,.6)
+ box('gold',2.52,1.37,-2.05,1.2,.08,.64)
+ for(const x of [2.03,2.52,3.01])box('gold',x,1.1,-1.74,.06,.48,.025)
+ for(let i=0;i<12;i++)box(i%2?'red':'gold',2.1+i*.076,1.21,-1.73,.06,.058,.02)
+ pick(2.52,1.16,-2.05,1.2,.65,.65,'A possible burial gift','Gilded furniture and boxes were found in the nearby tomb of Queen Hetepheres I. This imagined chest shows what a royal burial could include. It was not found in Khufu’s chamber.')
+ panelText('BURIAL GIFTS   /   RECONSTRUCTION',2.44,1.97,-2.54,3.4,.58)
+ light(2.45,2.32,-1.18,8,4)
+ panelText('MUMMY MODELS',-1.1,3.14,-2.53,1.85,.37)
  for(let i=0;i<2;i++){
  let x=-1.7+i*1.22,z=-2.04
  box('black',x,.13,z,.87,.26,.8);box('sky',x,.265,z,.82,.012,.75)
@@ -173,6 +185,7 @@ function palm(x,z){
  }
 }
 function court(){
+ exitZone=({x,z})=>Math.abs(x)<2.3&&z<-25.25
  sunny();limits=[-5.45,5.45,-29.2,-1]
  box('sand',0,-.17,-14,110,.28,110);box('floor',0,-.12,-15,12,.24,30)
  const wall=(x,z,w,d)=>{
@@ -202,7 +215,7 @@ function court(){
  box('red',0,.864,-28.14,.83,.07,.68);box('gold',0,1.72,-28.57,1.05,.06,.14)
  pick(0,1,-28.2,1.24,1.8,1.1,'Royal throne','This reconstructed audience hall borrows the seated pose of Khafre for Menkaure. The exact palace layout is unknown.')
  scribe(2.52,-12);chest(-3.3,-12);food(-2.3,0,-12,true)
- for(let j=0;j<3;j++)food(-2+j*.77,0,-19,j===1)
+ for(let j=0;j<3;j++)food(-2.55+j*.77,0,-19,j===1)
  box('red',0,.01,-22,2.3,.02,9)
  for(let s of [-1,1])for(let j=0;j<3;j++)box(j===1?'black':'cedar',s*(.92+.072*j),.026,-22,.06,.01,9)
  table(2.9,-8);for(let i=0;i<3;i++)pot(2.2+.69*i,.85,-8,.68,i+1)
@@ -210,8 +223,43 @@ function court(){
  for(let a=-3;a<=3;a++)box('cedar',-3+a*.08,1.17+a*a*.012,-8,.088,.07,.22,0,0,.28*a)
  pick(-3,1.1,-8,.65,.5,.35,'Wooden headrest','A curved support cradled the head during sleep. Some headrests were beautifully carved.')
 }
+function palaceGate(){
+ // A real walk-through threshold, visible from the first row of stalls.
+ const z=-22.7
+ for(const sign of [-1,1]){
+   const x=sign*2.82
+   box('plaster',x,2.15,z,2.55,4.3,1.2)
+   box('red',x,.5,z+.01,2.56,1,1.23)
+   box('black',x,1.05,z,2.58,.08,1.26)
+   block(x,z,2.55,1.2)
+   for(let j=0;j<4;j++)box('plaster',x+(j-1.5)*.55,2.69,z+.62,.2,3.04,.21)
+   box('wood',sign*1.54,1.84,z,.24,3.68,1.32)
+   box('blue',sign*1.8,2.89,z+.77,.49,2.35,.06)
+   for(let y of [1.78,1.9,3.94])box('gold',sign*1.8,y,z+.81,.5,.055,.015)
+   pot(sign*2.14,0,z+1.25,1.18,1)
+ }
+ box('wood',0,3.92,z,3.13,.76,1.14)
+ box('plaster',0,4.36,z,8.5,.28,1.52)
+ box('gold',0,4.17,z+.69,8.23,.055,.06)
+ for(let side of [-1,1])for(let j=0;j<4;j++)
+   box('gold',side*.86,4.07-j*.09,z+.675,1.04-j*.12,.05,.07,0,0,.08*side)
+ ring('gold',0,3.91,z+.69,.41,.05,true)
+ oval('fire',0,3.91,z+.7,.33,.33,.085)
+ // A glimpse of the shaded portico beyond the threshold
+ box('plaster',0,2.6,-37,15,5.2,.5)
+ box('red',0,.65,-36.7,15,1.3,.15)
+ box('wood',0,4.1,-34,15,.33,5.8)
+ for(const x of [-4.8,-1.6,1.6,4.8]){
+   box('wood',x,2,-31.5,.45,4,.45)
+   box('stone',x,.19,-31.5,.7,.38,.7)
+   box('gold',x,3.5,-31.5,.48,.1,.48)
+ }
+ box('wood',0,1.55,-36.55,2.1,3.1,.25)
+ pick(0,2,z+.69,3,4.5,.24,'Palace gate','',advance)
+ exitZone=({x,z})=>Math.abs(x)<1.5&&z<-22.2
+}
 function market(){
- sunny();limits=[-3.55,3.55,-23,-1]
+ sunny();limits=[-3.55,3.55,-23,-1];palaceGate()
  box('sand',0,-.16,-14,240,.32,240)
  shape(new T.ConeGeometry(40,40,4).rotateY(PI/4),'stone',-2,19,-88)
  for(let s of [-1,1]){
@@ -238,6 +286,8 @@ function market(){
  palm(3*s,-25);palm(7*s,-28)
  }
  pick(2.5,1.13,-4,1,.54,.67,'Folded linen','Linen came in different grades. Fine cloth could be given as a reward for work.')
+ food(-1.09,0,-5.13,true);food(1.14,0,-4.85,false)
+ pot(-1.28,0,-5.8,1.09,1);pot(1.38,0,-5.52,.94,3)
  food(1.8,0,-7.2,true);food(-1.75,0,-6.5,false)
 }
 function panelText(text,x,y,z,w,h,sign=false){
@@ -261,8 +311,8 @@ function station(end){
  box('floor',0,-.1,-3,6,.2,7);box('wood',0,4,-3,6,.2,7)
  ring('gold',0,2,-5.81,1.77,.11,true);ring('sky',0,2,-5.8,1.62,.021,true)
  const disk=new T.CircleGeometry(1.6,96),uv=disk.attributes.uv
- for(let i=0;i<uv.count;i++)uv.setX(i,.32+.56*uv.getX(i))
- portal=new T.Mesh(disk,new T.MeshBasicMaterial({map:texture('sphinx.webp')}));portal.position.set(0,2,-5.83);scene.add(portal)
+ for(let i=0;i<uv.count;i++)uv.setX(i,.40+.56*uv.getX(i))
+ portal=new T.Mesh(disk,new T.MeshBasicMaterial({map:texture('market.webp')}));portal.position.set(0,2,-5.83);scene.add(portal)
  table(0,-3.13,3.2);chest(1.52,-4.7)
  for(let i=0;i<3;i++)ring(i===1?'blue':'gold',0,1.17,-3.06,.27+i*.057,.047,true)
  oval('fire',0,1.17,-3.06,.22,.22,.09)
@@ -327,9 +377,10 @@ function travel(dx,dz){
  const valid=(x,z)=>x>=limits[0]&&x<=limits[1]&&z>=limits[2]&&z<=limits[3]&&!blocked.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)
  for(let i=0;i<n;i++){if(valid(p.x+dx/n,p.z))p.x+=dx/n;if(valid(p.x,p.z+dz/n))p.z+=dz/n}
  p.y=floorY(p.z);dirty=true
+ if(exitZone?.(p)){exitZone=null;walk=0;keys.clear();advance()}
 }
 function frame(t){
- const dt=Math.min(.05,(t-then)/1000);then=t
+ const dt=Math.min(.1,(t-then)/1000);then=t
  if(!scene||mode==='photo'&&!inVR())return
  if(!inVR()&&!document.querySelector('dialog').open){
  const key=k=>Number(keys.has(k)),turn=key('ArrowLeft')-key('ArrowRight')
@@ -354,9 +405,9 @@ export async function show(n,[area,title,tip,label,img],next,note){
  if(n===3)await document.fonts.load('125px Glyph')
  advance=next;inspect=note
  if(scene){const old=rig.getObjectByName("xrHint");if(old)scene.add(old);scene.remove(rig);scene.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose();if(o.material&&!Object.values(cache).includes(o.material)){if(!Object.values(cache).includes(o.material.map))o.material.map?.dispose();o.material.dispose()}})}
- scene=new T.Scene();scene.add(rig);seed=16;blocked=[];items=[];limits=[-1,1,-1,1];floorY=()=>0;panel=null;portal=null;drag=null;walk=0;keys.clear()
+ exitZone=null;scene=new T.Scene();scene.add(rig);seed=16;blocked=[];items=[];limits=[-1,1,-1,1];floorY=()=>0;panel=null;portal=null;drag=null;walk=0;keys.clear()
  mode=img?'photo':'walk';yaw=0;pitch=-.09
- let [x,z]=({1:[0,-.66],2:[0,-1.55],3:[1.35,.75],6:[0,-4.22],8:[0,-1.4],10:[0,-.66]})[n]||[0,0]
+ let [x,z]=({1:[0,-.66],2:[0,-1.55],3:[1.92,.15],6:[0,-4.22],8:[0,-1.8],10:[0,-.66]})[n]||[0,0]
  if(img){
  const picture=new T.Mesh(new T.PlaneGeometry(10,5.625),new T.MeshBasicMaterial({map:texture(img+'.webp')}))
  picture.position.set(0,1.65,-4.7);scene.add(picture)
@@ -365,9 +416,9 @@ export async function show(n,[area,title,tip,label,img],next,note){
  scene.add(new T.HemisphereLight(0xffe4c4,0xe5a46e,n===2?.54:.4))
  if(n===1||n===10)station(n===10)
  if(n===2)gallery()
- if(n===3){king();yaw=1.16}
+ if(n===3){king();yaw=1.54;pitch=-.06}
  if(n===6)court()
- if(n===8)market()
+ if(n===8){market();pitch=.004}
  bake()
  }
  rig.position.set(x,floorY(z),z);rig.rotation.y=inVR()?yaw:0
