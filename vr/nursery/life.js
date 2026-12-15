@@ -65,7 +65,7 @@ export function familyLife(scene,i){
      bone.quaternion.premultiply(q.setFromAxisAngle(axis,angle));
    }
    return (t,age,eye)=>{
-     if(!actor.visible)return;
+     if(!actor.visible||(i===3&&j===3&&!actor.parent.parent.visible))return;
      actor.getWorldQuaternion(basis);
      const cycle=age%periods[i],n=j-1;
      const delay=kid?.17+.22*(n%4):1.18;
@@ -169,7 +169,7 @@ export function familyLife(scene,i){
      turn('Tail',0,tail*.65,0);
      turn('TailTip',0,tail*.55,0);
      const when=chirping?called+delay+.47:t-cycle+note;
-     if(!(i===3&&j===3&&!actor.parent.visible)&&previous<when&&when<=t&&t-when<.55&&(!chirping||j<4)){
+     if(previous<when&&when<=t&&t-when<.55&&(!chirping||j<4)){
        const pos=(bones.Skull?.bone??actor).getWorldPosition(new T.Vector3());
        voices.push({pos,pitch:kid?1.74+.17*(j%3):.91});
      }

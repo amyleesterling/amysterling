@@ -110,7 +110,7 @@ export function footwork(model){
      const start=Math.floor(phase-offset)+offset;
      const a=loop?start:start<.5?0:start>count-.5?count:start;
      const b=loop?start+1:start+1<.5?0:start+1>count-.5?count:start+1;
-     const half=quad?.204:.214;
+     const half=state.swingHalf??(quad?.204:.214);
      const left=loop?start+.5-half:max(0,start+.5-half);
      const right=loop?start+.5+half:min(count,start+.5+half);
      const swing=a===b?0:clamp((phase-left)/(right-left),0,1);

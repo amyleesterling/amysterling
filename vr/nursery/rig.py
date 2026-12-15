@@ -201,8 +201,11 @@ def rig(name,fit):
         nodes[jaw+1]['extras'] = oral
         weights = np.pad(weights,((0,0),(0,1)))
         # The throat stretches over a broader area than the lip hinge.
-        throat = 1-smooth(y,.633,.76)
-        weights[:,jaw] = weights[:,skull]*smooth(local[:,2],.012-.133*throat,.061+.014*throat)*lower_lip
+        # Hold the posterior cheek shut. The flexible commissure and the
+        # matching lining in mouth.js share the same weight curve.
+        start,end = oral['flex']
+        throat = 1-smooth(local[:,1],-.198,-.132)
+        weights[:,jaw] = weights[:,skull]*smooth(local[:,2],start-.162*throat,end)*lower_lip
         weights[:,skull] -= weights[:,jaw]
     indices = weights.argsort(axis=1)[:,-4:][:,::-1]
     packed = np.take_along_axis(weights,indices,axis=1)

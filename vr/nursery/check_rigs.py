@@ -84,7 +84,14 @@ def verify(name, count):
         frame=np.array([[c*a,-c*b,s],[b,a,0],[-s*a,s*b,c]])
         lateral,vertical,forward=((pos-[-.09,.788,.78])@frame).T
         gap=vertical-np.interp(forward,*zip(*oral['curve']))
-        attached((forward>.10)&(gap<-.022),['Jaw'])
+        start,end=oral['flex']
+        attached((forward>end)&(gap<-.022),['Jaw'])
+        attached((forward>0)&(forward<start)&(np.abs(gap)<.023),['Skull'])
+        # Check both sides of the new joint, including the blended lip corners.
+        flex=np.clip((forward-start)/(end-start),0,1)
+        lip=(forward>0)&(vertical>-.132)&(gap<-.022)
+        influence=(weights*(joints==bones.index(jaw))).sum(1)
+        assert np.allclose(influence[lip],(flex**2*(3-2*flex))[lip],atol=1.e-5)
         attached((forward>.10)&(gap>.022),['Skull'])
         # The duplicated upper and lower edges must meet at rest on both cheeks.
         seam=np.array(oral['seam']).reshape(-1,3)

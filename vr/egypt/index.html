@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Ancient Egypt · Sophie's Time Machine</title>
-<link rel="preload" href="sphinx.webp" as="image"><link rel="stylesheet" href="style.css?v=10">
+<link rel="preload" href="sphinx.webp" as="image"><link rel="stylesheet" href="style.css?v=12">
 <body class="home">
 <div id="stage"></div><div id="photo"><div id="picture"></div></div><div id="shade"></div>
 <header><button id="brand" aria-label="Start journey"><svg viewBox="0 0 64 44" width="54" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 12Q21 -1 39 8T61 10M4 23Q17 8 35 17L59 24Q46 25 35 24Q20 35 4 23ZM21 29L16 41L24 29M30 27Q34 43 44 39C52 35 46 28 43 33"/><circle cx="23" cy="21" r="6" fill="currentColor"/></svg><span>Sophie’s<br>Time Machine</span></button>
@@ -30,6 +30,7 @@
 <dialog class="sheet" id="places" aria-labelledby="exploreTitle">
  <div class="sheetTitle"><h2 id="exploreTitle">Explore</h2><button data-dismiss>Done</button></div>
  <p id="help"></p>
+<button class="openVault" id="treasureBtn">150 treasures in 3D <span>→</span></button>
 <div hidden id="angles" role="group" aria-label="Explore the scene"></div>
 <div hidden id="views" role="group" aria-label="Sphinx viewpoints"><button>Face</button><button>Front</button><button>Paws</button><button>Side</button><button>Tail</button><button>Temple</button><button aria-pressed="false" id="dusk">Dusk</button></div>
 <div class="choices extras"><button id="resetView">Look ahead</button><button id="walkToggle">Walk</button>
@@ -53,6 +54,7 @@
     <button id="expandBench">Explore full screen ↗</button>
    </div>
   </div>
+  <button class="openVault" id="museumVault">Explore 150 treasures in 3D <span>→</span></button>
   <div class="shelf"><h2>Museum collection</h2><span id="resultCount"></span></div>
   <p class="loan">The Metropolitan Museum of Art · Open Access · CC0</p>
   <div class="filters">
@@ -81,5 +83,53 @@
   <div id="turnPage"><button id="earlier">← &nbsp; Previous</button><button id="later">Next object →</button></div>
  </div>
 </dialog>
+<dialog id="vault" aria-label="Palace treasures">
+ <div class="vaultBar">
+  <h2 id="vaultName">Palace treasures</h2>
+  <button id="allTreasures" hidden>← &nbsp; All treasures</button>
+  <span id="pieceCount"></span>
+  <button id="leaveVault">Back to trip</button>
+ </div>
+ <div id="vaultBrowse">
+  <div class="vaultIntro">
+   <p>Turn over 150 objects from the palace tables. These models imagine life in Egypt across many centuries.</p>
+   <div class="choosePieces">
+    <input type="search" id="findPiece" placeholder="Search treasures" aria-label="Search treasures">
+    <select id="family" aria-label="Table"><option value="">All 15 tables</option></select>
+   </div>
+  </div>
+  <div id="pieceGrid"></div>
+  <p hidden id="noPieces">No treasures found. Try another name or table.</p>
+ </div>
+ <div id="vaultStudy" hidden>
+  <div class="orbit">
+   <div id="turntable">
+    <canvas tabindex="0" aria-label="3D model. Drag or press the arrow keys to turn. Use plus and minus to zoom."></canvas>
+    <div id="loadingPiece" role="status"><img alt=""><span>Opening in 3D…</span></div>
+   </div>
+   <div id="turnTools">
+    <button aria-label="Turn left" title="Turn left">↶</button>
+    <button aria-label="Zoom out" title="Zoom out">−</button>
+    <button id="resetPiece">Reset</button>
+    <button aria-label="Zoom in" title="Zoom in">+</button>
+    <button aria-label="Turn right" title="Turn right">↷</button>
+   </div>
+  </div>
+  <div class="aboutPiece">
+   <div id="pieceNote" aria-live="polite">
+    <span id="pieceLabel" class="eyebrow"></span>
+    <h2 id="pieceTitle"></h2>
+    <p id="pieceDetail"></p>
+    <p id="pieceHow">Drag to turn · Pinch to zoom</p>
+    <div class="pieceLinks"><button id="readPiece" hidden>Listen</button><button id="findTable">Visit this table</button>
+    <button hidden id="comparePiece">Museum photo</button></div>
+   </div>
+   <div id="otherPieces">
+    <button id="prevPiece" aria-label="Previous treasure">←</button>
+    <button id="nextPiece" class="action">Next treasure &nbsp; →</button>
+   </div>
+  </div>
+ </div>
+</dialog>
 <div id="veil"></div>
-<script type="module" src="app.js?v=gallery2"></script></body></html>
+<script type="module" src="app.js?v=12"></script></body></html>

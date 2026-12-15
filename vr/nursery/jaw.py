@@ -74,5 +74,11 @@ def split_lips(doc, data, hip):
         data.extend(bytes(-len(data)%4))
         view.update(byteOffset=len(data),byteLength=a.nbytes)
         data.extend(a.tobytes())
-    return (verts[:,:3],np.array(lower),dict(seam=seam,curve=curve,yaw=yaw,roll=roll),
-            pivot,(verts[:,:3]-pivot)@basis)
+    # The crease extends up the cheek behind the joint. Rotate about the
+    # quadrate, lower and farther forward than the back of the painted line.
+    # The two lips still use the original frame to sample the irregular edge.
+    hinge = np.array([0,-.108,.077])
+    oral = dict(seam=seam,curve=curve,yaw=yaw,roll=roll,
+                hinge=hinge.tolist(),flex=[.087,.158])
+    return (verts[:,:3],np.array(lower),oral,pivot+basis@hinge,
+            (verts[:,:3]-pivot)@basis)

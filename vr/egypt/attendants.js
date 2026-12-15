@@ -1,128 +1,219 @@
 import * as T from './three.module.min.js'
-import {mergeGeometries} from './merge.js'
-const {sin,cos,PI,abs,exp}=Math
-const G=x=>exp(-x*x)
-const library=new WeakMap()
-// Fit horizontal sections to the original 1254px costume studies. Each section
-// defines height, width, depth and offset. Back UVs sample cloth or hair only.
-function tailor(lady,captain){
- const unit=(lady?1.69:1.79)/1230,cx=lady?625:captain?622:616,cy=lady?96:captain?78:89
- function shell(rows,n=26,{face=false,pleats=0,skin=false}={}){
-  const p=[],uv=[],idx=[]
-  for(let j=0;j<rows.length;j++){
-   const [y,w,d,x=0,z=0,u=cx+x,r=w,v=y]=rows[j]
-   for(let i=0;i<=n;i++){
-    const a=(i/n-.5)*PI*2,s=sin(a),c=cos(a),k=p.length/3
-    let X=x+w*s,Z=z+d*c,U=u+r*s,V=v
-    if(face){
-     const h=y-cy
-     Z+=Math.max(0,c)**3*(23*G(X/10)*G((h-20)/12)+11*G(X/8)*G((h-6)/21)
-      -7*G((abs(X)-22)/13)*G(h/7)+6*G((abs(X)-28)/15)*G((h-15)/13)
-      +5*G((abs(X)-22)/18)*G((h+11)/7)+8*G(X/23)*G((h-39)/8)+7*G(X/21)*G((h-56)/10))
-     if(c<0){V=lady?50+abs(h*.5):23+abs(h*.14);U=cx+(lady?62:0)+s*(lady?7:22)}
-    }else if(!skin&&c<0&&abs(x)<30){
-     U=u+(r*.54+r*.38*abs(s))*Math.sign(s||1)
-    }
-    const f=pleats*cos(a*26+y*.003)*Math.min(w/140,1)
-    p.push((X+s*f)*unit,(1240-y)*unit,(Z+c*f)*unit)
-    uv.push(U/1254,1-V/1254)
-    if(i&&j)idx.push(k-n-2,k-1,k,k-n-2,k,k-n-1)
-   }
+import {modelCopy,object3D} from './models.js?v=12'
+
+const {sin,cos,PI,max,min,abs,sqrt}=Math
+const v=(...a)=>new T.Vector3(...a),q=()=>new T.Quaternion()
+const orient=(x=0,y=0,z=0)=>q().setFromEuler(new T.Euler(x,y,z,'YXZ'))
+const turn=(p,angle)=>q().setFromAxisAngle(p,angle)
+const px=v(1,0,0),py=v(0,1,0),pz=v(0,0,1)
+const ease=(u,a,b)=>T.MathUtils.smoothstep(u,a,b)
+const roleModel={helper:'sailor',woman:'lady',scribe:'official',bearer2:'plume',host:'steward',usher:'bearer'}
+
+// Rotations are solved in the actor's own coordinate system first. Nothing
+// here depends on which way a ship faces, or which aisle the actor is in.
+function skeleton(model){
+ model.updateMatrixWorld(true)
+ const joints={}
+ model.traverse(o=>{
+  if(o.isBone){
+   const k=o.name.replace(/^mixamorig:?/,'')
+   joints[k]={o,bind:o.quaternion.clone(),pos:o.getWorldPosition(v()),rot:o.getWorldQuaternion(q())}
   }
-  const g=new T.BufferGeometry()
-  g.setAttribute('position',new T.Float32BufferAttribute(p,3))
-  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-  g.setIndex(idx);g.computeVertexNormals();return g
- }
- const headRows=lady?[[12,2,3],[23,39,49],[42,59,68],[70,66,79],[100,64,81],[125,56,71],[149,43,50],[166,24,28],[172,2,2]]:[[10,2,2],[17,38,52],[32,53,69],[55,62,78],[92,58,79],[116,52,69],[141,43,53],[158,27,29],[166,2,2]]
- const face=[]
- for(let i=1;i<headRows.length;i++){
-  const a=headRows[i-1],b=headRows[i]
-  for(let h=a[0];h<b[0];h+=3){
-   const [y,w,d]=a.map((v,j)=>v+(b[j]-v)*(h-a[0])/(b[0]-a[0]))
-   face.push([y,w,d,0,Math.max(0,y-113)*.87,cx,w*.965])
-  }
- }
- const head=[shell(face,52,{face:true})]
- if(captain){
-  for(const s of [-1,1])head.push(shell([[12,5,17,s*31],[38,17,53,s*52],[98,14,60,s*68],[177,27,69,s*85],[204,27,64,s*84]].map(([y,w,d,x])=>[y,w,d,x,-29,cx+x,w*.6,Math.min(y,172)]),18))
-  head.push(shell([[29,37,46,0,-23,627,21,18],[97,69,56,0,-47,624,25,17],[201,86,46,0,-64,626,28,23]],24))
- }
- if(lady){
-  for(const s of [-1,1])head.push(shell([[36,4,7,s*45],[63,14,38,s*57],[117,22,66,s*66],[176,25,78,s*71],[213,26,84,s*73],[224,16,62,s*72]].map(([y,w,d,x])=>[y,w,d,x,-13,cx+x,w*.65]),18))
-  head.push(shell([[34,28,38,0,-24,563,9,70],[105,65,53,0,-47,560,11,136],[209,78,31,0,-62,552,14,183]],24))
- }
- const trunk=[shell([[122,34,34,0,0,cx,31,lady?187:174],[180,39,40],[225,50,48,0,0,cx,33,lady?197:181]],22,{skin:true})]
- const dress=lady?[[208,43,52],[225,98,69],[247,126,86],[284,134,101],[325,126,106],[394,100,82],[406,92,78],[411,94,79],[461,93,80],[467,94,79],[505,116,95],[567,125,99],[783,136,101],[1008,149,107],[1135,157,113],[1144,147,109]]:[[183,44,49],[201,95,66],[224,133,77],[249,145,89],[310,146,99],[399,130,91],[432,118,87],[438,104,83],[445,105,84],[494,103,83],[502,107,87],[559,132,97],[640,136,101],[840,140,107],[870,137,105],[877,127,99]]
- trunk.push(shell(dress.map(([y,w,d])=>[y,w,d,0,0,cx,Math.min(w*.92,lady?132:126)]),80,{pleats:lady?3:1.8}))
- const limbs=[]
- for(const side of [-1,1]){
-  const legs=[],foot=side*(captain?118:111)
-  if(!lady)legs.push(shell([[837,43,54],[894,39,41],[936,42,45],[989,36,39],[1090,22,24],[1164,26,26]].map(([y,w,d])=>[y,w,d,foot,0,(captain?602:605)+side*(captain?108+(y-840)*.024:110),w*.76]),18))
-  legs.push(shell([[1140,22,27,-4],[1175,32,62,18],[1206,41,87,39],[1226,44,95,41],[1237,42,95,41]].map(([y,w,d,z])=>[y,w,d,foot,z,(lady?615:608)+side*(y<1176?110:122),w*.76,y>1226?1225:y]),20))
-  trunk.push(...legs)
-  const arm=(rows)=>shell(rows.map(([y,x,w,r=w])=>[y,w,w*.93,x*side,0,(lady?623:609)+side*x,r*.8]),18,{skin:true})
-  const upper=arm([[232,116,15],[252,130,35],[280,144,47],[327,153,48],[341,157,48],[348,159,36],[400,187,30],[437,209,32],[453,215,21],[460,215,3]])
-  const lower=[arm([[407,199,6],[416,202,22],[433,211,31],[458,223,32],[492,243,29],[545,278,21],[560,289,21],[578,301,20],[590,306,17]])]
-  const hand=[arm([[560,287,15],[581,300,19],[603,313,26],[630,323,24],[640,324,14]])]
-  for(let i=0;i<4;i++){
-   const x=308+i*10,h=(lady?676:695)-abs(i-1.5)*7
-   hand.push(shell([[621,6,9,side*x],[649,5.5,6,side*(x+6)],[h-4,4.8,5,side*(x+3),9],[h,2,2,side*(x+2),12]].map(([y,w,d,x,z])=>[y,w,d,x,z,(lady?623:609)+side*318,3,610]),9))
-  }
-  hand.push(arm([[593,316,7],[613,299,10],[647,287,6,3],[651,286,2,1]]))
-  limbs.push([upper,mergeGeometries(lower),mergeGeometries(hand)])
- }
- return {body:mergeGeometries(trunk),head:mergeGeometries(head),limbs,unit}
-}
-export function visitor(texture,role,phase,tone){
- const lady=role==='woman'
- const captain=role==='captain'
- const map=texture(lady?'lady.webp':captain?'captain.webp':'official.webp')
- if(!library.has(map))library.set(map,tailor(lady,captain))
- const {body,head,limbs,unit}=library.get(map)
- const root=new T.Group(),mat=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.71,color:[0xfff8ec,0xe5e4df,0xffe5c8,0xdac4b3][tone%4]})
- function joint(parent,g,x,y){
-  const pivot=new T.Group(),m=new T.Mesh(g,mat)
-  m.castShadow=m.receiveShadow=true
-  pivot.position.set(x*unit,(1240-y)*unit,0)
-  m.position.copy(pivot.position).negate()
-  pivot.add(m);parent.add(pivot)
-  if(parent!==root)pivot.position.add(parent.children[0].position)
-  return pivot
- }
- const chest=joint(root,body,0,1180),neck=joint(chest,head,0,151)
- const arms=limbs.map(([upper,lower,hand],i)=>{
-  const s=i?1:-1
-  const shoulder=joint(chest,upper,s*131,267)
-  const elbow=joint(shoulder,lower,s*209,434)
-  return {shoulder,elbow,wrist:joint(elbow,hand,s*297,572),s}
  })
- root.wave=(t,strength)=>{
-  const v=t+phase*2.37
-  chest.scale.y=1+.0026*sin(1.67*v)
-  chest.rotation.y=.075*sin(v*.79)
-  neck.rotation.set(.055*sin(v*1.55)+.07*strength,.23*sin(.96*v),.035*cos(v*1.12))
-  for(const {shoulder,elbow,wrist,s} of arms){
-   const wave=s===1?strength:0
-   shoulder.rotation.set(-.13-.06*sin(v+s)-.19*wave,0,s*(-.26+.036*cos(v*1.59)+wave*1.34),'ZXY')
-   elbow.rotation.set(-.29-.15*sin(1.84*v+s)-.2*wave,0,s*(-.16+wave*(1.55+.29*sin(5.85*v))),'ZXY')
-   wrist.rotation.z=s*(.08*sin(2*v)+wave*(.24+.24*sin(5.85*v+.5)))
+ return joints
+}
+function align(start,end,to){
+ const axis=end.pos.clone().sub(start.pos).normalize()
+ return q().setFromUnitVectors(axis,to.normalize()).multiply(start.rot)
+}
+function frame(direction,palm){
+ const y=direction.clone().normalize()
+ const x=v().crossVectors(y,palm).normalize()
+ const z=v().crossVectors(x,y)
+ return q().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))
+}
+function arm(j,side){
+ const key=side>0?'Left':'Right'
+ const upper=j[key+'Arm'],elbow=j[key+'ForeArm'],hand=j[key+'Hand']
+ const shoulder=j[key+'Shoulder']||j.Spine2
+ const finger=i=>j[key+'Hand'+i+'1']?.pos
+ const A=upper.pos,B=elbow.pos,C=hand.pos
+ const l1=B.distanceTo(A),l2=C.distanceTo(B)
+ const d=(finger('Middle')||C.clone().add(C.clone().sub(B))).clone().sub(C)
+ const thumb=finger('Index')&&finger('Pinky')?finger('Index').clone().sub(finger('Pinky')):pz
+ const palm=v().crossVectors(d,thumb).multiplyScalar(side).normalize()
+ const local=frame(d,palm).invert().multiply(hand.rot)
+ // Some rigs have extra twist bones between the elbow and wrist.
+ const relative=(parent,world,child,start)=>child.bind.clone().multiply(child.rot.clone().invert()).multiply(start.rot).multiply(parent.clone().invert()).multiply(world)
+ // Given a wrist point, solve a two-link chain on a plane facing the pole.
+ const pose=(goal,pole,dir,normal)=>{
+  const to=goal.clone().sub(A)
+  const reach=min(l1+l2-.0012,max(abs(l1-l2)+.004,to.length()))
+  to.normalize()
+  const bend=pole.clone().addScaledVector(to,-pole.dot(to)).normalize()
+  const s=(l1*l1-l2*l2+reach*reach)/(2*reach)
+  const up=to.clone().multiplyScalar(s).addScaledVector(bend,sqrt(max(0,l1*l1-s*s)))
+  const low=to.clone().multiplyScalar(reach).sub(up)
+  const rotA=align(upper,elbow,up)
+  // Keep the forearm in the same plane through the full arc. This avoids
+  // long-axis flips when the hand travels up past the shoulder.
+  const anchor=rotA.clone().multiply(upper.rot.clone().invert())
+  const rotated=C.clone().sub(B).normalize().applyQuaternion(anchor)
+  const rotB=q().setFromUnitVectors(rotated,low.normalize()).multiply(anchor).multiply(elbow.rot)
+  const rotC=frame(dir,normal).multiply(local)
+  return [relative(shoulder.rot,rotA,upper,shoulder),relative(rotA,rotB,elbow,upper),relative(rotB,rotC,hand,elbow)]
+ }
+ const s=side,r=l1+l2
+ const idle=pose(A.clone().add(v(.135*s,-.955,.212).multiplyScalar(r)),v(.32*s,-.35,-1),v(.043*s,-1,.16),v(-s,0,-.2))
+ const stand=pose(A.clone().add(v(.18*s,-.984,.084).multiplyScalar(r)),v(.42*s,-.35,-1),v(.07*s,-1,.045),v(-s,0,-.1))
+ const wave=pose(A.clone().add(v(.56*s,.27,.44).multiplyScalar(r)),v(.89*s,-1,-.48),v(.09*s,1,.12),v(0,-.1,1))
+ const greet=pose(A.clone().add(v(.19*s,-.461,.566).multiplyScalar(r)),v(.45*s,-1,-.69),v(-.65*s,.15,1),v(0,1,0))
+ const fold=pose(v(.079*s,A.y-.294+s*.018,.194-s*.021),v(.88*s,-1,-.37),v(-s,-.24,.11),v(0,.11,-1))
+ const grip=pose(v(.377*s,1.093,.196),v(.5*s,-1,-.9),v(.12*s,-.34,1),v(-s,.05,0))
+ const carry=pose(v(.182*s,.951,.257),v(s,-.79,-.83),v(-.37*s,.12,1),v(-s,.93,-.03))
+ const seated=pose(v(.337*s,.907+.148,.076),v(.28*s,-.75,-.95),v(.06*s,-.32,1),v(.02*s,-1,.08))
+ let bones=[upper,elbow,hand]
+ function apply(from,to,u,tilt=0){
+  for(let i=0;i<3;i++){
+   const bone=bones[i].o
+   bone.quaternion.copy(from[i])
+   if(u>0)bone.quaternion.slerp(to[i],u)
+  }
+  if(tilt)hand.o.quaternion.multiply(turn(pz,tilt))
+ }
+ return {apply,side,hand:hand.o,carry,idle,stand,wave,greet,fold,grip,seated}
+}
+
+export function visitor(texture,role,phase=0,tone=0){
+ const group=new T.Group()
+ const name=roleModel[role]||role
+ const model=modelCopy(name)||modelCopy(['queen','host','lotuslady','steward'].includes(role)?'lady':'official')
+ group.name='Court · '+role
+ group.wave=()=>{}
+ group.setDetail=()=>{}
+ if(!model)return group
+ const j=skeleton(model),arms=[arm(j,-1),arm(j,1)]
+ group.add(model)
+ group.setDetail=model.setDetail
+ group.hands=arms.map(a=>a.hand)
+ const seated=role==='menkaure',fan=role==='bearer'||role==='bearer2',guard=role.startsWith('guard'),queen=role==='queen'
+ const holding=role==='helper'||role==='porter'&&tone===2
+ const goods=holding?object3D('bread'):null
+ if(goods){
+  goods.position.set(0,.968,.338)
+  goods.scale.setScalar(.482/Math.max(...goods.extent))
+  group.add(goods);goods.setDetail(false)
+ }
+ if(seated){
+  // Put both heels ahead of the cushion, keeping sandals parallel to the floor.
+  j.Hips.o.position.y-=.155
+  j.Hips.o.position.z+=.016
+  for(let side of [-1,1]){
+   const k=side===1?'Left':'Right',thigh=j[k+'UpLeg'],leg=j[k+'Leg'],foot=j[k+'Foot']
+   const a=align(thigh,leg,v(.081*side,-.064,1)),b=align(leg,foot,v(.037*side,-1,.095))
+   thigh.o.quaternion.copy(j.Hips.rot).invert().multiply(a)
+   leg.o.quaternion.copy(a).invert().multiply(b)
+   foot.o.quaternion.copy(b).invert().multiply(foot.rot)
   }
  }
- root.wave(0,0)
- return root
-}
-export function courtPeople(scene,texture,entries,ao,block,pick){
- const people=entries.map(([x,z,turn,size,role,tone],i)=>{
-  const p=visitor(texture,role,i*.73,tone)
-  scene.add(p);p.position.set(x,0,z);p.scale.setScalar(size);p.rotation.y=turn
-  ao(x,0,z,1.31,.85);block(x,z,.53,.45)
+ const mixer=model.animations.length?new T.AnimationMixer(model):null
+ if(mixer){
+  const step=mixer.clipAction(model.animations[0])
+  group.walk=t=>{if(!step.isRunning())step.play();mixer.setTime(t)}
+  group.stride=step.getClip().duration
+ }
+ const rest=(k,x,y,z)=>{const a=j[k];if(a)a.o.quaternion.copy(a.bind).multiply(orient(x,y,z))}
+ group.wave=(t,strength=0)=>{
+  const u=t+phase*2.37,idle=sin(u*1.49),nod=sin(.763*u),turn=cos(.613*u)
+  const welcome=ease(sin(.674*u),.096,.858)
   const scribe=role==='scribe'
-  pick(x,.94,z,.54,1.87,.5,scribe?'The royal scribe':role==='woman'?'A visitor to Giza':'An official',scribe?'A scribe counted deliveries and wrote them down. Can you find both red ink and black ink on his table?':'A royal household needed many people to keep track of supplies, greet visitors and prepare for celebrations. Their faces and clothes are imagined.')
+  const posture=guard?.23:fan?.45:seated?.32:.88
+  rest('Spine',.009*idle*posture,.027*turn*posture,.015*nod*posture)
+  rest('Spine1',.016*nod*posture,.033*sin(.971*u)*posture,0)
+  rest('Spine2',.008*idle,.014*turn,0)
+  rest('Neck',.013*idle,.036*turn,0)
+  rest('Head',.023*idle+.019*nod+(scribe?.27+.112*welcome:queen?.052:.037),turn*(guard?.105:seated?.096:.17)+.039*sin(1.718*u),.022*sin(u)*posture)
+  if(goods)goods.position.y=.964+.009*idle
+  for(const a of arms){
+   const side=a.side,preferred=tone%2===0?1:-1
+   const gesture=side===preferred
+   if(goods){a.apply(a.carry,a.carry,0);continue}
+   if(seated){a.apply(a.seated,a.seated,0);continue}
+   if(fan&&side===(tone===2?1:-1)){a.apply(a.grip,a.grip,0);continue}
+   if(guard){a.apply(a.stand,a.idle,.053+.049*sin(u+side));continue}
+   if(queen||role==='steward'){
+    a.apply(a.fold,a.greet,side===-1?.19+.38*welcome:.03+.027*nod);continue
+   }
+   if(strength>0&&gesture){
+    a.apply(a.idle,a.wave,strength,.293*strength*sin(5.94*u))
+   }else if(scribe||role==='lotuslady'&&gesture){
+    a.apply(a.fold,a.greet,.25+.112*sin(2.33*u+side))
+   }else if(gesture&&!fan){
+    a.apply(a.idle,a.greet,.087+.56*welcome)
+   }else a.apply(a.stand,a.idle,.62+.28*sin(u*.934+side))
+  }
+ }
+ group.wave(0)
+ return group
+}
+
+
+const captions={
+ baker:['A baker','Giza’s bakers made bread in pottery molds. A busy bakery needed grain, water, fuel and many pairs of hands.'],
+ sailor:['A sailor','The river connected villages. Wooden boats carried goods like grain, pottery and stone.'],
+ porter:['A porter','People carried goods between boats, storerooms and market stalls.'],
+ helper:['Basket carrier','At Giza archaeologists found a town with bakeries and grain stores, a short walk south of the Sphinx.'],
+ queen:['The queen','Look for the cobra on the queen’s brow and the beads over her gown. A sculpture from Giza shows a royal woman beside Menkaure. Her identity is uncertain. We imagined her clothing and her court.'],
+ guard:['Palace guard','This guard watches the royal approach. Can you spot the golden falcon on the belt? We imagined a court uniform in the colors of blue stone and gold.'],
+ guardred:['Guard of the court','Look at the wings spread across the collar. We imagined the guards wearing the colors of ochre and lapis.'],
+ scribe:['The royal scribe','A scribe counted deliveries and wrote them down. Can you find both red ink and black ink on his table?'],
+ woman:['A visitor to Giza','Can you find the colored stones around her neck? The rows of beads make a broad collar.'],
+ lotuslady:['The queen’s companion','Look for flowers in her hair. In paintings Egyptian guests often hold a water lily close to their noses.'],
+ steward:['Keeper of the queen’s linen','Palace storerooms held folded cloth and fine garments. Spot the red pattern on this attendant’s sash.'],
+ bearer:['A fan bearer','See how the light plumes sway? An attendant could send a breeze over the king with the long handle.'],
+ official:['An official','The royal household needed people to keep track of supplies, organize workers and welcome visitors.'],
+ captain:['A boat captain','The river brought people and goods from far away. Can you find the boat landing?']
+}
+export function courtPeople(scene,texture,entries,ao,block,pick,patrol=true){
+ const people=entries.map(([x,z,turn,size,role,tone,y=0],i)=>{
+  const p=visitor(texture,role,i*.73,tone)
+  scene.add(p);p.position.set(x,y,z);p.scale.setScalar(size);p.rotation.y=turn
+  ao(x,y,z,1.19,.77)
+  for(const s of [-1,1])ao(x+s*.11*Math.cos(turn),y+.002,z+.036-s*.11*Math.sin(turn),.343,.514)
+  block(x,z,.53,.45)
+  const [title,body]=captions[role==='bearer2'?'bearer':role==='porter'&&tone===2?'helper':role==='lady'?'woman':role]||captions.official
+  pick(x,y+.94,z,.54,1.87,.5,title,body)
   return p
  })
- return (t,pos)=>people.forEach((p,i)=>{
-  const d=p.position.distanceTo(pos)
-  if(d<18)p.wave(t,(1-T.MathUtils.smoothstep(d,3,7))*.98*T.MathUtils.smoothstep(sin(.93*t+i*2.41),.19,.83))
- })
+ const walkers=!patrol?[]:[[-9.99,'official',.43,-22],[9.99,'guardred',.12,-22],[-28.1,'bearer',.22,38],[1.43,'official',.106,24],[-1.47,'bearer',.57,51]].map(([x,name,phase,z],i)=>{
+  const actor=visitor(texture,name,i)
+  if(!actor.walk)return
+  scene.add(actor)
+  return {actor,x,z,phase,name}
+ }).filter(Boolean)
+ return (t,pos)=>{
+  for(const p of people){
+   const d=p.position.distanceTo(pos)
+   p.visible=d<65
+   if(p.visible){
+    p.setDetail(d<(patrol?6:5.74))
+    if(d<30)p.wave(t)
+   }
+  }
+  for(const {actor,x,z,phase,name} of walkers){
+   // Long, narrow loops with rounded turns. Feet keep moving through the bend.
+   const a=(t*1.14+phase*48)%48
+   const loop=r=>{
+    const i=r%24,side=r<24?1:-1
+    const k=PI/4
+    return i<20?[x+side*4/PI,z+side*(i-10),side>0?0:PI]:
+      [x+side*cos((i-20)*k)/k,z+side*(10+sin((i-20)*k)/k),(side>0?0:PI)-(i-20)*k]
+   }
+   const [u,w,h]=loop(a)
+   actor.position.set(u,(z>0?-2.23:.005)-(name==='guardred'?.002:.022),w);actor.rotation.y=h
+   const d=actor.position.distanceTo(pos)
+   actor.visible=d<48
+   if(actor.visible){actor.setDetail(d<9);actor.walk(t*.96+phase)}
+  }
+ }
 }

@@ -1,14 +1,15 @@
+import {siblings} from './siblings.js';
 import {familyWalk} from './promenade.js';
 import {dragonfly} from './darner.js';
 import {invitation} from './invitation.js';
 import {plumage} from './plumage.js?v=down2';
 import {beachPlay,watch} from './family_beach.js?v=shore2';
-import {leap,cycles} from './leap.js?v=giants1';
+import {leap} from './leap.js?v=giants1';
 import {tide} from './tide.js?v=shore2';
-import {mouth} from './mouth.js?v=shallows2';
+import {mouth} from './mouth.js?v=call1';
 import * as T from 'three';
 import {group,V,shadow,smooth,mix,meshes} from '../cretaceous/field.js';
-import {nest} from '../cretaceous/animals.js?v=peek';
+import {hatchery} from './hatch.js';
 import {gaitFor,padTurn} from './legs.js?v=cobalt1';
 import {shoreline} from './shore.js?v=shore2';
 
@@ -69,16 +70,15 @@ function playground(root,rocks,wood,red,dark){
 }
 
 export async function royal(root,load){
- const [amber,cobalt,cinnamon,pepper,honey,eggs,rocks,wood,soil]=await Promise.all([
+ const [amber,cobalt,cinnamon,pepper,honey,eggs,rocks,wood,lining,relief]=await Promise.all([
    ...['amber','cobalt','cinnamon','pepper','honey'].map(k=>load('assets/rigs/'+k)),
-   load('../cretaceous/assets/nest'),load('assets/rock_moss_set_01'),load('assets/dead_tree_trunk'),
-   new T.TextureLoader().loadAsync('assets/soil.webp')
+   load('assets/rookery'),load('assets/rock_moss_set_01'),load('assets/dead_tree_trunk'),
+   ...['lining','papillae'].map(k=>new T.TextureLoader().loadAsync('assets/'+k+'.webp'))
  ]);
- soil.colorSpace=T.SRGBColorSpace;soil.wrapS=soil.wrapT=T.RepeatWrapping;
  const dad=actor(root,cobalt,'Cobalt',4.86,.65);
  dad.root.visible=false;
  const mom=actor(root,amber,'Amber',4.05,.65);
- const speak=mouth(mom.skin),invite=invitation(mom);
+ const speak=mouth(mom.skin,lining,relief),invite=invitation(mom);
  const scene=tide(mom,speak);
  const red=actor(root,cinnamon,'Cinnamon',.98,.53);
  const dark=actor(root,pepper,'Pepper',1.06,.51);
@@ -89,15 +89,7 @@ export async function royal(root,load){
  const fly=dragonfly(root);
 
  const nursery=group(root);nursery.name='Forest nest';
- const hatch=nest(nursery,eggs,parent=>{
-   const little=actor(parent,honey,'Honey',1.48,.47);
-   little.skin.position.y=-.716;little.shade.visible=false;
-   little.tail.rotation.x=-.92;little.tip.rotation.x=-.83;
-   return {g:little.root,peek(t,look,call){
-     little.skin.position.y=-.716;
-     little.pose(t,look*1.6,-.18*call+.11*Math.sin(2*t),.13*Math.cos(t*1.43),0,0,null,{flight:.44+.06*Math.sin(t*3),compression:.032});
-   }};
- },soil,true);
+ const hatch=hatchery(nursery,eggs.scene,actor(nursery,honey,'Honey',1.48,.47));
  const beach=shoreline(root,rocks,wood);
  const home=V(10.8*Math.sin(.64),0,-78-10.8*Math.cos(.64));
  let promenade=null,start=0,onBeach=false,leaving=false;
@@ -109,8 +101,7 @@ export async function royal(root,load){
    root.updateMatrixWorld(true);
  }
  // Alternating leaps, crouch, landing and a short pause before turning back.
- function jump(a,t,from,to,z,surface,duration){
-   const u=t%duration;
+ function jump(a,t,u,from,to,z,surface,duration){
    const turn=smooth(u,duration*.30,duration*.51)-smooth(u,duration*.765,duration*.985);
    const yaw=1.45-turn*2.9;
    const [left,right]=surface(turn);
@@ -130,6 +121,7 @@ export async function royal(root,load){
    a.tail.rotation.x=.13*crouch+.09*absorb-.08*tuck;
    return x;
  }
+ const forestPlay=siblings(red,dark,jump,fly,logY,rockY);
  function dispose(){
    beach.dispose();
    // Non-skinned meshes include the coast, teeth, eyes and forest props.
@@ -162,14 +154,8 @@ export async function royal(root,load){
    }
    if(!promenade)watch(mom,viewer,t,age,onBeach,wake?.rest);
    shorePlay(onBeach&&!promenade,t,age);
-   if(onBeach){
-     fly(t,null);
-
-   }else{
-   const x=jump(red,age,.48,1.83,1.7,logY,cycles[0]);
-   jump(dark,age,-3.83,-2.59,.42,rockY,cycles[1]);
-   fly(t,x+.84+.38*Math.sin(age*2.1),1.39+red.skin.position.y,1.72,1.4*Math.sin(age*1.1));
-   }
+   if(onBeach)fly(t,null);
+   else forestPlay(t,age);
    // Honey stretches above the rim to watch. Preserve the original Hatch replay.
    if(!onBeach)hatch(t,Number.isFinite(sinceCrack)?sinceCrack:age-.7);
    if(onBeach){

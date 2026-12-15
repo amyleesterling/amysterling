@@ -1,7 +1,7 @@
 // On the safari page run await import('./check_beach.js'). Walk the real
 // skinned soles over the beach in world space, including Cobalt's pivot.
 // Sampling just the two bone origins would miss offset or stretched toes.
-import {build} from './families.js?v=shore2';
+import {build} from './families.js?v=call1';
 import {Vector3} from 'three';
 
 const scene=await build(3),{root}=scene;

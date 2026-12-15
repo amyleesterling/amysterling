@@ -1,10 +1,11 @@
+import {canopyCalls} from './canopy.js';
 import {additions} from './floodplain.js';
 import {surf} from './surf.js?v=shore2';
 import * as T from 'three';
 
 // All sources, including the imagined animal calls, are generated locally.
 export function soundscape(){
- let prev=null;
+ let prev=null,song;
  let ctx,master,forest,coast,atSea=false,river,canopy,next=0,trill=0,visible=true,enabled=false;
  const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
  function source(x,y,z,reach){
@@ -46,6 +47,7 @@ export function soundscape(){
    ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;
    master.connect(ctx.destination);
    forest=ctx.createGain();forest.connect(master);coast=surf(ctx,master);
+   song=canopyCalls(ctx,source);
    // Diffuse stereo foliage continues even far from the bank.
    for(const side of [-1,1]){
      const pan=ctx.createStereoPanner();pan.pan.value=.78*side;pan.connect(forest);
@@ -115,8 +117,9 @@ export function soundscape(){
        atSea=!!beach;forest.gain.setTargetAtTime(atSea?0:1,ctx.currentTime,.08);
      }
      if(beach)return;
+   song(position);
      river.setPosition(bank(z)+1,.1,z-1.7);canopy.setPosition(-3.8,4,z+1);
-     if(ctx.currentTime>=trill){chorus(z);trill=ctx.currentTime+1.44+Math.random()*3.13}
+     if(ctx.currentTime>=trill){chorus(z);trill=ctx.currentTime+2.4+Math.random()*3.73}
      if(ctx.currentTime>=next){call(z,index);next=ctx.currentTime+(index===7?2.6:5.5)+Math.random()*6}
    }
  };
