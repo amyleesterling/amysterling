@@ -76,17 +76,19 @@ export async function loadMeshyUnicorn(url,onProgress){
     leg.hip.position.copy(hip);leg.hip.quaternion.copy(upperRotation);
     leg.knee.quaternion.copy(upperRotation).invert().multiply(lowerRotation);leg.hoof.quaternion.copy(lowerRotation).invert();
   }
-  function update(t,{squat=0,hop=0,trot=0,excitement=0,lookBack=0,eat=0}={}){
+  function update(t,{squat=0,hop=0,trot=0,excitement=0,lookBack=0,eat=0,cycle=0,tuck=0}={}){
     faces.forEach(face=>face.update(t,eat));
     const breath=Math.sin(t*2.2)*.006*(1-squat),bounce=-Math.abs(Math.sin(t*7))*trot*.025;
     const dy=breath+bounce+hop-squat*.12;
     body.position.copy(bodyRest);body.position.y+=dy;body.rotation.set(0,0,0);
-    head.position.copy(headRest);head.rotation.set(Math.sin(t*1.3)*.012*(1-squat),lookBack*.32,Math.sin(t*1.7)*.018+excitement*.035-eat*.025);
+    head.position.copy(headRest);head.rotation.set(Math.sin(t*1.3)*.012*(1-squat),lookBack*.32,Math.sin(t*1.7)*.018+excitement*.035-eat*.22);
     tail.position.copy(tailRest);tail.rotation.set(Math.sin(t*2)*.06,Math.sin(t*1.8)*.08,-squat*1.02-excitement*.13);
     for(let i=0;i<4;i++){
-      const leg=legs[i],phase=t*7+(i===0||i===3?0:Math.PI),lift=Math.max(0,Math.sin(phase))*trot*.16;
+      const leg=legs[i],phase=(cycle+[.25,.75,0,.5][i])%1;
+      const arc=THREE.MathUtils.clamp((phase-.61)/.39,0,1),lift=Math.sin(arc*Math.PI)*trot*.16;
+      const step=phase<.61?.5-phase/.61:smooth(0,1,arc)-.5;
       desiredHip.copy(leg.h);desiredHip.y+=dy;
-      desiredFoot.copy(leg.a);desiredFoot.x+=Math.cos(phase)*trot*.11;desiredFoot.y+=hop+lift;
+      desiredFoot.copy(leg.a);desiredFoot.x+=step*trot*.42+(i<2?-.12:.12)*tuck;desiredFoot.y+=hop+lift+.23*tuck;
       poseLeg(leg,desiredHip,desiredFoot);
     }
   }

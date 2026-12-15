@@ -13,10 +13,20 @@ The goal is to feel present with a family of animals. Give the young soft, expre
 | [VR collection](https://amysterling.org/vr/) | [index.html](index.html) and [worlds.js](worlds.js) switch among worlds. Keep the [neuroscience section](https://amysterling.org/vr/#brain) connected to [What Is a Brain?](https://whatisabrain.com/) for more interactives. |
 | [Little Giants](https://amysterling.org/vr/nursery/) | [nursery/](nursery/) contains the four-stop Jeep safari and [illustrated field guide](https://amysterling.org/vr/nursery/guide.html). |
 | [Ancient Egypt](https://amysterling.org/vr/egypt/) | [Sophie’s Time Machine](egypt/README.md) visits Giza in a mix of walkable 3D spaces and interactive stills. |
-| [Moonlit Meadow](https://amysterling.org/vr/unicorn/) | [unicorn/](unicorn/) includes Raspberry Mango and Coco. |
+| [Cloudberry Vale](https://amysterling.org/vr/unicorn/) | [unicorn/](unicorn/) brings Raspberry Mango and Coco together on a magical island. |
 | [Cretaceous hatchling](https://amysterling.org/vr/cretaceous/) | [cretaceous/](cretaceous/) supplies the standalone encounter, shared Three.js files, T. rex family and nest. |
 | [On the Wing](https://interactive-worlds-two.vercel.app/) | [Interactive Worlds](https://github.com/amyleesterling/interactive-worlds) hosts the red-tailed tropicbird flight and supporting wildlife experiences. |
 | [First Light](https://interactive-worlds-two.vercel.app/safari/) and [Cheetahs & Cubs](https://interactive-worlds-two.vercel.app/safari/hide.html) | [Safari source](https://github.com/amyleesterling/interactive-worlds/tree/main/safari) contains the African safari, Jeep and cheetah hide. The African safari is a browser experience. |
+
+## How to play Cloudberry Vale
+
+[![Raspberry Mango and Coco together on the lakeshore](unicorn/vale-preview.jpg)](https://amysterling.org/vr/unicorn/)
+
+**Browser and phone** — Both unicorns walk around the meadow, take turns eating apples and leap through clouds on their own. Tap either one or use **Pick Coco** or **Pick Raspberry** to select a friend. Try **Greet**, **Feed apple** or **Cloud leap**. Drag to orbit. Switch on **Paint light** to draw a ribbon. **Recenter** returns to the wide view. Start in daylight and use **Moonlight** to change the sky and lighting.
+
+**Quest** — Choose the lighting before entering VR. Aim at a unicorn and use the trigger to greet, hold to paint or squeeze the grip to leap. A or X switches friends. With hand tracking, hold up an open hand to greet and pinch to offer an apple. Browser close-ups are disabled in immersive mode. Physical Quest testing is still needed.
+
+[Herd behavior](unicorn/herd.js) controls timing, path motion, food and takeoff. [Raspberry’s rig](unicorn/raspberry.js) builds 18 bones and a jaw morph at runtime. [Coco’s rig](unicorn/meshy-unicorn.js) retains her original face animation. The source GLBs remain unchanged. [The landscape](unicorn/kingdom.js) uses a 3D flower meadow, animated lake and billowing cloud sprites. The distant castle, waterfalls and floating islands are part of a generated panorama. The grass surface is from [Poly Haven](https://polyhaven.com/a/grass_ground) under CC0.
 
 ## How to play Little Giants
 
