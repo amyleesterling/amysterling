@@ -1,9 +1,9 @@
 import {duration,reunion} from './reunion.js';
-import {gaitFor} from './legs.js?v=ik1';
-import {encounter,strides} from './arrival.js?v=ik1';
+import {gaitFor} from './legs.js?v=steps';
+import {encounter,strides} from './arrival.js?v=steps';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {skeleton,nest} from '../cretaceous/animals.js?v=2';
+import {skeleton,nest} from '../cretaceous/animals.js?v=peek';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
@@ -17,11 +17,17 @@ function sculpt(parent,model,name,stride,height,x,z,yaw,young=false){
  const root=group(parent,x,0,z);root.rotation.y=yaw;root.scale.setScalar(height);root.add(animal);
  shadow(root,0,.004/height,.08,.93,1.35,.62);
  const heavy=name==='frill'||name==='calf';
- return (time,dt,f,p)=>{
+ return (time,dt,f,p,age)=>{
    if(young){
      root.position.set(p.x,0,p.z);root.rotation.y=p.yaw;
      animal.position.y=p.hop/height;
      step(p.phase,p.weight,p.stance??p.weight);
+   }else if(!heavy){
+     const advance=name==='runner'?.56:.32;
+     const phase=smooth(age,.64,3.24);
+     const remaining=(1-phase)*advance*height;
+     root.position.set(x-Math.sin(yaw)*remaining,0,z-Math.cos(yaw)*remaining);
+     step(phase,Math.sin(phase*Math.PI),0,advance);
    }else if(name==='frill'&&p.mom){
      const {away,phase,weight}=p.mom;
      root.position.set(x+1.23*away,0,z-1.05*away);
@@ -65,7 +71,7 @@ export const stops=[
  {title:'Triceratops',place:'United States',pair:['frill','calf'],adult:[3,1.46,-.5,-1.19],young:[1.15,-1.27,1.59,.94],distance:8.65,
  fact:'Tap Baby to replay the nuzzle. Compare the little horns above the calf’s eyes with the mother’s horns. Young skulls show how the horns changed shape as Triceratops grew.'},
  {title:'Tyrannosaurus rex',place:'North America',adult:[4],young:[.85,1.68,2],distance:10.8,
- fact:'Watch an egg wobble and split. We know very little about Tyrannosaurus nests. The egg, the hatchling and the mother watching over them are imagined.'}
+ fact:'Tap Hatch to watch a baby peek out and settle halfway inside its shell. We know very little about Tyrannosaurus nests. The egg, the hatchling and the mother watching over them are imagined.'}
 ];
 export async function build(i){
  const spec=stops[i],root=new T.Group(),ticks=[];
@@ -78,7 +84,7 @@ export async function build(i){
    const make=skeleton(baby.scene.getObjectByProperty('isMesh',true)),child=make(root,.63,'#fff4de');
    child.g.position.set(1.68,.63*.703,2);child.g.rotation.y=-.57;
    const shade=shadow(root,1.68,.004,2,1.1,1.35,.65);
-   const hatch=nest(root,eggs,make,soil);
+   const hatch=nest(root,eggs,make,soil,true);
    const m=adult.scene,size=new T.Box3().setFromObject(m).getSize(V());
    m.scale.setScalar(10.5/Math.max(size.x,size.z));m.updateMatrixWorld(true);
    const box=new T.Box3().setFromObject(m),c=box.getCenter(V());
@@ -114,15 +120,15 @@ export async function build(i){
  let start=-Infinity,close=false;
  const rest=sample(Infinity);
  function poseAt(age){
-   if(i!==2)return sample(age);
+   if(i!==2)return age<0?rest:sample(age);
    if(age<duration)return reunion(age,rest);
    return sample(age-duration+(close?sample.end+1:0));
  }
  return {root,arrive(t){start=t;close=false},settle(t){
    close=t!==undefined;
-   start=i===2?(close?t-2.5:Infinity):(close?t-sample.end-1:-Infinity);
+   start=i===2?(close?t-2.5:Infinity):(close?t-sample.end-1:Infinity);
  },tick(t,dt,f){
-   const pose=poseAt(t-start);
-   ticks.forEach(fn=>fn(t,dt,f,pose));
+   const age=t-start,pose=poseAt(age);
+   ticks.forEach(fn=>fn(t,dt,f,pose,age));
  }};
 }

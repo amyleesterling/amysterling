@@ -6,7 +6,7 @@ import {soundscape} from './sound.js?v=canopy';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=nuzzle1';
+import {build,stops} from './families.js?v=steps1';
 import {cockpit} from './cockpit.js';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -87,7 +87,8 @@ function place(mode,point){
    }
  }
  if(mode==='hatch'){
-   target=local(-1.24,.52,1.94);rig.position.copy(local(-1.54,1.25,3.65));crack=t;
+   target=local(-1.24,.49,1.94);
+   rig.position.copy(xr()?local(-1.54,1.25,3.65):local(-1.48,.718,2.54));crack=t;
  }
  if(mode==='river'){
    const z=car.position.z-4;
@@ -242,9 +243,13 @@ renderer.setAnimationLoop(()=>{
  renderer.render(scene,camera);
 });
 sync();
-const requested=Number(new URLSearchParams(location.search).get('stop'));
+const query=new URLSearchParams(location.search);
+const requested=Number(query.get('stop'));
 const first=Number.isInteger(requested)&&requested>=1&&requested<=stops.length?requested-1:0;
-get(first).then(()=>arrive(first)).catch(e=>{
+get(first).then(()=>{
+ arrive(first);
+ if(first===3&&query.get('view')==='hatch')place('hatch');
+}).catch(e=>{
  console.error(e);status('Could not load the family. ');
  const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>location.reload();$('aside').append(retry);
 });

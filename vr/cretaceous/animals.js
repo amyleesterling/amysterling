@@ -63,7 +63,15 @@ export function skeleton(source){
       body.scale.y=1+.017*Math.sin(f*3.3);
       body.position.y=.011*Math.sin(f*3.3)+Math.abs(step)*.053
     }
-    return {g,move}
+    function peek(t,look,chirp){
+      move(t,look,chirp,0,.4);
+      head.scale.setScalar(1.19);
+      // Tuck the tail and legs into the hollow lower half of the shell.
+      tail.rotation.set(-1.26,.08*Math.sin(t*2),0);
+      left.rotation.x=right.rotation.x=-.24;
+      head.rotation.z+=.13*Math.sin(t*1.75);
+    }
+    return {g,move,peek}
   }
 }
 function siblings(scene,makeBaby){
@@ -107,7 +115,7 @@ function eggshell(upper,mat){
   return new T.Mesh(geo,mat)
 }
 
-export function nest(scene,gltf,makeBaby,soil){
+export function nest(scene,gltf,makeBaby,soil,halfShell=false){
   const base=group(scene,NEST.x,0,NEST.z),model=gltf.scene;
   model.scale.setScalar(1.55);base.add(model);
   meshes(model).forEach(m=>{m.castShadow=true;m.receiveShadow=true});
@@ -167,12 +175,25 @@ export function nest(scene,gltf,makeBaby,soil){
     const hop=Math.max(0,Math.min(1,(f-1.82)/.83));
     cap.position.set(-.654*hop,.022*jump+.53*4*hop*(1-hop)-.055*open,.136*hop);
     cap.rotation.z=2.66*hop;cap.rotation.y=hop*1.24;
-    const rise=smooth(f,1.88,2.87);
-    chick.g.visible=rise>.001;
-    chick.g.scale.setScalar(.197*(.3+.7*rise));
-    chick.g.position.set(0,.354+rise*.131+.015*rise*Math.sin(t*3.3),-.005);
-    chick.g.rotation.y=.33*Math.sin(t*1.41)-.16;
-    chick.move(t,.09,.81*(smooth(f,2.5,2.89)-smooth(f,3.1,3.62)),0,.63);
+    if(halfShell){
+      // Two pushes with a pause just above the jagged edge. Stay in the
+      // shell at full size while scanning the clearing after the hatch.
+      const first=smooth(f,1.94,2.85),second=smooth(f,3.83,4.61);
+      const settle=smooth(f,4.62,5.25);
+      const cheep=smooth(f,4.23,4.54)-smooth(f,4.54,4.93);
+      chick.g.visible=first>0;
+      chick.g.scale.setScalar(.18);
+      chick.g.position.set(0,.328+.061*first+.057*second-.017*settle+.005*Math.sin(t*3.3),-.022);
+      chick.g.rotation.y=-.19+.17*Math.sin(f*1.29);
+      chick.peek(t,.22*Math.sin(f*1.54),cheep);
+    }else{
+      const rise=smooth(f,1.88,2.87);
+      chick.g.visible=rise>.001;
+      chick.g.scale.setScalar(.197*(.3+.7*rise));
+      chick.g.position.set(0,.354+rise*.131+.015*rise*Math.sin(t*3.3),-.005);
+      chick.g.rotation.y=.33*Math.sin(t*1.41)-.16;
+      chick.move(t,.09,.81*(smooth(f,2.5,2.89)-smooth(f,3.1,3.62)),0,.63);
+    }
     for(const {chip,az,speed,launch} of chips){
       const u=Math.max(0,f-1.81);chip.visible=u>0&&u<1.2;
       if(chip.visible){

@@ -10,7 +10,7 @@ export function gaitFor(model,stride){
      reach:a.z+b.z,sign:Math.sign(u-v)||-1,offset:[0,.5,.75,.25][i]};
  });
  const acos=x=>Math.acos(Math.max(-1,Math.min(1,x)));
- return (phase,w,stance=w)=>{
+ return (phase,w,stance=w,advance=null)=>{
    let drop=w*(.009+.005*Math.cos(phase*4*Math.PI));
    for(const leg of limbs){
      const f=(phase+leg.offset)%1;
@@ -19,6 +19,16 @@ export function gaitFor(model,stride){
      leg.z=leg.reach*(1-stance)+stance*stride*travel*.5;
      leg.rise=w*swing*leg.height*.155;
      leg.pitch=w*swing*.135;
+     if(advance!==null){
+       // Each parent moves the trailing foot first. During stance the
+       // ankle cancels the pelvis travel exactly, including acceleration.
+       const first=leg.reach===Math.min(limbs[0].reach,limbs[1].reach);
+       const u=Math.max(0,Math.min(1,phase*2-(first?0:1)));
+       const lift=Math.sin(Math.PI*u)**2;
+       leg.z=leg.reach+advance*(u*u*(3-2*u)-phase);
+       leg.rise=lift*leg.height*.19;
+       leg.pitch=.15*lift;
+     }
      const max=leg.lenA+leg.lenB;
      drop=Math.max(drop,leg.height-leg.rise-Math.sqrt(Math.max(0,max*max-leg.z**2)));
    }

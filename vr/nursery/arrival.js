@@ -22,7 +22,8 @@ export function encounter(i,[height,x,z,yaw=-.57]){
  const pose={...rest};
  // A wandering loop with pauses at three points of interest.
  // Start and finish tangent to the resting pose so replay never snaps.
- const radius=height*[.59,.54,.47,.59][i],sign=i===3?-1:1;
+ // The calf turns toward the Jeep, away from the mother's forelegs.
+ const radius=height*[.59,.54,.47,.59][i],sign=i>=2?-1:1;
  const period=14.6+i*.63;
  function wander(age){
    const cycle=Math.floor(age/period),t=age%period;
