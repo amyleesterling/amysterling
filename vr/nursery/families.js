@@ -1,6 +1,6 @@
 import {wetEyes} from './eyes.js';
 import {footwork} from './footwork.js?v=shore2';
-import {familyLife} from './life.js?v=wing1';
+import {familyLife} from './life.js?v=call1';
 import {roadZ} from './route.js';
 import {additions} from './floodplain.js';
 import {crossing} from './crossing.js?v=wing1';
@@ -10,12 +10,12 @@ import {gaitFor} from './legs.js?v=cobalt1';
 import {encounter,strides} from './arrival.js?v=pads1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=shore2';
+import {royal} from './royal.js?v=call1';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
 const load=async name=>{
- const model=await loader.loadAsync(name+'.glb'+(/(dilo|theri)(kid)?$/.test(name)?'?v=wrist1':/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':''));
+ const model=await loader.loadAsync(name+'.glb'+(name.endsWith('/amber')?'?v=call1':/(dilo|theri)(kid)?$/.test(name)?'?v=wrist1':/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':''));
  // Cap the decoded surface maps on phones before the first GPU upload.
  if(matchMedia('(pointer:coarse)').matches||innerWidth<700){
    const seen=new Set();

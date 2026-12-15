@@ -12,8 +12,8 @@ Keep it gentle and close to the animals. The adults should tower above the Jeep.
 | --- | --- | --- |
 | [1](https://amysterling.org/vr/nursery/?stop=1) | Stegosaurus | Default opening. Two young take turns nodding and chase each other around a 20-second stream loop. Baby replays it from a low seat. Next goes to Ornithomimus. |
 | [3](https://amysterling.org/vr/nursery/?stop=3) | Triceratops | Watch the front legs as Mom approaches. Baby replays the nuzzle. |
-| [4](https://amysterling.org/vr/nursery/?stop=4&view=play) | Tyrannosaurus rex | Cinnamon jumps onto the log and Pepper onto the rock. Hatch reveals Honey. |
-| [4 · Beach](https://amysterling.org/vr/nursery/?stop=4&view=visit) | Cobalt and Amber | Dad comes from the left while Amber returns. Check Pepper’s nuzzle at 39–41 seconds and Cinnamon’s at 43–45 seconds. Call opens Amber’s jaw. Exit beach returns to the forest. |
+| [4](https://amysterling.org/vr/nursery/?stop=4&view=play) | Tyrannosaurus rex | Cinnamon and Pepper jump onto the log and rock, then meet by the nest and chase each other. Watch for the play bows at 14–15 seconds. Hatch reveals Honey. |
+| [4 · Beach](https://amysterling.org/vr/nursery/?stop=4&view=visit) | Cobalt and Amber | Dad comes from the left while Amber returns. Check Pepper’s nuzzle at 39–41 seconds and Cinnamon’s at 43–45 seconds. Choose Call in Explore for Amber’s jaw. Jeep returns to the forest. |
 | [5](https://amysterling.org/vr/nursery/?stop=5&view=chicks) | Velociraptor | Watch the two chicks practice jumps. |
 | [6](https://amysterling.org/vr/nursery/?stop=6&view=river) | Corythoraptor | Wait six seconds for the mother and chick at the water. Tap River to replay. |
 
@@ -53,6 +53,13 @@ For a desktop regression test import [check_families.js](check_families.js) from
 - [rig.py](rig.py) fits skeletons from the source meshes in assets. [jaw.py](jaw.py) follows Amber’s lip seam. [down.py](down.py) smooths the juveniles and [plumage.js](plumage.js) binds short strands to the skeleton. [legs.js](legs.js) solves limb motion. [reunion.js](reunion.js) stages the Triceratops greeting. Keep the beak weights on the skull below the cheek, as checked by check_rigs.py. [stream.js](stream.js) sets the Stegosaurus paths and timed greeting. The Blender gait follows distance along each curve.
 - [Blender source files](https://github.com/amyleesterling/the-animal-game/tree/other-lives/floodplain-blender/blender) cover Stegosaurus and stops 7–18. See [flood_rig.py](flood_rig.py) and [crossing.js](crossing.js) for export and playback. Siblings can share a mesh with independent skeletons.
 
+## Forest details
+
+- [siblings.js](siblings.js) takes over from the measured jumps. Its 42-second loop includes a short bow and two chase paths. Opening Play resets the loop. Manual dragging stops the tracking camera.
+- [mouth.js](mouth.js) uses the hinge, flex interval and both lip margins embedded by [jaw.py](jaw.py). Ship the matching Amber GLB whenever those change. Run `python oral_map.py` with SciPy, Pillow and NumPy to rebuild the tissue maps. The rear fold and pharynx flex as the jaw lowers. Hidden portions of the teeth recede into the lips as the mouth closes.
+- [rookery.py](rookery.py) builds the forest hollow, branches, leaves, eggs and two matching shell halves with Blender 4.3. Use `blender -b -t 2 -P rookery.py -- /tmp/props` in this directory. [hatch.js](hatch.js) owns the cap trajectory and Honey’s timing. The eggs and hatching behavior are imagined.
+- [canopy.js](canopy.js) sends the five speculative bird phrases through the soundscape’s spatial forest bus. The cove has separate surf and family sounds.
+
 ## Run and verify
 
 From the site repository root with Python and NumPy installed, run
@@ -62,7 +69,7 @@ python vr/nursery/check_rigs.py
 python -m http.server 8000
 ```
 
-Open [the local tour](http://localhost:8000/vr/nursery/). In its browser console run `await import('./check_jumps.js')` to sample four jumps against the log and rock. To rebuild only Cobalt after editing his fit, run `python -c 'import rig; rig.rig("cobalt",rig.fits["cobalt"])'` from vr/nursery. Serve the repository root because the tour shares Three.js, assets and WebXR helpers with other VR pages.
+Open [the local tour](http://localhost:8000/vr/nursery/). In its browser console run `await import('./check_jumps.js')` to sample four jumps against the log and rock. Run `await import('./check_rex.js')` for the jaw, hatch reset and both grounded chase paths. Run `await import('./check_beach.js')` to measure Cobalt’s skinned feet. To rebuild only Cobalt after editing his fit, run `python -c 'import rig; rig.rig("cobalt",rig.fits["cobalt"])'` from vr/nursery. Serve the repository root because the tour shares Three.js, assets and WebXR helpers with other VR pages.
 
 The rig audit covers 40 files. Chromium checks covered the opening encounter, Next and Back, the relocated river and all 18 guide entries. Physical Quest and iPhone Safari validation remains open. Amy reported a beach freeze. Retest repeated Beach, Dad, Swim, Exit beach, and Stops transitions on a phone. Monitor GPU memory, context loss and frame time. The independent exit link helps recovery. A browser pass alone cannot rule out the device issue.
 

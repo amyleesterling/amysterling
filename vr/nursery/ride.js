@@ -7,11 +7,11 @@ import {headset} from './headset.js?v=land2';
 import {valley,bank} from './valley.js?v=shore2';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js';
 import {chapters} from './tide.js?v=shore2';
-import {soundscape} from './sound.js?v=shore2';
+import {soundscape} from './sound.js?v=call1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=shore2';
+import {build,stops} from './families.js?v=call1';
 import {cockpit} from './cockpit.js?v=shore2';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -163,7 +163,12 @@ function place(mode,point){
        target=local(.78,.21,z);rig.position.copy(local(.78,.94,z+2.25));
      }
    }else if(i===3){
-     target=local(1.22,.89,1.7);rig.position.copy(local(1.28,1.19,4.61));
+     if(coast){
+       target=local(0,.82,1.15);rig.position.copy(local(0,1.19,6.66));
+     }else{
+       follow=!xr()&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+       target=local(follow?.65:0,.73,1.75);rig.position.copy(local(.036,1.19,follow?6.56:7.28));
+     }
    }else if(i===4){
      target=local(-.32,.36,.38);rig.position.copy(local(-.58,xr()?1.1:.57,2.54));
    }else if(i===2){
@@ -469,6 +474,11 @@ renderer.setAnimationLoop(()=>{
    const lead=loaded[i].lead;
    if(lead){
      const focus=lead.getWorldPosition(V());
+     if(i===3){
+       const peer=loaded[i].root.getObjectByName('Pepper').getWorldPosition(V());
+       const gap=peer.distanceTo(focus);
+       focus.lerp(peer,.44-.29*smooth(gap,3.2,7.2));
+     }
      focus.y+=spec().young[0]*loaded[i].root.scale.y*.62;
      target.lerp(focus,1-Math.exp(-dt*4));
      angle=Math.atan2(rig.position.x-target.x,rig.position.z-target.z);
