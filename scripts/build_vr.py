@@ -1,74 +1,43 @@
-"""Build the static browser VR collection. Run from the repository root."""
-import json
+"""Build Amy's first-party interactive experience gallery. Run from repo root."""
 from html import escape
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]
-items=[i for i in json.loads((ROOT/'vr/experiences.json').read_text(encoding='utf-8')) if i.get('listed',True)]
-web_items=sorted([i for i in items if i.get('platform','web')=='web'],key=lambda i:i.get('priority',20))
-quest_items=[i for i in items if i.get('platform')=='quest']
-def e(value): return escape(str(value),quote=True)
-def card(item):
-    visual=f'<img src="{e(item["image"])}" alt="{e(item["title"])} — creator preview" loading="lazy" width="800" height="500">'
-    is_quest=item.get('platform')=='quest'
-    badge=f'<span class="play-label">{"Quest · " if is_quest else "Browser · "}{e(item.get("price","Free"))}</span>'
-    action='View on Meta Store' if is_quest else 'Open in browser'
-    tags=' '.join(item.get('tags',[]))
-    caption=item.get('imageCredit','Creator screenshot')
-    return f'''<article class="card {e(item['color'])}" id="{e(item['id'])}" data-kind="{e(item['kind'])}" data-platform="{e(item.get('platform','web'))}" data-tags="{e(tags)}" data-title="{e(item['title'])}" data-new="{'true' if item.get('new') else 'false'}">
-    <a class="visual" href="{e(item['url'])}" target="_blank" rel="noopener noreferrer" aria-label="Open {e(item['title'])} in a new tab">{visual}<span class="visual-shade"></span>{badge}<span class="world-kind">{e(item['theme'])}</span><h3 tabindex="-1">{e(item['title'])}</h3><span class="art-credit">{caption}</span></a>
-    <div class="card-body"><div class="card-meta"><p class="maker">{e(item['maker'])}</p><button class="save" type="button" aria-label="Save {e(item['title'])}" aria-pressed="false" data-enhanced hidden>☆</button></div>
-    <p class="desc">{e(item['description'])}</p><p class="motion">{e(item['motion'])}</p>
-    <div class="card-bottom"><a class="text-link" href="{e(item['url'])}" target="_blank" rel="noopener noreferrer" aria-label="Visit {e(item['title'])}">{action}</a><details><summary>Before you go</summary><div class="details-body"><p>{e(item['note'])}</p><p>{e(item['controls'])}</p><p class="facts">{e(item['cost'])}<br>{e(item['status'])}</p><a href="{e(item['source'])}" target="_blank" rel="noopener noreferrer">Creator &amp; source</a></div></details></div></div></article>'''
-html='''<!doctype html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Somewhere Else — Playful VR Worlds | Amy Sterling</title>
-<meta name="description" content="Fly with a tropicbird, explore a safari, or follow a T. rex and hatch a dinosaur egg in Cretaceous. Play free in a browser or VR headset.">
-<link rel="canonical" href="https://amysterling.org/vr/"><meta property="og:title" content="Somewhere Else — Playful VR Worlds"><meta property="og:description" content="Playful worlds to explore and build in. Browser VR and affordable Quest games, selected by Amy Sterling."><meta property="og:url" content="https://amysterling.org/vr/"><meta property="og:type" content="website"><meta name="theme-color" content="#d8f2fa">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="vr.css?v=12"><script src="worlds.js" defer></script><script src="vr.js?v=7" defer></script><script src="scenery.js?v=3" defer></script><link rel="icon" href="/favicon.ico?v=sunshine-1" sizes="16x16 32x32 48x48">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunshine-1" sizes="any">
-</head><body>
-<a class="skip" href="#our-experiences">Skip to our experiences</a>
-<header class="top"><a class="brand" href="/">Amy Sterling<span>VR notebook</span></a><nav aria-label="Main navigation"><a href="#experiences">The collection <sup>COUNT</sup></a><a href="#quest-games" data-show="quest">Quest games</a><a href="#quest">Setup</a></nav></header>
-<main>
-<section class="hero studio-hero" aria-labelledby="title"><img class="hero-art" src="images/sunlit-bay.png" alt="" width="1672" height="941" fetchpriority="high"><div class="hero-shade" aria-hidden="true"></div>
-<div class="studio" id="our-experiences">
-<div class="studio-heading"><h1 id="title">Our <em>experiences</em></h1>
-<a class="button light" href="https://interactive-worlds-two.vercel.app/" aria-label="Open On the Wing in its own tab" target="_blank" rel="noopener">Open full page <span aria-hidden="true">↗</span></a></div>
-<nav class="worlds" aria-label="Choose a wildlife experience">
-<a data-world="sky" href="https://interactive-worlds-two.vercel.app/" aria-current="true">On the Wing</a>
-<a data-world="safari" href="https://interactive-worlds-two.vercel.app/safari/">First Light · Safari</a>
-<a data-world="cretaceous" href="/vr/cretaceous/">Cretaceous · T. rex</a>
-</nav>
-<iframe class="flight-player" title="On the Wing — interactive 3D flight with a red-tailed tropicbird" src="https://interactive-worlds-two.vercel.app/" allow="fullscreen; xr-spatial-tracking; autoplay" allowfullscreen></iframe>
-<div class="studio-caption"><p data-caption="sky">Free 3D flight · Touch, mouse or arrow keys<br>VR · Pinch to fly or pause. Choose Steer myself to turn.</p><p data-caption="safari" hidden>Free 3D safari · 35 species and a field guide<br>VR · Pinch the wheel and push the throttle, or choose Next.</p><p data-caption="cretaceous" hidden>Follow a T. rex along the river, hatch an egg or call the babies.<br>VR · Use the trigger to choose a spot and the grip to switch views.</p><a href="#experiences">Browse the collection ↓</a></div>
-</div>
-<section class="savanna" aria-labelledby="savanna-title">
-<div><h2 id="savanna-title">The Sunset Safari</h2><p>Join Sophia and Cora for seven story stops and 25 more discoveries.<br>3D browser game · No immersive VR mode.</p></div>
-<div class="savanna-links"><a class="button light" href="https://amyleesterling.github.io/the-animal-game/safari.html">Play free in browser ↗</a><a href="https://amyleesterling.github.io/the-animal-game/animal-lab.html">Explore the 3D animals ↗</a></div>
-</section>
-<div class="hero-bottom"><button class="surprise" id="surprise" type="button" data-enhanced hidden>Pick one for me</button><div class="scenery-controls"><button type="button" id="motion" aria-pressed="false"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1V11M9 1V11" stroke="currentColor" stroke-width="2"/></svg><span>Pause scenery</span></button></div></div></section>
-<section class="collection wrap" id="experiences" aria-labelledby="collection-title"><header class="browse-head"><div><p class="eyebrow">The collection</p><h2 id="collection-title">Worlds to<br><em>play in.</em></h2></div><p>Free browser worlds first. Released Quest games below.<br>Every listing has a playable launch or store link.</p></header>
-<section class="expeditions" id="expeditions" aria-labelledby="expeditions-title">
-<h2 id="expeditions-title">Wildlife &amp; underwater expeditions</h2>
-<ul class="expedition-list">
-<li><h3><a href="https://explore.360worlds.com/view/fE9y17NRGTZ1?scene=f4451502-6e4f-4ca0-82ef-2a4c82d0da93">African Safari</a></h3><p class="expedition-format">360Worlds · 360° still panoramas · Subscription required for full access</p><p>Choose a viewpoint at the watering hole, beside giraffes or above the savanna. Drag to look around each stop.</p></li>
-<li><h3><a href="https://sparksbud.com/?view=360&amp;world=ballet">Aqua Ballet</a></h3><p class="expedition-format">Browser · Free · Fixed viewpoint</p><p>Look around a softly lit reef as whales, rays, turtles and schools of fish pass you. The desktop scene was checked.</p></li>
-<li><h3><a href="https://www.meta.com/experiences/submarine-ride-explore-the-ocean/1514267981763370/">Submarine Ride</a></h3><p class="expedition-format">Meta Quest · $4.99 · Pilot a sub</p><p>Grab the cockpit controls and steer through coral gardens, canyons and shipwrecks. Pick <em>Explore the ocean</em> for a relaxed dive with rays, dolphins and a humpback whale.</p></li>
-<li><h3><a href="https://www.meta.com/experiences/marenostrumvr/1285928187939875/">Marenostrum.VR</a></h3><p class="expedition-format">Meta Quest · Free · Swim freely</p><p>Explore a Mediterranean seabed at your own pace and see which fish and marine plants you can spot.</p></li>
-<li><h3><a href="https://www.meta.com/experiences/ocean-rift/2134272053250863/">Ocean Rift</a></h3><p class="expedition-format">Meta Quest · $9.99 · Swim freely</p><p>Choose from 14 habitats and swim among dolphins, turtles, manatees and other animals. Start with a gentle habitat, then try sharks or prehistoric creatures if you want a bigger encounter.</p></li>
-<li><h3><a href="https://www.meta.com/experiences/national-geographic-explore-vr/2046607608728563/">National Geographic Explore VR</a></h3><p class="expedition-format">Meta Quest · $9.99 · Guided expedition</p><p>Kayak around Antarctic icebergs in search of emperor penguins, or visit Machu Picchu and spot alpacas. The Antarctic route includes a climb and a snowstorm.</p></li>
-</ul>
-<p class="expedition-note">Quest prices and availability checked on the Meta Store. Headset play has yet to be tested.</p>
-</section>
-<div class="quick-picks"><span>More to try</span><a href="#castle" data-show="web">Build a castle · free</a><a href="#sea" data-show="quest">Explore islands · $9.99</a><a href="#fujii" data-show="quest">Meet garden critters · $9.99</a></div>
-<div class="tools" data-enhanced hidden><div class="filters" role="group" aria-label="Filter experiences"><button type="button" data-filter="all" aria-pressed="true">Everything</button><button type="button" data-filter="web" aria-pressed="false">Browser · free</button><button type="button" data-filter="quest" aria-pressed="false">Quest games</button><button type="button" data-filter="explore" aria-pressed="false">Explore</button><button type="button" data-filter="creatures" aria-pressed="false">Creatures</button><button type="button" data-filter="build" aria-pressed="false">Build &amp; make</button><button type="button" data-filter="still" aria-pressed="false">Just look around</button><button type="button" data-filter="saved" aria-pressed="false">Saved</button></div><label class="search"><span class="sr">Search experiences</span><input type="search" id="search" placeholder="Search worlds, creatures, building…" autocomplete="off"></label></div>
-<p class="results" id="results" role="status" aria-live="polite">COUNT playable experiences</p>
-<div class="result-section" data-results-section><h2 class="section-label">Free in your browser <span>WEBTOTAL experiences · no store installation</span></h2><div class="grid">WEBCARDS</div></div>
-<div class="result-section quest-section" id="quest-games" data-results-section><h2 class="section-label">On Meta Quest <span>QUESTTOTAL released games · free to $19.99</span></h2><p class="store-note">These install from the Meta Store. US prices checked December 13, 2026; regional prices and offers may vary. Check the store listing for your headset model.</p><div class="grid">QUESTCARDS</div></div>
-<p class="empty" id="empty" hidden></p><noscript><p>All links work without JavaScript. Search and saved places need JavaScript.</p></noscript></section>
-<section class="guide wrap" id="quest" aria-labelledby="quest-title"><div><p class="eyebrow">Using Meta Quest</p><h2 id="quest-title">Open a world<br>on Quest.</h2><p>On Meta Quest, open <a href="https://amysterling.org/vr/">amysterling.org/vr</a> in the headset browser. Browser entries use WebXR, the successor to WebVR. Quest games open their store listing so you can install them.</p></div><ol><li><strong>Choose a world.</strong> For a browser entry, allow it to load and choose Enter VR. For a Quest game, install it from its Meta Store page, then open it from your library.</li><li><strong>Find your pace.</strong> Fixed viewpoints let you look around while the world moves. Flights and rides add camera motion. Each listing describes what to expect.</li><li><strong>Save a favorite.</strong> Tap the star on a place you love. Favorites stay in this browser, ready for another visit.</li></ol><p class="age">For families: content suitability and headset age limits are separate. Meta currently sets a minimum age of 10; follow the guidance for your device and region. Younger children can use supported screen versions. Preview worlds, supervise eligible headset users, take breaks and stop if uncomfortable. <a href="https://www.meta.com/quest/parent-info/" target="_blank" rel="noopener noreferrer">Meta’s parent guidance</a>.</p></section>
-<section class="about wrap" id="about" aria-labelledby="about-title"><h2 id="about-title">About this selection</h2><details><summary>What “family-minded” means here</summary><p>This is an editorial collection of content ideas, not formal age ratings. The selection includes exploration, friendly creatures, creative building and some quiet visual scenes. Social worlds are marked in their notes; begin with solo modes where available. An adult should preview every world. Motion notes describe the design, not a guarantee of comfort. Several projects are experimental, and older ones are labeled.</p></details><details><summary>What has been checked</summary><p>Reviewed December 13, 2026. The nine browser entries rendered in desktop browsers. Movement was also checked in Enchanted Forest and Stellarium. Creature quests and VR-only interactions were not completed. The six Quest games have released store listings; prices and creator previews were reviewed. <strong>No headset sessions have been tested for this guide.</strong> Sources are linked under Before you go. Several destinations belong to the same creator.</p></details><details><summary>Sources, artwork &amp; the open web</summary><p>Discovery draws on creator portfolios, official project repositories, <a href="https://wolvic.com/en/start/">Wolvic</a>, <a href="https://vrsites.com/">VR Sites</a>, <a href="https://goxr.io/">GoXR</a> and <a href="https://www.nxtwebxr.com/">NXT/WebXR</a>. Creator descriptions take precedence over directory labels.</p><p>Preview images show the actual projects and belong to their credited creators. Browser captures and creator screenshots are labeled. There are no substitute illustrations. The sunlit cover is an illustration created for this guide with image generation. Its gentle animation supports reduced motion and a pause control. Saved favorites remain only in this browser.</p><p>Hello WebXR’s original host has gone offline; <a href="https://vrsites.com/news/hello-webxr-rescued.php">a restored archive</a> exists. Its dark and vertigo rooms make it a better adult-led curiosity than a default first stop. VR Endless Forest includes animal surprises and storm effects, so it was left out.</p></details></section>
-</main><footer><a href="/">Amy Sterling</a><p>Selected by Amy Sterling · December 2026</p><a href="#title">Back to top</a></footer></body></html>'''
-html=html.replace('NEW_COUNT',str(sum(bool(i.get('new')) for i in items))).replace('COUNT',str(len(items))).replace('WEBTOTAL',str(len(web_items))).replace('QUESTTOTAL',str(len(quest_items))).replace('WEBCARDS','\n'.join(card(i) for i in web_items)).replace('QUESTCARDS','\n'.join(card(i) for i in quest_items))
-(ROOT/'vr/index.html').write_text(html, encoding='utf-8', newline='\n')
-print(f'Built {len(items)} destinations.')
+
+ROOT = Path(__file__).resolve().parents[1]
+WORLDS = [
+ ("nursery","Little Giants","Prehistoric wildlife","Join a Jeep safari to meet 18 dinosaur families, from tiny hatchlings to giants.","/vr/nursery/?v=visor1","/vr/nursery/forest-preview.jpg"),
+ ("sky","On the Wing","Flight","Fly alongside a red-tailed tropicbird above a Pacific island and its waterfalls.","https://interactive-worlds-two.vercel.app/","https://interactive-worlds-two.vercel.app/docs/preview.jpg"),
+ ("unicorn","Cloudberry Vale","Fantasy","Meet, feed and ride magical unicorns across seven enchanted habitats.","/vr/unicorn/","/vr/unicorn/vale-preview.jpg"),
+ ("egypt","Ancient Egypt","Time travel","Travel back to Giza with Sophie, explore monuments and discover ancient artifacts.","/vr/egypt/","/vr/egypt/sphinx.webp"),
+ ("safari","First Light","Wildlife","Drive through the African savanna at sunrise and discover 35 species.","https://interactive-worlds-two.vercel.app/safari/","https://interactive-worlds-two.vercel.app/safari/assets/preview.jpg"),
+ ("cubs","Cheetahs & Cubs","Wildlife","Watch a cheetah family from an observation hide and look through your binoculars.","https://interactive-worlds-two.vercel.app/safari/hide.html","https://interactive-worlds-two.vercel.app/safari/assets/dawn.webp"),
+ ("cretaceous","Cretaceous","Prehistoric wildlife","Meet a T. rex family on the beach, watch a hatchling emerge and explore their world.","/vr/nursery/?stop=4&view=beach&v=visor1","/vr/nursery/rex.png"),
+]
+BRAIN = [
+ ("scales","Scales of the Brain","Neuroscience","Travel from an entire human brain to a single neuron.","https://whatisabrain.com/vr/?stage=brain","https://whatisabrain.com/vr/thumbs/brain.jpg?v=2"),
+ ("mind","Mind Control","Neuroscience","Time your signals in a real neural circuit.","https://whatisabrain.com/vr/?stage=mind","https://whatisabrain.com/vr/thumbs/mind.jpg"),
+ ("starship","Starship","Neuroscience","Fly along the branches of one neuron.","https://whatisabrain.com/vr/?stage=intro","https://whatisabrain.com/vr/thumbs/intro.jpg"),
+ ("fly","The Fly","Neuroscience","Explore a fruit fly's brain and nerve cord.","https://whatisabrain.com/vr/?stage=fly","https://whatisabrain.com/vr/thumbs/fly.jpg"),
+ ("electric","Electric Forest","Neuroscience","Walk among towering pyramidal neurons.","https://lumis-laboratory.amysterling.chatgpt.site/forest/xr.html","https://whatisabrain.com/icons/electric-forest.webp"),
+]
+
+def e(value):
+    return escape(value, quote=True)
+
+def card(world, i):
+    key,title,category,description,url,image = map(e,world)
+    extra = '<p class="extra"><a href="/vr/cretaceous/">Original hatchling encounter ↗</a> · <a href="https://interactive-worlds-two.vercel.app/cretaceous/">River drive ↗</a></p>' if key == "cretaceous" else ""
+    return f"""<article class="experience" id="{key}">
+  <a class="preview" href="{url}" data-preview="{url}" aria-label="Open {title}">
+    <img src="{image}" alt="" loading="{'eager' if i < 3 else 'lazy'}" decoding="async">
+    <span class="preview-mask"></span><span class="preview-tag">▶ <span>Live preview</span></span>
+  </a>
+  <div class="card-info"><p class="category">{category}</p><h3><a href="{url}">{title}</a></h3>
+  <p class="description">{description}</p>
+  <div class="card-actions"><a class="launch" href="{url}">Explore <span aria-hidden="true">↗</span></a><button class="peek" type="button" aria-pressed="false" aria-label="Preview {title}" hidden>Preview</button></div>{extra}</div>
+</article>"""
+
+html = (ROOT / 'vr/gallery.template.html').read_text(encoding='utf-8')
+html = html.replace('<!-- W0RLDS -->', '\n'.join(card(w,i) for i,w in enumerate(WORLDS)))
+html = html.replace('<!-- BRA1N -->', '\n'.join(card(w,i+10) for i,w in enumerate(BRAIN)))
+(ROOT / 'vr/index.html').write_text(html, encoding='utf-8', newline='\n')
+print(f'Built {len(WORLDS)+len(BRAIN)} original experiences.')
