@@ -1,4 +1,4 @@
-import {lookHeight,seatHeight,seatYaw,fieldOfView} from './seating.js?v=scale1';
+import {lookHeight,seatHeight,seatYaw,fieldOfView} from './seating.js?v=lagoon1';
 import {standalone} from './quality.js?v=quest1';
 import {fieldGuide} from './fieldguide.js?v=scale1';
 import {record} from './records.js';
@@ -6,14 +6,14 @@ import {route,slot,roadZ} from './route.js?v=scale1';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=door1';
-import {valley,bank} from './valley.js?v=domes1';
-import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=domes1';
-import {chapters} from './tide.js?v=domes1';
-import {soundscape} from './sound.js?v=domes1';
+import {valley,bank} from './valley.js?v=lagoon1';
+import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=lagoon1';
+import {chapters} from './tide.js?v=lagoon1';
+import {soundscape} from './sound.js?v=lagoon1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=domes1';
+import {build,stops} from './families.js?v=lagoon1';
 import {cockpit} from './cockpit.js?v=scale1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -544,6 +544,7 @@ renderer.setAnimationLoop(()=>{
  audio.tick(xr()?renderer.xr.getCamera():camera,i,bank,coast?loaded[3].sound:null,i===4?loaded[i]?.cycle:null,busy?null:loaded[i]?.voices,
    trip?4*smooth((t-trip.start)/5.6)*(1-smooth((t-trip.start)/5.6)):
    view==='trail'?.54*(smooth(t-began,.55,2.4)-smooth(t-began,15.8,trailSeconds)):0);
+ loaded[i]?.reflect?.(renderer,camera,!busy&&!trip&&view!=='river');
  renderer.render(scene,camera);
 });
 const picker=$('#stops');

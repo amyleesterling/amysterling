@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {course,passage,turnAngle} from './footwork.js?v=roar1';
-import {between} from './steps.js?v=domes1';
-import {pace} from './trails.js?v=domes1';
+import {between} from './steps.js?v=lagoon1';
+import {pace} from './trails.js?v=lagoon1';
 
 // Plan the whole dash before placing the footprints. Turning the animal
 // after a step was solved would drag the inside foot around the tree.

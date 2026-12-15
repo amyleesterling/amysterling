@@ -10,7 +10,7 @@ const rows=[
  ['maia','Maiasaura','Montana',2.61,.39,9.3,144,'Watch the nests. Which shell opens first?','Nesting grounds in Montana preserve eggs, nests and young of different ages.'],
  ['theri','Therizinosaurus','Mongolia',4.37,1.36,10.8,176,'Who reaches up first? Watch the youngster copy the movement.','The enormous curved hand claws are real. Feathers on relatives inspired this shaggy coat.'],
  ['deino','Deinocheirus','Mongolia',3.9,1.27,10.6,89,'Look for the broad bill dipping down toward the reeds.','A pair of enormous arms was found decades before scientists could reconstruct the whole animal.'],
- ['spino','Spinosaurus','North Africa',3.92,1.24,10.96,64,'Follow the sails through the shallows.','Tall spines rose from the backbone. The shape of its deep tail offers clues about how it moved in water.'],
+ ['spino','Spinosaurus','North Africa',3.92,1.24,10.96,64,'Watch the adult turn toward the Jeep. Count the smaller sails.','Tall spines rose from the backbone. The shape of its deep tail offers clues about how it moved in water.'],
  ['sino','Sinosauropteryx','China',.52,.29,3.7,860,'Count the ginger rings as the little tails sway.','Microscopic structures preserved in fossils suggest reddish brown bands along the tail.'],
  ['micro','Microraptor','China',.92,.71,5.3,690,'Watch the second glider bank. Can you find all four wings?','Long feathers grew on both the arms and the legs. Fossil pigments suggest glossy, iridescent black plumage.']
 ];

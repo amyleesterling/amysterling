@@ -1,7 +1,8 @@
-import {curiosity} from './peek.js?v=domes1';
+import {investigate} from './lagoon.js?v=lagoon1';
+import {curiosity} from './peek.js?v=lagoon1';
 import {swing} from './timber.js?v=scale1';
 import {perch} from './perch.js';
-import {riverside} from './riverside.js?v=domes1';
+import {riverside} from './riverside.js?v=lagoon1';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
 
@@ -25,7 +26,7 @@ const cues=[
  'Look for a new face in each nest.',
  'Watch the little one copy those long arms.',
  'Watch the youngster try a dip and shake off the water.',
- 'Follow the two sails chasing a dragonfly.',
+ 'Count the little sails as the big one turns toward you.',
  'Watch for a flash of striped tails as the insect turns.',
  'Watch the youngster copy the dive and bank.'
 ];
@@ -72,13 +73,13 @@ export function familyLife(scene,i){
      const cycle=age%periods[i],n=j-1;
      const delay=kid?.17+.22*(n%4):1.18;
      const reply=t-called-delay;
-     const listen=pulse(reply,2.1);
+     const listen=pulse(reply,2.1)*(i===15&&!kid?.43:1);
      const chirping=t-called<3.6;
      const beat=cycle-delay;
      const a=pulse(beat,1.35),b=pulse(beat-2.5,1.6);
      // Look across at a moving playmate, not a fixed point on the stage.
      // sin(bearing) lets a head return smoothly as the target passes behind.
-     if(j===0&&i>=5&&i!==10&&i!==17){
+     if(j===0&&i>=5&&i!==10&&i!==15&&i!==17){
        const partner=cast[2]?.userData.young&&i!==12?cast[2]:cast[1];
        cast[1].getWorldPosition(point);
        if(partner!==cast[1])point.lerp(partner.getWorldPosition(axis),.5+.5*sin(age*.88));
@@ -148,7 +149,10 @@ export function familyLife(scene,i){
            pitch=.53*pulse(dip,1.84);roll=.23*sin(19*dip)*pulse(dip-1.73,1.26);
            note=kid?10.6:8.85;break;
          }
-         case 15: pitch=.31*b-.21*a;tail=.19*sin(2*beat)*b;yaw=.21*sin(age*1.65);break;
+         case 15:
+           if(kid){pitch=.31*b-.21*a;tail=.19*sin(2*beat)*b}
+           else if(eye)investigate(age,actor,eye,point,turn);
+           break;
          case 16: tail=.39*sin(5*beat)*a;pitch=-.3*b;roll=.19*a;break;
          case 17: lift=.22*pulse(beat-2,2);yaw=.21*sin(age*.84-j*.68);pitch=.14*b;note+=2;break;
        }

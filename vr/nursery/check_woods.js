@@ -1,8 +1,8 @@
 // Browser smoke tests for the tree encounters using the real rigs.
 import {Vector3,Box3,Raycaster} from 'three';
-import {build} from './families.js?v=domes1';
+import {build} from './families.js?v=lagoon1';
 import {roadZ} from './route.js?v=scale1';
-import {seatHeight} from './seating.js?v=scale1';
+import {seatHeight} from './seating.js?v=lagoon1';
 
 const v=new Vector3(),assert=(ok,message)=>{if(!ok)throw Error(message)};
 for(const id of [6,9]){

@@ -19,14 +19,14 @@ const routes={
  brachio:[2.83,1.09,15,9.8,0,-1,0],
  theri:[1.96,.89,12.5,6.64,0,1,.035],
  deino:[2.56,.93,12.5,7.35,0,1,0],
- spino:[3.84,1.06,13.5,10.7,3.76,-1,.02],
+ spino:[3.84,.706,13.5,10.7,3.76,-1,.02],
  sino:[1.34,.48,7.5,5.88,3.57,1,.02]
 };
 export function trail(spec,j,stride){
  const p=routes[spec.key];
  if(!p)return;
  const [w,d,half,duration,gap,side,offset]=p,[h,,z]=spec.young;
- const center=z+({sino:.34,anky:.97,theri:.18,dilo:.19}[spec.key]??0);
+ const center=z+({sino:.34,anky:.97,theri:.18,spino:.368,dilo:.19}[spec.key]??0);
  const route=course(f=>{
    const a=tau*f;
    const wave=spec.key==='sino'?.091:0;

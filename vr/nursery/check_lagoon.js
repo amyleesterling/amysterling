@@ -1,0 +1,64 @@
+// Sample two circuits of the real family with the camera in the Jeep.
+// The adult should turn, pause and lean close without slipping or
+// swimming through the young. Ripples originate where each foot lands.
+import {Vector3} from 'three';
+import {build,stops} from './families.js?v=lagoon1';
+import {seatHeight} from './seating.js?v=lagoon1';
+import {roadZ} from './route.js?v=scale1';
+import {largeGlade} from './clearing.js?v=lagoon1';
+
+const assert=(ok,s)=>{if(!ok)throw Error(s)};
+const scene=await build(15),{root}=scene,eye=new Vector3(0,seatHeight,roadZ(15));
+const pool=root.getObjectByName('Lagoon'),{wakes,reflecting}=pool.material.uniforms;
+const animals=root.children.filter(a=>a.getObjectByName('Skull'));
+const m=animals[0].getObjectByProperty('isSkinnedMesh',true),p=m.geometry.attributes.position;
+const hands=['LHand','RHand'].map(name=>animals[0].getObjectByName(name));
+let front=0,tail=0;
+for(let j=0;j<p.count;j++){
+ if(p.getZ(j)>p.getZ(front))front=j;
+ if(p.getZ(j)<p.getZ(tail))tail=j;
+}
+const pads=animals.flatMap(a=>['HindLFoot','HindRFoot'].map(name=>({
+ bone:a.getObjectByName(name),position:new Vector3(),count:0
+})));
+const v=new Vector3(),q=new Vector3();
+let near=Infinity,far=0,slip=0,clearance=Infinity;
+try{
+ scene.arrive(0);
+ for(let j=0;j<=54*40;j++){
+   const t=j/40;
+   if(j===35*40)scene.chirp(t);
+   scene.tick(t,1/40,t,eye);root.updateMatrixWorld(true);
+   m.getVertexPosition(front,v).applyMatrix4(m.matrixWorld);
+   near=Math.min(near,v.distanceTo(eye));far=Math.max(far,v.distanceTo(eye));
+   m.getVertexPosition(tail,v).applyMatrix4(m.matrixWorld);
+   assert(largeGlade(v.x,v.z),'paddle outside clearing at '+t);
+   for(const a of animals.slice(1)){
+     const center=a.getObjectByName('Pelvis').getWorldPosition(v);
+     for(const hand of hands)clearance=Math.min(clearance,hand.getWorldPosition(q).distanceTo(center));
+   }
+   let support=Infinity;
+   for(const [k,pad] of pads.entries()){
+     const wave=wakes.value[k];
+     pad.bone.getWorldPosition(v);
+     if(!wave.z){
+       pad.count++;
+       assert(Math.hypot(v.x-wave.x,v.z-wave.y)<.001,'wake offset from foot');
+       assert(k>1||t%27<11.26||t%27>16.72,'extra step during pause');
+     }
+     if(k<2&&j)support=Math.min(support,pad.position.distanceTo(v));
+     pad.position.copy(v);
+   }
+   if(j)slip=Math.max(slip,support);
+ }
+ const steps=pads.map(f=>f.count);
+ console.log(stops[15].title,{steps,near,far,slip,clearance});
+ assert(near<7.2&&near>5.7&&far>12.5,'no broadside or close approach');
+ assert(steps.slice(0,2).every(n=>n===14)&&steps.slice(2).every(n=>n>=50),'lost footfalls');
+ assert(slip<.001&&clearance>1.52,'floating or crowded waders');
+ // Never start a separate reflection render from a headset camera.
+ scene.reflect?.({xr:{isPresenting:true}},null,true);
+ assert(!reflecting.value,'extra reflection pass in XR');
+ scene.arrive(60);scene.tick(60,.025,60,eye);
+ assert(wakes.value.every(w=>w.z>1.75),'old ripples visible on replay');
+}finally{scene.dispose?.()}

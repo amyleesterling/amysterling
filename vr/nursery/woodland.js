@@ -1,11 +1,11 @@
 import {standalone,modelPath} from './quality.js?v=quest1';
-import {largeGlade} from './clearing.js?v=domes1';
+import {largeGlade} from './clearing.js?v=lagoon1';
 import {route,roadZ,bearing} from './route.js?v=scale1';
-import {additions} from './floodplain.js?v=domes1';
+import {additions} from './floodplain.js?v=lagoon1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {C,V,TAU,group,rand,Garden,meshes,batch} from '../cretaceous/field.js';
-import {understory} from './understory.js?v=domes1';
+import {understory} from './understory.js?v=lagoon1';
 import {crown} from '../cretaceous/botany.js?v=forest1';
 const {sin,cos,abs}=Math;
 

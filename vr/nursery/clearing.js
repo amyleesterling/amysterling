@@ -20,7 +20,7 @@ export function largeGlade(x,z,margin=0){
  if(lagoon>=-4-margin&&lagoon<24+margin){
    const side=.802096*x-.597195*lagoon;
    const range=.597195*x+.802096*lagoon;
-   if(side>=-7.9-margin&&side<=11.3+margin&&range>=8.8-margin&&range<=17.6+margin)return true;
+   if(side>=-7.9-margin&&side<=11.3+margin&&range>=8.8-margin&&range<=21.44+margin)return true;
    if(Math.abs(side)<=6.6+margin&&range>4.1-margin&&range<10.3+margin)return true;
  }
  // Both dome heads need a clear lane from the rocks to the meeting

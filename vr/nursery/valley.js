@@ -1,7 +1,8 @@
+import {riverMaps} from './wetland.js?v=lagoon1';
 import {standalone} from './quality.js?v=quest1';
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';
-import {woodland} from './woodland.js?v=domes1';
+import {woodland} from './woodland.js?v=lagoon1';
 import {impressions} from './tracks.js';
 import {air} from './air.js?v=scale1';
 
@@ -117,9 +118,7 @@ function terrain(scene,time){
 // The distant landscape is projected at infinity. Only the river samples its
 // reflection, with shorter and more closely spaced ripples at grazing angles.
 function river(scene,time){
- const pebbles=tile('assets/river_small_rocks.webp');
- const panorama=textures.load('../cretaceous/assets/sunrise.png');
- panorama.colorSpace=T.SRGBColorSpace;
+ const {pebbles,panorama}=riverMaps();
  function surface(water){
   return new T.ShaderMaterial({uniforms:{mist:{value:scene.fog.color},panorama:{value:panorama},pebbles:{value:pebbles},time},
    side:water?T.FrontSide:T.BackSide,depthWrite:water,defines:water?{RIVER:1}:{},

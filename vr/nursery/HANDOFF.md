@@ -21,7 +21,7 @@ Keep it gentle and close to the animals. The adults should tower above the Jeep.
 | [10](https://amysterling.org/vr/nursery/?stop=10) | Psittacosaurus | From the Jeep, look for the first beak at about eight seconds. The others peer around the trunk in turn before the family regroups. |
 | [11](https://amysterling.org/vr/nursery/?stop=11) | Pachycephalosaurus | The visitor comes from the right. The adults bump domes at 6.4 seconds, spring back and part ways. The smaller youngster watches. |
 | [12](https://amysterling.org/vr/nursery/?stop=12) | Brachiosaurus | The calf crosses in front of the Jeep. Look up to see the adult reach above the tree line. |
-| [16](https://amysterling.org/vr/nursery/?stop=16) | Spinosaurus | Find the large sail across the lagoon and the two smaller ones in the shallows. |
+| [16](https://amysterling.org/vr/nursery/?stop=16) | Spinosaurus | The adult turns and wades closer at seven seconds. Watch for the tilt at 13 seconds, then two smaller sails passing its hands. |
 
 [route.js](route.js) maps the 18 public stop numbers to stable internal IDs. Stegosaurus is ID 5 at slot 0. Corythoraptor is ID 0 at slot 5. Use slot(id) for numbering and roadZ(id) for positions. Keep the Jeep, dashboard, guide, river, scenery and deep links in sync. The pop-up field guide and WebXR panel use [records.js](records.js) and [fieldguide.js](fieldguide.js). The illustrations in assets/profiles.webp are side views rendered from the GLBs, arranged by internal ID in a three-column atlas. [tour.js](tour.js) powers the illustrated guide and links to sources. The ages are rounded snapshots. Diet and locomotion are inferred from fossils.
 
@@ -36,6 +36,7 @@ For a river visit use [riverside.js](riverside.js). [footwork.js](footwork.js) p
 Run these modules individually from the safari console after changing the scene.
 
 - `await import('./check_giants.js')` samples the skinned heads across ten screen shapes and checks calf clearance.
+- `await import('./check_lagoon.js')` follows the feet and snout for 54 seconds. [wetland.js](wetland.js) anchors each ripple to a footprint. It shares the sky and riverbed maps. Only a desktop camera outside XR renders the three animal reflections.
 - `await import('./check_woods.js')` tests club contact, break and landing sounds, then sightlines from the Jeep past the hiding tree.
 - `await import('./check_domes.js')` checks both crowns, the visitor's footfalls and the smaller animal's distance. [domes.js](domes.js) stages an imagined interaction. Keep the uncertainty about fossil evidence in the field guide.
 

@@ -1,6 +1,8 @@
-import {greeting,sparring} from './domes.js?v=domes1';
-import {hiding,hideaway} from './peek.js?v=domes1';
-import {trail,approach} from './trails.js?v=domes1';
+import {lagoon} from './wetland.js?v=lagoon1';
+import {wade} from './lagoon.js?v=lagoon1';
+import {greeting,sparring} from './domes.js?v=lagoon1';
+import {hiding,hideaway} from './peek.js?v=lagoon1';
+import {trail,approach} from './trails.js?v=lagoon1';
 import {footwork} from './footwork.js?v=roar1';
 import {brace,timber} from './timber.js?v=scale1';
 import {streamGame} from './stream.js?v=roar1';
@@ -100,8 +102,7 @@ export async function crossing(root,load,spec){
  const effect=key==='anky'?await timber(root,load):key==='pachy'?greeting(root):null;
  const wet=['stego','deino','spino','para'].includes(key);
  const level=key==='stego'?.075:key==='spino'?.245:.13;
- if(key==='spino')ticks.push(shallows(root,9.73,5.92,.58,level));
- else if(wet)ticks.push(shallows(root,spec.distance*.76,key==='stego'?1.62:4.85,key==='stego'?bz:.28,level));
+ if(wet&&key!=='spino')ticks.push(shallows(root,spec.distance*.76,key==='stego'?1.62:4.85,key==='stego'?bz:.28,level));
  let child=0;
  const fly=key==='micro',chase=key==='pachy';
  function animal(k,h,x,z,yaw,delay=0,steps=3,path=null,player=null){
@@ -111,7 +112,7 @@ export async function crossing(root,load,spec){
    actor.add(model);model.scale.setScalar(h);
    const game=chase?sparring(actor,child++,h):player===null?null:streamGame(player,bz,h,model);
    const stride=(['anky','stego','brachio'].includes(key)?.34:.5)*h;
-   const route=key==='psitta'?hiding(child++,h):game?game.position:k&&!path?trail(spec,child++,stride):null;
+   const route=key==='spino'&&!k?wade(h):key==='psitta'?hiding(child++,h):game?game.position:k&&!path?trail(spec,child++,stride):null;
    const walk=route??(steps?approach(x,z,yaw,steps,stride,delay,k?.91:1.72):null);
    const plant=walk?footwork(model):null;
    const mixer=new T.AnimationMixer(model),clip=animations[0];
@@ -119,7 +120,7 @@ export async function crossing(root,load,spec){
    const pins=[];
    model.traverse(b=>{if(!walk&&b.isBone&&/^(Fore|Hind)/.test(b.name))pins.push([b,b.quaternion.clone()])});
    const shade=shadow(actor,0,.009,0,h*.99,h*1.72,.58);
-   const splash=wet&&(k||key!=='stego')?ripples(actor,h,level):null;
+   const splash=wet&&key!=='spino'&&(k||key!=='stego')?ripples(actor,h,level):null;
    ticks.push(t=>{
      actor.position.set(x,.003,z);
      actor.rotation.y=yaw;
@@ -154,7 +155,7 @@ export async function crossing(root,load,spec){
    // Stand broadside up the bank. The taller mother's feet are clear
    // of the calf's lane and her neck reaches over the road-side ferns.
    if(big)animal(0,height,3.04,-1.69,-1.53,0,0);
-   else if(key==='spino')animal(0,height,-.13,-1.55,-1.34,0,1);
+   else if(key==='spino')animal(0,height,0,0,0);
    else animal(0,height,height*.17,key==='anky'?-.54:-height*.17,key==='anky'?-1.44:-1.16,0,key==='maia'||key==='theri'?0:1);
    if(key==='stego'){
      animal(1,baby,0,bz,0,0,0,null,0);
@@ -187,10 +188,13 @@ export async function crossing(root,load,spec){
      }
    }
  }
+ const pool=key==='spino'?lagoon(root,level):null;
+ if(pool)ticks.push(pool.step);
  let start;
  const reset=t=>{start=t};
- return {root,effect,arrive:reset,settle:reset,tick(t){for(const f of ticks)f(start==null?0:t-start)},
+ return {root,effect,reflect:pool?.reflect,arrive:reset,settle:reset,tick(t){for(const f of ticks)f(start==null?0:t-start)},
    dispose(){
+     pool?.dispose();
      mixers.forEach(m=>m.stopAllAction());
      const resources=new Set();
      for(const {scene} of models)scene.traverse(m=>{

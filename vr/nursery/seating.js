@@ -4,7 +4,7 @@ import {MathUtils} from 'three';
 import {bearing} from './route.js?v=scale1';
 export const seatHeight=1.93;
 export function lookHeight({key,adult}){
- return key==='micro'?1.8:key==='brachio'?5.03:adult[0]*.43;
+ return key==='micro'?1.8:key==='brachio'?5.03:key==='spino'?1.98:adult[0]*.43;
 }
 export function fieldOfView(key,aspect,seated){
  const base=seated?(key==='brachio'?67:47):52;
