@@ -1,14 +1,15 @@
+import {familyLife} from './life.js?v=kin1';
 import {roadZ} from './route.js';
 import {follow} from './follow.js?v=nest1';
 import {additions} from './floodplain.js';
-import {crossing} from './crossing.js?v=play2';
+import {crossing} from './crossing.js?v=kin1';
 import {raptors} from './raptors.js';
 import {duration,reunion} from './reunion.js?v=play2';
 import {gaitFor} from './legs.js?v=cobalt1';
 import {encounter,strides} from './arrival.js?v=steps';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=nest1';
+import {royal} from './royal.js?v=kin1';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
@@ -110,7 +111,8 @@ export const stops=[
  {title:'Velociraptor',place:'Mongolia',adult:[1.15],young:[.365,-.23,.71],distance:4.62,
  fact:'Watch Pip open both wings for balance. Can you spot Fern jumping a moment later? Quill knobs on a Velociraptor forearm from Mongolia show that long feathers attached there. We imagined their colors and how the chicks might practice together.'},...additions
 ];
-export async function build(i){
+export async function build(i){return familyLife(await encounterScene(i),i)}
+async function encounterScene(i){
  const spec=stops[i],root=new T.Group(),ticks=[];
  // Keep feet, props and joint targets in the same local space. The Jeep
  // and the visitor stay at world scale, including in WebXR.

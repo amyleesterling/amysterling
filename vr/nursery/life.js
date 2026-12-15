@@ -1,0 +1,176 @@
+import * as T from 'three';
+import {dragonfly} from './royal.js?v=kin1';
+
+const {sin,cos,max}=Math;
+const ease=x=>T.MathUtils.smoothstep(x,0,1);
+const pulse=(t,width=1)=>ease(t/(width*.28))*ease((width-t)/(width*.33));
+const periods=[9,8,14,12,8,20,16,17.5,9.5,12,8,15,13,12.5,12.5,13.5,7.5,10];
+const cues=[
+ 'Watch the little crest bow and wait for a reply.',
+ 'Who spots the dragonfly first?',
+ 'Watch the calf ask for another nose rub.',
+ 'Listen for the little ones calling Amber.',
+ 'Watch the chicks check in after jump practice.',
+ 'Watch the little swimmers trade splashes.',
+ 'Who can swing their tail like Mom?',
+ 'Listen for a high call and a deep echo.',
+ 'Watch the two crests follow the dragonfly.',
+ 'Follow the little beaks down the line.',
+ 'Watch the leader slow down to tease the pursuer.',
+ 'Watch the calf study you and check back with Mom.',
+ 'Look for a new face in each nest.',
+ 'Watch the little one copy those long arms.',
+ 'Watch the youngster try a dip and shake off the water.',
+ 'Follow the two sails chasing a dragonfly.',
+ 'Watch for a flash of striped tails as the insect turns.',
+ 'Watch the youngster copy the dive and bank.'
+];
+export function familyLife(scene,i){
+ const {root,tick}=scene;
+ const cast=i===3?['Amber','Cinnamon','Pepper','Honey','Cobalt'].map(n=>root.getObjectByName(n)):
+   i===4?['sorrel','fern','pip'].map(n=>root.getObjectByName(n)):
+   root.children.filter(a=>a.getObjectByName('Skull'));
+ const insect=[1,8,15,16].includes(i)?dragonfly(root):null;
+ const insectTarget=insect?root.children.at(-1):null;
+ if(insect&&i===16)insectTarget.scale.setScalar(.44);
+ const axis=new T.Vector3(),q=new T.Quaternion(),basis=new T.Quaternion(),point=new T.Vector3();
+ const saved=[],voices=[];
+ let start,called=-Infinity,previous=-Infinity;
+ scene.lead=cast[1];scene.hint=cues[i];scene.voices=voices;
+ for(const method of ['arrive','settle']){
+   const original=scene[method];
+   scene[method]=t=>{start=t;called=previous=-Infinity;original.call(scene,t)};
+ }
+ scene.chirp=t=>{if(t-called>1.6)called=t};
+ const players=cast.map((actor,j)=>{
+   const kid=actor.userData.young??(j>0&&j!==4);
+   const bones={};
+   actor.traverse(b=>{if(b.isBone)bones[b.name]={bone:b,rest:new T.Quaternion(),used:false}});
+   function turn(name,x,y,z){
+     const part=bones[name];
+     if(!part||!(x||y||z))return;
+     const {bone,rest}=part;
+     if(!part.used){rest.copy(bone.quaternion);saved.push(part);part.used=true}
+     // GLB armatures use different local axes. Convert the actor's rotation
+     // vector into the parent frame before composing with the clip.
+     axis.set(x,y,z);
+     const angle=axis.length();
+     bone.parent.getWorldQuaternion(q).invert();
+     axis.normalize().applyQuaternion(basis).applyQuaternion(q);
+     bone.quaternion.premultiply(q.setFromAxisAngle(axis,angle));
+   }
+   return (t,age,eye)=>{
+     if(!actor.visible)return;
+     actor.getWorldQuaternion(basis);
+     const cycle=age%periods[i],n=j-1;
+     const delay=kid?.17+.22*(n%4):1.18;
+     const reply=t-called-delay;
+     const listen=pulse(reply,2.1);
+     const chirping=t-called<3.6;
+     const beat=cycle-delay;
+     const a=pulse(beat,1.35),b=pulse(beat-2.5,1.6);
+     // Look across at a moving playmate, not a fixed point on the stage.
+     // sin(bearing) lets a head return smoothly as the target passes behind.
+     if(j===0&&i>=5&&i!==10&&i!==17){
+       const partner=cast[2]?.userData.young&&i!==12?cast[2]:cast[1];
+       cast[1].getWorldPosition(point);
+       if(partner!==cast[1])point.lerp(partner.getWorldPosition(axis),.5+.5*sin(age*.88));
+       actor.worldToLocal(point);
+       const bearing=Math.atan2(point.x,point.z);
+       turn('Neck',.075,.25*sin(bearing),0);
+       turn('UpperNeck',.035,.14*sin(bearing),0);
+     }
+     const clock=t*(kid?3.8:1.84)+j*2.39;
+     let pitch=0,yaw=0,roll=0,tail=0,lift=0;
+     let note=delay+.48;
+     const protectedPose=i===2&&age<10||i===3&&j!==3;
+     if(!protectedPose){
+       switch(i){
+         case 0: pitch=.34*a-.14*b;roll=.24*b;tail=.17*a;break;
+         case 1: yaw=.33*sin(age*1.65);pitch=-.21*a+.15*b;roll=.15*cos(age*1.65);break;
+         case 2: roll=(kid?.18:-.11)*pulse(beat-10,1.42);pitch=.12*pulse(beat-10.75,1.5);break;
+         case 3: roll=.14*a;pitch=-.11*b;break;
+         case 4: roll=(j===2?-1:1)*.26*pulse(beat-4,1.42);note+=4;break;
+         case 5: pitch=(kid?.18:.29)*b;yaw=.2*sin(.63*age)*a;tail=.16*b;break;
+         case 6:{
+           const wag=pulse(beat-11.2,3.2);
+           tail=.4*wag*sin(beat*4.6);yaw=-tail*.59;pitch=.19*wag;note+=11.2;break;
+         }
+         case 7:{
+           const song=pulse(beat-12.6,2.75);
+           pitch=-.34*song;roll=.08*song*sin(8*beat);note+=12.6;break;
+         }
+         case 8: roll=(j===2?-.38:.31)*a;yaw=.27*sin(age*1.65-.34*j);pitch=-.22*b;break;
+         case 9:{
+           const peck=beat-7.15-.17*j;
+           pitch=.49*(pulse(peck,.63)+pulse(peck-.83,.57));tail=.22*b;note+=7.15+.17*j;break;
+         }
+         case 10: yaw=(kid?.27:-.37)*a;roll=.24*b;pitch=-.18*a;tail=.21*b;break;
+         case 11: pitch=(kid?.32:.42)*pulse(beat-9.5,3.7);yaw=.17*sin(.53*age);roll=-.21*a;note+=9.5;break;
+         case 12:{
+           const nest=Math.floor((j-2)/7),peek=cycle-1.65-nest*2.1-(j%7)*.13;
+           pitch=kid?-.38*pulse(peek,1.17):.27*pulse(cycle-1,10);
+           yaw=kid?.27*sin(clock*.56):.3*sin(.39*age);
+           note=j===0?10:j>=2&&(j-2)%7===0?2.3+nest*2.1:Infinity;break;
+         }
+         case 13:{
+           const reach=pulse(cycle-(kid?7.86:6.25),3.2);
+           lift=.68*reach;pitch=-.29*reach;roll=.16*reach;note=kid?8.6:7;break;
+         }
+         case 14:{
+           const dip=cycle-(kid?8.75:7);
+           pitch=.53*pulse(dip,1.84);roll=.23*sin(19*dip)*pulse(dip-1.73,1.26);
+           note=kid?10.6:8.85;break;
+         }
+         case 15: pitch=.31*b-.21*a;tail=.19*sin(2*beat)*b;yaw=.21*sin(age*1.65);break;
+         case 16: tail=.39*sin(5*beat)*a;pitch=-.3*b;roll=.19*a;break;
+         case 17: lift=.22*pulse(beat-2,2);yaw=.21*sin(age*.84-j*.68);pitch=.14*b;note+=2;break;
+       }
+       roll+=.044*sin(clock)+.047*pulse((age+j*.59)%3,.55);
+       pitch+=.041*cos(clock*.74);
+     }
+     if(insect&&kid){
+       actor.worldToLocal(insectTarget.getWorldPosition(point));
+       yaw=.38*sin(Math.atan2(point.x,point.z));
+     }
+     if(listen){
+       point.copy(eye??new T.Vector3());actor.worldToLocal(point);
+       yaw+=listen*T.MathUtils.clamp(Math.atan2(point.x,point.z),-.47,.47);
+       roll+=(j%2?1:-1)*.32*listen;
+       pitch+=listen*(-.17+.085*sin(reply*7));
+       tail+=.16*listen*sin(9*reply);
+     }
+     if(protectedPose){yaw*=.4;roll*=.48;pitch*=.46;tail=0}
+     if(lift)for(const side of ['L','R']){
+       turn(side+(i===17?'Wing':'Arm'),-lift,0,(side==='L'?1:-1)*lift*.38);
+       turn(side+'Hand',lift*.42,0,0);
+     }
+     turn('Neck',pitch*.33,yaw*.35,0);
+     turn('UpperNeck',pitch*.32,yaw*.33,roll*.29);
+     turn('Skull',pitch*.35,yaw*.32,roll*.71);
+     turn('Tail',0,tail*.65,0);
+     turn('TailTip',0,tail*.55,0);
+     const when=chirping?called+delay+.47:t-cycle+note;
+     if(previous<when&&when<=t&&t-when<.55&&(!chirping||j<4)){
+       const pos=(bones.Skull?.bone??actor).getWorldPosition(new T.Vector3());
+       voices.push({pos,pitch:kid?1.74+.17*(j%3):.91});
+     }
+   };
+ });
+ scene.tick=(t,dt,f,eye)=>{
+   voices.length=0;
+   for(const p of saved){p.bone.quaternion.copy(p.rest);p.used=false}
+   saved.length=0;
+   tick.call(scene,t,dt,f,eye);
+   if(start==null)return;
+   const age=max(0,t-start);
+   if(insect){
+     const young=cast[1],h=young.children[0].scale.y*young.scale.y;
+     const a=age*1.65;
+     insect(t,young.position.x+h*1.18*sin(a),h*(1.35+.31*cos(2*a)),young.position.z+h*(.7+.55*cos(a)),Math.PI/2+a);
+   }
+   for(const pose of players)pose(t,age,eye);
+   previous=t;
+ };
+ return scene;
+}

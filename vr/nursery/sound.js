@@ -56,17 +56,18 @@ export function soundscape(){
    bed(river,370,.46,.22,.12);bed(river,2450,.7,.075,.34);
    bed(canopy,980,.64,.081,.16);bed(canopy,4800,.91,.038,.51);
  }
- function call(z,i){
-   const p=source((Math.random()>.5?1:-1)*(7+Math.random()*8),1.7,z-9+Math.random()*16,5);
-   const hz=([520,340,103,67,620][i]??additions[i-5].hz)*(.91+Math.random()*.21);
-   const duration=(hz>240)?.39:1.94;
+ function call(z,i,voice){
+   const p=voice?source(voice.pos.x,voice.pos.y,voice.pos.z,6):source((Math.random()>.5?1:-1)*(7+Math.random()*8),1.7,z-9+Math.random()*16,5);
+   if(voice){p.disconnect();p.connect(master)}
+   const hz=(voice?.pitch??1)*([520,340,103,67,620][i]??additions[i-5].hz)*(.91+Math.random()*.21);
+   const duration=voice?(voice.pitch>1?.31:i===7?1.57:.73):(hz>240)?.39:1.94;
    for(let j=0;j<3;j++){
      const osc=ctx.createOscillator(),amp=ctx.createGain(),f=hz*(j+1),start=ctx.currentTime+.025;
      osc.type='sine';osc.frequency.setValueAtTime(f*.83,start);
      osc.frequency.exponentialRampToValueAtTime(f*1.27,start+duration*.38);
      osc.frequency.exponentialRampToValueAtTime(f*.69,start+duration);
      amp.gain.setValueAtTime(.0001,start);
-     amp.gain.exponentialRampToValueAtTime(((hz>240)?.064:.154)/(j+1),start+.18*duration);
+     amp.gain.exponentialRampToValueAtTime((voice?.052:hz>240?.064:.154)/(j+1),start+.18*duration);
      amp.gain.exponentialRampToValueAtTime(.0001,start+duration);
      osc.connect(amp).connect(p);osc.start(start);osc.stop(start+duration+.04);
      if(j===2)osc.onended=()=>p.disconnect();
@@ -85,7 +86,7 @@ export function soundscape(){
      if(enabled)next=ctx.currentTime+.8;
      return enabled;
    },
-   tick(cam,index,bank,beach=false,cycle=null){
+   tick(cam,index,bank,beach=false,cycle=null,voices=null){
      if(!enabled||!visible||!ctx||document.hidden)return;
      cam.getWorldPosition(position);cam.getWorldQuaternion(orientation);
      forward.set(0,0,-1).applyQuaternion(orientation);up.set(0,1,0).applyQuaternion(orientation);
@@ -107,6 +108,7 @@ export function soundscape(){
          bird.onended=()=>p.disconnect();
        }
      }
+     if(voices)for(const voice of voices)call(z,index,voice);
      prev=cycle;
      coast(beach);
      if(atSea!==!!beach){

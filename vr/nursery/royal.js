@@ -29,7 +29,7 @@ function actor(parent,model,name,height,stride){
 }
 
 // Body and two pairs of veined wings, each articulated about its own root.
-function dragonfly(parent){
+export function dragonfly(parent){
  const root=group(parent),joints=[];
  const shell=new T.MeshStandardMaterial({color:0x00aaa3,metalness:.48,roughness:.25});
  const edge=new T.MeshStandardMaterial({color:0x273941,roughness:.25});

@@ -19,6 +19,14 @@ Keep it gentle and close to the animals. The adults should tower above the Jeep.
 
 [route.js](route.js) maps the 18 public stop numbers to stable internal IDs. Stegosaurus is ID 5 at slot 0. Corythoraptor is ID 0 at slot 5. Use slot(id) for numbering and roadZ(id) for positions. Keep the Jeep, dashboard, guide, river, scenery and deep links in sync. The field guide uses [tour.js](tour.js). The main tour uses [ride.js](ride.js).
 
+## Family play and sound
+
+Use **Chirp** from the page or headset dashboard. The young turn first and the adults answer. The visible response works on mute. [life.js](life.js) adds gestures after the existing encounter tick and restores the joint rotations before the next tick. Keep that order so offsets never accumulate. [trails.js](trails.js) handles walking routes for nine families. [crossing.js](crossing.js) handles the nest, aerial chase, stream and ground games. [sound.js](sound.js) places synthesized replies at the skulls. Gestures and calls are artistic interpretations.
+
+Try [the nest colony](https://amysterling.org/vr/nursery/?stop=13&view=baby&v=kin1), [the claw imitation](https://amysterling.org/vr/nursery/?stop=14&v=kin1) and [the dragonfly chase](https://amysterling.org/vr/nursery/?stop=16&view=baby&v=kin1). In Baby view the browser pans after the lead on walking routes. Touch the canvas to take over. Headsets and reduced-motion mode skip automatic panning.
+
+For a desktop regression test import [check_families.js](check_families.js) from the tour console. It loads all stops sequentially and samples head transforms, voice events and travel. Also check contact, clipping, sound and framerate visually on device.
+
 ## Models and animation
 
 - [families.js](families.js) loads skinned GLBs and scales whole encounters relative to the Jeep. Rex and Triceratops are 1.50× and Stegosaurus is 1.48×. Side and ground views cap seated eye height at 0.68 metres. The group includes landing props. Keep gravity in world units in [leap.js](leap.js).

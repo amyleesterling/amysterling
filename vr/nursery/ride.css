@@ -31,3 +31,6 @@ header,footer{gap:5px}button,header a{padding:11px 13px;font-size:13px}footer{fl
 @media(max-width:440px){h1{font-size:clamp(24px,7.5vw,32px)}small{font-size:10px}header:has(#vr:not([hidden])) button,header:has(#vr:not([hidden])) a{padding-inline:5px;font-size:11px}}
 #leave{position:fixed;top:max(72px,12vh);left:3vw;padding:9px 14px;border-radius:24px;background:#0b2926e8;border:1px solid #fff6;color:ivory;text-decoration:none;font:600 14px system-ui;z-index:3}
 @media(max-width:500px){#moments button{padding:8px 12px}}
+#chirp{position:fixed;top:max(72px,12vh);left:3vw;z-index:2;padding:9px 16px;background:#13453ae6;border-color:#ffda81;color:#ffedbe}
+#leave:not([hidden])+#chirp{left:calc(3vw + 125px)}
+#chirp:active{background:#ffda81;color:#143531}

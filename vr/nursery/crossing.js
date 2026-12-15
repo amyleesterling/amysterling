@@ -1,3 +1,4 @@
+import {trail} from './trails.js?v=kin1';
 import {streamGame} from './stream.js';
 import * as T from 'three';
 import {group,shadow} from '../cretaceous/field.js';
@@ -82,8 +83,9 @@ function clutch(root,x,z){
    }
  }
  return t=>caps.forEach((m,i)=>{
-   const f=ease((t-i*.8)/.54)*(1-ease((t-11)/.75));
-   m.position.y=.126+f*.066;m.rotation.z=f*.65+.036*sin(t*31+i);
+   const f=i===0?ease(t/.54):.14*ease((t-i*.8)/.54);
+   if(i===0)m.position.x=.255+.164*f;
+   m.position.y=.126+f*(i?.066:-.025);m.rotation.z=f*(i? .65:-1.82)+.036*sin(t*31+i)*(1-f);
  });
 }
 export async function crossing(root,load,spec){
@@ -93,9 +95,12 @@ export async function crossing(root,load,spec){
  const wet=['stego','deino','spino','para'].includes(key);
  const level=key==='stego'?.075:key==='spino'?.245:.13;
  if(wet)ticks.push(shallows(root,spec.distance*.76,key==='stego'?1.62:4.85,key==='stego'?bz:.28,level));
+ let child=0;
  const fly=key==='micro',chase=key==='pachy';
  function animal(k,h,x,z,yaw,delay=0,steps=3,path=null,player=null){
    const {scene,animations}=models[k],model=copy(scene),actor=group(root,x,.003,z);
+   actor.userData.young=!!k;
+   const walk=k&&!path?trail(spec,child++):null;
    actor.add(model);model.scale.setScalar(h);
    const game=player===null?null:streamGame(player,bz,h,model);
    const mixer=new T.AnimationMixer(model),clip=animations[0];
@@ -115,12 +120,13 @@ export async function crossing(root,load,spec){
      actor.position.set(x+sin(yaw)*offset,.003,z+cos(yaw)*offset);
      actor.rotation.y=yaw;
      let phase=cycles;
+     if(walk)({phase,motion}=walk(actor,t,stride));
      if(game)({phase,motion}=game.position(actor,t));
      if(path){
        phase=path(actor,t,stride);motion=1;
        if(fly){shade.position.y=.009-actor.position.y;shade.material.opacity=.16}
      }
-     const idle=(steps?(age>=duration?age-duration:Math.min(0,t-delay)):t-delay)*.219;
+     const idle=(walk?t-delay:steps?(age>=duration?age-duration:Math.min(0,t-delay)):t-delay)*.219;
      game?.restore();
      mixer.setTime(clip.tracks[0].times[0]+(motion?phase:(idle%1+1)%1)*clip.duration);
      if(!fly){
@@ -132,17 +138,20 @@ export async function crossing(root,load,spec){
  }
  if(fly){
    for(let j=0;j<2;j++)animal(j,j?baby:height,0,0,0,0,0,(actor,t)=>{
-     const a=.64*t+2.5*j-.86;
-     actor.position.set(2.72*sin(a),1.49+.71*j+.4*cos(a*2),1.48*cos(a));
-     actor.rotation.set(.12*sin(a*2),Math.atan2(2.72*cos(a),-1.48*sin(a)),.28*sin(a),'YXZ');
+     const dive=(1-Math.cos(.84*t-.68*j))*.5;
+     const a=.64*t+2.5*j-.86+.24*sin(t-.7*j);
+     actor.position.set(2.72*sin(a),2.14+.68*j+.27*cos(a*2)-1.24*dive,1.48*cos(a));
+     actor.rotation.set(.12*sin(a*2),Math.atan2(2.72*cos(a),-1.48*sin(a)),.48*sin(a)+.21*sin(t*1.9),'YXZ');
      return t*.68+.28*j;
    });
  }else if(chase){
    for(let j=0;j<2;j++)animal(j,j?baby:height,0,0,0,0,0,(actor,t,stride)=>{
-     const a=.53*t-1.77*j+.65;
+     // A short feint, a catch-up sprint, then the leader pulls away.
+     const run=.53*t+.54*sin(.77*t-j*.93);
+     const a=run-1.77*j+.65;
      actor.position.set(1.79*sin(a),.003,1.28*cos(a));
-     actor.rotation.y=Math.atan2(1.79*cos(a),-1.28*sin(a));
-     return (1.55*.53*t+.128*(sin(2*a)-sin(1.3-3.54*j)))/stride;
+     actor.rotation.y=Math.atan2(1.79*cos(a),-1.48*sin(a)+.21*sin(t*1.9));
+     return (1.55*run+.128*(sin(2*a)-sin(1.3-3.54*j)))/stride;
    });
  }else{
    const line=['psitta','anky','para','spino'].includes(key);
@@ -151,7 +160,8 @@ export async function crossing(root,load,spec){
    if(key==='stego'){
      animal(1,baby,0,bz,0,0,0,null,0);
      animal(1,baby*.934,0,bz,0,0,0,null,1);
-   }else animal(1,baby,bx,bz,big?-.41:line?-1.29:1.24,key==='theri'?.85:.22,key==='theri'?0:big?2:4);
+   }else if(key==='maia')animal(1,baby,0,bz+1.36,-.2,0,0);
+   else animal(1,baby,bx,bz,big?-.41:line?-1.29:1.24,key==='theri'?.85:.22,key==='theri'?0:big?2:4);
    if(line||key==='sino'||key==='dilo'){
      const count=key==='psitta'?4:key==='para'?3:2;
      for(let j=1;j<count;j++)animal(1,baby*(1-.066*j),bx+(line?1:-1)*j*baby*2.04,bz-.19*j,line?-1.22:1.25,.22+j*.51,4);
@@ -161,7 +171,16 @@ export async function crossing(root,load,spec){
      for(let j=0;j<4;j++){
        const x=(j-1.5)*1.75,z=bz+.63*(j%2);
        const hatch=clutch(root,x,z);
-       ticks.push(t=>hatch((t+12-j*.86)%12));
+       const birth=1.1+j*2.1;
+       animal(1,baby*.68,x+.255,z,0,0,0,(actor,t)=>{
+         const emerge=ease((t-birth-.33)/1.22);
+         actor.visible=emerge>0;
+         actor.position.y=.085+.032*emerge;
+         actor.scale.setScalar(.01+.99*emerge);
+         actor.rotation.y=.52*sin(t*1.42+j);
+         return t*.22;
+       });
+       ticks.push(t=>hatch(t-birth));
        for(let n=0;n<6;n++){
          const a=tau*n/6;
          animal(1,baby*(.55+.09*sin(j*4+n)),x+.69*cos(a),z+.61*sin(a),-a-.48,.45*n+j,0);
