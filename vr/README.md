@@ -1,0 +1,76 @@
+# OTHER LIVES · VR project handoff
+
+[Open the VR collection](https://amysterling.org/VR) · [Ride the dinosaur Jeep](https://amysterling.org/vr/nursery/) · [Browse the 3D models](https://interactive-worlds-two.vercel.app/inventory/#families)
+
+**Start here if you’re taking over development.** This [VR directory](https://github.com/amyleesterling/amysterling/tree/main/vr) is the main home of OTHER LIVES. Explore the live tour, inspect the current code and check the asset inventory before replacing anything. The next priorities are dinosaur realism and a comfortable Jeep ride in WebXR.
+
+The goal is to feel present with a family of animals. Give the young soft, expressive faces and believable proportions. Use detailed, textured 3D meshes that hold up from every angle. Avoid cartoon faces, animals assembled from simple shapes and flat cutouts. Keep encounters peaceful, with no feeding or predation. A mother dipping her head toward a chick or an egg beginning to wobble can tell the whole story.
+
+## Where things live
+
+| Experience | Source and purpose |
+| --- | --- |
+| [VR collection](https://amysterling.org/vr/) | [index.html](index.html) and [worlds.js](worlds.js) switch among worlds. Keep the [neuroscience section](https://amysterling.org/vr/#brain) connected to [What Is a Brain?](https://whatisabrain.com/) for more interactives. |
+| [Little Giants](https://amysterling.org/vr/nursery/) | [nursery/](nursery/) contains the four-stop Jeep safari and [illustrated field guide](https://amysterling.org/vr/nursery/guide.html). |
+| [Moonlit Meadow](https://amysterling.org/vr/unicorn/) | [unicorn/](unicorn/) includes Raspberry Mango and Coco. |
+| [Cretaceous hatchling](https://amysterling.org/vr/cretaceous/) | [cretaceous/](cretaceous/) supplies the standalone encounter, shared Three.js files, T. rex family and nest. |
+| [On the Wing](https://interactive-worlds-two.vercel.app/) | [Interactive Worlds](https://github.com/amyleesterling/interactive-worlds) hosts the red-tailed tropicbird flight and supporting wildlife experiences. |
+| [First Light](https://interactive-worlds-two.vercel.app/safari/) and [Cheetahs & Cubs](https://interactive-worlds-two.vercel.app/safari/hide.html) | [Safari source](https://github.com/amyleesterling/interactive-worlds/tree/main/safari) contains the African safari, Jeep and cheetah hide. The African safari is a browser experience. |
+
+## How to play Little Giants
+
+**Meta Quest** — Open [the full tour](https://amysterling.org/vr/nursery/) in Quest Browser and choose **Enter VR**. Stay seated during the ride. Look down toward the dashboard, point at a control and press the trigger or pinch. Squeeze the controller grip to cycle viewpoints. Point at the ground and select the landing ring to teleport. Switch **Drive** to **Instant** for stationary travel.
+
+**Desktop and mobile** — Drag to look around from the Jeep. Tap or click the ground to move, then drag to orbit the family. Choose **Baby** for a close-up, **Side** for another angle or **Jeep** to return. Select **Next stop** to drive. The arrow keys also change stops. Open **How to play** to switch travel modes, hear narration or read the fossil notes.
+
+Each stop depicts a separate reconstructed habitat. Colors and family behavior are interpretations. Keep fossil evidence and artistic choices distinct in the notes.
+
+| Stop | Family | Models in the tour |
+| --- | --- | --- |
+| 1 | Corythoraptor mother and blue chick | [crest](nursery/assets/crest.glb) and [chick](nursery/assets/chick.glb) |
+| 2 | Ornithomimus mother and striped juvenile | [runner](nursery/assets/runner.glb) and [stripe](nursery/assets/stripe.glb) |
+| 3 | Triceratops mother and calf | [frill](nursery/assets/frill.glb) and [calf](nursery/assets/calf.glb) |
+| 4 | T. rex mother, baby and nest | [Shared assets](cretaceous/assets/). Choose **Hatch** to watch another baby emerge, then **Restart** to return to the first family. |
+
+## Development guide
+
+Serve the repository root so relative imports and shared assets resolve. No build step is required for this tour.
+
+```sh
+git clone https://github.com/amyleesterling/amysterling.git
+cd amysterling
+python3 -m http.server 8000
+```
+
+Open [the local tour](http://localhost:8000/vr/nursery/) and [the local collection](http://localhost:8000/vr/). Use an HTTPS deployment for headset testing. A headset’s localhost points to the headset itself.
+
+- [ride.js](nursery/ride.js) controls driving, camera positions, orbiting, teleportation, loading and transitions. [jeep.js](nursery/jeep.js) builds the cabin and [valley.js](nursery/valley.js) builds the landscape.
+- [families.js](nursery/families.js) defines the stops, poses, notes and rig measurements. The six Meshy GLBs are static downloads. The tour gives each one a four-bone rig at runtime for breathing, nodding and tail motion. Refit the landmarks if the geometry changes. [animals.js](cretaceous/animals.js) supplies the T. rex hatchling and nest behavior.
+- [enter.js](enter.js) handles WebXR entry. [cockpit.js](nursery/cockpit.js) handles the in-world dashboard, controller rays, grip and pinch input. Keep the immersive controls usable without desktop overlays.
+- Preserve realistic scale and grounded feet. Inspect limbs, folded wings, joints, posture, eyes and faces from both sides, front and rear. Check every close-up for clipping. Improve blinking, weight shifts and affectionate interactions as the rigs evolve.
+- Keep browser, touch and Quest controls working together. Retain instant travel and avoid forced head turns. Profile texture memory, draw calls, geometry and frame rate on Quest before increasing scene complexity.
+
+### Asset inventory and Meshy
+
+Maintain the [visual inventory](https://interactive-worlds-two.vercel.app/inventory/#families) in [Interactive Worlds](https://github.com/amyleesterling/interactive-worlds/tree/main/inventory). Include thumbnails, source links, licensing, rig and animation status, and missing assets. Preserve third-party credits, including the AnimalAnimator.com T. rex attribution and CC BY 4.0 license in the tour.
+
+[The Animal Game](https://github.com/amyleesterling/the-animal-game) holds the GitHub Actions setup for Meshy. The [tagged generation workflow](https://github.com/amyleesterling/the-animal-game/tree/little-giants-meshes-v1) contains the six references and generation script. The workflow reads the GitHub environment secret named `MESHY_API_KEY`. Keep the key in GitHub Actions and out of browser code, commits, logs and chat.
+
+**Dinosaur budget at handoff** — Six textured models cost 30 Meshy credits each, totaling **180 of 500** approved credits. That left **320** for dinosaur generation at handoff. Check later runs and update this record before spending more. This figure is separate from Raspberry Mango and does not represent the account balance.
+
+### Test and release
+
+1. Test the standalone tour and the embedded collection in desktop and phone layouts. Drive through all four stops, switch to instant travel, try all viewpoints, teleport, orbit, hatch the egg and restart.
+2. Check VR entry and exit, dashboard readability, trigger, grip, hand pinch, teleport accuracy, seated height and motion comfort on a physical Quest. Report simulated input separately.
+3. Commit focused changes, preserve working experiences and deploy the appropriate repository. The main site publishes from `main` through GitHub Pages. Verify the public page, model downloads and interactions, then share clickable test links.
+
+**Last verified at the original Jeep release** — Chromium passed desktop and mobile-sized checks. Simulated WebXR controller and pinch events passed. Physical Quest performance, hand tracking and comfort still need testing.
+
+## Roadmap
+
+1. Improve dinosaur animation, anatomy, faces, vegetation and lighting.
+2. Refine the Jeep ride, teleportation and headset comfort.
+3. Build Puffin Airport.
+4. Expand Cheetahs & Cubs.
+5. Expand the magical unicorn world.
+6. Develop additional wildlife ecosystems and keep the VR collection and inventory current.
