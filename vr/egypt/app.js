@@ -1,4 +1,4 @@
-import {show,move,enterVR,inVR,sphinxView} from './world.js?v=4';
+import {show,move,enterVR,inVR,sphinxView} from './world.js?v=5';
 const $=id=>document.getElementById(id), body=document.body
 const icon=(path,size=22,view=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 '+view+' '+view+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
 const arrow=icon('M3 12H21M14 5L21 12L14 19')
@@ -20,7 +20,7 @@ const scenes=[
 [0,'Maker Station','Tap the dial to land in Giza’s market. The king is waiting at the palace.','To the market'],
 [1,'The Grand Gallery','Hold the arrows to walk. Look up at the seven stone steps.','King’s Chamber'],
 [1,'King’s Chamber','Khufu’s walls were plain. Tap the coffer, or turn right for a display of possible burial gifts.','Back to the market'],
-[2,'The Great Sphinx','Drag to look around. Walk with the arrows or jump to a view.','Enter the pyramid'],
+[2,'The Great Sphinx','Tap Face for a close look. Explore the temple and the path between the paws.','Enter the pyramid'],
 [3,'An audience with Menkaure','The king’s scribe is recording a delivery. Can you find him?','Visit the Nile','court',[
 [51,40,'King Menkaure','The headcloth is called a nemes. A statue of Menkaure and a royal woman inspired this imagined audience.'],
 [64,32,'A royal woman','A close-fitting dress and a long wig appear on the paired statue from Giza. The woman’s identity is uncertain.'],
@@ -109,6 +109,7 @@ async function go(n){
 for(const [id,d] of [['forward',1],['reverse',-1]]){
  let b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);move(d)};b.onlostpointercapture=()=>move(0)
 }
-if(new URLSearchParams(location.search).get('stop')==='sphinx')go(4)
+const landing={sphinx:4,market:8,palace:6}[new URLSearchParams(location.search).get('stop')]
+if(Number.isInteger(landing))go(landing)
 window.addEventListener('keydown',e=>{if($('note').open||inVR())return;if(e.key==='Escape')go(0);if(e.key==='Enter'&&e.target===body)next()})
 for(const img of ['court','market','nile']){const a=new Image();a.src=img+'.webp'}

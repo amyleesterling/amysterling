@@ -1,4 +1,5 @@
-import {carve} from './sphinx.js?v=1'
+import {gathering} from './people.js?v=1'
+import {carve} from './sphinx.js?v=2'
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
 let exitZone,renderer,scene,cam,rig,controller,mode,advance,inspect,walk=0,yaw=0,pitch=0,drag,then=0,dirty=true,seed=1,blocked=[],limits,items=[],floorY=()=>0,portal,panel
@@ -112,44 +113,108 @@ function lamp(x,y,z){
  oval('fire',x,y+1.22,z,.05,.14,.05);light(x,y+1.4,z,6,4);ao(x,y,z,.75,.75)
  pick(x,y+.67,z,.44,1.4,.44,'Light in the dark','These lamps are visitor lighting for the time machine. The pyramid did not have windows to light the way.')
 }
+function desertSky(){
+ const sky=new T.Mesh(new T.SphereGeometry(243,40,24),new T.ShaderMaterial({
+  side:T.BackSide,depthWrite:false,uniforms:{skyMap:{value:texture('sky.webp')}},
+  vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;}',
+  fragmentShader:`varying vec3 dir; uniform sampler2D skyMap;
+  void main(){
+    vec3 n=normalize(dir);
+    float az=atan(n.x,n.z);
+    vec2 uv=vec2(az*.159155+.752,asin(clamp(n.y,-1.,1.))*.31831+.5);
+    vec3 c=textureLod(skyMap,uv,0.5).rgb;
+    c=mix(vec3(1.,.68,.39),c*vec3(.85,1.11,1.23),smoothstep(-.06,.41,n.y));
+    c+=vec3(1.,.59,.26)*pow(max(0.,dot(n,normalize(vec3(-.92,.42,.58)))),18.)*.34;
+    gl_FragColor=vec4(c,1.);
+    #include <colorspace_fragment>
+  }`
+ }))
+ scene.add(sky)
+}
+function limestone(){
+ if(cache.lion)return cache.lion
+ const m=new T.MeshStandardMaterial({color:0xfff4de,map:texture('limestone.jpg'),vertexColors:true,bumpMap:texture('limestone.jpg'),bumpScale:.085,roughness:.92,side:T.DoubleSide})
+ m.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+   if(p.y>11.0){
+     #include <normal_fragment_maps>
+   }
+  `)
+  shader.uniforms.strata={value:texture('blocks.webp')}
+  shader.vertexShader='varying vec3 localRock;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n localRock=position;')
+  shader.fragmentShader='varying vec3 localRock; uniform sampler2D strata;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   vec3 p=localRock;
+   vec2 uv=vec2(p.x*.68+p.z*.81,p.y+.036*sin(p.x*2.)+.028*sin(p.z*2.));
+   vec3 large=texture2D(map,uv*.165).rgb;
+   vec3 small=texture2D(map,uv*.66).rgb;
+   vec3 beds=texture2D(strata,uv*vec2(.11,.22)).rgb;
+   float face=smoothstep(9.,14.,p.y);
+   vec3 detail=(large+small*.64)*.61;
+   detail*=mix(.56+beds*vec3(2.1,2.5,3.2),vec3(1.075),face);
+   float variation=clamp((large.r-.45)*1.2,-.35,.43);
+   detail*=1.+variation*(1.-.62*face);
+   diffuseColor.rgb*=detail;`)
+ }
+ return cache.lion=m
+}
 const viewpoints=[
- ['Front',0,39,0,.145],
+ ['Face',12,19,.628,.115],
+ ['Front',0,40,0,.21],
  ['Paws',0,14,0,.79],
- ['Side',50,1,1.36,.055],
- ['Tail',24,-64,2.42,.1]
+ ['Side',50,1,1.36,.065],
+ ['Tail',24,-64,2.42,.1],
+ ['Temple',7,29,-2.73,.05]
 ]
 let viewIndex=0
 export function sphinxView(i){
  if(mode!=='sphinx')return
  viewIndex=i
  const [,x,z,turn,tilt]=viewpoints[i]
- rig.position.set(x,0,z);yaw=turn;pitch=tilt;rig.rotation.y=inVR()?yaw:0
- drag=null;walk=0;keys.clear();dirty=true
+ rig.position.set(x,i===0?11.8:0,z);yaw=turn;pitch=tilt;rig.rotation.y=inVR()?yaw:0
+ drag=null;walk=0;keys.clear();lens();dirty=true
 }
 function plateau(){
  mode='sphinx';limits=[-51,51,-68,58]
- const sun=new T.DirectionalLight(0xffe0ac,3.59)
- sun.position.set(-68,41,33);sun.target.position.set(0,0,-9)
+ const sun=new T.DirectionalLight(0xffe4bc,4.03)
+ sun.position.set(-55,38,48);sun.target.position.set(0,0,-9)
  sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-54,right:54,bottom:-44,top:44,near:1,far:162})
  sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00018;sun.shadow.normalBias=.043
- scene.add(sun,sun.target,new T.HemisphereLight(0xfff6f0,0xffcb91,1.04))
- scene.fog=new T.FogExp2(0xffdfb1,.0056)
- const sky=new T.Mesh(new T.SphereGeometry(212,40,24),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,
-  vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 dir;
-  void main(){
-    vec3 n=normalize(dir);
-    vec3 c=mix(vec3(1.,.799,.538),vec3(.065,.321,.575),smoothstep(-.06,.55,n.y));
-    float v=max(0.,dot(n,normalize(vec3(-53.,44.,48.))));
-    c+=vec3(1.,.8,.53)*(.34*pow(v,12.)+1.2*pow(v,150.)+4.*pow(v,5400.));
-    gl_FragColor=vec4(c,1.);
-    #include <colorspace_fragment>
-  }`
- }))
- scene.add(sky)
- const m=cache.lion??=new T.MeshStandardMaterial({color:0xfff6dd,map:texture('limestone.jpg'),vertexColors:true,bumpMap:texture('limestone.jpg'),bumpScale:.14,roughness:.94,side:T.DoubleSide})
+ scene.add(sun,sun.target,new T.HemisphereLight(0xfff1df,0xffbe86,.89))
+ scene.fog=new T.FogExp2(0xffdfb1,.0050)
+ desertSky()
+ const m=limestone()
  const monument=new T.Mesh(carve(),m);monument.castShadow=monument.receiveShadow=true;scene.add(monument)
+ // The base of the quarry, with stores and an unfinished court on the eastern terrace.
+ for(let j=0;j<12;j++){
+   let x=(j-5.5)*3.9
+   for(let n=0;n<3;n++){
+     box('stone',x,.62+n*1.23,52,3.885,1.22,3.86)
+   }
+ }
+ block(0,52,47,4)
+ for(let s of [-1,1]){
+   for(let j=0;j<6;j++){
+     const x=s*(10+2.8*j),h=j<4?5.6:2.5
+     box('granite',x,h/2,47,1.73,h,1.73)
+     block(x,47,1.73,1.73)
+     if(j<3)box('granite',x+s*1.4,6.12,47,2.81,1.04,1.76)
+   }
+   for(let j=0;j<5;j++){
+     for(let k=0;k<2;k++)box('stone',s*(23.3+k*.9),.38+k*.76,22-j*3.8,3.68,.75,3.78)
+   }
+   block(s*23.7,14.4,4.6,19)
+ }
+ for(let i=0;i<8;i++){
+   box('granite',-34,3,37-i*4,1.88,6,1.88)
+   box('granite',-34,6.62,37-i*4,1.99,1.26,4.01)
+ }
+ block(-34,23,2,30)
+ box('granite',-40,3.3,23,6,6.6,34);block(-40,23,6,34)
+ // Shallow paved causeway and dusty threshold
+ for(let j=0;j<13;j++)for(let i=0;i<13;i++){
+   const x=i*3.23-19.34+(j%2)*1.62,z=28.35+j*1.7
+   box('stone',x,-.09,z,3.21,.19+rand()*.029,1.68)
+ }
  block(0,-21,15.8,53);block(0,-47,13,2);block(0,-38,19.4,16);block(0,-8,17.2,18)
  box('sand',0,-.21,-8,300,.4,300)
  box('rock',0,.22,3.18,12,.46,5.2);ao(0,0,-21,33,98);ao(0,0,1,21,25)
@@ -174,14 +239,29 @@ function plateau(){
    const x=rand()*110-55
    box('rock',x,1.44,-75-rand()*6,12,4+rand()*4,12)
  }
- for(let [x,z,r] of [[-9,-151,77],[104,-170,71],[-111,-107,42]]){
+ for(let [x,z,r] of [[-130,-144,103],[37,-177,89],[-220,-66,46]]){
    shape(new T.ConeGeometry(r,r*.94,4).rotateY(PI/4),'plaster',x,r*.47-2,z)
  }
- for(let j=0;j<195;j++){
+ for(let j=0;j<145;j++){
    let x=rand()*92-46,z=rand()*108-60,r=.035+rand()**3*.34
-   oval('stone',x,-.005,z,r*1.5,r*.57,r,rand()*PI)
+   if(z>26&&z<52&&Math.abs(x)<21)continue;oval('stone',x,-.005,z,r*1.5,r*.57,r,rand()*PI)
  }
- pick(0,15,0,9.8,10.5,8.6,'The face of the Sphinx','This reconstruction restores the nose and striped royal headcloth. The ancient face was carved from the plateau itself.')
+ // Groups are set outside the central walking line.
+ gathering(scene,[
+   [8.85,28.4,1.1,.99,'official',0],[1,30.55,.92,.97,'woman',1],[2,31,-2.4,1.01,'official',2],
+   [10.3,28.15,-1.12,.93,'bearer',1],[13.32,28.67,-1.19,1,'porter',2],
+   [-5.3,31.2,2.86,1.02,'porter',1],[-12,29.4,-1.11,.96,'bearer',2],
+   [-17,20.8,1.2,1.03,'official',3],[-16,20.3,-.9,1,'porter',2],
+   [-21,41,2.27,.97,'woman',0],[-20,40,-.89,.98,'bearer',3],
+   [14,44,.25,.99,'official',2],[14.9,45,-2,1,'porter',1]
+ ],ao,block,pick)
+ for(const [x,z] of [[12,29],[-8,32],[17,40],[-16,44],[18,11],[-23,34]]){
+   pot(x,.035,z,1.14,0);pot(x-.66,.035,z+.3,.69,3);pot(x+.72,.035,z+.42,.63,4)
+   block(x,z,1.78,1)
+ }
+ pick(0,3.3,49.5,49,6.6,6.9,'The unfinished temple','Builders used blocks from the Sphinx quarry to make a temple in front of the lion. They left it unfinished. We have no clear evidence that priests held regular ceremonies here in Menkaure’s time.')
+ pick(-34,3,23,2,6,31,'Khafre’s Valley Temple','A causeway led uphill from the valley temple to Khafre’s pyramid complex. The builders’ settlement lay farther south.')
+ pick(0,15,0,9.8,10.5,8.6,'The face of the Sphinx','The builders carved the face from the rock of the plateau. Look for the royal headcloth and cobra. We imagined the missing details, including the shape of the nose.')
  for(let s of [-1,1])pick(5.9*s,1.9,15,5.6,3.8,22,'Lion paws','Walk between the paws and look up. The head rises about 20 metres above the quarry floor.')
  pick(0,4,-21,16,8,52,'A stone lion','Head to tail, the Sphinx and its extended forelegs measure about 73 metres. The rock layers wear away at different rates.')
 }
@@ -261,7 +341,7 @@ function palm(x,z){
 }
 function court(){
  exitZone=({x,z})=>Math.abs(x)<2.3&&z<-25.25
- sunny();limits=[-5.45,5.45,-29.2,-1]
+ sunny();desertSky();limits=[-5.45,5.45,-29.2,-1]
  box('sand',0,-.17,-14,110,.28,110);box('floor',0,-.12,-15,12,.24,30)
  const wall=(x,z,w,d)=>{
  box('red',x,.44,z,w,.88,d);box('black',x,.92,z,w,.075,d);box('plaster',x,2.49,z,w,3.03,d);block(x,z,w,d)
@@ -294,6 +374,11 @@ function court(){
  box('red',0,.01,-22,2.3,.02,9)
  for(let s of [-1,1])for(let j=0;j<3;j++)box(j===1?'black':'cedar',s*(.92+.072*j),.026,-22,.06,.01,9)
  table(2.9,-8);for(let i=0;i<3;i++)pot(2.2+.69*i,.85,-8,.68,i+1)
+ gathering(scene,[
+   [2.18,-10.94,2.69,.98,'official',3],[-2.95,-13.2,.6,.97,'woman',1],
+   [-2.11,-18.53,2.9,1.02,'porter',2],[2.2,-22,-1.13,1,'official',0],
+   [-1.79,-24.67,1.14,.95,'woman',3]
+ ],ao,block,pick)
  table(-3.16,-8);box('cedar',-3,.89,-8,.56,.08,.27);rod('wood',-3,1.037,-8,.07,.25)
  for(let a=-3;a<=3;a++)box('cedar',-3+a*.08,1.17+a*a*.012,-8,.088,.07,.22,0,0,.28*a)
  pick(-3,1.1,-8,.65,.5,.35,'Wooden headrest','A curved support cradled the head during sleep. Some headrests were beautifully carved.')
@@ -334,7 +419,14 @@ function palaceGate(){
  exitZone=({x,z})=>Math.abs(x)<1.5&&z<-22.2
 }
 function market(){
- sunny();limits=[-3.55,3.55,-23,-1];palaceGate()
+ sunny();desertSky()
+ gathering(scene,[
+  [-1.16,-7.82,1.36,1.01,'porter',2],[1.36,-9.26,-1.74,.96,'woman',3],
+  [-1.42,-11.27,2.74,.98,'woman',0],[-1.17,-12.4,-.09,1,'official',1],
+  [1.18,-14.93,-.56,.94,'bearer',1],[1.13,-18.03,-2.3,1.04,'porter',0],
+  [-.92,-19.72,.8,1.01,'official',2]
+ ],ao,block,pick)
+ limits=[-3.55,3.55,-23,-1];palaceGate()
  box('sand',0,-.16,-14,240,.32,240)
  shape(new T.ConeGeometry(40,40,4).rotateY(PI/4),'stone',-2,19,-88)
  for(let s of [-1,1]){
@@ -398,13 +490,18 @@ function station(end){
  pick(0,1.25,-3,1,1,.3,'Sun dial','',advance)
  panelText(end?'MAKER STATION':'GIZA   /   2500 BCE',0,.67,-2.68,1.15,.25)
 }
+function lens(){
+ const portrait=cam.aspect<.85
+ cam.fov=mode==='sphinx'?(viewIndex===0?(portrait?41:30):viewIndex===-1?(portrait?49:40):viewIndex===1?(portrait?63:52):viewIndex===3?(portrait?83:65):portrait?79:66):(portrait?79:66)
+ cam.updateProjectionMatrix()
+}
 function resize(){
- cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.85?79:66;cam.updateProjectionMatrix()
+ cam.aspect=innerWidth/innerHeight;lens()
  renderer.setSize(innerWidth,innerHeight);dirty=true
 }
 function choose(){
  const hits=ray.intersectObjects(items,false)
- if(inVR()&&mode==='sphinx'&&ray.ray.direction.y>=-.28){sphinxView((viewIndex+1)%4);return}
+ if(inVR()&&mode==='sphinx'&&ray.ray.direction.y>=-.28){sphinxView((viewIndex+1)%6);return}
  if(hits.length){
  const {fn,title,desc}=hits[0].object.userData
  if(fn)fn()
@@ -449,6 +546,7 @@ function init(){
  renderer.setAnimationLoop(frame)
 }
 function travel(dx,dz){
+ if(mode==='sphinx'&&viewIndex===0){sphinxView(1);return}
  let n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.1)),p=rig.position
  const valid=(x,z)=>x>=limits[0]&&x<=limits[1]&&z>=limits[2]&&z<=limits[3]&&!blocked.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)
  for(let i=0;i<n;i++){if(valid(p.x+dx/n,p.z))p.x+=dx/n;if(valid(p.x,p.z+dz/n))p.z+=dz/n}
@@ -493,12 +591,12 @@ export async function show(n,[area,title,tip,label,img],next,note){
  if(n===1||n===10)station(n===10)
  if(n===2)gallery()
  if(n===3){king();yaw=1.54;pitch=-.06}
- if(n===4){plateau();x=cam.aspect<.85?11:24;z=cam.aspect<.85?42:35;yaw=cam.aspect<.85?.32:.554;pitch=.118;viewIndex=0}
+ if(n===4){plateau();x=cam.aspect<.85?17:25;z=cam.aspect<.85?40:36;yaw=cam.aspect<.85?.464:.805;pitch=cam.aspect<.85?.145:.151;viewIndex=-1}
  if(n===6)court()
  if(n===8){market();pitch=.004}
  bake()
  }
- rig.position.set(x,floorY(z),z);rig.rotation.y=inVR()?yaw:0
+ lens();rig.position.set(x,floorY(z),z);rig.rotation.y=inVR()?yaw:0
  if(!inVR())cam.position.set(0,1.58,0)
  else if(!img){const hud=panelText('Grip   /   '+label,0,.92,-1.85,1.02,.16);rig.add(hud);hud.name='xrHint'}
  renderer.shadowMap.needsUpdate=true;dirty=true
