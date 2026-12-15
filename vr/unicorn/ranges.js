@@ -1,3 +1,4 @@
+import {stride} from './gait.js?v=stud1';
 import * as T from 'three';
 import {V,batch,add,halo,TAU,rand} from '../cretaceous/field.js';
 
@@ -160,9 +161,11 @@ export function excursion(friend){
    route.getPointAt(u,m);route.getPointAt(Math.min(1,u+.006),ahead);route.getPointAt(Math.max(0,u-.006),behind);
    const y=hill(m.x,m.z)+.012,dy=hill(ahead.x,ahead.z)-hill(behind.x,behind.z);
    f.yaw=Math.atan2(ahead.x-behind.x,ahead.z-behind.z);
-   f.pivot.rotation.set(-Math.atan2(dy,ahead.distanceTo(behind)),f.yaw,0,'YXZ');
-   const cycle=age*3.5/(f.pony.stride*2.39);
-   m.y=y+.053*Math.max(0,sin(cycle*TAU));f.shade.visible=false;
+   const dx=.28*cos(f.yaw),dz=-.28*sin(f.yaw);
+   const bank=Math.atan2(hill(m.x+dx,m.z+dz)-hill(m.x-dx,m.z-dz),.56);
+   f.pivot.rotation.set(-Math.atan2(dy,ahead.distanceTo(behind)),f.yaw,bank,'YXZ');
+   const cycle=age*3.5/(f.pony.height*stride(1));
+   m.y=y;f.shade.visible=false;
    f.pony.update(age,{walk:1,cycle,tuck:0,graze:0,bow:0,turn:0,run:1});
    return u>=1;
  };

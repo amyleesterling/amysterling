@@ -1,14 +1,14 @@
-import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=royal1';
+import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=stud1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=royal1';
-import {herd} from './herd.js?v=royal1';
-import {loadMeshyUnicorn} from './meshy-unicorn.js?v=vale1';
-import {raspberry} from './raspberry.js?v=royal1';
+import {kingdom} from './kingdom.js?v=stud1';
+import {herd} from './herd.js?v=stud1';
+
+import {raspberry} from './raspberry.js?v=stud1';
 import {offerVR} from '../enter.js';
 
-import {places,friends} from "./atlas.js?v=royal1";
-import {chimes} from "./chimes.js?v=royal1";
+import {places,friends} from "./atlas.js?v=stud1";
+import {chimes} from "./chimes.js?v=stud1";
 import {habitat,flight,landing} from "./habitats.js";
 import {V,texture} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
@@ -56,7 +56,7 @@ const params=new URLSearchParams(location.search);
 let tour=null,selected=0,place,pair,world,animate,detail,busy=false,zoom=0,lens=1,walk=false,ride=false,fly=-40,found=false;
 try{found=localStorage.getItem('vale.daisy')==='yes'}catch{}
 const current=()=>pair.friends[selected];
-const art=k=>k==='meadow'?'kingdom':k;
+const art=k=>k==='meadow'?'highvale':k;
 const xr=()=>r.xr.isPresenting;
 function message(s,seconds=4){$('p').textContent=s;notice=t+seconds}
 function idle(){
@@ -127,17 +127,18 @@ async function visit(key,friend){
  const next=new T.Group(),data=places[key],ids=data.residents;
  $('nav').hidden=true;message('Travelling to '+data.name+'…',Infinity);
  try{
-   const [ponies,day,moon,grass,tree,rocks,gem,props]=await Promise.all([
-     Promise.all(ids.map(id=>id==='coco'?loadMeshyUnicorn('assets/coco.glb'):raspberry(loader,id))),
+   const [ponies,day,moon,grass,tree,rocks,gem,props,reverse]=await Promise.all([
+     Promise.all(ids.map(id=>raspberry(loader,id==='coco'?'cococurl':id==='raspberry'?'sunberry':id))),
      textures.loadAsync('assets/'+art(key)+'.webp'),
      ['meadow','sky'].includes(key)?textures.loadAsync('../cretaceous/assets/moonrise.png'):null,
-     textures.loadAsync(key==='frost'?'assets/snow.webp':key==='court'?'assets/turf.webp':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
+     textures.loadAsync(key==='frost'?'assets/snow.webp':['court','meadow'].includes(key)?'assets/turf.webp':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
      key==='grove'?loader.loadAsync('../nursery/assets/magnolia.glb'):null,
      ['grove','sky'].includes(key)?loader.loadAsync('../nursery/assets/rock_moss_set_01.glb'):null,
-     ['grotto','sky'].includes(key)?textures.loadAsync('assets/gem.webp'):null,loadRange(loader,key)
+     ['grotto','sky'].includes(key)?textures.loadAsync('assets/gem.webp'):null,loadRange(loader,key),
+     textures.loadAsync('assets/'+(key==='meadow'?'kingdom':key==='grove'?'court':key==='court'?'highvale':key+'-back')+'.webp')
    ]);
-   for(const tex of [day,moon,grass])if(tex)tex.colorSpace=T.SRGBColorSpace;
-   const land=kingdom(next,day,moon||day,grass,key,low||xr());
+   for(const tex of [day,moon,grass,reverse])if(tex)tex.colorSpace=T.SRGBColorSpace;
+   const land=kingdom(next,day,moon||day,grass,key,low||xr(),reverse);
    const extras=habitat(next,key,tree,rocks,gem,grass);
    const weather=props?range(next,key,props,low||xr()):null;
    const residents=herd(next,ponies,ids,sound,found,props);

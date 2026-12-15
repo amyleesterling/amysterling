@@ -1,7 +1,8 @@
-import {pastry,crown} from './crown.js?v=royal1';
+import {stride} from './gait.js?v=stud1';
+import {pastry,crown} from './crown.js?v=stud1';
 import * as T from 'three';
-import {V,shadow,Garden,TAU} from '../cretaceous/field.js';
-import {cloud} from './kingdom.js?v=royal1';
+import {V,shadow,Garden,TAU,halo} from '../cretaceous/field.js';
+import {cloud} from './kingdom.js?v=stud1';
 
 const {sin,cos,PI}=Math,{smoothstep:s,clamp,damp}=T.MathUtils;
 const pulse=(x,a,b,c,d)=>s(x,a,b)-s(x,c,d);
@@ -19,10 +20,15 @@ function apple(scene,spec){
  stem.build(fruit);scene.add(fruit);return fruit;
 }
 
-import {friends as book} from './atlas.js?v=royal1';
-import {flightFeathers,spell} from './magic.js?v=royal1';
+import {friends as book} from './atlas.js?v=stud1';
+import {flightFeathers,spell} from './magic.js?v=stud1';
 
 export function herd(scene,ponies,ids,sound,found,props){
+ const contacts=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({
+   color:0x241731,transparent:true,depthWrite:false,opacity:.68,map:halo([[0,1],[.42,.67],[1,0]])
+ }),ponies.length*4);
+ const spot=new T.Object3D();spot.rotation.x=-Math.PI/2;
+ contacts.frustumCulled=false;scene.add(contacts);
  const path=new T.CatmullRomCurve3(Array.from({length:32},(_,i)=>{
    const a=i*TAU/32-.63;return V(2.52*sin(a),0,-5+1.72*cos(a));
  }),true);
@@ -39,11 +45,10 @@ export function herd(scene,ponies,ids,sound,found,props){
  const friends=ponies.map((pony,i)=>{
    const pivot=new T.Group();scene.add(pivot);pivot.add(pony.root);
    const id=ids[i],spec=book[id],small=id==='coco'||spec.baby||spec.mini;
-   if(id==='coco'){pony.root.scale.setScalar(.58);pony.root.rotation.y=-PI/2;pony.height=1.6;pony.stride=.4;pony.mouth=pony.rig.mouth}
    const snack=apple(scene,spec);
    if(id==='briar')snack.children[0].scale.set(.8,1.3,.8);
    if(id==='raspberry')snack.children[0].scale.set(.85,1.19,.82);
-   return {id,spec,pony,pivot,i,shade:shadow(scene,0,.004,0,small?1.15:1.56,small?1.64:3.12,.72),
+   return {id,spec,pony,pivot,i,feet:pony.meshes[0].skeleton.bones.filter(b=>b.name.endsWith('_Hoof')),shade:shadow(scene,0,.004,0,small?1.15:1.56,small?1.64:3.12,.72),
     spray:cloud(scene),landing:cloud(scene),from:V(),to:V(),snack,
     greeting:-30,flight:-30,eating:-30,pet:-30,cast:-30,cycle:0,pace:0,
     distance:i*length*.5,royal:id==='sprinkles'?crown(pony,props.duckling):null,hidden:id==='thistle'&&!found,fx:spell(scene,id,spec),
@@ -81,6 +86,7 @@ export function herd(scene,ponies,ids,sound,found,props){
    sound.sing(f.pivot.position,f.spec.pitch,kind==='pet'?(f.id==='prism'?[1,1.25,1.5,2,2.5]:[1,1.5,2]):kind==='jump'?[1,2]:[1,1.25],.095);
  }
  function tick(t,dt,target,night,rider=-1){
+   contacts.count=0;
    const groupTime=t-social,meet=groupTime<8&&rider<0;
    if(t>=next&&rider<0){
      const count=friends[1]?.hidden?1:friends.length;
@@ -124,7 +130,7 @@ export function herd(scene,ponies,ids,sound,found,props){
      const cuddle=meet?pulse(groupTime,2.22,3.48,4.47,5.54):0;
      if(meet){
        const sign=i?-1:1;
-       const reach=({pip:.69,solstice:1.73,mallow:1.14,sprinkles:.89})[id]??(id==='briar'?1.36:id==='thistle'?.61:id==='coco'?.73:1.21);
+       const reach=({pip:.69,solstice:1.73,mallow:1.14,sprinkles:.89,raspberry:1.255,coco:.84})[id]??(id==='briar'?1.36:id==='thistle'?.61:id==='coco'?.73:1.21);
        const along=delta;
        along.subVectors(friends[1].origin,friends[0].origin).normalize();
        heading.copy(along).multiplyScalar(sign);
@@ -134,26 +140,30 @@ export function herd(scene,ponies,ids,sound,found,props){
      }
      const pace=meet||t-f.reveal<2.8?Math.min(1.18,Math.hypot(prev.x-pivot.position.x,prev.z-pivot.position.z)/Math.max(.001,dt)):f.pace;
      const run=s(pace,.83,1.93);
-     f.cycle+=dt*pace/(pony.stride*(1+run*1.39));
+     f.cycle+=dt*pace/(pony.height*stride(run));
      const walk=Math.min(1,pace/.42)*(1-pulse(j,.37,.68,2.04,2.41));
      f.yaw=yaw;
-     pivot.rotation.set(-.31*sin(phase*TAU),yaw,.028*walk*sin(TAU*f.cycle),'YXZ');
-     const squat=pulse(j,.18,.45,.49,.65)+pulse(j,2.1,2.26,2.29,2.49);
-     pivot.position.y=lift*(pony.height*.69)-.054*squat+run*.055*Math.max(0,sin(TAU*f.cycle));
+     pivot.rotation.set(-.31*sin(phase*TAU),yaw,0,'YXZ');
+
+     pivot.position.y=lift*(pony.height*.69);
      if(id==='nereid')pivot.position.y+=.38+.19*sin(t*1.8);
      if(f.wings)f.wings(t,lift);
-     shade.position.set(pivot.position.x,.004,pivot.position.z);shade.rotation.z=yaw;
+     shade.position.set(pivot.position.x,.001,pivot.position.z);shade.rotation.z=yaw;
      shade.material.opacity=.67-.51*lift;
      if(j<1.7)f.to.copy(pivot.position);
      f.spray(id==='coco'&&t-f.pet<2.15?pivot.position:f.from,id==='coco'?Math.min(j,t-f.pet):j,night);
      f.landing(f.to,j-1.54,night);
-     if(id!=='coco'){
-       const turn=Math.atan2(target.x-pivot.position.x,target.z-pivot.position.z)-yaw;
-       pony.update(t,{walk,cycle:f.cycle,tuck,graze:Math.max(graze,(id==='briar'?.71:id==='solstice'?.63:id==='sprinkles'?.73:0)*cuddle),
+     const turn=Math.atan2(target.x-pivot.position.x,target.z-pivot.position.z)-yaw;
+     pony.update(t,{walk,cycle:f.cycle,tuck,track:meet||moving||id==='nereid'?null:pivot,mirror:id==='raspberry'?-1:1,graze:Math.max(graze,(id==='briar'?.71:id==='solstice'?.63:id==='sprinkles'?.73:id==='raspberry'?.66:0)*cuddle),
          bow:bow+.12*cuddle,run,pet,turn:clamp(Math.atan2(sin(turn),cos(turn)),-.46,.46)*(.21+.77*bow)*(1-touch)});
-     }else{
-       pony.update(t,{cycle:f.cycle,trot:walk,tuck,eat:graze,excitement:bow+pet});
-       pony.trackViewer(target,dt,{walking:walk>.4});pony.rig.head.rotation.z-=bow*.25;
+     if(id!=='nereid'&&!(moving&&['sprinkles','solstice','lark'].includes(id))){
+       for(const bone of f.feet){
+         bone.getWorldPosition(spot.position);
+         const size=pony.height*.195*(1-s(spot.position.y/pony.height,.047,.116));
+         if(size<.001)continue;
+         spot.position.y=.005;spot.scale.set(size,size,1);spot.updateMatrix();
+         contacts.setMatrixAt(contacts.count++,spot.matrix);
+       }
      }
      const bite=pulse(feed,.14,1.19,2.28,3.46);
      snack.visible=bite>.005;
@@ -166,6 +176,7 @@ export function herd(scene,ponies,ids,sound,found,props){
      f.royal?.(t,t-f.cast);
      f.fx(t-f.cast,mouth);
    }
+   contacts.instanceMatrix.needsUpdate=true;
  }
  return {friends,tick,action,get bond(){return bond},flight:t=>Math.max(...friends.map(f=>pulse(t-f.flight,0,.77,1.91,2.85)))};
 }
