@@ -1,10 +1,12 @@
+import {pastry,crown} from './crown.js?v=royal1';
 import * as T from 'three';
 import {V,shadow,Garden,TAU} from '../cretaceous/field.js';
-import {cloud} from './kingdom.js?v=valley2';
+import {cloud} from './kingdom.js?v=royal1';
 
 const {sin,cos,PI}=Math,{smoothstep:s,clamp,damp}=T.MathUtils;
 const pulse=(x,a,b,c,d)=>s(x,a,b)-s(x,c,d);
 function apple(scene,spec){
+ if(spec.food==="doughnut"){const d=pastry(spec.color);scene.add(d);return d}
  const fruit=new T.Group();
  const profile=Array.from({length:17},(_,i)=>{
    const a=i*PI/16;
@@ -17,10 +19,10 @@ function apple(scene,spec){
  stem.build(fruit);scene.add(fruit);return fruit;
 }
 
-import {friends as book} from './atlas.js';
-import {flightFeathers,spell} from './magic.js';
+import {friends as book} from './atlas.js?v=royal1';
+import {flightFeathers,spell} from './magic.js?v=royal1';
 
-export function herd(scene,ponies,ids,sound,found){
+export function herd(scene,ponies,ids,sound,found,props){
  const path=new T.CatmullRomCurve3(Array.from({length:32},(_,i)=>{
    const a=i*TAU/32-.63;return V(2.52*sin(a),0,-5+1.72*cos(a));
  }),true);
@@ -36,7 +38,7 @@ export function herd(scene,ponies,ids,sound,found){
  }
  const friends=ponies.map((pony,i)=>{
    const pivot=new T.Group();scene.add(pivot);pivot.add(pony.root);
-   const id=ids[i],spec=book[id],small=id==='coco'||spec.baby;
+   const id=ids[i],spec=book[id],small=id==='coco'||spec.baby||spec.mini;
    if(id==='coco'){pony.root.scale.setScalar(.58);pony.root.rotation.y=-PI/2;pony.height=1.6;pony.stride=.4;pony.mouth=pony.rig.mouth}
    const snack=apple(scene,spec);
    if(id==='briar')snack.children[0].scale.set(.8,1.3,.8);
@@ -44,7 +46,7 @@ export function herd(scene,ponies,ids,sound,found){
    return {id,spec,pony,pivot,i,shade:shadow(scene,0,.004,0,small?1.15:1.56,small?1.64:3.12,.72),
     spray:cloud(scene),landing:cloud(scene),from:V(),to:V(),snack,
     greeting:-30,flight:-30,eating:-30,pet:-30,cast:-30,cycle:0,pace:0,
-    distance:i*length*.5,hidden:spec.baby&&!found,fx:spell(scene,id,spec),
+    distance:i*length*.5,royal:id==='sprinkles'?crown(pony,props.duckling):null,hidden:id==='thistle'&&!found,fx:spell(scene,id,spec),
     wings:id==='lark'?flightFeathers(pony.root):null,yaw:0,origin:V(),ahead:V()};
  });
  function action(kind,i,t){
@@ -68,7 +70,8 @@ export function herd(scene,ponies,ids,sound,found){
    }else if(kind==='eat'){
      f.eating=Math.max(t,f.flight+2.38);f.greeting=-30;
    }else if(kind==='pet'){
-     f.pet=f.cast=t;f.greeting=t;
+     f.pet=f.cast=t;
+     if(f.royal)sound.quack(f.pivot.position);f.greeting=t;
      if(bond>=2&&friends[1-i]&&!friends[1-i].hidden){
        const buddy=friends[1-i];
        buddy.greeting=buddy.cast=t+.51;
@@ -121,7 +124,7 @@ export function herd(scene,ponies,ids,sound,found){
      const cuddle=meet?pulse(groupTime,2.22,3.48,4.47,5.54):0;
      if(meet){
        const sign=i?-1:1;
-       const reach=id==='briar'?1.36:id==='thistle'?.61:id==='coco'?.73:1.21;
+       const reach=({pip:.69,solstice:1.73,mallow:1.14,sprinkles:.89})[id]??(id==='briar'?1.36:id==='thistle'?.61:id==='coco'?.73:1.21);
        const along=delta;
        along.subVectors(friends[1].origin,friends[0].origin).normalize();
        heading.copy(along).multiplyScalar(sign);
@@ -146,7 +149,7 @@ export function herd(scene,ponies,ids,sound,found){
      f.landing(f.to,j-1.54,night);
      if(id!=='coco'){
        const turn=Math.atan2(target.x-pivot.position.x,target.z-pivot.position.z)-yaw;
-       pony.update(t,{walk,cycle:f.cycle,tuck,graze:Math.max(graze,(id==='briar'?.71:0)*cuddle),
+       pony.update(t,{walk,cycle:f.cycle,tuck,graze:Math.max(graze,(id==='briar'?.71:id==='solstice'?.63:id==='sprinkles'?.73:0)*cuddle),
          bow:bow+.12*cuddle,run,pet,turn:clamp(Math.atan2(sin(turn),cos(turn)),-.46,.46)*(.21+.77*bow)*(1-touch)});
      }else{
        pony.update(t,{cycle:f.cycle,trot:walk,tuck,eat:graze,excitement:bow+pet});
@@ -160,6 +163,7 @@ export function herd(scene,ponies,ids,sound,found){
        snack.position.y-=.05+.42*(1-s(feed,.12,1.29))+.014*sin(t*15);
        snack.scale.setScalar(bite*(f.spec.baby?.44:.82));snack.rotation.y=t;
      }
+     f.royal?.(t,t-f.cast);
      f.fx(t-f.cast,mouth);
    }
  }

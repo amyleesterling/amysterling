@@ -1,13 +1,14 @@
+import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=royal1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=valley2';
-import {herd} from './herd.js?v=valley2';
+import {kingdom} from './kingdom.js?v=royal1';
+import {herd} from './herd.js?v=royal1';
 import {loadMeshyUnicorn} from './meshy-unicorn.js?v=vale1';
-import {raspberry} from './raspberry.js?v=valley2';
+import {raspberry} from './raspberry.js?v=royal1';
 import {offerVR} from '../enter.js';
 
-import {places,friends} from "./atlas.js";
-import {chimes} from "./chimes.js";
+import {places,friends} from "./atlas.js?v=royal1";
+import {chimes} from "./chimes.js?v=royal1";
 import {habitat,flight,landing} from "./habitats.js";
 import {V,texture} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
@@ -52,7 +53,7 @@ const loader=new GLTFLoader(),textures=new T.TextureLoader(),sound=chimes(),redu
 const atlas=$('#atlas'),names=Object.keys(places),keys=new Set(),pointers=new Map();
 const target=V(),look=V(),spot=V(),step=V(),forward=V(),head=V(),aimPoint=V(),focusPoint=V();
 const params=new URLSearchParams(location.search);
-let selected=0,place,pair,world,animate,detail,busy=false,zoom=0,lens=1,walk=false,ride=false,fly=-40,found=false;
+let tour=null,selected=0,place,pair,world,animate,detail,busy=false,zoom=0,lens=1,walk=false,ride=false,fly=-40,found=false;
 try{found=localStorage.getItem('vale.daisy')==='yes'}catch{}
 const current=()=>pair.friends[selected];
 const art=k=>k==='meadow'?'kingdom':k;
@@ -61,28 +62,29 @@ function message(s,seconds=4){$('p').textContent=s;notice=t+seconds}
 function idle(){
  if(!pair||busy||paint)return;
  const f=current();
- message(walk?'Drag to turn · Tap a spot to travel · Recenter to return':ride?'Drag to look around · Choose Dismount to return':place==='grove'&&!found?'Look for two little ears behind the pink flowers.':f.spec.name+' · Tap a friend or the ground. Drag to look around.',Infinity);
+ message(walk&&wide(place)?'Walk through the rose arch to '+places[otherSide(place)].name+'.':walk?'Drag to turn · Tap a spot to travel · Recenter to return':ride?'Drag to look around · Choose Dismount to return':place==='grove'&&!found?'Look for two little ears behind the pink flowers.':wide(place)?f.spec.name+' · Tap the arch to visit '+places[otherSide(place)].name+'.':f.spec.name+' · Tap a friend or the ground. Drag to look around.',Infinity);
 }
 function labels(){
  if(!pair)return;
  const f=current(),other=pair.friends[1-selected];
  $('#switch').hidden=!other;
- $('#switch').textContent=other?.hidden?'Find foal':'Pick '+(other?.id==='raspberry'?'Raspberry':other?.spec.name||'');
+ $('#switch').textContent=other?.hidden?'Find foal':'Pick '+(other?.id==='sprinkles'?'Sprinkles':other?.id==='raspberry'?'Raspberry':other?.spec.name||'');
  $('#eat').textContent='Feed '+f.spec.food;
  $('#jump').textContent=place==='lagoon'?'Dolphin leap':'Cloud leap';
- $('#ride').hidden=!!f.spec.baby||f.id==='coco';
- for(const id of ['call','pet','eat','jump'])$('#'+id).hidden=ride&&place==='sky';
- $('#ride').textContent=ride?'Dismount':place==='sky'?'Fly with Lark':place==='lagoon'?'Swim along':'Ride';
+ $('#ride').hidden=!!f.spec.baby||f.id==='coco'||!!f.spec.mini;
+ for(const id of ['call','pet','eat','jump'])$('#'+id).hidden=ride&&(place==='sky'||wide(place));
+ $('#ride').textContent=ride?'Dismount':wide(place)?'Trail ride':place==='sky'?'Fly with Lark':place==='lagoon'?'Swim along':'Ride';
  $('#ride').setAttribute('aria-pressed',ride);
  $('#name').textContent=f.spec.name+'  ·  '+f.spec.breed;
- $('#about').textContent=f.spec.trait+'. Loves '+(({berry:'berries',peach:'peaches',mango:'mangoes'})[f.spec.food]||f.spec.food+'s')+'. A gentle pat '+f.spec.spell+'.';
+ $('#about').textContent=f.spec.trait+'. Loves '+(({berry:'berries',peach:'peaches',mango:'mangoes',cherry:'cherries',blueberry:'blueberries',cloudberry:'cloudberries'})[f.spec.food]||f.spec.food+'s')+'. A gentle pat '+f.spec.spell+'.';
  if(other&&!other.hidden&&pair.bond>0)$('#about').textContent+=' '+(pair.bond>=2?'Best friends with ':'Getting to know ')+other.spec.name+'.';
  $('#meet').hidden=!other||other.hidden;$('#play').textContent=other&&!other.hidden?'Play tag':'Gallop';
- $('#light').textContent=dark?'Daylight':'Moonlight';
+ $('#light').textContent=place==='frost'?(dark?'Brighten':'Starlight'):dark?'Daylight':'Moonlight';
  $('h1').textContent=places[place].name;
  for(const b of $('#routes').children)b.setAttribute('aria-current',b.dataset.place===place);
 }
 function center(){
+ if(tour){current().shade.visible=true;tour=null}
  yaw=0;pitch=.07;focus=-30;notice=0;paint=walk=ride=false;fly=-40;zoom=0;lens=1;
  $('#paint').setAttribute('aria-pressed',false);labels();
 }
@@ -97,11 +99,11 @@ function pick(i){
 }
 function act(kind){
  if(!pair||busy)return;
- if(ride&&place==='sky')center();
+ if(ride&&(place==='sky'||wide(place)))center();
  if(kind==='meet'||kind==='play')center();
  pair.action(kind,selected,t);focus=['jump','play','meet'].includes(kind)?-30:t;
  const {name,food,spell}=current().spec;
- message({greet:name+' says hello!',eat:(/^[aeiou]/.test(food)?'An ':'A ')+food+' for '+name+'!',pet:name+' '+spell+'!',jump:name+' takes off!',play:'Off they go!',meet:place==='grove'?'A little nuzzle for Thistledown.':'A nose-to-nose hello.'}[kind]);
+ message({greet:name+' says hello!',eat:(/^[aeiou]/.test(food)?'An ':'A ')+food+' for '+name+'!',pet:name+' '+spell+'!',jump:name+' takes off!',play:'Off they go!',meet:place==='frost'?'A little nuzzle for Pip.':place==='grove'?'A little nuzzle for Thistledown.':'A nose-to-nose hello.'}[kind]);
 }
 function dispose(group){
  if(!group)return;
@@ -125,21 +127,22 @@ async function visit(key,friend){
  const next=new T.Group(),data=places[key],ids=data.residents;
  $('nav').hidden=true;message('Travelling to '+data.name+'…',Infinity);
  try{
-   const [ponies,day,moon,grass,tree,rocks,gem]=await Promise.all([
+   const [ponies,day,moon,grass,tree,rocks,gem,props]=await Promise.all([
      Promise.all(ids.map(id=>id==='coco'?loadMeshyUnicorn('assets/coco.glb'):raspberry(loader,id))),
      textures.loadAsync('assets/'+art(key)+'.webp'),
      ['meadow','sky'].includes(key)?textures.loadAsync('../cretaceous/assets/moonrise.png'):null,
-     textures.loadAsync(key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
+     textures.loadAsync(key==='frost'?'assets/snow.webp':key==='court'?'assets/turf.webp':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
      key==='grove'?loader.loadAsync('../nursery/assets/magnolia.glb'):null,
      ['grove','sky'].includes(key)?loader.loadAsync('../nursery/assets/rock_moss_set_01.glb'):null,
-     ['grotto','sky'].includes(key)?textures.loadAsync('assets/gem.webp'):null
+     ['grotto','sky'].includes(key)?textures.loadAsync('assets/gem.webp'):null,loadRange(loader,key)
    ]);
    for(const tex of [day,moon,grass])if(tex)tex.colorSpace=T.SRGBColorSpace;
    const land=kingdom(next,day,moon||day,grass,key,low||xr());
    const extras=habitat(next,key,tree,rocks,gem,grass);
-   const residents=herd(next,ponies,ids,sound,found);
+   const weather=props?range(next,key,props,low||xr()):null;
+   const residents=herd(next,ponies,ids,sound,found,props);
    dispose(world);scene.add(next);scene.fog=next.fog||null;
-   world=next;place=key;pair=residents;animate=land;detail=extras;
+   world=next;place=key;pair=residents;animate=land;detail=(time,pos)=>{extras(time);weather?.(time,pos,tour?current().pivot.position:null,xr()?null:eye)};
    selected=Math.max(0,ids.indexOf(friend));if(current().hidden)selected=0;
    t=0;birth.fill(-20);center();dark=!!data.night;night=Number(dark);labels();
    pair.tick(0,0,V(0,1.5,2),night);focusPoint.copy(current().pivot.position);
@@ -175,8 +178,15 @@ $('#ride').onclick=()=>{
  if(ride){center();return}
  center();ride=true;pitch=.13;labels();idle();
  if(place==='sky')fly=t;
+ if(wide(place)){
+   fly=t;tour=excursion(current());
+   current().flight=current().eating=current().cast=-40;
+ }
 };
+const surface=(x,z)=>wide(place)?landAt(x,z):landing(x,z,place==='sky');
 function go(p){
+ if(wide(place)&&inGate(p)){visit(otherSide(place));return}
+ if(tour)center();
  if(xr()){
    r.xr.getCamera().getWorldPosition(head);
    observer.position.x+=p.x-head.x;observer.position.z+=p.z-head.z;observer.position.y=1.45+p.y;
@@ -188,10 +198,18 @@ const floorPt=V();
 function ground(ray){
  // Sample along the ray so a raised walkway is hit before the ground behind it.
  for(let d=.4;d<34;d+=.12){
-   ray.at(d,floorPt);const y=landing(floorPt.x,floorPt.z,place==='sky');
+   ray.at(d,floorPt);const y=surface(floorPt.x,floorPt.z);
    if(y!==null&&Math.abs(floorPt.y-y)<.081){floorPt.y=y;return floorPt}
  }
  return null;
+}
+function hitGate(){
+ if(!wide(place)||Math.abs(ray.ray.direction.z)<.001)return false;
+ const d=(gateZ-ray.ray.origin.z)/ray.ray.direction.z;
+ if(d<=0||d>35)return false;
+ ray.ray.at(d,step);
+ if(Math.abs(step.x)>1.43||step.y<.16||step.y>3.88)return false;
+ visit(otherSide(place));return true;
 }
 function hitFriend(){
  const hit=ray.intersectObjects(pair.friends.flatMap(f=>f.pony.meshes),false)[0];
@@ -201,6 +219,7 @@ function tap(e){
  aim(e);
  const i=hitFriend();
  if(i>=0){const hidden=pair.friends[i].hidden;pick(i);if(!hidden)act('greet');return}
+ if(hitGate())return;
  const p=ground(ray.ray);if(p)go(p);
 }
 function span(){const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -235,7 +254,8 @@ function explore(dt){
  const key=(a,b)=>Number(keys.has(a)||keys.has(b));
  const x=key('d','arrowright')-key('a','arrowleft'),z=key('w','arrowup')-key('s','arrowdown');
  step.set(x*Math.cos(yaw)+z*Math.sin(yaw),0,x*Math.sin(yaw)-z*Math.cos(yaw)).normalize().multiplyScalar(dt*2.44).add(spot);
- const y=landing(step.x,step.z,place==='sky');if(y!==null){step.y=y;spot.copy(step)}
+ const y=surface(step.x,step.z);if(y!==null){step.y=y;spot.copy(step)}
+ if(!busy&&wide(place)&&inGate(spot)&&keys.size)visit(otherSide(place));
  eye.position.copy(spot);eye.position.y+=1.53;
  eye.rotation.set(-pitch,-yaw,0,'YXZ');
 }
@@ -275,6 +295,7 @@ function select(c,pinch){
  if(i>=0){
    const hidden=pair.friends[i].hidden;pick(i);if(!hidden)act(pinch?'eat':'greet');
  }else{
+   if(hitGate())return;
    const p=ground(ray.ray);if(p){go(p);return}
    act(pinch?'eat':'greet');
  }
@@ -343,11 +364,12 @@ function camera(dt,jump){
  if(eye.zoom!==lens){eye.zoom=lens;eye.updateProjectionMatrix()}
  if(walk){explore(dt);return}
  if(ride){
-   const a=f.yaw-yaw+(place==='sky'?.14:.51);
+   const a=f.yaw-yaw+(tour?.08:place==='sky'?.14:.51);
    const h=f.pony.height;
    aimPoint.copy(p);aimPoint.y+=.64*h;
    const d=(eye.aspect<.85?5.4:4.24)+(place==='sky'?1.32:0);
    eye.position.set(-Math.sin(a)*d,.68+pitch*d,-Math.cos(a)*d).add(aimPoint);
+   if(tour)eye.position.y=Math.max(eye.position.y,(landAt(eye.position.x,eye.position.z)??0)+1.35);
    look.set(Math.sin(a)*.57,.02,Math.cos(a)*.57).add(aimPoint);
    eye.lookAt(look);return;
  }
@@ -355,9 +377,9 @@ function camera(dt,jump){
  focusPoint.lerp(p,1-Math.exp(-dt*6));
  const half=eye.aspect*Math.tan(eye.fov*Math.PI/360);
  const alone=pair.friends.length===1;
- const radius=Math.max(alone?6.5:7.3,(alone?3.18:3.67)/half)+(reduced?1.85:1.84*jump);
+ const radius=Math.max(alone?6.5:7.3,(alone?3.18:wide(place)&&eye.aspect<.82?3.19:3.67)/half)+(reduced?1.85:1.84*jump);
  const dist=T.MathUtils.lerp(radius,Math.max(3.2,f.pony.height*2.34,f.pony.height/half),zoom);
- aimPoint.set(focusPoint.x*zoom,T.MathUtils.lerp(height,f.pony.height*.51+focusPoint.y,zoom),-5+(focusPoint.z+5)*zoom);
+ aimPoint.set(focusPoint.x*zoom,T.MathUtils.lerp(height,f.pony.height*(f.id==="sprinkles"?.64:.51)+focusPoint.y,zoom),-5+(focusPoint.z+5)*zoom);
  eye.position.set(-Math.sin(yaw)*dist*Math.cos(pitch),.08+dist*Math.sin(pitch),Math.cos(yaw)*dist*Math.cos(pitch)).add(aimPoint);
  eye.lookAt(aimPoint);
 }
@@ -369,7 +391,8 @@ r.setAnimationLoop(()=>{
  if(xr()){gestures(dt);r.xr.getCamera().getWorldPosition(target)}
  else eye.getWorldPosition(target);
  pair.tick(t,dt,target,night,ride?selected:-1);
- if(ride&&place==='sky'){
+ if(tour){if(tour(t-fly,current()))center()}
+ else if(ride&&place==='sky'){
    const u=clamp((t-fly)/22,0,1),f=current();
    flight.getPointAt(u,f.pivot.position);flight.getTangentAt(u,forward);
    f.yaw=Math.atan2(forward.x,forward.z);f.pivot.rotation.set(-forward.y*.43,f.yaw,0,'YXZ');
@@ -378,7 +401,7 @@ r.setAnimationLoop(()=>{
    if(u>=1)center();
  }else if(place==='sky')current().shade.visible=true;
  if(!xr()){camera(dt,pair.flight(t));eye.getWorldPosition(target)}
- animate(t,night,target);detail(t);fade(dt);
+ animate(t,night,target);detail(t,target);fade(dt);
  sound.listen(xr()?r.xr.getCamera():eye,place);r.render(scene,eye);
 });
 const start=params.get('place');

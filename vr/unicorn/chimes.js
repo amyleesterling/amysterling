@@ -28,6 +28,16 @@ export function chimes() {
      o.onended=()=>{o.disconnect();g.disconnect();if(i===notes.length-1)p.disconnect()};
    });
  }
+ function quack(pos){
+   if(!ctx||!enabled)return;
+   for(const delay of [.32,.54]){
+     const at=ctx.currentTime+delay,p=source(pos),o=ctx.createOscillator(),g=ctx.createGain(),filter=ctx.createBiquadFilter();
+     o.type='sawtooth';filter.type='bandpass';filter.frequency.value=1430;filter.Q.value=2;
+     o.frequency.setValueAtTime(510,at);o.frequency.exponentialRampToValueAtTime(269,at+.15);
+     g.gain.setValueAtTime(.001,at);g.gain.linearRampToValueAtTime(.26,at+.032);g.gain.exponentialRampToValueAtTime(.001,at+.164);
+     o.connect(filter).connect(g).connect(p);o.start(at);o.stop(at+.17);o.onended=()=>p.disconnect();
+   }
+ }
  function listen(camera,place){
    if(!ctx||!enabled)return;
    const m=camera.matrixWorld.elements,l=ctx.listener;
@@ -37,5 +47,5 @@ export function chimes() {
    stream.frequency.value=place==='lagoon'?310:1100;
  }
  function toggle(){enabled=!enabled;unlock();if(out)out.gain.setTargetAtTime(enabled?.36:0,ctx.currentTime,.02);return enabled}
- return {unlock,sing,listen,toggle};
+ return {unlock,sing,quack,listen,toggle};
 }

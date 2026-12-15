@@ -18,11 +18,22 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await click('#switch');await click('#map');await click('#meet');
    assert.match(await page.locator('p').innerText(),/nuzzle/);
    await click('#eat');await click('#pet');await click('#light');await click('#reset');
-   for(const key of ['grotto','sky','lagoon','meadow','grove']){
+   for(const key of ['court','frost','grotto','sky','lagoon','meadow','grove']){
      await click('#map');await click('[data-place="'+key+'"]');
      await page.waitForURL('**/?place='+key);
      await page.waitForSelector('nav:visible');
-     if(key==='sky'||key==='lagoon'){
+     if(key==='court'){
+       assert.equal(await page.locator('#eat').innerText(),'Feed doughnut');
+       await click('#pet');assert.match(await page.locator('p').innerText(),/duck/);
+       await click('#eat');await click('#switch');
+       assert.equal(await page.locator('#ride').isVisible(),false);
+       await click('#switch');
+     }
+     if(key==='frost'){
+       await click('#map');await click('#meet');
+       assert.match(await page.locator('p').innerText(),/Pip/);
+     }
+     if(['sky','lagoon','court','frost'].includes(key)){
        await click('#ride');assert.equal(await page.locator('#ride').innerText(),'Dismount');
        await click('#ride');
      }

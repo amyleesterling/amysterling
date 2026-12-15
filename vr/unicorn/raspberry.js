@@ -9,6 +9,14 @@ const V=(x,y,z)=>new T.Vector3(x,y,z);
 // [height, body centre Z, base of neck Z, poll Z/Y, lip X/Y/Z, tail root,
 //  leg X/upper Z/knee Z/fetlock Z (front pair first), eye Y/Z, median X]
 const fits={
+ sprinkles:[2.19,.56,.697,.747,.76,[.077,.656,.906],.389,
+   [[-.073,.74,.768,.806],[.078,.696,.698,.703],[-.095,.46,.44,.479],[.098,.385,.346,.346]],.766,.832,0],
+ mallow:[1.49,.677,.93,1.149,.805,[-.19,.572,1.356],.328,
+   [[-.218,.946,.969,.963],[-.015,.91,.91,.874],[-.058,.482,.452,.463],[.174,.391,.258,.329]],.768,1.241,-.033],
+ solstice:[2.55,.776,.998,1.17,.9,[-.008,.725,1.354],.412,
+   [[-.076,1.093,1.115,1.114],[.063,1.035,1.016,.987],[-.094,.55,.524,.547],[.08,.451,.328,.395]],.873,1.247,0],
+ pip:[1.35,.491,.631,.818,.875,[.003,.716,1.004],.217,
+   [[-.097,.702,.716,.744],[.089,.694,.696,.721],[-.093,.315,.289,.32],[.102,.274,.224,.237]],.839,.893,0],
  raspberry:[2.32,.78,.934,1.148,.87,[-.047,.712,1.296],.504,
    [[-.06,1.027,1.002,.95],[.071,1.054,1.091,1.117],[-.065,.546,.437,.41],[.092,.563,.581,.623]],.825,1.254,0],
  briar:[2.42,.568,.72,.882,.895,[-.054,.745,1.038],.278,
@@ -26,7 +34,7 @@ const fits={
 };
 export async function raspberry(loader,id='raspberry'){
  const [height,centerZ,shoulder,poll,topY,lip,tailZ,limbs,eyeY,eyeZ,mid]=fits[id];
- const baby=id==='thistle';
+ const baby=['thistle','pip','sprinkles','mallow'].includes(id);
  const source=(await loader.loadAsync('assets/'+id+'.glb')).scene.getObjectByProperty('isMesh',true);
  const geo=source.geometry;
  geo.computeBoundingBox();
@@ -62,14 +70,14 @@ export async function raspberry(loader,id='raspberry'){
    const size=baby?.051:.026;
    // Compress the eye texture at the lash line and let the surrounding coat slide over it.
    blink[i*3+1]=(eyeY-y)*.94*(1-s(hypot((y-eyeY)/size,(z-eyeZ)/(size*1.45)),.55,1.6));
-   const leg=legs[(z<centerZ?2:0)+(x>mid?1:0)];
+   const leg=legs[(z<centerZ?2:0)+(x>(id==='mallow'&&z>centerZ?-.112:mid)?1:0)];
    const center=y>leg.k?lerp(leg.knee,leg.start,s(y,leg.k,leg.y)):lerp(leg.foot,leg.knee,s(y,.055,leg.k));
    const seam=id==='raspberry'?.301+.257*y:Math.min(tailZ-.064+.16*(y-.25),center-.045);
    const wt=1-s(z,seam-.04,seam+.04);
    const wl=(1-wt)*(1-s(y,baby?.275:.33,leg.y+.026))*(1-s(abs(z-center),.078,.15));
    const rem=1-wt-wl;
    const wn=rem*s(y,.496,.688)*s(z+.48*y,shoulder+.078,shoulder+.285);
-   const skull=s(z+.19*y,poll+.084,poll+.19);
+   const skull=id==='sprinkles'?s(y,.628,.741):s(z+.19*y,poll+.084,poll+.19);
    const hair=wn*(1-skull)*(1-s(z,poll-.13,poll-.012))*s(y,.56,.721);
    const hoof=1-s(y,.068,.127),upper=s(y,leg.k-.06,leg.k+.065);
    const chest=(rem-wn)*s(y,.32,.59);
@@ -85,7 +93,7 @@ export async function raspberry(loader,id='raspberry'){
  mesh.add(base);mesh.bind(new T.Skeleton(bones));mesh.normalizeSkinWeights();
  mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;
  mesh.position.set(-mid,0,-centerZ);
- if(['prism','vesper','raspberry','lark','nereid'].includes(id)){
+ if(['solstice','pip','prism','vesper','raspberry','lark','nereid'].includes(id)){
    mesh.material.emissiveMap=mesh.material.map;mesh.material.emissive.set(0xffffff);mesh.material.emissiveIntensity=.14;
  }
  if(id==='nereid'||id==='prism'){mesh.material.metalness=.29;mesh.material.roughness=.37}
@@ -101,6 +109,7 @@ export async function raspberry(loader,id='raspberry'){
    ribs.scale.y=1+.017*sin(t*1.95);ribs.scale.x=1+.026*sin(t*1.95);ribs.position.y=.53-dip;
    neck.rotation.set(.027*sin(t*1.4)+.32*bow+.12*pet+1.225*graze-.22*tuck+.037*walk*sin(cycle*6.283),turn*(1-graze),.038*sin(t));
    neck.position.set(mid,.535-dip-.075*graze,shoulder+.024*graze);
+   if(id==='sprinkles')head.rotation.y=-.45*(1-graze);
    head.rotation.x=-.58*graze-.14*pet+.052*graze*sin(9*t)+.035*sin(2*t);
    tail.rotation.y=.095*sin(1.63*t)+.066*sin(2.33*t);
    tail.rotation.x=.23*tuck+.06*sin(cycle*6.283)*walk;

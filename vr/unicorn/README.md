@@ -2,13 +2,24 @@
 
 [Play](https://amysterling.org/vr/unicorn/) · [Embedded collection](https://amysterling.org/vr/?world=unicorn) · [Shared VR guide and Meshy workflow](../README.md)
 
-![Briar bends to meet Thistledown at Wildrose Falls](wildrose.jpg)
+[![Princess Sprinkles and Mallow, in-game](cherryblossom.jpg)](https://amysterling.org/vr/unicorn/?friend=sprinkles)
 
-## The hidden herd · December 15, 2026
+## The doughnut crown · December 15, 2026
+
+**[Meet Princess Sprinkles](https://amysterling.org/vr/unicorn/?friend=sprinkles)** and try Pet with sound on. A duck has taken up residence in the crown. The three doughnuts spin up her horn and the duck does a little aerial ballet. She also eats a pink one. Mallow is the miniature pony in the peach curls.
+
+Select **Trail ride** with Sprinkles or Solstice to gallop a roughly 110 m loop. Dismount returns to the clearing. On foot, cross the rainbow footbridge and walk through the rose arch, or tap the opening to travel directly. The arch connects two separately loaded, roughly 55 m wide shores. XR visitors can select the opening or teleport under it. The floating palace is scenery. The distant mountain villages, high falls and cliffs are painted into the panoramas.
+
+[![Solstice and Pip in Aurora Fjord, in-game](aurora.jpg)](https://amysterling.org/vr/unicorn/?place=frost)
+
+
+## Twelve friends in seven habitats
 
 | Destination | Residents | Try this |
 | --- | --- | --- |
 | [Cloudberry Meadow](https://amysterling.org/vr/unicorn/?place=meadow) | Raspberry Mango and Coco | Pet both to compare their magic. Turn on Moonlight and Paint light. |
+| [Cherryblossom Court](https://amysterling.org/vr/unicorn/?place=court) | Princess Sprinkles and Mallow | Feed a doughnut, pet Mallow and watch the petals spiral. |
+| [Aurora Fjord](https://amysterling.org/vr/unicorn/?place=frost) | Solstice and Pip | Try Explore → Nuzzle. Give Pip a blueberry and pet Solstice beneath the aurora. |
 | [Wildrose Falls](https://amysterling.org/vr/unicorn/?place=grove) | Briar and Thistledown | Look behind pink flowers on the right, tap the foal or choose Find foal. Open Explore and choose Nuzzle. |
 | [Starlight Grotto](https://amysterling.org/vr/unicorn/?place=grotto) | Vesper and Prism | Pet Vesper for falling stars, then listen to Prism’s chord. |
 | [Pearl Lagoon](https://amysterling.org/vr/unicorn/?place=lagoon) | Nereid | Swim along, offer a sea grape and watch the bubbles. |
@@ -25,24 +36,32 @@ Drag to orbit, pinch or scroll to zoom. Tap the ground to stand there, then drag
 - [meadow.js](meadow.js) loads a destination into a new group while the old one stays available. It disposes old GPU resources after success. Keep the shared Three.js import map. Reuse [enter.js](../enter.js) for XR entry.
 - [atlas.js](atlas.js) owns character and habitat data. [herd.js](herd.js) handles spacing, independent pace, animation phases, delayed bites, play and the family encounter. [magic.js](magic.js) builds the feather fans and spell particles. [chimes.js](chimes.js) uses positional Web Audio sources.
 - [kingdom.js](kingdom.js) handles the panorama, animated lake, flower beds and time of day. [habitats.js](habitats.js) defines geometry, landing limits and the flight spline. The sky islands, bridges, nearby waterfall, crystals and kelp have geometry. Distant palaces and the forest canopy are generated panoramas. Destinations load separately. [Poly Haven grass](https://polyhaven.com/a/grass_ground) and [moss rocks](https://polyhaven.com/a/rock_moss_set_01) are CC0. The magnolia is a shared [Little Giants model](https://github.com/amyleesterling/the-animal-game/tree/little-giants-forest-v1).
-- [raspberry.js](raspberry.js) fits separate normalized landmarks for each of seven sculpts. The runtime uses 18 bones, including an animated crest and four three-joint legs, plus jaw and eyelid morphs. The stride changes into a gallop during games. Check all four hoof contacts and both eyes before changing the GLBs. [Coco](meshy-unicorn.js) retains her original rig code.
+- [raspberry.js](raspberry.js) fits separate normalized landmarks for each of eleven sculpts. The runtime uses 18 bones, including an animated crest and four three-joint legs, plus jaw and eyelid morphs. The stride changes into a gallop during games. Check all four hoof contacts and both eyes before changing the GLBs. [Coco](meshy-unicorn.js) retains her original rig code.
+
+- [ranges.js](ranges.js) owns the large terrain, rainbow deck, trail ride, rose gate and prop loading. Keep terrain and landing queries aligned. The arch crossing is explicit on foot and by ray. The ride passes behind it. The instanced trees use camera frustum checks on flat screens. Both eyes see the same stand in XR.
+- [crown.js](crown.js) attaches three pastries and a separate duck to the poll bone. The duck is selectable as part of Sprinkles. The duck animation and double quack start on Pet.
 
 ## Assets and accounting
 
-The project’s M10 precedent used Meshy 7.5 for shape and Meshy 7 for textures. Six original generated references went through the same GitHub environment using 2K PBR and a 58,000 triangle target per model. Each successful log recorded 30 credits, 180 total for this expansion. No API key belongs in this project. Preserve the outputs before the 90-day Actions expiry on March 15, 2027. Use the assets under the owner’s Meshy terms.
+The project’s M10 precedent used Meshy 7.5 for shape and Meshy 7 for textures. The first six original generated references went through the same GitHub environment using 2K PBR and a 58,000 triangle target per model. Each successful log recorded 30 credits, 180 total for the first expansion. Another nine successful jobs cost 270 credits for the court and fjord, bringing these two expansions to 450 credits. This excludes Coco and Raspberry Mango. The nine masters and turnarounds are archived together as Cloudberry-Vale-Royal-Originals.zip. No API key belongs in this project. Preserve the outputs before the 90-day Actions expiry on March 15, 2027. Use the assets under the owner’s Meshy terms.
 
 | Source references and recipe | Original GLBs and turnarounds |
 | --- | --- |
 | [Briar, Thistledown, Vesper](https://github.com/amyleesterling/the-animal-game/tree/1458f3864fa7ba955b852c6d6a5e89855500097f/references) | [Generation run](https://github.com/amyleesterling/the-animal-game/actions/runs/49549669434) |
 | [Prism, Nereid, Lark](https://github.com/amyleesterling/the-animal-game/tree/fdbdf95ea9bc363db6bea01d7da30181c0fc02d4/references) | [Generation run](https://github.com/amyleesterling/the-animal-game/actions/runs/49550139930) |
+| [Palace, rose arch, sakura](https://github.com/amyleesterling/the-animal-game/tree/c4f7d4b0e3da4010b850e9dd691191eacea97b1a/references) | [Generation run](https://github.com/amyleesterling/the-animal-game/actions/runs/49559763844) |
+| [Princess Sprinkles, duckling, Mallow](https://github.com/amyleesterling/the-animal-game/tree/bc6182d47e7091dc9720e153c2ee258dc52eb7e8/references) | [Generation run](https://github.com/amyleesterling/the-animal-game/actions/runs/49560260009) |
+| [Solstice, Pip, fir](https://github.com/amyleesterling/the-animal-game/tree/1f70d42fd15c3b33a59b721dfc1531678acc4e04/references) | [Generation run](https://github.com/amyleesterling/the-animal-game/actions/runs/49560314277) |
 
-Runtime files embed WebP at 1536 px for albedo and 768 px for the other maps. Use glTF Transform and Sharp to re-encode with quality 90 and 78 respectively. Keep coordinates unchanged. The character art and environment plates were generated for Cloudberry Vale.
+[prepare-royal.mjs](prepare-royal.mjs) reproduces these nine runtime GLBs offline. In a separate working directory, unzip the originals into `models/<id>/<id>.glb`, create an empty `assets` directory, copy the script there alongside both directories and run `node prepare-royal.mjs`. Tested with Node 24, glTF Transform core, functions and extensions 4.5.1, meshoptimizer 1.2.0 and sharp 0.35.6. It reorients the Sprinkles portrait into her walking pose, preserves the horse topology and reduces the scenery and duck. Prop albedo maps are 1024 px, the duck uses 512 px. Other maps are half the albedo resolution.
+
+Unicorn runtime files embed WebP at 1536 px for albedo and 768 px for the other maps. Use glTF Transform and Sharp to re-encode with quality 90 and 78 respectively. Keep coordinates unchanged. The character art and environment plates were generated for Cloudberry Vale.
 
 ## Verification and next work
 
 Serve the repository root with `python3 -m http.server 8000`. Open [the local scene](http://localhost:8000/vr/unicorn/). The optional [smoke test](smoke.cjs) needs Playwright and Chromium. Run `node vr/unicorn/smoke.cjs` from an environment with those installed. The static site needs no build.
 
-Desktop Chromium and emulated touch checks cover all five destinations, the family meeting, food, spells, lighting, zoom, riding and flight. Controller and hand events were simulated. Lower detail reduces foliage, pixel ratio and shadow work on small or coarse-pointer devices. Only one resident group animates. Measure actual Quest frame timing, memory, controller and hand accuracy, and comfort before raising budgets. On real phones check hot reloads, rotation, audio and tab resume. Inspect hoof sliding at turns, collisions during social encounters, blink alignment, and folded wing transitions. Improve independent steering and add more family groups next.
+Desktop Chromium and emulated touch checks cover all seven destinations, the family meeting, food, spells, lighting, zoom, riding and flight. A separate Chromium run checked the crown, a full trail ride, crossing the arch, terrain heights, pinch zoom and rotating from the court in portrait to the fjord in landscape. The path was sampled from twelve starting angles. Controller and hand events were simulated. Lower detail reduces foliage, pixel ratio and shadow work on small or coarse-pointer devices. Only one resident group animates. Measure actual Quest frame timing, memory, controller and hand accuracy, and comfort before raising budgets. On real phones check hot reloads, rotation, audio and tab resume. Inspect hoof sliding at turns, collisions during social encounters, blink alignment, and folded wing transitions. Inspect branch occlusion when orbiting on a trail ride. Improve hoof planting on slopes, add more independent steering and build a landable palace courtyard next.
 
 ## Original models
 
