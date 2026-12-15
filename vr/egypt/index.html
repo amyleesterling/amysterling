@@ -1,15 +1,58 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Ancient Egypt · Sophie's Time Machine</title>
-<link rel="preload" href="sphinx.webp" as="image"><link rel="stylesheet" href="style.css?v=7">
+<link rel="preload" href="sphinx.webp" as="image"><link rel="stylesheet" href="style.css?v=8">
 <body class="home">
 <div id="stage"></div><div id="photo"><div id="picture"></div></div><div id="shade"></div>
 <header><button id="brand" aria-label="Maker Station"><svg viewBox="0 0 64 44" width="54" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 12Q21 -1 39 8T61 10M4 23Q17 8 35 17L59 24Q46 25 35 24Q20 35 4 23ZM21 29L16 41L24 29M30 27Q34 43 44 39C52 35 46 28 43 33"/><circle cx="23" cy="21" r="6" fill="currentColor"/></svg><span>Sophie’s<br>Time Machine</span></button>
 <div class="tools"><button class="round" id="clear" aria-label="Hide controls" title="Hide controls"></button><button id="sound" class="round" title="Turn sound on"></button><button class="round" id="full" title="Full screen"></button><button id="vr">Enter VR</button></div></header>
-<section id="intro"><div id="date">Giza &nbsp; · &nbsp; 2500 BCE</div><h1>Ancient<br>Egypt</h1><button id="begin" class="action" disabled>Loading…</button></section>
-<section id="hud"><div id="copy"><div id="kicker"></div><h2 id="name"></h2><p id="tip"></p></div><div class="controls"><button id="back" class="round" aria-label="Previous stop"></button><button id="advance" class="action"></button></div></section>
+<section id="intro"><div id="date">Giza &nbsp; · &nbsp; 2500 BCE</div><h1>Ancient<br>Egypt</h1><div class="controls"><button id="begin" class="action" disabled>Loading…</button><button class="museum" aria-label="Artifacts"></button></div></section>
+<section id="hud"><div id="copy"><div id="kicker"></div><h2 id="name"></h2><p id="tip"></p></div><div class="controls"><button id="back" class="round" aria-label="Previous stop"></button><button id="advance" class="action"></button><button class="museum" aria-label="Artifacts"></button></div></section>
 <div hidden id="angles" role="group" aria-label="Explore the scene"></div>
 <div hidden id="views" role="group" aria-label="Sphinx viewpoints"><button>Face</button><button>Front</button><button>Paws</button><button>Side</button><button>Tail</button><button>Temple</button><button aria-pressed="false" id="dusk">Dusk</button></div>
 <div id="pad"><button id="forward" aria-label="Walk forward"></button><button id="reverse" aria-label="Walk backward"></button></div>
 <nav id="route" aria-label="Jump to location"></nav>
-<dialog id="note"><button id="close" aria-label="Close">×</button><div id="tag">Field notes</div><h2 id="subject"></h2><p id="detail"></p><div id="stamps" hidden></div><button id="read" hidden>Read aloud</button></dialog>
+<dialog id="note"><button id="close" aria-label="Close">×</button><div id="tag">Field notes</div><h2 id="subject"></h2><p id="detail"></p><div id="stamps" hidden></div><button id="compare" hidden></button><button id="read" hidden>Read aloud</button></dialog>
+<dialog id="treasury" aria-label="Egyptian artifacts">
+ <div class="museumBar">
+  <button id="catalogBack" hidden>‹ &nbsp; Collection</button>
+  <h2 id="collectionTitle">The Treasury</h2>
+  <span id="itemNumber"></span><button id="museumExit" aria-label="Return to journey" class="round">×</button>
+ </div>
+ <div id="catalog">
+  <div id="workbench">
+   <div id="benchImage"></div>
+   <div class="caption"><span class="eyebrow">Middle Kingdom · imagined scene</span>
+    <h2>At the jeweler’s bench</h2>
+    <p>Travel centuries past Menkaure’s reign. Tap a + to see a related object at The Met.</p>
+    <button id="expandBench">Explore full screen ↗</button>
+   </div>
+  </div>
+  <div class="shelf"><h2>Museum collection</h2><span id="resultCount"></span></div>
+  <p class="loan">The Metropolitan Museum of Art · Open Access · CC0</p>
+  <div class="filters">
+   <input id="searchArt" type="search" aria-label="Search artifacts" placeholder="Search artifacts">
+   <select id="period" aria-label="Historical period"><option value="">Both periods</option><option value="Old">Old Kingdom</option><option value="Middle">Middle Kingdom</option></select>
+  </div>
+  <div id="groups" role="group" aria-label="Object type"></div>
+  <div id="tiles"></div>
+  <p id="empty" hidden>No matching objects. Try another material or period.</p>
+ </div>
+ <div id="explorer" hidden>
+  <div id="sceneTabs" role="group" aria-label="Illustrated reconstructions"><button>Market</button><button>Palace</button><button>Jeweler</button></div>
+  <div id="scrollScene" tabindex="0"><div id="landscape"></div></div>
+  <div id="sceneGuide"></div>
+ </div>
+ <div id="objectPage" hidden>
+  <div id="zoomStage">
+   <img id="objectPhoto" draggable="false" alt="">
+   <button id="otherView" hidden></button><button id="zoomButton">Zoom in</button>
+  </div>
+  <div id="pageText">
+   <span id="era" class="eyebrow"></span><h2 id="objectTitle"></h2>
+   <p id="clue" hidden></p><p id="medium"></p><p id="credit"></p>
+   <a id="record" target="_blank" rel="noopener">View at The Met ↗</a>
+  </div>
+  <div id="turnPage"><button id="earlier">← &nbsp; Previous</button><button id="later">Next &nbsp; →</button></div>
+ </div>
+</dialog>
 <div id="veil"></div>
-<script type="module" src="app.js?v=7"></script></body></html>
+<script type="module" src="app.js?v=8"></script></body></html>

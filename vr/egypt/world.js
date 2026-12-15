@@ -1,19 +1,34 @@
+import {objects,calcite} from './treasures.js?v=8'
+import {HDRLoader} from './HDRLoader.js'
 import {collect,found,medallion} from './seal.js?v=1'
 import {buildNile} from './nile.js?v=1'
 import {pigments} from './paint.js?v=1'
-import {sovereign} from './royal.js?v=1'
+import {sovereign} from './royal.js?v=8'
 import {gathering} from './people.js?v=2'
 import {carve} from './sphinx.js?v=3'
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
 let exitZone,renderer,scene,cam,rig,controller,mode,advance,inspect,walk=0,yaw=0,pitch=0,drag,then=0,dirty=true,seed=1,blocked=[],limits,items=[],floorY=()=>0,portal,panel
 const PI=Math.PI,rand=()=>((seed=seed*16807%2147483647)/2147483647),cache={},tex=new T.TextureLoader(),keys=new Set(),ray=new T.Raycaster()
-const maps=['white_plaster_rough_01','large_sandstone_blocks','rough_wood','sand_01','clay_plaster','monastery_stone_floor','granite_wall']
+const maps=['white_plaster_rough_01','large_sandstone_blocks','rough_wood','sand_01','clay_plaster','monastery_stone_floor','granite_wall','rough_linen']
+// The light probe is shared across visits. Only shiny surfaces need strong reflections.
+let probe
+function reflections(room){
+ probe??=new HDRLoader().loadAsync('studio.hdr').then(t=>{
+  t.mapping=T.EquirectangularReflectionMapping
+  return t
+ }).catch(()=>null)
+ probe.then(t=>{if(scene===room&&t){room.environment=t;room.environmentIntensity=.38;dirty=true}})
+}
+const treasures=objects({shape,box,ring,oval,rod,ao,pick})
 const styles={
+ oat:[7,0xffe2c0,.48],midnight:[7,0x263e56,.38],honey:[-1,0xe8bf91],
+ glaze:[-1,0x01818c],lapis:[-1,0x18387a],carnelian:[-1,0xcd461c],
+ electrum:[-1,0xffba49],bronze:[-1,0xe58c5e],bright:[-1,0xffc18c],
  reed:[0,0xd99843],straw:[0,0xffcf87],
  madder:[-1,0xffffff],indigo:[-1,0xffffff],loaf:[-1,0xfffafa],
  bloom:[-1,0xffffff],marsh:[-1,0xffffff],stars:[-1,0xffffff],
- plaster:[0,0xffe6bf,2],red:[0,0xb34420,2],rock:[1,0xffe4b9,4],stone:[0,0xffdeae,1.7],wood:[2,0x995c39,1.6],cedar:[2,0xf4bf7b,1.8],sand:[3,0xffecca,4],clay:[4,0xff9858,1.2],floor:[5,0xffecd7,3],granite:[6,0xffb294,4],black:[0,0x362d28],blue:[0,0x198b9c],linen:[0,0xffefca],gold:[-1,0xffbd55],kelp:[0,0x536b2c],leaf:[0,0x95a443],berry:[4,0x913915],sky:[-1,0xa8eeff],fire:[-1,0xffd46b]}
+ plaster:[0,0xffe6bf,2],red:[0,0xb34420,2],rock:[1,0xffe4b9,4],stone:[0,0xffdeae,1.7],wood:[2,0x995c39,1.6],cedar:[2,0xf4bf7b,1.8],sand:[3,0xffecca,4],clay:[4,0xff9858,1.2],floor:[5,0xffecd7,3],granite:[6,0xffb294,4],black:[0,0x362d28],blue:[0,0x198b9c],linen:[7,0xfff4e7,.65],gold:[-1,0xffbd55],kelp:[0,0x536b2c],leaf:[0,0x95a443],berry:[4,0x913915],sky:[-1,0xa8eeff],fire:[-1,0xffd46b]}
 function texture(url,srgb=true){
  const key=url+'-'+srgb
  if(!cache[key]){const a=tex.load(url,()=>{dirty=true});a.wrapS=a.wrapT=T.RepeatWrapping;a.anisotropy=4;if(srgb)a.colorSpace=T.SRGBColorSpace;cache[key]=a}return cache[key]
@@ -51,7 +66,7 @@ function woven(k){
 function mat(k){
  if(cache[k])return cache[k]
  let [id,col]=styles[k],src=maps[id]
- let m=new T.MeshStandardMaterial({color:col,roughness:k==='gold'?.32:.87,metalness:k==='gold'?.47:0,vertexColors:true})
+ let m=new T.MeshStandardMaterial({color:col,roughness:k==='gold'?.275:.87,metalness:k==='gold'?.68:0,vertexColors:true})
  if(['madder','indigo','loaf'].includes(k)){
   m.map=woven(k);m.bumpMap=m.map;m.bumpScale=k==='loaf'?.012:.003
  }
@@ -59,6 +74,14 @@ function mat(k){
   m.map=pigments(k);m.normalMap=texture('white_plaster_rough_01_nor_gl.jpg',false);m.normalScale.setScalar(.24)
  }
  if(src){m.map=texture(src+'_diff.jpg');m.normalMap=texture(src+'_nor_gl.jpg',false);m.normalScale.setScalar(['granite','rock','floor'].includes(k)?.68:.35)}
+ if(k==='honey'){m.map=calcite();m.roughness=.235}
+ if(['glaze','lapis','carnelian'].includes(k)){m.roughness=.24;m.normalMap=texture('white_plaster_rough_01_nor_gl.jpg',false);m.normalScale.setScalar(.14)}
+ if(['electrum','bronze','bright'].includes(k)){
+  m.metalness=.88;m.roughness=k==='bright'?.112:k==='bronze'?.285:.198
+  m.normalMap=texture('clay_plaster_nor_gl.jpg',false)
+  m.normalScale.setScalar(k==='bright'?.022:.072)
+  m.envMapIntensity=1.55
+ }
  if(k==='fire'||k==='sky')m.emissive.set(col).multiplyScalar(2)
  return cache[k]=m
 }
@@ -111,7 +134,7 @@ function sunny(){
  scene.add(new T.HemisphereLight(0xfff9ec,0xffcda0,1.83))
 }
 function pot(x,y,z,h,type=0){
- const k=['clay','stone','blue','red','cedar','gold'][type],r=h*(type===4?.67:.34)
+ const k=['clay','honey','glaze','red','cedar','electrum'][type],r=h*(type===4?.67:.34)
  const pts=type===4?[[0,0],[.74,0],[1,.93],[1,1],[.91,1],[.71,.08],[0,.08]]:[[0,0],[.46,0],[.63,.06],[.89,.27],[1,.51],[.98,.64],[.87,.73],[.52,.85],[.48,.93],[.61,.95],[.61,1],[.44,1],[.39,.84],[.8,.68],[.88,.49],[.42,.09],[0,.09]]
  shape(new T.LatheGeometry(pts.map(([a,b])=>new T.Vector2(a*r,b*h)),32),k,x,y,z)
  if(type===4){
@@ -390,11 +413,36 @@ function king(){
  pick(-3.85,.6,0,1.05,1.2,2.3,'Khufu’s coffer','A granite chest still stands at the west end of the chamber. No mummy of Khufu was found in it. Precious burial goods may once have been here, but no inventory survives. The royal objects on the side display are examples from the period.')
  // The museum display is deliberately separate from the original coffer.
  table(2.45,-2.03,3.55)
- for(const x of [1.07,1.42,3.6,3.99])pot(x,.85,-2.05,x===1.42?.47:.68,x===1.07?1:5)
+ treasures.vessel(1.16,.85,-2.13,.62,'honey',1)
+ treasures.vessel(1.6,.85,-2.18,.382)
+ treasures.vessel(1.52,.85,-1.84,.137,'bronze',2)
+ treasures.ewer(3.52,.85,-2.19)
+ treasures.vessel(3.91,.85,-2.12,.55,'glaze',1)
+ treasures.cuffs(3.31,.85,-1.8)
+ treasures.vessel(3.74,.85,-1.81,.135,'honey',3)
  box('blue',2.52,1.09,-2.05,1.14,.48,.6)
  box('gold',2.52,1.37,-2.05,1.2,.08,.64)
  for(const x of [2.03,2.52,3.01])box('gold',x,1.1,-1.74,.06,.48,.025)
- for(let i=0;i<12;i++)box(i%2?'red':'gold',2.1+i*.076,1.21,-1.73,.06,.058,.02)
+ // Two panels of geometric inlay, rosettes and knob fasteners.
+ for(const s of [-1,1]){
+  const cx=2.52+.244*s
+  box('lapis',cx,1.09,-1.744,.417,.386,.024)
+  for(const h of [.923,1.257]){
+   box('electrum',cx,h,-1.721,.427,.052,.018)
+   for(let i=0;i<13;i++)box(['glaze','carnelian','oat'][i%3],cx+(i-6)*.032,h,-1.708,.026,.031,.009)
+  }
+  for(let i=0;i<14;i++){
+   const a=i*PI/7
+   oval(i%2?'glaze':'electrum',cx+.075*Math.cos(a),1.09+.075*Math.sin(a),-1.711,.043,.013,.012,0,a)
+  }
+  ring('electrum',cx,1.09,-1.707,.126,.006,true)
+  oval('electrum',cx,1.09,-1.696,.043,.043,.02)
+  oval('carnelian',cx,1.09,-1.679,.025,.025,.012)
+  box('wood',2.52+s*.563,1.097,-2.05,.035,.491,.614)
+ }
+ for(let j=0;j<26;j++)box(j%2?'lapis':'carnelian',1.96+.045*j,1.37,-1.727,.038,.028,.011)
+ for(let j=0;j<3;j++)box('electrum',2.03+j*.49,1.415,-2.05,.038,.018,.619)
+ oval('electrum',2.52,1.247,-1.694,.034,.033,.029)
  pick(2.52,1.16,-2.05,1.2,.65,.65,'A possible burial gift','Gilded furniture and boxes were found in the nearby tomb of Queen Hetepheres I. This imagined chest shows what a royal burial could include. It was not found in Khufu’s chamber.')
  panelText('BURIAL GIFTS   /   RECONSTRUCTION',2.44,1.97,-2.54,2.66,.46)
  light(2.45,2.32,-1.18,8,4)
@@ -560,9 +608,17 @@ function court(audience=false){
    [-2.11,-18.53,2.9,1.02,'porter',2],[2.2,-22,-1.13,1,'official',0],
    [-1.79,-24.67,1.14,.95,'woman',3]
  ],ao,block,pick)
- table(-3.16,-8);box('cedar',-3,.89,-8,.56,.08,.27);rod('wood',-3,1.037,-8,.07,.25)
- for(let a=-3;a<=3;a++)box('cedar',-3+a*.08,1.17+a*a*.012,-8,.088,.07,.22,0,0,.28*a)
- pick(-3,1.1,-8,.65,.5,.35,'Wooden headrest','A curved support cradled the head during sleep. Some headrests were beautifully carved.')
+ // Light filters through the reed shade onto the jeweler's table.
+ for(const x of [-4.68,-1.69]){
+  box('wood',x,2.87,-7.71,.087,.14,3.22)
+  rod('wood',x,1.42,-9.13,.058,2.84)
+  block(x,-9.13,.12,.12)
+ }
+ for(let j=0;j<29;j++)box(j%4?'reed':'wood',-3.16,2.96,-6.22-j*.107,3.44,.029,.054,0,0,.003*Math.sin(j))
+ table(-3.16,-8);treasures.courtTable(-3.16,-8)
+ table(-3,-10,1.42);box('cedar',-3,.89,-10,.56,.08,.27);rod('wood',-3,1.037,-10,.07,.25)
+ for(let a=-3;a<=3;a++)box('cedar',-3+a*.08,1.17+a*a*.012,-10,.088,.07,.22,0,0,.28*a)
+ pick(-3,1.1,-10,.65,.5,.35,'Wooden headrest','A curved support cradled the head during sleep. Some headrests were beautifully carved.')
 }
 function palaceGate(){
  // A real walk-through threshold, visible from the first row of stalls.
@@ -658,7 +714,7 @@ function streetDetails(){
    }
    pick(s*1.75,2.19,z,.36,.61,3.41,'Dates and herbs','Drying fruit made it easier to keep. Can you spot the dark dates in a basket on the street?')
    ao(s*2.37,.003,z,3.93,5.5)
-   if(i%2===0&&!(i===0&&s===1))for(let j=0;j<4;j++)pot(s*(1.84+.391*j),.85,z-.3,.24+rand()*.21,(i+j)%4)
+   if(i===2)for(let j=0;j<4;j++)pot(s*(1.84+.391*j),.85,z-.3,.24+rand()*.21,(i+j)%4)
    if(i%2){
     for(let j of [0,3])oval('loaf',s*(1.85+.351*j),.932,z+.201,.163,.084,.13,j*.41)
    }
@@ -709,6 +765,15 @@ function market(){
  canopy(s,i,z)
  table(2.4*s,z,1.7)
  if(i===0&&s===1)for(let j=0;j<5;j++)box(j%2?'linen':'stone',2.5,.9+j*.1,z,.83,.096,.54,j*.08)
+ else if(!i){
+  treasures.vessel(-2.94,.85,z-.145,.54,'honey',1)
+  treasures.vessel(-2.46,.85,z-.169,.519,'glaze',1)
+  treasures.ewer(-1.981,.85,z-.182)
+  treasures.vessel(-1.917,.85,z+.16,.149,'bronze',2)
+  treasures.vessel(-2.32,.85,z+.16,.244)
+  treasures.vessel(-2.643,.85,z+.16,.213,'lapis',1)
+  for(let n=0;n<3;n++)treasures.vessel(-3.112+.145*n,.85,z+.186,.107,'honey',3)
+ }
  else if(i%2)food(2.42*s,.85,z,s===1)
  else for(let j=0;j<3;j++)pot(2.4*s-.56+j*.55,.85,z+.083,.4+rand()*.36,j)
  pot(s*2.6,0,z+1,.79,i)
@@ -765,8 +830,8 @@ let river=null,riverTime=0,paused=false,lastDraw=-Infinity
 export function pauseRiver(value){paused=value;dirty=true}
 const angles={
  7:[[0,2.42,0,-.116],[0,2.42,0,-.254],[0,2.42,0,-.159],[.01,3.932,-.525,-.337]],
- 8:[[0,-2.16,0,.065],[.21,-3.72,-.675,-.695],[-.43,-2.46,.881,-.215],[0,-15.78,0,.204]],
- 6:[[0,-8.36,0,.035],[-1.52,-6.68,.886,-.32],[1.72,-10.49,-.49,-.385]],
+ 8:[[0,-2.16,0,.065],[.21,-3.72,-.675,-.695],[-1.63,-2.88,.62,-.458],[0,-15.78,0,.204]],
+ 6:[[0,-8.36,0,.035],[-3.16,-6.72,0,-.57],[1.72,-10.49,-.49,-.385]],
  5:[[0,-26.05,0,-.184],[.14,-26.82,.119,-.224],[1.14,-26.84,.749,-.225]],
  3:[[1.92,.15,1.54,-.06],[2.36,1.52,-.046,-.144],[-1.06,1.02,0,.033]]
 }
@@ -782,8 +847,8 @@ function lens(){
  cam.fov=mode==='sphinx'?(viewIndex===0?(portrait?41:30):viewIndex===-1?(portrait?45:39):viewIndex===1?(portrait?63:52):viewIndex===3?(portrait?83:65):portrait?79:66):(portrait?79:66)
  if(stop===5)cam.fov=(viewIndex===1?32:viewIndex===2?51:54)*(portrait?1:.74)
  if(stop===7)cam.fov=portrait?[72,64,83,72][viewIndex]:[57,46,72,62][viewIndex]
- if(stop===8)cam.fov=viewIndex===0?(portrait?78:65):65
- if(stop===6)cam.fov=viewIndex===0?(portrait?76:62):69
+ if(stop===8)cam.fov=viewIndex===0?(portrait?78:65):viewIndex===2?(portrait?87:48):65
+ if(stop===6)cam.fov=viewIndex===0?(portrait?76:62):viewIndex===1?(portrait?87:45):69
  if(stop===3&&viewIndex)cam.fov=portrait?84:68
  cam.updateProjectionMatrix()
 }
@@ -836,7 +901,7 @@ function init(){
   ray.setFromCamera(tap,cam);tap=null;choose()
  }
  canvas.onlostpointercapture=()=>drag=null
- window.addEventListener('keydown',e=>keys.add(e.code));window.addEventListener('keyup',e=>keys.delete(e.code))
+ window.addEventListener('keydown',e=>{if(!document.querySelector('dialog[open]'))keys.add(e.code)});window.addEventListener('keyup',e=>keys.delete(e.code))
  window.addEventListener('blur',()=>{keys.clear();walk=0})
  for(let i=0;i<2;i++){
  controller=renderer.xr.getController(i);rig.add(controller)
@@ -860,12 +925,12 @@ function travel(dx,dz){
 function frame(t){
  const dt=Math.min(.1,(t-then)/1000);then=t
  if(!scene||mode==='photo'&&!inVR())return
- const moving=river&&!paused&&!document.hidden&&!document.querySelector('dialog').open
+ const moving=river&&!paused&&!document.hidden&&!document.querySelector('dialog[open]')
  if(moving)riverTime+=dt
  if(river&&(dirty||inVR()||moving&&t-lastDraw>=33)){
   river.step(riverTime);lastDraw=t
  }
- if(!inVR()&&!document.querySelector('dialog').open){
+ if(!inVR()&&!document.querySelector('dialog[open]')){
  const key=k=>Number(keys.has(k)),turn=key('ArrowLeft')-key('ArrowRight')
  if(turn){yaw+=turn*dt*1.8;dirty=true}
  let f=walk+key('KeyW')-key('KeyS')+key('ArrowUp')-key('ArrowDown'),s=key('KeyD')-key('KeyA')
@@ -900,6 +965,10 @@ export async function show(n,[area,title,tip,label,img],next,note){
  if(river){river.dispose();river=null}
  if(scene){const old=rig.getObjectByName("xrHint");if(old)scene.add(old);scene.remove(rig);scene.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose();if(o.material&&!Object.values(cache).includes(o.material)){if(!Object.values(cache).includes(o.material.map))o.material.map?.dispose();o.material.dispose()}})}
  exitZone=null;scene=new T.Scene();scene.add(rig);seed=16;blocked=[];items=[];limits=[-1,1,-1,1];floorY=()=>0;panel=null;portal=null;drag=null;walk=0;keys.clear()
+ const lit=[3,5,6,8].includes(n)
+ renderer.toneMapping=lit?T.ACESFilmicToneMapping:T.NoToneMapping
+ renderer.toneMappingExposure=n===3?1.24:.91
+ if(lit)reflections(scene)
  mode=img?'photo':'walk';yaw=0;pitch=-.09
  let [x,z]=({1:[0,-.66],2:[0,-1.55],3:[1.92,.15],6:[0,-4.22],8:[0,-1.8],10:[0,-.66]})[n]||[0,0]
  if(img){

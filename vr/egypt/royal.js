@@ -10,9 +10,9 @@ export function sovereign(scene,texture){
   face:{map:texture('menkaure.webp'),color:0xfff7ef,roughness:.84},
   body:{map:texture('menkaure.webp'),color:0xf5ece0},
   skin:{map:texture('menkaure.webp'),color:0xecdcca},shade:{color:0x60311c},onyx:{color:0x1c1517},
-  flax:{map:texture('white_plaster_rough_01_diff.jpg'),color:0xfff1d6},
+  flax:{map:texture('rough_linen_diff.jpg'),normalMap:texture('rough_linen_nor_gl.jpg',false),normalScale:new T.Vector2(.25,.25),color:0xfff6db},
   lapis:{color:0x123c67,roughness:.36},aqua:{color:0x199993,roughness:.3},
-  gold:{color:0xffc159,roughness:.26,metalness:.32},carnelian:{color:0xb83f1f}
+  gold:{color:0xffc159,roughness:.26,metalness:.71},carnelian:{color:0xb83f1f}
  }
  let head=false
  const push=(k,g)=>{
@@ -116,7 +116,13 @@ export function sovereign(scene,texture){
    const a=(i-20)*.077
    return [(.087+j*.0096)*sin(a),1.29-(.027+j*.012)*cos(a),.027+(.093+j*.0042)*cos(a)]
   })
-  line(k,path,.007)
+  line(k,path,.0047)
+  for(let i=1;i<40;i++){
+   const [x,y,z]=path[i],metal=i%8===0||j===0
+   const bead=new T.SphereGeometry(1,9,6).scale(.0054,.0067,.0063)
+   bead.rotateY((i-20)*.077).translate(x,y,z+.002)
+   push(metal?'gold':k,bead)
+  }
   if(j===9)for(let i=3;i<40;i+=2)oval('gold',path[i][0],path[i][1]-.017,path[i][2],.007,.014,.007)
  }
  // Pleated linen across the lap and over the knees

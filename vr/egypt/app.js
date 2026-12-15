@@ -1,5 +1,5 @@
 import {collect,found,finds,medallion} from './seal.js?v=1'
-import {show,move,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=7';
+import {show,move,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=8';
 const $=id=>document.getElementById(id), body=document.body
 const icon=(path,size=22,view=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 '+view+' '+view+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
 const arrow=icon('M3 12H21M14 5L21 12L14 19')
@@ -138,6 +138,13 @@ function note(title,desc,tag='Field notes'){
   const link=document.createElement('a');link.href=picture.src;link.download='Sophies-Nile-medal.png';link.textContent='Save medal'
   stamps.append(picture,link);stamps.hidden=false
  }
+ const compare=$('compare'),id=comparisons[title]
+ compare.hidden=!id
+ if(id){
+  const image=new Image();image.src='met/s'+id+'.webp';image.alt=''
+  compare.replaceChildren(image,'Compare a museum object ↗')
+  compare.onclick=()=>museum(id)
+ }
  $('subject').textContent=title;$('detail').textContent=desc;$('tag').textContent=tag;$('note').showModal()
 }
 $('close').onclick=()=>$('note').close()
@@ -175,9 +182,9 @@ const shortcuts={
 const hints={
  7:[null,'Tap the crocodile’s eyes or watch how its tail pushes the water.','Drag to look around the deck. Tap the sail or cargo.','Tap a papyrus stalk or a blue water lily.'],
  8:[null,'Tap the loaves to learn how bakers made bread.','Tap the blue vessel to discover its brilliant colour.','Tap the sun gate or walk through to the royal court.'],
- 6:[null,'The curved wooden object is for sleeping. Tap it to see how.','Tap the scribe or find his two ink wells.'],
+ 6:[null,'Tap the collar, mirror or ewer to compare them with museum finds.','Tap the scribe or find his two ink wells.'],
  5:[null,'Tap the rows of beads beneath the ceremonial beard.','Drag to look around the hall or tap the king’s headcloth.'],
- 3:[null,'These gifts are examples from another burial. Tap the box.','Tap the linen models or the projected signs above them.']
+ 3:[null,'Tap the inlaid box. These gifts are our reconstruction.','Tap the linen models or the projected signs above them.']
 }
 function viewButtons(n){
  const row=$('angles');row.replaceChildren();row.hidden=!shortcuts[n]
@@ -188,6 +195,7 @@ function viewButtons(n){
   b.onclick=()=>{
    if(n===5&&i===3)return go(11)
    if(n===6&&i===3)return go(5)
+   body.classList.toggle('closeup',((n===6||n===3)&&i===1)||(n===8&&i===2))
    body.classList.toggle('tracking',n===7&&(i===1||i===2))
    lookAtStop(n,i)
    row.querySelector('[aria-current]')?.removeAttribute('aria-current')
@@ -197,7 +205,7 @@ function viewButtons(n){
   }
   row.append(b)
  })
- body.classList.remove('tracking')
+ body.classList.remove('tracking','closeup')
  if(n===7){
   const toggle=document.createElement('button')
   let paused=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -252,14 +260,42 @@ async function go(n){
 for(const [id,d] of [['forward',1],['reverse',-1]]){
  let b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);move(d)};b.onlostpointercapture=()=>move(0)
 }
-const landing={sphinx:4,market:8,palace:6,king:5,nile:7}[new URLSearchParams(location.search).get('stop')]
+// Comparisons lead to real objects. Related finds may date to a later dynasty.
+const comparisons={
+ 'King Menkaure':543935,'The royal headcloth':543935,'A royal woman':543899,
+ 'The royal scribe':543900,'The scribe':543900,'Scribe’s palette':543900,'Papyrus roll':551095,
+ 'An official':543998,'Basket carrier':577373,'A visitor to Giza':543899,
+ 'A collar of many colours':544168,'Inlaid bracelets':544130,'Polished mirror':544234,
+ 'A stone vessel':543888,'Calcite jar':543888,'Blue vessel':543904,'Storage jar':545798,
+ 'Folded linen':551052,'Linen':551052,'Painted pottery':545798,'Red ware':551006,
+ 'Wooden headrest':551282,'Bread basket':552233,'Dates':544258,'Gilded cup':551045,
+ 'Copper ewer':561064,'Copper basin':551977,'Ointment pot':543929,'Polished jar':543939,
+ 'A square sail':543894,'A boatload of grain':552238,'The lookout':552238,'Papyrus':548547,
+ 'The face of the Sphinx':543896,'Lion paws':549541,'A stone lion':549541,
+ 'Khufu’s coffer':552235,'A possible burial gift':544001,'Linen mummy model':543920,
+ 'Projected signs':577371,'The unfinished temple':543910
+}
+async function museum(id,panorama=false){
+ stopReading()
+ try{(await import('./museum.js?v=8')).openMuseum(id,panorama)}
+ catch(error){console.error(error);note('Collection unavailable','Please reconnect and try again.')}
+}
+for(const button of document.querySelectorAll('.museum')){
+ button.innerHTML=icon('M2 6L7 2H17L22 6L12 21ZM2 6H22M7 2L8 6L12 21L16 6L17 2M8 6L12 2L16 6',20)+'Artifacts'
+ button.title='Explore 94 artifacts'
+ button.onclick=()=>museum()
+}
+const params=new URLSearchParams(location.search)
+if(params.get('stop')==='workshop')museum(null,true)
+else if(params.get('stop')==='artifacts'||params.has('artifact'))museum(Number(params.get('artifact')))
+const landing={chamber:3,sphinx:4,market:8,palace:6,king:5,nile:7}[new URLSearchParams(location.search).get('stop')]
 if(Number.isInteger(landing))go(landing).then(()=>{
- if(landing===7){
+ if(shortcuts[landing]){
   const view=new URLSearchParams(location.search).get('view')
-  const i=shortcuts[7].findIndex(k=>k.toLowerCase()===view)
+  const i=shortcuts[landing].findIndex(k=>k.toLowerCase()===view)
   if(i>0)$('angles').children[i].click()
  }
  if(landing===4&&new URLSearchParams(location.search).get('light')==='dusk')$('dusk').click()
 })
-window.addEventListener('keydown',e=>{if($('note').open||inVR())return;if(e.key==='Escape')body.classList.contains('clear')?clearView(false):go(0);if(e.key==='Enter'&&e.target===body)next()})
+window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||inVR())return;if(e.key==='Escape')body.classList.contains('clear')?clearView(false):go(0);if(e.key==='Enter'&&e.target===body)next()})
 for(const img of ['court','market']){const a=new Image();a.src=img+'.webp'}

@@ -27,3 +27,13 @@ The composition imagines a Nile branch in the Giza floodplain. The distances, sk
 - [Khufu’s pyramid](https://egymonuments.gov.eg/monuments/the-great-pyramid/) and [passages](https://www.nature.com/articles/s41467-023-36351-0/figures/1)
 - [Poly Haven](https://polyhaven.com/textures) CC0 materials. The limestone surface combines sandstone_cracks and [old_sandstone_02](https://polyhaven.com/a/old_sandstone_02) (blocks.webp). The sky uses [Qwantani Late Afternoon Pure Sky](https://polyhaven.com/a/qwantani_late_afternoon_puresky) (sky.webp). Other asset names match the map filenames before the diff or nor_gl suffix.
 - Three.js r180, Noto Sans Egyptian Hieroglyphs, Manrope and Cormorant Garamond. See local license files.
+
+## The Treasury
+
+[Open the collection](https://amysterling.org/vr/egypt/?stop=artifacts), [explore the jeweler’s bench](https://amysterling.org/vr/egypt/?stop=workshop) or [go to the palace display in 3D](https://amysterling.org/vr/egypt/?stop=palace&view=treasures). The diamond opens the browser collection from the journey. Tap a photo to zoom and drag to pan. Some objects have several views. The photo button or a horizontal swipe when zoomed out cycles through them. Use a link such as [Menkaure](https://amysterling.org/vr/egypt/?artifact=543935) to open a record directly.
+
+The 94 object records and 153 photographs in collection.js and met/ come from [The Metropolitan Museum of Art Open Access program](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access). All selected objects have public domain images in the [museum API](https://metmuseum.github.io/). The object number in each image filename is the Met object ID. The prefix s indicates a thumbnail and a numbered suffix indicates an additional view. Dates, materials, credit lines and accession numbers follow the museum catalog. Each viewer links to the original record. Clues and groupings were written for this experience.
+
+The collection covers 74 Old Kingdom objects and 20 later Middle Kingdom examples, including one dated to the Late Middle Kingdom. Museum photographs are comparisons. They do not establish ownership by Menkaure or a findspot in Khufu’s pyramid. The three scrollable scenes are AI-generated illustrations. The jeweler’s bench is inspired by later work. The 3D objects in treasures.js are original approximations.
+
+[Studio Small 08](https://polyhaven.com/a/studio_small_08) supplies specular lighting. [Rough Linen](https://polyhaven.com/a/rough_linen) supplies the textile maps. Both are CC0 from Poly Haven. HDRLoader.js is from Three.js r180 with a local import, covered by THREE-LICENSE.
