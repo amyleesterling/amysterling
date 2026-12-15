@@ -1,17 +1,17 @@
-import {siblings} from './siblings.js?v=scale1';
-import {familyWalk} from './promenade.js?v=scale1';
+import {siblings} from './siblings.js?v=domes1';
+import {familyWalk} from './promenade.js?v=domes1';
 import {dragonfly} from './darner.js';
-import {invitation} from './invitation.js?v=scale1';
+import {invitation} from './invitation.js?v=domes1';
 import {plumage} from './plumage.js?v=fold2';
-import {beachPlay,watch} from './family_beach.js?v=scale1';
+import {beachPlay,watch} from './family_beach.js?v=domes1';
 import {leap} from './leap.js?v=giants1';
-import {tide} from './tide.js?v=scale1';
+import {tide} from './tide.js?v=domes1';
 import {mouth} from './mouth.js?v=quest1';
 import * as T from 'three';
 import {group,V,shadow,smooth,mix,meshes} from '../cretaceous/field.js';
 import {hatchery} from './hatch.js?v=roar1';
 import {gaitFor,padTurn} from './legs.js?v=cobalt1';
-import {shoreline} from './shore.js?v=scale1';
+import {shoreline} from './shore.js?v=domes1';
 
 function actor(parent,model,name,height,stride){
  const root=group(parent),skin=model.scene;

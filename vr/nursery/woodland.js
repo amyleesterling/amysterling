@@ -1,11 +1,11 @@
 import {standalone,modelPath} from './quality.js?v=quest1';
-import {largeGlade} from './clearing.js?v=scale1';
+import {largeGlade} from './clearing.js?v=domes1';
 import {route,roadZ,bearing} from './route.js?v=scale1';
-import {additions} from './floodplain.js?v=scale1';
+import {additions} from './floodplain.js?v=domes1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {C,V,TAU,group,rand,Garden,meshes,batch} from '../cretaceous/field.js';
-import {understory} from './understory.js?v=scale1';
+import {understory} from './understory.js?v=domes1';
 import {crown} from '../cretaceous/botany.js?v=forest1';
 const {sin,cos,abs}=Math;
 
@@ -153,6 +153,14 @@ export function woodland(scene,floor,bank,tile,time){
      const x=rand(1.9,13),z=z0+rand(-18,8);
      if(j%8===0)rock(x,z,rand(.045,.19));
      for(let k=0;k<6;k++)roots.blade(V(x,-.006,z),rand(0,TAU),rand(.04,.15),rand(.02,.11),.035,.011,'#3a5122','#abc052',3);
+   }
+   // The visitor circles behind the sandstone outcrop between runs.
+   // Keep the running lane open on the far side of the ridge.
+   if(i===10){
+     for(const [u,v,w,h,angle] of [[5.99,1.98,3.06,5.15,-.13],[7.38,2.28,3.92,6.21,.09],[8.82,1.91,3.48,4.54,-.08]]){
+       const [x,z]=local(u,v);
+       stones.push([x,-.21,z,[w,h,1.84],angle-bearing(i),'#d6ae81']);
+     }
    }
    // A belt of younger trees along the opposite shore breaks up the skyline.
    for(let j=0;j<11;j++){

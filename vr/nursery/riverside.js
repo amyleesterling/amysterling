@@ -2,7 +2,7 @@ import * as T from 'three';
 import {V,smooth} from '../cretaceous/field.js';
 import {bank,floor,waterline} from './riverbed.js?v=pads1';
 import {course,passage,footwork,turnAngle} from './footwork.js?v=roar1';
-import {pace} from './trails.js?v=scale1';
+import {pace} from './trails.js?v=domes1';
 import {roadZ} from './route.js?v=scale1';
 
 const {sin,cos,atan2,min,max}=Math;

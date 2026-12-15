@@ -1,5 +1,6 @@
-import {hiding,hideaway} from './peek.js?v=scale1';
-import {trail,approach,pursuit} from './trails.js?v=scale1';
+import {greeting,sparring} from './domes.js?v=domes1';
+import {hiding,hideaway} from './peek.js?v=domes1';
+import {trail,approach} from './trails.js?v=domes1';
 import {footwork} from './footwork.js?v=roar1';
 import {brace,timber} from './timber.js?v=scale1';
 import {streamGame} from './stream.js?v=roar1';
@@ -96,7 +97,7 @@ export async function crossing(root,load,spec){
  const models=await Promise.all([key,key+'kid'].map(k=>load('assets/rigs/'+k)));
  const ticks=[],mixers=[];
  if(key==='psitta')await hideaway(root,load);
- const effect=key==='anky'?await timber(root,load):null;
+ const effect=key==='anky'?await timber(root,load):key==='pachy'?greeting(root):null;
  const wet=['stego','deino','spino','para'].includes(key);
  const level=key==='stego'?.075:key==='spino'?.245:.13;
  if(key==='spino')ticks.push(shallows(root,9.73,5.92,.58,level));
@@ -108,9 +109,9 @@ export async function crossing(root,load,spec){
    actor.userData.young=!!k;
 
    actor.add(model);model.scale.setScalar(h);
-   const game=player===null?null:streamGame(player,bz,h,model);
+   const game=chase?sparring(actor,child++,h):player===null?null:streamGame(player,bz,h,model);
    const stride=(['anky','stego','brachio'].includes(key)?.34:.5)*h;
-   const route=key==='psitta'?hiding(child++,h):chase?pursuit(k,h):game?game.position:k&&!path?trail(spec,child++,stride):null;
+   const route=key==='psitta'?hiding(child++,h):game?game.position:k&&!path?trail(spec,child++,stride):null;
    const walk=route??(steps?approach(x,z,yaw,steps,stride,delay,k?.91:1.72):null);
    const plant=walk?footwork(model):null;
    const mixer=new T.AnimationMixer(model),clip=animations[0];
@@ -129,7 +130,7 @@ export async function crossing(root,load,spec){
      // The Blender clip supplies head, arms and tail, with a continuous
      // clock so they don't snap when switching from walking to watching.
      mixer.setTime(clip.tracks[0].times[0]+(clipTime%1+1)%1*clip.duration);
-     if(gait)plant(actor,gait,key==='anky'&&!k?brace(t):0);
+     if(gait)plant(actor,gait,key==='anky'&&!k?brace(t):game?.drop?.()??0);
      else if(!fly)for(const [b,bind] of pins)b.quaternion.copy(bind);
      game?.pose();
      if(splash&&gait)splash(gait.phase,gait.motion);
@@ -144,7 +145,9 @@ export async function crossing(root,load,spec){
      return t*.68+.28*j;
    });
  }else if(chase){
-   for(let j=0;j<2;j++)animal(j,j?baby:height,0,0,0,0,0);
+   animal(0,height,0,0,0,0,0);
+   animal(1,baby,0,0,0,0,0);
+   animal(0,height,0,0,0,0,0);
  }else{
    const line=['psitta','anky','para','spino'].includes(key);
    const big=key==='brachio';

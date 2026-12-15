@@ -1,6 +1,6 @@
 // Browser smoke tests for the tree encounters using the real rigs.
 import {Vector3,Box3,Raycaster} from 'three';
-import {build} from './families.js?v=scale1';
+import {build} from './families.js?v=domes1';
 import {roadZ} from './route.js?v=scale1';
 import {seatHeight} from './seating.js?v=scale1';
 

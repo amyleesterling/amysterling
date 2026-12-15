@@ -16,12 +16,28 @@ Keep it gentle and close to the animals. The adults should tower above the Jeep.
 | [4 · Beach](https://amysterling.org/vr/nursery/?stop=4&view=visit) | Cobalt and Amber | Dad comes from the left while Amber returns. Check Pepper’s nuzzle at 39–41 seconds and Cinnamon’s at 43–45 seconds. Choose Call in Explore for Amber’s jaw. Jeep returns to the forest. |
 | [5](https://amysterling.org/vr/nursery/?stop=5&view=chicks) | Velociraptor | Watch Pip fold and stretch his wings. At about five seconds Sorrel bounds behind the chicks. |
 | [6](https://amysterling.org/vr/nursery/?stop=6&view=river) | Corythoraptor | Wait six seconds for the mother and chick at the water. Tap River to replay. |
+| [7](https://amysterling.org/vr/nursery/?stop=7) | Ankylosaurus | The tail meets a dead tree at 5.2 seconds. Listen for the crack, then the separate sound as the trunk lands. Both calves imitate the swing. |
+| [9](https://amysterling.org/vr/nursery/?stop=9) | Dilophosaurus | See the dragonfly land on the parent's hand. |
+| [10](https://amysterling.org/vr/nursery/?stop=10) | Psittacosaurus | From the Jeep, look for the first beak at about eight seconds. The others peer around the trunk in turn before the family regroups. |
+| [11](https://amysterling.org/vr/nursery/?stop=11) | Pachycephalosaurus | The visitor comes from the right. The adults bump domes at 6.4 seconds, spring back and part ways. The smaller youngster watches. |
+| [12](https://amysterling.org/vr/nursery/?stop=12) | Brachiosaurus | The calf crosses in front of the Jeep. Look up to see the adult reach above the tree line. |
+| [16](https://amysterling.org/vr/nursery/?stop=16) | Spinosaurus | Find the large sail across the lagoon and the two smaller ones in the shallows. |
 
 [route.js](route.js) maps the 18 public stop numbers to stable internal IDs. Stegosaurus is ID 5 at slot 0. Corythoraptor is ID 0 at slot 5. Use slot(id) for numbering and roadZ(id) for positions. Keep the Jeep, dashboard, guide, river, scenery and deep links in sync. The pop-up field guide and WebXR panel use [records.js](records.js) and [fieldguide.js](fieldguide.js). The illustrations in assets/profiles.webp are side views rendered from the GLBs, arranged by internal ID in a three-column atlas. [tour.js](tour.js) powers the illustrated guide and links to sources. The ages are rounded snapshots. Diet and locomotion are inferred from fossils.
 
 The VR shortcut stays beside Sound in the upper-right strip. [headset.js](headset.js) explains missing WebXR, unavailable sessions and blocked permissions. The immersive dashboard has its own Guide button. A select closes the card before ground navigation can resume.
 
 For a river visit use [riverside.js](riverside.js). [footwork.js](footwork.js) plans foot placements from movement and turning angle and uses the leg lengths in each skeleton to solve the joints. Check [check_banks.js](check_banks.js) in the browser console for all 17 approaches, replay and nest visibility at stop 4. [invitation.js](invitation.js) takes Amber toward the beach after she makes eye contact. The nest and Hatch option remain in the forest. The main tour uses [ride.js](ride.js).
+
+## Size, sightlines and timing
+
+[seating.js](seating.js) frames the animals from a Jeep seat 1.93 metres above ground. Physical headsets supply their own field of view. The adult Brachiosaurus stands 14 metres tall at rest. The adult Spinosaurus spans 14.6 metres between the snout and tail vertices in its rest pose. These dimensions describe the models. Preserve the young animals' size when you change an adult. Use [clearing.js](clearing.js) to leave room for turns and wide tail sweeps.
+
+Run these modules individually from the safari console after changing the scene.
+
+- `await import('./check_giants.js')` samples the skinned heads across ten screen shapes and checks calf clearance.
+- `await import('./check_woods.js')` tests club contact, break and landing sounds, then sightlines from the Jeep past the hiding tree.
+- `await import('./check_domes.js')` checks both crowns, the visitor's footfalls and the smaller animal's distance. [domes.js](domes.js) stages an imagined interaction. Keep the uncertainty about fossil evidence in the field guide.
 
 ## Beach and controls
 

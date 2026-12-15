@@ -42,15 +42,6 @@ export function trail(spec,j,stride){
  };
 }
 
-export function pursuit(j,h){
- const route=course(f=>{
-   const a=tau*f;
-   return {x:1.86*sin(a),z:1.29*cos(a),yaw:atan2(1.86*cos(a),-1.29*sin(a))};
- },1);
- const run=passage(route,h*.55,.083-.287*j,1,true);
- return (actor,t)=>run(actor,(.53*t+.52*sin(.77*t-j*.93))/tau);
-}
-
 export function approach(x,z,yaw,steps,stride,delay,period){
  const route=course(f=>{
    const d=stride*steps*(f-.68);

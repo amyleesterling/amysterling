@@ -1,5 +1,5 @@
 import {standalone} from './quality.js?v=quest1';
-import {largeGlade} from './clearing.js?v=scale1';
+import {largeGlade} from './clearing.js?v=domes1';
 import * as T from 'three';
 import {texture,rand,batch,C,TAU,V,Garden} from '../cretaceous/field.js';
 const {sin,cos,PI}=Math;

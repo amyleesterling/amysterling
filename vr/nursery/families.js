@@ -1,17 +1,17 @@
 import {standalone,modelPath} from './quality.js?v=quest1';
 import {wetEyes} from './eyes.js?v=scale1';
 import {footwork} from './footwork.js?v=roar1';
-import {familyLife} from './life.js?v=scale1';
+import {familyLife} from './life.js?v=domes1';
 import {roadZ,bearing} from './route.js?v=scale1';
-import {additions} from './floodplain.js?v=scale1';
-import {crossing} from './crossing.js?v=scale1';
-import {raptors} from './raptors.js?v=scale1';
-import {duration,greeting} from './reunion.js?v=scale1';
+import {additions} from './floodplain.js?v=domes1';
+import {crossing} from './crossing.js?v=domes1';
+import {raptors} from './raptors.js?v=domes1';
+import {duration,greeting} from './reunion.js?v=domes1';
 import {gaitFor} from './legs.js?v=cobalt1';
-import {encounter,strides} from './arrival.js?v=scale1';
+import {encounter,strides} from './arrival.js?v=domes1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=scale1';
+import {royal} from './royal.js?v=domes1';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();

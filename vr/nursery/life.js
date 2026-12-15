@@ -1,14 +1,14 @@
-import {curiosity} from './peek.js?v=scale1';
+import {curiosity} from './peek.js?v=domes1';
 import {swing} from './timber.js?v=scale1';
 import {perch} from './perch.js';
-import {riverside} from './riverside.js?v=scale1';
+import {riverside} from './riverside.js?v=domes1';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
 
 const {sin,cos,max}=Math;
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
 const pulse=(t,width=1)=>ease(t/(width*.28))*ease((width-t)/(width*.33));
-const periods=[9,8,14,12,8,20,16,17.5,9.5,24,8,15,13,12.5,12.5,13.5,7.5,10];
+const periods=[9,8,14,12,8,20,16,17.5,9.5,24,24,15,13,12.5,12.5,13.5,7.5,10];
 const cues=[
  'Watch the little crest bow and wait for a reply.',
  'Who spots the dragonfly first?',
@@ -20,7 +20,7 @@ const cues=[
  'Listen for a high call and a deep echo.',
  'Watch for a dragonfly landing on those long fingers.',
  'Which little beak peeks around the tree first?',
- 'Watch the leader slow down to tease the pursuer.',
+ 'Watch a visitor race in for a playful headbutt.',
  'Watch the calf study you and check back with Mom.',
  'Look for a new face in each nest.',
  'Watch the little one copy those long arms.',
@@ -124,7 +124,14 @@ export function familyLife(scene,i){
            tail=.16*sin(3.97*beat);
            note=[8.3,7.5,9.76,8.51,10.33][j];break;
          }
-         case 10: yaw=(kid?.27:-.37)*a;roll=.24*b;pitch=-.18*a;tail=.21*b;break;
+         case 10:{
+           const notice=pulse(cycle-2.57,2.49);
+           yaw=kid?.28*notice:-.29*notice;
+           pitch=kid?-.24*pulse(cycle-6.32,.84):-.18*notice;
+           tail=.16*b+.25*sin((cycle-6.38)*8.1)*pulse(cycle-6.31,1.02);
+           roll=.22*pulse(cycle-7.4,1.47)*(j===2?-1:1);
+           note=[3.85,6.98,8.22][j];break;
+         }
          case 11: pitch=(kid?.32:.42)*pulse(beat-9.5,3.7);yaw=.17*sin(.53*age);roll=-.21*a;note+=9.5;break;
          case 12:{
            const nest=Math.floor((j-2)/7),peek=cycle-1.65-nest*2.1-(j%7)*.13;
@@ -164,6 +171,10 @@ export function familyLife(scene,i){
        roll+=(j%2?1:-1)*.32*listen;
        pitch+=listen*(-.17+.085*sin(reply*7));
        tail+=.16*listen*sin(9*reply);
+     }
+     if(i===10&&!kid&&cycle>5.75&&cycle<7.12){
+       const free=1-pulse(cycle-5.75,1.37);
+       pitch*=free;yaw*=free;roll*=free;
      }
      if(protectedPose){yaw*=.4;roll*=.48;pitch*=.46;tail=0}
      if(lift)for(const side of ['L','R']){
