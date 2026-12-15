@@ -1,20 +1,21 @@
+import {wetEyes} from './eyes.js';
 import {footwork} from './footwork.js?v=pads1';
-import {familyLife} from './life.js?v=visor1';
+import {familyLife} from './life.js?v=wing1';
 import {roadZ} from './route.js';
 import {additions} from './floodplain.js';
-import {crossing} from './crossing.js?v=visor1';
+import {crossing} from './crossing.js?v=wing1';
 import {raptors} from './raptors.js';
 import {duration,greeting} from './reunion.js?v=pads1';
 import {gaitFor} from './legs.js?v=cobalt1';
 import {encounter,strides} from './arrival.js?v=pads1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=visor1';
+import {royal} from './royal.js?v=wing1';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
 const load=async name=>{
- const model=await loader.loadAsync(name+'.glb'+(/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':''));
+ const model=await loader.loadAsync(name+'.glb'+(/(dilo|theri)(kid)?$/.test(name)?'?v=wrist1':/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':''));
  // Cap the decoded surface maps on phones before the first GPU upload.
  if(matchMedia('(pointer:coarse)').matches||innerWidth<700){
    const seen=new Set();
@@ -33,6 +34,7 @@ const load=async name=>{
      }
    });
  }
+ if(name.startsWith('assets/rigs/'))wetEyes(model.scene,name.split('/').at(-1));
  return model;
 };
 // Each glTF carries bind matrices, skin weights and a parented skeleton.

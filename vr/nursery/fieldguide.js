@@ -4,15 +4,32 @@ import {slot} from './route.js';
 export function fieldGuide(link,current){
  const card=document.querySelector('#field-card');
  const text=(sel,t)=>card.querySelector(sel).textContent=t;
- function open(){
-   const {id,spec}=current(),data=record(id,spec);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let shown=-1;
+ function write({id,spec,approaching}){
+   const data=record(id,spec);
    const {title,place,date,period,diet,movement,fossil,age}=data;
-   text('small','Stop '+String(slot(id)+1).padStart(2,'0')+'   ·   '+place);
+   const n=String(slot(id)+1).padStart(2,'0');
+   text('small',approaching?'Approaching stop '+n:'Stop '+n+'   ·   '+place);
+   if(shown===id)return;
+   shown=id;
    text('h2',title);text('strong',period);text('time',date);
    text('.diet',diet);text('.movement',movement);text('.fossil',fossil);
-   card.querySelector('a').href=link.href;
+   card.querySelector('a').href='guide.html?stop='+(slot(id)+1);
    card.querySelector('.scan').style.backgroundPosition=(id%3)*50+'% '+Math.floor(id/3)*20+'%';
    card.style.setProperty('--fossil-age',((201-age)/135)*100+'%');
+   card.scrollTop=0;
+   // Redraw in place without hiding the panel or stealing focus from Next.
+   if(card.open&&!reduced.matches){
+     card.querySelector('.scan').animate([{clipPath:'inset(0 0 100%)'},{clipPath:'inset(0)'}],
+       {duration:520,easing:'ease-out'});
+     for(const part of card.querySelectorAll('h2,strong,time,dl')){
+       part.animate([{opacity:.22,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
+     }
+   }
+ }
+ function open(){
+   write(current());
    card.show();card.scrollTop=0;
    link.setAttribute('aria-expanded','true');
    card.querySelector('button').focus({preventScroll:true});
@@ -30,14 +47,11 @@ export function fieldGuide(link,current){
    if(document.activeElement===document.body)link.focus({preventScroll:true});
  });
  document.addEventListener('keydown',e=>{
-   if(e.key==='Escape'&&card.open){
+   if(e.key==='Escape'&&card.open&&!document.querySelector('dialog:modal')){
      e.preventDefault();e.stopPropagation();card.close();
    }
  });
- document.addEventListener('pointerdown',e=>{
-   if(card.open&&!card.contains(e.target)&&e.target!==link)card.close();
- });
- return {dismiss:()=>card.close()};
+ return {dismiss:()=>card.close(),refresh(){if(card.open)write(current())}};
 }
 
 // The headset has no HTML overlay. Draw the same record on a stationary

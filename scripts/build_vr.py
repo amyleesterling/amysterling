@@ -4,13 +4,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLDS = [
- ("nursery","Little Giants","Prehistoric wildlife","Join a Jeep safari to meet 18 dinosaur families, from tiny hatchlings to giants.","/vr/nursery/?v=visor1","/vr/nursery/forest-preview.jpg"),
+ ("nursery","Little Giants","Prehistoric wildlife","Join a Jeep safari to meet 18 dinosaur families, from tiny hatchlings to giants.","/vr/nursery/?v=wing1","/vr/nursery/forest-preview.jpg"),
  ("sky","On the Wing","Flight","Fly alongside a red-tailed tropicbird above a Pacific island and its waterfalls.","https://interactive-worlds-two.vercel.app/","https://interactive-worlds-two.vercel.app/docs/preview.jpg"),
  ("unicorn","Cloudberry Vale","Fantasy","Meet, feed and ride magical unicorns across seven enchanted habitats.","/vr/unicorn/","/vr/unicorn/vale-preview.jpg"),
  ("egypt","Ancient Egypt","Time travel","Travel back to Giza with Sophie, explore monuments and discover ancient artifacts.","/vr/egypt/","/vr/egypt/sphinx.webp"),
  ("safari","First Light","Wildlife","Drive through the African savanna at sunrise and discover 35 species.","https://interactive-worlds-two.vercel.app/safari/","https://interactive-worlds-two.vercel.app/safari/assets/preview.jpg"),
  ("cubs","Cheetahs & Cubs","Wildlife","Watch a cheetah family from an observation hide and look through your binoculars.","https://interactive-worlds-two.vercel.app/safari/hide.html","https://interactive-worlds-two.vercel.app/safari/assets/dawn.webp"),
- ("cretaceous","Cretaceous","Prehistoric wildlife","Meet a T. rex family on the beach, watch a hatchling emerge and explore their world.","/vr/nursery/?stop=4&view=beach&v=visor1","/vr/nursery/rex.png"),
+ ("cretaceous","Cretaceous","Prehistoric wildlife","Meet a T. rex family on the beach, follow the young along the tideline and see Amber swim.","/vr/nursery/?stop=4&view=beach&v=wing1","/vr/nursery/rex.png"),
 ]
 BRAIN = [
  ("scales","Scales of the Brain","Neuroscience","Travel from an entire human brain to a single neuron.","https://whatisabrain.com/vr/?stage=brain","https://whatisabrain.com/vr/thumbs/brain.jpg?v=2"),

@@ -1,6 +1,7 @@
+import {perch} from './perch.js';
 import {riverside} from './riverside.js?v=pads1';
 import * as T from 'three';
-import {dragonfly} from './royal.js?v=visor1';
+import {dragonfly} from './darner.js';
 
 const {sin,cos,max}=Math;
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
@@ -15,7 +16,7 @@ const cues=[
  'Watch the little swimmers trade splashes.',
  'Who can swing their tail like Mom?',
  'Listen for a high call and a deep echo.',
- 'Watch the two crests follow the dragonfly.',
+ 'Watch for a dragonfly landing on those long fingers.',
  'Follow the little beaks down the line.',
  'Watch the leader slow down to tease the pursuer.',
  'Watch the calf study you and check back with Mom.',
@@ -34,7 +35,8 @@ export function familyLife(scene,i){
  const ford=i===3?null:riverside(scene,i,cast);
  if(ford)scene.river=t=>{called=previous=-Infinity;start=t;return ford.visit(t)};
  const insect=[1,8,15,16].includes(i)?dragonfly(root):null;
- const insectTarget=insect?root.children.at(-1):null;
+ const insectTarget=insect?.root;
+ const perchGame=i===8?perch(cast[0],insect):null;
  if(insect&&i===16)insectTarget.scale.setScalar(.44);
  const axis=new T.Vector3(),q=new T.Quaternion(),basis=new T.Quaternion(),point=new T.Vector3();
  const saved=[],voices=[];
@@ -103,7 +105,13 @@ export function familyLife(scene,i){
            const song=pulse(beat-12.6,2.75);
            pitch=-.34*song;roll=.08*song*sin(8*beat);note+=12.6;break;
          }
-         case 8: roll=(j===2?-.38:.31)*a;yaw=.27*sin(age*1.65-.34*j);pitch=-.22*b;break;
+         case 8:{
+           const hold=ford.active?0:perchGame.reach(age,turn,kid);
+           roll=(j===2?-.38:.31)*a+.115*hold;
+           yaw=.27*sin(age*1.65-.34*j)*(1-hold)+.42*hold;
+           pitch=-.22*b+(kid?-.42:.51)*hold;
+           note+=3.73;break;
+         }
          case 9:{
            const peck=beat-7.15-.17*j;
            pitch=.49*(pulse(peck,.63)+pulse(peck-.83,.57));tail=.22*b;note+=7.15+.17*j;break;
@@ -152,7 +160,8 @@ export function familyLife(scene,i){
      if(protectedPose){yaw*=.4;roll*=.48;pitch*=.46;tail=0}
      if(lift)for(const side of ['L','R']){
        turn(side+(i===17?'Wing':'Arm'),-lift,0,(side==='L'?1:-1)*lift*.38);
-       turn(side+'Hand',lift*.42,0,0);
+       turn(side+'Elbow',-lift*.16,0,0);
+       turn(side+'Hand',lift*.27,0,0);
      }
      turn('Neck',pitch*.33,yaw*.35,0);
      turn('UpperNeck',pitch*.32,yaw*.33,roll*.29);
@@ -180,7 +189,10 @@ export function familyLife(scene,i){
      const a=age*1.65;
      insect(t,young.position.x+h*1.18*sin(a),h*(1.35+.31*cos(2*a)),young.position.z+h*(.7+.55*cos(a)),Math.PI/2+a);
    }
-   for(const pose of players)pose(t,age,eye);
+   for(let j=0;j<players.length;j++){
+     players[j](t,age,eye);
+     if(!j&&perchGame&&!ford.active)perchGame.land(t,age);
+   }
    previous=t;
  };
  return scene;

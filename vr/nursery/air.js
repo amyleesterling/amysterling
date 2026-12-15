@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {V,group,texture,halo,TAU,rand} from '../cretaceous/field.js';
+import {dragonfly} from './darner.js';
+import {V,texture,halo,rand} from '../cretaceous/field.js';
 
 export function air(scene,time){
  const mist=texture(512,128,c=>{
@@ -51,21 +52,7 @@ export function air(scene,time){
  const pollen=new T.Points(dust,new T.PointsMaterial({size:.037,map:halo([[0,1],[.25,.85],[1,0]]),
   color:0xffdf86,opacity:.78,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
  scene.add(pollen);
- const abdomen=new T.CylinderGeometry(.009,.003,.119,7).rotateX(Math.PI/2);
- const shell=new T.MeshStandardMaterial({color:0x20787b,metalness:.37,roughness:.23});
- const wing=new T.SphereGeometry(1,8,4),film=new T.MeshPhongMaterial({color:0xd7fff1,specular:0xffffff,transparent:true,opacity:.57,depthWrite:false});
- const flies=Array.from({length:3},()=>{
-   const insect=group(scene),hinges=[];
-   insect.add(new T.Mesh(abdomen,shell));
-   for(const sign of [-1,1]){
-     const pivot=group(insect);hinges.push(pivot);
-     for(const z of [-1,1]){
-       const w=new T.Mesh(wing,film);w.scale.set(.039,.001,.009);w.position.set(sign*.036,0,.018+z*.011);
-       w.rotation.y=sign*z*.21;pivot.add(w);
-     }
-   }
-   return {insect,hinges};
- });
+ const flies=[dragonfly(scene,1),dragonfly(scene,1.18)];
  return (t,x,z)=>{
    for(const m of shafts)m.visible=Math.abs(m.position.z-z)<34;
    for(const [i,f] of haze.entries()){
@@ -74,11 +61,14 @@ export function air(scene,time){
      f.m.material.opacity=.26*T.MathUtils.smoothstep(d,9,17);f.m.visible=d<48;
    }
    pollen.position.set(1.2*Math.sin(t*.27),.23*Math.sin(t*.86),z+1.4*Math.cos(t*.32));
-   for(const [i,{insect,hinges}] of flies.entries()){
+   for(const [i,fly] of flies.entries()){
      const a=t*(.67+i*.14)+i*2.1,base=-26*Math.round((-z-4)/26);
-     insect.position.set((i===2?16:4)+2.5*Math.sin(a),.84+.24*Math.cos(a*3),base-3.9+1.4*Math.sin(2*a));
-     insect.rotation.y=Math.atan2(2.5*Math.cos(a),2.8*Math.cos(2*a));
-     hinges[0].rotation.z=.73*Math.sin(t*99+i);hinges[1].rotation.z=-hinges[0].rotation.z;
+     const dx=(i?16:4)+2.5*Math.sin(a),dz=base-3.9+1.4*Math.sin(2*a);
+     const d=Math.hypot(dx-x,dz-z);
+     // Keep passing insects out of the near clip plane in both eyes.
+     if(d<.83||d>12){fly(t,null);continue}
+     fly(t+i,dx,1.04+.26*Math.cos(a*3),dz,
+       Math.atan2(2.5*Math.cos(a),2.8*Math.cos(2*a)),0,.26*Math.sin(2*a));
    }
  };
 }

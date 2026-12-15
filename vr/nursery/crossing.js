@@ -185,6 +185,7 @@ export async function crossing(root,load,spec){
        if(m.material)for(const v of Object.values(m.material))if(v?.isTexture)resources.add(v);
      });
      root.traverse(m=>{
+       if(m.userData.darner)return;
        if(m.skeleton)resources.add(m.skeleton);
        if(m.isInstancedMesh)resources.add(m);
        if(m.material)resources.add(m.material);

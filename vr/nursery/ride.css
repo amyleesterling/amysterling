@@ -99,5 +99,30 @@ header,footer{gap:5px}button,header a{padding:11px 13px;font-size:13px}footer{fl
 #field-card .era span{display:flex;justify-content:space-between;color:#b0d7d2;font-size:10.5px;letter-spacing:.05em;padding-top:9px}
 #field-card a::after{content:" →"}
 @media(max-width:650px),(max-height:690px){
- body:has(#field-card[open]) :is(footer,#follow,#scale,#chirp,#leave){visibility:hidden}
+ body:has(#field-card[open]) :is(footer section,footer nav,#follow,#scale,#chirp,#leave){display:none}
+ body:has(#field-card[open]) footer{justify-content:flex-end;padding:0 3vw max(10px,2dvh)}
+ body:has(#field-card[open]) :is(#back,#next){min-height:44px;padding-inline:17px;font-size:14px}
+ #field-card{max-height:calc(100dvh - 136px)}
+ #field-card[open]{overflow-y:auto}
+ #field-card small{display:block;margin-right:32px}
+}
+@media(max-width:650px) and (orientation:portrait){
+ #field-card{inset:auto 3vw max(64px,10dvh);max-height:57dvh}
+ #field-card figure{width:min(42%,155px);float:right;margin:10px 0 9px 8px}
+ #field-card strong{margin-top:12px}
+ #field-card .era{clear:both}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #field-card{inset:2vh auto auto 2vw;max-height:96dvh;width:min(51vw,355px)}
+ #field-card figure{width:41%}
+ body:has(#field-card[open]) header a{visibility:hidden}
+}
+@media(prefers-reduced-motion:no-preference){
+ #field-card .era::before{transition:left .6s ease-in-out}
+}
+
+body:has(#field-card[open]) :is(footer small,footer h1,#tip){display:none}
+@media(min-width:651px) and (min-height:691px){
+ body:has(#field-card[open]) :is(#leave,#chirp){visibility:hidden}
+ #field-card{max-height:calc(100dvh - clamp(66px,11vh,105px) - 83px)}
 }

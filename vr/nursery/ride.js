@@ -1,17 +1,17 @@
-import {fieldGuide} from './fieldguide.js';
+import {fieldGuide} from './fieldguide.js?v=wing1';
 import {record} from './records.js';
 import {route,slot,roadZ} from './route.js';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js';
-import {valley,bank} from './valley.js?v=pads1';
+import {valley,bank} from './valley.js?v=wing1';
 import {chapters} from './tide.js?v=nest1';
 import {soundscape} from './sound.js?v=visor1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=visor1';
-import {cockpit} from './cockpit.js?v=visor1';
+import {build,stops} from './families.js?v=wing1';
+import {cockpit} from './cockpit.js?v=wing1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
@@ -35,7 +35,17 @@ let coast=false,follow=false;
 const cache=[],loaded=[],ground=new T.Plane(V(0,1,0),0),caster=new T.Raycaster();
 const xr=()=>renderer.xr.isPresenting;
 const spec=()=>stops[i];
-const guide=fieldGuide($('header a'),()=>({id:i,spec:spec()}));
+// While driving, show the incoming record after passing the halfway point.
+// Failed loads and cancelled clicks never change the active field guide.
+function guideStop(){
+ const id=trip?.approaching?trip.k:i;
+ return {id,spec:stops[id],approaching:id!==i};
+}
+const guide=fieldGuide($('header a'),guideStop);
+function refreshGuide(){
+ guide.refresh();
+ if(dash.reading)dash.updateGuide(record(guideStop().id,guideStop().spec));
+}
 let invited=false;
 function get(k){
  return cache[k]??=build(k).then(obj=>{
@@ -183,11 +193,10 @@ function jump(mode,p){
  }
 }
 function arrive(k){
- if(i!==k){guide.dismiss();dash.dismiss()}
  invited=false;i=k;trip=null;busy=false;crack=Infinity;loaded[i].arrive(t);
  car.position.z=roadZ(i);
  loaded.forEach((o,j)=>o.root.visible=j===i);
- status();place('jeep');
+ status();place('jeep');refreshGuide();
  // Retain only neighboring new stops on memory-constrained phones.
  loaded.forEach((o,j)=>{
    if(Math.abs(slot(j)-slot(i))<=1)return;
@@ -276,7 +285,7 @@ $('#listen').onclick=()=>{
 };
 window.addEventListener('pagehide',()=>window.speechSynthesis?.cancel());
 window.onkeydown=e=>{
- if(document.querySelector('dialog[open]'))return;
+ if(e.defaultPrevented||document.querySelector('dialog:modal')||e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='Escape'&&coast){$('#leave').click();return}
  if(e.key==='ArrowRight')actions.next();
  if(e.key==='ArrowLeft')actions.back();
@@ -344,6 +353,7 @@ renderer.setAnimationLoop(()=>{
      rig.rotation.y=mix(jeepYaw(i),jeepYaw(trip.k),f)*(1-bend);
      pitch=mix(trip.pitch,-.12,bend);
    }
+   if(u>=.5&&u<1&&!trip.approaching){trip.approaching=true;refreshGuide()}
    if(u===1)arrive(trip.k);
  }
  if(!xr()){camera.position.set(0,0,0);camera.rotation.set(pitch,0,0)}

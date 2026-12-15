@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {drawRecord} from './fieldguide.js';
+import {drawRecord} from './fieldguide.js?v=wing1';
 
 export function cockpit(renderer,rig,actions,landing,visit){
  function display(w,h,width,x,y,z){
@@ -19,7 +19,11 @@ export function cockpit(renderer,rig,actions,landing,visit){
  const atlas=new Image();
  let keys=[],hover=-1,last=-Infinity,info=null,rows=1,cols=1;
  function guide(data){
-   info=card.plane.visible?null:data;
+   if(info)dismiss();else updateGuide(data);
+ }
+ function updateGuide(data){
+   if(info?.id===data.id)return;
+   info=data;
    card.plane.visible=!!info;
    if(!info)return;
    if(!atlas.src)atlas.src='assets/profiles.webp';
@@ -53,7 +57,7 @@ export function cockpit(renderer,rig,actions,landing,visit){
      if(!c.visible||performance.now()-last<320)return;
      last=performance.now();
      const hit=aim(c,laser);
-     if(info)return dismiss();
+     if(hit.close)return dismiss();
      if(hit.key)actions[hit.key]();
      else if(hit.point)visit(hit.point);
    }
@@ -64,15 +68,16 @@ export function cockpit(renderer,rig,actions,landing,visit){
    c.updateWorldMatrix(true,false);
    ray.ray.origin.setFromMatrixPosition(c.matrixWorld);
    ray.ray.direction.set(0,0,-1).transformDirection(c.matrixWorld);
-   const hit=ray.intersectObject(info?card.plane:panel)[0],point=hit||info?null:landing(ray.ray);
+   const close=info&&ray.intersectObject(card.plane)[0];
+   if(close){laser.scale.z=close.distance;return {close:true}}
+   const hit=ray.intersectObject(panel)[0],point=hit||info?null:landing(ray.ray);
    laser.scale.z=hit?.distance??(point?point.distanceTo(ray.ray.origin):.25);
-   if(info)return {index:-1};
    const y=hit?(1-hit.uv.y)*224:-1;
    const index=y>=83&&y<219?Math.floor((y-83)*rows/136)*cols+Math.floor(hit.uv.x*cols):-1;
    return {index,key:keys[index]?.[0],point};
  }
  return {
-   guide,dismiss,
+   guide,dismiss,updateGuide,get reading(){return !!info},
    set(title,list){
      keys=list;panel.name=title;
      rows=keys.length>10?2:1;cols=Math.max(1,Math.ceil(keys.length/rows));

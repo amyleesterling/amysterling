@@ -1,3 +1,4 @@
+import {dragonfly} from './darner.js';
 import {invitation} from './invitation.js';
 import {plumage} from './plumage.js?v=down2';
 import {beachPlay,watch} from './family_beach.js?v=visor1';
@@ -5,7 +6,7 @@ import {leap,cycles} from './leap.js?v=giants1';
 import {tide} from './tide.js?v=nest1';
 import {mouth} from './mouth.js?v=shallows2';
 import * as T from 'three';
-import {group,V,shadow,smooth,mix,add,meshes} from '../cretaceous/field.js';
+import {group,V,shadow,smooth,mix,meshes} from '../cretaceous/field.js';
 import {nest} from '../cretaceous/animals.js?v=peek';
 import {gaitFor,padTurn} from './legs.js?v=cobalt1';
 import {shoreline} from './shore.js?v=cobalt1';
@@ -27,31 +28,6 @@ function actor(parent,model,name,height,stride){
    tip.rotation.y=.112*Math.sin(t*1.74-.85);
  }
  return {root,pose,skin,shade,tail,tip,gaze:[neck,upper,head]};
-}
-
-// Body and two pairs of veined wings, each articulated about its own root.
-export function dragonfly(parent){
- const root=group(parent),joints=[];
- const shell=new T.MeshStandardMaterial({color:0x00aaa3,metalness:.48,roughness:.25});
- const edge=new T.MeshStandardMaterial({color:0x273941,roughness:.25});
- const film=new T.MeshPhongMaterial({color:0x95f9fa,specular:0xffffff,transparent:true,opacity:.71,depthWrite:false});
- const oval=new T.SphereGeometry(1,12,8);
- const body=add(root,oval,shell);body.scale.set(.021,.021,.133);
- for(const side of [-1,1]){
-   const eye=add(root,oval,edge);eye.scale.setScalar(.018);eye.position.set(.013*side,0,.124);
-   for(const pair of [-1,1]){
-     const pivot=new T.Bone();pivot.name='Wing'+side+'_'+pair;root.add(pivot);
-     pivot.position.z=.051+.028*pair;joints.push(pivot);
-     const w=add(pivot,oval,film);w.scale.set(.101,.002,.026);w.position.x=side*.1;
-     pivot.rotation.y=pair*side*.26;
-     const spar=add(pivot,oval,shell);spar.scale.set(.093,.0018,.002);spar.position.set(side*.101,.001,.013);
-   }
- }
- return (t,x,y,z,dir)=>{
-   root.visible=x!==null;if(!root.visible)return;
-   root.position.set(x,y+.115*Math.sin(t*4),z+.19*Math.cos(t*2.5));root.rotation.y=dir;
-   joints.forEach((w,j)=>w.rotation.z=(j<2?-1:1)*(.28+.82*Math.sin(t*88+j%2)));
- };
 }
 
 function playground(root,rocks,wood,red,dark){

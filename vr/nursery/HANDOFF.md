@@ -23,6 +23,12 @@ The VR shortcut stays beside Help. [headset.js](headset.js) explains missing Web
 
 For a river visit use [riverside.js](riverside.js). [footwork.js](footwork.js) plans foot placements from movement and turning angle and uses the leg lengths in each skeleton to solve the joints. Check [check_banks.js](check_banks.js) in the browser console for all 17 approaches, replay and nest visibility at stop 4. [invitation.js](invitation.js) takes Amber toward the beach after she makes eye contact. The nest and Hatch option remain in the forest. The main tour uses [ride.js](ride.js).
 
+## Guide, eyes and dragonflies
+
+The **Field guide** stays open through Back, Next, Restart, arrow keys and the stop picker. It switches to the incoming family at the midpoint of a drive or on arrival after an instant trip. In a headset the guide card and dashboard work at the same time. Select the card itself to close it. Test on a small portrait phone with the guide open. The card scrolls, and the navigation buttons must stay reachable.
+
+[irises.js](irises.js) stores two independent surface anchors per animal in bind coordinates. Recheck them if you replace a head. [eyes.js](eyes.js) projects the corneal sheen using the skinned view direction. Amber has two matching 3D corneas seated under her asymmetrical brow ridges. [darner.py](darner.py) builds a four-winged, six-legged model with [nature_mesh.py](nature_mesh.py). Run `blender -b --python-exit-code 1 -P darner.py -- /tmp/darner` from this folder. The GLB is shared across the forest and encounters. At [stop 9](https://amysterling.org/vr/nursery/?stop=9), watch the right hand from 3 to 9 seconds. [perch.js](perch.js) follows the skinned surface of the knuckle. Dilophosaurus and Therizinosaurus now have elbow and hand joints in addition to the upper arms.
+
 ## Family play and sound
 
 Use **Chirp** from the page or headset dashboard. The young turn first and the adults answer. The visible response works on mute. [life.js](life.js) adds gestures after the existing encounter tick and restores the joint rotations before the next tick. Keep that order so offsets never accumulate. [trails.js](trails.js) handles walking routes for nine families. [crossing.js](crossing.js) handles the nest, aerial chase, stream and ground games. [sound.js](sound.js) places synthesized replies at the skulls. Gestures and calls are artistic interpretations.

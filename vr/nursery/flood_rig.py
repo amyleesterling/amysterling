@@ -34,6 +34,58 @@ fits={
 def smooth(x,a,b):
  f=np.clip((x-a)/(b-a),0.,1.)
  return f*f*(3-2*f)
+# glTF bind-space landmarks. A narrow elbow and the web of each
+# finger must stay clear of the torso, even when seen from below.
+forelimbs={
+ 'dilo':[(.084,.608,.349),(.098,.510,.259),(.075,.426,.335),(.047,.321,.282)],
+ 'dilokid':[(.089,.571,.333),(.095,.466,.245),(.070,.390,.304),(.046,.302,.278)],
+ 'theri':[(.123,.602,.321),(.148,.531,.395),(.138,.462,.538),(.082,.19,.633)],
+ 'therikid':[(.123,.575,.258),(.149,.477,.304),(.147,.417,.419),(.093,.205,.457)]
+}
+
+def arm_weights(mesh,name,p,sign):
+    # Diffuse along connected triangles, welding UV seams for this solve.
+    # Two close claws on opposite hands must not exchange skin weights.
+    _,ids=np.unique(p.round(5),axis=0,return_inverse=True)
+    ids=ids.reshape(-1)
+    indices=np.empty(len(mesh.data.edges)*2,np.int32)
+    mesh.data.edges.foreach_get('vertices',indices)
+    i,j=ids[indices.reshape(-1,2).T]
+    a,b=np.r_[i,j],np.r_[j,i]
+    count=np.maximum(1,np.bincount(a,minlength=ids.max()+1))
+    def blur(v,n):
+        x=np.bincount(ids,v)/np.bincount(ids)
+        for _ in range(n):
+            x=(x+np.bincount(a,x[b],minlength=len(x))/count)*.5
+        return x[ids]
+    start,elbow,wrist,tip=np.array(forelimbs[name])*[sign,1,1]
+    x,y,z=(p*[sign,1,1]).T
+    if name.startswith('dilo'):
+        # Flood from the hand up through the elbow to the shoulder.
+        mask=(x>0)&(z>.19)&(y>.227)&(y<start[1]+.05)
+        seed=mask&(y<wrist[1]+.026)&(z>.227)
+        v=seed.astype(float)
+        for _ in range(26):
+            x0=np.bincount(ids,v)/np.bincount(ids)
+            np.maximum.at(x0,a,x0[b])
+            v=x0[ids]*mask
+        sleeve=v*(1-smooth(y,elbow[1]+.015,start[1]+.046))
+        sleeve*=np.maximum(smooth(x,.022,.077),1-smooth(y,wrist[1],elbow[1]))
+        # The elbow is behind the wrist. Include the forward corner of
+        # the wrist in the distal segment before flexing the hand.
+        mid=1-smooth(y,elbow[1]-.035,elbow[1]+.041)
+        low=1-smooth(y-(z-wrist[2])*.16,wrist[1]-.026,wrist[1]+.026)
+    else:
+        sleeve=smooth(x,.038,.116)*smooth(z,start[2]-.099,start[2]+.04)*(1-smooth(y,start[1]-.064,start[1]+.042))
+        # The keratin claws stay rigid all the way to their tips.
+        sleeve=np.maximum(sleeve,smooth(z,wrist[2]-.105,wrist[2]-.01)*(1-smooth(y,.4,.49))*(x>0))
+        mid=smooth(z-.31*(y-elbow[1]),elbow[2]-.072,elbow[2]+.065)
+        low=smooth(z-.37*(y-wrist[1]),wrist[2]-.057,wrist[2]+.04)
+    sleeve=blur(sleeve,4)
+    mid=blur(mid,2)
+    low=np.minimum(mid,blur(low,2))
+    return sleeve,mid,low
+
 def rig(name):
     key=name.removesuffix('kid')
     quad=key in ('anky','stego','maia','brachio')
@@ -47,6 +99,25 @@ def rig(name):
     bpy.ops.import_scene.gltf(filepath=str(folder/'models'/name/(name+'.glb')))
     mesh=next(o for o in scene.objects if o.type=='MESH')
     mesh.name=name.title()
+    if name=='dilo':
+        import bmesh
+        bm=bmesh.new()
+        bm.from_mesh(mesh.data)
+        # A tiny disconnected scan fragment bridged the claw tips.
+        zlo=min(v.co.z for v in bm.verts)
+        scale=max(v.co.z for v in bm.verts)-zlo
+        fragment=[v for v in bm.verts if abs(v.co.x)<.034*scale and
+            .322<(v.co.z-zlo)/scale<.339 and .291<-v.co.y/scale-.14<.31]
+        if fragment:
+            floating=set(fragment)
+            for _ in range(100):
+                adjacent={e.other_vert(v) for v in floating for e in v.link_edges}-floating
+                if not adjacent:break
+                floating.update(adjacent)
+                if len(floating)>400:break
+            if len(floating)<400:bmesh.ops.delete(bm,geom=list(floating),context='VERTS')
+        bm.to_mesh(mesh.data)
+        bm.free()
     coords=np.array([v.co[:] for v in mesh.data.vertices])
     coords[:,2]-=coords[:,2].min()
     coords/=coords[:,2].max()
@@ -108,7 +179,7 @@ def rig(name):
                 blend=smooth(abs(x)/reach,.41,.62)
                 overlay(mask*(1-m if j else m),{side+stem:1-blend,side+stem+'Tip':blend})
             continue
-        if not quad:
+        if not quad and name not in forelimbs:
             t0=.55 if key=='theri' else top+.10
             sleeve=right*smooth(z,shoulder-.18,shoulder-.015)*(1-smooth(y,t0-.06,t0+.055))
             sleeve*=smooth(abs(x),.03,.13)
@@ -149,6 +220,11 @@ def rig(name):
             toe=smooth(z,fz+.032,fz+.096)
             overlay(mask,{label+'Thigh':1-u,label+'Shin':u-v,label+'Hock':v-q,
                           label+'Foot':q*(1-toe),label+'Toes':q*toe})
+        if name in forelimbs:
+            points=[(center+pz,py,sign*px) for px,py,pz in forelimbs[name]]
+            chain('Pelvis',[side+'Arm',side+'Elbow',side+'Hand'],points)
+            mask,v,r=arm_weights(mesh,name,np.stack([x,y,z-center],axis=-1),sign)
+            overlay(mask,{side+'Arm':1-v,side+'Elbow':v-r,side+'Hand':r})
     bpy.ops.object.mode_set(mode='OBJECT')
     groups=[mesh.vertex_groups.new(name=k) for k in w]
     matrix=np.stack(list(w.values()),axis=1)
@@ -190,6 +266,9 @@ def rig(name):
                     rotate(side+stem+'Tip',0,0,sign*.09*cos(phase-.74))
             elif not quad:
                 reach=.32*(1+sin(phase)) if key=='theri' else .082*sign*sin(phase)
+                if name in forelimbs:
+                    rotate(side+'Elbow',-.26*reach)
+                    reach*=.57
                 rotate(side+'Arm',-reach,0,sign*.034*cos(phase))
                 rotate(side+'Hand',-.35*reach)
         for label,h,k,r,f,sign,fore in legs:
