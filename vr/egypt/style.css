@@ -399,7 +399,9 @@ dialog p{line-height:1.5;color:#eee4d6}
 #listen svg{width:20px;height:20px}
 #listen[aria-pressed=true]{color:var(--gold);border-color:#ffd58cba;background:#191711bc}
 body.home #listen{position:static;transform:none}
-#moreWorlds{grid-column:1/-1}
+#settings #moreWorlds,.home #settings #vr,#settings #sound:has(+ #full[hidden]){
+ grid-column:1/-1;justify-content:center
+}
 body.arrived #advance span{font-size:19px}
 body.arrived #advance small{font-size:13px}
 @media(max-width:670px){
@@ -504,6 +506,27 @@ body:has(#takeGift:not([hidden])) #tip{display:none}
 .score label{font-size:14px;color:#ffe0a4;font-weight:600}
 #nowPlaying{font-size:13px;line-height:1.25;color:#e5dfd3;text-align:right}
 #musicChoice{grid-column:1/-1;width:100%;padding:0 11px;border-radius:12px;color:#fff7e8;background:#28231c;border:1px solid #ffdb9c60;font:inherit;font-size:16px;min-height:46px}
+/* Keep native pickers on phones without the light WebKit bevel behind light text. */
+:is(#musicChoice,#period,#family){
+ appearance:none;-webkit-appearance:none;color-scheme:dark;cursor:pointer;
+ padding-right:32px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23ffdb9c' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'/%3E%3C/svg%3E");
+ background-position:right 10px center;background-repeat:no-repeat
+}
+@media(forced-colors:active){:is(#musicChoice,#period,#family){appearance:auto;background-image:none}}
+.home #listen span{display:inline}
+.home #listen{font-size:14px}
+@media(min-width:371px) and (max-width:386px){
+ .home #mapToggle{flex-direction:column;padding:3px 9px;gap:1px;font-size:11px;border-radius:18px}
+ .home #mapToggle svg{width:19px;height:19px}
+}
+@media(max-height:550px) and (min-width:560px) and (orientation:landscape){
+ #settings[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+ #settings :is(.sheetTitle,p){grid-column:1/-1}
+ #settings .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #settings .score{margin:0;padding:0;border:0;align-content:center}
+ #settings p{font-size:13px}
+}
 #scoreVolume{width:100%;min-width:0;height:36px;margin:0;accent-color:var(--gold)}
 @media (max-width:370px){.score label{font-size:13px}.score{column-gap:7px}#nowPlaying{font-size:12px}}
 
@@ -516,4 +539,4 @@ body:has(#takeGift:not([hidden])) #tip{display:none}
 }
 #hud #walkPath{min-height:45px;font-size:15px;margin:0 auto 10px;padding:0 20px;background:#271a0cce;border-color:#f4ce90c7;color:#ffe2a4}
 @media(max-height:515px){#hud #walkPath{position:fixed;left:var(--left);top:calc(var(--top) + 54px)}}
-.score a{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;font-weight:750;color:var(--gold);text-underline-offset:4px}
+.score a{grid-column:1/-1;display:flex;align-items:center;gap:6px;justify-content:center;min-height:44px;font-size:14px;font-weight:750;color:var(--gold);text-underline-offset:4px}

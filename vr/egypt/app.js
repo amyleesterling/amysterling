@@ -113,8 +113,9 @@ $('musicChoice').onchange=e=>{
 }
 $('scoreVolume').oninput=e=>scoreVolume(e.target.valueAsNumber/100)
 window.addEventListener('egypt-score',({detail})=>{
- const {enabled,title,waiting,error}=detail
- $('nowPlaying').textContent=enabled?error?'Tap to retry':waiting?'Tuning up…':title:'Sound is off'
+ const {enabled,title,waiting,error,choice}=detail
+ const playing=choice==='auto'?title:'On repeat'
+ $('nowPlaying').textContent=enabled?error?'Tap to retry':waiting?'Tuning up…':playing:'Sound is off'
 })
 $('listen').onclick=$('sound').onclick=toggleSound
 function toggleSound(){

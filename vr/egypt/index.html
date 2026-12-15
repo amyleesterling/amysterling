@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Ancient Egypt · Sophie's Time Machine</title>
-<link rel="preload" href="sphinx.webp" as="image"><link rel="stylesheet" href="style.css?v=14">
+<link rel="preload" href="sphinx.webp" as="image"><link rel="stylesheet" href="style.css?v=14.2">
 <body class="home">
 <div id="stage"></div><div id="photo"><div id="picture"></div></div><div id="shade"></div>
 <header><button id="brand" aria-label="Start journey"><svg viewBox="0 0 64 44" width="54" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 12Q21 -1 39 8T61 10M4 23Q17 8 35 17L59 24Q46 25 35 24Q20 35 4 23ZM21 29L16 41L24 29M30 27Q34 43 44 39C52 35 46 28 43 33"/><circle cx="23" cy="21" r="6" fill="currentColor"/></svg><span>Sophie’s<br>Time Machine</span></button>
@@ -39,7 +39,7 @@
   <select id="musicChoice"><option value="auto">Follow the journey</option></select>
   <label for="scoreVolume">Music volume</label>
   <input type="range" id="scoreVolume" min="0" max="150" step="5" value="100">
-  <a href="soundtrack/" target="_blank" rel="noopener">Listen to all 7 tracks ↗</a>
+  <a href="soundtrack/" target="_blank" rel="noopener">Listen to all 7 tracks<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
  </section>
  <p>Drag to look around. Choose Explore to walk or see a close-up. Next takes you on the trip.</p>
 </dialog>
@@ -187,7 +187,7 @@
  </div>
 </dialog>
 <div id="veil"></div>
-<script type="module" src="app.js?v=14.1" id="journeyScript"></script>
+<script type="module" src="app.js?v=14.2" id="journeyScript"></script>
 <script>
 // A missing module prevents the tour from starting. A fresh page can fetch
 // that module again. Retry only on the first navigation and keep deep links.
