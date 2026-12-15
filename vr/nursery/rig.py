@@ -33,6 +33,15 @@ fits = {
               (.385,.18,.047,.30),[(.78,.78,.78),(.78,.78,.78),(1.405,1.405,1.405),(1.405,1.405,1.405)])
 }
 
+# In the original fits the middle landmark on bipeds is the visible hock.
+# Add a forward knee under the feathered thigh and a hinge at the toe pads.
+# Values are knee elevation, forward bow from the hip-hock line, toe offset.
+juveniles = {
+    'cinnamon': (.245,.049,.074), 'pepper': (.246,.046,.069),
+    'honey': (.25,.052,.07), 'chick': (.208,.034,.052),
+    'stripe': (.364,.065,.07), 'calf': (None,None,.063)
+}
+
 def smooth(x,a,b):
     t = np.clip((x-a)/(b-a),0,1)
     return t*t*(3-2*t)
@@ -74,7 +83,9 @@ def rig(name,fit):
     upper = joint('UpperNeck',neck,mid)
     skull = joint('Skull',upper,atlas)
     fan = joint('Tail',pelvis,(tail,.56))
-    weights = np.zeros((len(y),5+3*len(rows)))
+    kneecap,bow,pad = juveniles.get(name,(None,None,None))
+    per_leg = 3 + int(kneecap is not None) + int(pad is not None)
+    weights = np.zeros((len(y),5+per_leg*len(rows)))
     # Keep the entire cranium (including beak, horns and crest) on one transform.
     if name in rex:
         # Cut across the cervical axis below the jaw, isolating the short arms.
@@ -114,13 +125,30 @@ def rig(name,fit):
         lateral = float(np.median(x[sel & (abs(y-knee)<.023)]))
         label = ('Hind' if i<2 else 'Fore')+('R' if i%2 else 'L')
         thigh = joint(label+'Thigh',pelvis,(h,top),lateral)
-        shin = joint(label+'Shin',thigh,(k,knee),lateral)
-        toe = joint(label+'Foot',shin,(f,foot),lateral)
-        mix = (1-smooth(y,bottom-.062,bottom))*sel
+        parent = thigh
+        if kneecap is not None:
+            forward = h+(k-h)*(top-kneecap)/(top-knee)+bow
+            parent = joint(label+'Shin',thigh,(forward,kneecap),lateral)
+        lower = joint(label+('Hock' if kneecap is not None else 'Shin'),parent,(k,knee),lateral)
+        foot_joint = joint(label+'Foot',lower,(f,foot),lateral)
+        blend_top = bottom if kneecap is None else max(bottom,kneecap+.052)
+        if kneecap is not None:
+            sel = (limb==i)&(y<blend_top)&(z>min(h,k,f)-.18)&(z<max(h,k,f)+.25)
+        mix = (1-smooth(y,blend_top-.062,blend_top))*sel
+        if kneecap is not None:
+            # Fade toward the belly at the inner thigh, keeping both sides independent.
+            mix *= 1-smooth(y,kneecap-.018,blend_top)*(1-smooth(abs(x),0,abs(lateral)*.75))
         high = smooth(y,knee-.032,knee+.032)
         low = 1-smooth(y,foot-.013,foot+.022)
         weights *= 1-mix[:,None]
-        weights[:,thigh],weights[:,shin],weights[:,toe] = mix*high,mix*(1-high-low),mix*low
+        weights[:,parent],weights[:,lower],weights[:,foot_joint] = mix*high,mix*(1-high-low),mix*low
+        if kneecap is not None:
+            weights[:,thigh] = mix*high*smooth(y,kneecap-.029,kneecap+.029)
+            weights[:,parent] -= weights[:,thigh]
+        if pad is not None:
+            toe = joint(label+'Toes',foot_joint,(f+pad,foot*.55),lateral)
+            weights[:,toe] = mix*low*smooth(z,f+pad-.032,f+pad+.026)
+            weights[:,foot_joint] -= weights[:,toe]
     if name in rex:
         tip = joint('TailTip',fan,(tail*.48,.56))
         weights = np.pad(weights,((0,0),(0,1)))

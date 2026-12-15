@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {group,V,shadow,smooth,mix,add,meshes} from '../cretaceous/field.js';
 import {nest} from '../cretaceous/animals.js?v=peek';
-import {gaitFor} from './legs.js?v=steps';
+import {gaitFor,padTurn} from './legs.js?v=feet2';
 import {shoreline} from './shore.js';
 
 function actor(parent,model,name,height,stride){
@@ -11,8 +11,8 @@ function actor(parent,model,name,height,stride){
  const [neck,upper,head,tail,tip]=['Neck','UpperNeck','Skull','Tail','TailTip'].map(k=>skin.getObjectByName(k));
  const step=gaitFor(skin,stride);
  const shade=shadow(root,0,.009,0,height*1.1,height*1.45,.58);
- function pose(t,yaw,pitch,tilt,phase=0,weight=0,advance=null){
-   step(phase,weight,weight,advance);
+ function pose(t,yaw,pitch,tilt,phase=0,weight=0,advance=null,action=null){
+   step(phase,weight,weight,advance,action);
    neck.rotation.set(pitch*.43+.017*Math.sin(t*1.9),yaw*.3,0);
    upper.rotation.set(pitch*.35,yaw*.33,0);
    head.rotation.set(pitch*.22+.027*Math.sin(t*2.3),yaw*.37,tilt,'YXZ');
@@ -46,20 +46,39 @@ function dragonfly(parent){
  };
 }
 
-function playground(root,rocks,wood){
+function playground(root,rocks,wood,red,dark){
  const stone=meshes(rocks.scene)[2].clone();
  stone.position.set(-2.59,0,.42);stone.scale.set(.69,.52,.65);
  stone.castShadow=stone.receiveShadow=true;root.add(stone);
  const log=meshes(wood.scene)[0].clone();
- log.rotation.y=Math.PI/2;log.position.set(1.83,-.04,1.7);log.scale.set(.7,1.86,2.68);
+ log.rotation.y=Math.PI/2;log.position.set(1.83,-.04,1.7);log.scale.set(.7,1.86,3.35);
  log.castShadow=log.receiveShadow=true;root.add(log);
- // Sample the mesh beneath the landing site instead of guessing its height.
+ // Measure both landing surfaces once, under the left and right pads at
+ // each turning angle. The crest of a curved log is higher than its edges.
  root.updateMatrixWorld(true);
- function height(m){
-   const ray=new T.Raycaster(V(m.position.x,1,m.position.z),V(0,-1,0));
-   return ray.intersectObject(m)[0]?.point.y??.32;
+ function landing(m,actor){
+   const probe=new T.Raycaster(V(0,1,0),V(0,-1,0));
+   const scale=actor.skin.scale.y;
+   const pads=['HindLFoot','HindRFoot'].map(name=>{
+     const foot=actor.root.worldToLocal(actor.skin.getObjectByName(name).getWorldPosition(V()));
+     foot.z+=scale*.044;
+     return foot;
+   });
+   const samples=Array.from({length:31},(_,j)=>{
+     const yaw=1.45-2.9*j/30;
+     return pads.map(p=>{
+       probe.ray.origin.x=m.position.x+p.x*Math.cos(yaw)+p.z*Math.sin(yaw);
+       probe.ray.origin.z=m.position.z+p.z*Math.cos(yaw)-p.x*Math.sin(yaw);
+       root.localToWorld(probe.ray.origin);
+       return probe.intersectObject(m)[0]?.point.y??.3;
+     });
+   });
+   return turn=>pads.map((_,k)=>{
+     const j=padTurn(turn,k).angle*30,i=Math.min(29,Math.floor(j));
+     return mix(samples[i][k],samples[i+1][k],j-i);
+   });
  }
- return [height(log),height(stone)];
+ return [landing(log,red),landing(stone,dark)];
 }
 
 export async function royal(root,load){
@@ -72,14 +91,14 @@ export async function royal(root,load){
  const mom=actor(root,amber,'Amber',4.05,.65);
  const red=actor(root,cinnamon,'Cinnamon',.98,.53);
  const dark=actor(root,pepper,'Pepper',1.06,.51);
- const [logY,rockY]=playground(root,rocks,wood);
+ const [logY,rockY]=playground(root,rocks,wood,red,dark);
  const fly=dragonfly(root);
  const hatch=nest(root,eggs,parent=>{
    const little=actor(parent,honey,'Honey',1.48,.47);
    little.skin.position.y=-.716;little.shade.visible=false;
    little.tail.rotation.x=-.92;little.tip.rotation.x=-.83;
    return {g:little.root,peek(t,look,call){
-     little.pose(t,look*1.6,-.18*call+.11*Math.sin(2*t),.13*Math.cos(t*1.43));
+     little.pose(t,look*1.6,-.18*call+.11*Math.sin(2*t),.13*Math.cos(t*1.43),0,0,null,{flight:.44+.06*Math.sin(t*3),compression:.032});
    }};
  },soil,true);
  const beach=shoreline(root,rocks,wood);
@@ -91,20 +110,29 @@ export async function royal(root,load){
    root.updateMatrixWorld(true);
  }
  // Alternating leaps, crouch, landing and a short pause before turning back.
- function jump(a,t,from,to,z,top,duration){
-   const u=(t%duration)/duration,up=smooth(u,.14,.31),back=smooth(u,.62,.79);
-   const at=up-back;
-   const turn=smooth(u,.41,.57)-smooth(u,.85,.985);
-   const f=Math.max(0,Math.min(1,(u-(u<.5?.14:.62))/.17));
+ function jump(a,t,from,to,z,surface,duration){
+   const u=t%duration;
+   const up=u<duration*.52;
+   const launch=duration*(up ? .14:.62);
+   const flightTime=up ? .61:.56,landing=launch+flightTime;
+   const f=Math.max(0,Math.min(1,(u-launch)/flightTime));
+   const at=up?f:1-f,turn=smooth(u,duration*.30,duration*.51)-smooth(u,duration*.765,duration*.985);
+   const yaw=1.45-turn*2.9;
+   const [left,right]=surface(turn);
+   const top=(left+right)*.5,scale=a.skin.scale.y;
    const lift=4*f*(1-f),tuck=Math.sin(f*Math.PI);
+   const crouch=smooth(u,launch-.34,launch-.105)-smooth(u,launch-.105,launch);
+   const absorb=smooth(u,landing-.025,landing+.11)-smooth(u,landing+.11,landing+.37);
    const x=mix(from,to,at);
    a.root.position.set(x,0,z);
-   a.root.rotation.y=Math.sign(to-from)*(1.45-turn*2.9);
-   a.skin.position.y=top*at+.416*lift;
+   a.root.rotation.y=yaw;
+   a.skin.position.y=top*at+1.22625*flightTime*flightTime*lift;
    a.shade.position.y=.009+top*smooth(at,.69,.97);
    a.shade.material.opacity=.55*(1-.79*lift);
-   a.pose(t,.32*Math.sin(t*1.74),-.21+.16*Math.cos(t*1.43)+.32*(f-.5)*tuck,
-     .115*Math.sin(2*t),f*.5+.08+turn,Math.max(tuck,.46*Math.abs(Math.sin(turn*Math.PI))));
+   const action={flight:f,turn,direction:-2.9,compression:.047*crouch+.056*absorb,
+      support:[at*(left-top)/scale,at*(right-top)/scale]};
+   a.pose(t,.32*Math.sin(t*1.74),-.21+.16*Math.cos(t*1.43)+.32*(f-.5)*tuck+.13*(crouch+absorb),
+     .115*Math.sin(2*t),0,0,null,action);
    return x;
  }
  return {root,coast,settle(t){if(t===undefined)coast(false);start=t??Infinity},arrive(t){start=t},tick(t,dt,sinceCrack){

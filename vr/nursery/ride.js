@@ -6,7 +6,7 @@ import {soundscape} from './sound.js?v=coast';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=royal1';
+import {build,stops} from './families.js?v=feet2';
 import {cockpit} from './cockpit.js';
 
 const $=s=>document.querySelector(s),canvas=$('#world');

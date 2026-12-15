@@ -1,13 +1,13 @@
 import {duration,reunion} from './reunion.js';
-import {gaitFor} from './legs.js?v=steps';
+import {gaitFor} from './legs.js?v=feet2';
 import {encounter,strides} from './arrival.js?v=steps';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js';
+import {royal} from './royal.js?v=feet2';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
-const load=name=>loader.loadAsync(name+'.glb');
+const load=name=>loader.loadAsync(name+'.glb'+(name.startsWith('assets/rigs/')?'?v=feet2':''));
 // Each glTF carries bind matrices, skin weights and a parented skeleton.
 function sculpt(parent,model,name,stride,height,x,z,yaw,young=false){
  const animal=model.scene,mesh=animal.getObjectByProperty('isSkinnedMesh',true);
@@ -21,7 +21,7 @@ function sculpt(parent,model,name,stride,height,x,z,yaw,young=false){
    if(young){
      root.position.set(p.x,0,p.z);root.rotation.y=p.yaw;
      animal.position.y=p.hop/height;
-     step(p.phase,p.weight,p.stance??p.weight);
+     step(p.phase,p.weight,p.stance??p.weight,null,null,p.hop/height);
    }else if(!heavy){
      const advance=name==='runner'?.56:.32;
      const phase=smooth(age,.64,3.24);
