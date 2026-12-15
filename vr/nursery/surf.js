@@ -69,16 +69,49 @@ export function surf(ctx,master){
      note(out,'noise',.08,1.24,1200,480,200,.28*wet);
    }
  }
+ // The call is a local recording of the synthesis in roar.py. Decode it
+ // once, independently of the render loop. Seek or fade when replaying.
+ let clip,loading,voice;
+ const start=33.92;
+ function silence(){
+   if(!voice)return;
+   voice.amp.gain.setTargetAtTime(0,ctx.currentTime,.018);
+   voice.src.stop(ctx.currentTime+.11);
+   voice=null;
+ }
+ function cobalt(point,age){
+   if(!loading){
+     loading=fetch(new URL('assets/cobalt-call.mp3',import.meta.url))
+       .then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b))
+       .then(buffer=>{clip=buffer}).catch(()=>{clip=null});
+   }
+   if(age<0||age>4.2){silence();return}
+   if(voice&&Math.abs(ctx.currentTime-voice.time-age)>.29)silence();
+   if(!voice&&clip&&age<clip.duration-.09){
+     const src=ctx.createBufferSource(),amp=ctx.createGain(),out=at(point,19);
+     src.buffer=clip;amp.gain.value=.82;
+     src.connect(amp).connect(out);
+     voice={src,out,amp,time:ctx.currentTime-age};
+     src.onended=()=>{
+       if(voice?.src===src)voice=null;
+       src.disconnect();amp.disconnect();out.disconnect();
+     };
+     src.start(ctx.currentTime,age);
+   }
+   if(voice)voice.out.setPosition(point.x,point.y,point.z);
+ }
  let last=-1,foot=-1,father=-1,active=false;
  return state=>{
    if(active!==!!state){
      active=!!state;bus.gain.setTargetAtTime(active?1:0,ctx.currentTime,.09);
      last=-1;foot=father=-1;
    }
-   if(!state)return;
+   if(!state){silence();return}
    const {time:u,head,body,chick,pepper,wet,phase}=state;
    if(u<last||u-last>.6){last=u-.04;foot=father=-1}
    const cross=x=>last<x&&u>=x;
+   cobalt(state.cobaltHead,u-start);
+   if(!clip&&cross(start+.46))rumble(state.cobaltHead,2.74);
    if(cross(.94)||cross(9.34)||cross(24.04))rumble(head,u<4?2.28:1.81);
    if(cross(3.4)||cross(10.97)||cross(26.43)||cross(36.3)||cross(44.2)||cross(58.67))peep(chick);
    if(cross(6.85))impact(body,0,1.26);

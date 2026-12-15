@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {V,smooth,mix,shadow} from '../cretaceous/field.js';
-import {footwork} from './footwork.js?v=shore2';
-import {steps} from './steps.js';
-import {shellBank} from './shells.js';
+import {footwork} from './footwork.js?v=roar1';
+import {steps} from './steps.js?v=roar1';
+import {shellBank} from './shells.js?v=roar1';
 
 const {sin,cos,PI}=Math;
 const pulse=(u,a,b,c,d)=>smooth(u,a,b)-smooth(u,c,d);
@@ -29,7 +29,7 @@ export function watch(mom,viewer,t,age,onBeach,rest=0){
  }
 }
 
-export function beachPlay(root,red,dark,dad,sound){
+export function beachPlay(root,red,dark,dad,sound,roar){
  const shells=shellBank(root);
  const plantDad=footwork(dad.skin);
  const level=()=>0;
@@ -38,7 +38,7 @@ export function beachPlay(root,red,dark,dad,sound){
    const shade=shadow(dad.root,0,.003,0,1.24,1.64,.6);
    return {bone,shade};
  });
- sound.cobaltPosition=V();
+ sound.cobaltPosition=V();sound.cobaltHead=V();
  const walkDad=steps([
    [28,-17.6,-1.45,PI/2],[35.7,-4.5,-1.45,1.13,11.3],
    [49.5,-4.5,-1.45,-1.12],[50.6,-5.68,-1.25,-1.52],[56.3,-18.5,-1.58,-PI/2]
@@ -81,20 +81,37 @@ export function beachPlay(root,red,dark,dad,sound){
  }
  return (active,t,age)=>{
    shells.visible=active;dad.root.visible=false;sound.cobaltStep=-1;
-   if(!active)return;
+   if(!active){roar(0);return}
    const u=age%60;
    const pepper=pulse(u,37,39.1,40.7,42.35);
    const cinnamon=pulse(u,41.2,43.1,44.8,46.8);
    young(red,0,t,u,fox,cinnamon);
    young(dark,1,t,u,coal,pepper);
-   if(u<=28||u>=56.3)return;
+   if(u<=28||u>=56.3){roar(0);return}
    dad.root.visible=true;
    const at=walkDad(dad.root,u);
    const bow=pepper+cinnamon;
    const turn=smooth(u,47,50.6);
    dad.pose(t,-.39*(1-2*turn),.14+.06*sin(t*.93),.074*sin(t),at.phase,at.motion);
+   // Brace on the last stride, inhale, then answer the little ones in
+   // two voiced pulses. The head settles before the first nose rub.
+   const breath=pulse(u,33.37,34.22,34.3,34.77);
+   const swell=pulse(u,34.26,34.82,36.31,37.14);
+   const turnToUs=pulse(u,33.12,34.77,36.27,37.18);
+   const call=pulse(u,34.34,34.85,35.25,35.76)
+      +.84*pulse(u,35.27,35.83,36.13,36.95);
+   const shiver=.56*sin(33.5*u)+.34*sin(47*u)+.1*sin(16.2*u);
+   roar(Math.min(1,.118*breath+(.22+.017*shiver)*swell+.78*call));
+   dad.forearms(t,at.phase,at.motion,.4*breath+swell);
+   for(const [j,b] of dad.gaze.entries()){
+     const amount=[.45,.36,.19][j];
+     b.rotation.x+=amount*(.156*breath-.224*swell-.074*call+.017*shiver*swell);
+     b.rotation.y+=amount*turnToUs*(-.32+.109*sin((u-35.37)*2.45));
+     if(j===2)b.rotation.z+=turnToUs*(-.086+.065*sin(3*u));
+   }
    at.ground=level;
-   plantDad(dad.root,at,.042*bow);
+   plantDad(dad.root,at,.042*bow+.023*breath+.009*swell);
+   dad.gaze[2].getWorldPosition(sound.cobaltHead);
    // Track each toe pad independently, even when the pelvis pivots away.
    sound.cobaltStep=Math.floor(at.phase*2+.072);
    for(const [j,{bone,shade}] of feetOfDad.entries()){

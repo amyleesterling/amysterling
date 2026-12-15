@@ -1,5 +1,5 @@
-import {cove} from './cove.js';
-import {sandHeight} from './coastground.js';
+import {cove} from './cove.js?v=roar1';
+import {sandHeight} from './coastground.js?v=roar1';
 import {impressions} from './tracks.js';
 import * as T from 'three';
 import {group,add} from '../cretaceous/field.js';
@@ -9,26 +9,31 @@ export function shoreline(root,rocks,wood){
  const g=group(root);g.visible=false;
  const clock={value:0},trail={value:new T.Vector4()},foam={value:0};
  let spray,detail,prints;
- let ready=false;
- function build(){
-   ready=true;
+ let ready;
+ function prepare(){
+   if(ready)return ready;
+   const pending=[];
    const loader=new T.TextureLoader();
    function tile(key,slot){
-     const t=loader.load('assets/coast_'+key+'.webp',tex=>{
+     pending.push(loader.loadAsync('assets/coast_'+key+'.webp').then(tex=>{
+       tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(24,24);tex.anisotropy=4;
+       if(key==='Diffuse')tex.colorSpace=T.SRGBColorSpace;
        surface[slot]=tex;
        if(slot==='map')surface.color.set(0xffffff);
        surface.needsUpdate=true;
-     });
-     t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(24,24);t.anisotropy=4;
-     if(key==='Diffuse')t.colorSpace=T.SRGBColorSpace;
-     return t;
+     }));
    }
-   const sand=new T.PlaneGeometry(96,96,168,208).rotateX(-Math.PI/2);
+   const sand=new T.PlaneGeometry(96,96,124,132).rotateX(-Math.PI/2);
    const p=sand.attributes.position,colors=[];
    for(let i=0;i<p.count;i++){
-     const x=p.getX(i),z=p.getZ(i);
+     // Concentrate the triangles in the breaker zone and along the
+     // backshore. The dry, flat walking strip needs very few rings.
+     const row=Math.floor(i/125);
+     const x=p.getX(i),z=row<14?-48+row*2.75:row<50?-9.5+(row-14)/6:
+       row<60?-3.5+(row-50)*1.15:8+(row-60)*(40/72);
+     p.setZ(i,z);sand.attributes.uv.setY(i,.5-z/96);
      p.setY(i,sandHeight(x,z));
-     const wet=.98-.56*T.MathUtils.smoothstep(-z+.18*Math.sin(2*x),.82,3.72);
+     const wet=.98-.56*T.MathUtils.smoothstep(-z+.18*Math.sin(2*x),1.23,4.67);
      const scrub=T.MathUtils.smoothstep(z+Math.sin(x*.54)+Math.cos(x*.87),9.4,24.4);
      const line=.55+.45*Math.sin(x*.89+.37*Math.sin(z));
      colors.push(wet*(1-.52*scrub*line),wet*(.93-.39*scrub*line),wet*(.82-.57*scrub*line));
@@ -53,13 +58,15 @@ export function shoreline(root,rocks,wood){
      `);
    };
    add(g,sand,surface);
-   const sea=new T.PlaneGeometry(190,96,114,110).rotateX(-Math.PI/2).translate(0,0,-50);
+   const sea=new T.PlaneGeometry(190,96,104,128).rotateX(-Math.PI/2).translate(0,0,-50);
    const mat=new T.ShaderMaterial({
      uniforms:{clock,trail,foam},side:T.DoubleSide,
      vertexShader:`varying vec3 pt;varying vec3 eye;uniform float clock;
        void main(){
         pt=position;float x=pt.x,z=pt.z;
-        pt.y=-.14+(.083*sin(z*2.19-clock*1.95+.41*sin(x*.93))+.032*sin(x*1.4+z*3.4-clock*2.1))*smoothstep(2.,5.,-z);
+        float crease=.51*sin(.91*x+.15*clock)+.77*sin(.29*x+.32*z);
+        pt.y=-.14+(.097*sin(z*2.19-clock*1.95+crease)+.035*sin(x*1.4+z*3.4-clock*2.1)
+           +.041*cos(z*.86-x*.16-clock*1.15))*smoothstep(2.,5.9,-z);
         eye=(modelMatrix*vec4(pt,1.)).xyz-cameraPosition;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(pt,1.);
        }`,
@@ -73,12 +80,17 @@ export function shoreline(root,rocks,wood){
        void main(){
         vec2 q=pt.xz;float t=clock;
         float n=noise(q*4.+vec2(t*.39,-t))+.46*noise(q*17.+t*.77)+.23*noise(q*42.);
-        float wave=sin(pt.z*2.19-t*1.95+.41*sin(pt.x*.93)+n*.37);
-        float froth=smoothstep(.96,1.24,wave+.42*n)*(1.-smoothstep(4.,13.,-pt.z));
-        float shore=1.-smoothstep(3.6,4.65,-pt.z+n*.45);
-        vec3 water=mix(vec3(.041,.39,.35),vec3(.022,.145,.215),smoothstep(3.,16.,-pt.z));
-        water+=vec3(.22,.21,.165)*(.17+.33*wave+.22*n);
-        water+=vec3(1.,.85,.54)*pow(max(0.,wave),9.)*smoothstep(.84,1.16,n);
+        float crease=.51*sin(.91*q.x+.15*t)+.77*sin(.29*q.x+.32*q.y);
+        float wave=sin(pt.z*2.19-t*1.95+crease+n*.37);
+        float shore=1.-smoothstep(4.75,5.86,-pt.z+n*.45);
+        float energy=noise(q*vec2(.29,.75)-vec2(.18,.51)*t);
+        float froth=smoothstep(1.,1.31,wave+.34*n+.19*energy)*(1.-smoothstep(5.,14.,-pt.z));
+        vec3 water=mix(vec3(.035,.334,.31),vec3(.018,.127,.171),smoothstep(4.,16.,-pt.z));
+        float chop=sin(10.2*q.y+1.31*q.x-3.52*t+2.2*n)*.42+sin(.84*q.x-5.5*q.y+t*1.93+n)*.21;
+        float glint=clamp(.32*wave+.3*n+chop*.5+.28*energy,0.,1.);
+        float horizon=smoothstep(6.,42.,length(eye));
+        water+=vec3(.21,.18,.138)*(.21+.28*wave+.33*glint+.45*horizon);
+        water+=vec3(.94,.83,.58)*pow(glint,11.)*smoothstep(.62,1.16,n);
         water=mix(water,vec3(.92,.96,.86),clamp((froth+shore)*n,0.,1.));
         vec2 delta=q-trail.xy;
         float along=dot(delta,trail.zw),side=abs(dot(delta,vec2(trail.w,-trail.z)));
@@ -90,7 +102,7 @@ export function shoreline(root,rocks,wood){
         float ripple=sin(14.*fan+2.*t+n*4.)*.5+.5;
         water*=1.-foam*.43*(1.-smoothstep(.75,2.,dist));
         water=mix(water,vec3(.89,.98,.94),foam*clamp((bow+crest)*(.41+.72*ripple)*n,0.,1.));
-        gl_FragColor=vec4(mix(water,vec3(.64,.673,.53),smoothstep(12.,70.,length(eye))),1.);
+        gl_FragColor=vec4(mix(water,vec3(.527,.76,.836),smoothstep(12.,86.,length(eye))),1.);
         #include <colorspace_fragment>
        }`
    });
@@ -98,10 +110,11 @@ export function shoreline(root,rocks,wood){
    spray=new T.InstancedMesh(new T.SphereGeometry(1,5,4),new T.MeshBasicMaterial({color:0xe5fff7,transparent:true,opacity:.72}),96);
    spray.frustumCulled=false;g.add(spray);
    detail=cove(g,rocks,wood);
+   return ready=Promise.allSettled([...pending,detail.ready]);
  }
  const dot=new T.Object3D();
- return {group:g,dispose(){detail?.dispose();prints?.dispose()},tick(t,{pos,dir,wet,swim},viewZ){
-   if(!ready)build();
+ return {group:g,prepare,dispose(){detail?.dispose();prints?.dispose()},tick(t,{pos,dir,wet,swim},viewZ){
+   if(!ready)prepare();
    detail.tick(viewZ);clock.value=t;
    trail.value.set(pos.x,pos.z,dir.x,dir.z);foam.value=wet;
    spray.visible=wet>0;

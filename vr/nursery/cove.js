@@ -3,7 +3,7 @@ import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {batch,group,meshes,C,TAU} from '../cretaceous/field.js';
 import {crown} from '../cretaceous/botany.js?v=forest1';
 import {boughs} from './woodland.js?v=shore2';
-import {sandHeight} from './coastground.js';
+import {sandHeight} from './coastground.js?v=roar1';
 
 const {sin,cos,abs}=Math;
 function seedRandom(seed){
@@ -17,13 +17,24 @@ export function cove(parent,rocks,wood){
  const outcrops=group(parent),forest=group(parent);
  outcrops.name='Basalt shelves';forest.name='Coastal woodland';
  let removed=false;
+ // Keep each stand small enough for frustum culling. A single forest
+ // instance batch wraps around the camera, including when facing the sea.
+ function stands(parent,geometry,material,spots,cast=false,band=15){
+   const groups=new Map();
+   for(const spot of spots){
+     const k=(spot[0]>0?'r':'l')+Math.floor(spot[2]/band);
+     if(!groups.has(k))groups.set(k,[]);
+     groups.get(k).push(spot);
+   }
+   return [...groups.values()].map(chunk=>batch(parent,geometry,material,chunk,cast));
+ }
  const model=async (name,spots,cast=false,where=outcrops)=>{
    const {scene}=await loader.loadAsync('assets/'+name+'.glb');
    if(removed)return;
    for(const m of meshes(scene)){
      m.material.metalness=0;m.material.roughness=.84;
      if(m.material.map)m.material.map.anisotropy=6;
-     const a=batch(where,m.geometry,m.material,spots,cast);a.name=name;
+     for(const a of stands(where,m.geometry,m.material,spots,cast,90))a.name=name;
    }
  };
  const ready=Promise.allSettled([
@@ -61,7 +72,7 @@ export function cove(parent,rocks,wood){
      const z=-random(5.4,39),x=side*(random(12,22)+.21*abs(z)),scale=random(.58,2.75);
      spots.push([x,-.35,z,[scale,scale*random(.63,1.46),scale*random(1.1,2.2)],random(0,TAU),'#b8b8af']);
    }
-   batch(outcrops,r.geometry,r.material,spots);
+   stands(outcrops,r.geometry,r.material,spots,false,90);
  });
  const grit=[];
  for(let i=0;i<385;i++){
@@ -71,7 +82,7 @@ export function cove(parent,rocks,wood){
    grit.push([x,-.002,z,[r,r*random(.24,.53),r*random(.56,1.23)],random(0,TAU),
      C('#69503c').lerp(C('#e4d5b1'),random())]);
  }
- batch(parent,new T.IcosahedronGeometry(.91,1),new T.MeshStandardMaterial({roughness:.83,flatShading:false}),grit);
+ batch(parent,new T.IcosahedronGeometry(.91,0),new T.MeshStandardMaterial({roughness:.83,flatShading:false}),grit);
  const trunk=meshes(wood.scene)[0];
  batch(parent,trunk.geometry,trunk.material,[[6.85,-.06,3.34,1.15,-.3],[-5.6,-.04,3.59,.82,1.3],[-8.6,-.14,11,2.2,1.62]],true);
  // A forest seen in the round, including from the water. Keep the track
@@ -97,21 +108,21 @@ export function cove(parent,rocks,wood){
    stems.push([x,h*.5-.25,z,[w,h,w],j,'#aca28c']);
    crowns.push([x,0,z,[h*.25,h,h*.25],j,'#839057']);
  }
- batch(forest,new T.CylinderGeometry(.14,1,1,10,3),pine,stems,true);
- batch(forest,boughs(),spray,crowns);
+ const trunks=stands(forest,new T.CylinderGeometry(.14,1,1,10,3),pine,stems,true);
+ stands(forest,boughs(),spray,crowns);
  const green=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.73});
  for(let j=0;j<63;j++){
    const x=(j%2?1:-1)*random(7.9,17),z=random(9.4,37.6);
    const h=random(.75,1.95);
    (j%4?shoots:palms).push([x,sandHeight(x,z)-.073,z,h,j,j%5?'#d3daa5':'#b4c9bc']);
  }
- batch(forest,crown(false,true),green,shoots);
- batch(forest,crown(true,true),green,palms,true);
+ const low=stands(forest,crown(false,true),green,shoots,false,9);
+ const fronds=stands(forest,crown(true,true),green,palms,true,9);
  // The taller canopy stays visible on foot, but keep its shadow pass
  // and the lowest layer out of the draw list while facing out to sea.
- const layers=forest.children;
+ const layers=[...low,...fronds],casting=[...trunks,...fronds];
  return {ready,tick(z){
-   layers[0].castShadow=layers[3].castShadow=z>5;
-   layers[2].visible=layers[3].visible=z>-9;
+   for(const a of casting)a.castShadow=z>5;
+   for(const a of layers)a.visible=z>-9;
  },dispose(){removed=true}};
 }

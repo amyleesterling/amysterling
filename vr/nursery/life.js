@@ -1,5 +1,5 @@
 import {perch} from './perch.js';
-import {riverside} from './riverside.js?v=pads1';
+import {riverside} from './riverside.js?v=roar1';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
 

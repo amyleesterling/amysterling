@@ -4,13 +4,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLDS = [
- ("nursery","Baby Dinosaurs","Prehistoric wildlife","Stand among dinosaur families and watch their babies play, walk and discover the prehistoric world.","/vr/nursery/?mode=land&stop=6&v=call1","/vr/nursery/forest-preview.jpg"),
+ ("nursery","Baby Dinosaurs","Prehistoric wildlife","Stand among dinosaur families and watch their babies play, walk and discover the prehistoric world.","/vr/nursery/?mode=land&stop=6&v=roar1","/vr/nursery/forest-preview.jpg"),
  ("sky","On the Wing","Flight","Fly alongside a red-tailed tropicbird above a Pacific island and its waterfalls.","https://interactive-worlds-two.vercel.app/","https://interactive-worlds-two.vercel.app/docs/preview.jpg"),
  ("unicorn","Cloudberry Vale","Fantasy","Meet, feed and ride magical unicorns across seven enchanted habitats.","/vr/unicorn/","/vr/unicorn/vale-preview.jpg"),
  ("egypt","Ancient Egypt","Time travel","Travel back to Giza with Sophie, explore monuments and discover ancient artifacts.","/vr/egypt/","/vr/egypt/sphinx.webp"),
  ("safari","Safari","Wildlife","Drive through the African savanna at sunrise and discover 35 species.","https://interactive-worlds-two.vercel.app/safari/","https://interactive-worlds-two.vercel.app/safari/assets/preview.jpg"),
  ("cubs","Cheetahs & Cubs","Wildlife","Watch a cheetah family from an observation hide and look through your binoculars.","https://interactive-worlds-two.vercel.app/safari/hide.html","https://interactive-worlds-two.vercel.app/safari/assets/dawn.webp"),
- ("cretaceous","T. rex Beach","Prehistoric wildlife","Meet a T. rex family on the beach, follow the young along the tideline and see Amber swim.","/vr/nursery/?stop=4&view=beach&v=call1","/vr/nursery/rex.png"),
+ ("cretaceous","T. rex Beach","Prehistoric wildlife","Meet a T. rex family on the beach, follow the young along the tideline and see Amber swim.","/vr/nursery/?stop=4&view=beach&v=roar1","/vr/nursery/rex.png"),
 ]
 BRAIN = [
  ("scales","Scales of the Brain","Neuroscience","Travel from an entire human brain to a single neuron.","https://whatisabrain.com/vr/?stage=brain","https://whatisabrain.com/vr/thumbs/brain.jpg?v=2"),
@@ -24,13 +24,13 @@ def e(value):
     return escape(value, quote=True)
 
 PREVIEW = {
- "nursery": "/vr/nursery/?mode=land&stop=6&preview=1&v=call1",
+ "nursery": "/vr/nursery/?mode=land&stop=6&preview=1&v=roar1",
  "sky": "https://interactive-worlds-two.vercel.app/?preview=1",
  "unicorn": "/vr/unicorn/?preview=1",
  "egypt": "/vr/egypt/?stop=boat&preview=1",
  "safari": "https://interactive-worlds-two.vercel.app/safari/?preview=1",
  "cubs": "https://interactive-worlds-two.vercel.app/safari/hide.html?preview=1",
- "cretaceous": "/vr/nursery/?stop=4&view=beach&preview=1&v=call1",
+ "cretaceous": "/vr/nursery/?stop=4&view=beach&preview=1&v=roar1",
  "scales": "https://whatisabrain.com/vr/?stage=brain&clean&surf=22",
  "mind": "https://whatisabrain.com/vr/?stage=mind&clean",
  "starship": "https://whatisabrain.com/vr/?stage=intro&clean",

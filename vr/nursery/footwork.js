@@ -70,6 +70,7 @@ export function footwork(model){
  const angle=(p,q)=>atan2(q.z-p.z,p.y-q.y);
  const thighs=pelvis.children.filter(b=>b.name.endsWith('Thigh'));
  const quad=thighs.length===4;
+ const rex=pelvis.userData.tyrannosaur;
  const legs=thighs.map(thigh=>{
    const shin=thigh.children[0],short=shin.children[0].name.endsWith('Foot');
    const hock=short?null:shin.children[0],foot=(hock??shin).children[0],toe=foot.children[0];
@@ -104,13 +105,17 @@ export function footwork(model){
    height=model.scale.y*actor.scale.y;
    const yaw=actor.rotation.y,c=cos(yaw),s=sin(yaw);
    const {phase,count,loop,motion}=state;
-   let drop=compression+motion*(quad?.016:.017)*(1+.21*cos(phase*2*tau));
+   // The standing leg receives the weight while its partner is airborne.
+   // Subtract that shift from each hip target, leaving the prints fixed.
+   const shift=rex?.014*motion*sin(phase*tau):0;
+   if(rex)pelvis.position.x=shift;
+   let drop=compression+motion*(rex?.012:quad?.016:.017)*(1+(rex?.55:.21)*cos(phase*2*tau));
    for(const l of legs){
      const {offset,hip}=l;
      const start=Math.floor(phase-offset)+offset;
      const a=loop?start:start<.5?0:start>count-.5?count:start;
      const b=loop?start+1:start+1<.5?0:start+1>count-.5?count:start+1;
-     const half=state.swingHalf??(quad?.204:.214);
+     const half=state.swingHalf??(rex?.207:quad?.204:.214);
      const left=loop?start+.5-half:max(0,start+.5-half);
      const right=loop?start+.5+half:min(count,start+.5+half);
      const swing=a===b?0:clamp((phase-left)/(right-left),0,1);
@@ -119,7 +124,7 @@ export function footwork(model){
      print(state,b,l,q);
      const x=(p.x+f*(q.x-p.x)-actor.position.x)/height;
      const z=(p.z+f*(q.z-p.z)-actor.position.z)/height;
-     l.dx=c*x-s*z-hip.x;
+     l.dx=c*x-s*z-hip.x-shift;
      l.dz=s*x+c*z-hip.z;
      l.twist=turnAngle(p.yaw+f*turnAngle(q.yaw-p.yaw)-yaw);
      const reach=hypot(p.x-q.x,p.z-q.z)/height;
@@ -131,6 +136,14 @@ export function footwork(model){
      const rollOff=lift*min(1,(reach*.22+.008)/(l.down*.125));
      l.pitch=rollOff*(.085+.21*cos(PI*swing))+.24*tuck;
      l.curl=-.13*rollOff+.19*tuck;
+     if(rex){
+       // Heel rises early, toes point down on the recovery, then the whole
+       // foot levels with the beach before it has to carry the next load.
+       const arc=sin(PI*swing)**1.55,extension=min(1,reach/.37);
+       l.lift+=l.down*extension*(.158*arc-.125*lift);
+       l.pitch=arc*extension*(.19+.34*cos(PI*swing));
+       l.curl=arc*extension*(-.25+.14*sin(PI*swing));
+     }
      const radius=l.a+l.b+l.c-(l.short?.007:.0035)*motion;
      const down=Math.sqrt(max(0,radius*radius-l.dx*l.dx-l.dz*l.dz));
      drop=max(drop,l.down-l.lift-down);
@@ -148,7 +161,11 @@ export function footwork(model){
        // Solving with an unsigned acos there used to flip the hock abruptly.
        const aligned=atan2(l.pad.z-l.hip.z,l.down);
        const flex=(l.rest-dist)/l.down;
-       const desired=l.hock+(quad?.23:.64)*(aim-aligned)+(quad?.22:1.14)*flex;
+       // The adult scans began in an asymmetric stride. Converge
+       // on the same ankle carriage as they walk, even on a tight turn.
+       const carried=.423+.76*aim+1.53*(1-dist/l.down);
+       const scanned=l.hock+(quad?.23:.64)*(aim-aligned)+(quad?.22:1.14)*flex;
+       const desired=rex?T.MathUtils.lerp(scanned,carried,state.bindStance?motion:1):scanned;
        const limit=acos((dist*dist+c*c-(a+b-.0006)**2)/(2*dist*c));
        const delta=desired-aim;
        const soft=.66*limit;

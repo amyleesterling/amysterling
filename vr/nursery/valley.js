@@ -124,7 +124,9 @@ function river(scene,time){
    fragmentShader:`varying vec3 point;uniform vec3 mist;uniform sampler2D panorama,pebbles;uniform float time;
     void main(){
       vec3 d=normalize(point-cameraPosition);
-      float a=atan(d.x,-d.z),u=.5+.46*sin(a*.97);
+      // Reflect the panorama at its two edges. Uniform angular spacing
+      // keeps trees from smearing across the sky when visitors look back.
+      float a=atan(d.x,-d.z),u=1.-abs(mod(.5+a*.318309886,2.)-1.);
       float v=.34+asin(clamp(d.y,-1.,1.))*.96;
       #ifdef RIVER
        vec2 p=point.xz;
@@ -159,7 +161,7 @@ function river(scene,time){
        col=mix(bottom,col,.11+.78*fresnel);
        col+=vec3(1.,.78,.47)*smoothstep(1.52,2.85,f+r)*.13*smoothstep(.03,.18,-d.y);
       #else
-       col=mix(col,vec3(.22,.46,.64),smoothstep(.86,1.18,v));
+       col=mix(col,vec3(.22,.46,.64),smoothstep(.875,1.0,v));
       #endif
 
       #ifdef RIVER

@@ -21,7 +21,7 @@ export function hatchery(parent,model,little){
  little.skin.position.y=-.716;little.shade.visible=false;
  little.tail.rotation.x=-.92;little.tip.rotation.x=-.83;
  const chick=little.root;
- chick.scale.setScalar(.18);
+ chick.scale.setScalar(.216);
  return (t,age)=>{
    const wobble=smooth(age,.02,.47)-smooth(age,1.78,2.09);
    const push=smooth(age,1.46,1.84)-smooth(age,1.86,2.13);
@@ -51,9 +51,9 @@ export function hatchery(parent,model,little){
    const settle=smooth(age,4.62,5.25);
    const cheep=smooth(age,4.23,4.54)-smooth(age,4.54,4.93);
    chick.visible=first>0;
-   chick.position.set(-.018,.266+.069*first+.075*second-.021*settle+.006*sin(t*3.3),.056);
+   chick.position.set(-.018,.222+.078*first+.066*second-.016*settle+.004*sin(t*3.3),.046);
    chick.rotation.y=-.23+.25*sin(t*1.29);
    little.pose(t,.36*sin(t*1.54),-.22*cheep+.11*sin(2*t),.15*cos(t*1.43),
-     0,0,null,{flight:.44+.06*sin(t*3),compression:.032});
+     0,0,null,{flight:0,compression:.042*(1-second)+.018*settle});
  };
 }

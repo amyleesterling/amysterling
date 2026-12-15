@@ -1,6 +1,6 @@
-import {trail,approach,pursuit} from './trails.js?v=pads1';
-import {footwork} from './footwork.js?v=pads1';
-import {streamGame} from './stream.js?v=pads1';
+import {trail,approach,pursuit} from './trails.js?v=roar1';
+import {footwork} from './footwork.js?v=roar1';
+import {streamGame} from './stream.js?v=roar1';
 import * as T from 'three';
 import {group,shadow} from '../cretaceous/field.js';
 const {sin,cos,PI}=Math;

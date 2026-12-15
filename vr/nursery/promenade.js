@@ -1,6 +1,7 @@
-import {footwork,course,passage,turnAngle} from './footwork.js?v=shore2';
-import {steps} from './steps.js';
-import {pace} from './trails.js?v=pads1';
+import {footwork,course,passage,turnAngle} from './footwork.js?v=roar1';
+import {steps} from './steps.js?v=roar1';
+import {pace} from './trails.js?v=roar1';
+import {strand} from './coastground.js?v=roar1';
 import {smooth,V} from '../cretaceous/field.js';
 
 const {sin,cos,PI,atan2}=Math;
@@ -46,7 +47,7 @@ function promenade(j,h){
  ];
  // Keep the chicks on separate tracks clear of the adult's feet.
  for(const mark of marks[j])mark[2]+=j===1?1.02:j===2?.86:0;
- return steps(marks[j],h,j?.48:.461);
+ return steps(marks[j],h,j?.48:.55);
 }
 export function familyWalk(mom,red,dark,dad,speak,sound){
  const pos=V(),dir=V();
@@ -55,6 +56,7 @@ export function familyWalk(mom,red,dark,dad,speak,sound){
    return (trail,t,age)=>{
      const u=trail?Math.min(age,trailSeconds):age%41;
      const at=(trail?approach:stroll)(a.root,u);
+     at.ground=strand;
      if(!j&&trail)at.bindStance=true;
      a.skin.position.y=0;a.skin.rotation.z=0;
      a.tail.rotation.x=a.tip.rotation.x=0;

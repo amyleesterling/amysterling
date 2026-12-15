@@ -6,7 +6,7 @@ import numpy as np
 
 folder = Path(__file__).parent / 'assets' / 'rigs'
 models = dict(crest=11, chick=15, runner=11, stripe=15, frill=17, calf=21,
-              amber=17, cobalt=16, cinnamon=16, pepper=16, honey=16, sorrel=22, pip=22, fern=22)
+              amber=23, cobalt=23, cinnamon=16, pepper=16, honey=16, sorrel=22, pip=22, fern=22)
 
 
 for key in 'stego anky para dilo psitta pachy brachio maia theri deino spino sino micro'.split():
@@ -65,7 +65,7 @@ def verify(name, count):
         muzzle=(pos[:,2]>(.81 if name=='frill' else .87)) & (pos[:,1]>.35)
         skull=next(i for i,b in enumerate(bones) if doc['nodes'][b]['name']=='Skull')
         assert muzzle.sum()>100 and np.allclose((weights*(joints==skull)).sum(1)[muzzle],1),name
-    if name=='amber':
+    if name in ('cobalt','amber'):
         skull, jaw = [next(i for i in bones if doc['nodes'][i]['name']==key) for key in ('Skull','Jaw')]
         assert jaw in doc['nodes'][skull]['children']
         assert len(doc['nodes'][jaw]['extras']['seam'])>100
@@ -82,7 +82,15 @@ def verify(name, count):
         c,s=np.cos(oral['yaw']),np.sin(oral['yaw'])
         a,b=np.cos(oral['roll']),np.sin(oral['roll'])
         frame=np.array([[c*a,-c*b,s],[b,a,0],[-s*a,s*b,c]])
-        lateral,vertical,forward=((pos-[-.09,.788,.78])@frame).T
+        cobalt=name=='cobalt'
+        pivot=[-.0086,.821,.715] if cobalt else [-.09,.788,.78]
+        lateral,vertical,forward=((pos-pivot)@frame).T
+        for side in 'LR':
+            arm=[next(b for b in bones if doc['nodes'][b]['name']==side+key) for key in ('Arm','Elbow','Hand')]
+            assert all(b in doc['nodes'][a]['children'] for a,b in zip(arm,arm[1:]))
+            finger=(x<0 if side=='L' else x>0)&(z>.445)&(z<.579)&(y<.488)&(y>.370)
+            finger&=np.abs(x)>(.102 if cobalt else .04)
+            attached(finger,[side+'Arm',side+'Elbow',side+'Hand'])
         gap=vertical-np.interp(forward,*zip(*oral['curve']))
         start,end=oral['flex']
         attached((forward>end)&(gap<-.022),['Jaw'])
@@ -95,13 +103,14 @@ def verify(name, count):
         attached((forward>.10)&(gap>.022),['Skull'])
         # The duplicated upper and lower edges must meet at rest on both cheeks.
         seam=np.array(oral['seam']).reshape(-1,3)
-        assert seam[:,0].min()<-.11 and seam[:,0].max()>.11
+        radius=.085 if cobalt else .11
+        assert seam[:,0].min()<-radius and seam[:,0].max()>radius
         assert np.isfinite(seam).all() and seam[:,2].max()>.31
         attached(z>.84,['Jaw','Skull'])
-        for side,foot in [('L',1.36),('R',.94)]:
-            pad=((x<0)==(side=='L')) & (z+1.14>foot+.058) & (y<.104)
+        for side,foot in zip('LR',(.179,-.118) if cobalt else (.207,-.17)):
+            pad=((x<0)==(side=='L')) & (z>foot+.068) & (y<.103)
             attached(pad,['Hind'+side+'Foot','Hind'+side+'Toes'])
-    if count in (15,16,21) or name=="amber":
+    if count in (15,16,21,23):
         prefixes = ['HindL','HindR'] + (['ForeL','ForeR'] if count==21 else [])
         parts = ['Thigh','Shin'] + ([] if count==21 else ['Hock']) + ['Foot','Toes']
         by_name = {doc['nodes'][i]['name']:i for i in bones}

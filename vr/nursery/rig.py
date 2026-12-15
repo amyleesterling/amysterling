@@ -9,9 +9,9 @@ assets = Path(__file__).parent / 'assets'
 # Coordinates in standing heights, measured from the tip of each animal's tail.
 rex = {
     'cobalt': (1.49,1.03,(1.81,.695),(1.94,.746),(2.065,.804),
-               (.487,.222,.060,.391),[(1.535,1.60,1.665),(1.422,1.363,1.342)]),
+               (.651,.222,.060,.391),[(1.535,1.60,1.665),(1.422,1.363,1.342)]),
     'amber': (1.14,.78,(1.49,.69),(1.61,.74),(1.74,.78),
-              (.445,.22,.056,.365),[(1.19,1.25,1.36),(1.045,.92,.94)]),
+              (.635,.22,.056,.365),[(1.19,1.25,1.36),(1.045,.92,.94)]),
     'cinnamon': (1.05,.76,(1.32,.56),(1.38,.655),(1.415,.745),
                  (.35,.17,.043,.259),[(1.1,1.095,1.17),(1.07,.975,1.024)]),
     'pepper': (.88,.62,(1.09,.55),(1.16,.625),(1.22,.715),
@@ -75,9 +75,9 @@ def rig(name,fit):
         z+=hip
     attr.update(min=pos.min(0).tolist(),max=pos.max(0).tolist())
     del pos
-    if name=='amber':
+    if name in ('amber','cobalt'):
         from jaw import split_lips
-        coords,lower_lip,oral,pivot,local = split_lips(doc,data,hip)
+        coords,lower_lip,oral,pivot,local = split_lips(doc,data,hip,name=='cobalt')
         x,y,z = coords.T.copy()
         z += hip
     nodes = doc['nodes']
@@ -107,11 +107,11 @@ def rig(name,fit):
         slope = .16 if adult else .54
         s = z+slope*(y-atlas[1])
         cut = atlas[0] - (.014 if adult else .046)
-        gate = smooth(y,.482,.577) if adult else smooth(y,.49,.602)
+        gate = smooth(y,.401,.701) if adult else smooth(y,.49,.602)
         if adult:
             # The underside of the snout is lower than the tops of the arms.
             # The arm mask must end at the neck, well behind the jaw joint.
-            gate = np.maximum(gate,smooth(z,atlas[0]-.05,atlas[0]+.05))
+            gate = np.maximum(gate,smooth(z,atlas[0]-.045,atlas[0]+.131))
         a,b,c = [smooth(s,cut-d-.108,cut-d)*gate for d in (.189,.10,0)]
     elif len(rows)==4:
         s = z+.24*(y-.53)
@@ -146,6 +146,10 @@ def rig(name,fit):
     limb = side.astype(int)
     if len(rows)==4:
         limb += 2*(z>(.92 if name=='calf' else 1.08))
+    if name in ('amber','cobalt'):
+        from theropod import hind
+        hind(name,hip,top,x,y,z-hip,joint,pelvis,weights)
+        rows = []
     for i,(h,k,f) in enumerate(rows):
         sel = (limb==i)&(y<bottom)&(z>min(h,k,f)-.24)&(z<max(h,k,f)+.29)
         lateral = float(np.median(x[sel & (abs(y-knee)<.023)]))
@@ -176,12 +180,6 @@ def rig(name,fit):
         if len(rows)==4:
             high=smooth(y,knee-.052,knee+.054)
             low=1-smooth(y,foot+.007,foot+.068)
-        if name in ('amber','cobalt'):
-            # Claw roots extend above the ankle. Keep the whole toe box
-            # rigid with the foot, tapering only around the metatarsus.
-            pad_mask = smooth(z-f,.005,.057)
-            low = np.maximum(1-smooth(y,foot-.005,foot+.047),
-                             pad_mask*(1-smooth(y,.104,.146)))
         weights *= 1-mix[:,None]
         weights[:,parent],weights[:,lower],weights[:,foot_joint] = mix*high,mix*(1-high-low),mix*low
         if kneecap is not None:
@@ -196,7 +194,7 @@ def rig(name,fit):
         weights = np.pad(weights,((0,0),(0,1)))
         weights[:,tip] = weights[:,fan]*(1-smooth(z,tail*.34,tail*.61))
         weights[:,fan] -= weights[:,tip]
-    if name=='amber':
+    if name in ('amber','cobalt'):
         jaw = joint('Jaw',skull,(pivot[2]+hip,pivot[1]),pivot[0])
         nodes[jaw+1]['extras'] = oral
         weights = np.pad(weights,((0,0),(0,1)))
@@ -207,9 +205,12 @@ def rig(name,fit):
         throat = 1-smooth(local[:,1],-.198,-.132)
         weights[:,jaw] = weights[:,skull]*smooth(local[:,2],start-.162*throat,end)*lower_lip
         weights[:,skull] -= weights[:,jaw]
+        from theropod import forelimbs
+        weights=forelimbs(name,hip,doc,data,coords,pelvis,joint,weights)
+        nodes[pelvis+1]['extras']={'tyrannosaur':True}
     indices = weights.argsort(axis=1)[:,-4:][:,::-1]
     packed = np.take_along_axis(weights,indices,axis=1)
-    if len(rows)==4:
+    if len(rows)==4 or name in ('amber','cobalt'):
         assert np.allclose(weights.sum(1),1) and packed.sum(1).min()>.86
         packed/=packed.sum(1,keepdims=True)
     assert weights.min()>-1e-5 and np.allclose(packed.sum(1),1)
@@ -222,6 +223,13 @@ def rig(name,fit):
         return len(doc['accessors'])-1
     prim['JOINTS_0'] = append(indices.astype('u1'),'VEC4',5121)
     prim['WEIGHTS_0'] = append(packed.astype('<f'),'VEC4',5126)
+    if name=='cobalt':
+        # A scalar mask follows the new split all the way round the jaw.
+        # Hide the imprinted row of fangs underneath the articulated teeth.
+        u,v,w=local.T
+        seam=np.interp(w,*zip(*oral['curve']))
+        band=(1-smooth(abs(v-seam+.012),.017,.039))*smooth(w,.141,.188)
+        prim['_LIP'] = append(band.astype('<f'),'SCALAR',5126)
     inv = np.tile(np.eye(4,dtype='<f'),(len(origins),1,1))
     inv[:,3,:3] = -np.array(origins)
     doc['skins'] = [dict(joints=list(range(1,len(nodes))),skeleton=1,

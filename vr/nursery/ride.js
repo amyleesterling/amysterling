@@ -4,14 +4,14 @@ import {route,slot,roadZ} from './route.js';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=land2';
-import {valley,bank} from './valley.js?v=shore2';
-import {trailSeconds,trailSeat,walkSeat} from './promenade.js';
-import {chapters} from './tide.js?v=shore2';
-import {soundscape} from './sound.js?v=call1';
+import {valley,bank} from './valley.js?v=roar1';
+import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=roar1';
+import {chapters} from './tide.js?v=roar1';
+import {soundscape} from './sound.js?v=roar1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=call1';
+import {build,stops} from './families.js?v=roar1';
 import {cockpit} from './cockpit.js?v=shore2';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -187,8 +187,8 @@ function place(mode,point){
    }
  }
  if(mode==='hatch'){
-   target=local(-1.24,.49,1.94);
-   rig.position.copy(xr()?local(-1.54,1.25,3.65):local(-1.48,.718,2.54));crack=t;
+   target=local(-1.24,.424,2.02);
+   rig.position.copy(xr()?local(-1.54,1.25,3.65):local(-1.48,.603,2.79));crack=t;
  }
  if(mode==='river'&&i===3){
    loaded[i].arrive(t);crack=Infinity;
@@ -343,7 +343,8 @@ for(const id of ['jeep','baby','side','river','hatch','walk'])actions[id]=()=>ju
 function frameDad(){
  const root=loaded[3].root;
  const fraction=follow==='father'?smooth(t-began,0,5.4):1;
- target.copy(root.localToWorld(seat.set(mix(-6.25,-.28,fraction),2.03,-.57)));
+ const lift=follow==='father'?.55*(smooth(t-began,1.42,2.98)-smooth(t-began,4.1,5.4)):0;
+ target.copy(root.localToWorld(seat.set(mix(-6.25,-.28,fraction),2.03+lift,-.57)));
  aim();
 }
 function replay(key){
@@ -525,7 +526,13 @@ $('#choose').onclick=()=>{
 sync();
 const requested=Number(query.get('stop'));
 const first=route[Number.isInteger(requested)&&requested>=1&&requested<=route.length?requested-1:0];
-get(first).then(()=>{
+get(first).then(async o=>{
+ // On deep links the first frame may already be Cobalt's entrance.
+ // Give the shore textures a head start, without blocking on a failed tile.
+ const view=query.get('view');
+ if(first===3&&(['beach','walk','trail'].includes(view)||Object.hasOwn(chapters,view))){
+   await Promise.race([o.prepareCoast(),new Promise(resolve=>setTimeout(resolve,4200))]);
+ }
  arrive(first);
  if(first!==3&&query.get('view')==='river')place('river');
  if(first>=5&&query.get('view')==='baby')place('baby');
