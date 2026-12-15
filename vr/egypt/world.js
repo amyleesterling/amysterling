@@ -1,3 +1,5 @@
+import {collect,found,medallion} from './seal.js?v=1'
+import {buildNile} from './nile.js?v=1'
 import {pigments} from './paint.js?v=1'
 import {sovereign} from './royal.js?v=1'
 import {gathering} from './people.js?v=2'
@@ -97,7 +99,7 @@ function bake(){
 }
 function pick(x,y,z,w,h,d,title,desc,fn){
  const obj=new T.Mesh(new T.BoxGeometry(w,h,d),cache.hit??=new T.MeshBasicMaterial({visible:false}))
- obj.position.set(x,y,z);obj.userData={title,desc,fn};scene.add(obj);items.push(obj)
+ obj.position.set(x,y,z);obj.userData={title,desc,fn};scene.add(obj);items.push(obj);return obj
 }
 function light(x,y,z,p,d=10,col=0xffb963){let l=new T.PointLight(col,p,d);l.position.set(x,y,z);scene.add(l)}
 function sunny(){
@@ -166,9 +168,9 @@ let sunset,skyTint
 function desertSky(){
  skyTint={value:0}
  const sky=new T.Mesh(new T.SphereGeometry(243,40,24),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,uniforms:{dusk:skyTint,skyMap:{value:texture('sky.webp')}},
+  side:T.BackSide,depthWrite:false,uniforms:{river:{value:stop===7?1:0},dusk:skyTint,skyMap:{value:texture('sky.webp')}},
   vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;}',
-  fragmentShader:`varying vec3 dir; uniform sampler2D skyMap; uniform float dusk;
+  fragmentShader:`varying vec3 dir; uniform sampler2D skyMap; uniform float dusk,river;
   void main(){
     vec3 n=normalize(dir);
     float az=atan(n.x,n.z);
@@ -176,6 +178,12 @@ function desertSky(){
     vec3 c=textureLod(skyMap,uv,0.5).rgb;
     c=mix(vec3(1.,.68,.39),c*vec3(.85,1.11,1.23),smoothstep(-.06,.41,n.y));
     c+=vec3(1.,.59,.26)*pow(max(0.,dot(n,normalize(vec3(-.92,.42,.58)))),18.)*.34;
+    if(river>.5){
+     float sun=max(0.,dot(n,normalize(vec3(-.196,.234,-1.))));
+     c=mix(vec3(1.,.68,.32),c,smoothstep(-.03,.49,n.y));
+     c+=vec3(1.,.62,.24)*(.32*pow(sun,11.)+1.05*pow(sun,119.)+3.*pow(sun,1280.));
+     c+=vec3(1.,1.,.82)*smoothstep(.99958,.99968,sun);
+    }
     if(dusk>.5){
      float y=max(0.,n.y);
      float sun=max(0.,dot(n,normalize(vec3(-.587,.349,-.8))));
@@ -744,11 +752,19 @@ function station(end){
  light(0,1.48,-2.45,5,4);light(0,2.46,-5,12,5,0x66deff)
  if(end){food(.98,.85,-3.17,false);oval('cedar',.68,.965,-2.85,.22,.1,.18)}else pot(1,.85,-3.18,.68,2)
  pot(-1.21,.85,-3.18,.71,5);pot(-.82,.85,-3,.39)
- pick(0,1.25,-3,1,1,.3,'Sun dial','',advance)
+ if(end&&found.size===3){
+  const map=new T.CanvasTexture(medallion());map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+  const medal=new T.Mesh(new T.CircleGeometry(.363,80),new T.MeshBasicMaterial({map}))
+  medal.position.set(0,1.225,-2.908);scene.add(medal)
+  pick(0,1.23,-2.9,.84,.85,.112,'Sophie’s Nile medal','You found the crocodile, the grain boat and the river plants. Your time machine made this medal to remember all three.')
+ }else pick(0,1.25,-3,1,1,.3,'Sun dial','',advance)
  panelText(end?'MAKER STATION':'GIZA   /   2500 BCE',0,.67,-2.68,1.15,.25)
 }
 // Grounded shortcuts for touch explorers. Positive yaw looks left.
+let river=null,riverTime=0,paused=false,lastDraw=-Infinity
+export function pauseRiver(value){paused=value;dirty=true}
 const angles={
+ 7:[[0,2.42,0,-.116],[0,2.42,0,-.254],[0,2.42,0,-.159],[.01,3.932,-.525,-.337]],
  8:[[0,-2.16,0,.065],[.21,-3.72,-.675,-.695],[-.43,-2.46,.881,-.215],[0,-15.78,0,.204]],
  6:[[0,-8.36,0,.035],[-1.52,-6.68,.886,-.32],[1.72,-10.49,-.49,-.385]],
  5:[[0,-26.05,0,-.184],[.14,-26.82,.119,-.224],[1.14,-26.84,.749,-.225]],
@@ -758,13 +774,14 @@ let stop=0
 export function lookAtStop(n,i){
  if(n!==stop)return
  const [x,z,a,b]=angles[n][i]
- viewIndex=i;yaw=a;pitch=b;rig.position.set(x,0,z);rig.rotation.y=inVR()?a:0
+ viewIndex=i;yaw=a;pitch=b;rig.position.set(x,floorY(z),z);rig.rotation.y=inVR()?a:0
  walk=0;keys.clear();drag=null;lens();dirty=true
 }
 function lens(){
  const portrait=cam.aspect<.85
  cam.fov=mode==='sphinx'?(viewIndex===0?(portrait?41:30):viewIndex===-1?(portrait?45:39):viewIndex===1?(portrait?63:52):viewIndex===3?(portrait?83:65):portrait?79:66):(portrait?79:66)
  if(stop===5)cam.fov=(viewIndex===1?32:viewIndex===2?51:54)*(portrait?1:.74)
+ if(stop===7)cam.fov=portrait?[72,64,83,72][viewIndex]:[57,46,72,62][viewIndex]
  if(stop===8)cam.fov=viewIndex===0?(portrait?78:65):65
  if(stop===6)cam.fov=viewIndex===0?(portrait?76:62):69
  if(stop===3&&viewIndex)cam.fov=portrait?84:68
@@ -782,7 +799,8 @@ function choose(){
  if(fn&&!(fn===advance&&stop===5))fn()
  else if(inVR()){
  if(panel){scene.remove(panel);panel.geometry.dispose();panel.material.map.dispose();panel.material.dispose()}
- panel=panelText(title,rig.position.x,rig.position.y+1.65,rig.position.z-1.35,1.2,.26)
+ if(stop===7)collect(title)
+ panel=panelText(stop===7?title+'   '+found.size+' / 3':title,rig.position.x,rig.position.y+1.65,rig.position.z-1.35,1.2,.26)
  }else inspect(title,desc,'Artifact guide')
  return
  }
@@ -799,15 +817,24 @@ function init(){
  const canvas=renderer.domElement;document.getElementById('stage').append(canvas)
  cam=new T.PerspectiveCamera(65,1,.025,400);rig=new T.Group();rig.add(cam)
  resize();window.addEventListener('resize',resize)
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]}
+ let tap=null
+ canvas.onpointerdown=e=>{tap=null;canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]}
  canvas.onpointermove=e=>{
  if(!drag)return
  yaw=drag[2]-(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(drag[3]-(e.clientY-drag[1])*.005,-1.35,1.35);dirty=true
  }
+ // A touch can synthesize a second click over a newly opened dialog.
+ // Select on click, once all pointer events for this tap have finished.
  canvas.onpointerup=e=>{
- if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<7){
- ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-e.clientY/innerHeight*2},cam);choose()
- }drag=null}
+  if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<7){
+   tap={x:2*e.clientX/innerWidth-1,y:1-e.clientY/innerHeight*2}
+  }
+  drag=null
+ }
+ canvas.onclick=()=>{
+  if(!tap||inVR())return
+  ray.setFromCamera(tap,cam);tap=null;choose()
+ }
  canvas.onlostpointercapture=()=>drag=null
  window.addEventListener('keydown',e=>keys.add(e.code));window.addEventListener('keyup',e=>keys.delete(e.code))
  window.addEventListener('blur',()=>{keys.clear();walk=0})
@@ -822,6 +849,7 @@ function init(){
 }
 function travel(dx,dz){
  if(mode==='sphinx'&&viewIndex===0){sphinxView(2);return}
+ if(stop===7&&(viewIndex===1||viewIndex===2))return
  if(stop===5&&viewIndex===1){viewIndex=0;lens()}
  let n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.1)),p=rig.position
  const valid=(x,z)=>x>=limits[0]&&x<=limits[1]&&z>=limits[2]&&z<=limits[3]&&!blocked.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)
@@ -832,12 +860,21 @@ function travel(dx,dz){
 function frame(t){
  const dt=Math.min(.1,(t-then)/1000);then=t
  if(!scene||mode==='photo'&&!inVR())return
+ const moving=river&&!paused&&!document.hidden&&!document.querySelector('dialog').open
+ if(moving)riverTime+=dt
+ if(river&&(dirty||inVR()||moving&&t-lastDraw>=33)){
+  river.step(riverTime);lastDraw=t
+ }
  if(!inVR()&&!document.querySelector('dialog').open){
  const key=k=>Number(keys.has(k)),turn=key('ArrowLeft')-key('ArrowRight')
  if(turn){yaw+=turn*dt*1.8;dirty=true}
  let f=walk+key('KeyW')-key('KeyS')+key('ArrowUp')-key('ArrowDown'),s=key('KeyD')-key('KeyA')
  if(f||s)travel((s*Math.cos(yaw)-f*Math.sin(yaw))*dt*2.6,(-s*Math.sin(yaw)-f*Math.cos(yaw))*dt*2.6)
- cam.rotation.set(pitch,yaw,0,'YXZ')
+ const track=river?river.follow(viewIndex,rig):0
+ cam.rotation.set(pitch,yaw+track,0,'YXZ')
+ }
+ if(river&&(dirty||lastDraw===t||inVR())){
+  river.reflect(renderer,cam,dirty,riverTime);dirty=true
  }
  if(dirty||inVR()){renderer.render(scene,cam);dirty=false}
 }
@@ -860,6 +897,7 @@ export async function show(n,[area,title,tip,label,img],next,note){
  }
  advance=next;inspect=note;stop=n;viewIndex=0
  sunset=null
+ if(river){river.dispose();river=null}
  if(scene){const old=rig.getObjectByName("xrHint");if(old)scene.add(old);scene.remove(rig);scene.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose();if(o.material&&!Object.values(cache).includes(o.material)){if(!Object.values(cache).includes(o.material.map))o.material.map?.dispose();o.material.dispose()}})}
  exitZone=null;scene=new T.Scene();scene.add(rig);seed=16;blocked=[];items=[];limits=[-1,1,-1,1];floorY=()=>0;panel=null;portal=null;drag=null;walk=0;keys.clear()
  mode=img?'photo':'walk';yaw=0;pitch=-.09
@@ -875,6 +913,11 @@ export async function show(n,[area,title,tip,label,img],next,note){
  if(n===3){king();yaw=1.54;pitch=-.06}
  if(n===4){plateau();x=15.8;z=34.5;yaw=.483;pitch=.209;viewIndex=-1}
  if(n===6||n===5)court(n===5)
+ if(n===7){
+  limits=[-4.6,4.6,2.24,8.1];floorY=()=>.21
+  riverTime=0;lastDraw=-Infinity
+  river=buildNile(scene,{texture,rand,box,shape,palm,block,pick,rod,pot,desertSky})
+ }
  if(n===8){market();pitch=.004}
  bake()
  }

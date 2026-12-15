@@ -50,3 +50,18 @@ body:has(#angles:not([hidden])) #tip{display:block;margin-top:8px}
 @media (max-width:730px) and (orientation:landscape){header{top:7px}#vr{width:38px;font-size:0;gap:0;padding:0}#views,#angles{top:51px}#pad{top:31%}#route i{display:none}}
 button{-webkit-tap-highlight-color:transparent}
 @media(hover:none){#dusk[aria-pressed=false]:hover{background:none;color:#ffe0a7}}
+
+body.tracking #pad{display:none}
+#motion{color:#ffdd9e;border:1px solid #ffe0a359;min-width:36px}
+#motion svg{pointer-events:none;stroke-width:2.8}
+#motion:hover{color:#24190f}
+@media(max-width:480px){#angles:has(#motion) button{padding-inline:9px;font-size:12px}}
+@media(max-width:346px){#angles:has(#motion) button{padding-inline:7px;font-size:11px}}
+#stamps{display:flex;gap:16px;align-items:center;justify-content:center;margin-top:20px}
+#stamps button{flex-direction:column;gap:6px;font-size:12px;color:#e7dac1;width:27%}
+#stamps img{width:53px;max-width:100%}
+#stamps button:not(.done) img{opacity:.42;filter:grayscale(1)}
+#stamps .done{color:var(--gold)}
+#stamps>img{width:min(42vw,160px)}#stamps a{color:var(--gold);font-weight:700}
+#angles .found{position:relative}
+#angles .found:after{content:'✓';position:absolute;right:-1px;top:-5px;border-radius:50%;background:#fcdb8a;color:#243427;width:16px;height:16px;font:700 12px/16px Arial}

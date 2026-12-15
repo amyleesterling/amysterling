@@ -9,7 +9,15 @@ The [Sphinx stop](https://amysterling.org/vr/egypt/?stop=sphinx) uses a custom s
 
 The Sphinx, market and [palace](https://amysterling.org/vr/egypt/?stop=palace) include static 3D people built in people.js. Their roles and poses are illustrative. The [audience with Menkaure](https://amysterling.org/vr/egypt/?stop=king) is a 3D scene. The original seated model in royal.js maps the project’s AI-generated costume study (menkaure.webp) onto the face and torso. The likeness, throne and jewelry are conjectural. The murals in paint.js are original water lily, marsh bird and star designs. Their placement and scale, like the colour of the columns and the canopy, are artistic choices. They do not reproduce an excavated palace.
 
-The shortcut buttons frame the market stalls, scribe’s table, king and burial exhibits. An eye icon clears or restores the browser interface. Read aloud uses browser speech synthesis when supported. The optional Portrait button opens the earlier illustrated audience. The portrait, the Nile and the final visit to the baker use AI-generated stills with detail markers in the browser and large picture panels in VR. The VR route uses the same stops without the browser's popup articles. No recorded narration or saved progress.
+The shortcut buttons frame the market stalls, scribe’s table, king and burial exhibits. An eye icon clears or restores the browser interface. Read aloud uses browser speech synthesis when supported. The optional Portrait button opens the earlier illustrated audience. The portrait and the final visit to the baker use AI-generated stills with detail markers in the browser and large picture panels in VR. The VR route uses the same stops without the browser's popup articles. No recorded narration or saved progress.
+
+## On the Nile
+
+[Start at the landing](https://amysterling.org/vr/egypt/?stop=nile), [follow the crocodile](https://amysterling.org/vr/egypt/?stop=nile&view=crocodile) or [ride the boat](https://amysterling.org/vr/egypt/?stop=nile&view=sail). The tracked views are for touch and desktop. Bank and Reeds allow walking along the shore. Pause freezes the animation. A reduced motion preference starts the scene paused. Sound is opt-in and includes synthesized water and bird calls. The headset keeps a land-based viewpoint and uses sky reflections to avoid a mirrored render per eye.
+
+Tap a crocodile, either boat and a plant to earn a souvenir. The stamps in the field notes also jump to the three viewpoints. Press the gold medal at the Maker Station after returning with bread to save a PNG in the browser. Progress lasts until Play again or page reload.
+
+The composition imagines a Nile branch in the Giza floodplain. The distances, skyline, vegetation, rigging, crew, weather and wildlife behaviour are illustrative. The medal is a modern design. The river uses local geometry, textures and shaders in nile.js, crocodile.js and current.js. The crocodile swims using a travelling wave along the tail. The crew stand in fixed poses on the moving hulls.
 
 ## References
 
