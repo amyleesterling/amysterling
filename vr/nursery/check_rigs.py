@@ -54,6 +54,11 @@ def verify(name, count):
                 assert all(b in doc['nodes'][a]['children'] for a,b in zip(chain,chain[1:]))
         clock=doc['accessors'][clip['samplers'][0]['input']]
         assert abs(clock['max'][0]-clock['min'][0]-8)<.001
+    if name in ('frill','calf'):
+        pos=read('POSITION','<f',3)
+        muzzle=(pos[:,2]>(.81 if name=='frill' else .87)) & (pos[:,1]>.35)
+        skull=next(i for i,b in enumerate(bones) if doc['nodes'][b]['name']=='Skull')
+        assert muzzle.sum()>100 and np.allclose((weights*(joints==skull)).sum(1)[muzzle],1),name
     if name=='amber':
         skull, jaw = [next(i for i in bones if doc['nodes'][i]['name']==key) for key in ('Skull','Jaw')]
         assert jaw in doc['nodes'][skull]['children']

@@ -15,7 +15,7 @@ export function reunion(age,rest){
     +smooth(t,7.44,7.95)-smooth(t,9.55,duration);
  return {...rest,
    // Match the calf's stride to its two short paths. Turn toward the viewer on exit.
-   x:-3.86+.87*approach+(rest.x+2.99)*leave,
+   x:-3.86+.857*approach+(rest.x+3.003)*leave,
    z:1.07-.16*approach+(rest.z-.91)*leave+.29*Math.sin(leave*Math.PI),
    yaw:1.74+(rest.yaw-1.74)*smooth(t,7.26,8.34),
    weight,phase:(.904*approach+1.96*leave)/(.65*1.15),

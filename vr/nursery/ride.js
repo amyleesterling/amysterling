@@ -8,7 +8,7 @@ import {soundscape} from './sound.js?v=nest1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=nest1';
+import {build,stops} from './families.js?v=play2';
 import {cockpit} from './cockpit.js';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -68,7 +68,7 @@ function sync(){
 }
 // Give the calf room on the left without pulling back from the adult.
 function jeepYaw(stop){
- const inset=stop===2 ? .18 : stops[stop].key==='stego' ? .115 : stop===3 ? .12 : 0;
+ const inset=stop===2 ? .24 : stop===3 ? .15 : 0;
  return -.64+inset;
 }
 function aim(){
@@ -94,7 +94,7 @@ function place(mode,point){
  target=local(0,adult[0]*.43,0);
  if(spec().key==='micro')target=local(0,1.8,0);
  if(spec().key==='brachio')target=local(0,4.58,0);
- if(mode==='jeep')rig.position.set(0,2.12,car.position.z);
+ if(mode==='jeep')rig.position.set(0,1.93,car.position.z);
  if(mode==='baby'){
    loaded[i].settle(t);
    if(spec().key){
@@ -119,6 +119,12 @@ function place(mode,point){
      target=local(x+h*shift,h*.57,z);
      rig.position.copy(local(x+h*shift,h*.93+.12,z+Math.max(1.32,h*2.28)));
    }
+   // Sit down beside the young, keeping the larger animals above eye level.
+   rig.position.y=Math.min(rig.position.y,.64);
+   if(spec().key==='stego'){
+     target=local(0,.48,z);
+     rig.position.copy(local(0,.59/root.scale.y,z+4.5));
+   }
  }
  if(mode==='hatch'){
    target=local(-1.24,.49,1.94);
@@ -127,7 +133,7 @@ function place(mode,point){
  if(mode==='river'&&i===3){
    loaded[i].arrive(t);crack=Infinity;
    target=local(-.55,1.48,0);
-   rig.position.copy(local(-1.23,1.78/root.scale.y,8.36));
+   rig.position.copy(local(-1.23,1.28/root.scale.y,8.36));
  }else if(mode==='river'&&i===0){
    loaded[0].river(t);
    const z=roadZ(i),dx=bank(z-6.25)-bank(-6.25);
@@ -138,11 +144,12 @@ function place(mode,point){
    rig.position.set(bank(z)-1.38,1.21,z);
    target.set(bank(z)+1.23,-.11,z-1.38);
  }
+ const seated=Math.min(.68,adult[0]*root.scale.y*.55);
  if(mode==='side'){
    const range=distance/Math.sqrt(root.scale.x);
-   rig.position.copy(local(-range*(coast ? .48 : .74),adult[0]*.54/root.scale.y,range*.58));
+   rig.position.copy(local(-range*(coast ? .48 : .74),seated/root.scale.y,range*.58));
  }
- if(point)rig.position.copy(point).y=Math.min(1.75,adult[0]*root.scale.y*.67);
+ if(point)rig.position.copy(point).y=seated;
  angle=Math.atan2(rig.position.x-target.x,rig.position.z-target.z);
  radius=Math.hypot(rig.position.x-target.x,rig.position.z-target.z);
  aim();

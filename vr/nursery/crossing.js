@@ -1,3 +1,4 @@
+import {streamGame} from './stream.js';
 import * as T from 'three';
 import {group,shadow} from '../cretaceous/field.js';
 const {sin,cos,PI}=Math;
@@ -93,9 +94,10 @@ export async function crossing(root,load,spec){
  const level=key==='stego'?.075:key==='spino'?.245:.13;
  if(wet)ticks.push(shallows(root,spec.distance*.76,key==='stego'?1.62:4.85,key==='stego'?bz:.28,level));
  const fly=key==='micro',chase=key==='pachy';
- function animal(k,h,x,z,yaw,delay=0,steps=3,path=null){
+ function animal(k,h,x,z,yaw,delay=0,steps=3,path=null,player=null){
    const {scene,animations}=models[k],model=copy(scene),actor=group(root,x,.003,z);
    actor.add(model);model.scale.setScalar(h);
+   const game=player===null?null:streamGame(player,bz,h,model);
    const mixer=new T.AnimationMixer(model),clip=animations[0];
    mixer.clipAction(clip).play();mixers.push(mixer);
    const pins=[];
@@ -113,15 +115,18 @@ export async function crossing(root,load,spec){
      actor.position.set(x+sin(yaw)*offset,.003,z+cos(yaw)*offset);
      actor.rotation.y=yaw;
      let phase=cycles;
+     if(game)({phase,motion}=game.position(actor,t));
      if(path){
        phase=path(actor,t,stride);motion=1;
        if(fly){shade.position.y=.009-actor.position.y;shade.material.opacity=.16}
      }
      const idle=(steps?(age>=duration?age-duration:Math.min(0,t-delay)):t-delay)*.219;
+     game?.restore();
      mixer.setTime(clip.tracks[0].times[0]+(motion?phase:(idle%1+1)%1)*clip.duration);
      if(!fly){
        for(const [b,bind] of pins)b.quaternion.slerp(bind,1-motion);
      }
+     game?.pose();
      splash?.(phase,motion);
    });
  }
@@ -143,8 +148,11 @@ export async function crossing(root,load,spec){
    const line=['psitta','anky','para','spino'].includes(key);
    const big=key==='brachio';
    animal(0,big?height*.91:height,big?2.24:height*.17,big?-1.54:-height*.17,-1.16,0,big||key==='maia'||key==='theri'?0:1);
-   animal(1,baby,bx,bz,big?-.41:line?-1.29:1.24,key==='theri'?.85:.22,key==='theri'?0:big?2:4);
-   if(line||key==='sino'||key==='dilo'||key==='stego'){
+   if(key==='stego'){
+     animal(1,baby,0,bz,0,0,0,null,0);
+     animal(1,baby*.934,0,bz,0,0,0,null,1);
+   }else animal(1,baby,bx,bz,big?-.41:line?-1.29:1.24,key==='theri'?.85:.22,key==='theri'?0:big?2:4);
+   if(line||key==='sino'||key==='dilo'){
      const count=key==='psitta'?4:key==='para'?3:2;
      for(let j=1;j<count;j++)animal(1,baby*(1-.066*j),bx+(line?1:-1)*j*baby*2.04,bz-.19*j,line?-1.22:1.25,.22+j*.51,4);
    }

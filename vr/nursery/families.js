@@ -1,9 +1,9 @@
 import {roadZ} from './route.js';
 import {follow} from './follow.js?v=nest1';
 import {additions} from './floodplain.js';
-import {crossing} from './crossing.js';
+import {crossing} from './crossing.js?v=play2';
 import {raptors} from './raptors.js';
-import {duration,reunion} from './reunion.js';
+import {duration,reunion} from './reunion.js?v=play2';
 import {gaitFor} from './legs.js?v=cobalt1';
 import {encounter,strides} from './arrival.js?v=steps';
 import * as T from 'three';
@@ -13,7 +13,7 @@ import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
 const load=async name=>{
- const model=await loader.loadAsync(name+'.glb'+(/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':''));
+ const model=await loader.loadAsync(name+'.glb'+(/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':''));
  // Cap the decoded surface maps on phones before the first GPU upload.
  if(matchMedia('(pointer:coarse)').matches||innerWidth<700){
    const seen=new Set();
@@ -103,9 +103,9 @@ export const stops=[
  fact:'Look at the crest above the mother’s beak. A fossil skull from southern China preserves a hollow crest. Relatives of this dinosaur have been found sitting over eggs.'},
  {title:'Ornithomimus',place:'Canada',pair:['runner','stripe'],adult:[2.02,.86,-.12,-1.28],young:[.92,-.76,1.06,1.08],distance:5.65,
  fact:'Look for feathers on the long arms. Fossils from Alberta preserve feathers on young and adult Ornithomimus. Adults had wing-like forelimbs.'},
- {title:'Triceratops',scale:1.32,place:'United States',pair:['frill','calf'],adult:[3,1.46,-.5,-1.19],young:[1.15,-1.27,1.59,.94],distance:8.65,
+ {title:'Triceratops',scale:1.5,place:'United States',pair:['frill','calf'],adult:[3,1.46,-.5,-1.19],young:[1.15,-1.27,1.59,.94],distance:8.65,
  fact:'Tap Baby to replay the nuzzle. Compare the little horns above the calf’s eyes with the mother’s horns. Young skulls show how the horns changed shape as Triceratops grew.'},
- {title:'Tyrannosaurus rex',scale:1.34,place:'North America',adult:[4.05],young:[.98,1.26,1.7],distance:10.8,
+ {title:'Tyrannosaurus rex',scale:1.5,place:'North America',adult:[4.05],young:[.98,1.26,1.7],distance:10.8,
  fact:'Watch Cinnamon chase a dragonfly and Pepper hop onto a rock. Tap Hatch to meet Honey or Beach to join Amber and her family at the water’s edge. We know very little about Tyrannosaurus nests. The egg, the hatchling and the mother watching over them are imagined.'},
  {title:'Velociraptor',place:'Mongolia',adult:[1.15],young:[.365,-.23,.71],distance:4.62,
  fact:'Watch Pip open both wings for balance. Can you spot Fern jumping a moment later? Quill knobs on a Velociraptor forearm from Mongolia show that long feathers attached there. We imagined their colors and how the chicks might practice together.'},...additions
@@ -114,7 +114,7 @@ export async function build(i){
  const spec=stops[i],root=new T.Group(),ticks=[];
  // Keep feet, props and joint targets in the same local space. The Jeep
  // and the visitor stay at world scale, including in WebXR.
- const scale=spec.scale??({stego:1.27,anky:1.22,brachio:1.1,spino:1.18}[spec.key]??1.15);
+ const scale=spec.scale??({stego:1.48,anky:1.45,brachio:1.25,spino:1.36,sino:1.58}[spec.key]??1.38);
  root.scale.setScalar(scale);
  if(spec.pair){
    const models=await Promise.all(spec.pair.map(k=>load('assets/rigs/'+k)));

@@ -10,7 +10,7 @@ Keep it gentle and close to the animals. The adults should tower above the Jeep.
 
 | Stop | Encounter | Check |
 | --- | --- | --- |
-| [1](https://amysterling.org/vr/nursery/?stop=1) | Stegosaurus | Default opening. Two young splash in front of the adult. Next goes to Ornithomimus. |
+| [1](https://amysterling.org/vr/nursery/?stop=1) | Stegosaurus | Default opening. Two young take turns nodding and chase each other around a 20-second stream loop. Baby replays it from a low seat. Next goes to Ornithomimus. |
 | [3](https://amysterling.org/vr/nursery/?stop=3) | Triceratops | Watch the front legs as Mom approaches. Baby replays the nuzzle. |
 | [4](https://amysterling.org/vr/nursery/?stop=4&view=play) | Tyrannosaurus rex | Cinnamon jumps onto the log and Pepper onto the rock. Hatch reveals Honey. |
 | [4 · Beach](https://amysterling.org/vr/nursery/?stop=4&view=visit) | Cobalt and Amber | Dad comes from the left while Amber returns. Check Pepper’s nuzzle at 39–41 seconds and Cinnamon’s at 43–45 seconds. Call opens Amber’s jaw. Exit beach returns to the forest. |
@@ -21,10 +21,10 @@ Keep it gentle and close to the animals. The adults should tower above the Jeep.
 
 ## Models and animation
 
-- [families.js](families.js) loads skinned GLBs and scales whole encounters relative to the Jeep. Rex is 1.34×, Triceratops 1.32×, Stegosaurus 1.27×. The group includes landing props. Keep gravity in world units in [leap.js](leap.js).
+- [families.js](families.js) loads skinned GLBs and scales whole encounters relative to the Jeep. Rex and Triceratops are 1.50× and Stegosaurus is 1.48×. Side and ground views cap seated eye height at 0.68 metres. The group includes landing props. Keep gravity in world units in [leap.js](leap.js).
 - [Cobalt](assets/rigs/cobalt.glb) has his own 16-joint rig and PBR textures. His model height is 4.86 local units versus Amber’s 4.05. Keep his blue back, turquoise cheeks, gold spotting and orange throat. [Reference and raw GLB](https://github.com/amyleesterling/the-animal-game/tree/other-lives/cobalt-display-source). The older muted design and striped Amber clone are retired. His jaw is fixed. Only Amber has an articulated jaw.
 - [royal.js](royal.js) builds the family. [family_beach.js](family_beach.js) controls Cobalt, Amber’s gaze and the chicks’ shore behavior. [tide.js](tide.js) controls the 60-second loop. Coordinate changes with [surf.js](surf.js), [shore.js](shore.js) and the camera in ride.js.
-- [rig.py](rig.py) fits skeletons from the source meshes in assets. [jaw.py](jaw.py) follows Amber’s lip seam. [down.py](down.py) smooths the juveniles and [plumage.js](plumage.js) binds short strands to the skeleton. [legs.js](legs.js) solves limb motion. [reunion.js](reunion.js) stages the Triceratops greeting.
+- [rig.py](rig.py) fits skeletons from the source meshes in assets. [jaw.py](jaw.py) follows Amber’s lip seam. [down.py](down.py) smooths the juveniles and [plumage.js](plumage.js) binds short strands to the skeleton. [legs.js](legs.js) solves limb motion. [reunion.js](reunion.js) stages the Triceratops greeting. Keep the beak weights on the skull below the cheek, as checked by check_rigs.py. [stream.js](stream.js) sets the Stegosaurus paths and timed greeting. The Blender gait follows distance along each curve.
 - [Blender source files](https://github.com/amyleesterling/the-animal-game/tree/other-lives/floodplain-blender/blender) cover Stegosaurus and stops 7–18. See [flood_rig.py](flood_rig.py) and [crossing.js](crossing.js) for export and playback. Siblings can share a mesh with independent skeletons.
 
 ## Run and verify

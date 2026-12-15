@@ -133,7 +133,11 @@ def rig(name,fit):
             b,a = np.maximum(b,c),np.maximum(a,c)
     if len(rows)==4:
         # Keep the underside of the frill and the moving shoulders separate.
-        gate=smooth(y,.335,.505)
+        # Both beaks drop below the shoulder cutoff. Forward of the
+        # forelegs, release that cutoff across the cheek, above the toes.
+        cheek=.75 if name=='frill' else .81
+        muzzle=smooth(z-hip,cheek-.12,cheek+.05)*smooth(y,.27,.35)
+        gate=np.maximum(smooth(y,.335,.505),muzzle)
         a,b,c=a*gate,b*gate,c*gate
     weights[:,neck],weights[:,upper],weights[:,skull] = a-b,b-c,c
     weights[:,fan] = (1-a)*(1-smooth(z,tail-.12,tail+.12))
