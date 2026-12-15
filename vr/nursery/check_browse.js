@@ -1,7 +1,7 @@
 // Follow the surface of the snout and the feet for two visits. Use the
 // vertices near the pads so a frozen ankle with sliding toes fails too.
 import {Vector3} from 'three';
-import {build} from './families.js?v=browse1';
+import {build} from './families.js?v=splash1';
 import {seatHeight} from './seating.js?v=lagoon1';
 import {roadZ} from './route.js?v=scale1';
 import {largeGlade} from './clearing.js?v=browse1';

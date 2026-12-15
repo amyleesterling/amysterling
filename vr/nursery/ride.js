@@ -1,20 +1,20 @@
 import {lookHeight,seatHeight,seatYaw,fieldOfView} from './seating.js?v=lagoon1';
 import {standalone} from './quality.js?v=quest1';
-import {fieldGuide} from './fieldguide.js?v=scale1';
-import {record} from './records.js';
+import {fieldGuide} from './fieldguide.js?v=ruler1';
+import {record} from './records.js?v=ruler1';
 import {route,slot,roadZ} from './route.js?v=scale1';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=door1';
-import {valley,bank} from './valley.js?v=browse1';
+import {valley,bank} from './valley.js?v=splash1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=browse1';
 import {chapters} from './tide.js?v=browse1';
-import {soundscape} from './sound.js?v=lagoon1';
+import {soundscape} from './sound.js?v=splash1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=browse1';
-import {cockpit} from './cockpit.js?v=scale1';
+import {build,stops} from './families.js?v=splash1';
+import {cockpit} from './cockpit.js?v=ruler1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);

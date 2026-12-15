@@ -1,8 +1,8 @@
 // Run from the console at /vr/nursery/. Verify the actual animated heads
 // through a narrow mobile frustum and check that replay restores the family.
-import {build,stops} from './families.js?v=browse1';
+import {build,stops} from './families.js?v=splash1';
 import {route} from './route.js?v=scale1';
-import {record} from './records.js';
+import {record} from './records.js?v=ruler1';
 import {PerspectiveCamera,Vector3} from 'three';
 
 for(const id of route){
@@ -12,6 +12,9 @@ for(const id of route){
    const sample=t=>{scene.tick(t,.05,Infinity,eye);scene.root.updateMatrixWorld(true)};
    const head=(scene.riverGuest??scene.lead).getObjectByName('Skull');
    if(!data.age||!data.diet||!data.movement||!data.fossil)throw Error('Missing record '+id);
+   if(id===0?data.length!==null:!data.length)throw Error('Missing or speculative length '+id);
+   if(id===15&&data.length!=='14 m (46 ft)')throw Error('Spinosaurus length');
+   if(id===11&&data.length!=='22 m (72 ft)')throw Error('Brachiosaurus length');
    scene.arrive(0);sample(.2);
    if(id===3){
      const nest=scene.root.getObjectByName('Forest nest');

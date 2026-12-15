@@ -1,5 +1,5 @@
 import {browse} from './browsing.js?v=browse1';
-import {lagoon} from './wetland.js?v=lagoon1';
+import {lagoon} from './wetland.js?v=splash1';
 import {wade} from './lagoon.js?v=browse1';
 import {greeting,sparring} from './domes.js?v=browse1';
 import {hiding,hideaway} from './peek.js?v=browse1';
@@ -194,7 +194,7 @@ export async function crossing(root,load,spec){
  if(pool)ticks.push(pool.step);
  let start;
  const reset=t=>{start=t};
- return {root,effect,reflect:pool?.reflect,arrive:reset,settle:reset,tick(t){for(const f of ticks)f(start==null?0:t-start)},
+ return {root,effect:pool?.sound??effect,reflect:pool?.reflect,arrive:reset,settle:reset,tick(t){for(const f of ticks)f(start==null?0:t-start)},
    dispose(){
      pool?.dispose();
      mixers.forEach(m=>m.stopAllAction());

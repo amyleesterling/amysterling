@@ -1,4 +1,4 @@
-import {riverMaps} from './wetland.js?v=lagoon1';
+import {riverMaps} from './wetland.js?v=splash1';
 import {standalone} from './quality.js?v=quest1';
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';

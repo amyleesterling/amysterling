@@ -147,7 +147,7 @@ const fragmentShader=`
 export function lagoon(root,level){
  const animals=root.children.filter(c=>c.getObjectByName('Skull'));
  const {panorama,pebbles}=riverMaps();
- const wakes=[],pads=[],v=new T.Vector3();
+ const wakes=[],pads=[],contacts=[],v=new T.Vector3();
  for(const actor of animals){
    const h=actor.children[0].scale.y*root.scale.y;
    for(const side of ['L','R']){
@@ -155,7 +155,8 @@ export function lagoon(root,level){
      const center=bone.getWorldPosition(v).y;
      const wave=new T.Vector4(0,0,5,h*.088);
      wakes.push(wave);
-     pads.push({bone,h,center,wave,peak:0});
+     const voice={pos:new T.Vector3(),sound:actor.userData.young?'patter':'wade',rate:1};
+     pads.push({bone,h,center,wave,voice,peak:0});
    }
  }
  const uniforms={time:{value:0},wakes:{value:wakes},image:{value:null},reflecting:{value:false},
@@ -169,8 +170,12 @@ export function lagoon(root,level){
  let last=-1;
  return {
    reflect:mirror?.draw,
+   sound(t,voices,atRiver){
+     if(!atRiver)for(const contact of contacts)voices.push(contact);
+   },
    step(t){
      const delta=t-last;
+     contacts.length=0;
      uniforms.time.value=t;
      for(const pad of pads){
        const {bone,h,center,wave}=pad;
@@ -182,6 +187,12 @@ export function lagoon(root,level){
        if(pad.peak>.007&&rise<.003){
          const size=.042+.046*T.MathUtils.smoothstep(pad.peak,.007,.044);
          wave.set(v.x,v.z,0,size*h);
+         // A footfall and its wave share one trigger. Anchor the sound
+         // at the surface, even when the ankle is below the water.
+         const {voice}=pad;
+         voice.pos.set(v.x,level*root.scale.y+root.position.y,v.z);
+         voice.rate=1.09-size*1.35+.038*Math.sin(t*3.46);
+         contacts.push(voice);
          pad.peak=0;
        }
      }

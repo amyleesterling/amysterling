@@ -2,7 +2,7 @@
 // The adult should turn, pause and lean close without slipping or
 // swimming through the young. Ripples originate where each foot lands.
 import {Vector3} from 'three';
-import {build,stops} from './families.js?v=browse1';
+import {build,stops} from './families.js?v=splash1';
 import {seatHeight} from './seating.js?v=lagoon1';
 import {roadZ} from './route.js?v=scale1';
 import {largeGlade} from './clearing.js?v=browse1';
@@ -38,12 +38,17 @@ try{
      for(const hand of hands)clearance=Math.min(clearance,hand.getWorldPosition(q).distanceTo(center));
    }
    let support=Infinity;
+   const sounds=scene.voices.filter(v=>v.sound);
+   assert(sounds.length===wakes.value.filter(w=>w.z===0).length,'sound and ripple count at '+t);
    for(const [k,pad] of pads.entries()){
      const wave=wakes.value[k];
      pad.bone.getWorldPosition(v);
      if(!wave.z){
        pad.count++;
        assert(Math.hypot(v.x-wave.x,v.z-wave.y)<.001,'wake offset from foot');
+       const contact=sounds.find(s=>s.pos.x===wave.x&&s.pos.z===wave.y);
+       assert(contact?.sound===(k<2?'wade':'patter'),'wrong sound or position at '+t);
+       assert(contact.rate>.87&&contact.rate<1.13,'unexpected splash rate');
        assert(k>1||t%27<11.26||t%27>16.72,'extra step during pause');
      }
      if(k<2&&j)support=Math.min(support,pad.position.distanceTo(v));
@@ -61,4 +66,9 @@ try{
  assert(!reflecting.value,'extra reflection pass in XR');
  scene.arrive(60);scene.tick(60,.025,60,eye);
  assert(wakes.value.every(w=>w.z>1.75),'old ripples visible on replay');
+ const guest=scene.river(61);
+ for(let j=0;j<=200;j++){
+   scene.tick(61+j/24,1/24,Infinity,guest.eye);
+   assert(!scene.voices.some(v=>v.sound),'lagoon still audible on river detour');
+ }
 }finally{scene.dispose?.()}

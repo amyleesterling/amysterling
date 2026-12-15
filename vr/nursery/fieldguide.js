@@ -1,4 +1,4 @@
-import {record} from './records.js';
+import {record} from './records.js?v=ruler1';
 import {slot} from './route.js?v=scale1';
 
 export function fieldGuide(link,current){
@@ -14,6 +14,8 @@ export function fieldGuide(link,current){
    if(shown===id)return;
    shown=id;
    text('h2',title);text('strong',period);text('time',date);
+   text('figcaption',data.length?'≈ '+data.length:'Length uncertain');
+   card.querySelector('figure').setAttribute('aria-label',data.length?'Estimated body length '+data.length:'Body length uncertain');
    text('.diet',diet);text('.movement',movement);text('.fossil',fossil);
    card.querySelector('a').href='guide.html?stop='+(slot(id)+1);
    card.querySelector('.scan').style.backgroundPosition=(id%3)*50+'% '+Math.floor(id/3)*20+'%';
@@ -23,7 +25,7 @@ export function fieldGuide(link,current){
    if(card.open&&!reduced.matches){
      card.querySelector('.scan').animate([{clipPath:'inset(0 0 100%)'},{clipPath:'inset(0)'}],
        {duration:520,easing:'ease-out'});
-     for(const part of card.querySelectorAll('h2,strong,time,dl')){
+     for(const part of card.querySelectorAll('h2,figcaption,strong,time,dl')){
        part.animate([{opacity:.22,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
      }
    }
@@ -69,6 +71,8 @@ export function drawRecord(ctx,data,atlas){
  if(atlas.naturalWidth)ctx.drawImage(atlas,(id%3)*504,Math.floor(id/3)*208,504,208,555,182,492,203);
  ctx.font='bold 42px sans-serif';ctx.fillStyle='#ffdf9d';ctx.fillText(period,56,268);
  ctx.font='36px sans-serif';ctx.fillStyle='#fffef2';ctx.fillText(date,56,325,490);
+ ctx.font='bold 34px sans-serif';ctx.fillStyle='#93eadd';
+ ctx.fillText(data.length?'Length ≈ '+data.length:'Length uncertain',56,380,490);
  let y=438;
  for(const [label,content] of [['Diet',diet],['Movement',movement],['Fossil clue',fossil]]){
    ctx.font='bold 36px sans-serif';ctx.fillStyle='#93eadd';ctx.fillText(label,56,y);

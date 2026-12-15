@@ -125,10 +125,19 @@ summary{cursor:pointer}
 #field-card figure{position:relative;margin:10px 0 12px;
  background-image:linear-gradient(#73efea15 1px,transparent 1px),linear-gradient(90deg,#73efea15 1px,transparent 1px);
  background-size:21px 21px;border-block:1px solid #87cfc94d;overflow:hidden}
-.scan{background:url(assets/profiles.webp) no-repeat;background-size:300% 600%;width:min(100%,29vh,280px);aspect-ratio:504/208;
+.scan{background:url(assets/profiles.webp?v=ruler1) no-repeat;background-size:300% 600%;width:min(100%,29vh,280px);aspect-ratio:504/208;
  margin:6px auto;filter:drop-shadow(0 0 10px #23ddf350)}
 #field-card figure::before,#field-card figure::after{content:"+";position:absolute;top:40%;left:0;font:16px monospace;color:#9df2dc}
 #field-card figure::after{left:auto;right:0}
+#field-card figcaption{
+ display:flex;align-items:center;justify-content:center;gap:7px;padding:0 7px 7px;
+ font:600 13px/1.2 system-ui;font-variant-numeric:tabular-nums;color:var(--aqua)
+}
+#field-card figcaption::before,#field-card figcaption::after{
+ content:"";flex:1;height:9px;opacity:.76;border-left:1px solid;
+ background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat
+}
+#field-card figcaption::after{transform:rotate(180deg)}
 #field-card strong,#field-card time{display:block}
 #field-card strong{color:#ffdd92;font-size:16px}
 #field-card .era{height:6px;margin:11px 0 16px;position:relative;background:linear-gradient(90deg,#71d8db65 40.6%,transparent 40.6% 41.8%,#8eeabc72 41.8%);border-radius:9px}
@@ -172,7 +181,7 @@ summary{cursor:pointer}
  #field-card small{display:block;margin-right:32px}
 }
 @media(max-width:650px) and (orientation:portrait){
- #field-card{inset:auto 3vw max(64px,10dvh);max-height:57dvh}
+ #field-card{inset:auto 3vw max(64px,10dvh);max-height:62dvh}
  #field-card figure{width:min(42%,155px);float:right;margin:10px 0 9px 8px}
  #field-card strong{margin-top:12px}
  #field-card .era{clear:both}
@@ -180,6 +189,9 @@ summary{cursor:pointer}
 @media(max-height:490px) and (orientation:landscape){
  #field-card{inset:2vh auto auto 2vw;max-height:96dvh;width:min(51vw,355px)}
  #field-card figure{width:41%}
+}
+@media(max-height:490px),(max-width:650px) and (orientation:portrait){
+ #field-card figcaption{font-size:11px;gap:3px;padding:0 2px 5px;text-align:center}
 }
 @media(prefers-reduced-motion:no-preference){
  #field-card .era::before{transition:left .6s ease-in-out}

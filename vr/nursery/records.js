@@ -1,7 +1,7 @@
 // Stable encounter ID, independent of the road order. These are rounded
 // snapshots within fossil ranges, not dates for the first or last individual.
 const entries=[
- [70,'Diet uncertain. It may have eaten plants and small animals.','Walked on two legs.','Its hollow crest looks much like a cassowary’s. A skull from southern China preserves the thin walls inside it.'],
+ [70,'Diet uncertain. It may have eaten plants and small animals.','Walked on two legs.','Its hollow crest looks like a cassowary’s. Much of the tail is missing from the skeleton, so its full length is uncertain.'],
  [70,'Possible omnivore with a toothless beak.','Ran on two long legs.','Alberta fossils show down on youngsters and long, wing-like feathers on adult arms. What adults did with those wings is still a mystery.'],
  [67,'Plant eater. Its beak clipped tough leaves.','Walked on four sturdy legs.','The brow horns of a young Triceratops curved back. As it grew, the tips turned forward.'],
  [67,'Predator and scavenger with a bone-crushing bite.','Walked on two legs, balanced by its tail.','A healed duckbill tail has a T. rex tooth lodged in it. The duckbill survived the bite! The nest and family here are imagined.'],
@@ -20,12 +20,19 @@ const entries=[
  [125,'Small predator. One fossil preserves a lizard in its belly.','Ran on two legs, trailing a very long tail.','Microscopic pigment structures in its fuzzy coat suggest reddish brown bands on the tail.'],
  [120,'Small predator. Fossils preserve meals of birds and fish.','Could glide. How it climbed or launched is still debated.','Long feathers grew on all four limbs. Tiny pigment structures suggest the feathers shimmered like a raven’s.']
 ];
+// Approximate fossil lengths in metres from the Natural History Museum
+// Dino Directory, in stable ID order. The art uses its own scene scale.
+// Lü et al. (2017) describe a partial tail for the Corythoraptor specimen.
+const lengths=[null,4,9,12,1.8,9,8,9,7,2,3,22,9,10,10,14,1.1,.8];
 export function record(id,spec){
  const [age,diet,movement,fossil]=entries[id];
+ const metres=lengths[id];
+ const feet=metres?(metres/.3048).toFixed(metres<=2?1:0):null;
+ const length=metres?metres+' m ('+feet+' ft)':null;
  const period=age>174?'Early Jurassic':age>143?'Late Jurassic':age>100?'Early Cretaceous':'Late Cretaceous';
  const date='About '+age+' million years ago';
+ const museum=id===0?null:'https://www.nhm.ac.uk/discover/dino-directory/'+spec.title.split(' ')[0].toLowerCase()+'.html';
  const link=id===0?'https://www.nature.com/articles/s41598-017-05016-6':
-   id===8?'https://doi.org/10.1017/jpa.2020.14':
-   'https://www.nhm.ac.uk/discover/dino-directory/'+spec.title.split(' ')[0].toLowerCase()+'.html';
- return {id,title:spec.title,place:spec.place,age,period,date,diet,movement,fossil,link};
+   id===8?'https://doi.org/10.1017/jpa.2020.14':museum;
+ return {id,title:spec.title,place:spec.place,age,period,date,diet,movement,fossil,link,museum,length};
 }

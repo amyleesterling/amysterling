@@ -1,4 +1,4 @@
-import {record} from './records.js';
+import {record} from './records.js?v=ruler1';
 import {route} from './route.js?v=scale1';
 import * as T from 'three';
 import {offerVR} from '../enter.js';
@@ -27,10 +27,15 @@ function show(i){
  const guide=record(route[index],{title,place});
  $('h1').textContent=title;$('p').textContent=prompt;
  const detail=$('details div');
- detail.textContent=[guide.period+' · '+guide.date+'.',guide.diet,guide.movement,guide.fossil].join(' ');
+ const size=guide.length?'Fossils suggest a body length of about '+guide.length+'.':'';
+ detail.textContent=[guide.period+' · '+guide.date+'.',size,guide.diet,guide.movement,guide.fossil].filter(Boolean).join(' ');
  const ref=document.createElement('a');ref.href=guide.link;
  ref.textContent=[0,8].includes(guide.id)?'Read the fossil study':'Natural History Museum';
  ref.target='_blank';ref.rel='noopener';detail.append(' ',ref);
+ if(guide.museum&&guide.museum!==guide.link){
+   const museum=ref.cloneNode();museum.href=guide.museum;museum.textContent='Natural History Museum';
+   detail.append(' · ',museum);
+ }
  $('header a').href='./?stop='+(index+1);
  $('img').src=pic+(route[index]>=5?'.webp':'.png?v=2');$('img').alt=alt;$('#next').textContent=index===stops.length-1?'Start again ↻':'Next family →';
  refresh();
@@ -59,7 +64,10 @@ if(navigator.xr){
    await $('img').decode().catch(()=>{});
    if(index!==id||!$('img').naturalWidth)return;
    ctx.fillStyle='#112b28';ctx.fillRect(0,0,1920,1400);const width=Math.min(1920,1080*$('img').naturalWidth/$('img').naturalHeight);ctx.drawImage($('img'),(1920-width)/2,0,width,1080);
-   ctx.fillStyle='#ffedbc';ctx.font='66px Georgia';ctx.fillText(stops[route[id]][2]+'   ·   '+stops[route[id]][1],64,1164);
+   const family=stops[route[id]],length=record(route[id],{title:family[2],place:family[1]}).length;
+   ctx.fillStyle='#ffedbc';ctx.font='66px Georgia';ctx.fillText(family[2]+'   ·   '+family[1],64,1164,1300);
+   ctx.textAlign='right';ctx.font='bold 41px sans-serif';ctx.fillStyle='#93eadd';
+   ctx.fillText(length?'Length ≈ '+length:'Length uncertain',1856,1164,450);ctx.textAlign='left';
    ctx.fillStyle='#fff';ctx.font='38px sans-serif';ctx.fillText(stops[route[id]][3],64,1244,1790);
    ctx.fillText('Illustrated reconstruction     /     Pinch or select for the next family     /     '+(id+1)+' of '+stops.length,64,1340);
    map.needsUpdate=true;

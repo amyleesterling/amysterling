@@ -1,4 +1,4 @@
-import {impacts} from './impacts.js?v=scale1';
+import {impacts} from './impacts.js?v=splash1';
 import {canopyCalls} from './canopy.js';
 import {additions} from './floodplain.js?v=lagoon1';
 import {surf} from './surf.js?v=roar1';
@@ -9,9 +9,9 @@ export function soundscape(){
  let prev=null,song,foley,rolling,motor,rpm=0;
  let ctx,master,forest,coast,atSea=false,river,canopy,next=0,trill=0,visible=true,enabled=false;
  const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
- function source(x,y,z,reach){
+ function source(x,y,z,reach,pan='HRTF'){
    const p=ctx.createPanner();
-   p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=reach;p.rolloffFactor=1.15;
+   p.panningModel=pan;p.distanceModel='inverse';p.refDistance=reach;p.rolloffFactor=1.15;
    p.setPosition(x,y,z);p.connect(forest);return p;
  }
  function bed(out,center,band,level,speed){
@@ -66,8 +66,9 @@ export function soundscape(){
    bed(canopy,980,.64,.081,.16);bed(canopy,4800,.91,.038,.51);
  }
  function call(z,i,voice){
-   const p=voice?source(voice.pos.x,voice.pos.y,voice.pos.z,6):source((Math.random()>.5?1:-1)*(7+Math.random()*8),1.7,z-9+Math.random()*16,5);
-   if(voice?.sound)return foley(voice.sound,p);
+   const p=voice?source(voice.pos.x,voice.pos.y,voice.pos.z,6,voice.sound==='patter'?'equalpower':'HRTF'):
+     source((Math.random()>.5?1:-1)*(7+Math.random()*8),1.7,z-9+Math.random()*16,5);
+   if(voice?.sound)return foley(voice.sound,p,voice.rate);
    if(voice){p.disconnect();p.connect(master)}
    const hz=(voice?.pitch??1)*([520,340,103,67,620][i]??additions[i-5].hz)*(.91+Math.random()*.21);
    const duration=voice?(voice.pitch>1?.31:i===7?1.57:.73):(hz>240)?.39:1.94;

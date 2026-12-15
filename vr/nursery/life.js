@@ -227,7 +227,7 @@ export function familyLife(scene,i){
      players[j](t,age,eye);
      if(!j&&perchGame&&!ford.active)perchGame.land(t,age);
    }
-   scene.effect?.(age,voices);
+   scene.effect?.(age,voices,ford?.active);
    previous=t;
  };
  return scene;
