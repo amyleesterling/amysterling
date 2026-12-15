@@ -25,12 +25,12 @@ export function flightFeathers(root){
 }
 
 export function spell(group,id,spec){
- const rainbow=id==='lark'||id==='raspberry'||id==='sprinkles',stars=id==='vesper',bubbles=id==='nereid';
+ const rainbow=id==='sprout'||id==='lark'||id==='raspberry'||id==='sprinkles',stars=id==='vesper',bubbles=id==='nereid';
  const sprite=texture(64,64,c=>{
    c.fillStyle='white';c.strokeStyle='white';c.lineWidth=3;
    c.translate(32,32);c.beginPath();
    if(bubbles){c.arc(0,0,26,0,TAU);c.stroke();c.beginPath();c.arc(-10,-12,6,0,TAU)}
-   else if(id==='briar'||id==='mallow')c.ellipse(0,0,13,28,.65,0,TAU);
+   else if(id==='sakurabloom'||id==='briar'||id==='mallow')c.ellipse(0,0,13,28,.65,0,TAU);
    else for(let j=0;j<8;j++){const a=j*TAU/8,r=j%2?8:31;c.lineTo(r*cos(a),r*sin(a))}
    c.fill();
  });
@@ -50,7 +50,10 @@ export function spell(group,id,spec){
      const u=i/90,ang=age*(bubbles?3:1)+i*2.4,r=.12+Math.min(age,1.6)*(.16+.54*(i%9)/9);
      let x=r*cos(ang),y=age*(.4+u),z=r*sin(ang);
      if(rainbow){x=3*(u-.5);y=sin(u*Math.PI)*1.23+.2*age;z=.14*sin(u*12+age)}
-     if(stars||id==='briar'){y=2.55-((age*(stars?2:1)+u*3)%3);x=2.4*cos(ang*.52)-y*.4;z=sin(ang)}
+     if(id==='sprout'){const v=(i%45)/44;x=3*(v-.5);y=sin(v*Math.PI)*(i<45?1.12:1.36)+age*.2;z=.17*cos(7*v+age)}
+     if(id==='cloudberry'){x=sin(ang)*u;y=.55*age+.42*sin(3*ang);z=cos(ang)*u}
+     if(id==='honeybee'){x=cos(ang+3*age)*r;y=.35+.4*sin(2*ang+age)+u;z=r*sin(ang+3*age)}
+     if(stars||id==='briar'||id==='sakurabloom'){y=2.55-((age*(stars?2:1)+u*3)%3);x=2.4*cos(ang*.52)-y*.4;z=sin(ang)}
      if(id==='prism'){x=cos(ang)*1.1;y=.55+.8*sin(ang*3+age*2);z=sin(ang)*1.1}
      if(id==='mallow'){x=r*cos(ang*3);z=r*sin(ang*3);y=u*age*.93}
      if(id==='solstice'){x=5*u-2.5;y=1+sin(8*u+age*2)+.19*(i%4);z=-1+cos(9*u+age)}

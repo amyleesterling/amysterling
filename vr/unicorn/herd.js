@@ -1,11 +1,20 @@
-import {stride} from './gait.js?v=stud1';
-import {pastry,crown} from './crown.js?v=stud1';
+import {stride} from './gait.js?v=petal1';
+import {pastry,crown} from './crown.js?v=petal1';
 import * as T from 'three';
 import {V,shadow,Garden,TAU,halo} from '../cretaceous/field.js';
-import {cloud} from './kingdom.js?v=stud1';
+import {cloud} from './kingdom.js?v=petal1';
 
 const {sin,cos,PI}=Math,{smoothstep:s,clamp,damp}=T.MathUtils;
 const pulse=(x,a,b,c,d)=>s(x,a,b)-s(x,c,d);
+// Average forward reach, lateral muzzle offset and neck dip at contact.
+// Offsets are in each character's facing frame, in world metres.
+const nuzzle={
+ sprinkles:[.978,0,.82],mallow:[1.022,-.234,0],
+ sprout:[1.246,.02,.323],cloudberry:[1.004,.033,0],
+ sakurabloom:[1.302,-.024,.134],honeybee:[1.027,0,0],
+ pip:[.69,0,0],solstice:[1.73,0,.63],raspberry:[1.255,0,.66],
+ coco:[.84,0,0],briar:[1.36,0,.71],thistle:[.61,0,0]
+};
 function apple(scene,spec){
  if(spec.food==="doughnut"){const d=pastry(spec.color);scene.add(d);return d}
  const fruit=new T.Group();
@@ -20,8 +29,8 @@ function apple(scene,spec){
  stem.build(fruit);scene.add(fruit);return fruit;
 }
 
-import {friends as book} from './atlas.js?v=stud1';
-import {flightFeathers,spell} from './magic.js?v=stud1';
+import {friends as book} from './atlas.js?v=petal1';
+import {flightFeathers,spell} from './magic.js?v=petal1';
 
 export function herd(scene,ponies,ids,sound,found,props){
  const contacts=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({
@@ -130,11 +139,11 @@ export function herd(scene,ponies,ids,sound,found,props){
      const cuddle=meet?pulse(groupTime,2.22,3.48,4.47,5.54):0;
      if(meet){
        const sign=i?-1:1;
-       const reach=({pip:.69,solstice:1.73,mallow:1.14,sprinkles:.89,raspberry:1.255,coco:.84})[id]??(id==='briar'?1.36:id==='thistle'?.61:id==='coco'?.73:1.21);
+       const [reach,lateral]=nuzzle[id]||[1.21,0];
        const along=delta;
        along.subVectors(friends[1].origin,friends[0].origin).normalize();
        heading.copy(along).multiplyScalar(sign);
-       pivot.position.copy(f.origin).lerp(f.ahead.set(0,0,-5).addScaledVector(heading,-reach),touch);
+       pivot.position.copy(f.origin).lerp(f.ahead.set(-lateral*heading.z,0,-5+lateral*heading.x).addScaledVector(heading,-reach),touch);
        const dest=Math.atan2(heading.x,heading.z);
        yaw+=Math.atan2(sin(dest-yaw),cos(dest-yaw))*pulse(groupTime,0,1,6.4,8);
      }
@@ -154,7 +163,7 @@ export function herd(scene,ponies,ids,sound,found,props){
      f.spray(id==='coco'&&t-f.pet<2.15?pivot.position:f.from,id==='coco'?Math.min(j,t-f.pet):j,night);
      f.landing(f.to,j-1.54,night);
      const turn=Math.atan2(target.x-pivot.position.x,target.z-pivot.position.z)-yaw;
-     pony.update(t,{walk,cycle:f.cycle,tuck,track:meet||moving||id==='nereid'?null:pivot,mirror:id==='raspberry'?-1:1,graze:Math.max(graze,(id==='briar'?.71:id==='solstice'?.63:id==='sprinkles'?.73:id==='raspberry'?.66:0)*cuddle),
+     pony.update(t,{walk,cycle:f.cycle,tuck,track:meet||moving||id==='nereid'?null:pivot,mirror:id==='raspberry'?-1:1,graze:Math.max(graze,(nuzzle[id]?.[2]||0)*cuddle),
          bow:bow+.12*cuddle,run,pet,turn:clamp(Math.atan2(sin(turn),cos(turn)),-.46,.46)*(.21+.77*bow)*(1-touch)});
      if(id!=='nereid'&&!(moving&&['sprinkles','solstice','lark'].includes(id))){
        for(const bone of f.feet){

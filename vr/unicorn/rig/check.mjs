@@ -5,7 +5,7 @@ import * as T from '../../cretaceous/assets/three.module.js';
 import {locomotion,offset,stance,stride} from '../gait.js';
 
 const ids=Object.keys(JSON.parse(fs.readFileSync(new URL('./landmarks.json',import.meta.url))));
-assert.equal(ids.length,12);
+assert.equal(ids.length,16);
 for(const id of ids){
  const raw=fs.readFileSync(new URL('../assets/'+id+'.glb',import.meta.url));
  const j=JSON.parse(raw.subarray(20,20+raw.readUInt32LE(12)));

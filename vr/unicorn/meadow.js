@@ -1,14 +1,14 @@
-import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=stud1';
+import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=petal1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=stud1';
-import {herd} from './herd.js?v=stud1';
+import {kingdom} from './kingdom.js?v=petal1';
+import {herd} from './herd.js?v=petal1';
 
-import {raspberry} from './raspberry.js?v=stud1';
+import {raspberry} from './raspberry.js?v=petal1';
 import {offerVR} from '../enter.js';
 
-import {places,friends} from "./atlas.js?v=stud1";
-import {chimes} from "./chimes.js?v=stud1";
+import {places,friends} from "./atlas.js?v=petal1";
+import {chimes} from "./chimes.js?v=petal1";
 import {habitat,flight,landing} from "./habitats.js";
 import {V,texture} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
@@ -56,7 +56,8 @@ const params=new URLSearchParams(location.search);
 let tour=null,selected=0,place,pair,world,animate,detail,busy=false,zoom=0,lens=1,walk=false,ride=false,fly=-40,found=false;
 try{found=localStorage.getItem('vale.daisy')==='yes'}catch{}
 const current=()=>pair.friends[selected];
-const art=k=>k==='meadow'?'highvale':k;
+const art=k=>places[k].view||k;
+const reverseArt=k=>places[k].reverse||k+'-back';
 const xr=()=>r.xr.isPresenting;
 function message(s,seconds=4){$('p').textContent=s;notice=t+seconds}
 function idle(){
@@ -68,7 +69,7 @@ function labels(){
  if(!pair)return;
  const f=current(),other=pair.friends[1-selected];
  $('#switch').hidden=!other;
- $('#switch').textContent=other?.hidden?'Find foal':'Pick '+(other?.id==='sprinkles'?'Sprinkles':other?.id==='raspberry'?'Raspberry':other?.spec.name||'');
+ $('#switch').textContent=other?.hidden?'Find foal':'Pick '+(other?.id==='sprinkles'?'Sprinkles':other?.id==='raspberry'?'Raspberry':other?.id==='sprout'?'Sprout':other?.id==='sakurabloom'?'Cherry':other?.spec.name||'');
  $('#eat').textContent='Feed '+f.spec.food;
  $('#jump').textContent=place==='lagoon'?'Dolphin leap':'Cloud leap';
  $('#ride').hidden=!!f.spec.baby||f.id==='coco'||!!f.spec.mini;
@@ -130,21 +131,27 @@ async function visit(key,friend){
    const [ponies,day,moon,grass,tree,rocks,gem,props,reverse]=await Promise.all([
      Promise.all(ids.map(id=>raspberry(loader,id==='coco'?'cococurl':id==='raspberry'?'sunberry':id))),
      textures.loadAsync('assets/'+art(key)+'.webp'),
-     ['meadow','sky'].includes(key)?textures.loadAsync('../cretaceous/assets/moonrise.png'):null,
-     textures.loadAsync(key==='frost'?'assets/snow.webp':['court','meadow'].includes(key)?'assets/turf.webp':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
-     key==='grove'?loader.loadAsync('../nursery/assets/magnolia.glb'):null,
-     ['grove','sky'].includes(key)?loader.loadAsync('../nursery/assets/rock_moss_set_01.glb'):null,
+     ['meadow','shore','sky'].includes(key)?textures.loadAsync('../cretaceous/assets/moonrise.png'):null,
+     textures.loadAsync(key==='frost'?'assets/snow.webp':['court','meadow','shore','hollow'].includes(key)?'assets/turf.webp':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
+     ['grove','hollow'].includes(key)?loader.loadAsync('../nursery/assets/magnolia.glb'):null,
+     ['grove','hollow','sky'].includes(key)?loader.loadAsync('../nursery/assets/rock_moss_set_01.glb'):null,
      ['grotto','sky'].includes(key)?textures.loadAsync('assets/gem.webp'):null,loadRange(loader,key),
-     textures.loadAsync('assets/'+(key==='meadow'?'kingdom':key==='grove'?'court':key==='court'?'highvale':key+'-back')+'.webp')
+     textures.loadAsync('assets/'+reverseArt(key)+'.webp')
    ]);
    for(const tex of [day,moon,grass,reverse])if(tex)tex.colorSpace=T.SRGBColorSpace;
    const land=kingdom(next,day,moon||day,grass,key,low||xr(),reverse);
-   const extras=habitat(next,key,tree,rocks,gem,grass);
+   const extras=habitat(next,key==='hollow'?'grove':key,tree,rocks,gem,grass);
    const weather=props?range(next,key,props,low||xr()):null;
    const residents=herd(next,ponies,ids,sound,found,props);
    dispose(world);scene.add(next);scene.fog=next.fog||null;
    world=next;place=key;pair=residents;animate=land;detail=(time,pos)=>{extras(time);weather?.(time,pos,tour?current().pivot.position:null,xr()?null:eye)};
    selected=Math.max(0,ids.indexOf(friend));if(current().hidden)selected=0;
+   // Put the requested friend near the visitor, keeping the friendship key
+   // and roster order stable. Do not reveal a hidden foal on a deep link.
+   if(selected===1){
+     const [first,second]=pair.friends;
+     [first.distance,second.distance]=[second.distance,first.distance];
+   }
    t=0;birth.fill(-20);center();dark=!!data.night;night=Number(dark);labels();
    pair.tick(0,0,V(0,1.5,2),night);focusPoint.copy(current().pivot.position);
    if(xr())observer.position.set(0,1.45,0);lastPet=-4;

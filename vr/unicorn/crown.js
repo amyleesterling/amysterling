@@ -29,8 +29,8 @@ export function pastry(icing){
 export function crown(pony,duck){
  // Three pastries on the measured axis of the horn, in the poll bone's space.
  const stack=new T.Group();pony.head.add(stack);
- stack.position.set(.025,.084,.091);
- stack.quaternion.setFromUnitVectors(V(0,1,0),V(.18,1,.27).normalize());
+ stack.position.set(.007,.079,.133);
+ stack.quaternion.setFromUnitVectors(V(0,1,0),V(0,1,.31).normalize());
  const rings=[0x35ebff,0x622034,0xff3789].map((color,i)=>{
    const d=pastry(color);d.scale.setScalar(.395-.021*i);stack.add(d);return d;
  });
@@ -41,7 +41,7 @@ export function crown(pony,duck){
      d.position.y=.012+i*.042+hop**2*i*.058;
      d.rotation.set(.05*sin(t+i)+hop*.31,t*.22+hop*i*3,.06*cos(t+i));
    }
-   duck.position.set(-.057+.093*hop,.133+.34*hop+.004*sin(6*t),.04+.076*hop);
+   duck.position.set(-.069+.093*hop,.133+.34*hop+.004*sin(6*t),.092+.076*hop);
    duck.rotation.set(.16*sin(4*t)-.35*hop,.96+.43*sin(t*2)+TAU*hop,.14*sin(t*3));
  };
 }

@@ -18,10 +18,16 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await click('#switch');await click('#map');await click('#meet');
    assert.match(await page.locator('p').innerText(),/nuzzle/);
    await click('#eat');await click('#pet');await click('#light');await click('#reset');
-   for(const key of ['court','frost','grotto','sky','lagoon','meadow','grove']){
+   for(const key of ['court','shore','hollow','frost','grotto','sky','lagoon','meadow','grove']){
      await click('#map');await click('[data-place="'+key+'"]');
      await page.waitForURL('**/?place='+key);
      await page.waitForSelector('nav:visible');
+     if(key==='shore'||key==='hollow'){
+       assert.equal(await page.locator('#switch').innerText(),key==='shore'?'Pick Cloudberry':'Pick Honeybee');
+       await click('#pet');await click('#switch');await click('#eat');
+       assert.match(await page.locator('p').innerText(),key==='shore'?/Cloudberry/:/Honeybee/);
+       await click('#map');await click('#meet');
+     }
      if(key==='court'){
        assert.equal(await page.locator('#eat').innerText(),'Feed doughnut');
        await click('#pet');assert.match(await page.locator('p').innerText(),/duck/);

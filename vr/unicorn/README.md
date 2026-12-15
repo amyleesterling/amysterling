@@ -4,13 +4,25 @@
 
 [![Raspberry Mango and Coco together in the meadow](vale-preview.jpg)](https://amysterling.org/vr/unicorn/?place=meadow)
 
+## Sprinkles and the Soft collection · December 15, 2026
+
+Use [the Drive reference folder](https://drive.google.com/drive/folders/1HnFQn340KrFboIXY157DPFDFEyjyKf3C) for character art. Soft 01–04 supplied the source pictures for Cloudberry, Honeybee, Rainbow Sprout and Cherry Blossom. Princess Sprinkles uses a new neutral reference derived from the center portrait of Princess-Sprinkles-Character-Reference.png. Her old sculpt and the original motion preview are obsolete. The horn, eyes and muzzle are aligned in the bind pose. Both eyelids now have a narrower mask and the doughnuts and duck follow the new horn.
+
+[![Rainbow Sprout and Cloudberry](rainbow-shore.jpg)](https://amysterling.org/vr/unicorn/?place=shore)
+
+[![Cherry Blossom and Honeybee](honeybee-hollow.jpg)](https://amysterling.org/vr/unicorn/?place=hollow)
+
+Rainbow Shore and Honeybee Hollow are new visits within the existing meadow and woodland habitats. They reuse the scenery with different views and flowers, loading only the active pair. The Meadow welcome and prior links remain available. A direct friend link puts that friend closest to the visitor, except for hidden foals. Keep the resident order stable for saved bonds. In herd.js, nuzzle offsets use the muzzle in each facing frame. Check a touch from both sides before adjusting.
+
+[Meshy job and original GLBs](https://github.com/amyleesterling/the-animal-game/actions/runs/49585485937) · [Reference images](https://github.com/amyleesterling/the-animal-game/tree/0779c7c4888e80e86c8e1514ffc599f2abb28e18/references). All five jobs consumed 30 credits each, bringing the expansion total to 690. The current source archive for these five is Cloudberry-Soft-Rigs.zip. For a rebuild, follow [rig preparation](rig/README.md).
+
 ## A shared animated herd · December 15, 2026
 
 To check the loading screen, pause GLB requests and rotate the phone. The castle and lake should fill the screen once, with no repeated horizons. Keep the explicit viewport height and no-repeat cover in `vale.css` because the fixed canvas and controls do not give the body any height.
 
 Raspberry Mango and Coco now use companion sculpts in the style of Princess Sprinkles. Their public friend IDs, treats and saved friendship stay the same. The new files are `sunberry.glb` and `cococurl.glb`. The earlier models remain in the repository. Each habitat now wraps separate front and rear views with an overlap at the sides. The lake shares the sky’s sight lines and the waves fade toward the horizon. Test by dragging a complete circle in either direction. Distant scenery is panoramic and the foreground is 3D.
 
-All 12 active unicorn GLBs contain skinned meshes and looping Walk and Gallop clips. Each rig has 28 joints. The front leg chain runs from shoulder through elbow, carpus and fetlock to hoof. The hind chain runs from hip through stifle, hock and fetlock to hoof. The game solves those same chains live for variable speed, turns and jumps. Hoof shadows share one instanced draw. On the home circuit each foot keeps a world contact during steady stance. Turns, slopes, landings and abrupt speed changes still merit visual checks.
+All 16 active unicorn GLBs contain skinned meshes and looping Walk and Gallop clips. Each rig has 28 joints. The front leg chain runs from shoulder through elbow, carpus and fetlock to hoof. The hind chain runs from hip through stifle, hock and fetlock to hoof. The game solves those same chains live for variable speed, turns and jumps. Hoof shadows share one instanced draw. On the home circuit each foot keeps a world contact during steady stance. Turns, slopes, landings and abrupt speed changes still merit visual checks.
 
 See [rig preparation and regression tests](rig/README.md). Match the model revision and its script imports together. The renderer expects an embedded skin. A raw unrigged Meshy file cannot go directly into the active assets directory.
 
@@ -25,11 +37,13 @@ Select **Trail ride** with Sprinkles or Solstice to gallop a roughly 110 m loop.
 [![Solstice and Pip in Aurora Fjord, in-game](aurora.jpg)](https://amysterling.org/vr/unicorn/?place=frost)
 
 
-## Twelve friends in seven habitats
+## Sixteen friends across nine stops
 
 | Destination | Residents | Try this |
 | --- | --- | --- |
 | [Cloudberry Meadow](https://amysterling.org/vr/unicorn/?place=meadow) | Raspberry Mango and Coco | Pet both to compare their magic. Turn on Moonlight and Paint light. |
+| [Rainbow Shore](https://amysterling.org/vr/unicorn/?place=shore) | Rainbow Sprout and Cloudberry | Pet Sprout for a double rainbow or Cloudberry for stars. |
+| [Honeybee Hollow](https://amysterling.org/vr/unicorn/?place=hollow) | Cherry Blossom and Honeybee | Watch blossoms fall and feed Honeybee a peach. |
 | [Cherryblossom Court](https://amysterling.org/vr/unicorn/?place=court) | Princess Sprinkles and Mallow | Feed a doughnut, pet Mallow and watch the petals spiral. |
 | [Aurora Fjord](https://amysterling.org/vr/unicorn/?place=frost) | Solstice and Pip | Try Explore → Nuzzle. Give Pip a blueberry and pet Solstice beneath the aurora. |
 | [Wildrose Falls](https://amysterling.org/vr/unicorn/?place=grove) | Briar and Thistledown | Look behind pink flowers on the right, tap the foal or choose Find foal. Open Explore and choose Nuzzle. |
@@ -55,7 +69,7 @@ Drag to orbit, pinch or scroll to zoom. Tap the ground to stand there, then drag
 
 ## Assets and accounting
 
-The rig revision used 90 additional Meshy credits. The [first Coco study](https://github.com/amyleesterling/the-animal-game/actions/runs/49576354143) cost 30 and is archived. The [matched character pair](https://github.com/amyleesterling/the-animal-game/actions/runs/49577156347) cost 60. See the [animation-style references](https://github.com/amyleesterling/the-animal-game/tree/63648158f280e4db85f99e45ef4d0c2001478afe/references). Total for the three expansions is 540 credits. The Blender source archive is Cloudberry-Vale-Character-Rigs.zip. It contains all 12 armatures, the animated GLBs and the three new source models.
+The rig revision used 90 additional Meshy credits. The [first Coco study](https://github.com/amyleesterling/the-animal-game/actions/runs/49576354143) cost 30 and is archived. The [matched character pair](https://github.com/amyleesterling/the-animal-game/actions/runs/49577156347) cost 60. See the [animation-style references](https://github.com/amyleesterling/the-animal-game/tree/63648158f280e4db85f99e45ef4d0c2001478afe/references). Total for the three expansions is 540 credits. The Blender source archive is Cloudberry-Vale-Character-Rigs.zip. It contains the previous 12 armatures, the animated GLBs and the three new source models.
 
 
 The project’s M10 precedent used Meshy 7.5 for shape and Meshy 7 for textures. The first six original generated references went through the same GitHub environment using 2K PBR and a 58,000 triangle target per model. Each successful log recorded 30 credits, 180 total for the first expansion. Another nine successful jobs cost 270 credits for the court and fjord, bringing these two expansions to 450 credits. This excludes Coco and Raspberry Mango. The nine masters and turnarounds are archived together as Cloudberry-Vale-Royal-Originals.zip. No API key belongs in this project. Preserve the outputs before the 90-day Actions expiry on March 15, 2027. Use the assets under the owner’s Meshy terms.
@@ -68,7 +82,7 @@ The project’s M10 precedent used Meshy 7.5 for shape and Meshy 7 for textures.
 | [Princess Sprinkles, duckling, Mallow](https://github.com/amyleesterling/the-animal-game/tree/bc6182d47e7091dc9720e153c2ee258dc52eb7e8/references) | [Generation run](https://github.com/amyleesterling/the-animal-game/actions/runs/49560260009) |
 | [Solstice, Pip, fir](https://github.com/amyleesterling/the-animal-game/tree/1f70d42fd15c3b33a59b721dfc1531678acc4e04/references) | [Generation run](https://github.com/amyleesterling/the-animal-game/actions/runs/49560314277) |
 
-[prepare-royal.mjs](prepare-royal.mjs) reproduces the nine pre-rig GLBs offline. In a separate working directory, unzip the originals into `models/<id>/<id>.glb`, create an empty `assets` directory, copy the script there alongside both directories and run `node prepare-royal.mjs`. Tested with Node 24, glTF Transform core, functions and extensions 4.5.1, meshoptimizer 1.2.0 and sharp 0.35.6. It reorients the Sprinkles portrait into her walking pose, preserves the horse topology and reduces the scenery and duck. Prop albedo maps are 1024 px, the duck uses 512 px. Other maps are half the albedo resolution.
+[prepare-royal.mjs](prepare-royal.mjs) reproduces the nine historical pre-rig GLBs offline. In a separate working directory, unzip the originals into `models/<id>/<id>.glb`, create an empty `assets` directory, copy the script there alongside both directories and run `node prepare-royal.mjs`. Tested with Node 24, glTF Transform core, functions and extensions 4.5.1, meshoptimizer 1.2.0 and sharp 0.35.6. It reorients the Sprinkles portrait into her walking pose, preserves the horse topology and reduces the scenery and duck. Prop albedo maps are 1024 px, the duck uses 512 px. Other maps are half the albedo resolution.
 
 Unicorn runtime files embed WebP at 1536 px for albedo and 768 px for the other maps. Use glTF Transform and Sharp to re-encode with quality 90 and 78 respectively. Keep coordinates unchanged. The character art and environment plates were generated for Cloudberry Vale.
 
@@ -76,7 +90,7 @@ Unicorn runtime files embed WebP at 1536 px for albedo and 768 px for the other 
 
 Serve the repository root with `python3 -m http.server 8000`. Open [the local scene](http://localhost:8000/vr/unicorn/). The optional [smoke test](smoke.cjs) needs Playwright and Chromium. Run `node vr/unicorn/smoke.cjs` from an environment with those installed. The static site needs no build.
 
-Desktop Chromium and emulated touch checks cover all seven destinations, the family meeting, food, spells, lighting, zoom, riding and flight. A separate Chromium run checked the crown, a full trail ride, crossing the arch, terrain heights, pinch zoom and rotating from the court in portrait to the fjord in landscape. The path was sampled from twelve starting angles. Controller and hand events were simulated. Lower detail reduces foliage, pixel ratio and shadow work on small or coarse-pointer devices. Only one resident group animates. Measure actual Quest frame timing, memory, controller and hand accuracy, and comfort before raising budgets. On real phones check hot reloads, rotation, audio and tab resume. Inspect hoof sliding at turns, collisions during social encounters, blink alignment, and folded wing transitions. Inspect branch occlusion when orbiting on a trail ride. Improve hoof planting on slopes, add more independent steering and build a landable palace courtyard next.
+Desktop Chromium and emulated touch checks cover all nine stops, the family meeting, food, spells, lighting, zoom, riding and flight. A separate Chromium run checked the crown, a full trail ride, crossing the arch, terrain heights, pinch zoom and rotating from the court in portrait to the fjord in landscape. The path was sampled from twelve starting angles. Controller and hand events were simulated. Lower detail reduces foliage, pixel ratio and shadow work on small or coarse-pointer devices. Only one resident group animates. Measure actual Quest frame timing, memory, controller and hand accuracy, and comfort before raising budgets. On real phones check hot reloads, rotation, audio and tab resume. Inspect hoof sliding at turns, collisions during social encounters, blink alignment, and folded wing transitions. Inspect branch occlusion when orbiting on a trail ride. Improve hoof planting on slopes, add more independent steering and build a landable palace courtyard next.
 
 ## Superseded meadow models
 

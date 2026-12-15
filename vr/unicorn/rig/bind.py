@@ -30,7 +30,7 @@ def bind(id):
  j,buf,p,v,ix,g=read(id)
  height,center,shoulder,poll,top,lip,dock,legs,eyeY,eyeZ,mid=fits[id]
  short=id in ('sprinkles','mallow')
- young=id in ('thistle','pip','cococurl','sunberry')
+ young=id in ('thistle','pip','cococurl','sunberry','sprout','cloudberry')
  # Weld UV splits only for computing skin fields. Find the four distinct
  # branches below the barrel and match them one-to-one to the measured feet.
  cut=.282 if short else .336 if young else .346

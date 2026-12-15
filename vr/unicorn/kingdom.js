@@ -4,7 +4,7 @@ import {V,Garden,rand,halo,TAU,texture,add,batch,C} from '../cretaceous/field.js
 
 const {sin,cos}=Math;
 export function kingdom(scene,day,night,grass,place,low,reverse){
- const meadow=place==='meadow';
+ const shore=place==='shore',meadow=place==='meadow'||shore;
  const broad=wide(place),frost=place==='frost';
  const sea=place==='lagoon',cave=place==='grotto',skyland=place==='sky';
  const uniforms={reverseView:{value:reverse||day},day:{value:day},night:{value:night},blend:{value:0},time:{value:0}};
@@ -27,7 +27,7 @@ export function kingdom(scene,day,night,grass,place,low,reverse){
        vec3 d=normalize(point-cameraPosition);
        float a=atan(d.x,-d.z);
        float pitch=asin(clamp(d.y,-1.,1.));
-       float horizon=${meadow?'.338':sea?'.43':skyland?'.4':'.345'};
+       float horizon=${shore?'.305':meadow?'.338':sea?'.43':skyland?'.4':'.345'};
        float v=horizon+pitch*${meadow?'1.38':broad?'1.17':'.92'};
        #ifdef LAKE
        vec2 p=point.xz;
@@ -45,7 +45,7 @@ export function kingdom(scene,day,night,grass,place,low,reverse){
        float spread=${meadow?'.054':'.082'};
        vec3 daylight=side>1.73?vec3(0.):texture2D(day,vec2(.5+a*.288+spread*sin(2.*a),h)).rgb;
        if(side>1.42){
-         vec3 behind=texture2D(reverseView,vec2(.5+opposite*.288+.054*sin(2.*opposite),h-${meadow?'.033':'.0'})).rgb;
+         vec3 behind=texture2D(reverseView,vec2(.5+opposite*.288+.054*sin(2.*opposite),h-${shore?'(-.033)':meadow?'.033':'.0'})).rgb;
          daylight=mix(daylight,behind,smoothstep(1.42,1.73,side));
        }
        ${frost?'daylight.g+=skyBand*.16*(.55+.45*sin(time*.87+a*16.));':''}
@@ -95,7 +95,7 @@ export function kingdom(scene,day,night,grass,place,low,reverse){
  land.setAttribute('color',new T.Float32BufferAttribute(colors,3));land.computeVertexNormals();
  grass.wrapS=grass.wrapT=T.RepeatWrapping;grass.repeat.set(broad?23:meadow?11:sea?17:7,broad?23:meadow?11:sea?15:6);grass.anisotropy=4;
  add(scene,land,new T.MeshStandardMaterial({color:sea?0x77dbe8:cave?0x9483f7:0xffffff,map:grass,vertexColors:true,bumpMap:grass,bumpScale:.035}));
- const flowers=new Garden(),leaves=new Garden(),dust=[],hues=['#ff9dba','#fff4de','#f6bfff','#9c88ff','#ffcd59'];
+ const flowers=new Garden(),leaves=new Garden(),dust=[],hues=place==='hollow'?['#fff099','#ffc342','#ff8aa3','#fff9d9','#ffb941']:shore?['#85dbff','#b791ff','#ffaadd','#fff1fc','#87acff']:['#ff9dba','#fff4de','#f6bfff','#9c88ff','#ffcd59'];
  for(let i=0;i<(broad?(low?440:900):low?740:1450);i++){
    const near=!broad||i%3,rad=meadow?9:near?7:24;
    const x=rand(-rad,rad),z=rand(-rad,rad)-5,y=height(x,z);
