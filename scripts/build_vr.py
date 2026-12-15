@@ -3,8 +3,10 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+NURSERY_URL = "/vr/nursery/?mode=land&stop=1&v=shore2"
+NURSERY_COVER = "/vr/images/worlds/nursery.webp?v=triceratops"
 WORLDS = [
- ("nursery","Baby Dinosaurs","Prehistoric wildlife","Stand among dinosaur families and watch their babies play, walk and discover the prehistoric world.","/vr/nursery/?mode=land&stop=6&v=shore2","/vr/nursery/forest-preview.jpg"),
+ ("nursery","Baby Dinosaurs","Prehistoric wildlife","Meet a Stegosaurus and its young at the first stop. Visit the Triceratops mother and calf at stop three.",NURSERY_URL,NURSERY_COVER),
  ("sky","On the Wing","Flight","Fly alongside a red-tailed tropicbird above a Pacific island and its waterfalls.","https://interactive-worlds-two.vercel.app/","https://interactive-worlds-two.vercel.app/docs/preview.jpg"),
  ("unicorn","Cloudberry Vale","Fantasy","Meet, feed and ride magical unicorns across seven enchanted habitats.","/vr/unicorn/","/vr/unicorn/vale-preview.jpg"),
  ("egypt","Ancient Egypt","Time travel","Travel back to Giza with Sophie, explore monuments and discover ancient artifacts.","/vr/egypt/","/vr/egypt/sphinx.webp"),
@@ -24,7 +26,7 @@ def e(value):
     return escape(value, quote=True)
 
 PREVIEW = {
- "nursery": "/vr/nursery/?mode=land&stop=6&preview=1&v=shore2",
+ "nursery": NURSERY_URL + "&preview=1",
  "sky": "https://interactive-worlds-two.vercel.app/?preview=1",
  "unicorn": "/vr/unicorn/?preview=1",
  "egypt": "/vr/egypt/?stop=boat&preview=1",
@@ -40,9 +42,10 @@ PREVIEW = {
 def card(world, i):
     key,title,category,description,url,image = map(e,world)
     if i < 7:
+        thumbnail = NURSERY_COVER.replace(".webp", "-sm.webp") if key == "nursery" else f"/vr/images/worlds/{key}-sm.webp"
         return f"""<article class="experience" id="{key}" data-story="{description}">
         <a class="preview" href="{url}" data-preview="{e(PREVIEW[key])}" aria-label="Play {title}" aria-current="{'true' if not i else 'false'}">
-        <img src="/vr/images/worlds/{key}-sm.webp" alt=""></a>
+        <img src="{e(thumbnail)}" alt=""></a>
         <h3><a href="{url}">{title}</a></h3><button class="peek" type="button" aria-label="Preview {title}" hidden>Preview</button></article>"""
     extra = '<p class="extra"><a href="/vr/cretaceous/">Original hatchling encounter ↗</a> · <a href="https://interactive-worlds-two.vercel.app/cretaceous/">River drive ↗</a></p>' if key == "cretaceous" else ""
     return f"""<article class="experience" id="{key}">
@@ -56,6 +59,7 @@ def card(world, i):
 </article>"""
 
 html = (ROOT / 'vr/gallery.template.html').read_text(encoding='utf-8')
+html = html.replace('{{NURSERY_URL}}', e(NURSERY_URL)).replace('{{NURSERY_COVER}}', e(NURSERY_COVER))
 WORLDS = [WORLDS[i] for i in (0,3,2,1,4,5,6)]
 html = html.replace('<!-- W0RLDS -->', '\n'.join(card(w,i) for i,w in enumerate(WORLDS)))
 html = html.replace('<!-- BRA1N -->', '\n'.join(card(w,i+10) for i,w in enumerate(BRAIN)))
