@@ -1,10 +1,10 @@
 import * as T from './three.module.min.js'
-import {masonry,patch,clamp,TAU,seedRandom,vec} from './masonry.js?v=13'
-import {gardens} from './garden.js?v=13'
-import {courtPeople} from './attendants.js?v=13'
-import {royalAudience} from './audience.js?v=13'
-import {collection} from './gallery.js?v=13'
-import {exhibits} from './offerings.js?v=13'
+import {masonry,patch,clamp,TAU,seedRandom,vec} from './masonry.js?v=14'
+import {gardens} from './garden.js?v=14'
+import {courtPeople} from './attendants.js?v=14'
+import {royalAudience} from './audience.js?v=14'
+import {collection} from './gallery.js?v=14'
+import {exhibits} from './offerings.js?v=14'
 const {PI,sin,cos}=Math
 
 // In plan the gate looks out over the lake (+Z). A shallow flight takes
@@ -238,7 +238,8 @@ export function palace(scene,tools){
  const galleries=collection(scene,m,tools)
  const visitors=courtPeople(scene,texture,[
   ...audience.court,...show,
-  [-12.22,13.65,2.33,.989,'lady',3,-2.24],[-11.17,13.04,-1.14,1,'captain',0,-2.24],
+  [-12.22,13.65,2.33,.989,'lady',3,-2.24,'gardener'],[-11.17,13.04,-1.14,1,'captain',0,-2.24],
+  [-14.716,37.732,.971,.974,'lady',1,-2.24,'gardener'],
   [7.22,39.02,-1.34,1,'lotuslady',2,-2.24],[6.18,39.32,2.31,.98,'steward',0,-2.24],
   [24.46,14,-1.92,.992,'woman',1,-2.24],[-26.85,50.73,.271,.977,'captain',0,-2.24],
   [-3.56,96.86,2.2,1,'captain',3,-2.24],[3.55,95.32,-1.77,1,'steward',1,-2.24]

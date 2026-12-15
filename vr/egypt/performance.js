@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {bones,gestures} from './gestures.js?v=13'
+import {bones,gestures} from './gestures.js?v=14'
 const Q=()=>new T.Quaternion(),ease=T.MathUtils.smoothstep
 let data
 // A single small local file covers all performers, even on the mobile build.

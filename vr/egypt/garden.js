@@ -1,10 +1,11 @@
 import * as T from './three.module.min.js'
-import {masonry,seedRandom,patch} from './masonry.js?v=13'
-import {orchard} from './orchard.js?v=13'
-import {waterworks} from './waterworks.js?v=13'
-import {lilyGarden} from './lilies.js?v=13'
-import {capital,steps,curtain} from './palace.js?v=13'
-import {flock,ship} from './nile.js?v=13'
+import {masonry,seedRandom,patch} from './masonry.js?v=14'
+import {gardenWalk} from './arbor.js?v=14'
+import {orchard} from './orchard.js?v=14'
+import {waterworks} from './waterworks.js?v=14'
+import {lilyGarden} from './lilies.js?v=14'
+import {capital,steps,curtain} from './palace.js?v=14'
+import {flock,ship} from './nile.js?v=14'
 const {PI,sin,cos}=Math
 
 // Model each curved leaf separately. Share geometry and only draw the finer
@@ -310,6 +311,7 @@ export function gardens(scene,tools){
  promenade(m,tools)
  terraces(m,tools,trees,rng)
  promenadeTrees(m,tools,trees,rng)
+ const arbor=gardenWalk(park,tools)
  const {sail,hit}=horizon(m,tools,trees,rng)
  park.add(sail)
  const vegetation=trees.finish()
@@ -329,7 +331,7 @@ export function gardens(scene,tools){
     sail.animate(t,false)
     hit.position.set(sail.position.x,lake+2.48,sail.position.z)
    }else hit.position.x=400
-   group(t);vegetation(t,pos);water.update(t,pos);lilies(t,pos)
+   arbor(pos);group(t);vegetation(t,pos);water.update(t,pos);lilies(t,pos)
   },
   reflect(renderer,cam,t,pos){
    // The park starts at the gate. A view aimed into the throne hall can

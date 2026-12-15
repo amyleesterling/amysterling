@@ -1,4 +1,4 @@
-import {collection} from './collection.js?v=13'
+import {collection} from './collection.js?v=14'
 const $=id=>document.getElementById(id)
 const museum=$('treasury'),catalog=$('catalog'),page=$('objectPage')
 const photo=$('objectPhoto'),stage=$('zoomStage')

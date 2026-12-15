@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
-import {exhibit} from './models.js?v=13'
-import {seedRandom} from './masonry.js?v=13'
+import {exhibit} from './models.js?v=14'
+import {seedRandom} from './masonry.js?v=14'
 const {cos,sin,PI}=Math
 
 // Curved harp neck, soundbox and strings are individual solid parts.

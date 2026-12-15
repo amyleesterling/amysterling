@@ -1,8 +1,8 @@
 import * as T from './three.module.min.js'
-import {personHit} from './roles.js?v=13'
-import {playPose} from './performance.js?v=13'
-import {performanceInstrument} from './instruments.js?v=13'
-import {modelCopy,object3D} from './models.js?v=13'
+import {personHit} from './roles.js?v=14'
+import {playPose} from './performance.js?v=14'
+import {performanceInstrument} from './instruments.js?v=14'
+import {modelCopy,object3D} from './models.js?v=14'
 
 const {sin,cos,PI,max,min,abs,sqrt}=Math
 const v=(...a)=>new T.Vector3(...a),q=()=>new T.Quaternion()

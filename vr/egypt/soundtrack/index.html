@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <title>Ancient Egypt · The soundtrack · Sophie’s Time Machine</title>
+ <meta name="description" content="Listen to the seven instrumentals from Sophie’s Egyptian adventure, from the bread stalls of Giza to a quiet crossing of the Nile.">
+ <meta name="theme-color" content="#0c1e20">
+ <link rel="icon" href="data:,">
+ <link rel="stylesheet" href="soundtrack.css?v=14">
+ <link rel="preload" href="../title.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+ <svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="triangle" viewBox="0 0 24 24"><path d="M6 4.4a1 1 0 0 1 1.52-.85L21 11.18a.96.96 0 0 1 0 1.64L7.52 20.45A1 1 0 0 1 6 19.6Z" fill="currentColor"/></symbol>
+  <symbol id="bars" viewBox="0 0 24 24"><rect x="5" y="3" width="5" height="18" rx="1.15" fill="currentColor"/><rect x="14" y="3" width="5" height="18" rx="1.15" fill="currentColor"/></symbol>
+  <symbol id="skip" viewBox="0 0 24 24"><path d="M4 4.4 16 12 4 19.6Z" fill="currentColor"/><path d="M18 5v14" fill="none" stroke-width="2.65" stroke-linecap="round" stroke="currentColor"/></symbol>
+  <symbol id="loop" viewBox="0 0 24 24"><path d="M19.7 8.5a5 5 0 0 0-4.5-3H9L11.5 3M9 5.5 11.5 8M4 9v5a5 5 0 0 0 5 5h6l-2.5 2.5M15 19l-2.5-2.5M20 15v-3.5" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ </svg>
+ <main>
+  <section class="player" aria-label="Music player">
+   <div class="art" aria-hidden="true"><img id="cover" src="../nile.webp" alt=""></div>
+   <header>
+    <a class="brand" href="../" aria-label="Sophie’s Time Machine">
+     <svg viewBox="0 0 64 44" width="50" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" aria-hidden="true"><path d="M4 12Q21 -1 39 8T61 10M4 23Q17 8 35 17L59 24Q46 25 35 24Q20 35 4 23ZM21 29L16 41L24 29M30 27Q34 43 44 39C52 35 46 28 43 33"/><circle cx="23" cy="21" r="6" fill="currentColor"/></svg>
+     <span>Sophie’s<br>Time Machine</span>
+    </a>
+    <a id="visit" href="../?stop=nile">Visit this scene <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+   </header>
+   <div class="transport">
+    <div class="caption" aria-live="polite">
+     <span id="place">The Nile</span>
+     <h2 id="title">Where the Lotus Opens</h2>
+    </div>
+    <div class="progress">
+     <span id="elapsed">0:00</span>
+     <input id="scrub" type="range" value="0" min="0" max="209" step="0.1" aria-label="Position in track">
+     <span id="duration">3:29</span>
+    </div>
+    <div class="keys">
+     <a id="file" aria-label="Save this track as an MP3" href="../estate/lotus.mp3" download>
+      <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+     </a>
+     <button id="prev" aria-label="Previous track"><svg><use href="#skip"/></svg></button>
+     <button id="play" aria-label="Play"><svg><use href="#triangle"/></svg></button>
+     <button id="next" aria-label="Next track"><svg><use href="#skip"/></svg></button>
+     <button id="repeat" aria-pressed="false" aria-label="Repeat this track"><svg><use href="#loop"/></svg></button>
+    </div>
+    <p id="warning" role="status" hidden></p>
+   </div>
+   <audio id="recording" preload="none" playsinline></audio>
+  </section>
+  <section class="album" aria-labelledby="album">
+   <div class="heading">
+    <div class="overline">Original soundtrack</div>
+    <h1 id="album">Ancient Egypt</h1>
+    <span class="total">7 tracks &nbsp;·&nbsp; 15 min 39 sec</span>
+   </div>
+   <ol id="queue" aria-label="All tracks"></ol>
+   <noscript>Enable JavaScript for the player or <a href="../estate/lotus.mp3">listen to the Nile theme</a>.</noscript>
+   <footer>Music imagined for Sophie’s journey to Giza. <a href="../">Start the tour <svg aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+  </section>
+ </main>
+ <script type="module" src="./player.js?v=14"></script>
+</body>
+</html>

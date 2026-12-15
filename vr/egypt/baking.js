@@ -1,8 +1,8 @@
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
-import {seedRandom} from './masonry.js?v=13'
-import {charactersOn,reduced} from './motion.js?v=13'
-import {soundEffect} from './music.js?v=13'
+import {seedRandom} from './masonry.js?v=14'
+import {charactersOn,reduced} from './motion.js?v=14'
+import {soundEffect} from './music.js?v=14'
 
 const {cos,sin,PI}=Math
 const v=(...a)=>new T.Vector3(...a)

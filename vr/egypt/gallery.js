@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js'
-import {stock} from './handling.js?v=13'
-import {relics,families} from './relics.js?v=13'
-import {artisan} from './workshop.js?v=13'
+import {stock} from './handling.js?v=14'
+import {relics,families} from './relics.js?v=14'
+import {artisan} from './workshop.js?v=14'
 
 // The outer cases sit in the bays beyond the second colonnade. All fifteen
 // bays open toward the central aisle. Right and left are from the entrance.

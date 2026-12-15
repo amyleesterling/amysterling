@@ -1,8 +1,8 @@
 import * as T from './three.module.min.js'
 import {HDRLoader} from './HDRLoader.js'
-import {artisan} from './workshop.js?v=13'
-import {studyModel} from './models.js?v=13'
-import {sculptures} from './relics.js?v=13'
+import {artisan} from './workshop.js?v=14'
+import {studyModel} from './models.js?v=14'
+import {sculptures} from './relics.js?v=14'
 
 const views={
  senet:[-.44,.71],mehen:[.25,.91],hounds:[-.4,.82],register:[.33,1.14],palette:[.26,1],

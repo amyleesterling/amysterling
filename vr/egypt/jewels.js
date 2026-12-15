@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
-import {soundEffect} from './music.js?v=13'
+import {soundEffect} from './music.js?v=14'
 const V=(...p)=>new T.Vector3(...p),{PI,cos,sin}=Math
 export const palette=[
  ['Faience',0x24d1cc],['Lapis',0x2449ab],['Gold',0xf2b84b],['Carnelian',0xca3e19],['Calcite',0xffebbb],['Malachite',0x158b61]

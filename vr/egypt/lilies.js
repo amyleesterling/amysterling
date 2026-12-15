@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {patch,TAU,seedRandom} from './masonry.js?v=13'
+import {patch,TAU,seedRandom} from './masonry.js?v=14'
 import {mergeGeometries} from './merge.js'
 
 const {PI,sin,cos}=Math

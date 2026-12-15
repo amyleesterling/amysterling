@@ -1,5 +1,5 @@
-import {studio} from './studio.js?v=13'
-import {relics,families} from './relics.js?v=13'
+import {studio} from './studio.js?v=14'
+import {relics,families} from './relics.js?v=14'
 
 const $=id=>document.getElementById(id)
 const dialog=$('vault'),browse=$('vaultBrowse'),study=$('vaultStudy')

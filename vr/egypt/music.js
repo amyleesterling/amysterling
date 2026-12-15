@@ -5,19 +5,21 @@ export const songs={
  lotus:'Where the Lotus Opens',
  market:'Morning at the Bread Stalls',
  palace:'Sun on the Throne',
+ garden:'Shade of the Vines',
+ bakery:'Bread for the Journey',
  sphinx:'Lion of the Horizon',
  pyramid:'A Thread of Light'
 }
-const score=['lotus','lotus','pyramid','pyramid','sphinx','palace','palace','lotus','market','market','lotus','palace','lotus']
+const score=['lotus','lotus','pyramid','pyramid','sphinx','palace','palace','lotus','market','bakery','lotus','palace','lotus']
 const mix=[.31,.34,.17,.15,.263,.27,.29,.425,.272,.231,.333,.284,.37]
 let context,master,bed,scene=0,enabled=false,reading=false,near=0,choice='auto',volume=1
-let current=null,pending=null,hidden=false
+let current=null,pending=null,hidden=false,garden=false
 const voices=[]
-const desired=()=>choice==='auto'?score[scene]||'lotus':choice
+const desired=()=>choice==='auto'?(garden?'garden':score[scene]||'lotus'):choice
 const audible=()=>enabled&&!hidden&&!document.hidden
 function level(){
  if(!bed)return
- const gain=audible()?(mix[scene]??.31)*volume*(reading?.156:1)*(1+.43*near):0
+ const gain=audible()?(garden?.39:mix[scene]??.31)*volume*(reading?.156:1)*(1+.43*near):0
  bed.gain.setTargetAtTime(gain,context.currentTime,reading?.068:.38)
 }
 function report(error=false){
@@ -79,6 +81,7 @@ function pause(){
  report()
 }
 function visibility(){
+ if(master)master.gain.setTargetAtTime(audible()?1:0,context.currentTime,.018)
  level()
  if(!audible())pause()
  else play()
@@ -99,7 +102,6 @@ export function music(ctx,on,stop){
   window.addEventListener('keydown',resume)
  }
  if(!ctx)return
- master.gain.setTargetAtTime(on?1:0,ctx.currentTime,.018)
  visibility()
 }
 export function chooseMusic(value){
@@ -107,7 +109,20 @@ export function chooseMusic(value){
  report();play()
 }
 export function scoreVolume(value){volume=Math.max(0,Math.min(1.5,value));level()}
-export function room(n){scene=n;near=0;level();report();play()}
+export function room(n){
+ scene=n;near=0;garden=false;level();report();play()
+}
+// A small gap between thresholds lets a child turn around on the steps
+// without repeatedly restarting a crossfade at the palace gate.
+export function gardenMusic(z){
+ if(scene!==6)return
+ const outside=z>(garden?.19:1.89)
+ if(outside===garden)return
+ garden=outside
+ window.dispatchEvent(new CustomEvent('egypt-garden',{detail:garden}))
+ level()
+ if(choice==='auto'){report();play()}
+}
 export function duck(value){reading=value;level()}
 export function musician(distance){
  const weight=Math.min(1,Math.max(0,1-distance/14))

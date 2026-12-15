@@ -1,6 +1,6 @@
 # Sophie’s Time Machine · Ancient Egypt
 
-[Play the journey](https://amysterling.org/vr/egypt/) · [All VR experiences](https://amysterling.org/vr/) · [Controls, historical references and credits](README.md)
+[Play the journey](https://amysterling.org/vr/egypt/) · [Listen to the soundtrack](https://amysterling.org/vr/egypt/soundtrack/) · [All VR experiences](https://amysterling.org/vr/) · [Controls, historical references and credits](README.md)
 
 **Development handoff · December 15, 2026**
 
@@ -16,21 +16,25 @@ The grain seller, dockworker, harpist, flute player and eight motion clips are a
 
 ### Maker Station and music update
 
+[Play all seven tracks on a phone](https://amysterling.org/vr/egypt/soundtrack/). The listening page has its own single audio element, transport controls, repeat, per-track MP3 download and scene links. It can run without loading Three.js. A hash selects a track without playing it automatically. Try [the garden](https://amysterling.org/vr/egypt/soundtrack/#garden) or [the bakery](https://amysterling.org/vr/egypt/soundtrack/#bakery).
+
 [Check the final station](https://amysterling.org/vr/egypt/?stop=home) or [start at the dial](https://amysterling.org/vr/egypt/?stop=station). The end portal and gold **More VR experiences** button now open the collection. **Play again** starts a fresh journey. Tap the speaker to turn on sound. Under **Options → Background music**, choose **Follow the journey** or one piece to play anywhere. The volume slider is independent of the river ambience. The site streams its own files after opt-in, crossfades between places, pauses hidden tabs and softens music for spoken clues.
 
 | Listen | Automatic placement |
 | --- | --- |
 | [Where the Lotus Opens](https://amysterling.org/vr/egypt/estate/lotus.mp3) | Maker Station, boat, Nile and home |
-| [Morning at the Bread Stalls](https://amysterling.org/vr/egypt/estate/market.mp3) | Village market and baker |
+| [Morning at the Bread Stalls](https://amysterling.org/vr/egypt/estate/market.mp3) | Village market |
 | [Sun on the Throne](https://amysterling.org/vr/egypt/estate/palace.mp3) | Palace and audience |
+| [Shade of the Vines](https://amysterling.org/vr/egypt/estate/garden.mp3) | Outdoor palace garden, with a transition at the steps |
 | [Lion of the Horizon](https://amysterling.org/vr/egypt/estate/sphinx.mp3) | Sphinx |
-| [A Thread of Light](https://amysterling.org/vr/egypt/estate/pyramid.mp3) | Gallery and burial chamber |
+| [A Thread of Light](https://amysterling.org/vr/egypt/estate/pyramid.mp3) | Pyramid approach, gallery and burial chamber |
+| [Bread for the Journey](https://amysterling.org/vr/egypt/estate/bakery.mp3) | Baker. Each rhythmic phrase lasts as long as the 14-second demonstration. |
 
-The first track was made with Suno. The other four use original scores and synthesized plucked strings, reed melodies, hand drums and resonances. All five are contemporary interpretations. No account or streaming service is required to listen.
+The first track was made with Suno. The other six use original scores and synthesized plucked strings, reed melodies, hand drums and resonances. All seven are contemporary interpretations. No account or streaming service is required to listen.
 
 ## Acceptance checks
 
-The upgraded pyramid interior and extra garden discoveries are still in development. Preserve the view as the boat approaches the palace. Test both the guided route and independent exploration.
+Test the short route with the gold **Next** button first. On a second visit try the guided walk, classroom displays and garden side paths.
 
 | Stop | What a visitor should be able to do |
 | --- | --- |
@@ -39,11 +43,11 @@ The upgraded pyramid interior and extra garden discoveries are still in developm
 | [Nile voyage](https://amysterling.org/vr/egypt/?stop=boat) | Wait at the berth. At **Set sail**, the woman looks up and waves. Look astern for uninterrupted water. Ride at a slower pace, wave to crews using tracked hands or a controller, or tap. Spot [the crocodile](https://amysterling.org/vr/egypt/?stop=boat&view=crocodile). |
 | Royal landing | Watch two greeters approach on foot, then choose Palace. Rise from the boat and follow them through the open doors. Allow skipping and avoid forcing headset motion. |
 | [Royal palace](https://amysterling.org/vr/egypt/?stop=palace) | Aim a floor circle and move to open ground. Inspect treasures in hand, see musicians play, select people to learn what their work involved. Check every column for overlap. |
-| [Garden](https://amysterling.org/vr/egypt/?stop=palace&view=garden) | Reach the fountains, side paths, planted terraces and river vista on foot. Add smaller discoveries outside the central path. |
+| [Garden](https://amysterling.org/vr/egypt/?stop=palace&view=garden) | Reach the fountains, side paths, planted terraces and river vista on foot. Choose [Vines](https://amysterling.org/vr/egypt/?stop=palace&view=vines) for the grape arbor, then [Animals](https://amysterling.org/vr/egypt/?stop=palace&view=animals). Look for eight animal models, two bunches of grapes and a lily cup. Listen for the score change when leaving the palace. |
 | [Audience](https://amysterling.org/vr/egypt/?stop=king) | See Menkaure gesture. An attendant should approach with a precious gift the visitor can hold and take home. Keep the queen and her companions visible. |
 | [Nile bank](https://amysterling.org/vr/egypt/?stop=nile) | Stay as long as desired, hear a musician by the water and explore more natural vegetation and ground. Keep the three medal discoveries reachable. |
 | [Sphinx](https://amysterling.org/vr/egypt/?stop=sphinx) | Inspect the sculpted face from front, profile, close-up and ground level. The reconstructed nose, eyes, jaw and nemes should read as carved limestone from all four. |
-| Pyramid and [chamber](https://amysterling.org/vr/egypt/?stop=chamber) | Climb to the opening, point to walk along the passage, look back through an actual doorway. Improve the linen models, granite coffer and reconstructed grave goods. |
+| [Pyramid](https://amysterling.org/vr/egypt/?stop=pyramid) and [chamber](https://amysterling.org/vr/egypt/?stop=chamber) | Climb to the opening, point to walk along the passage, look back through an actual doorway. Try [Mummies](https://amysterling.org/vr/egypt/?stop=chamber&view=mummies), pick up the 24 models on the two tables, then choose Plain room to hide the displays. From [Door](https://amysterling.org/vr/egypt/?stop=chamber&view=door), tap the arch to return to the gallery. |
 | [Bakery](https://amysterling.org/vr/egypt/?stop=baker) | Play and replay a short breadmaking demonstration. Take the loaf home. |
 
 ## Code map
@@ -54,20 +58,27 @@ This is a static Three.js and WebXR site. From the repository root run `python3 
 | --- | --- |
 | [app.js](app.js), [index.html](index.html), [style.css](style.css) | Tour order, map, hints, touch UI, narration and sound. The `trip` array defines the order. |
 | [world.js](world.js), [xr-navigation.js](xr-navigation.js) | Three.js lifecycle, input, movement, hit targets, camera, station, street and pyramid. Keep desktop, touch and headset actions consistent. |
+| [pyramid.js](pyramid.js), [chamber.js](chamber.js) | Exterior steps, descending and ascending passages, Grand Gallery, Great Step and chamber. The assisted walk has five legs. Keep the navigation mesh, floor heights and view angles aligned. |
 | [models.js](models.js), [attendants.js](attendants.js) | Per-stop model loading, lower-resolution phone textures, shared geometry, separate skeletons and character movement. |
 | [voyage.js](voyage.js), [nile.js](nile.js), [current.js](current.js) | The crossing, the separate riverbank stop and water rendering. The VR collection embeds a muted preview using `?stop=boat&preview=1`. |
-| [palace.js](palace.js), [audience.js](audience.js), [offerings.js](offerings.js), [garden.js](garden.js) | Hall, dais, attendants, instruments, displays and grounds. Check both standing and seated eye heights. |
+| [palace.js](palace.js), [audience.js](audience.js), [offerings.js](offerings.js), [garden.js](garden.js), [arbor.js](arbor.js) | Hall, dais, attendants, instruments, displays and grounds. Check both standing and seated eye heights. |
 | [gallery.js](gallery.js), [relics.js](relics.js), [workshop.js](workshop.js) | Table placements and the [150 treasures](https://amysterling.org/vr/egypt/?stop=treasures). Maintain object identities when switching between table and close inspection. |
 | [sphinx.js](sphinx.js), [bakery.js](bakery.js), [baking.js](baking.js) | Limestone carving, bakehouse and breadmaking demonstration. |
 | [footpaths.js](footpaths.js), [handling.js](handling.js), [tracked.js](tracked.js) | Collision-aware routes, physical object handling, hand and controller input. |
 | [roles.js](roles.js), [jewels.js](jewels.js), [bench.js](bench.js), [gift.js](gift.js) | Job cards, local keepsakes, craft activity and the king’s gift. |
 | [performance.js](performance.js), [instruments.js](instruments.js), [motion.js](motion.js), [music.js](music.js) | Retargeted animation, musicians, separate clocks and opt-in music. |
 
+### Soundtrack source
+
+[The player](soundtrack/player.js) and [in-game mixer](music.js) share the title list. The six synthesized tracks can be rendered offline from [score.py](tools/score.py) with Python 3, NumPy, SciPy and FFmpeg with libmp3lame. From this folder run `python3 tools/score.py` for all six, or `python3 tools/score.py garden bakery` for just two. Files go to `rendered-score/` so a re-render leaves the published recordings intact. Listen to the loop, check the mix against speech, then copy approved files to `estate/`. Keep the Suno recording separate. Update durations in the listening page if the arrangements change.
+
 ## Historical boundaries
 
-Set the story around Giza during the Fourth Dynasty. A working Nile branch and a busy settlement give the plateau context. The palace, ceremonial procession, garden, precise outfits, conversations and gift are imaginative choices. Distinguish job evidence from invented stories. The Great Pyramid belongs to Khufu, earlier than Menkaure. Its surviving King's Chamber is uninscribed granite. No intact set of burial goods was found there. Explain that the recreated objects and linen figures are teaching models. Keep the museum comparisons and source notes in the [project guide](README.md).
+Set the story around Giza during the Fourth Dynasty. A working Nile branch and a busy settlement give the plateau context. The palace, ceremonial procession, garden, precise outfits, conversations and gift are imaginative choices. Distinguish job evidence from invented stories. The Great Pyramid belongs to Khufu, earlier than Menkaure. Its surviving King's Chamber is uninscribed granite. No intact set of burial goods was found there. Explain that the recreated objects and linen figures are teaching models. The passage heights and widths are increased for standing visitors. The modern steps, lights and route through the granite plugs are visitor aids. The figures, gift types and comparisons span different periods. The 24 model gifts and eight garden animal studies reuse pieces of the 150-item collection. Keep the museum comparisons and source notes in the [project guide](README.md).
 
 ## Release checklist
+
+Run `node --no-warnings tests/gestures.mjs` in this folder. With Playwright and Chromium installed, run `node tests/visit.cjs` against the local server above. Set `CHROMIUM` for a system executable or `EGYPT_URL` to check a staged or live tour. The tour test uses a 375-pixel touch viewport and reduced motion. Separately check animated movement and the headset.
 
 - Test a fresh visit at phone width and on desktop. Try **Next** at each stop without exploring, then try **Back**, Map jumps, replay and a direct link. Check that the final portal lands on the VR collection.
 - Verify reduced motion, character controls, audio opt-in, hidden-tab resume and safe release of an object on tracking loss or scene change.

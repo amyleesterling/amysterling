@@ -1,8 +1,8 @@
 import * as T from './three.module.min.js'
-import {relics,sculptures} from './relics.js?v=13'
-import {artisan} from './workshop.js?v=13'
-import {studyModel} from './models.js?v=13'
-import {soundEffect} from './music.js?v=13'
+import {relics,sculptures} from './relics.js?v=14'
+import {artisan} from './workshop.js?v=14'
+import {studyModel} from './models.js?v=14'
+import {soundEffect} from './music.js?v=14'
 const V=(...p)=>new T.Vector3(...p),Q=()=>new T.Quaternion(),clamp=T.MathUtils.clamp
 const $=id=>document.getElementById(id)
 const bounds=new T.Box3(),center=V()

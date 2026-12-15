@@ -1,8 +1,8 @@
 import * as T from './three.module.min.js'
-import {visitor} from './attendants.js?v=13'
-import {pendant,remember} from './jewels.js?v=13'
-import {charactersOn,reduced} from './motion.js?v=13'
-import {personHit} from './roles.js?v=13'
+import {visitor} from './attendants.js?v=14'
+import {pendant,remember} from './jewels.js?v=14'
+import {charactersOn,reduced} from './motion.js?v=14'
+import {personHit} from './roles.js?v=14'
 const V=(...a)=>new T.Vector3(...a),ease=T.MathUtils.smoothstep,pi=Math.PI
 // The guide remains on the floor while coming down the dais. Every part of
 // the presentation is interruptible, so an explorer can leave at any point.

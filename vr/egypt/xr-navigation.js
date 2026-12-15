@@ -2,7 +2,7 @@
 // Keep a stable bearing during small head motions so targets stay easy to hit.
 import * as T from './three.module.min.js'
 
-import {design,freeJewel,necklace,palette} from './jewels.js?v=13'
+import {design,freeJewel,necklace,palette} from './jewels.js?v=14'
 
 export function createNavigation(rig,{toggleSound,soundOn,action,destination,previous,next,exit,changeView,ride,viewLabel='View'}){
  const root=new T.Group(),bar=new T.Group()

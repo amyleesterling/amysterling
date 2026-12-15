@@ -1,11 +1,11 @@
 // Point at an open part of the scene. A* is only needed for a turn around
 // a stall, column or pool. Pointer motion itself only does a floor test.
 import * as T from './three.module.min.js'
-import {soundEffect} from './music.js?v=13'
+import {soundEffect} from './music.js?v=14'
 const V=(x,y,z)=>new T.Vector3(x,y,z)
 const clamp=T.MathUtils.clamp
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
-export function routes(limits,blocked,floorY,step=.29){
+export function routes(limits,blocked,floorY,step=.29,hall=false){
  const [x0,x1,z0,z1]=limits
  const cols=Math.ceil((x1-x0)/step)+1,rows=Math.ceil((z1-z0)/step)+1
  const inside=(x,z)=>x>=x0&&x<=x1&&z>=z0&&z<=z1
@@ -30,6 +30,14 @@ export function routes(limits,blocked,floorY,step=.29){
  function aim(ray,max=35){
   if(!ray)return null
   const {origin:p,direction:d}=ray
+  // In the narrow pyramid, a point a little to the side of the walkway
+  // still means "go along the hall". Stop at the next bend, even when a
+  // horizontal ray would pass above the slope.
+  const corridor=hall&&Math.abs(d.x)<.38&&Math.abs(d.z)>.706
+  const follow=k=>{
+   const z=clamp(p.z+k*d.z,z0,z1)
+   return near(0,z,.31)
+  }
   // Use the actual changing floor height for the garden stairs, dais,
   // outside approach and Great Gallery. A horizontal plane misses ramps.
   let before=.1
@@ -42,15 +50,18 @@ export function routes(limits,blocked,floorY,step=.29){
     else high=mid
    }
    const x=p.x+d.x*high,z=p.z+d.z*high
+   if(corridor)return follow(high)
    if(x<x0-.66||x>x1+.66||z<z0-1||z>z1+1)return null
    return near(clamp(x,x0,x1),clamp(z,z0,z1),.555)
   }
+  if(corridor)return follow(8)
   return null
  }
- let mask=null
+ let mask=null,maskedCount=0
  const at=id=>point(x0+id%cols*step,z0+Math.floor(id/cols)*step)
  const gridId=p=>Math.round((p.z-z0)/step)*cols+Math.round((p.x-x0)/step)
  function build(){
+  maskedCount=blocked.length
   mask=new Uint8Array(cols*rows)
   for(let i=0;i<cols*rows;i++){
    const x=x0+i%cols*step,z=z0+Math.floor(i/cols)*step
@@ -74,7 +85,7 @@ export function routes(limits,blocked,floorY,step=.29){
  function path(from,goal){
   if(!goal||!valid(goal.x,goal.z))return []
   if(clear(from,goal))return [goal]
-  if(!mask)build()
+  if(!mask||maskedCount!==blocked.length)build()
   const start=nearest(from),end=nearest(goal)
   if(start<0||end<0)return []
   const heap=[],closed=new Uint8Array(mask.length),cost=new Float32Array(mask.length).fill(Infinity),prev=new Int32Array(mask.length).fill(-1)
@@ -139,7 +150,7 @@ export function routes(limits,blocked,floorY,step=.29){
  return {valid,path,near,aim,clear}
 }
 export function footsteps(scene,limits,blocked,floorY,rig,onMove,n,reduced=()=>false){
- const map=routes(limits,blocked,floorY,n===3||n===8?.16:.29)
+ const map=routes(limits,blocked,floorY,n===3||n===8?.16:.29,n===2)
  const ring=new T.Group()
  ring.name='Walk here'
  const band=(r,R,color,opacity)=>{
@@ -199,7 +210,7 @@ export function footsteps(scene,limits,blocked,floorY,rig,onMove,n,reduced=()=>f
    }
    if(!path.length||!dt)return visible&&(!reduced()||!ring.visible)
    const p=rig.position,next=path[0],length=dist(p,next)
-   const speed=n===2?2.32:n===8||n===3?2.18:Math.min(4.65,2.02+length*.18)
+   const speed=n===2?Math.min(3.172,2.02+length*.206):n===8||n===3?2.18:Math.min(4.65,2.02+length*.18)
    const travel=Math.min(speed*dt,length)
    if(length<=travel+.001){
     p.copy(next);path.shift()

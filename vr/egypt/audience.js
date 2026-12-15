@@ -1,10 +1,10 @@
 import * as T from './three.module.min.js'
-import {masonry,patch,seedRandom,TAU,vec} from './masonry.js?v=13'
-import {curtain} from './palace.js?v=13'
-import {procession} from './gift.js?v=13'
-import {personHit} from './roles.js?v=13'
-import {visitor} from './attendants.js?v=13'
-import {object3D} from './models.js?v=13'
+import {masonry,patch,seedRandom,TAU,vec} from './masonry.js?v=14'
+import {curtain} from './palace.js?v=14'
+import {procession} from './gift.js?v=14'
+import {personHit} from './roles.js?v=14'
+import {visitor} from './attendants.js?v=14'
+import {object3D} from './models.js?v=14'
 const {sin,cos,PI}=Math
 
 // Sweep an outer layer of linen over the seated king's knees.

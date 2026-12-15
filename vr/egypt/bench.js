@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
 import {HDRLoader} from './HDRLoader.js'
-import {design,pendant,necklace,palette,freeJewel,souvenirs,beadCount} from './jewels.js?v=13'
+import {design,pendant,necklace,palette,freeJewel,souvenirs,beadCount} from './jewels.js?v=14'
 const $=id=>document.getElementById(id)
 const sheet=$('jewels'),canvas=$('strandView')
 let active=null,board,view,scene,renderer,asset,drag,selection,slot,showing=false

@@ -1,27 +1,30 @@
-import {relics,sculptures} from './relics.js?v=13'
-import {atTable} from './gallery.js?v=13'
-import {artisan} from './workshop.js?v=13'
-import {prepareModels,modelCopy,exhibit,studyModel,compact,surfaceURL} from './models.js?v=13'
-import {bakery} from './bakery.js?v=13'
-import {masonry} from './masonry.js?v=13'
-import {orchard} from './orchard.js?v=13'
-import {palace,palaceFloor} from './palace.js?v=13'
-import {createNavigation} from './xr-navigation.js?v=13'
-import {objects,calcite} from './treasures.js?v=13'
+import {relics,sculptures} from './relics.js?v=14'
+import {atTable} from './gallery.js?v=14'
+import {artisan} from './workshop.js?v=14'
+import {prepareModels,modelCopy,exhibit,studyModel,compact,surfaceURL} from './models.js?v=14'
+import {natureViews} from './arbor.js?v=14'
+import {buildChamber,chamberViews} from './chamber.js?v=14'
+import {pyramidViews,segment,steps,tiltOnPath,pyramidFloor,endPassage,buildPyramid} from './pyramid.js?v=14'
+import {bakery} from './bakery.js?v=14'
+import {masonry} from './masonry.js?v=14'
+import {orchard} from './orchard.js?v=14'
+import {palace,palaceFloor} from './palace.js?v=14'
+import {createNavigation} from './xr-navigation.js?v=14'
+import {objects,calcite} from './treasures.js?v=14'
 import {HDRLoader} from './HDRLoader.js'
-import {collect,found,medallion} from './seal.js?v=13'
-import {riverSurface} from './current.js?v=13'
-import {buildNile,ship} from './nile.js?v=13'
-import {buildVoyage,duration} from './voyage.js?v=13'
-import {pigments} from './paint.js?v=13'
-import {courtPeople} from './attendants.js?v=13'
-import {carve} from './sphinx.js?v=13'
+import {collect,found,medallion} from './seal.js?v=14'
+import {riverSurface} from './current.js?v=14'
+import {buildNile,ship} from './nile.js?v=14'
+import {buildVoyage,duration} from './voyage.js?v=14'
+import {pigments} from './paint.js?v=14'
+import {courtPeople} from './attendants.js?v=14'
+import {carve} from './sphinx.js?v=14'
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
 let masonryBatches=[],scenery=[],courtMotion,courtTime=0,lastShadow=0
-import {necklace,pendant,souvenirs} from './jewels.js?v=13'
-import {createHandling,stock} from './handling.js?v=13'
-import {biography,jobRing} from './roles.js?v=13'
+import {necklace,pendant,souvenirs} from './jewels.js?v=14'
+import {createHandling,stock} from './handling.js?v=14'
+import {biography,jobRing} from './roles.js?v=14'
 let hologram=null,selectedActor=null
 const who=id=>document.getElementById('who'+id)
 export function closeRole(){
@@ -55,12 +58,12 @@ function profile(actor){
  el.classList.toggle('left',screen.x>.035)
  el.hidden=false
 }
-import {trackedInput} from './tracked.js?v=13'
+import {trackedInput} from './tracked.js?v=14'
 let hands=null,makingLot=false,tracking=null
-import {footsteps} from './footpaths.js?v=13'
-import {soundEffect,musician} from './music.js?v=13'
+import {footsteps} from './footpaths.js?v=14'
+import {soundEffect,musician,gardenMusic} from './music.js?v=14'
 let navigator3D=null,hoveringAt=0,walked=0
-import {charactersOn,reduced,clocks} from './motion.js?v=13'
+import {charactersOn,reduced,clocks} from './motion.js?v=14'
 const timer=clocks()
 let actorTime=0
 window.addEventListener('egyptmotion',()=>{timer.reset();dirty=true})
@@ -331,11 +334,6 @@ function scribe(x,z){
  pick(x+.73,.94,z,.62,.25,.68,'Scribe’s palette','One well holds black ink made with soot. The other holds red ochre for important words and headings.')
  pick(x-.17,.93,z,.93,.2,.52,'Papyrus roll','Thin strips from the stem of the papyrus plant were layered, pressed and dried to form a writing surface.')
 }
-function lamp(x,y,z){
- rod('black',x,y+.52,z,.093,1.04,.055);rod('gold',x,y+.12,z,.18,.08,.1);rod('gold',x,y+1.06,z,.09,.15,.23)
- oval('fire',x,y+1.22,z,.05,.14,.05);light(x,y+1.4,z,6,4);ao(x,y,z,.75,.75)
- pick(x,y+.67,z,.44,1.4,.44,'Light in the dark','These lamps are visitor lighting for the time machine. The pyramid did not have windows to light the way.')
-}
 let sunset,skyTint
 function desertSky(){
  skyTint={value:0}
@@ -549,83 +547,43 @@ function plateau(){
  pick(0,4,-21,16,8,52,'A stone lion','Head to tail, the Sphinx and its extended forelegs measure about 73 metres. The rock layers wear away at different rates.')
 }
 
+let leading=false,walkStatus=''
+function passageStatus(force=false){
+ if(stop!==2)return
+ const id=segment(rig.position.z)
+ const moving=!!navigator3D?.walking
+ const key=id+'-'+moving
+ if(walkStatus===key&&!force)return
+ walkStatus=key
+ if(!moving)leading=false
+ window.dispatchEvent(new CustomEvent('egypt-path',{detail:{...steps[id],moving}}))
+}
+export function walkPyramid(){
+ if(stop!==2||!navigator3D)return
+ if(navigator3D.walking){navigator3D.cancel();passageStatus();dirty=true;return}
+ const p=rig.position,z=steps[segment(p.z)].to
+ if(inVR())rig.rotation.y=0
+ else{yaw=0;pitch=tiltOnPath(p.z)}
+ leading=true
+ navigator3D.go(new T.Vector3(0,floorY(z),z),inVR()||reduced())
+ passageStatus(true);dirty=true
+}
 function gallery(){
- const a=Math.atan(.5),len=46.7,h=len*Math.sin(a),d=len*Math.cos(a)
- exitZone=({z})=>z < -d+1.1
- limits=[-.29,.29,-d+.6,-.6];floorY=z=>-z*.5
- box('stone',0,h/2-.16,-d/2,2.15,.32,len,0,a)
- for(let s of [-1,1]){
- box('rock',s*.8,h/2+.25,-d/2,.56,.59,len,0,a)
- for(let j=0;j<8;j++){
- let bottom=j===0?0:2.3+(j-1)*.9,th=j===0?2.3:.9
- box('rock',s*(1.33-j*.078),h/2+bottom+th/2,-d/2,.56,th*1.13,len,0,a)
- }
- }
- box('rock',0,h/2+8.74,-d/2,2,.36,len,0,a)
- box('rock',0,4,.12,3,10,.29);box('rock',0,h+4,-d,3,10,.25)
- for(let j=0;j<6;j++){let z=-4-j*7;lamp(.76*(j%2?1:-1),-z*.5+.55,z)}
- light(0,3,-2,14);light(0,8,-8,24);pitch=.43
+ exitZone=({z})=>z<endPassage+.411
+ limits=[-1.19,1.19,endPassage,102.31]
+ floorY=pyramidFloor
+ leading=false;walkStatus=''
+ courtMotion=buildPyramid(scene,{texture,block,ao,pick,desertSky})
 }
 function king(){
- limits=[-4.86,4.86,-2.26,2.26]
- for(let s of [-1,1]){
- box('granite',s*5.5,2.9,0,.5,5.8,5.3);box('granite',0,2.9,s*2.85,11,5.8,.5)
+ limits=[-4.86,4.86,-2.267,7.688]
+ const retrace=()=>{
+  if(stop!==3||!exitZone)return
+  exitZone=null;walk=0;keys.clear();navigator3D?.cancel()
+  window.dispatchEvent(new Event('egypt-retrace'))
  }
- box('floor',0,-.12,0,11,.24,5.4);for(let j=0;j<9;j++)box('granite',j*1.17-4.68,6,0,1.16,.4,5.6)
- for(let a of [-1,1]){
- box('granite',-3.85+a*.42,.53,0,.14,1.06,2.28);box('granite',-3.85,.53,a*1.06,.8,1.06,.16)
- lamp(-3.25,0,a*1.84)
- }
- box('black',-3.85,.09,0,.86,.18,2.08);block(-3.85,0,1,2.28);ao(-3.85,0,0,2,3.7)
- light(-2.1,2.7,.4,16,6,0xffd7a0)
- pick(-3.85,.6,0,1.05,1.2,2.3,'Khufu’s coffer','A granite chest still stands at the west end of the chamber. No mummy of Khufu was found in it. Precious burial goods may once have been here, but no inventory survives. The royal objects on the side display are examples from the period.')
- // The museum display is deliberately separate from the original coffer.
- table(2.45,-2.03,3.55)
- treasures.vessel(1.16,.85,-2.13,.62,'honey',1)
- treasures.vessel(1.6,.85,-2.18,.382)
- treasures.vessel(1.52,.85,-1.84,.137,'bronze',2)
- treasures.ewer(3.52,.85,-2.19)
- treasures.vessel(3.91,.85,-2.12,.55,'glaze',1)
- treasures.cuffs(3.31,.85,-1.8)
- treasures.vessel(3.74,.85,-1.81,.135,'honey',3)
- box('blue',2.52,1.09,-2.05,1.14,.48,.6)
- box('gold',2.52,1.37,-2.05,1.2,.08,.64)
- for(const x of [2.03,2.52,3.01])box('gold',x,1.1,-1.74,.06,.48,.025)
- // Two panels of geometric inlay, rosettes and knob fasteners.
- for(const s of [-1,1]){
-  const cx=2.52+.244*s
-  box('lapis',cx,1.09,-1.744,.417,.386,.024)
-  for(const h of [.923,1.257]){
-   box('electrum',cx,h,-1.721,.427,.052,.018)
-   for(let i=0;i<13;i++)box(['glaze','carnelian','oat'][i%3],cx+(i-6)*.032,h,-1.708,.026,.031,.009)
-  }
-  for(let i=0;i<14;i++){
-   const a=i*PI/7
-   oval(i%2?'glaze':'electrum',cx+.075*Math.cos(a),1.09+.075*Math.sin(a),-1.711,.043,.013,.012,0,a)
-  }
-  ring('electrum',cx,1.09,-1.707,.126,.006,true)
-  oval('electrum',cx,1.09,-1.696,.043,.043,.02)
-  oval('carnelian',cx,1.09,-1.679,.025,.025,.012)
-  box('wood',2.52+s*.563,1.097,-2.05,.035,.491,.614)
- }
- for(let j=0;j<26;j++)box(j%2?'lapis':'carnelian',1.96+.045*j,1.37,-1.727,.038,.028,.011)
- for(let j=0;j<3;j++)box('electrum',2.03+j*.49,1.415,-2.05,.038,.018,.619)
- oval('electrum',2.52,1.247,-1.694,.034,.033,.029)
- pick(2.52,1.16,-2.05,1.2,.65,.65,'A possible burial gift','Gilded furniture and boxes were found in the nearby tomb of Queen Hetepheres I. This imagined chest shows what a royal burial could include. It was not found in Khufu’s chamber.')
- panelText('BURIAL GIFTS   /   RECONSTRUCTION',2.44,1.97,-2.54,2.66,.46)
- light(2.45,2.32,-1.18,8,4)
- panelText('MUMMY MODELS',-1.1,3.14,-2.53,1.85,.37)
- for(let i=0;i<2;i++){
- let x=-1.7+i*1.22,z=-2.04
- box('black',x,.13,z,.87,.26,.8);box('sky',x,.265,z,.82,.012,.75)
- oval('linen',x,1.89,z,.158,.2,.178)
- for(let j=0;j<28;j++){let r=.13+.13*Math.sin(j/28*2.35);oval('linen',x,.32+j*.051,z,r,.079,r*.82,0,Math.sin(j)*.065)}
- for(let j of [10,20,21])oval('gold',x,.32+j*.051,z,.26,.043,.215)
- block(x,z,.85,.78);pick(x,1.14,z,.65,2.04,.58,'Linen mummy model','This is a time-machine reconstruction of a wrapped burial. These two models were never found in this chamber.')
- }
- light(-1,2,-1.39,9,5,0x9bdcff);light(2,2,1,19)
- panelText('𓏏   𓈖   𓇳   𓋹',-1.1,2.59,-2.53,2.6,.59,true)
- pick(-1.1,2.59,-2.5,2.65,.6,.1,'Projected signs','The first sign is a loaf of bread. This is a projected sign chart. Khufu’s chamber walls were left plain.')
+ exitZone=({z})=>{if(z>6.752)retrace();return false}
+ courtMotion=buildChamber(scene,{texture,pick,block,blocked,ao,shade,stock,panelText,retrace})
 }
 function palm(x,z,base=0,height=4.2+rand()*2.55){
  const h=base+height
@@ -1003,12 +961,13 @@ export function rideControls(label,destination,message){
 }
 export function pauseRiver(value){paused=value;dirty=true}
 const angles={
+ 2:pyramidViews,
  7:[[0,2.42,0,-.116],[0,2.42,0,-.254],[0,2.42,0,-.159],[.01,3.932,-.525,-.337],[-2.061,2.636,2.154,-.195],[7.27,4.96,.42,-.177]],
  9:[[0,-1.28,0,-.105],[.806,-2.256,-.378,-.324],[-3.32,-2.695,.178,-.307],[2.02,-3.17,-.691,-.329]],
  8:[[0,-1.25,0,-.066],[.21,-3.72,-.675,-.695],[-1.63,-2.88,.62,-.458],[0,-15.78,0,.204]],
- 6:[[0,-7,0,.13],[-5.01,-11.82,0,-.57],[4.08,-11.59,-.49,-.385],[0,2.14,PI,-.112],[-2.51,22.14,PI-1.109,.009],[-5.02,-19.22,0,-.486],[-4.25,-30.42,.054,-.194],[-.13,89.33,PI,.056]],
+ 6:[[0,-7,0,.13],[-5.01,-11.82,0,-.57],[4.08,-11.59,-.49,-.385],[0,2.14,PI,-.112],[-2.51,22.14,PI-1.109,.009],[-5.02,-19.22,0,-.486],[-4.25,-30.42,.054,-.194],[-.13,89.33,PI,.056],null,...natureViews],
  5:[[0,-39.38,0,.039],[.136,-44.02,.079,.035],[2.76,-42.32,.678,.022],[0,-39.38,0,.039],[1.428,-43.385,.085,.037],[-2.392,-41.571,.296,.008],[2.392,-41.571,-.296,.008]],
- 3:[[1.92,.15,1.54,-.06],[2.36,1.52,-.046,-.144],[-1.06,1.02,0,.033]]
+ 3:chamberViews
 }
 let stop=0
 export function lookAtStop(n,i){
@@ -1017,10 +976,16 @@ export function lookAtStop(n,i){
  closeRole();hands?.release(true);navigator3D?.cancel()
  if(!angles[n]?.[i])return
  if(stop===9)courtMotion?.demo?.stop()
+ if(n===3){courtMotion.show(i!==5);renderer.shadowMap.needsUpdate=true}
  const portrait=cam.aspect<.85
- const [x,z,a,b]=n===5&&i===0&&portrait?[0,-34.864,0,.097]:n===5&&i===4&&portrait?[1.356,-43.631,.144,.04]:angles[n][i]
+ const portraitSpots={
+  3:{0:[-.406,.876,1.343,-.186],2:[-1.874,.661,0,-.127]},
+  5:{0:[0,-34.864,0,.097],4:[1.356,-43.631,.144,.04]}
+ }
+ const [x,z,a,b]=portrait&&portraitSpots[n]?.[i]||angles[n][i]
  viewIndex=i;yaw=a;pitch=b;rig.position.set(x,floorY(z),z);rig.rotation.y=inVR()?a:0
  walk=0;keys.clear();drag=null;lens();dirty=true
+ if(n===2)passageStatus(true)
 }
 export function bakeAction(action){
  if(stop!==9||!courtMotion?.demo)return
@@ -1051,6 +1016,7 @@ export function visitTreasure(index){
 function lens(){
  const portrait=cam.aspect<.85
  cam.fov=mode==='sphinx'?(viewIndex===0?(portrait?41:30):viewIndex===-1?(portrait?39:34):viewIndex===1?(portrait?63:52):viewIndex===3?(portrait?83:65):portrait?79:66):(portrait?79:66)
+ if(stop===2)cam.fov=portrait?83:71
  if(stop===10&&portrait)cam.fov=87
  if(stop===5)cam.fov=viewIndex===1?(portrait?46:36):viewIndex===2?(portrait?69:49):viewIndex===4?(portrait?64:37):(viewIndex===5||viewIndex===6)?(portrait?61:42):(portrait?84:54)
  if(stop===7)cam.fov=portrait?[72,64,83,72,64,76][viewIndex]:[57,46,72,62,46,60][viewIndex]
@@ -1058,9 +1024,9 @@ function lens(){
  if(stop===9)cam.fov=viewIndex===0?(portrait?67:52):viewIndex===1?(portrait?67:50):portrait?78:58
  if(stop===9&&courtMotion?.demo?.active)cam.fov=portrait?60:48
  if(stop===8)cam.fov=viewIndex===0?(portrait?78:65):viewIndex===2?(portrait?87:48):65
- if(stop===6)cam.fov=viewIndex===0?(portrait?76:62):viewIndex===1?(portrait?87:45):viewIndex===3?(portrait?82:58):viewIndex===5?(portrait?90:45):63
+ if(stop===6)cam.fov=viewIndex===0?(portrait?76:62):viewIndex===1?(portrait?87:45):viewIndex===3?(portrait?82:58):viewIndex===5?(portrait?90:45):viewIndex===10?(portrait?77:51):viewIndex===9?(portrait?84:64):63
  if(viewIndex===-2)cam.fov=portrait?71:45
- if(stop===3&&viewIndex)cam.fov=portrait?84:68
+ if(stop===3)cam.fov=portrait?[83,88,87,80,88,85][viewIndex]:[55,54,55,63,55,61][viewIndex]
  cam.updateProjectionMatrix()
 }
 function resize(){
@@ -1068,7 +1034,11 @@ function resize(){
  renderer.setSize(innerWidth,innerHeight);hands?.resize();dirty=true
 }
 function takingStep(){
- if(stop===5&&viewIndex!==0||stop===6&&[-2,1,2,5,6].includes(viewIndex)||stop===8&&viewIndex!==0||stop===7&&viewIndex!==0||stop===3&&viewIndex!==0||stop===9&&viewIndex!==0){
+ if(stop===2){
+  if(!inVR()&&leading)pitch=T.MathUtils.lerp(pitch,tiltOnPath(rig.position.z),reduced()?1:.24)
+  passageStatus()
+ }
+ if(stop===5&&viewIndex!==0||stop===6&&[-2,1,2,5,6,9,10].includes(viewIndex)||stop===8&&viewIndex!==0||stop===7&&viewIndex!==0||stop===3&&viewIndex!==0||stop===9&&viewIndex!==0){
   viewIndex=0;lens()
  }
  if(!inVR()&&pitch<-.52)pitch=-.278
@@ -1106,7 +1076,9 @@ function choose(){
  const hit=nearest(ray)
  const dest=canWalk()&&navigator3D.map.aim(ray.ray,stop===2?44:35)
  if(dest&&(!hit||ray.ray.origin.distanceTo(dest)<hit.distance-.05)){
+  if(stop===2&&!inVR()&&Math.cos(yaw)>.948&&!reduced())leading=true
   if(navigator3D.go(dest,inVR()||reduced())){dirty=true;return}
+  if(stop===2)passageStatus()
  }
  if(hit){
   const {fn,title,desc,relic,goods,person}=hit.object.userData
@@ -1152,8 +1124,8 @@ function clearXR(){
  xrMenu?.dispose();xrMenu=null
 }
 function setupXR(n,options){
- const views={7:['Bank','Crocodile','Sail','Reeds','Flute player','Quiet shore'],3:['Coffer','Gifts','Mummies'],4:viewpoints.map(v=>v[0]),
-  5:['Court','King','Throne','Queen','Guards','Red guard'],6:['Courtyard','Treasures','Scribe','Garden','Fountains','Senet','Harp','River view','150 treasures'],8:['Street','Bread','Pottery','Gate'],9:['Baker','Wheat','Grinding','Ovens']}
+ const views={7:['Bank','Crocodile','Sail','Reeds','Flute player','Quiet shore'],3:['Coffer','Gifts','Mummies','Door','Jewels','Plain room'],4:viewpoints.map(v=>v[0]),
+  5:['Court','King','Throne','Queen','Guards','Red guard'],6:['Courtyard','Treasures','Scribe','Garden','Fountains','Senet','Harp','River view','150 treasures','Grape arbor','Animals'],8:['Street','Bread','Pottery','Gate'],9:['Baker','Wheat','Grinding','Ovens']}
  const changeView=views[n]&&(()=>{
   if(n===9&&courtMotion?.demo?.active&&!courtMotion.demo.finished){bakeAction('next');return}
   const ordered=n===5?[0,1,2,4,5,6]:n===7?[0,3,4,5]:views[n].map((_,i)=>i)
@@ -1163,7 +1135,7 @@ function setupXR(n,options){
   else lookAtStop(n,ordered[i])
   xrMenu.message(views[n][n===7?ordered[i]:i])
  })
- xrMenu=createNavigation(rig,{...options,next:advance,changeView:n===12?options.ride.toggle:n===10?options.replay:n===1?options.worlds:changeView,viewLabel:n===10?'Play again':n===1?'More VR':'View'})
+ xrMenu=createNavigation(rig,{...options,next:advance,changeView:n===2?walkPyramid:n===12?options.ride.toggle:n===10?options.replay:n===1?options.worlds:changeView,viewLabel:n===2?'Walk':n===10?'Play again':n===1?'More VR':'View'})
 }
 function init(){
  renderer=new T.WebGLRenderer({antialias:true,alpha:false})
@@ -1175,7 +1147,7 @@ function init(){
  let tap=null
  hands=createHandling({rig,cam,texture,dirty:()=>{dirty=true;renderer.shadowMap.needsUpdate=true},showInfo:(a,b,c)=>inspect(a,b,c),cancelWalk:()=>{walk=0;keys.clear();navigator3D?.cancel()},inVR,items:()=>items,notify:t=>xrMenu?.message(t)})
  canvas.onwheel=e=>hands.wheel(e)
- canvas.onpointerdown=e=>{tap=null;canvas.setPointerCapture(e.pointerId);if(hands.pointerDown(e))return;navigator3D?.cancel();drag=[e.clientX,e.clientY,yaw,pitch];previewStep(e.clientX,e.clientY)}
+ canvas.onpointerdown=e=>{tap=null;canvas.setPointerCapture(e.pointerId);if(hands.pointerDown(e))return;navigator3D?.cancel();if(stop===2)passageStatus();drag=[e.clientX,e.clientY,yaw,pitch];previewStep(e.clientX,e.clientY)}
  canvas.onpointerleave=()=>{if(navigator3D?.preview(null))dirty=true}
  canvas.onpointermove=e=>{
  if(hands.pointerMove(e))return
@@ -1235,6 +1207,13 @@ function travel(dx,dz){
  const x=p.x,z=p.z
  for(let i=0;i<n;i++){if(valid(p.x+dx/n,p.z))p.x+=dx/n;if(valid(p.x,p.z+dz/n))p.z+=dz/n}
  p.y=floorY(p.z);dirty=true
+ if(stop===2){
+  if(!inVR()&&!reduced()&&Math.abs(Math.cos(yaw))>.973&&z!==p.z){
+   const tilt=Math.sign(Math.cos(yaw))*tiltOnPath(p.z)
+   pitch=T.MathUtils.lerp(pitch,tilt,Math.min(1,Math.abs(z-p.z)*.653))
+  }
+  passageStatus()
+ }
  walked+=Math.hypot(x-p.x,z-p.z)
  if(walked>.68){walked=0;soundEffect('step')}
  if(exitZone?.(p)){exitZone=null;walk=0;keys.clear();advance()}
@@ -1246,11 +1225,11 @@ function frame(t){
  if(selectedActor&&!reduced()&&clear){hologram.rotation.y=t*.0013;dirty=true}
  if(clear&&navigator3D?.step(Math.min(.24,elapsed),performance.now()))dirty=true
  const moored=stop===12&&(riverTime>=duration||riverTime===0)
- const live=clear&&charactersOn()&&(courtMotion||river&&(!paused||moored))
+ const live=clear&&charactersOn()&&(courtMotion&&!courtMotion.static||river&&(!paused||moored))
  const clock=timer.step(t,clear,live,!!courtMotion&&!reduced())
  actorTime=clock.cast
  courtTime=clock.ambient
- if(courtMotion&&!document.hidden&&(dirty||inVR()||clear&&(live||!reduced()||courtMotion.demo?.playing)&&t-lastDraw>=40)){
+ if(courtMotion&&!document.hidden&&(dirty||inVR()||clear&&!courtMotion.static&&(live||!reduced()||courtMotion.demo?.playing)&&t-lastDraw>=40)){
   courtMotion.update(courtTime,rig.position,renderer,dirty,actorTime,clear?Math.min(.44,(t-lastDraw)*.001):0);lastDraw=t;dirty=true
  }
  if(stop===12&&(dirty||(!paused||live)&&t-lastShadow>230)){
@@ -1273,6 +1252,7 @@ function frame(t){
   river.reflect(renderer,cam,dirty,riverTime);dirty=true
  }
  if(dirty||inVR()){
+  if(stop===6)gardenMusic(rig.position.z)
   if(stop===6||stop===5)musician(Math.hypot(rig.position.x+4.09,rig.position.z+33.35))
   if(stop===7)musician(Math.hypot(rig.position.x+4.62,rig.position.z-4.36))
   for(const prop of scenery)prop.setDetail(prop.position.distanceTo(rig.position)<(prop.name==='throne'?11:compact?6.5:9.5))
@@ -1314,7 +1294,7 @@ export async function show(n,img,next,note,options){
  if(scene){scene.remove(rig);scene.traverse(o=>{if(o.userData.sharedAsset){o.skeleton?.dispose();return}if(o.isInstancedMesh)o.dispose();o.geometry?.dispose();o.shadow?.dispose();if(o.material&&!Object.values(cache).includes(o.material)){if(!Object.values(cache).includes(o.material.map))o.material.map?.dispose();o.material.dispose()}})}
  releaseModels()
  navigator3D=null;exitZone=null;scene=new T.Scene();scene.add(rig);seed=16;blocked=[];items=[];limits=[-1,1,-1,1];floorY=()=>0;portal=null;drag=null;walk=0;keys.clear()
- const lit=[3,5,6,7,8,9,12].includes(n)
+ const lit=[2,3,5,6,7,8,9,12].includes(n)
  renderer.toneMapping=lit?T.ACESFilmicToneMapping:T.NoToneMapping
  renderer.toneMappingExposure=n===3?1.24:n===6||n===5?1.02:.91
  if(lit)reflections(scene)
