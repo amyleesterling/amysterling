@@ -20,7 +20,7 @@ export const REGION_COLORS = {
   nerve_cord: "#8fe38a",
   mushroom_body: "#ff9ecb",
   central_complex: "#ffd166",
-  optic_lobe: "#7be0ff",
+  optic_lobe: "#74e0ae",
   vertical_lobe: "#c9a2ff",
   hindbrain: "#3fb6b0",
   cerebellum: "#c9a2ff",
