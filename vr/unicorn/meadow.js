@@ -1,35 +1,30 @@
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js';
-import {herd} from './herd.js';
+import {kingdom} from './kingdom.js?v=valley2';
+import {herd} from './herd.js?v=valley2';
 import {loadMeshyUnicorn} from './meshy-unicorn.js?v=vale1';
-import {raspberry} from './raspberry.js?v=vale1';
+import {raspberry} from './raspberry.js?v=valley2';
 import {offerVR} from '../enter.js';
 
+import {places,friends} from "./atlas.js";
+import {chimes} from "./chimes.js";
+import {habitat,flight,landing} from "./habitats.js";
+import {V,texture} from "../cretaceous/field.js";
+const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
 const $=s=>document.querySelector(s),canvas=$('canvas'),scene=new T.Scene();
-const r=new T.WebGLRenderer({canvas,antialias:true});
-r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+const r=new T.WebGLRenderer({canvas,antialias:!low});
+r.shadowMap.enabled=!low;r.shadowMap.type=T.PCFSoftShadowMap;
 r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.18;
 const eye=new T.PerspectiveCamera(55,1,.035,400),observer=new T.Group();
 scene.add(observer);observer.add(eye);
 const {clamp,damp}=T.MathUtils;
 let focus=-30,notice=0,yaw=0,pitch=.07,paint=false,drag,t=0,night=0,dark=false;
-let selected=Number(new URLSearchParams(location.search).get('friend')==='coco');
-const names=['Raspberry','Coco'];
 function resize(){
  if(r.xr.isPresenting)return;
- r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.setSize(innerWidth,innerHeight);
+ r.setPixelRatio(Math.min(devicePixelRatio,low?1.22:1.5));r.setSize(innerWidth,innerHeight);
  eye.aspect=innerWidth/innerHeight;eye.fov=eye.aspect<.82?64:45;eye.updateProjectionMatrix();
 }
 resize();addEventListener('resize',resize);
-function message(s){$('p').textContent=s}
-$('#light').onclick=()=>{dark=!dark;$('#light').textContent=dark?'Daylight':'Moonlight'};
-function center(){yaw=0;pitch=.07;focus=-30;notice=0;paint=false;$('#paint').setAttribute('aria-pressed',false)}
-$('#reset').onclick=center;
-$('#paint').onclick=()=>{
- paint=!paint;$('#paint').setAttribute('aria-pressed',paint);
- message(paint?'Drag to draw an aurora. Tap Paint light again to look around.':'Drag to look around. Tap your unicorn for a greeting.');
-};
 
 // Pool luminous dots so a long painting session never grows the scene graph.
 const dots=600,xyz=new Float32Array(dots*3),colors=new Float32Array(dots*3),birth=new Float32Array(dots).fill(-20);
@@ -53,121 +48,338 @@ function fade(dt){
  }
  paths.attributes.position.needsUpdate=paths.attributes.color.needsUpdate=true;
 }
-async function setup(){
- const loader=new GLTFLoader(),textures=new T.TextureLoader();
- const [rasp,friend,...maps]=await Promise.all([raspberry(loader),loadMeshyUnicorn('assets/coco.glb'),
-   ...['assets/kingdom.webp','../cretaceous/assets/moonrise.png','assets/grass.webp'].map(url=>textures.loadAsync(url))]);
- maps.forEach(m=>m.colorSpace=T.SRGBColorSpace);
- const animate=kingdom(scene,...maps),pair=herd(scene,rasp,friend);
- const target=new T.Vector3(),dir=new T.Vector3(),palm=new T.Vector3();
- function pick(id){
-   selected=id;$('#switch').textContent='Pick '+names[1-id];
-   message(names[id]+' selected · Drag to orbit or tap either unicorn.');
-   notice=t+3;
- }
- function act(kind){
-   pair.action(kind,selected,t);
-   focus=kind==='jump'?-30:t;
-   notice=t+3.5;
-   const name=names[selected];
-   message(kind==='greet'?name+' says hello!':kind==='jump'?name+' · Cloud leap':'An apple for '+name+'!');
- }
- pick(selected);
- $('#switch').onclick=()=>{pick(1-selected);act('greet')};
- $('#call').onclick=()=>act('greet');
- $('#eat').onclick=()=>act('eat');
- $('#jump').onclick=()=>act('jump');
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch];if(paint)draw(e)};
- canvas.onpointermove=e=>{
-   if(!drag)return;
-   if(paint){draw(e);return}
-   yaw=drag[2]+(e.clientX-drag[0])*.005;pitch=clamp(drag[3]+(e.clientY-drag[1])*.004,-.09,.68);
- };
- canvas.onpointerup=e=>{
-   if(drag&&!paint&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<8){
-     aim(e);
-     const hit=ray.intersectObjects([...rasp.meshes,...friend.meshes])[0];
-     if(hit){pick(Number(friend.meshes.includes(hit.object)));act('greet')}
+const loader=new GLTFLoader(),textures=new T.TextureLoader(),sound=chimes(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const atlas=$('#atlas'),names=Object.keys(places),keys=new Set(),pointers=new Map();
+const target=V(),look=V(),spot=V(),step=V(),forward=V(),head=V(),aimPoint=V(),focusPoint=V();
+const params=new URLSearchParams(location.search);
+let selected=0,place,pair,world,animate,detail,busy=false,zoom=0,lens=1,walk=false,ride=false,fly=-40,found=false;
+try{found=localStorage.getItem('vale.daisy')==='yes'}catch{}
+const current=()=>pair.friends[selected];
+const art=k=>k==='meadow'?'kingdom':k;
+const xr=()=>r.xr.isPresenting;
+function message(s,seconds=4){$('p').textContent=s;notice=t+seconds}
+function idle(){
+ if(!pair||busy||paint)return;
+ const f=current();
+ message(walk?'Drag to turn · Tap a spot to travel · Recenter to return':ride?'Drag to look around · Choose Dismount to return':place==='grove'&&!found?'Look for two little ears behind the pink flowers.':f.spec.name+' · Tap a friend or the ground. Drag to look around.',Infinity);
+}
+function labels(){
+ if(!pair)return;
+ const f=current(),other=pair.friends[1-selected];
+ $('#switch').hidden=!other;
+ $('#switch').textContent=other?.hidden?'Find foal':'Pick '+(other?.id==='raspberry'?'Raspberry':other?.spec.name||'');
+ $('#eat').textContent='Feed '+f.spec.food;
+ $('#jump').textContent=place==='lagoon'?'Dolphin leap':'Cloud leap';
+ $('#ride').hidden=!!f.spec.baby||f.id==='coco';
+ for(const id of ['call','pet','eat','jump'])$('#'+id).hidden=ride&&place==='sky';
+ $('#ride').textContent=ride?'Dismount':place==='sky'?'Fly with Lark':place==='lagoon'?'Swim along':'Ride';
+ $('#ride').setAttribute('aria-pressed',ride);
+ $('#name').textContent=f.spec.name+'  ·  '+f.spec.breed;
+ $('#about').textContent=f.spec.trait+'. Loves '+(({berry:'berries',peach:'peaches',mango:'mangoes'})[f.spec.food]||f.spec.food+'s')+'. A gentle pat '+f.spec.spell+'.';
+ if(other&&!other.hidden&&pair.bond>0)$('#about').textContent+=' '+(pair.bond>=2?'Best friends with ':'Getting to know ')+other.spec.name+'.';
+ $('#meet').hidden=!other||other.hidden;$('#play').textContent=other&&!other.hidden?'Play tag':'Gallop';
+ $('#light').textContent=dark?'Daylight':'Moonlight';
+ $('h1').textContent=places[place].name;
+ for(const b of $('#routes').children)b.setAttribute('aria-current',b.dataset.place===place);
+}
+function center(){
+ yaw=0;pitch=.07;focus=-30;notice=0;paint=walk=ride=false;fly=-40;zoom=0;lens=1;
+ $('#paint').setAttribute('aria-pressed',false);labels();
+}
+function pick(i){
+ if(ride)center();
+ selected=i;
+ if(current().hidden){
+   found=true;try{localStorage.setItem('vale.daisy','yes')}catch{}
+   pair.action('find',i,t);message('You found Thistledown! Briar is her mum.');focus=t;
+ }else message(current().spec.name+' · '+current().spec.trait+'.');
+ labels();
+}
+function act(kind){
+ if(!pair||busy)return;
+ if(ride&&place==='sky')center();
+ if(kind==='meet'||kind==='play')center();
+ pair.action(kind,selected,t);focus=['jump','play','meet'].includes(kind)?-30:t;
+ const {name,food,spell}=current().spec;
+ message({greet:name+' says hello!',eat:(/^[aeiou]/.test(food)?'An ':'A ')+food+' for '+name+'!',pet:name+' '+spell+'!',jump:name+' takes off!',play:'Off they go!',meet:place==='grove'?'A little nuzzle for Thistledown.':'A nose-to-nose hello.'}[kind]);
+}
+function dispose(group){
+ if(!group)return;
+ const unique=new Set();
+ group.traverse(o=>{
+   unique.add(o.geometry);unique.add(o.skeleton);unique.add(o.shadow);
+   if(o.isInstancedMesh)unique.add(o);
+   if(o.material){
+     unique.add(o.material);
+     for(const v of Object.values(o.material))if(v?.isTexture)unique.add(v);
+     for(const u of Object.values(o.material.uniforms||{}))if(u.value?.isTexture)unique.add(u.value);
    }
-   drag=null;
- };
- canvas.onlostpointercapture=()=>drag=null;
- const hands=[],held=new Set();
- function pointAtFriend(controller){
-   controller.getWorldPosition(point);dir.set(0,0,-1).transformDirection(controller.matrixWorld);
-   ray.set(point,dir);
-   const hit=ray.intersectObjects([...rasp.meshes,...friend.meshes])[0];
-   if(hit)pick(Number(friend.meshes.includes(hit.object)));
+ });
+ for(const resource of unique)resource?.dispose?.();
+ group.removeFromParent();
+}
+async function visit(key,friend){
+ if(busy||!Object.hasOwn(places,key))return;
+ if(place===key){center();return}
+ busy=true;atlas.close();keys.clear();pointers.clear();drag=null;
+ const next=new T.Group(),data=places[key],ids=data.residents;
+ $('nav').hidden=true;message('Travelling to '+data.name+'…',Infinity);
+ try{
+   const [ponies,day,moon,grass,tree,rocks,gem]=await Promise.all([
+     Promise.all(ids.map(id=>id==='coco'?loadMeshyUnicorn('assets/coco.glb'):raspberry(loader,id))),
+     textures.loadAsync('assets/'+art(key)+'.webp'),
+     ['meadow','sky'].includes(key)?textures.loadAsync('../cretaceous/assets/moonrise.png'):null,
+     textures.loadAsync(key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
+     key==='grove'?loader.loadAsync('../nursery/assets/magnolia.glb'):null,
+     ['grove','sky'].includes(key)?loader.loadAsync('../nursery/assets/rock_moss_set_01.glb'):null,
+     ['grotto','sky'].includes(key)?textures.loadAsync('assets/gem.webp'):null
+   ]);
+   for(const tex of [day,moon,grass])if(tex)tex.colorSpace=T.SRGBColorSpace;
+   const land=kingdom(next,day,moon||day,grass,key,low||xr());
+   const extras=habitat(next,key,tree,rocks,gem,grass);
+   const residents=herd(next,ponies,ids,sound,found);
+   dispose(world);scene.add(next);scene.fog=next.fog||null;
+   world=next;place=key;pair=residents;animate=land;detail=extras;
+   selected=Math.max(0,ids.indexOf(friend));if(current().hidden)selected=0;
+   t=0;birth.fill(-20);center();dark=!!data.night;night=Number(dark);labels();
+   pair.tick(0,0,V(0,1.5,2),night);focusPoint.copy(current().pivot.position);
+   if(xr())observer.position.set(0,1.45,0);lastPet=-4;
+   $('nav').hidden=false;message(data.note);
+   history.replaceState(null,'','?place='+key+(friend?'&friend='+encodeURIComponent(friend):''));
+   updateBoard();sound.sing(current().pivot.position,current().spec.pitch);
+ }catch(e){
+   console.error(e);dispose(next);$('nav').hidden=!pair;
+   message('Cannot reach '+data.name+'. ',Infinity);
+   const retry=document.createElement('button');retry.textContent='Try again';retry.onclick=()=>visit(key,friend);$('p').append(retry);
+ }finally{busy=false}
+}
+for(const [key,data] of Object.entries(places)){
+ const b=document.createElement('button');b.dataset.place=key;b.style.setProperty('--art','url(assets/'+art(key)+'.webp)');
+ b.innerHTML='<span><b>'+data.name+'</b><em>'+data.residents.map(id=>id==='thistle'?'a hidden foal':friends[id].name).join(' &amp; ')+'</em></span>';
+ b.onclick=()=>{atlas.close();visit(key)};$('#routes').append(b);
+}
+$('#map').onclick=()=>{if(pair&&!busy){labels();atlas.showModal()}};
+$('#light').onclick=()=>{dark=!dark;labels()};
+$('#audio').onclick=()=>$('#audio').setAttribute('aria-pressed',sound.toggle());
+addEventListener('pointerdown',sound.unlock);addEventListener('keydown',sound.unlock);
+$('#reset').onclick=center;
+$('#paint').onclick=()=>{
+ paint=!paint;$('#paint').setAttribute('aria-pressed',paint);
+ if(paint)message('Draw a ribbon of light. Tap Paint light again to turn.',Infinity);else idle();
+};
+$('#switch').onclick=()=>{const reveal=pair.friends[1-selected].hidden;pick(1-selected);if(!reveal)act('greet')};
+for(const [button,kind] of Object.entries({call:'greet',eat:'eat',pet:'pet',jump:'jump',play:'play',meet:'meet'})){
+ $('#'+button).onclick=()=>{atlas.close();act(kind)};
+}
+$('#ride').onclick=()=>{
+ if(ride){center();return}
+ center();ride=true;pitch=.13;labels();idle();
+ if(place==='sky')fly=t;
+};
+function go(p){
+ if(xr()){
+   r.xr.getCamera().getWorldPosition(head);
+   observer.position.x+=p.x-head.x;observer.position.z+=p.z-head.z;observer.position.y=1.45+p.y;
+ }else{
+   walk=true;ride=false;fly=-40;pitch=0;spot.copy(p);lens=1;labels();idle();
  }
- let lastPinch=-10;
- for(let i=0;i<2;i++){
-   const hand=r.xr.getHand(i),control=r.xr.getController(i);
-   observer.add(hand,control);hands.push(hand);
-   control.addEventListener('selectstart',()=>{
-     held.add(control);pointAtFriend(control);
-     if(t-lastPinch>.3)act('greet');
-   });
-   control.addEventListener('squeeze',()=>{pointAtFriend(control);act('jump')});
-   for(const name of ['selectend','disconnected'])control.addEventListener(name,()=>held.delete(control));
-   hand.addEventListener('pinchstart',()=>{lastPinch=t;pointAtFriend(control);act('eat')});
+}
+const floorPt=V();
+function ground(ray){
+ // Sample along the ray so a raised walkway is hit before the ground behind it.
+ for(let d=.4;d<34;d+=.12){
+   ray.at(d,floorPt);const y=landing(floorPt.x,floorPt.z,place==='sky');
+   if(y!==null&&Math.abs(floorPt.y-y)<.081){floorPt.y=y;return floorPt}
  }
- const buttons=[false,false];
- let openTime=0;
- function gestures(dt){
-   let open=false;
-   for(const h of hands){
-     const w=h.joints.wrist,f=h.joints['index-finger-tip'],m=h.joints['middle-finger-tip'];
-     if(!w?.visible||!f?.visible||!m?.visible)continue;
-     w.getWorldPosition(palm);f.getWorldPosition(point);
-     if(point.distanceTo(palm)>.13&&m.getWorldPosition(dir).distanceTo(palm)>.14){
-       open=true;mark(point);
+ return null;
+}
+function hitFriend(){
+ const hit=ray.intersectObjects(pair.friends.flatMap(f=>f.pony.meshes),false)[0];
+ return hit?pair.friends.findIndex(f=>f.pony.meshes.includes(hit.object)):-1;
+}
+function tap(e){
+ aim(e);
+ const i=hitFriend();
+ if(i>=0){const hidden=pair.friends[i].hidden;pick(i);if(!hidden)act('greet');return}
+ const p=ground(ray.ray);if(p)go(p);
+}
+function span(){const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
+canvas.onpointerdown=e=>{
+ if(!pair||busy)return;
+ canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e);
+ if(pointers.size===2){drag={span:span(),lens};return}
+ drag={x:e.x,y:e.y,yaw,pitch};if(paint)draw(e);
+};
+canvas.onpointermove=e=>{
+ if(!drag||!pointers.has(e.pointerId))return;
+ pointers.set(e.pointerId,e);
+ if(pointers.size>1){if(drag.span)lens=clamp(drag.lens*span()/drag.span,.75,3.5);return}
+ if(paint){draw(e);return}
+ yaw=drag.yaw+(e.x-drag.x)*.005;pitch=clamp(drag.pitch+(e.y-drag.y)*.004,walk?-.98:-.09,walk?1.05:.68);
+};
+canvas.onpointerup=e=>{
+ if(drag&&!drag.span&&!paint&&pointers.size===1&&Math.hypot(e.x-drag.x,e.y-drag.y)<8)tap(e);
+ pointers.delete(e.pointerId);drag=null;
+};
+canvas.onpointercancel=canvas.onlostpointercapture=e=>{pointers.delete(e.pointerId);drag=null};
+canvas.onwheel=e=>{e.preventDefault();lens=clamp(lens*Math.exp(-e.deltaY*.001),.75,3.5)};
+addEventListener('keydown',e=>{
+ if(atlas.open||xr()||!pair||busy)return;
+ if(e.key==='Escape')center();
+ if(!/^(w|a|s|d|arrowup|arrowdown|arrowright|arrowleft)$/i.test(e.key))return;
+ e.preventDefault();if(!walk)go(V(0,0,-1.63));keys.add(e.key.toLowerCase());
+});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>keys.clear());
+function explore(dt){
+ const key=(a,b)=>Number(keys.has(a)||keys.has(b));
+ const x=key('d','arrowright')-key('a','arrowleft'),z=key('w','arrowup')-key('s','arrowdown');
+ step.set(x*Math.cos(yaw)+z*Math.sin(yaw),0,x*Math.sin(yaw)-z*Math.cos(yaw)).normalize().multiplyScalar(dt*2.44).add(spot);
+ const y=landing(step.x,step.z,place==='sky');if(y!==null){step.y=y;spot.copy(step)}
+ eye.position.copy(spot);eye.position.y+=1.53;
+ eye.rotation.set(-pitch,-yaw,0,'YXZ');
+}
+
+// The board follows the teleport origin, never the orientation of the headset.
+const board=new T.Mesh(new T.PlaneGeometry(.99,.49),new T.MeshBasicMaterial({transparent:true,toneMapped:false}));
+board.visible=false;observer.add(board);board.position.set(-1.07,-.43,-1.51);board.rotation.y=.54;board.rotation.x=-.14;
+const nextPlace=()=>names[(names.indexOf(place)+1)%names.length];
+function updateBoard(){
+ board.material.map?.dispose();
+ board.material.map=texture(768,384,c=>{
+   c.fillStyle='#241844';c.beginPath();c.roundRect(3,3,762,378,38);c.fill();
+   c.lineWidth=5;c.strokeStyle='#ffdc9f';c.stroke();c.textAlign='center';
+   c.font='bold 43px sans-serif';c.fillStyle='#ffe8b5';c.fillText('Travel  ·  '+places[nextPlace()].name+'  →',384,92);
+   c.fillStyle='white';c.fillText('Pet',127,216);c.fillText('Feed',382,216);c.fillText('Leap',639,216);
+   c.font='37px sans-serif';c.fillText('Switch friend     ·     Day / night',384,337);
+   c.fillRect(12,127,744,3);c.fillRect(12,256,744,3);c.fillRect(256,127,3,129);c.fillRect(512,127,3,129);
+ });
+ board.material.needsUpdate=true;
+}
+function pressBoard(uv){
+ if(uv.y>2/3)visit(nextPlace());
+ else if(uv.y>1/3)act(['pet','eat','jump'][Math.min(2,Math.floor(uv.x*3))]);
+ else if(uv.x>.55){dark=!dark;labels()}
+ else if(pair.friends.length>1)pick(1-selected);
+}
+const hands=[],held=new Set(),controllers=[],buttons=[],dir=V(),palm=V(),tips=V();
+function aimControl(c){
+ c.getWorldPosition(point);dir.set(0,0,-1).transformDirection(c.matrixWorld);ray.set(point,dir);
+}
+function select(c,pinch){
+ if(busy||!pair)return;
+ sound.unlock();aimControl(c);
+ const panel=ray.intersectObject(board)[0];
+ if(panel){pressBoard(panel.uv);return}
+ const i=hitFriend();
+ if(i>=0){
+   const hidden=pair.friends[i].hidden;pick(i);if(!hidden)act(pinch?'eat':'greet');
+ }else{
+   const p=ground(ray.ray);if(p){go(p);return}
+   act(pinch?'eat':'greet');
+ }
+ if(!pinch)held.add(c);
+}
+for(let i=0;i<2;i++){
+ const h=r.xr.getHand(i),c=r.xr.getController(i);
+ observer.add(h,c);hands.push(h);
+ const ring=new T.Mesh(new T.RingGeometry(.14,.18,32),new T.MeshBasicMaterial({color:0x99ffef,side:T.DoubleSide}));
+ ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);
+ const line=new T.Line(new T.BufferGeometry().setFromPoints([V(),V(0,0,-1)]),new T.LineBasicMaterial({color:0xd4fbff,transparent:true,opacity:.51}));
+ c.add(line);controllers.push({c,ring,line});
+ c.addEventListener('selectstart',e=>{if(!e.data?.hand)select(c,false)});
+ c.addEventListener('squeeze',()=>{if(pair&&!busy){aimControl(c);const i=hitFriend();if(i>=0)pick(i);act('jump')}});
+ for(const name of ['selectend','disconnected'])c.addEventListener(name,()=>held.delete(c));
+ h.addEventListener('pinchstart',()=>select(c,true));
+}
+let openTime=0,lastPet=-4;
+function gestures(dt){
+ let open=false;
+ for(const {c,line,ring} of controllers){
+   ring.visible=false;if(!c.visible)continue;
+   aimControl(c);
+   const panel=ray.intersectObject(board)[0],p=panel?null:ground(ray.ray);
+   line.scale.z=panel?.distance||(p?p.distanceTo(ray.ray.origin):1.7);
+   if(p){ring.visible=true;ring.position.copy(p);ring.position.y+=.045}
+   if(held.has(c))mark(ray.ray.at(.55,point));
+ }
+ for(const h of hands){
+   const w=h.joints.wrist,f=h.joints['index-finger-tip'],m=h.joints['middle-finger-tip'];
+   if(!w?.visible||!f?.visible||!m?.visible)continue;
+   w.getWorldPosition(palm);f.getWorldPosition(point);
+   if(point.distanceTo(palm)>.13&&m.getWorldPosition(dir).distanceTo(palm)>.14){
+     open=true;mark(point);
+     for(const a of pair.friends){
+       const bone=a.pony.head||a.pony.rig.head;
+       if(t-lastPet>1.9&&bone.getWorldPosition(tips).distanceTo(point)<.34){pick(a.i);act('pet');lastPet=t}
      }
    }
-   openTime=open?openTime+dt:0;
-   if(openTime>.36&&openTime-dt<=.36)act('greet');
-   for(const c of held){c.getWorldPosition(point);dir.set(0,0,-1).transformDirection(c.matrixWorld);mark(point.addScaledVector(dir,.55))}
-   for(const [i,source] of Array.from(r.xr.getSession().inputSources).entries()){
-     const pressed=source.gamepad?.buttons[4]?.pressed;
-     if(pressed&&!buttons[i]){pick(1-selected);act('greet')}
-     buttons[i]=pressed;
-   }
  }
- offerVR(r,$('#vr'),()=>{observer.position.y=0;held.clear();resize()});
- r.xr.addEventListener('sessionstart',()=>{observer.position.y=1.4});
- $('nav').hidden=false;
- const aimPoint=new T.Vector3(0,1.35,-5),focusPoint=aimPoint.clone();
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- let zoom=0;
- const clock=new T.Clock();
- let visible=true;
- new IntersectionObserver(([entry])=>{visible=entry.isIntersecting}).observe(canvas);
- r.setAnimationLoop(()=>{
-   const dt=Math.min(.12,clock.getDelta());
-   if(!visible&&!r.xr.isPresenting)return;
-   t+=dt;night=damp(night,Number(dark),2.7,dt);
-   const jump=pair.flight(t);
-   $('section').hidden=jump>.035||zoom>.15;
-   if(t>notice&&!paint&&notice!==-1){
-     message(names[selected]+' selected · Drag to orbit or tap either unicorn.');notice=-1;
-   }
-   if(r.xr.isPresenting){gestures(dt);r.xr.getCamera().getWorldPosition(target)}
-   else{
-     const close=t-focus<3.76&&jump<.02&&!reduced;
-     zoom=damp(zoom,close?1:0,4,dt);
-     const height=reduced?1.96:1.35+.64*jump;
-     const focusAt=pair.friends[selected].pivot.position;
-     focusPoint.lerp(focusAt,1-Math.exp(-dt*6));
-     const radius=Math.max(6.99,3.61/(eye.aspect*Math.tan(eye.fov*Math.PI/360)))+(reduced?1.85:1.75*jump);
-     const dist=T.MathUtils.lerp(radius,Math.max(selected?4.06:5.25,(selected?1.54:2.24)/(eye.aspect*Math.tan(eye.fov*Math.PI/360))),zoom);
-     aimPoint.set(focusPoint.x*zoom,T.MathUtils.lerp(height,selected?.94:1.11,zoom),-5+(focusPoint.z+5)*zoom);
-     eye.position.set(-Math.sin(yaw)*dist*Math.cos(pitch),.08+dist*Math.sin(pitch),Math.cos(yaw)*dist*Math.cos(pitch)).add(aimPoint);
-     eye.lookAt(aimPoint);eye.getWorldPosition(target);
-   }
-   pair.tick(t,dt,target,night);animate(t,night,target);fade(dt);
-   r.render(scene,eye);
- });
+ openTime=open?openTime+dt:0;
+ if(openTime>.36&&openTime-dt<=.36&&t-lastPet>1.9)act('greet');
+ for(const [i,source] of Array.from(r.xr.getSession().inputSources).entries()){
+   const pressed=source.gamepad?.buttons[4]?.pressed;
+   if(pressed&&!buttons[i]&&pair.friends.length>1)pick(1-selected);
+   buttons[i]=pressed;
+ }
 }
-setup().catch(e=>{
- console.error(e);message('The vale could not load. ');
- const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>location.reload();$('p').append(retry);
+offerVR(r,$('#vr'),()=>{
+ observer.position.set(0,0,0);held.clear();board.visible=false;
+ for(const {ring} of controllers)ring.visible=false;
+ r.shadowMap.enabled=!low;center();resize();
 });
+r.xr.addEventListener('sessionstart',()=>{
+ observer.position.set(0,1.45,0);center();board.visible=true;r.shadowMap.enabled=false;
+});
+const clock=new T.Clock();
+let visible=true;
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting}).observe(canvas);
+function camera(dt,jump){
+ const f=current(),p=f.pivot.position;
+ const close=t-focus<3.76&&jump<.02&&!reduced;
+ zoom=damp(zoom,close?1:0,4,dt);
+ const show=jump>.035||zoom>.15||ride||walk||lens>1.2;
+ if($('section').hidden!==show)$('section').hidden=show;
+ if(eye.zoom!==lens){eye.zoom=lens;eye.updateProjectionMatrix()}
+ if(walk){explore(dt);return}
+ if(ride){
+   const a=f.yaw-yaw+(place==='sky'?.14:.51);
+   const h=f.pony.height;
+   aimPoint.copy(p);aimPoint.y+=.64*h;
+   const d=(eye.aspect<.85?5.4:4.24)+(place==='sky'?1.32:0);
+   eye.position.set(-Math.sin(a)*d,.68+pitch*d,-Math.cos(a)*d).add(aimPoint);
+   look.set(Math.sin(a)*.57,.02,Math.cos(a)*.57).add(aimPoint);
+   eye.lookAt(look);return;
+ }
+ const height=reduced?1.83:1.28+.68*jump;
+ focusPoint.lerp(p,1-Math.exp(-dt*6));
+ const half=eye.aspect*Math.tan(eye.fov*Math.PI/360);
+ const alone=pair.friends.length===1;
+ const radius=Math.max(alone?6.5:7.3,(alone?3.18:3.67)/half)+(reduced?1.85:1.84*jump);
+ const dist=T.MathUtils.lerp(radius,Math.max(3.2,f.pony.height*2.34,f.pony.height/half),zoom);
+ aimPoint.set(focusPoint.x*zoom,T.MathUtils.lerp(height,f.pony.height*.51+focusPoint.y,zoom),-5+(focusPoint.z+5)*zoom);
+ eye.position.set(-Math.sin(yaw)*dist*Math.cos(pitch),.08+dist*Math.sin(pitch),Math.cos(yaw)*dist*Math.cos(pitch)).add(aimPoint);
+ eye.lookAt(aimPoint);
+}
+r.setAnimationLoop(()=>{
+ const dt=Math.min(.12,clock.getDelta());
+ if(!pair||(!visible&&!xr()))return;
+ t+=dt;night=damp(night,Number(dark),2.7,dt);
+ if(t>notice&&!busy)idle();
+ if(xr()){gestures(dt);r.xr.getCamera().getWorldPosition(target)}
+ else eye.getWorldPosition(target);
+ pair.tick(t,dt,target,night,ride?selected:-1);
+ if(ride&&place==='sky'){
+   const u=clamp((t-fly)/22,0,1),f=current();
+   flight.getPointAt(u,f.pivot.position);flight.getTangentAt(u,forward);
+   f.yaw=Math.atan2(forward.x,forward.z);f.pivot.rotation.set(-forward.y*.43,f.yaw,0,'YXZ');
+   f.wings(t,Math.min(1,u*14,(1-u)*14));f.shade.visible=false;
+   f.pony.update(t,{walk:0,cycle:0,tuck:Math.min(1,u*14,(1-u)*14),graze:0,bow:0,turn:0});
+   if(u>=1)center();
+ }else if(place==='sky')current().shade.visible=true;
+ if(!xr()){camera(dt,pair.flight(t));eye.getWorldPosition(target)}
+ animate(t,night,target);detail(t);fade(dt);
+ sound.listen(xr()?r.xr.getCamera():eye,place);r.render(scene,eye);
+});
+const start=params.get('place');
+visit(Object.hasOwn(places,start)?start:names.find(k=>places[k].residents.includes(params.get('friend')))||'meadow',params.get('friend'));

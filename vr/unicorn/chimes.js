@@ -1,0 +1,41 @@
+// One listener, a softly filtered water loop, and short-lived positional voices.
+export function chimes() {
+ let ctx,out,water,stream,enabled=true;
+ function source(pos){
+   const p=ctx.createPanner();
+   p.panningModel='equalpower';p.refDistance=3;p.rolloffFactor=.7;
+   p.setPosition(pos.x,pos.y,pos.z);p.connect(out);return p;
+ }
+ function unlock(){
+   if(!enabled||!window.AudioContext)return;
+   if(!ctx){
+     ctx=new AudioContext();out=ctx.createGain();out.gain.value=.36;out.connect(ctx.destination);
+     const b=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=b.getChannelData(0);
+     for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+     const n=ctx.createBufferSource(),f=ctx.createBiquadFilter();
+     water=ctx.createGain();water.gain.value=0;stream=f;f.frequency.value=900;
+     n.buffer=b;n.loop=true;n.connect(f).connect(water).connect(source({x:-4,y:1,z:-9}));n.start();
+   }
+   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+ }
+ function sing(pos,hz,notes=[1,1.5,2],vol=.16){
+   if(!enabled||!ctx)return;
+   const p=source(pos);
+   notes.forEach((ratio,i)=>{
+     const t=ctx.currentTime+i*.14,o=ctx.createOscillator(),g=ctx.createGain();
+     o.frequency.value=hz*ratio;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.018);
+     g.gain.exponentialRampToValueAtTime(.0001,t+.87);o.connect(g).connect(p);o.start(t);o.stop(t+.9);
+     o.onended=()=>{o.disconnect();g.disconnect();if(i===notes.length-1)p.disconnect()};
+   });
+ }
+ function listen(camera,place){
+   if(!ctx||!enabled)return;
+   const m=camera.matrixWorld.elements,l=ctx.listener;
+   l.setPosition(m[12],m[13],m[14]);l.setOrientation(-m[8],-m[9],-m[10],m[4],m[5],m[6]);
+   const amount=place==='grove'?.45:place==='lagoon'?.3:.08;
+   if(water.gain.value!==amount)water.gain.value=amount;
+   stream.frequency.value=place==='lagoon'?310:1100;
+ }
+ function toggle(){enabled=!enabled;unlock();if(out)out.gain.setTargetAtTime(enabled?.36:0,ctx.currentTime,.02);return enabled}
+ return {unlock,sing,listen,toggle};
+}

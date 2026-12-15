@@ -1,106 +1,167 @@
 import * as T from 'three';
 import {V,shadow,Garden,TAU} from '../cretaceous/field.js';
-import {cloud} from './kingdom.js';
+import {cloud} from './kingdom.js?v=valley2';
 
 const {sin,cos,PI}=Math,{smoothstep:s,clamp,damp}=T.MathUtils;
 const pulse=(x,a,b,c,d)=>s(x,a,b)-s(x,c,d);
-function apple(scene){
+function apple(scene,spec){
  const fruit=new T.Group();
  const profile=Array.from({length:17},(_,i)=>{
    const a=i*PI/16;
    return new T.Vector2(sin(a)*(.128-.02*cos(a)),-.119*cos(a)-.035*Math.exp(-((i-16)**2)/5));
  });
- const skin=new T.Mesh(new T.LatheGeometry(profile,24),new T.MeshStandardMaterial({color:0xf63853,roughness:.32}));
+ const skin=new T.Mesh(new T.LatheGeometry(profile,24),new T.MeshStandardMaterial({color:spec.color,roughness:.32}));
  skin.castShadow=true;fruit.add(skin);
  const stem=new Garden();stem.stem(V(0,.08,0),V(.02,.175,0),.009,.006,'#592b26','#785638');
  stem.blade(V(.012,.14,0),1.6,.149,.034,.028,.044,'#145135','#bbeb42');
  stem.build(fruit);scene.add(fruit);return fruit;
 }
 
-export function herd(scene,raspberry,coco){
- const path=new T.CatmullRomCurve3(Array.from({length:18},(_,i)=>{
-   const a=i*TAU/18-.63;return V(2.48*sin(a),0,-5+1.67*cos(a));
+import {friends as book} from './atlas.js';
+import {flightFeathers,spell} from './magic.js';
+
+export function herd(scene,ponies,ids,sound,found){
+ const path=new T.CatmullRomCurve3(Array.from({length:32},(_,i)=>{
+   const a=i*TAU/32-.63;return V(2.52*sin(a),0,-5+1.72*cos(a));
  }),true);
  path.arcLengthDivisions=480;
- const length=path.getLength(),mouth=V(),heading=V(),near=V(),far=V();
- const friends=[raspberry,coco].map((pony,i)=>{
-   const pivot=new T.Group();scene.add(pivot);pivot.add(pony.root);
-   if(i){pony.root.scale.setScalar(.58);pony.root.rotation.y=-PI/2}
-   return {pony,pivot,i,shade:shadow(scene,0,.004,0,i?1.21:1.56,i?1.72:3.22,.72),
-    spray:cloud(scene),landing:cloud(scene),from:V(),to:V(),snack:apple(scene),
-    greeting:-30,flight:-30,eating:-30};
- });
- let distance=0,pace=0,next=6,act=0,pending;
- function doAction(kind,id,t){
-   const f=friends[id];
-   if(kind==='greet'){f.greeting=t;return}
-   if(kind==='eat'&&friends.some(o=>t-o.flight<2.58)){
-     pending=id;return;
-   }
-   pending=undefined;
-   if(kind==='jump'){
-     if(t-f.flight<2.85)return;
-     for(const other of friends)other.eating=-30;
-     f.flight=t;
-     f.from.copy(f.pivot.position);f.from.y=0;
-     f.to.copy(f.from);
-   }else if(kind==='eat'){
-
-     for(const other of friends)other.eating=-30;
-     f.eating=t;
-   }
+ const length=path.getLength(),mouth=V(),heading=V(),prev=V(),delta=V();
+ let next=6,act=0,social=-40,play=-40;
+ const key='vale.bond.'+ids.join('.');
+ let bond=0;
+ try{bond=clamp(Number(localStorage.getItem(key))||0,0,3)}catch{}
+ function befriend(){
+   if(ponies.length!==2||friends[1].hidden||bond===3)return;
+   bond++;try{localStorage.setItem(key,String(bond))}catch{}
  }
- function action(kind,id,t){next=t+7;doAction(kind,id,t)}
- function tick(t,dt,target,night){
-   if(pending!==undefined&&friends.every(o=>t-o.flight>=2.58)){
-     doAction('eat',pending,t);next=t+7;
+ const friends=ponies.map((pony,i)=>{
+   const pivot=new T.Group();scene.add(pivot);pivot.add(pony.root);
+   const id=ids[i],spec=book[id],small=id==='coco'||spec.baby;
+   if(id==='coco'){pony.root.scale.setScalar(.58);pony.root.rotation.y=-PI/2;pony.height=1.6;pony.stride=.4;pony.mouth=pony.rig.mouth}
+   const snack=apple(scene,spec);
+   if(id==='briar')snack.children[0].scale.set(.8,1.3,.8);
+   if(id==='raspberry')snack.children[0].scale.set(.85,1.19,.82);
+   return {id,spec,pony,pivot,i,shade:shadow(scene,0,.004,0,small?1.15:1.56,small?1.64:3.12,.72),
+    spray:cloud(scene),landing:cloud(scene),from:V(),to:V(),snack,
+    greeting:-30,flight:-30,eating:-30,pet:-30,cast:-30,cycle:0,pace:0,
+    distance:i*length*.5,hidden:spec.baby&&!found,fx:spell(scene,id,spec),
+    wings:id==='lark'?flightFeathers(pony.root):null,yaw:0,origin:V(),ahead:V()};
+ });
+ function action(kind,i,t){
+   const f=friends[i];
+   next=t+7;
+   if(kind!=='meet'&&t-social<5.11) social=t-(8-Math.min(2.89,t-social));
+   if(kind==='play'){befriend();play=t;social=-40;return}
+   if(kind==='meet'&&friends.length===2&&!friends[1].hidden){
+     if(t-social<8)return;
+     befriend();social=t;next=t+11;
+     for(const a of friends){a.reveal=-30;a.origin.copy(a.pivot.position);a.origin.y=0;a.eating=-30}
+     return;
    }
-   if(t>=next){
-     const [kind,id]=[['jump',0],['eat',1],['jump',1],['eat',0]][act++%4];
-     doAction(kind,id,t);next=t+7.6;
+   if(kind==='find'){
+     f.hidden=false;f.cast=t;f.greeting=t;f.pace=0;f.distance=friends[0].distance+length/2;f.reveal=t;
+     sound.sing(f.pivot.position,660);return;
    }
-   const air=friends.some(f=>t-f.flight<2.55);
-   const still=friends.some(f=>t-f.eating<4.56||t-f.greeting<1.76);
-   pace=damp(pace,air?1.06:still?0:.54,5,dt);
-   distance+=pace*dt;
+   if(kind==='jump'){
+     if(t-f.flight<2.75)return;
+     f.eating=-30;f.flight=t;f.from.copy(f.pivot.position);f.from.y=0;
+   }else if(kind==='eat'){
+     f.eating=Math.max(t,f.flight+2.38);f.greeting=-30;
+   }else if(kind==='pet'){
+     f.pet=f.cast=t;f.greeting=t;
+     if(bond>=2&&friends[1-i]&&!friends[1-i].hidden){
+       const buddy=friends[1-i];
+       buddy.greeting=buddy.cast=t+.51;
+     }
+
+   }else f.greeting=t;
+   sound.sing(f.pivot.position,f.spec.pitch,kind==='pet'?(f.id==='prism'?[1,1.25,1.5,2,2.5]:[1,1.5,2]):kind==='jump'?[1,2]:[1,1.25],.095);
+ }
+ function tick(t,dt,target,night,rider=-1){
+   const groupTime=t-social,meet=groupTime<8&&rider<0;
+   if(t>=next&&rider<0){
+     const count=friends[1]?.hidden?1:friends.length;
+     const kind=['jump','eat','play',count===2?'meet':'jump','eat','jump'][act%6];
+     action(kind,(act+Math.floor(act/6))%count,t);act++;
+   }
+   const gap=friends.length===2?(friends[1].distance-friends[0].distance+length*1000)%length:0;
    for(const f of friends){
-     const {i,pivot,pony,shade,snack}=f,u=(distance/length+i*.5)%1;
+     const {i,id,pivot,pony,shade,snack}=f;
      const j=t-f.flight,feed=t-f.eating,hello=t-f.greeting;
+     const pet=pulse(t-f.pet,0,.42,1.22,2.04);
      const graze=pulse(feed,.49,1.62,3.41,4.5),bow=pulse(hello,.13,.72,1.13,1.76);
      const phase=clamp((j-.53)/1.66,0,1);
      const lift=4*phase*(1-phase),tuck=sin(PI*phase);
-     const walk=Math.min(1,pace/.44)*(1-pulse(j,.37,.68,2.04,2.41));
-     const cycle=distance/(i?.40:.654);
-     path.getPointAt(u,pivot.position);
-     path.getPointAt((u+.044)%1,far);path.getPointAt((u+.956)%1,near);
-     heading.subVectors(far,near).normalize();
-     const yaw=Math.atan2(heading.x,heading.z);
-     pivot.rotation.set(-.31*sin(phase*TAU),yaw,.028*walk*sin(TAU*cycle),'YXZ');
+     const race=pulse(t-play-i*.34,0,.63,3.34,4.45);
+     const moving=rider===i,still=!moving&&(graze||feed<4.5||hello<1.76||pet);
+     let speed=still?0:moving?1.34:j<2.55?1.14:.54+.116*sin(t*.73+i*3.4)+race*1.52;
+     if(friends.length===2&&!friends[1].hidden){
+       const ahead=i?length-gap:gap;
+       speed*=s(ahead,3.75,5.7);
+     }
+     f.pace=damp(f.pace,speed,6,dt);
+     prev.copy(pivot.position);
+     if(!meet)f.distance+=f.pace*dt;
+     const u=f.distance/length%1;
+     path.getPointAt(u,pivot.position);path.getTangentAt(u,heading);
+     let yaw=Math.atan2(heading.x,heading.z);
+     if(f.hidden){
+       pivot.position.set(2.68,0,-7.09);yaw=-.5;
+       f.pace=0;
+     }
+     if(t-f.reveal<2.8){
+       const w=s(t-f.reveal,0,2.8);
+       delta.copy(pivot.position).sub(f.origin.set(2.68,0,-7.09));
+       const face=Math.atan2(delta.x,delta.z);
+       pivot.position.lerp(f.origin,1-w);
+       yaw+=Math.atan2(sin(face-yaw),cos(face-yaw))*(1-s(w,.7,1));
+     }
+     // Both friends step toward a shared meeting point, pause nose to nose and return.
+     const touch=meet?pulse(groupTime,0,2.85,5.11,8):0;
+     const cuddle=meet?pulse(groupTime,2.22,3.48,4.47,5.54):0;
+     if(meet){
+       const sign=i?-1:1;
+       const reach=id==='briar'?1.36:id==='thistle'?.61:id==='coco'?.73:1.21;
+       const along=delta;
+       along.subVectors(friends[1].origin,friends[0].origin).normalize();
+       heading.copy(along).multiplyScalar(sign);
+       pivot.position.copy(f.origin).lerp(f.ahead.set(0,0,-5).addScaledVector(heading,-reach),touch);
+       const dest=Math.atan2(heading.x,heading.z);
+       yaw+=Math.atan2(sin(dest-yaw),cos(dest-yaw))*pulse(groupTime,0,1,6.4,8);
+     }
+     const pace=meet||t-f.reveal<2.8?Math.min(1.18,Math.hypot(prev.x-pivot.position.x,prev.z-pivot.position.z)/Math.max(.001,dt)):f.pace;
+     const run=s(pace,.83,1.93);
+     f.cycle+=dt*pace/(pony.stride*(1+run*1.39));
+     const walk=Math.min(1,pace/.42)*(1-pulse(j,.37,.68,2.04,2.41));
+     f.yaw=yaw;
+     pivot.rotation.set(-.31*sin(phase*TAU),yaw,.028*walk*sin(TAU*f.cycle),'YXZ');
      const squat=pulse(j,.18,.45,.49,.65)+pulse(j,2.1,2.26,2.29,2.49);
-     pivot.position.y=lift*(i?1.32:1.58)-.059*squat;
+     pivot.position.y=lift*(pony.height*.69)-.054*squat+run*.055*Math.max(0,sin(TAU*f.cycle));
+     if(id==='nereid')pivot.position.y+=.38+.19*sin(t*1.8);
+     if(f.wings)f.wings(t,lift);
      shade.position.set(pivot.position.x,.004,pivot.position.z);shade.rotation.z=yaw;
      shade.material.opacity=.67-.51*lift;
      if(j<1.7)f.to.copy(pivot.position);
-     f.spray(f.from,j,night);f.landing(f.to,j-1.54,night);
-     if(!i){
+     f.spray(id==='coco'&&t-f.pet<2.15?pivot.position:f.from,id==='coco'?Math.min(j,t-f.pet):j,night);
+     f.landing(f.to,j-1.54,night);
+     if(id!=='coco'){
        const turn=Math.atan2(target.x-pivot.position.x,target.z-pivot.position.z)-yaw;
-       pony.update(t,{walk,cycle,tuck,graze,bow,turn:clamp(Math.atan2(sin(turn),cos(turn)),-.4,.4)*(.22+.77*bow)});
+       pony.update(t,{walk,cycle:f.cycle,tuck,graze:Math.max(graze,(id==='briar'?.71:0)*cuddle),
+         bow:bow+.12*cuddle,run,pet,turn:clamp(Math.atan2(sin(turn),cos(turn)),-.46,.46)*(.21+.77*bow)*(1-touch)});
      }else{
-       pony.update(t,{cycle,trot:walk,tuck,eat:graze,excitement:bow});
-       pony.trackViewer(target,dt,{walking:walk>.4});
-       pony.rig.head.rotation.z-=bow*.25;
+       pony.update(t,{cycle:f.cycle,trot:walk,tuck,eat:graze,excitement:bow+pet});
+       pony.trackViewer(target,dt,{walking:walk>.4});pony.rig.head.rotation.z-=bow*.25;
      }
      const bite=pulse(feed,.14,1.19,2.28,3.46);
      snack.visible=bite>.005;
-     if(snack.visible){
-       (i?pony.rig.mouth:pony.mouth).getWorldPosition(mouth);
-       snack.position.copy(mouth).addScaledVector(heading,i?.084:.061);
+     if(snack.visible||t-f.cast<3){
+       pony.mouth.getWorldPosition(mouth);
+       snack.position.copy(mouth).addScaledVector(heading,.061);
        snack.position.y-=.05+.42*(1-s(feed,.12,1.29))+.014*sin(t*15);
-       snack.scale.setScalar(bite*(i?.82:.88));snack.rotation.y=t;
+       snack.scale.setScalar(bite*(f.spec.baby?.44:.82));snack.rotation.y=t;
      }
+     f.fx(t-f.cast,mouth);
    }
  }
- return {friends,tick,action,
-   flight:t=>Math.max(...friends.map(f=>pulse(t-f.flight,0,.77,1.91,2.85)))
- };
+ return {friends,tick,action,get bond(){return bond},flight:t=>Math.max(...friends.map(f=>pulse(t-f.flight,0,.77,1.91,2.85)))};
 }
