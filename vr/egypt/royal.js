@@ -163,4 +163,9 @@ export function sovereign(scene,texture){
   mesh.castShadow=mesh.receiveShadow=true;group.add(mesh)
  }
  scene.add(group)
+ return t=>{
+  group.scale.y=1+.0026*sin(1.73*t)
+  group.rotation.y=.057*sin(t*.73)+.024*sin(1.26*t)
+  group.rotation.x=.009*sin(t*1.76)
+ }
 }

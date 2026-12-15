@@ -1,15 +1,19 @@
+import {gardens} from './garden.js?v=11'
+import {courtPeople} from './attendants.js?v=11'
 import {createNavigation} from './xr-navigation.js?v=10'
 import {objects,calcite} from './treasures.js?v=8'
 import {HDRLoader} from './HDRLoader.js'
 import {collect,found,medallion} from './seal.js?v=1'
-import {buildNile} from './nile.js?v=10'
-import {buildVoyage,duration} from './voyage.js?v=10'
+import {buildNile} from './nile.js?v=11'
+import {buildVoyage,duration} from './voyage.js?v=11'
 import {pigments} from './paint.js?v=1'
-import {sovereign} from './royal.js?v=8'
+import {sovereign} from './royal.js?v=11'
 import {gathering} from './people.js?v=10'
 import {carve} from './sphinx.js?v=3'
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
+let courtMotion,kingMotion,courtTime=0,lastShadow=0
+const still=matchMedia('(prefers-reduced-motion: reduce)')
 let exitZone,renderer,scene,cam,rig,controller,mode,advance,inspect,walk=0,yaw=0,pitch=0,drag,then=0,dirty=true,seed=1,blocked=[],limits,items=[],floorY=()=>0,portal,xrMenu
 const controllers=[],hoverRay=new T.Raycaster()
 const PI=Math.PI,rand=()=>((seed=seed*16807%2147483647)/2147483647),cache={},tex=new T.TextureLoader(),keys=new Set(),ray=new T.Raycaster()
@@ -25,6 +29,7 @@ function reflections(room){
 }
 const treasures=objects({shape,box,ring,oval,rod,ao,pick})
 const styles={
+ ashlar:[-1,0xffe3be,3.2],bark:[-1,0xc6ac92],
  oat:[7,0xffe2c0,.48],midnight:[7,0x263e56,.38],honey:[-1,0xe8bf91],
  glaze:[-1,0x01818c],lapis:[-1,0x18387a],carnelian:[-1,0xcd461c],
  electrum:[-1,0xffba49],bronze:[-1,0xe58c5e],bright:[-1,0xffc18c],
@@ -77,6 +82,11 @@ function mat(k){
   m.map=pigments(k);m.normalMap=texture('white_plaster_rough_01_nor_gl.jpg',false);m.normalScale.setScalar(.24)
  }
  if(src){m.map=texture(src+'_diff.jpg');m.normalMap=texture(src+'_nor_gl.jpg',false);m.normalScale.setScalar(['granite','rock','floor'].includes(k)?.68:.35)}
+ if(k==='ashlar'){
+  m.map=texture('ashlar-Diffuse.webp');m.roughnessMap=texture('ashlar-Rough.webp',false)
+  m.normalMap=texture('ashlar-nor_gl.webp',false);m.normalScale.setScalar(.63)
+ }
+ if(k==='bark'){m.map=texture('bark.webp');m.bumpMap=m.map;m.bumpScale=.043}
  if(k==='honey'){m.map=calcite();m.roughness=.235}
  if(['glaze','lapis','carnelian'].includes(k)){m.roughness=.24;m.normalMap=texture('white_plaster_rough_01_nor_gl.jpg',false);m.normalScale.setScalar(.14)}
  if(['electrum','bronze','bright'].includes(k)){
@@ -133,6 +143,11 @@ function sunny(){
  const l=new T.DirectionalLight(0xffe5bf,4.3);l.position.set(4.65,21,-1.4);l.target.position.set(0,0,-13);scene.add(l,l.target)
  l.castShadow=true;Object.assign(l.shadow.camera,{left:-20,right:20,bottom:-20,top:20,near:.1,far:60})
  l.shadow.mapSize.set(2048,2048);l.shadow.bias=-.00027;l.shadow.normalBias=.024;l.shadow.radius=3
+ if(stop===5||stop===6){
+  l.position.set(-12,37,14);l.target.position.set(0,0,0)
+  Object.assign(l.shadow.camera,{left:-31,right:31,bottom:-34,top:34,far:90})
+  l.shadow.camera.updateProjectionMatrix()
+ }
  const bounce=new T.DirectionalLight(0xfff1d9,.97);bounce.position.set(-5,4,6);scene.add(bounce)
  scene.add(new T.HemisphereLight(0xfff9ec,0xffcda0,1.83))
 }
@@ -463,17 +478,20 @@ function king(){
  panelText('𓏏   𓈖   𓇳   𓋹',-1.1,2.59,-2.53,2.6,.59,true)
  pick(-1.1,2.59,-2.5,2.65,.6,.1,'Projected signs','The first sign is a loaf of bread. This is a projected sign chart. Khufu’s chamber walls were left plain.')
 }
-function palm(x,z){
- const h=4.2+rand()*2.55
- rod('wood',x,h/2,z,.24,h,.15)
- for(let j=0;j<24;j++)rod('cedar',x,h-.065*j,z,.145,.085,.24-j*.002)
+function palm(x,z,base=0,height=4.2+rand()*2.55){
+ const h=base+height
+ const trunk=new T.CylinderGeometry(.15,.24,height,12)
+ const uv=trunk.attributes.uv
+ for(let i=0;i<uv.count;i++)uv.setXY(i,.25+uv.getX(i)*.5,uv.getY(i)*height*.45)
+ shape(trunk,'bark',x,base+height/2,z)
+ for(let j=0;j<6;j++)rod('bark',x,h-.065*j,z,.145,.085,.24-j*.002)
  // Curved midribs and opposite leaflets
- for(let i=0;i<21;i++){
+ for(let i=0;i<17;i++){
  let a=i*2.4,r=2.6+rand()*1.2,q=i%5*.85+1.2
  const P=(t,u=0,v=0)=>new T.Vector3(x+Math.sin(a)*r*t+Math.cos(a)*u,h+q*t-3.3*t*t+v,z+Math.cos(a)*r*t-Math.sin(a)*u)
  const color=i%3?'kelp':'leaf'
  let pts=Array.from({length:10},(_,j)=>P(j/9))
- shape(new T.TubeGeometry(new T.CatmullRomCurve3(pts),12,.024,4),color,0,0,0)
+ shape(new T.TubeGeometry(new T.CatmullRomCurve3(pts),8,.024,3),color,0,0,0)
  const geo=new T.BufferGeometry(),pos=[],uv=[],idx=[]
  for(let j=0;j<27;j++)for(let side of [-1,1]){
  const t=j/27,b=side*(.05+Math.sin((.16+.84*t)*PI)*(.38+rand()*.2)),k=pos.length/3
@@ -493,10 +511,23 @@ function colonnade(){
  // The audience hall opens on a sunlit court. Raised roof, painted architraves,
  // limestone footings, fluted timber supports and a narrow clerestory.
  for(let s of [-1,1]){
-  painting('marsh',s*5.45,2.21,-12.04,11.2,2.21,3,-s*PI/2)
-  box('gold',s*5.43,3.34,-12,.09,.063,11.3)
-  painting('bloom',s*5.44,3.642,-12,11.2,.479,5,-s*PI/2)
-  painting('marsh',s*4.69,2.213,-23.98,11.32,2.38,3,-s*PI/2)
+  painting('marsh',s*11.67,2.21,-15,29.8,2.21,7,-s*PI/2)
+  box('electrum',s*11.65,3.34,-15,.09,.063,29.8)
+  painting('bloom',s*11.66,3.642,-15,29.8,.479,13,-s*PI/2)
+  painting('marsh',s*8.1,2.21,-29.68,6.5,2.21,2)
+  for(let j=0;j<7;j++){
+   const x=s*8.5,z=-2.5-j*4.24
+   box('stone',x,.17,z,.86,.34,.86);rod('blue',x,2.18,z,.31,3.75,.26)
+   rod('red',x,3.82,z,.27,.66,.52)
+   for(const y of [.43,.68,3.45,4.12])rod('electrum',x,y,z,y>4?.54:.34,.084)
+   block(x,z,.84,.84);ao(x,0,z,2.7,2.7)
+   box('wood',s*10,4.24,z,4.4,.24,.32)
+   if(j%2===1)chest(s*10.55,z)
+   else for(let k=0;k<3;k++)pot(s*10.8,0,z+1-k,.72+rand()*.85,k)
+  }
+  box('wood',s*8.5,4.32,-15,.64,.27,30)
+  box('cedar',s*10.12,4.51,-15,4,.15,30)
+  painting('bloom',s*8.16,4.29,-15,30,.36,12,-s*PI/2)
   for(let z of [-9,-13.3,-17.25,-21.3,-25.5]){
    const x=s*(z< -17.3?3:4.86)
    box('stone',x,.15,z,.76,.3,.76);rod('plaster',x,.362,z,.364,.185,.33)
@@ -515,6 +546,12 @@ function colonnade(){
   box('wood',s*4.86,4.35,-11.6,.62,.26,12)
   box('wood',s*3,4.35,-23.72,.63,.26,12.8)
   for(let j=0;j<5;j++)box('cedar',s*4.887,4.55,-7.52-j*2.21,2.6,.19,.27)
+  box('wood',s*4.89,3.87,-23.58,.43,.22,12.33)
+  box('wood',s*4.89,4.96,-23.58,.53,.17,12.33)
+  for(const z of [-17.51,-21.3,-25.5,-29.45]){
+   box('wood',s*4.21,3.88,z,2.17,.27,.24)
+   if(z< -28)box('wood',s*4.89,2,z,.39,4,.39)
+  }
   for(let j=0;j<8;j++){
    const z=-18.38-j*1.5
    box('plaster',s*4.89,4.46,z,.39,1.065,.834)
@@ -546,8 +583,8 @@ function colonnade(){
  painting('bloom',0,3.919,-29.016,3.65,.55,2)
  painting('bloom',0,1.651,-28.462,.674,.159)
  painting('bloom',0,.68,-27.824,.714,.099)
- pick(5.41,2.21,-12,.2,2.3,11.2,'A marsh on the wall','Spot the long-legged bird. Artists painted birds and plants from the Nile marshes in Old Kingdom tombs. We borrowed that idea for this imagined palace.')
- pick(-5.41,2.21,-12,.2,2.3,11.2,'Blue water lilies','Egyptian artists turned the petals of water lilies into patterns. Find this flower again on the beam above the king’s hall.')
+ pick(11.61,2.21,-12,.2,2.3,11.2,'A marsh on the wall','Spot the long-legged bird. Artists painted birds and plants from the Nile marshes in Old Kingdom tombs. We borrowed that idea for this imagined palace.')
+ pick(-11.61,2.21,-12,.2,2.3,11.2,'Blue water lilies','Egyptian artists turned the petals of water lilies into patterns. Find this flower again on the beam above the king’s hall.')
 }
 
 function throne(){
@@ -573,7 +610,7 @@ function throne(){
  }
  box('cedar',0,.209,z+.44,.61,.023,.32)
  ao(0,.204,z,1.6,1.5);ao(0,.224,z+.44,.7,.4)
- sovereign(scene,texture)
+ kingMotion=sovereign(scene,texture)
  light(-1.12,2.07,-27.43,4.1,3.7,0xffedcf)
  const meet=advance
  pick(0,1.493,-28.12,.43,.226,.39,'The royal headcloth','The striped cloth is called a nemes. A cobra rests above the king’s brow. Sculptors showed Menkaure wearing a nemes, but his living face and these colours are imagined.',meet)
@@ -583,22 +620,30 @@ function throne(){
 }
 function court(audience=false){
  if(!audience)exitZone=({x,z})=>Math.abs(x)<2.3&&z<-25.25
- sunny();desertSky();limits=[-5.45,5.45,-29.2,-1]
- box('sand',0,-.17,-14,110,.28,110);box('floor',0,-.12,-15,12,.24,30)
+ sunny();desertSky();limits=[-11.38,11.38,-29.2,29.9]
+ box('sand',0,-.17,-14,110,.28,110);box('floor',0,-.12,-15,24,.24,30)
  const wall=(x,z,w,d)=>{
  box('red',x,.44,z,w,.88,d);box('black',x,.92,z,w,.075,d);box('plaster',x,2.49,z,w,3.03,d);block(x,z,w,d)
  }
  for(let s of [-1,1]){
- wall(s*6,-12,.6,12);wall(s*5,-24,.6,12);wall(s*5.5,-18,1,.6);wall(s*2.55,-3,.55,6);wall(s*4.06,-6,3.55,.6)
- for(let j=0;j<7;j++)wall(s*5.64,-7-j*1.55,.32,.49)
- palm(s*7,-14);palm(s*8,-8)
+ wall(s*12,-15,.6,30)
+ for(const z of [-2.4,-6]){
+  const x=s*4.86
+  rod('blue',x,2.07,z,.32,4.14,.26)
+  rod('red',x,3.85,z,.27,.61,.51)
+  rod('gold',x,4.14,z,.54,.12);rod('gold',x,.41,z,.35,.092)
+  block(x,z,.7,.7);ao(x,0,z,2.48,2.48)
+ }
+ box('wood',s*4.86,4.32,-2.82,.62,.27,5.68)
  table(s*3.84,-15.3);for(let j=0;j<4;j++)pot(s*3.84-.72+j*.46,.85,-15.3,.33+rand()*.33,j)
  for(let j=0;j<6;j++)pot(s*(4.05+rand()*.9),0,-7.3-j*1.19,.62+rand()*.58,j%4)
 
  chest(s*2,-26.8);lamp(s*1.48,.2,-27.1)
  }
- wall(0,-30,10,.6);wall(0,0,6,.55)
- box('wood',0,4,-3,6,.24,6);box('wood',0,3.8,-6,11.8,.34,.36)
+ wall(0,-30,24,.6)
+ box('wood',0,4.53,-2.87,10.6,.23,5.8)
+ painting('stars',0,4.397,-2.87,10.6,5.8,3,0,PI/2)
+ box('wood',0,4.31,-.1,10.6,.29,.28)
  colonnade()
  box('stone',0,.1,-28.2,4,.2,2.6);block(0,-28.2,4,2.6)
  throne()
@@ -607,11 +652,18 @@ function court(audience=false){
  box('red',0,.01,-22,2.3,.02,9)
  for(let s of [-1,1])for(let j=0;j<3;j++)box(j===1?'black':'cedar',s*(.92+.072*j),.026,-22,.06,.01,9)
  table(2.9,-8);for(let i=0;i<3;i++)pot(2.2+.69*i,.85,-8,.68,i+1)
- gathering(scene,[
+ // Keep the garden batches separate so the frustum can reject them in the hall.
+ bake()
+ const garden=gardens(scene,{bake,texture,rand,box,rod,ring,oval,painting,block,palm,ao,pick})
+ bake()
+ const visitors=courtPeople(scene,texture,[
+   [5.5,-6.8,-1.21,1,'woman',1],[-6.1,-16,.89,1,'captain',2],
+   [-5.7,9.17,2.43,.99,'woman',0],[2.68,20,-2.91,1.03,'official',1],
    [2.81,-12.82,-.33,.98,'scribe',3],[-2.95,-13.2,.6,.97,'woman',1],
-   [-2.11,-18.53,2.9,1.02,'porter',2],[2.2,-22,-1.13,1,'official',0],
+   [-2.11,-18.53,2.9,1.02,'captain',2],[2.2,-22,-1.13,1,'official',0],
    [-1.79,-24.67,1.14,.95,'woman',3]
  ],ao,block,pick)
+ courtMotion=(t,pos)=>{garden(t,pos);visitors(t,pos);kingMotion(t)}
  // Light filters through the reed shade onto the jeweler's table.
  for(const x of [-4.68,-1.69]){
   box('wood',x,2.87,-7.71,.087,.14,3.22)
@@ -833,6 +885,7 @@ function station(end){
 let river=null,riverTime=0,paused=false,lastDraw=-Infinity,manualLook=false
 export function sailCommand(command){
  if(stop!==12||!river)return
+ if(command==='crocodile'){riverTime=11.55;paused=true;manualLook=false;yaw=0;pitch=-.115}
  if(command==='dock')riverTime=duration
  if(command==='forward'||command==='dock'){manualLook=false;yaw=0;pitch=-.115}
  if(command==='go'||command==='dock')paused=false
@@ -847,7 +900,7 @@ export function pauseRiver(value){paused=value;dirty=true}
 const angles={
  7:[[0,2.42,0,-.116],[0,2.42,0,-.254],[0,2.42,0,-.159],[.01,3.932,-.525,-.337]],
  8:[[0,-2.16,0,.065],[.21,-3.72,-.675,-.695],[-1.63,-2.88,.62,-.458],[0,-15.78,0,.204]],
- 6:[[0,-8.36,0,.035],[-3.16,-6.72,0,-.57],[1.72,-10.49,-.49,-.385]],
+ 6:[[0,-8.36,0,.035],[-3.16,-6.72,0,-.57],[1.72,-10.49,-.49,-.385],[0,-3.98,PI,-.037],[0,12.19,PI-.72,-.14]],
  5:[[0,-26.05,0,-.184],[.14,-26.82,.119,-.224],[1.14,-26.84,.749,-.225]],
  3:[[1.92,.15,1.54,-.06],[2.36,1.52,-.046,-.144],[-1.06,1.02,0,.033]]
 }
@@ -863,9 +916,9 @@ function lens(){
  cam.fov=mode==='sphinx'?(viewIndex===0?(portrait?41:30):viewIndex===-1?(portrait?45:39):viewIndex===1?(portrait?63:52):viewIndex===3?(portrait?83:65):portrait?79:66):(portrait?79:66)
  if(stop===5)cam.fov=(viewIndex===1?32:viewIndex===2?51:54)*(portrait?1:.74)
  if(stop===7)cam.fov=portrait?[72,64,83,72][viewIndex]:[57,46,72,62][viewIndex]
- if(stop===12)cam.fov=portrait?85:65
+ if(stop===12)cam.fov=portrait?85:67
  if(stop===8)cam.fov=viewIndex===0?(portrait?78:65):viewIndex===2?(portrait?87:48):65
- if(stop===6)cam.fov=viewIndex===0?(portrait?76:62):viewIndex===1?(portrait?87:45):69
+ if(stop===6)cam.fov=viewIndex===0?(portrait?76:62):viewIndex===1?(portrait?87:45):viewIndex===3&&portrait?91:69
  if(stop===3&&viewIndex)cam.fov=portrait?84:68
  cam.updateProjectionMatrix()
 }
@@ -899,7 +952,7 @@ function clearXR(){
 }
 function setupXR(n,options){
  const views={3:['Coffer','Gifts','Mummies'],4:viewpoints.map(v=>v[0]),
-  5:['King','Collar','Side'],6:['Courtyard','Treasures','Scribe'],8:['Street','Bread','Pottery','Gate']}
+  5:['King','Collar','Side'],6:['Courtyard','Treasures','Scribe','Garden','Fountains'],8:['Street','Bread','Pottery','Gate']}
  const changeView=views[n]&&(()=>{
   const i=(viewIndex+1)%views[n].length
   if(n===4)sphinxView(i)
@@ -920,7 +973,7 @@ function init(){
  canvas.onpointermove=e=>{
  if(!drag)return
  if(stop===12&&!manualLook&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])>6){
-  drag[2]+=river.follow()
+  drag[2]+=river.follow();drag[3]+=river.dip()
   manualLook=true
  }
  yaw=drag[2]-(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(drag[3]-(e.clientY-drag[1])*.005,-1.35,1.35);dirty=true
@@ -963,6 +1016,13 @@ function travel(dx,dz){
 function frame(t){
  const elapsed=Math.max(0,(t-then)/1000),dt=Math.min(.1,elapsed);then=t
  if(!scene||mode==='photo'&&!inVR())return
+ if(courtMotion&&!document.hidden&&(dirty||inVR()||!still.matches&&t-lastDraw>=40&&!document.querySelector('dialog[open]'))){
+  if(!still.matches)courtTime+=dt
+  courtMotion(courtTime,rig.position);lastDraw=t;dirty=true
+ }
+ if(stop===12&&(dirty||!paused&&t-lastShadow>230)){
+  renderer.shadowMap.needsUpdate=true;lastShadow=t
+ }
  const moving=river&&!paused&&!document.hidden&&!document.querySelector('dialog[open]')
  if(moving)riverTime+=stop===12?Math.min(.65,elapsed):dt
  if(river&&(dirty||inVR()||moving&&t-lastDraw>=33)){
@@ -974,7 +1034,7 @@ function frame(t){
  let f=walk+key('KeyW')-key('KeyS')+key('ArrowUp')-key('ArrowDown'),s=key('KeyD')-key('KeyA')
  if(f||s)travel((s*Math.cos(yaw)-f*Math.sin(yaw))*dt*2.6,(-s*Math.sin(yaw)-f*Math.cos(yaw))*dt*2.6)
  const track=river&&!manualLook?river.follow(viewIndex,rig):0
- cam.rotation.set(pitch,yaw+track,0,'YXZ')
+ cam.rotation.set(pitch+(river&&!manualLook&&river.dip?river.dip():0),yaw+track,0,'YXZ')
  }
  if(river&&(dirty||lastDraw===t||inVR())){
   river.reflect(renderer,cam,dirty,riverTime);dirty=true
@@ -1002,12 +1062,12 @@ export async function show(n,img,next,note,options){
   stop=5;exitZone=null;lookAtStop(5,0);return
  }
  advance=next;inspect=note;stop=n;viewIndex=0
- sunset=null
+ sunset=null;courtMotion=null;kingMotion=null;lastDraw=-Infinity
  if(river){river.dispose();river=null}
  manualLook=false
- if(scene){scene.remove(rig);scene.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose();if(o.material&&!Object.values(cache).includes(o.material)){if(!Object.values(cache).includes(o.material.map))o.material.map?.dispose();o.material.dispose()}})}
+ if(scene){scene.remove(rig);scene.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.geometry?.dispose();o.shadow?.dispose();if(o.material&&!Object.values(cache).includes(o.material)){if(!Object.values(cache).includes(o.material.map))o.material.map?.dispose();o.material.dispose()}})}
  exitZone=null;scene=new T.Scene();scene.add(rig);seed=16;blocked=[];items=[];limits=[-1,1,-1,1];floorY=()=>0;portal=null;drag=null;walk=0;keys.clear()
- const lit=[3,5,6,8].includes(n)
+ const lit=[3,5,6,8,12].includes(n)
  renderer.toneMapping=lit?T.ACESFilmicToneMapping:T.NoToneMapping
  renderer.toneMappingExposure=n===3?1.24:.91
  if(lit)reflections(scene)
@@ -1033,7 +1093,7 @@ export async function show(n,img,next,note,options){
   riverTime=options.ride.moored?duration:0;lastDraw=-Infinity
   paused=options.ride.waiting
   pitch=-.115
-  river=buildVoyage(scene,{texture,rand,box,shape,palm,rod,pot,oval,painting,ring,pick,desertSky},rig,options.ride)
+  river=buildVoyage(scene,{bake,texture,rand,box,shape,palm,rod,pot,oval,painting,ring,pick,desertSky},rig,options.ride)
  }
  if(n===8){market();pitch=.004}
  bake()

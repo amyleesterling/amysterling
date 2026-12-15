@@ -38,7 +38,15 @@ export function works(group,texture){
    const opt={side:T.DoubleSide,color:paint[k],roughness:.89}
    if(wood)opt.map=texture('rough_wood_diff.jpg')
    if(k==='linen'||k==='fiber')opt.map=texture('rough_linen_diff.jpg')
-   group.add(new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial(opt)))
+   if(wood||k==='fiber'||k==='linen'||k==='ochre'){
+    const surface=wood?'rough_wood':k==='ochre'?'clay_plaster':'rough_linen'
+    opt.map=texture(surface+'_diff.jpg');opt.normalMap=texture(surface+'_nor_gl.jpg',false)
+    opt.normalScale=new T.Vector2(.43,.43)
+   }
+   if(k==='gold'){opt.metalness=.46;opt.roughness=.35}
+   const mesh=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial(opt))
+   mesh.castShadow=mesh.receiveShadow=true
+   group.add(mesh)
   }
  }
  return {add,beam,cord,orb,done}
@@ -92,11 +100,12 @@ export function ship(texture,style="grain"){
  for(let i=0;i<8;i++){
   const x=(i%4)*.76-.12,z=i<4?.49:-.49
   if(i===3||i===5){
-   orb('ochre',x,1.13,z,.274,.422,.274);beam('ochre',[x,1.36,z],[x,1.628,z],.137,.103)
+   orb('ochre',x,1.1,z,.274,.427,.274);beam('ochre',[x,1.36,z],[x,1.628,z],.137,.103)
+   for(let j=0;j<3;j++)add(j===1?'blue':'fiber',new T.TorusGeometry(.222-j*.019,.012,5,28).rotateX(PI/2).translate(x,1.34+.034*j,z))
    beam('fiber',[x,1.564,z],[x,1.605,z],.136)
   }else{
    beam('fiber',[x,.69,z],[x,1.42,z],.248,.316)
-   for(let l=0;l<8;l++)add(l%4?'fiber':'timber',new T.TorusGeometry(.265+.009*l,.021,5,19).rotateX(PI/2).translate(x,.78+.089*l,z))
+   for(let l=0;l<17;l++)add(l%6?'fiber':'timber',new T.TorusGeometry(.255+.004*l,.009,4,19).rotateX(PI/2).translate(x,.738+.042*l,z))
    orb('light',x,1.406,z,.31,.095,.31)
    for(let g=0;g<(style==="grain"?54:14);g++){
     const a=g*2.4,r=.281*sqrt(g/54)

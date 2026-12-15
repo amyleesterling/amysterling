@@ -1,5 +1,5 @@
 import {collect,found,finds,medallion} from './seal.js?v=1'
-import {show,move,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=10';
+import {show,move,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=11';
 const $=id=>document.getElementById(id), body=document.body
 const icon=(path,size=22,view=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 '+view+' '+view+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
 const arrow=icon('M3 12H21M14 5L21 12L14 19')
@@ -166,7 +166,7 @@ const mapStops=trip.slice(1)
 const trail=[]
 const labels=['Start','Maker Station','Pyramid','Chamber','Sphinx','King','Palace','Nile','Market','Baker','Home','Portrait','Boat ride']
 const names=['','Maker Station','Grand Gallery','King’s Chamber','Great Sphinx','King Menkaure','Royal palace','The Nile','Village market','The baker','Welcome home!','Royal portrait','Nile voyage']
-const prompts=['','Tap the glowing dial or choose Next.','Look up at the giant stone steps.','Choose Explore to see the gifts.','Explore between the paws.','Tap the king’s striped headcloth.','Choose Explore to find the treasures.','Explore to find the crocodile!','Drag to look. Explore the stalls.','Tap the loaf or Next to go home.','You brought a loaf back through time!','Can you spot the scribe?','Tap a passing boat to wave back!']
+const prompts=['','Tap the glowing dial or choose Next.','Look up at the giant stone steps.','Choose Explore to see the gifts.','Explore between the paws.','Tap the king’s striped headcloth.','Explore the treasures or the garden behind you.','Explore to find the crocodile!','Drag to look. Explore the stalls.','Tap the loaf or Next to go home.','You brought a loaf back through time!','Can you spot the scribe?','Tap a passing boat to wave back!']
 const symbols={
  12:'M2 18Q16 24 30 18L26 25H6ZM8 19V11H24V19M5 11H27L23 7H9ZM2 29Q6 26 10 29T18 29T26 29',
  5:'M4 24H28L29 8L22 14L16 5L10 14L3 8ZM5 28H27',
@@ -216,9 +216,9 @@ function prepareRide(reason,wasPalace){
   pass(i){
    clearTimeout(greetingTimeout)
    if(index!==12||rideState!=='sailing')return
-   const text=['Tap the grain boat to wave back!','Wave to the crew carrying reeds!','Wave to the shaded boat!'][i]||'Watch for the royal landing.'
+   const text=['Tap the grain boat to wave back!','Wave to the crew carrying reeds!','Wave to the shaded boat!','Look right! A Nile crocodile is swimming with us.'][i]||'Watch for the royal landing.'
    setHint(text)
-   if(i!==-1)rideControls('Pause','Royal dock',i===1?'Wave to the boat on your right!':'Wave to the boat on your left!')
+   if(i!==-1)rideControls('Pause','Royal dock',i===3?text:i===1?'Wave to the boat on your right!':'Wave to the boat on your left!')
   },
   greet(count){
    if(index!==12||rideState==='docked')return
@@ -338,14 +338,14 @@ $('back').onclick=previous;$('advance').onclick=$('begin').onclick=next
 const shortcuts={
  7:['Bank','Crocodile','Sail','Reeds'],
  8:['Street','Bread','Pottery','Gate'],
- 6:['Courtyard','Treasures','Scribe','Throne'],
+ 6:['Courtyard','Treasures','Scribe','Garden','Fountains','Throne'],
  5:['King','Collar','Side','Portrait'],
  3:['Coffer','Gifts','Mummies']
 }
 const hints={
  7:[null,'Tap the crocodile’s eyes.','Drag to look around the deck. Tap the sail or cargo.','Tap a papyrus stalk or a blue water lily.'],
  8:[null,'Tap the loaves to learn how bakers made bread.','Tap the blue vessel to discover its brilliant colour.','Tap the gate to board your boat.'],
- 6:[null,'Tap the collar, mirror or copper jug.','Tap the scribe or find his two ink wells.'],
+ 6:[null,'Tap the collar, mirror or copper jug.','Tap the scribe or find his two ink wells.','Hold the up arrow to walk between the fountains.','Tap a fountain to learn about the garden.'],
  5:[null,'Tap the rows of beads beneath the ceremonial beard.','Drag to look around the hall or tap the king’s headcloth.'],
  3:[null,'Tap the inlaid box. These gifts are our reconstruction.','Tap the linen models or the projected signs above them.']
 }
@@ -358,8 +358,9 @@ function viewButtons(n){
   b.onclick=()=>{
    $('places').close();setWalking(false)
    if(n===5&&i===3)return go(11)
-   if(n===6&&i===3)return go(5)
+   if(n===6&&i===5)return go(5)
    body.classList.toggle('tracking',n===7&&(i===1||i===2))
+   if(n===6&&i===3)setWalking(true)
    lookAtStop(n,i)
    row.querySelector('[aria-current]')?.removeAttribute('aria-current')
    b.setAttribute('aria-current','true')
@@ -476,6 +477,10 @@ if(Number.isInteger(landing))go(landing).then(()=>{
   const view=new URLSearchParams(location.search).get('view')
   const i=shortcuts[landing].findIndex(k=>k.toLowerCase()===view)
   if(i>0)$('angles').children[i].click()
+ }
+ if(landing===12&&params.get('view')==='crocodile'){
+  rideState='paused';sailCommand('crocodile')
+  drawRide('A Nile crocodile! Choose Resume to watch it swim.')
  }
  if(landing===4&&new URLSearchParams(location.search).get('light')==='dusk')$('dusk').click()
 })

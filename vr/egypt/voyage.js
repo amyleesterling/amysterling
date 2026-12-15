@@ -1,13 +1,15 @@
 import * as T from './three.module.min.js'
-import {works,grid,ship,flock} from './nile.js?v=10'
+import {works,grid,ship,flock} from './nile.js?v=11'
 import {riverSurface} from './current.js?v=10'
-import {greeter} from './people.js?v=10'
+import {visitor} from './attendants.js?v=11'
+import {nursery} from './garden.js?v=11'
+import {swimmer} from './crocodile.js?v=1'
 const {PI,sin,cos,abs}=Math
 const ease=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
 export const duration=36
 // A short imagined stretch of water. The palace landing marks the far end.
-function banks(scene,{texture,rand,box,rod,oval,shape,ring,painting,palm,pot}){
- const {add,beam,orb,done}=works(scene,texture)
+function banks(scene,{bake,texture,rand,box,rod,oval,shape,ring,painting,palm,pot}){
+ const {add,done}=works(scene,texture),plants=nursery(scene,texture,rand)
  box('sand',0,-.4,-80,238,2.1,60)
  box('sand',0,-.4,67,207,2.1,36)
  for(const side of [-1,1]){
@@ -16,33 +18,48 @@ function banks(scene,{texture,rand,box,rod,oval,shape,ring,painting,palm,pot}){
   for(let i=0;i<54;i++){
    const z=i*2.1-57,x=side*(17.8+1.4*sin(z*.21)+rand()),h=2.4+rand()*4.1
    oval('sand',x,-.38,z,2.64,1.05,3.5)
-   for(let j=0;j<3;j++)orb(j===0?'rush':'leaf',x+rand()*side,.45,z+rand(),.8+rand(),.38+rand(),1.18)
+   plants.tuft(x,.37,z,.54+rand()*.72)
+   plants.tuft(x+.75*side,.45,z+1,.56+rand()*.8)
    for(let k=0;k<22;k++){
     const t=rand()*PI*2,a=x-side*(1.58+rand()),b=z+2*rand()
     add(k%3?'rush':'reeds',new T.ConeGeometry(.043+rand()*.036,.8+rand()*1.75,4).rotateZ(.3*cos(t)).translate(a,.31,b))
    }
-   if(i%2===0){
-    beam('timber',[x,.24,z],[x,h,z],.196,.117)
-    for(let j=0;j<14;j++){
-     const a=j*2.4,r=1.75+rand()*1.34,q=j%6*.42+1.4
-     add(j%3?'rush':'reeds',grid(2,6,(u,v)=>{
-      const w=(u-.5)*(.19+.84*sin(PI*v))
-      return [x+cos(a)*r*v+w*sin(a),h+q*v-2.72*v*v-.48*abs(w),z+sin(a)*r*v-w*cos(a)]
-     }))
+   if(i%4===2&&z>-46&&z<46)palm(side*(16.72+rand()*2.4),z,.25,4.2+rand()*6.7)
+   if(i%3===1&&z>-48&&z<48){
+    // Layer recessed openings, overhanging parapets and shaded work terraces.
+    const wall=side*(22+rand()*1.47),w=5.4+rand()*.74,H=3.38+rand()*1.75
+    const face=(k,d,y,a,depth,height,width)=>box(k,wall-side*d,y,z+a,depth,height,width)
+    const masonry=i%2?'ashlar':'plaster'
+    face(masonry,-3,.8+H*.5,0,6,H,w)
+    face('ashlar',.03,1.04,0,.19,.78,w+.12)
+    face('cedar',.07,H+.65,0,.38,.18,w+.15)
+    face(masonry,.03,H+1.03,0,.29,.58,w+.11)
+    for(let k=-3;k<=3;k++)face('wood',.19,H+.51,k*.82,.49,.17,.18)
+    for(let j=0;j<3;j++){
+     const dz=-1.85+1.75*j,y=H-.38
+     face('black',.04,y,dz,.1,.94,.78)
+     for(const m of [-1,1])face('wood',.094,y,dz+m*.36,.15,1,.076)
+     face('cedar',.12,y+.5,dz,.21,.13,1.03)
+     for(let k=-2;k<=2;k++)face('wood',.117,y,dz+k*.11,.058,.94,.046)
     }
-   }
-   if(i%3===1){
-    const x=side*(24+rand()*4),w=5+rand()*3
-    box('plaster',x,h/2,z,6,h,w)
-    box('cedar',x,h,z,6.54,.24,w+.36)
-    box('red',x,1.1,z,6.05,1.09,w+.04)
-    for(let k=-1;k<=1;k++)box('wood',x-3*side,h-.94,z+k*1.46,.1,.89,.65)
-    box('wood',x-side*3.04,1.62,z+.75,.15,2.41,1.01)
+    face('wood',.09,1.96,.21,.22,2.34,1.34)
+    face('black',.22,1.88,.21,.06,2.29,1.01)
+    face('cedar',.16,3.12,.21,.51,.17,1.68)
+    if(i%4){
+     face('ashlar',-4.9,H+1.87,-.39,6.23,2.68,4.3)
+     face('plaster',-4.9,H+3.27,-.39,6.4,.19,4.5)
+     for(const a of [-1.36,.72])face('black',-1.76,H+2.11,a,.129,1.07,.71)
+    }
+    if(i%3===1&&i%2){
+     for(const k of [-1,1])rod('wood',wall-side*2.25,1.78,z+k*2,.073,3.46)
+     for(let j=-4;j<=4;j++)box(j%2?'linen':i%4===1?'madder':'indigo',wall-1.4*side,3.31,z+j*.49,2.75,.055,.49,0,0,side*.19)
+     for(let j=0;j<4;j++)pot(wall-side*1.94,.84,z-1.59+j*.53,.49+.35*rand(),j)
+    }else for(let j=0;j<6;j++)face('ashlar',.42+j*.47,.85+j*.206,-1.89,.52,.22+j*.412,1.21)
    }
   }
-  for(let j=0;j<7;j++)palm(side*(17.45+rand()*1.89),-42+14*j+rand()*4)
   for(let j=0;j<6;j++)box('plaster',side*(3+j*5),1.73,53,4.8,3.5+rand()*2.1,5.8)
   for(let j=0;j<11;j++)box('rock',side*(49+rand()*17),1.65,-70+j*15,20,4+rand()*5,19,rand()*.4)
+  bake()
  }
  done()
  for(const [x,z,r] of [[-46,-113,45],[-85,-122,31],[34,-141,32]]){
@@ -62,6 +79,12 @@ function banks(scene,{texture,rand,box,rod,oval,shape,ring,painting,palm,pot}){
  for(let i=0;i<43;i++)box('cedar',1.52+i*.396,.6,37,.39,.21,4.5)
  for(let i=0;i<13;i++)box('cedar',0,.6,-44.9-i*.43,5,.21,.422)
  for(let i=0;i<24;i++)box('cedar',2.11,.6,-44.5+i*.4,1.27,.21,.392)
+ for(let j=0;j<5;j++){
+  const z=-44.3+j*2.28
+  rod('wood',2.7,.28,z,.101,1.85)
+  rod('gold',2.7,1.17,z,.12,.09)
+  for(let k=0;k<4;k++)rod('straw',2.7,.87+k*.047,z,.117,.032)
+ }
  for(const s of [-1,1]){
   for(let i=0;i<6;i++){
    for(const [x,z] of [[1.59+i*2.99,37+s*2.16],[s*2.46,-45-i*1.16]]){
@@ -70,35 +93,59 @@ function banks(scene,{texture,rand,box,rod,oval,shape,ring,painting,palm,pot}){
    }
   }
   for(let i=0;i<5;i++)pot(s*(2.98+i*.91),.65,-50.8,.72+rand()*.52,i)
-  for(let i=0;i<4;i++)palm(s*(8.6+i*3.52),-51.6-rand()*4)
   for(let i=0;i<4;i++)pot(5.41+.81*i,.71,37+s*1.5,.73+rand()*.41,i+1)
-  for(let i=0;i<3;i++){
-   const x=s*(3.3+2.46*i)
-   rod('stone',x,.88,-52.8,.61,.52)
-   rod('blue',x,3.07,-52.8,.418,4.18,.352)
-   rod('red',x,5.2,-52.8,.37,.85,.693)
-   for(const [y,r] of [[1.21,.47],[1.44,.47],[4.52,.403],[4.68,.416],[5.54,.694]])rod('gold',x,y,-52.8,r,.091)
+  // Palm crowns stay outside the full roof footprint, including the side towers.
+  for(let j=0;j<3;j++)palm(s*(20.8+j*2.43),-54-j*4,.6,7+rand()*3)
+  for(let i=0;i<4;i++){
+   const x=s*(3.65+2.64*i)
+   rod('ashlar',x,1.01,-52.8,.84,.75)
+   rod('blue',x,4.43,-52.8,.56,6.35,.437)
+   rod('lapis',x,7.63,-52.8,.46,1.38,.871)
+   for(const [y,r] of [[1.39,.608],[1.58,.609],[2.08,.562],[6.44,.49],[6.68,.51],[6.97,.497],[8.14,.86],[8.27,.925]])rod('electrum',x,y,-52.8,r,.108)
+   for(let j=0;j<12;j++){
+    const a=j*PI/6
+    rod('glaze',x+.407*sin(a),4.39,-52.8+.407*cos(a),.135,4.36,.089)
+   }
   }
-  box('plaster',s*5.94,3.29,-56,8.25,5.46,1)
-  painting('marsh',s*5.94,3.32,-55.48,8.12,2.72,2)
-  box('red',s*5.94,1.17,-55.43,8.16,1.08,.19)
+  box('ashlar',s*7.9,4.42,-56,12.2,7.8,1)
+  painting('marsh',s*7.9,4.03,-55.48,12,4.12,3)
+  box('lapis',s*7.9,1.21,-55.43,12.2,1.14,.19)
+  box('electrum',s*7.9,1.81,-55.41,12.2,.13,.26)
   box('blue',s*1.93,3.14,-55.23,.29,5,.32)
   box('gold',s*1.93,5.47,-55.19,.43,.24,.46)
-  for(let j=0;j<5;j++)box(j%2?'blue':'gold',s*(1.39-j*.13),6.55-j*.146,-51.62,1.9-j*.26,.126,.12,0,0,.117*s)
+  for(let j=0;j<7;j++)box(j%2?'glaze':'electrum',s*(2.57-j*.213),9.93-j*.16,-51.22,3.56-j*.39,.158,.14,0,0,.114*s)
+  const x=s*15.85
+  box('ashlar',x,6.9,-58,5.24,12.54,10)
+  box('glaze',x,12.88,-58,5.4,.6,10.28)
+  box('electrum',x,13.31,-58,5.72,.25,10.53)
+  painting('bloom',x,11.97,-52.98,5.22,1.12,2)
+  for(const a of [-1,1]){
+   rod('wood',x+a*1.37,7.74,-52.59,.088,14.23)
+   rod('gold',x+a*1.37,14.74,-52.59,.121,.46,.018)
+   box('madder',x+a*1.37,10.1,-52.44,.92,8.47,.04)
+  }
+  for(let j=0;j<5;j++){
+   box('ashlar',s*(10.85+j*.29),.7-j*.12,-49.41+j*.53,15.4,1.04-j*.13,.56)
+   box('gold',s*(10.85+j*.29),1.21-j*.185,-49.13+j*.53,15.4,.052,.051)
+  }
  }
- box('plaster',0,6.13,-54,20.56,1.22,4.34)
- painting('bloom',0,5.97,-51.818,20.52,.68,10)
- box('gold',0,6.74,-54,20.74,.14,4.44)
- ring('gold',0,6.33,-51.46,.628,.091,true)
- oval('red',0,6.33,-51.46,.55,.55,.12)
- box('plaster',0,3.2,-70,17,6,1)
+ box('ashlar',0,6.91,-56,4,2.66,1)
+ painting('bloom',0,6.48,-55.47,4,1.39,2)
+ box('ashlar',0,9.21,-54,27.42,1.95,5.16)
+ painting('bloom',0,9.16,-51.404,27.38,1.24,10)
+ for(const y of [8.31,9.92,10.28])box('electrum',0,y,-54,27.68,.17,5.33)
+ ring('electrum',0,9.58,-51.13,1.06,.132,true)
+ oval('carnelian',0,9.58,-51.13,.98,.98,.18)
+ box('plaster',0,6.46,-70,27,12,1)
  painting('marsh',0,3,-69.48,13,4,3)
  for(let s of [-1,1]){
-  palm(s*3.31,-64)
   box('wood',s*3.42,4.19,-58,1.4,7,7)
+  rod('blue',s*1.62,2.94,-64,.279,5.02,.23)
+  rod('gold',s*1.62,5.35,-64,.29,.66,.57)
  }
  box('wood',0,5.86,-58,8,.32,7)
- box('red',0,.669,-53.74,2.26,.038,7.4)
+ box('madder',0,.669,-57.74,2.3,.038,15.4)
+ return plants.finish()
 }
 // Two leaves pivot inward around the door jambs when the ferry approaches.
 function palaceDoors(scene,texture){
@@ -123,31 +170,46 @@ function palaceDoors(scene,texture){
  }
  return f=>leaves.forEach((leaf,i)=>leaf.rotation.y=(i? -1:1)*1.49*ease(f,.815,.984))
 }
-function welcome(parent,x,y,z,role,phase,tone){
- const p=greeter(role,tone,phase)
+function welcome(texture,parent,x,y,z,role,phase,tone){
+ const p=visitor(texture,role,phase,tone)
+ const shade=new T.Mesh(new T.PlaneGeometry(.96,.72),new T.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec2 v;void main(){gl_FragColor=vec4(.054,.016,.008,.69*(1.-smoothstep(.07,.5,length(v-.5))));}'
+ }))
+ shade.rotation.x=-PI/2;shade.position.set(x,y+.014,z)
+ if(parent.isGroup)shade.rotation.y=-.8*(x/5.3)**3
+ parent.add(shade)
  parent.add(p);p.position.set(x,y,z)
  return p
 }
 export function buildVoyage(scene,tools,rig,events){
  const {texture,desertSky,pick}=tools
  scene.fog=new T.FogExp2(0xffdfb6,.0069)
- scene.add(new T.HemisphereLight(0xfff7e7,0xf6cf9a,1.66))
- const sun=new T.DirectionalLight(0xffdda4,3.7);sun.position.set(-15,19,-9);scene.add(sun)
- const fill=new T.DirectionalLight(0xfff6e8,1.55);fill.position.set(7,7,13);scene.add(fill)
- desertSky();banks(scene,tools)
+ scene.add(new T.HemisphereLight(0xfff7ed,0xeec395,1.32))
+ const sun=new T.DirectionalLight(0xffe0ae,4.1);sun.position.set(-24,49,21);scene.add(sun,sun.target)
+ sun.castShadow=true
+ Object.assign(sun.shadow.camera,{left:-35,right:35,top:53,bottom:-53,far:132})
+ sun.shadow.camera.updateProjectionMatrix()
+ sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00023;sun.shadow.normalBias=.036
+ const fill=new T.DirectionalLight(0xfff6e8,.69);fill.position.set(7,7,13);scene.add(fill)
+ desertSky();const foliage=banks(scene,tools)
  const doors=palaceDoors(scene,texture)
  const birds=flock(scene),ferry=ship(texture,'passenger')
  ferry.rotation.y=-PI/2;scene.add(ferry)
- const dock=[welcome(scene,-1.3,.713,-46.35,'official',0,1),welcome(scene,1.33,.713,-46.85,'woman',2,2)]
- const vendor=welcome(scene,1.9,.709,31.79,'woman',3,3)
+ const dock=[welcome(texture,scene,-1.3,.713,-46.35,'official',0,1),welcome(texture,scene,1.33,.713,-46.85,'woman',2,2)]
+ const vendor=welcome(texture,scene,1.9,.709,31.79,'woman',3,3)
+ const croc=swimmer(tools.rand)
+ scene.add(croc)
  const replies=new Set()
+ let dip=0
  let focus=-1,steer=0,finished=false
  const boats=['cargo','skiff','canopy'].map((kind,i)=>{
   const boat=ship(texture,kind)
   boat.rotation.y=PI/2;scene.add(boat)
   const side=i===1?1:-1
   const crew=(i===0?[-3.05,-1.58,3.05]:[-2.85,-1.33,1.21]).map((x,j)=>
-   welcome(boat,x,.68+1.06*(x/5.3)**4,-side*(j===2?.53:.18),['woman','official','scribe'][(j+i)%3],i+j*.81,(j+i)%4))
+   welcome(texture,boat,x,.68+1.06*(x/5.3)**4,-side*(j===2?.53:.18),['woman','captain','official'][(j+i)%3],i+j*.81,(j+i)%4))
   const hit=pick(0,0,0,2.55,3.17,10.74,'Passing crew','',()=>{
    if(abs(rig.position.z-boat.position.z)>20)return
    replies.add(i);events.greet(replies.size)
@@ -180,11 +242,13 @@ export function buildVoyage(scene,tools,rig,events){
    const near=ease(gap,-8,-1)*(1-ease(gap,10,19))
    if(gap<16&&gap>-4)closest=i
    // Briefly look toward the greeting, never rotating a headset.
-   steer-=side*1.12*ease(gap,-8,.5)*(1-ease(gap,.5,15))
+   const greeting=ease(gap,-8,.5)*(1-ease(gap,.5,15))
+   const facing=Math.atan2(abs(x),gap+crew[1].position.x)
+   steer-=side*T.MathUtils.lerp(1.12*greeting,Math.min(facing,1.53),ease(gap,-1.6,2)*(1-ease(gap,4,9)))
    for(const person of crew){
     const dz=gap+person.position.x
     person.rotation.y=Math.atan2(-x,dz)-PI/2
-    person.wave(t,near)
+    person.wave(t,near*(.84+.16*sin(t*1.93+person.position.x*3)))
    }
   }
   vendor.rotation.y=Math.atan2(-1.9,z-31.79);vendor.wave(t,1-ease(u,2,5))
@@ -192,10 +256,23 @@ export function buildVoyage(scene,tools,rig,events){
    p.rotation.y=Math.atan2(-p.position.x,z-p.position.z)
    p.wave(t,ease(distance,.75,.93))
   }
-  water.update(t,null,ferry)
+  foliage(rig.position)
+  // The swimmer surfaces on the starboard side, keeps pace, then dives
+  // before the reed boat passes. Only the flat-screen guide turns to follow.
+  const above=ease(u,8.6,10.55)*(1-ease(u,13.55,15.1))
+  const watch=ease(u,8.95,10.87)*(1-ease(u,13.21,15.43))
+  croc.visible=above>0
+  croc.tick(t)
+  const dx=2.61+.17*sin(t*1.4),ahead=3.2-.29*(u-10)
+  croc.position.set(dx,croc.position.y-.53*(1-above),z-ahead)
+  croc.rotation.y=-PI/2+.068*sin(1.35*t)
+  steer=T.MathUtils.lerp(steer,-Math.atan2(dx,ahead),watch)
+  dip=-.424*watch+.306*ease(u,27.2,35.6)
+  if(watch>.46)closest=3
+  water.update(t,above>.83?croc:null,ferry)
   if(u>=duration&&!finished){finished=true;events.arrive()}
   else if(u<duration&&closest!==focus){focus=closest;events.pass(closest)}
   events.progress(distance)
  }
- return {step,follow:()=>steer,reflect:water.reflect,dispose:water.dispose}
+ return {step,dip:()=>dip,follow:()=>steer,reflect:water.reflect,dispose:water.dispose}
 }
