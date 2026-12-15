@@ -1,5 +1,5 @@
 import {wetEyes} from './eyes.js';
-import {footwork} from './footwork.js?v=pads1';
+import {footwork} from './footwork.js?v=shore2';
 import {familyLife} from './life.js?v=wing1';
 import {roadZ} from './route.js';
 import {additions} from './floodplain.js';
@@ -10,7 +10,7 @@ import {gaitFor} from './legs.js?v=cobalt1';
 import {encounter,strides} from './arrival.js?v=pads1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=wing1';
+import {royal} from './royal.js?v=shore2';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
@@ -108,7 +108,7 @@ export const stops=[
 export async function build(i){
  const scene=familyLife(await encounterScene(i),i);
  // The second chick stays in the clearing while the lead chick visits the river.
- if(i!==0||new URLSearchParams(location.search).get('mode')!=='land')return scene;
+ if(i!==0||new URLSearchParams(globalThis.location?.search).get('mode')!=='land')return scene;
  const spec=stops[i],lane=group(scene.root,1.30,0,.47);
  lane.name='Hatchling sibling';
  lane.scale.setScalar(.85);

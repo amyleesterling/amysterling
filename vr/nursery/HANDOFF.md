@@ -1,4 +1,4 @@
-# Little Giants · Dinosaur VR handoff
+# Baby Dinosaurs · VR handoff
 
 Start in [the Jeep](https://amysterling.org/vr/nursery/) or [visit Cobalt on the beach](https://amysterling.org/vr/nursery/?stop=4&view=visit). This is a browser and WebXR family safari for OTHER LIVES. The live source is [amyleesterling/amysterling on main](https://github.com/amyleesterling/amysterling/tree/main/vr/nursery). The [VR guide](../README.md) has the full roster, per-model links, controls and asset credits.
 
@@ -19,9 +19,17 @@ Keep it gentle and close to the animals. The adults should tower above the Jeep.
 
 [route.js](route.js) maps the 18 public stop numbers to stable internal IDs. Stegosaurus is ID 5 at slot 0. Corythoraptor is ID 0 at slot 5. Use slot(id) for numbering and roadZ(id) for positions. Keep the Jeep, dashboard, guide, river, scenery and deep links in sync. The pop-up field guide and WebXR panel use [records.js](records.js) and [fieldguide.js](fieldguide.js). The illustrations in assets/profiles.webp are side views rendered from the GLBs, arranged by internal ID in a three-column atlas. [tour.js](tour.js) powers the illustrated guide and links to sources. The ages are rounded snapshots. Diet and locomotion are inferred from fossils.
 
-The VR shortcut stays beside Help. [headset.js](headset.js) explains missing WebXR, unavailable sessions and blocked permissions. The immersive dashboard has its own Guide button. A select closes the card before ground navigation can resume.
+The VR shortcut stays beside Sound in the upper-right strip. [headset.js](headset.js) explains missing WebXR, unavailable sessions and blocked permissions. The immersive dashboard has its own Guide button. A select closes the card before ground navigation can resume.
 
 For a river visit use [riverside.js](riverside.js). [footwork.js](footwork.js) plans foot placements from movement and turning angle and uses the leg lengths in each skeleton to solve the joints. Check [check_banks.js](check_banks.js) in the browser console for all 17 approaches, replay and nest visibility at stop 4. [invitation.js](invitation.js) takes Amber toward the beach after she makes eye contact. The nest and Hatch option remain in the forest. The main tour uses [ride.js](ride.js).
+
+## Beach and controls
+
+The gallery opens at ground level with two Corythoraptor chicks at `?mode=land&stop=6`. The direct safari starts at stop 1 in the Jeep. The main screen keeps the guide, audio, VR, Explore and Next visible. **Explore** opens the viewpoints, family interactions, stop picker and help. When the guide is pinned, the back arrow returns. In a headset use **Explore** on the dashboard, then select a moment or choose **Done**.
+
+At stop 4, **Follow to beach** starts an [18.6-second ride](https://amysterling.org/vr/nursery/?stop=4&view=trail) behind Amber and her young. The system preference for reduced motion skips the ride. **Explore → Beach** is a shortcut. **Explore → Walk with them** joins a [41-second walk](https://amysterling.org/vr/nursery/?stop=4&view=walk). Tap sand, aim a controller at it, or use WASD to move independently on the clear strip of beach. Use **Exit beach** under Explore, or Escape. [promenade.js](promenade.js) defines the routes and seats. [clearing.js](clearing.js) reserves the forest space around Amber. [cove.js](cove.js) places coastal scans.
+
+Cobalt uses [steps.js](steps.js) with the stance solver directly, including during his bow. Passing a compression-only action into the old jump solver used to reset his walking pose. For regression testing, run `await import('./check_beach.js')` from the safari console. This samples the weighted sole vertices, tests planted contact, counts alternating lifts and checks that the nest stays in the forest. Confirm both nuzzles, the footfall sound and the return turn in **Explore → Dad**.
 
 ## Guide, eyes and dragonflies
 

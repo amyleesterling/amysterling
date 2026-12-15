@@ -4,14 +4,15 @@ import {route,slot,roadZ} from './route.js';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=land2';
-import {valley,bank} from './valley.js?v=wing1';
-import {chapters} from './tide.js?v=nest1';
-import {soundscape} from './sound.js?v=visor1';
+import {valley,bank} from './valley.js?v=shore2';
+import {trailSeconds,trailSeat,walkSeat} from './promenade.js';
+import {chapters} from './tide.js?v=shore2';
+import {soundscape} from './sound.js?v=shore2';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=pair1';
-import {cockpit} from './cockpit.js?v=wing1';
+import {build,stops} from './families.js?v=shore2';
+import {cockpit} from './cockpit.js?v=shore2';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
@@ -31,9 +32,10 @@ veil.renderOrder=1000;rig.add(veil);
 let i=route[0],t=0,crack=Infinity,view='jeep',busy=true,trip=null,fade=null,angle=0,radius=0,pitch=0;
 const query=new URLSearchParams(location.search), landMode=query.get('mode')==='land', galleryPreview=query.get('preview')==='1';
 let instant=landMode||matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(galleryPreview)document.head.insertAdjacentHTML('beforeend','<style>header,footer,aside,#leave,#chirp,#follow,#scale{visibility:hidden!important}</style>');
+if(galleryPreview)document.head.insertAdjacentHTML('beforeend','<style>header,footer,aside,#scale{visibility:hidden!important}</style>');
 let target=V(),pointer=null,hover=null;
-let coast=false,follow=false;
+let coast=false,follow=false,exploring=false,began=0;
+const keys=new Set(),seat=V(),stride=V();
 const cache=[],loaded=[],ground=new T.Plane(V(0,1,0),0),caster=new T.Raycaster();
 const xr=()=>renderer.xr.isPresenting;
 const spec=()=>stops[i];
@@ -57,34 +59,48 @@ function get(k){
 function status(msg=''){$('aside').hidden=!msg;$('aside').textContent=msg}
 function sync(){
  $('header a').href='guide.html?stop='+(slot(i)+1);
- $('#choose').disabled=busy;
+ $('#explore').disabled=$('#choose').disabled=busy;
  const title=(slot(i)+1)+' / '+stops.length+'   ·   '+spec().title;
  $('small').textContent='Stop '+String(slot(i)+1).padStart(2,'0')+' / '+stops.length+'   ·   '+spec().place;
  $('h1').textContent=$('h3').textContent=spec().title;
  $('#fact').textContent=spec().fact;
- $('#tip').textContent=view==='river'?(i===3?'Amber and her young  ·  Drag to look around':i===17?'A little Psittacosaurus joins the gliders  ·  River to replay':'Watch the water’s edge  ·  Tap River to replay the walk'):view==='jeep'?(loaded[i]?.hint??'Pinch or scroll to zoom'):'Drag to orbit  ·  Tap Jeep to return';
+ const tips={
+   trail:'Following Amber to the beach',
+   walk:'Tap open sand to step away  ·  Drag to look around',
+   ground:'Drag to look around  ·  Tap the sand to move',
+   river:'Tap the sand to move  ·  Explore to walk with the family'
+ };
+ $('#tip').textContent=coast&&tips[view]?tips[view]:
+   view==='river'?(i===17?'A little Psittacosaurus joins the gliders  ·  River to replay':'Watch the water’s edge  ·  Tap River to replay the walk'):
+   view==='jeep'?(loaded[i]?.hint??'Pinch or scroll to zoom'):'Drag to orbit  ·  Open Explore to return';
  $('#next').textContent=slot(i)===stops.length-1?'Restart ↻':'Next stop →';
- $('#back').disabled=busy||slot(i)===0;
+ $('#previous').disabled=$('#back').disabled=busy||slot(i)===0;
  $('#river').textContent=i===3?'Beach':'River';
  $('#baby').textContent=i===3?'Play':i===4?'Chicks':'Baby';
- $('#moments').hidden=!coast;$('#leave').hidden=!coast;
+ $('#moments').hidden=!coast;
+ $('#jeep').textContent=coast?'Exit beach':'Jeep';
+ $('#walk').setAttribute('aria-pressed',String(view==='walk'));
  $('#hatch').hidden=i!==3||coast;
  $('#follow').hidden=!invited||coast||busy||i!==3||view==='hatch';
  $('#hatch').setAttribute('aria-pressed',String(view==='hatch'));
  $('#motion').textContent=instant?'Travel · Instant':'Travel · Drive';
- const list=[['jeep','Jeep'],['baby',i===3?'Play':i===4?'Chicks':'Baby'],['side','Side'],['river',i===3?'Beach':'River']];
- for(const [key] of list)$('#'+key).setAttribute('aria-pressed',key===view);
+ const list=[];
+ for(const id of ['jeep','baby','side','river'])$('#'+id).setAttribute('aria-pressed',String(id===view));
  $('#chirp').hidden=busy||!loaded[i];
- if(!$('#chirp').hidden)list.push(['chirp','Chirp']);
- if(!$('#hatch').hidden)list.push(['hatch','Hatch']);
- if(!$('#follow').hidden)list.push(['follow','Follow']);
- list.push(['guide','Guide']);
- if(coast)list.push(['call','Call'],['rest','Rest'],['swim','Swim'],['visit','Dad']);
- list.push(['sound',$('#sound').getAttribute('aria-pressed')==='true'?'Mute':'Sound']);
- list.push(['motion',instant?'Instant':'Drive']);
- if(slot(i)>0)list.push(['back','Back']);
- list.push(['next',slot(i)===stops.length-1?'Restart':'Next']);
- for(const b of document.querySelectorAll('nav button,#next'))b.disabled=busy;
+ if(exploring){
+   for(const id of ['jeep','baby','side','river','chirp','hatch']){
+     const button=$('#'+id);
+     if(!button.hidden)list.push([id,button.textContent]);
+   }
+   if(coast)list.push(['walk','Walk'],['call','Call'],['rest','Rest'],['swim','Swim'],['visit','Dad']);
+   list.push(['motion',instant?'Instant':'Drive'],['explore','Done']);
+ }else{
+   list.push(['guide','Guide'],['sound',$('#sound').getAttribute('aria-pressed')==='true'?'Mute':'Sound'],['explore','Explore']);
+   if(!$('#follow').hidden)list.push(['follow','Follow']);
+   if(slot(i)>0)list.push(['back','Back']);
+   list.push(['next',slot(i)===stops.length-1?'Restart':'Next']);
+ }
+ $('#next').disabled=busy;
  dash.set(busy?$('aside').textContent:title,busy?[]:list);
 }
 // Give the calf room on the left without pulling back from the adult.
@@ -103,22 +119,34 @@ function orbit(){
  rig.position.z=target.z+r*Math.cos(angle);
  aim();
 }
+function rideAlong(){
+ const route=view==='walk'?walkSeat:trailSeat;
+ const root=loaded[3].root;
+ rig.position.copy(root.localToWorld(route(t-began,seat)));
+ if(view==='trail'){
+   car.position.copy(rig.position);car.position.y=0;
+   car.rotation.y=root.rotation.y;
+   if(!busy&&!fade&&t-began>=trailSeconds)jump('river');
+ }
+}
 function place(mode,point){
  if(i!==3&&view==='river'&&mode!=='river')loaded[i].settle(t);
- clearZoom();view=mode;follow=false;
+ if(coast&&i===3&&view==='trail'&&mode!=='jeep')loaded[3].arrive(t);
+ clearZoom();view=mode;follow=false;keys.clear();
  if(mode==='jeep'||mode==='hatch')invited=false;
  const {adult,young,distance}=spec(),root=loaded[i].root;
- coast=i===3&&(mode==='river'||(coast&&mode!=='jeep'));
+ coast=i===3&&(['river','walk','trail'].includes(mode)||(coast&&mode!=='jeep'&&mode!=='hatch'));
  if(i===3)loaded[i].coast(coast);
  const local=(x,y,z)=>root.localToWorld(V(x,y,z));
  const [h,x,z]=young;
- car.visible=mode==='jeep';
+ car.visible=mode==='jeep'||mode==='trail';
+ car.position.set(0,0,roadZ(i));car.rotation.y=0;
  target=local(0,adult[0]*.43,0);
  if(spec().key==='micro')target=local(0,1.8,0);
  if(spec().key==='brachio')target=local(0,4.58,0);
  if(mode==='jeep')rig.position.set(0,1.93,car.position.z);
  if(mode==='baby'){
-   loaded[i].settle(t);
+   if(!coast)loaded[i].settle(t);
    if(spec().key){
      const fly=spec().key==='micro';
      target=local(fly?0:x,fly?1.62:h*.64,fly?0:z);
@@ -159,8 +187,9 @@ function place(mode,point){
  }
  if(mode==='river'&&i===3){
    loaded[i].arrive(t);crack=Infinity;
-   target=local(-.55,1.48,0);
-   rig.position.copy(local(-1.23,1.28/root.scale.y,8.36));
+   target=local(-.25,1.78,0);
+   rig.position.copy(local(-.72,1.13/root.scale.y,6.56));
+   if(!xr()&&!matchMedia('(prefers-reduced-motion: reduce)').matches)follow='shore';
  }else if(mode==='river'){
    const visit=loaded[i].river(t);
    rig.position.copy(visit.eye);
@@ -173,11 +202,18 @@ function place(mode,point){
    rig.position.copy(local(-range*(coast ? .48 : .74),(landMode?1.12:seated)/root.scale.y,range*.58));
    if(landMode){target=local(0,Math.max(.55,adult[0]*.30),.55);}
  }
- if(point)rig.position.copy(point).y=seated;
+ if(point)rig.position.copy(point).y=coast?1.46:seated;
+ if(mode==='walk'||mode==='trail'){
+   began=t;crack=Infinity;
+   loaded[3].excursion(mode,t);rideAlong();
+ }
  angle=Math.atan2(rig.position.x-target.x,rig.position.z-target.z);
  radius=Math.hypot(rig.position.x-target.x,rig.position.z-target.z);
  aim();
  if(mode==='jeep'){rig.rotation.y=jeepYaw(i);pitch-=.044}
+ if(mode==='trail'||mode==='walk'){
+   rig.rotation.y=root.rotation.y;pitch=mode==='trail'?.042:.108;
+ }
  hover=null;resize();sync();
 }
 function resize(){
@@ -239,9 +275,15 @@ async function travel(k){
  }
 }
 function landing(ray){
- if(busy||fade||coast||view==='river')return;
+ if(busy||fade||view==='trail'||(!coast&&view==='river'))return;
  const hit=ray.intersectPlane(ground,V());
  if(!hit||hit.distanceTo(rig.position)>19)return;
+ if(coast){
+   const root=loaded[i].root;
+   if(!openSand(root.worldToLocal(hit)))return;
+   hit.y=.014;
+   return root.localToWorld(hit);
+ }
  const center=loaded[i].root.position;
  const offset=hit.sub(center);
  if(offset.length()<.1)return;
@@ -250,24 +292,65 @@ function landing(ray){
  if(hit.x>13.5||hit.x< -10)return;
  return hit;
 }
+// Keep the viewer on the flat strand, clear of the family and driftwood.
+function openSand(p){
+ return Math.abs(p.x)<10.65&&p.z>=4.3&&p.z<=9.84&&
+   !(p.z<5.48&&Math.abs(p.x-6.85)<.73);
+}
+function onFoot(dt){
+ if(!coast||busy||fade||xr()||!keys.size||view==='trail'||$('dialog:modal'))return;
+ const x=+keys.has('d')-keys.has('a'),z=+keys.has('s')-keys.has('w');
+ if(!x&&!z)return;
+ const root=loaded[3].root;
+ stride.set(x,0,z).normalize().applyQuaternion(rig.quaternion).multiplyScalar(Math.min(dt,.09)*2.6).add(rig.position);
+ root.worldToLocal(stride);
+ if(view!=='ground'&&!openSand(stride)){
+   stride.z=T.MathUtils.clamp(stride.z,4.33,9.78);
+   stride.x=T.MathUtils.clamp(stride.x,-10.6,10.6);
+ }
+ if(!openSand(stride))return;
+ rig.position.copy(root.localToWorld(stride));rig.position.y=1.46;
+ if(view!=='ground'){view='ground';follow=false;sync()}
+}
+window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+window.addEventListener('blur',()=>keys.clear());
 let soundChosen=false;
 function firstSound(e){
- if(!soundChosen&&e.target!==$('#sound')&&!e.target.closest?.('a')&&e.isTrusted)actions.sound();
+ if(!soundChosen&&!e.target.closest?.('#sound,a')&&e.isTrusted)actions.sound();
 }
 for(const event of ['click','pointerup','keydown'])window.addEventListener(event,firstSound,true);
-const actions={guide:()=>dash.guide(record(i,spec())),follow:()=>jump('river'),chirp:()=>{if(!busy)loaded[i]?.chirp(t)},sound:()=>{
+const menu=$('#expedition');
+const actions={guide:()=>dash.guide(record(i,spec())),explore:()=>{
+ if(xr()){exploring=!exploring;sync()}
+ else menu.showModal();
+},follow:()=>jump(matchMedia('(prefers-reduced-motion: reduce)').matches?'river':'trail'),chirp:()=>{if(!busy)loaded[i]?.chirp(t)},sound:()=>{
    soundChosen=true;
    try{
      const active=audio.toggle();
      $('#sound').setAttribute('aria-pressed',String(active));
-     $('#sound').textContent=active?'Sound on':'Sound off';sync();
-   }catch{$('#sound').textContent='No audio'}
+     $('#sound').title=active?'Mute sound':'Turn on sound';sync();
+   }catch{$('#sound').title='Audio unavailable'}
  },next:()=>travel(route[(slot(i)+1)%route.length]),back:()=>travel(route[slot(i)-1]),motion:()=>{instant=!instant;sync()},
  cycle:()=>jump(view==='jeep'?'baby':view==='baby'?'side':'jeep')};
-for(const id of ['jeep','baby','side','river','hatch'])actions[id]=()=>jump(id);
+for(const id of ['jeep','baby','side','river','hatch','walk'])actions[id]=()=>jump(id);
+// Keep both pads in frame while Cobalt crosses the sand. The tripod stays
+// still. Only the lens pans, and any drag hands control to the visitor.
+function frameDad(){
+ const root=loaded[3].root;
+ const fraction=follow==='father'?smooth(t-began,0,5.4):1;
+ target.copy(root.localToWorld(seat.set(mix(-6.25,-.28,fraction),2.03,-.57)));
+ aim();
+}
 function replay(key){
  place('river');
  loaded[3].arrive(t-chapters[key]);
+ if(key==='visit'){
+   const root=loaded[3].root;
+   rig.position.copy(root.localToWorld(V(-2.65,1.26/root.scale.y,8.17)));
+   began=t;
+   if(!xr()&&!matchMedia('(prefers-reduced-motion: reduce)').matches)follow='father';
+   frameDad();
+ }
  if(key==='swim'){
    const root=loaded[3].root;
    target=root.localToWorld(V(.1,.55,-9.6));
@@ -279,9 +362,20 @@ function replay(key){
 for(const key of Object.keys(chapters))actions[key]=()=>{
  if(!busy&&!fade&&coast){if(xr())blink(()=>replay(key));else replay(key)}
 };
-const dash=cockpit(renderer,rig,actions,landing,p=>jump('ground',p));
+const dash=cockpit(renderer,rig,key=>{
+ if(exploring&&key!=='explore'){exploring=false;sync()}
+ actions[key]();
+},landing,p=>jump('ground',p));
 for(const [id,fn] of Object.entries(actions))if($('#'+id))$('#'+id).onclick=fn;
-$('#help').onclick=()=>$('dialog').showModal();
+menu.addEventListener('click',e=>{
+ if(e.target.closest('button[id]'))menu.close();
+ if(e.target===menu){
+   const r=menu.getBoundingClientRect();
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close();
+ }
+},true);
+$('#previous').onclick=actions.back;
+$('#help').onclick=()=>$('#helpbox').showModal();
 $('#listen').hidden=!window.speechSynthesis;
 $('#listen').onclick=()=>{
  speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(spec().title+'. '+spec().fact));
@@ -289,7 +383,8 @@ $('#listen').onclick=()=>{
 window.addEventListener('pagehide',()=>window.speechSynthesis?.cancel());
 window.onkeydown=e=>{
  if(e.defaultPrevented||document.querySelector('dialog:modal')||e.altKey||e.metaKey||e.ctrlKey)return;
- if(e.key==='Escape'&&coast){$('#leave').click();return}
+ if(e.key==='Escape'&&coast){actions.jeep();return}
+ if(coast&&['w','a','s','d'].includes(e.key.toLowerCase()))keys.add(e.key.toLowerCase());
  if(e.key==='ArrowRight')actions.next();
  if(e.key==='ArrowLeft')actions.back();
 };
@@ -307,7 +402,7 @@ const clearZoom=gestures(canvas,camera,()=>busy||fade||xr(),{
  const dx=(e.clientX-pointer.x)/camera.zoom,dy=(e.clientY-pointer.y)/camera.zoom;
  if(Math.hypot(dx,dy)*camera.zoom>6)pointer.moved=true;
  if(!pointer.moved)return;
- if(view==='jeep'||view==='river'){
+ if(view==='jeep'||view==='river'||(coast&&['ground','walk','trail'].includes(view))){
    rig.rotation.y=pointer.yaw-dx*.005;
    pitch=T.MathUtils.clamp(pointer.pitch-dy*.004,-1.28,1.28);
  }else{
@@ -326,14 +421,14 @@ const clearZoom=gestures(canvas,camera,()=>busy||fade||xr(),{
 canvas.onpointerleave=()=>hover=null;
 window.onresize=()=>{if(!xr()){clearZoom();resize()}};resize();
 renderer.xr.addEventListener('sessionstart',()=>{guide.dismiss();follow=false;clearZoom();audio.setVisible(true)});
-renderer.xr.addEventListener('sessionend',()=>audio.setVisible(onscreen));
+renderer.xr.addEventListener('sessionend',()=>{exploring=false;sync();audio.setVisible(onscreen)});
 headset(renderer,()=>{resize();if(!busy)place(view==='jeep'&&!landMode?'jeep':'side')},()=>slot(i)+1);
 let onscreen=true;
 new IntersectionObserver(([entry])=>{onscreen=entry.isIntersecting;audio.setVisible(onscreen||xr())}).observe(canvas);
 // Navigation stays available even if a mobile GPU loses the WebGL context.
 function recover(){
  const a=document.createElement('a');
- a.href='./?stop='+(slot(i)+1);a.textContent='Reload at the Jeep';a.style.color='white';
+ a.href='./?stop='+(slot(i)+1)+(landMode?'&mode=land':'');a.textContent='Reload at the Jeep';a.style.color='white';
  status('3D paused. ');$('aside').append(a);
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();recover()});
@@ -359,6 +454,8 @@ renderer.setAnimationLoop(()=>{
    if(u>=.5&&u<1&&!trip.approaching){trip.approaching=true;refreshGuide()}
    if(u===1)arrive(trip.k);
  }
+ if(coast&&(view==='trail'||view==='walk'))rideAlong();
+ onFoot(dt);
  if(!xr()){camera.position.set(0,0,0);camera.rotation.set(pitch,0,0)}
  veil.position.copy(camera.position);
  weather(t,rig.position.x,rig.position.z,view==='jeep'?null:target,trip?trip.k:i,view==='river'&&!coast);
@@ -379,7 +476,18 @@ renderer.setAnimationLoop(()=>{
      aim();camera.rotation.x=pitch;
    }
  }
- if(follow&&coast&&!xr()){
+ if(follow==='shore'&&coast&&!xr()&&!busy){
+   // Make room for two adults without pulling back from Amber at the nest.
+   const root=loaded[3].root,u=loaded[3].sound.time;
+   const wide=smooth(u,23.82,31.54)-smooth(u,50.48,57.2);
+   const center=mix(-.25,-.74,wide)-1.57*(smooth(u,28,31.34)-smooth(u,31.42,37));
+   rig.position.copy(root.localToWorld(seat.set(-.72-1.3*wide,1.13/root.scale.y,6.56+1.77*wide)));
+   target.copy(root.localToWorld(seat.set(center,1.78+.18*wide,-.6*wide)));
+   aim();camera.rotation.x=pitch;
+ }else if(follow==='father'&&coast&&!xr()){
+   frameDad();camera.rotation.x=pitch;
+   if(t-began>=5.4)follow=false;
+ }else if(follow===true&&coast&&!xr()){
    const {head,body}=loaded[3].sound;
    target.copy(body).lerp(head,.69);
    target.y=Math.max(.55,head.y*.64);
@@ -413,7 +521,7 @@ get(first).then(()=>{
  if(first>=5&&query.get('view')==='baby')place('baby');
  if(first===4&&query.get('view')==='chicks')place('baby');
  if(first===3){
-   const mode=new Map([['hatch','hatch'],['beach','river'],['play','baby']]).get(query.get('view'));
+   const mode=new Map([['hatch','hatch'],['beach','river'],['walk','walk'],['trail','trail'],['play','baby']]).get(query.get('view'));
    if(mode)place(mode);
    else if(Object.hasOwn(chapters,query.get('view')))replay(query.get('view'));
  }

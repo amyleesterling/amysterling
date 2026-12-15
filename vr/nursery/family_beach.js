@@ -1,5 +1,8 @@
 import * as T from 'three';
-import {V,smooth,mix,group} from '../cretaceous/field.js';
+import {V,smooth,mix,shadow} from '../cretaceous/field.js';
+import {footwork} from './footwork.js?v=shore2';
+import {steps} from './steps.js';
+import {shellBank} from './shells.js';
 
 const {sin,cos,PI}=Math;
 const pulse=(u,a,b,c,d)=>smooth(u,a,b)-smooth(u,c,d);
@@ -12,8 +15,7 @@ export function watch(mom,viewer,t,age,onBeach,rest=0){
  if(!focus)return;
  const down=onBeach?pulse(u,6.1,7.34,8.96,10.35):pulse(u,5.6,7.52,9.68,11.69);
  const tilt=pulse(u,4.05,4.86,5.36,6.22)-.84*pulse(u,10.8,11.54,12.34,13.46);
- const yaw=onBeach?mix(mom.root.rotation.y,-.56,focus):mom.root.rotation.y;
- mom.root.rotation.y=yaw;
+ const yaw=mom.root.rotation.y;
  const eye=mom.root.position.clone().add(V(2.35*sin(yaw),3.27-1.09*rest,2.35*cos(yaw)));
  const target=viewer.clone().lerp(V(.76,.72,1.55),down).sub(eye);
  const angle=Math.atan2(target.x,target.z)-yaw+.28;
@@ -27,53 +29,81 @@ export function watch(mom,viewer,t,age,onBeach,rest=0){
  }
 }
 
-export function beachPlay(root,red,dark,dad){
- const shells=group(root);
- const shell=new T.SphereGeometry(1,12,8,0,Math.PI*2,0,PI/2);
- const colors=[0xffbe88,0xfff1cf,0xc37e5b].map(color=>new T.MeshStandardMaterial({color,roughness:.58}));
- for(let i=0;i<36;i++){
-   const m=new T.Mesh(shell,colors[i%3]);
-   const r=.043+.026*sin(i*32);
-   m.position.set(2.52+.72*sin(i*4.19),.009,1.28+.54*cos(i*13.5));
-   m.rotation.y=i;m.scale.set(r,r*.47,r*1.47);shells.add(m);
- }
- const walk=(a,t,x,z,yaw,phase,weight,look,dip,tilt)=>{
-   a.root.position.set(x,0,z);a.root.rotation.y=yaw;
+export function beachPlay(root,red,dark,dad,sound){
+ const shells=shellBank(root);
+ const plantDad=footwork(dad.skin);
+ const level=()=>0;
+ const feetOfDad=['HindLToes','HindRToes'].map(name=>{
+   const bone=dad.skin.getObjectByName(name);
+   const shade=shadow(dad.root,0,.003,0,1.24,1.64,.6);
+   return {bone,shade};
+ });
+ sound.cobaltPosition=V();
+ const walkDad=steps([
+   [28,-17.6,-1.45,PI/2],[35.7,-4.5,-1.45,1.13,11.3],
+   [49.5,-4.5,-1.45,-1.12],[50.6,-5.68,-1.25,-1.52],[56.3,-18.5,-1.58,-PI/2]
+ ],dad.skin.scale.y,.438);
+ // Cinnamon slows to inspect a shell, leads a chase up the strand, crouches
+ // in the wrack, ambushes her brother, then tiptoes up to Cobalt.
+ const fox=steps([
+   [0,1.88,2.05,1.56,.48],[3.63,2.08,1.24,1.52,2.45],
+   [8.2,3.36,2.25,-.33,.44],[11.75,.31,3.48,-1.53,.36],
+   [14.66,-.72,2.08,-2.77,.5],[18.75,1.72,1.59,1.55,.23],
+   [22.1,3.24,-1.33,3.08,1.92],[27.28,.33,-.47,-1.26,1.4],
+   [31.68,2.6,1.43,1.11,.59],[35.27,2.54,.33,-1.84,.49],
+   [38.36,.075,-.33,-PI/2,8.64],[49.4,.075,-.33,PI/2],
+   [52.56,3.1,.51,1.7,.33],[55.12,3.42,2,-.4,.74],
+   [58.36,1.88,2.05,-1.72],[60,1.88,2.05,1.56]
+ ],red.skin.scale.y,.49);
+ // Pepper darts away from the splash, signals, and waits for the reply.
+ const coal=steps([
+   [0,-1.96,.23,.1,.37],[3.32,-3.32,2.45,-.98,.82],
+   [7.9,-1.65,3.42,1.45,1.05],[12.13,.43,1.81,2.64,.32],
+   [15.78,2.39,.36,1.15,.47],[20.3,.18,-1.89,-1.85,1.17],
+   [24.82,-2.57,-2.96,-1.52,.43],[27.72,-3.2,-.23,.05,.87],
+   [31.86,-3.65,.83,PI/2,2.54],[37,-1.48,.97,PI/2,9.65],
+   [48.58,-1.48,.97,-1.56],[51.78,-4.52,1.84,-1.24,.82],
+   [55.25,-4.06,.49,2.62,.54],[59.5,-1.96,.23,.1]
+ ],dark.skin.scale.y,.48);
+ const feet=[footwork(red.skin),footwork(dark.skin)];
+ function young(a,j,t,u,route,nuzzle){
+   const at=route(a.root,u);
+   const shell=j===0?pulse(u,3.51,4.18,5.45,6.18):pulse(u,24.56,24.93,25.25,25.67);
+   const hide=j===0?pulse(u,21.92,22.35,23.4,24.11):pulse(u,7.82,8.15,8.56,9.08);
+   const reply=j===0?pulse(u,27.16,27.49,28.13,28.55):pulse(u,20.1,20.54,21.11,21.56);
+   const head=.39*sin(t*(j?1.41:1.6)+j*2.1)*(1-nuzzle)+.11*shell*sin(t*11);
+   const dip=-.15-.13*nuzzle+.032*sin(t*4)+shell*(.68-.1*cos(t*8))-.28*reply+.17*hide;
+   const tilt=.09*sin(u*3)+reply*(j?.22:-.28)+shell*.21*cos(t*5);
    a.skin.position.y=0;a.shade.position.y=.009;a.shade.material.opacity=.56;
-   a.tail.rotation.x=a.tip.rotation.x=0;
-   a.pose(t,look,dip,tilt,phase,weight);
- };
+   a.tail.rotation.x=.14*hide+.1*reply;a.tip.rotation.x=0;
+   a.pose(t,head,dip,tilt,at.phase,at.motion);
+   feet[j](a.root,at,.068*hide+.032*shell+.006*nuzzle);
+ }
  return (active,t,age)=>{
-   shells.visible=active;
-   dad.root.visible=false;
+   shells.visible=active;dad.root.visible=false;sound.cobaltStep=-1;
    if(!active)return;
    const u=age%60;
-   // Cinnamon investigates the shells in short bursts.
-   const f=age%12;
-   const v=2*PI*(.45*smooth(f,.3,3.9)+.55*smooth(f,6.4,11.63));
-   const run=pulse(f,.3,1,3.18,3.9)+pulse(f,6.4,7.3,10.91,11.63);
-   const investigate=pulse(f,3.77,4.5,5.8,6.48);
-   walk(red,t,1.88+.86*sin(v),1.29+.76*cos(v),v+PI/2,v*.81/(.98*.53),run,
-     .33*sin(t*1.62),-.08+.5*investigate+.07*cos(t*3.25),.18*sin(t*2.1));
-   // Pepper runs along the tide line, pauses, and turns in a tight half-circle.
-   const w=age%15;
-   const s=.5*smooth(w,0,5.4)+.5*smooth(w,7.72,14.45),a=2*PI*s;
-   const trot=pulse(w,0,.68,4.81,5.4)+pulse(w,7.72,8.6,13.7,14.45);
-   const stride=(1.05*a-.21*sin(2*a))/(1.06*.51);
-   walk(dark,t,-2.58+.62*cos(a),.23+1.42*sin(a),Math.atan2(-.62*sin(a),1.42*cos(a)),stride,trot,
-     .46*sin(t*.96),-.1+.22*cos(t*1.68),.15*cos(t*2.6));
-   // Amber has come ashore on the right. Leave room for Cobalt on the left.
-   if(u<=28||u>=56)return;
-   dad.root.visible=true;
-   const enter=smooth(u,28,35.7),turn=smooth(u,47,50.5),exit=smooth(u,50.5,56);
-   const weight=pulse(u,28,29.5,34.4,35.7)+.48*pulse(u,47,47.6,49.9,50.5)+pulse(u,50.5,51.5,55,56);
    const pepper=pulse(u,37,39.1,40.7,42.35);
    const cinnamon=pulse(u,41.2,43.1,44.8,46.8);
+   young(red,0,t,u,fox,cinnamon);
+   young(dark,1,t,u,coal,pepper);
+   if(u<=28||u>=56.3)return;
+   dad.root.visible=true;
+   const at=walkDad(dad.root,u);
    const bow=pepper+cinnamon;
-   const phase=10.2*(enter+exit)/(dad.skin.scale.y*.65)+turn*2;
-   dad.root.position.set(-14.7+10.2*(enter-exit),0,-1.45);
-   dad.root.rotation.y=1.13-2.56*turn;
-   dad.pose(t,-.39*(1-2*turn),.14+.06*sin(t*.93),.074*sin(t),phase,weight,null,{compression:.042*bow});
+   const turn=smooth(u,47,50.6);
+   dad.pose(t,-.39*(1-2*turn),.14+.06*sin(t*.93),.074*sin(t),at.phase,at.motion);
+   at.ground=level;
+   plantDad(dad.root,at,.042*bow);
+   // Track each toe pad independently, even when the pelvis pivots away.
+   sound.cobaltStep=Math.floor(at.phase*2+.072);
+   for(const [j,{bone,shade}] of feetOfDad.entries()){
+     bone.getWorldPosition(shade.position);
+     if(j!==sound.cobaltStep%2)sound.cobaltPosition.copy(shade.position);
+     dad.root.worldToLocal(shade.position);
+     shade.material.opacity=.62*(1-smooth(shade.position.y,.115,.445));
+     shade.position.y=.003;
+   }
    // Lead from the base of the neck, rest the lower jaw on the down, then
    // slide a few centimetres along the crown before lifting to change sides.
    const sweep=.029*sin((u-39.2)*3.7);
@@ -84,21 +114,5 @@ export function beachPlay(root,red,dark,dad){
      b.rotation.y=mix(b.rotation.y,[yaw,.012*sin(u*3),0][j],bow);
      b.rotation.z+=bow*(j===2?sweep:0);
    });
-   // Blend out of the tide-line and shell paths before the short runs.
-   function greet(a,start,end,fromX,fromZ,x,z,facing,stride,nudge){
-     const blend=pulse(u,start-1.2,start,end+2.5,end+3.7);
-     if(!blend)return;
-     const out=smooth(u,start,start+2.25),back=smooth(u,end+.55,end+2.5);
-     const walkWeight=pulse(u,start,start+.37,start+1.88,start+2.25)+pulse(u,end+.55,end+.91,end+2.14,end+2.5);
-     const path=Math.hypot(x-fromX,z-fromZ);
-     const angle=facing+PI*smooth(u,end-.35,end+.55);
-     const pos=a.root.position,old=a.root.rotation.y;
-     const heading=old+blend*Math.atan2(sin(angle-old),cos(angle-old));
-     walk(a,t,mix(pos.x,mix(fromX,x,out-back),blend),mix(pos.z,mix(fromZ,z,out-back),blend),
-       heading,path*(out+back)/stride,walkWeight,.07*sin(t*3)*(1-nudge),
-       -.15-.13*nudge+.03*sin(t*4),.10*sin(u*3)*nudge);
-   }
-   greet(dark,34.4,46.8,-3.65,.83,-1.48,.97,PI/2,1.06*.51,pepper);
-   greet(red,35.6,47.5,2.54,.33,.075,-.33,-PI/2,.98*.53,cinnamon);
  };
 }

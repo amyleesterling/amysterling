@@ -4,28 +4,50 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="assets/rex.svg">
 <title>Baby Dinosaurs · A dinosaur family safari</title>
-<link rel="stylesheet" href="ride.css?v=wing1">
+<link rel="stylesheet" href="ride.css?v=shore2">
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
 <canvas id="world" aria-label="Dinosaur safari. Pinch to zoom. Drag to look around, tap the ground to move or use the viewpoint buttons."></canvas>
-<header><span>Baby Dinosaurs</span><a href="guide.html">Field guide</a><button id="choose" aria-haspopup="dialog">Stops</button><button id="sound" aria-pressed="false">Sound off</button><button id="help">Help</button><button id="vr" aria-label="VR setup">VR</button></header>
-<a id="leave" href="./?stop=4" hidden>← Exit beach</a>
-<button id="chirp" hidden>Chirp</button>
-<button id="follow" hidden>Follow to beach →</button>
+<header>
+ <span>Baby Dinosaurs</span>
+ <div class="tools">
+  <a href="guide.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Field guide</a>
+  <button id="sound" aria-label="Sound" title="Sound off" aria-pressed="false">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5Z"/><path class="on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg>
+  </button>
+  <button id="vr" aria-label="VR setup">VR</button>
+ </div>
+</header>
 <button id="scale" hidden aria-label="Reset zoom"></button>
 <aside role="status">Finding the first family…</aside>
 <footer>
-<section><div id="moments" hidden aria-label="Amber’s beach scenes"><button id="call">Call</button><button id="rest">Rest</button><button id="swim">Swim</button><button id="visit">Dad</button></div><small></small><h1></h1><p id="tip"></p></section>
-<nav aria-label="Viewpoint"><button id="jeep">Jeep</button><button id="baby">Baby</button><button id="side">Side</button><button id="river">River</button><button id="hatch" hidden>Hatch</button></nav>
-<div><button id="back" aria-label="Previous stop">←</button><button id="next">Next stop →</button></div>
+ <section><small></small><h1></h1><p id="tip"></p></section>
+ <div class="actions">
+  <button id="follow" hidden>Follow to beach →</button>
+  <button id="back" aria-label="Previous stop">←</button>
+  <button id="explore" aria-haspopup="dialog" aria-controls="expedition"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7 17 3-7 7-3-3 7Z"/></svg>Explore</button>
+  <button id="next">Next stop →</button>
+ </div>
 </footer>
-<dialog><form method="dialog"><button>Close</button></form><h2>Baby Dinosaurs</h2>
+<dialog id="expedition" aria-labelledby="explore-title">
+ <form method="dialog"><button aria-label="Close menu">×</button></form>
+ <h2 id="explore-title">Explore</h2>
+ <p>Viewpoint</p>
+ <nav aria-label="Viewpoint"><button id="jeep">Jeep</button><button id="baby">Baby</button><button id="side">Side</button><button id="river">River</button></nav>
+ <p>Family moments</p>
+ <div class="choices"><button id="chirp" hidden>Chirp</button><button id="hatch" hidden>Hatch</button>
+  <div id="moments" hidden><button id="walk">Walk with them</button><button id="call">Call</button><button id="rest">Rest</button><button id="swim">Swim</button><button id="visit">Dad</button></div>
+ </div>
+ <div class="tour"><button id="previous" aria-label="Previous stop">← Back</button><button id="choose" aria-haspopup="dialog">All stops</button><button id="help" aria-haspopup="dialog">Help</button></div>
+</dialog>
+<dialog id="helpbox"><form method="dialog"><button>Close</button></form><h2>Baby Dinosaurs</h2>
+<p>Open Explore for viewpoints, family moments and the full list of stops. On the beach, choose Walk with them to join the family. Tap open sand to move, or use W, A, S and D. Choose Jeep to leave the beach.</p>
 <p>Tap Chirp to get the family’s attention. Watch for head tilts and turn on sound to hear their replies. Pinch with two fingers to zoom around a detail, or scroll in the full-page tour. Tap the zoom level to reset. Tap Jeep while seated to replay the family’s arrival scene. At T. rex, choose Play for the dragonfly chase, Hatch to see Honey emerge in the forest, or Follow to beach when Amber looks back at you. At Triceratops, tap Baby to replay the nose nuzzle. Drag to look from the Jeep. Tap the ground for a new angle, then drag to orbit the family. Use Jeep to return to your seat. Arrow keys change stops.</p>
 <p>Open Field guide for the animal’s age, diet and fossil clues. Leave it open to see each new family as you travel. Choose River and a youngster will walk over to you. Tap River again to replay the visit. Drag to look along the bank. At Velociraptor, tap Chicks to replay their practice jumps. On the T. rex beach, choose Call, Rest or Swim to replay a moment with Amber. Choose Dad to see the babies run up to Cobalt for a nuzzle while Amber watches from the sand. Sounds start after your first interaction. Use Sound to mute or restore water, leaves and imagined dinosaur calls. Headphones help you locate each sound.</p>
 <p>In VR, point at the dashboard or ground and press the trigger or pinch. Squeeze the grip to change views. The ring shows your landing spot. Stay seated while driving.</p>
 <button id="motion">Travel · Drive</button> <button id="listen">Listen</button>
 <h3></h3><p id="fact"></p><p>Each stop imagines a separate habitat. Colors and family behavior are reconstructions.</p>
 <details><summary>Credits</summary>
-<p>Thirty-nine original dinosaur models created with OpenAI images and Meshy, rigged for this tour. Built with <a href="../cretaceous/assets/THREE-LICENSE.txt">Three.js</a>.</p>
+<p>Forty original dinosaur models created with OpenAI images and Meshy, rigged for this tour. Built with <a href="../cretaceous/assets/THREE-LICENSE.txt">Three.js</a>.</p>
     <p>The separate <a href="../cretaceous/">original nest encounter</a> uses the Tyrannosaurus rex 3D model by <a href="https://animalanimator.com/free-3d-animated-t-rex-reference/">AnimalAnimator.com</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Scaled, relit and posed with the idle animation.</p>
     <p>Public domain assets across the two encounters include <a href="https://www.innerscene.com/tools/library/3d-parts/dinosaur-nest-with-8-eggs-3c046ee9">Innerscene’s nest and eggs</a>, Mint’s <a href="https://mint.gg/free-3d-models/baby-tyrannosaurus-rex">baby T. rex</a> and <a href="https://polyhaven.com/a/fern_02">Poly Haven ferns</a> and terrain textures.</p>
 <p>Tree ferns, cycads, horsetails and conifers represent Late Cretaceous plant groups. Modern scans stand in for some plants and ground surfaces. The river reflects an illustrated dawn panorama.</p>
@@ -36,7 +58,7 @@
 <a href="https://polyhaven.com/a/fir_tree_01">conifer needles</a>,
 <a href="https://polyhaven.com/a/rock_moss_set_01">mossy stones</a> and
 <a href="https://polyhaven.com/a/dead_tree_trunk">fallen timber</a>.</p>
-<p>New forest models created with OpenAI reference images and Meshy. The beach uses <a href="https://polyhaven.com/a/coast_sand_01">Coast Sand 01</a>. Additional CC0 surfaces from Poly Haven include <a href="https://polyhaven.com/a/mud_forest">forest mud</a> and <a href="https://polyhaven.com/a/river_small_rocks">river gravel</a>. The tracks, mist, insects and sounds are artistic reconstructions.</p>
+<p>New forest models created with OpenAI reference images and Meshy. The beach uses <a href="https://polyhaven.com/a/coast_sand_01">Coast Sand 01</a>. The cove uses <a href="https://polyhaven.com/a/coastal_cliff_01">Coastal Cliff 01</a>, <a href="https://polyhaven.com/a/coastal_cliff_02">Coastal Cliff 02</a>, <a href="https://polyhaven.com/a/coast_land_rocks_02">Coast Land Rocks 02</a> and <a href="https://polyhaven.com/a/sand_rocks_small_01">Sand Rocks Small 01</a>. Additional CC0 surfaces from Poly Haven include <a href="https://polyhaven.com/a/mud_forest">forest mud</a> and <a href="https://polyhaven.com/a/river_small_rocks">river gravel</a>. The tracks, mist, insects and sounds are artistic reconstructions.</p>
 </details><p><a href="../" target="_top">Explore more VR worlds ↗</a></p></dialog>
 <dialog id="stops"><form method="dialog"><button>Close</button></form><h2>Choose a stop</h2><div></div></dialog>
 <dialog id="field-card" aria-labelledby="animal-name">
@@ -54,5 +76,5 @@
 <p><a target="_top">Open this stop directly ↗</a></p>
 <button id="recheck">Check again</button> <button id="copy">Copy link</button>
 </dialog>
-<script type="module" src="ride.js?v=pair1"></script>
+<script type="module" src="ride.js?v=shore2"></script>
 </html>

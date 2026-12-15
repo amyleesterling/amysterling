@@ -1,12 +1,14 @@
+import {cove} from './cove.js';
+import {sandHeight} from './coastground.js';
 import {impressions} from './tracks.js';
 import * as T from 'three';
-import {group,add,batch,meshes,rand} from '../cretaceous/field.js';
+import {group,add} from '../cretaceous/field.js';
 
 // A separate stretch of coast lets the same rigged family play at the tideline.
 export function shoreline(root,rocks,wood){
  const g=group(root);g.visible=false;
  const clock={value:0},trail={value:new T.Vector4()},foam={value:0};
- let spray;
+ let spray,detail,prints;
  let ready=false;
  function build(){
    ready=true;
@@ -21,19 +23,20 @@ export function shoreline(root,rocks,wood){
      if(key==='Diffuse')t.colorSpace=T.SRGBColorSpace;
      return t;
    }
-   const sand=new T.PlaneGeometry(96,96,98,112).rotateX(-Math.PI/2);
+   const sand=new T.PlaneGeometry(96,96,168,208).rotateX(-Math.PI/2);
    const p=sand.attributes.position,colors=[];
    for(let i=0;i<p.count;i++){
-     const x=p.getX(i),z=p.getZ(i),slope=Math.max(0,-z-2.65-.28*Math.sin(x));
-     const dune=Math.max(0,z-9,Math.abs(x)-10);
-     p.setY(i,-.154*slope-.53*Math.max(0,slope-2)+dune*(.19+.09*Math.sin(x*.58+z*.28)));
-     const wet=.98-.5*T.MathUtils.smoothstep(-z,1.3,3.4);
-     colors.push(wet,wet*.92,wet*.78);
+     const x=p.getX(i),z=p.getZ(i);
+     p.setY(i,sandHeight(x,z));
+     const wet=.98-.56*T.MathUtils.smoothstep(-z+.18*Math.sin(2*x),.82,3.72);
+     const scrub=T.MathUtils.smoothstep(z+Math.sin(x*.54)+Math.cos(x*.87),9.4,24.4);
+     const line=.55+.45*Math.sin(x*.89+.37*Math.sin(z));
+     colors.push(wet*(1-.52*scrub*line),wet*(.93-.39*scrub*line),wet*(.82-.57*scrub*line));
    }
    sand.computeVertexNormals();sand.setAttribute('color',new T.Float32BufferAttribute(colors,3));
    const surface=new T.MeshStandardMaterial({color:0xc3a77d,normalScale:new T.Vector2(.58,.58),vertexColors:true});
    tile('Diffuse','map');tile('nor_gl','normalMap');
-   const prints=impressions();
+   prints=impressions();
    surface.onBeforeCompile=s=>{
      s.uniforms.prints={value:prints};
      s.vertexShader='varying vec2 sandPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n sandPos=position.xz;');
@@ -94,30 +97,12 @@ export function shoreline(root,rocks,wood){
    add(g,sea,mat,false,false);
    spray=new T.InstancedMesh(new T.SphereGeometry(1,5,4),new T.MeshBasicMaterial({color:0xe5fff7,transparent:true,opacity:.72}),96);
    spray.frustumCulled=false;g.add(spray);
-   const stone=meshes(rocks.scene)[0],scatter=[];
-   for(let i=0;i<125;i++){
-     const side=i%2?1:-1;
-     scatter.push([side*rand(5.9,10),-.05,rand(-4,7),rand(.09,.82),rand(0,6),'#b7a492']);
-   }
-   for(let i=0;i<48;i++){
-     const x=(i%2?-1:1)*rand(9,38),z=rand(-31,-8);
-     scatter.push([x,-.5,z,[rand(1,4),rand(2,8),rand(2,5)],rand(0,6),'#82736b']);
-   }
-   batch(g,stone.geometry,stone.material,scatter.slice(125),false);
-   // Tiny shingle does not need the 1,100-triangle scanned boulder or its shadow pass.
-   const gravel=scatter.slice(0,125);
-   for(let i=0;i<230;i++){
-     const x=rand(-6.5,6.5),z=rand(2.8,7.6);
-     if(Math.abs(x+1.3+.34*z)>.6)gravel.push([x,0,z,rand(.008,.062),rand(0,6),'#d6b699']);
-   }
-   batch(g,new T.IcosahedronGeometry(.65,0),new T.MeshStandardMaterial({roughness:1,color:0x907c62}),gravel,false);
-   const trunk=meshes(wood.scene)[0];
-   batch(g,trunk.geometry,trunk.material,[[5,.01,-.2,1.65,.8],[-5.6,.01,2.7,.82,1.3]],true);
+   detail=cove(g,rocks,wood);
  }
  const dot=new T.Object3D();
- return {group:g,tick(t,{pos,dir,wet,swim}){
+ return {group:g,dispose(){detail?.dispose();prints?.dispose()},tick(t,{pos,dir,wet,swim},viewZ){
    if(!ready)build();
-   clock.value=t;
+   detail.tick(viewZ);clock.value=t;
    trail.value.set(pos.x,pos.z,dir.x,dir.z);foam.value=wet;
    spray.visible=wet>0;
    if(!spray.visible)return;

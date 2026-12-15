@@ -1,15 +1,16 @@
+import {rexGlade} from './clearing.js';
 import {route,roadZ} from './route.js';
 import {additions} from './floodplain.js';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {C,V,TAU,group,rand,Garden,meshes,batch} from '../cretaceous/field.js';
-import {understory} from './understory.js?v=rain';
+import {understory} from './understory.js?v=shore2';
 import {crown} from '../cretaceous/botany.js?v=forest1';
 const {sin,cos,abs}=Math;
 
 // Layer curved sprays of needles around a tapering trunk. The UV rectangle
 // isolates one branch in the fir atlas. Each level has a different insertion angle.
-function boughs(){
+export function boughs(){
  const xyz=[],uv=[];
  for(let j=0;j<51;j++){
   const t=j/51,a=j*2.4,r=(1-.82*t)*rand(.69,1.12);
@@ -72,6 +73,7 @@ export function woodland(scene,floor,bank,tile,time){
    zones.push({z:z0-5,far,near,close});
    const stems=[],canopy=[],trees=[],cycads=[],patches=[[],[],[],[]],stones=[],debris=[],roots=new Garden();
    const forest=(x,z,h,w)=>{
+     if(rexGlade(x,z,w*2.5+1.35))return;
      const y=floor(x,z);
      stems.push([x,y+h*.5-.28,z,[w,h,w],rand(0,TAU),'#948675']);
      canopy.push([x,y,z,[h*.21,h,h*.21],rand(0,TAU),C('#71956c').lerp(C('#ebdfaa'),rand())]);
@@ -85,9 +87,9 @@ export function woodland(scene,floor,bank,tile,time){
      const x=j<17?rand(-23,-6):bank(z)+rand(15,25);
      forest(x,z,rand(10,23),rand(.21,.72));
    }
-   const fern=(x,z,s,j)=>patches[j%4].push([x,floor(x,z)-.022,z,s,rand(0,TAU),j%3?'#d5f59b':'#a5d689']);
-   const rock=(x,z,s)=>stones.push([x,floor(x,z)-.05*s,z,s,rand(0,TAU),'#b7be9a']);
-   const palm=(x,z,s,tall)=>(tall?trees:cycads).push([x,floor(x,z)-.035,z,[s,s*rand(.89,1.13),s],rand(0,TAU),rand()>.48?'#e3db9f':'#8ab899']);
+   const fern=(x,z,s,j)=>!rexGlade(x,z,s*.45)&&patches[j%4].push([x,floor(x,z)-.022,z,s,rand(0,TAU),j%3?'#d5f59b':'#a5d689']);
+   const rock=(x,z,s)=>(s<.22||!rexGlade(x,z,s*.6))&&stones.push([x,floor(x,z)-.05*s,z,s,rand(0,TAU),'#b7be9a']);
+   const palm=(x,z,s,tall)=>!rexGlade(x,z,s*1.75)&&(tall?trees:cycads).push([x,floor(x,z)-.035,z,[s,s*rand(.89,1.13),s],rand(0,TAU),rand()>.48?'#e3db9f':'#8ab899']);
    for(let j=0;j<6;j++){
      const z=z0+rand(-17,-13),x=rand(3.2,13.4);
      if(i!==1||j===0)forest(x,z,rand(9,19),rand(.22,.64));
@@ -135,7 +137,7 @@ export function woodland(scene,floor,bank,tile,time){
      if(j%8===0)rock(x,z,rand(.34,1.33));
      if(j%14===0)palm(x,z,scale*rand(.48,1.26),false);
    }
-   if(i===1||i===3){
+   if(i===1){
      const [x,z]=local(.27,-3.25);debris.push([x,floor(x,z)-.04,z,1.35,-.38,'#ceb984']);
    }
    for(let j=0;j<76;j++){
@@ -156,9 +158,15 @@ export function woodland(scene,floor,bank,tile,time){
      stems.push([x,y+h*.5-.27,z,[.18,h,.18],j,'#857459']);
      canopy.push([x,y,z,[h*.29,h,h*.29],j,'#aec180']);
    }
+   // A distant line of very tall conifers beyond the nest clearing.
+   if(i===3)for(let j=0;j<10;j++){
+     const x=-5.7+j*2.17,z=z0-20.8-1.53*cos(j*1.54);
+     if(x>2.3||x< -2.35)forest(x,z,19+5*sin(2.73*j),.46+.21*sin(j*.74));
+   }
    // Fill the gap between stops without narrowing the vehicle corridor.
    for(let j=0;j<12;j++){
      const x=2.65+(j*7.67)%11,z=z0-18.4-4*(.5+.5*cos(2.47*j));
+     if(rexGlade(x,z,1.74))continue;
      const h=9+4*sin(j*4.19+i);
      stems.push([x,h*.5-.28,z,[.29,h,.29],j,'#806953']);
      canopy.push([x,0,z,[h*.25,h,h*.25],j,'#86a17d']);
@@ -166,6 +174,7 @@ export function woodland(scene,floor,bank,tile,time){
    if(i>=0&&i<18){
      const places=[[],[],[]];
      function specimen(k,x,z,h,rotation){
+       if(rexGlade(x,z,h*.52))return;
        if(x>1.85&&x<14.7||x< -2.25)places[k].push([x,floor(x,z)-.036*h,z,h,rotation,'#f2ebce']);
      }
      specimen(0,...local(width+.71,-2.96),3.7+i*.24,.46+i);

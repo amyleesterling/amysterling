@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {drawRecord} from './fieldguide.js?v=wing1';
 
-export function cockpit(renderer,rig,actions,landing,visit){
+export function cockpit(renderer,rig,selectAction,landing,visit){
  function display(w,h,width,x,y,z){
    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
    const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
@@ -58,11 +58,11 @@ export function cockpit(renderer,rig,actions,landing,visit){
      last=performance.now();
      const hit=aim(c,laser);
      if(hit.close)return dismiss();
-     if(hit.key)actions[hit.key]();
+     if(hit.key)selectAction(hit.key);
      else if(hit.point)visit(hit.point);
    }
    c.addEventListener('select',select);hand.addEventListener('pinchstart',select);
-   c.addEventListener('squeeze',()=>info?dismiss():actions.cycle());
+   c.addEventListener('squeeze',()=>info?dismiss():selectAction('cycle'));
  }
  function aim(c,laser){
    c.updateWorldMatrix(true,false);
@@ -80,7 +80,7 @@ export function cockpit(renderer,rig,actions,landing,visit){
    guide,dismiss,updateGuide,get reading(){return !!info},
    set(title,list){
      keys=list;panel.name=title;
-     rows=keys.length>10?2:1;cols=Math.max(1,Math.ceil(keys.length/rows));
+     rows=keys.length>6?2:1;cols=Math.max(1,Math.ceil(keys.length/rows));
      panel.scale.y=rows===1?1:1.44;
      draw();
    },

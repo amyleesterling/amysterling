@@ -94,7 +94,7 @@ export function footwork(model){
    // The running scan has one foot far behind the hip. Use the same
    // compact stance on the first and last print to avoid a lurch at rest.
    const planted=state.loop?1:T.MathUtils.smoothstep(min(phase,state.count-phase),0,.73);
-   const rest=clamp(pad.z-hip.z,-.085,.085);
+   const rest=state.bindStance?pad.z-hip.z:clamp(pad.z-hip.z,-.085,.085);
    const z=hip.z+rest+planted*(clamp(rest,-.026,.026)-rest);
    out.x+=(c*pad.x+s*z)*height;
    out.z+=(c*z-s*pad.x)*height;
@@ -110,7 +110,7 @@ export function footwork(model){
      const start=Math.floor(phase-offset)+offset;
      const a=loop?start:start<.5?0:start>count-.5?count:start;
      const b=loop?start+1:start+1<.5?0:start+1>count-.5?count:start+1;
-     const half=quad?.204:.246;
+     const half=quad?.204:.214;
      const left=loop?start+.5-half:max(0,start+.5-half);
      const right=loop?start+.5+half:min(count,start+.5+half);
      const swing=a===b?0:clamp((phase-left)/(right-left),0,1);
@@ -125,8 +125,12 @@ export function footwork(model){
      const reach=hypot(p.x-q.x,p.z-q.z)/height;
      const tuck=state.tuck??0;
      l.lift=lift*min(l.down*(quad?.108:.125),reach*.22+.008)+tuck*l.down*.21;
-     l.pitch=lift*(.085+.21*cos(PI*swing))+.24*tuck;
-     l.curl=-.13*lift+.19*tuck;
+     if(state.ground)l.lift+=((1-f)*state.ground(p.x,p.z)+f*state.ground(q.x,q.z)-actor.position.y)/height;
+     // The leading claw needs clearance on a short pivot as well. Reduce
+     // toe-down rotation along with the actual length of the step.
+     const rollOff=lift*min(1,(reach*.22+.008)/(l.down*.125));
+     l.pitch=rollOff*(.085+.21*cos(PI*swing))+.24*tuck;
+     l.curl=-.13*rollOff+.19*tuck;
      const radius=l.a+l.b+l.c-(l.short?.007:.0035)*motion;
      const down=Math.sqrt(max(0,radius*radius-l.dx*l.dx-l.dz*l.dz));
      drop=max(drop,l.down-l.lift-down);

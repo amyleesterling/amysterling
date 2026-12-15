@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';
-import {woodland} from './woodland.js?v=pads1-plates1';
+import {woodland} from './woodland.js?v=shore2';
 import {impressions} from './tracks.js';
 import {air} from './air.js?v=wing1';
 

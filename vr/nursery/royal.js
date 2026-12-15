@@ -1,15 +1,16 @@
+import {familyWalk} from './promenade.js';
 import {dragonfly} from './darner.js';
 import {invitation} from './invitation.js';
 import {plumage} from './plumage.js?v=down2';
-import {beachPlay,watch} from './family_beach.js?v=visor1';
+import {beachPlay,watch} from './family_beach.js?v=shore2';
 import {leap,cycles} from './leap.js?v=giants1';
-import {tide} from './tide.js?v=nest1';
+import {tide} from './tide.js?v=shore2';
 import {mouth} from './mouth.js?v=shallows2';
 import * as T from 'three';
 import {group,V,shadow,smooth,mix,meshes} from '../cretaceous/field.js';
 import {nest} from '../cretaceous/animals.js?v=peek';
 import {gaitFor,padTurn} from './legs.js?v=cobalt1';
-import {shoreline} from './shore.js?v=cobalt1';
+import {shoreline} from './shore.js?v=shore2';
 
 function actor(parent,model,name,height,stride){
  const root=group(parent),skin=model.scene;
@@ -82,7 +83,8 @@ export async function royal(root,load){
  const red=actor(root,cinnamon,'Cinnamon',.98,.53);
  const dark=actor(root,pepper,'Pepper',1.06,.51);
  const [logY,rockY,log,stone]=playground(root,rocks,wood,red,dark);
- const shorePlay=beachPlay(root,red,dark,dad);
+ const shorePlay=beachPlay(root,red,dark,dad,scene.sound);
+ const walk=familyWalk(mom,red,dark,dad,speak,scene.sound);
  const viewer=V();
  const fly=dragonfly(root);
 
@@ -98,9 +100,10 @@ export async function royal(root,load){
  },soil,true);
  const beach=shoreline(root,rocks,wood);
  const home=V(10.8*Math.sin(.64),0,-78-10.8*Math.cos(.64));
- let start=0,onBeach=false,leaving=false;
+ let promenade=null,start=0,onBeach=false,leaving=false;
  function coast(active){
    nursery.visible=log.visible=stone.visible=!active;
+   if(!active)promenade=null;
    onBeach=active;beach.group.visible=active;
    root.position.copy(home);if(active)root.position.x+=240;
    root.updateMatrixWorld(true);
@@ -127,22 +130,41 @@ export async function royal(root,load){
    a.tail.rotation.x=.13*crouch+.09*absorb-.08*tuck;
    return x;
  }
- return {root,coast,get leaving(){return leaving},sound:scene.sound,settle(t){if(t===undefined)coast(false);start=t??Infinity},arrive(t){start=t;leaving=false},tick(t,dt,sinceCrack,eye){
+ function dispose(){
+   beach.dispose();
+   // Non-skinned meshes include the coast, teeth, eyes and forest props.
+   // Keep the shared dragonfly template and shadow plane for other stops.
+   const used=new Set();
+   const {geometry:plane,material:{map:halo}}=mom.shade;
+   root.traverse(m=>{
+     if(!m.isMesh||m.userData.darner)return;
+     if(m.geometry!==plane)used.add(m.geometry);
+     if(m.isInstancedMesh)used.add(m);
+     if(m.skeleton)used.add(m.skeleton);
+     for(const mat of [].concat(m.material)){
+       used.add(mat);
+       for(const v of Object.values(mat))if(v?.isTexture&&v!==halo)used.add(v);
+     }
+   });
+   used.forEach(item=>item.dispose());
+ }
+ return {root,coast,dispose,excursion(mode,t){promenade=mode;start=t},get leaving(){return leaving},sound:scene.sound,settle(t){if(t===undefined)coast(false);start=t??Infinity},arrive(t){promenade=null;start=t;leaving=false},tick(t,dt,sinceCrack,eye){
    const age=Math.max(0,t-start);
    leaving=!onBeach&&age>5.15;
    let wake;
    if(eye)root.worldToLocal(viewer.copy(eye));else viewer.set(0,1.8,10.58);
-   if(onBeach)wake=scene.animate(t,age);
+   if(onBeach&&promenade)wake=walk(promenade==='trail',t,age);
+   else if(onBeach)wake=scene.animate(t,age);
    else{
      scene.reset();
      speak(.72*(smooth(age,3.8,4.4)-smooth(age,4.7,5.53)));
      invite(t,age);
    }
-   watch(mom,viewer,t,age,onBeach,wake?.rest);
-   shorePlay(onBeach,t,age);
+   if(!promenade)watch(mom,viewer,t,age,onBeach,wake?.rest);
+   shorePlay(onBeach&&!promenade,t,age);
    if(onBeach){
      fly(t,null);
-     if(viewer.z<5&&age%60<33)dad.root.visible=false;
+
    }else{
    const x=jump(red,age,.48,1.83,1.7,logY,cycles[0]);
    jump(dark,age,-3.83,-2.59,.42,rockY,cycles[1]);
@@ -153,7 +175,7 @@ export async function royal(root,load){
    if(onBeach){
      red.root.getWorldPosition(scene.sound.chick);
      dark.root.getWorldPosition(scene.sound.pepper);
-     beach.tick(t,wake);
+     beach.tick(t,wake,viewer.z);
    }
  }};
 }
