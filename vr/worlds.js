@@ -6,7 +6,7 @@
  function display(key){
    const link=tabs.find(a=>a.dataset.world===key)||tabs[0];
    if(player.src!==link.href)player.src=link.href;
-   player.title=link.textContent+' — interactive wildlife experience';
+   player.title=link.textContent+' — interactive experience';
    open.href=link.href;
    open.setAttribute('aria-label','Open '+link.textContent+' in its own tab');
    tabs.forEach(a=>a.setAttribute('aria-current',String(a===link)));

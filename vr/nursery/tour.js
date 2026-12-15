@@ -1,0 +1,59 @@
+import * as T from 'three';
+import {offerVR} from '../enter.js';
+const $=s=>document.querySelector(s);
+const stops=[
+ ['crest','China','Corythoraptor','One chick is still wearing its eggshell. Can you find the tiny crest on the other one?',
+ 'A tall hollow crest survives on a skull from southern China. Related dinosaurs have been found brooding eggs. The blue feathers and this family scene are imagined.','A blue crested dinosaur beside two chicks and a nest of eggs'],
+ ['wings','Canada','Ornithomimus','A little runner takes a flying leap. Compare its fuzzy arms with the long feather fans on the adult.',
+ 'Alberta fossils preserve feathers on young and adult Ornithomimus. Adults had wing-like forelimbs. The stripes, splashes and family outing are imagined.','Two striped youngsters splash through a creek behind a feathered adult'],
+ ['horns','United States','Triceratops','Two small horns above the eyes, one bump on the nose. Can you spot the second calf hiding in the ferns?',
+ 'Young skulls show how the horns changed shape as Triceratops grew. We imagined this nuzzle, the coat of cinnamon-colored scales and the family group.','A cinnamon-colored calf leans against an adult while a second calf watches from ferns']
+];
+let index=0,refresh=()=>{};
+function show(i){
+ index=(i+stops.length)%stops.length;
+ const [pic,place,title,prompt,note,alt]=stops[index];
+ window.speechSynthesis?.cancel();
+ $('details').open=false;
+ $('small').textContent='Little Giants  ·  0'+(index+1)+' / 03  ·  '+place;
+ $('h1').textContent=title;$('p').textContent=prompt;$('details div').textContent=note;
+ $('img').src=pic+'.png';$('img').alt=alt;$('#next').textContent=index===2?'Start again ↻':'Next family →';
+ refresh();
+}
+show(0);
+$('#back').onclick=()=>show(index-1);$('#next').onclick=()=>show(index+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)});
+if(window.speechSynthesis){
+ $('#voice').hidden=false;
+ $('#voice').onclick=()=>{
+   speechSynthesis.cancel();const s=new SpeechSynthesisUtterance(stops[index].slice(2,5).join('. '));s.lang='en-US';s.rate=.92;speechSynthesis.speak(s);
+ };
+ addEventListener('pagehide',()=>speechSynthesis.cancel());
+}
+// A stationary gallery in VR. Preserve the original illustrations at their native aspect ratio.
+if(navigator.xr){
+ const r=new T.WebGLRenderer({antialias:true}),scene=new T.Scene(),eye=new T.PerspectiveCamera();
+ scene.background=new T.Color('#091e20');
+ const canvas=document.createElement('canvas');canvas.width=1920;canvas.height=1400;
+ const ctx=canvas.getContext('2d'),map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+ const panel=new T.Mesh(new T.PlaneGeometry(3.84,2.8),new T.MeshBasicMaterial({map}));
+ panel.position.set(0,0,-2.7);scene.add(panel);
+ refresh=async()=>{
+   const id=index;
+   await $('img').decode().catch(()=>{});
+   if(index!==id||!$('img').naturalWidth)return;
+   ctx.fillStyle='#112b28';ctx.fillRect(0,0,1920,1400);ctx.drawImage($('img'),0,0,1920,1080);
+   ctx.fillStyle='#ffedbc';ctx.font='66px Georgia';ctx.fillText(stops[id][2]+'   ·   '+stops[id][1],64,1164);
+   ctx.fillStyle='#fff';ctx.font='38px sans-serif';ctx.fillText(stops[id][3],64,1244,1790);
+   ctx.fillText('Illustrated reconstruction     /     Pinch or select for the next family     /     '+(id+1)+' of 3',64,1340);
+   map.needsUpdate=true;
+ };
+ let last=-1000;
+ function advance(){if(performance.now()-last>550){last=performance.now();show(index+1)}}
+ for(let i=0;i<2;i++){
+   const hand=r.xr.getHand(i),controller=r.xr.getController(i);scene.add(hand,controller);
+   hand.addEventListener('pinchstart',advance);controller.addEventListener('selectstart',advance);
+ }
+ r.xr.addEventListener('sessionstart',()=>{refresh();r.setAnimationLoop(()=>r.render(scene,eye))});
+ offerVR(r,$('#vr'),()=>r.setAnimationLoop(null));
+}

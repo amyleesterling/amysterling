@@ -205,3 +205,18 @@
   .worlds { grid-template-columns:1fr 1fr; }
   .worlds a:last-child { grid-column:1/-1; }
 }
+
+.worlds{flex-wrap:wrap}
+.worlds a{padding-inline:15px}
+.brain{padding:clamp(44px,6vw,100px) 0;background:radial-gradient(ellipse at 82% 5%,#19294d,transparent 75%),#071929;color:#f1fbff}
+.brain h2{font:500 clamp(44px,5vw,76px)/1 var(--display);margin:0 0 36px;letter-spacing:-.055em}
+.brain h2 em{font:italic 400 1.18em/1 var(--serif);color:#9df4df}
+.brain .eyebrow,.brain-more a{color:#9df4df}
+.brain-launch{display:grid;grid-template-columns:repeat(5,1fr);gap:28px 18px}
+.brain-launch a{display:block;text-decoration:none;font-size:16px;color:#c8d6e4;line-height:1.5}
+.brain-launch strong{display:block;font:600 20px/1.2 var(--sans);color:white;margin:16px 0 8px}
+.brain-launch a:hover strong,.brain-more a:hover{color:white;text-decoration:underline}
+.brain-launch img{display:block;width:100%;aspect-ratio:1.8;object-fit:cover;border-radius:14px;background:#0b0c17}
+.brain-more{display:flex;flex-wrap:wrap;gap:16px 32px;margin:36px 0 0;font-size:16px}
+@media(max-width:1050px){.brain-launch{grid-template-columns:repeat(3,1fr)}.worlds{display:grid;grid-template-columns:repeat(3,1fr);width:100%}}
+@media(max-width:680px){.brain-launch{grid-template-columns:repeat(2,1fr)}.worlds{grid-template-columns:repeat(2,1fr)}.worlds a{padding:7px 4px;min-height:42px}.worlds a:last-child{grid-column:auto}.top nav{gap:12px}.top nav a{font-size:14px}.brain-launch strong{font-size:18px}}
