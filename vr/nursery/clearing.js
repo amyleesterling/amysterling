@@ -12,7 +12,7 @@ export function largeGlade(x,z,margin=0){
    const lateral=.802096*x-.597195*ahead;
    const depth=.597195*x+.802096*ahead;
    if(lateral>=-8.8-margin&&lateral<=18+margin&&depth>=9.3-margin&&depth<=18.2+margin)return true;
-   if(Math.abs(lateral)<=5.1+margin&&depth>=5.4-margin&&depth<=11+margin)return true;
+   if(lateral>=-8.2-margin&&lateral<=5.4+margin&&depth>=1.85-margin&&depth<=11+margin)return true;
  }
  // Keep the facing bank and the waders' shared lagoon open from
  // the tips of the jaws to the moving end of the paddle tail.

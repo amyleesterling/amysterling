@@ -1,5 +1,5 @@
 import {MathUtils} from 'three';
-import {steps} from './steps.js?v=lagoon1';
+import {steps} from './steps.js?v=browse1';
 
 const ease=MathUtils.smoothstep;
 const shore=[.21,-1.65,-1.41],near=[-1.04,-.925,-.32];

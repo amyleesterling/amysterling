@@ -1,8 +1,9 @@
+import {browse} from './browsing.js?v=browse1';
 import {lagoon} from './wetland.js?v=lagoon1';
-import {wade} from './lagoon.js?v=lagoon1';
-import {greeting,sparring} from './domes.js?v=lagoon1';
-import {hiding,hideaway} from './peek.js?v=lagoon1';
-import {trail,approach} from './trails.js?v=lagoon1';
+import {wade} from './lagoon.js?v=browse1';
+import {greeting,sparring} from './domes.js?v=browse1';
+import {hiding,hideaway} from './peek.js?v=browse1';
+import {trail,approach} from './trails.js?v=browse1';
 import {footwork} from './footwork.js?v=roar1';
 import {brace,timber} from './timber.js?v=scale1';
 import {streamGame} from './stream.js?v=roar1';
@@ -110,7 +111,8 @@ export async function crossing(root,load,spec){
    actor.userData.young=!!k;
 
    actor.add(model);model.scale.setScalar(h);
-   const game=chase?sparring(actor,child++,h):player===null?null:streamGame(player,bz,h,model);
+   const game=key==='brachio'?browse(actor,h,k):
+     chase?sparring(actor,child++,h):player===null?null:streamGame(player,bz,h,model);
    const stride=(['anky','stego','brachio'].includes(key)?.34:.5)*h;
    const route=key==='spino'&&!k?wade(h):key==='psitta'?hiding(child++,h):game?game.position:k&&!path?trail(spec,child++,stride):null;
    const walk=route??(steps?approach(x,z,yaw,steps,stride,delay,k?.91:1.72):null);
@@ -127,13 +129,13 @@ export async function crossing(root,load,spec){
      const gait=walk?.(actor,t);
      const clipTime=path?path(actor,t,stride):(t-delay)*(k?.224:.149);
      if(fly){shade.position.y=.009-actor.position.y;shade.material.opacity=.16}
-     game?.restore();
+     game?.restore?.();
      // The Blender clip supplies head, arms and tail, with a continuous
      // clock so they don't snap when switching from walking to watching.
      mixer.setTime(clip.tracks[0].times[0]+(clipTime%1+1)%1*clip.duration);
      if(gait)plant(actor,gait,key==='anky'&&!k?brace(t):game?.drop?.()??0);
      else if(!fly)for(const [b,bind] of pins)b.quaternion.copy(bind);
-     game?.pose();
+     game?.pose?.(t);
      if(splash&&gait)splash(gait.phase,gait.motion);
    });
  }

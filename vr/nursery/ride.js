@@ -6,14 +6,14 @@ import {route,slot,roadZ} from './route.js?v=scale1';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=door1';
-import {valley,bank} from './valley.js?v=lagoon1';
-import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=lagoon1';
-import {chapters} from './tide.js?v=lagoon1';
+import {valley,bank} from './valley.js?v=browse1';
+import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=browse1';
+import {chapters} from './tide.js?v=browse1';
 import {soundscape} from './sound.js?v=lagoon1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=lagoon1';
+import {build,stops} from './families.js?v=browse1';
 import {cockpit} from './cockpit.js?v=scale1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -489,6 +489,14 @@ renderer.setAnimationLoop(()=>{
      car.position.y=.021*bend*Math.sin(rig.position.z*2.27);
      rig.rotation.y=mix(trip.yaw,jeepYaw(trip.k),f)*(1-bend);
      pitch=mix(mix(trip.pitch,trip.endPitch,f),-.12,bend);
+     // Ease into the higher view of the long neck as the Jeep turns.
+     // Compute both limits with the current aspect if a phone rotates.
+     const from=fieldOfView(spec().key,camera.aspect,true);
+     const to=fieldOfView(stops[trip.k].key,camera.aspect,true);
+     if(from!==to){
+       camera.fov=mix(from,to,f);
+       camera.updateProjectionMatrix();
+     }
    }
    if(u>=.5&&u<1&&!trip.approaching){trip.approaching=true;refreshGuide()}
    if(u===1)arrive(trip.k);

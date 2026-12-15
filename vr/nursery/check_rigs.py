@@ -13,6 +13,8 @@ for key in 'stego anky para dilo psitta pachy brachio maia theri deino spino sin
     count=22 if key in ('theri','dilo') else 14 if key=='micro' else 26 if key in ('stego','anky','maia','brachio') else 20
     models[key]=models[key+'kid']=count
 
+models['brachio']=32
+
 def verify(name, count):
     data = (folder / (name + '.glb')).read_bytes()
     size = struct.unpack_from('<I', data, 12)[0]
@@ -44,14 +46,18 @@ def verify(name, count):
     feet={'LFoot','RFoot'} if count==22 else {'HindLFoot','HindRFoot'}
     raptor=name in ('sorrel','pip','fern')
     if count==22 and not raptor:feet={'HindLFoot','HindRFoot'}
-    if count in (14,20,26) or (count==22 and not raptor):
+    if count in (14,20,26,32) or (count==22 and not raptor):
         assert len(doc['animations'])==1
         clip=doc['animations'][0]
         tracked={channel['target']['node'] for channel in clip['channels']}
         assert set(bones)<=tracked, name
         if count==14:feet={'LWing','RWing','LHind','RHind'}
-        if count==26:feet.update({'ForeLFoot','ForeRFoot'})
+        if count in (26,32):feet.update({'ForeLFoot','ForeRFoot'})
     assert {'Skull','UpperNeck','Tail'} | feet <= names, name
+    if name=='brachio':
+        chain=[next(i for i in bones if doc['nodes'][i]['name']==s)
+               for s in ['Neck']+['Cervical'+str(k) for k in range(2,8)]+['UpperNeck','Skull']]
+        assert all(b in doc['nodes'][a]['children'] for a,b in zip(chain,chain[1:])),name
     if count==22 and not raptor:
         for side in 'LR':
             chain=[next(i for i in bones if doc['nodes'][i]['name']==side+part) for part in ('Arm','Elbow','Hand')]

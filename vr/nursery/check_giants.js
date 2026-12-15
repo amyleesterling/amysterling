@@ -1,10 +1,10 @@
 // Measure the skinned, in-scene animals from the Jeep. The rest mesh
 // alone won't catch a moving head crossing a phone's screen edge.
 import {Vector3,PerspectiveCamera} from 'three';
-import {build,stops} from './families.js?v=lagoon1';
+import {build,stops} from './families.js?v=browse1';
 import {seatHeight,seatYaw,lookHeight,fieldOfView} from './seating.js?v=lagoon1';
 import {roadZ} from './route.js?v=scale1';
-import {largeGlade} from './clearing.js?v=lagoon1';
+import {largeGlade} from './clearing.js?v=browse1';
 
 const assert=(ok,label)=>{if(!ok)throw Error(label)};
 for(const id of [11,15]){

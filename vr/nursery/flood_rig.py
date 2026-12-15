@@ -165,8 +165,16 @@ def rig(name):
             bone.tail=point(*b)
             if parent:bone.parent=arm.edit_bones[parent]
             parent=key
-    chain(None,['Pelvis','Neck','UpperNeck','Skull'],[(hip,top),neck,
-          tuple(np.mean([neck,atlas],axis=0)),atlas,(atlas[0]+.18,atlas[1])])
+    if name=='brachio':
+        # Trace the centre of the neck on oblique sections from the
+        # shoulders to the atlas. Local glTF +Z starts at the trunk centre.
+        curve=[(.2245,.5251),(.284,.561),(.345,.603),(.396,.650),
+               (.44,.706),(.481,.768),(.517,.827),(.551,.877),(.591,.921)]
+        cervical=['Neck']+['Cervical'+str(j) for j in range(2,8)]+['UpperNeck','Skull']
+        chain(None,['Pelvis']+cervical,[(hip,top)]+[(center+x,y) for x,y in curve]+[(center+.761,.941)])
+    else:
+        chain(None,['Pelvis','Neck','UpperNeck','Skull'],[(hip,top),neck,
+              tuple(np.mean([neck,atlas],axis=0)),atlas,(atlas[0]+.18,atlas[1])])
     mid=(tail+z.min())*.5
     chain('Pelvis',['Tail','TailTip'],[(tail,top+.06),(mid,top+.08),(float(z.min()),top+.065)])
     # Weight the crest to the skull, keeping motion at the cervical joints.
@@ -181,6 +189,18 @@ def rig(name):
     v=1-smooth(z,mid-.14,mid+.14)
     w={'Pelvis':(1-a)*(1-u),'Neck':a-b,'UpperNeck':b-c,'Skull':c,
        'Tail':(1-a)*u*(1-v),'TailTip':(1-a)*u*v}
+    if name=='brachio':
+        along=(z-center-.195)*.698+(y-.47)*.716
+        joints=[(px-.195)*.698+(py-.47)*.716 for px,py in curve]
+        span=[.10,.083,.074,.073,.069,.063,.059,.053,.034]
+        blend=[smooth(along,r-band,r+band) for r,band in zip(joints,span)]
+        # Keep the face rigid, including the forward-projecting beak.
+        blend[-1]=np.maximum(blend[-1],smooth(z-center,.587,.625))
+        for j in range(len(blend)-1,0,-1):
+            blend[j-1]=np.maximum(blend[j-1],blend[j])
+        w={'Pelvis':(1-blend[0])*(1-u),'Tail':(1-blend[0])*u*(1-v),'TailTip':(1-blend[0])*u*v}
+        for k,label in enumerate(cervical):
+            w[label]=blend[k]-(blend[k+1] if k+1<len(blend) else 0)
     def overlay(mask,weights):
         for k in w:w[k]*=1-mask
         for k,val in weights.items():w[k]=val*mask
@@ -274,8 +294,12 @@ def rig(name):
         dip=(.047 if small else .101)*sin(phase)
         if key=='deino':dip+=.14*(1+cos(phase))
         if key=='theri':dip-=.084*(1+sin(phase))
-        rotate('Neck',dip*.47,.053*sin(phase))
-        rotate('UpperNeck',dip*.33,.061*sin(phase))
+        if name=='brachio':
+            for j,label in enumerate(cervical[:-1]):
+                rotate(label,.10*dip,.014*sin(phase-.05*j))
+        else:
+            rotate('Neck',dip*.47,.053*sin(phase))
+            rotate('UpperNeck',dip*.33,.061*sin(phase))
         rotate('Skull',dip*.2+.027*cos(phase*2),.079*sin(phase),.074*cos(phase))
         rotate('Tail',.033*sin(phase),.072*cos(phase))
         rotate('TailTip',.029*sin(phase-.5),.08*cos(phase-.6))

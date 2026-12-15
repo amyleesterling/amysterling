@@ -20,7 +20,7 @@ Keep it gentle and close to the animals. The adults should tower above the Jeep.
 | [9](https://amysterling.org/vr/nursery/?stop=9) | Dilophosaurus | See the dragonfly land on the parent's hand. |
 | [10](https://amysterling.org/vr/nursery/?stop=10) | Psittacosaurus | From the Jeep, look for the first beak at about eight seconds. The others peer around the trunk in turn before the family regroups. |
 | [11](https://amysterling.org/vr/nursery/?stop=11) | Pachycephalosaurus | The visitor comes from the right. The adults bump domes at 6.4 seconds, spring back and part ways. The smaller youngster watches. |
-| [12](https://amysterling.org/vr/nursery/?stop=12) | Brachiosaurus | The calf crosses in front of the Jeep. Look up to see the adult reach above the tree line. |
+| [12](https://amysterling.org/vr/nursery/?stop=12) | Brachiosaurus | At eight seconds the calf studies the visitor. Look up as the adult bends down. They look at one another around 16 seconds. |
 | [16](https://amysterling.org/vr/nursery/?stop=16) | Spinosaurus | The adult turns and wades closer at seven seconds. Watch for the tilt at 13 seconds, then two smaller sails passing its hands. |
 
 [route.js](route.js) maps the 18 public stop numbers to stable internal IDs. Stegosaurus is ID 5 at slot 0. Corythoraptor is ID 0 at slot 5. Use slot(id) for numbering and roadZ(id) for positions. Keep the Jeep, dashboard, guide, river, scenery and deep links in sync. The pop-up field guide and WebXR panel use [records.js](records.js) and [fieldguide.js](fieldguide.js). The illustrations in assets/profiles.webp are side views rendered from the GLBs, arranged by internal ID in a three-column atlas. [tour.js](tour.js) powers the illustrated guide and links to sources. The ages are rounded snapshots. Diet and locomotion are inferred from fossils.
@@ -36,6 +36,7 @@ For a river visit use [riverside.js](riverside.js). [footwork.js](footwork.js) p
 Run these modules individually from the safari console after changing the scene.
 
 - `await import('./check_giants.js')` samples the skinned heads across ten screen shapes and checks calf clearance.
+- `await import('./check_browse.js')` follows the heads, tails, neck joints and planted feet through two 30-second visits.
 - `await import('./check_lagoon.js')` follows the feet and snout for 54 seconds. [wetland.js](wetland.js) anchors each ripple to a footprint. It shares the sky and riverbed maps. Only a desktop camera outside XR renders the three animal reflections.
 - `await import('./check_woods.js')` tests club contact, break and landing sounds, then sightlines from the Jeep past the hiding tree.
 - `await import('./check_domes.js')` checks both crowns, the visitor's footfalls and the smaller animal's distance. [domes.js](domes.js) stages an imagined interaction. Keep the uncertainty about fossil evidence in the field guide.
@@ -76,9 +77,9 @@ For a desktop regression test import [check_families.js](check_families.js) from
 
 ## Giant encounters and the tree games
 
-At [stop 12](https://amysterling.org/vr/nursery/?stop=12) the adult Brachiosaurus is 14 m high in the bind pose. In the 30 second Jeep check she reaches about 13.8 m. At [stop 16](https://amysterling.org/vr/nursery/?stop=16) the adult Spinosaurus spans 14.6 m between the snout and tail tips in the bind pose. These are artistic staging choices. They do not assert exact fossil measurements. The enlarged Spinosaurus uses the refit in [flood_rig.py](flood_rig.py) and matching shifted corneas in [irises.js](irises.js). Keep the same eye positions and use a 1536 px texture cap when rebuilding the adult for web.
+At [stop 12](https://amysterling.org/vr/nursery/?stop=12) the adult Brachiosaurus has a 32-joint Blender rig. Eight joints run from the base of the neck to the skull. [browsing.js](browsing.js) bends the neck one segment at a time, keeping her feet planted. The top of her head rises to 14.3 m and her snout dips to about 6.1 m. The calf walks up to about 2.9 m from the seated visitor, looks back at Mom and turns away. Rebuild the adult with [flood_rig.py](flood_rig.py) and a 1280 px texture cap. The older 26-joint adult lacks the intermediate neck joints.
 
-The Jeep seat, framing and portrait offsets live in [seating.js](seating.js). Use `await import('./check_giants.js')` for shoulder clearance and head positions through the cycle at ten aspect ratios. Room to turn belongs to the glade in [clearing.js](clearing.js).
+At [stop 16](https://amysterling.org/vr/nursery/?stop=16) the enlarged Spinosaurus uses the refit in [flood_rig.py](flood_rig.py) and matching shifted corneas in [irises.js](irises.js). Keep the same eye positions and use a 1536 px texture cap when rebuilding the adult for web. [lagoon.js](lagoon.js) brings the snout from about 13.6 m away to within 7 m of the seat. Preserve the pause while the young cross in front of the adult. These distances and behaviors describe the staging of the scene. Fossil estimates vary.
 
 At [stop 7](https://amysterling.org/vr/nursery/?stop=7) the club connects with a dead conifer at 5.2 seconds. The two halves share a torn edge. [snag.py](snag.py) builds both and [timber.js](timber.js) drives the swing and debris. At [stop 10](https://amysterling.org/vr/nursery/?stop=10) four chicks split into pairs behind a buttress tree. Their paths, hiding places and peek timing are in [peek.js](peek.js). Run `await import('./check_woods.js')` for the two tree interactions. Replay with Jeep.
 

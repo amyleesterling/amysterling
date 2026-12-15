@@ -1,6 +1,6 @@
 import {footwork,course,passage,turnAngle} from './footwork.js?v=roar1';
-import {steps} from './steps.js?v=lagoon1';
-import {pace} from './trails.js?v=lagoon1';
+import {steps} from './steps.js?v=browse1';
+import {pace} from './trails.js?v=browse1';
 import {strand} from './coastground.js?v=roar1';
 import {smooth,V} from '../cretaceous/field.js';
 

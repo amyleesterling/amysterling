@@ -1,6 +1,6 @@
 // Sample the same Blender keys and world transforms as the Jeep encounter.
 import {Vector3} from 'three';
-import {build} from './families.js?v=lagoon1';
+import {build} from './families.js?v=browse1';
 
 const scene=await build(4),root=scene.root;
 const plans={sorrel:[[191,30]],pip:[[48,12],[156,15],[260,13]],fern:[[98,9],[210,11],[262,12]]};

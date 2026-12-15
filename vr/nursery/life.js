@@ -1,8 +1,9 @@
-import {investigate} from './lagoon.js?v=lagoon1';
-import {curiosity} from './peek.js?v=lagoon1';
+import {investigate} from './lagoon.js?v=browse1';
+import {glance} from './browsing.js?v=browse1';
+import {curiosity} from './peek.js?v=browse1';
 import {swing} from './timber.js?v=scale1';
 import {perch} from './perch.js';
-import {riverside} from './riverside.js?v=lagoon1';
+import {riverside} from './riverside.js?v=browse1';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
 
@@ -52,6 +53,7 @@ export function familyLife(scene,i){
  scene.chirp=t=>{if(t-called>1.6)called=t};
  const players=cast.map((actor,j)=>{
    const kid=actor.userData.young??(j>0&&j!==4);
+   const look=i===11?glance(actor,cast[kid?0:1],kid):null;
    const bones={};
    actor.traverse(b=>{if(b.isBone)bones[b.name]={bone:b,rest:new T.Quaternion(),used:false}});
    function turn(name,x,y,z){
@@ -73,13 +75,13 @@ export function familyLife(scene,i){
      const cycle=age%periods[i],n=j-1;
      const delay=kid?.17+.22*(n%4):1.18;
      const reply=t-called-delay;
-     const listen=pulse(reply,2.1)*(i===15&&!kid?.43:1);
+     const listen=pulse(reply,2.1)*(i===15&&!kid?.43:i===11&&!kid?.16:1);
      const chirping=t-called<3.6;
      const beat=cycle-delay;
      const a=pulse(beat,1.35),b=pulse(beat-2.5,1.6);
      // Look across at a moving playmate, not a fixed point on the stage.
      // sin(bearing) lets a head return smoothly as the target passes behind.
-     if(j===0&&i>=5&&i!==10&&i!==15&&i!==17){
+     if(j===0&&i>=5&&i!==10&&i!==11&&i!==15&&i!==17){
        const partner=cast[2]?.userData.young&&i!==12?cast[2]:cast[1];
        cast[1].getWorldPosition(point);
        if(partner!==cast[1])point.lerp(partner.getWorldPosition(axis),.5+.5*sin(age*.88));
@@ -133,7 +135,15 @@ export function familyLife(scene,i){
            roll=.22*pulse(cycle-7.4,1.47)*(j===2?-1:1);
            note=[3.85,6.98,8.22][j];break;
          }
-         case 11: pitch=(kid?.32:.42)*pulse(beat-9.5,3.7);yaw=.17*sin(.53*age);roll=-.21*a;note+=9.5;break;
+         case 11:{
+           const peek=age%30;
+           if(kid){
+             pitch=.27*pulse(peek-6.91,3.8)-.71*pulse(peek-12.18,5.8);
+             yaw=.17*sin(.53*age)+.69*pulse(peek-12.26,4.64);
+             roll=.27*pulse(peek-7.35,2.17)-.17*pulse(peek-9.57,1.69);
+           }
+           note+=kid?7.28:9.5;break;
+         }
          case 12:{
            const nest=Math.floor((j-2)/7),peek=cycle-1.65-nest*2.1-(j%7)*.13;
            pitch=kid?-.38*pulse(peek,1.17):.27*pulse(cycle-1,10);
@@ -189,6 +199,7 @@ export function familyLife(scene,i){
      turn('Neck',pitch*.33,yaw*.35,0);
      turn('UpperNeck',pitch*.32,yaw*.33,roll*.29);
      turn('Skull',pitch*.35,yaw*.32,roll*.71);
+     if(look&&!ford.active)look(age,eye,turn,listen);
      turn('Tail',0,tail*.65,0);
      turn('TailTip',0,tail*.55,0);
      const when=chirping?called+delay+.47:t-cycle+note;
