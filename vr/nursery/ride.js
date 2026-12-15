@@ -7,7 +7,7 @@ import {soundscape} from './sound.js?v=cobalt1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=down2';
+import {build,stops} from './families.js?v=giants1';
 import {cockpit} from './cockpit.js';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -65,6 +65,11 @@ function sync(){
  for(const b of document.querySelectorAll('nav button,#next'))b.disabled=busy;
  dash.set(busy?$('aside').textContent:title,busy?[]:list);
 }
+// Give the calf room on the left without pulling back from the adult.
+function jeepYaw(stop){
+ const inset=stop===2 ? .18 : stops[stop].key==='stego' ? .115 : stop===3 ? .12 : 0;
+ return -.64+inset;
+}
 function aim(){
  const d=target.clone().sub(rig.position);
  rig.rotation.y=Math.atan2(-d.x,-d.z);
@@ -120,7 +125,8 @@ function place(mode,point){
  }
  if(mode==='river'&&i===3){
    loaded[i].arrive(t);crack=Infinity;
-   target=local(0,1.54,0);rig.position.copy(local(-1.23,1.78,10.58));
+   target=local(-.55,1.48,0);
+   rig.position.copy(local(-1.23,1.78/root.scale.y,8.36));
  }else if(mode==='river'&&i===0){
    loaded[0].river(t);
    rig.position.set(17.07,1.04,-2.54);
@@ -130,11 +136,16 @@ function place(mode,point){
    rig.position.set(bank(z)-1.38,1.21,z);
    target.set(bank(z)+1.23,-.11,z-1.38);
  }
- if(mode==='side')rig.position.copy(local(-distance*(coast ? .48 : .74),adult[0]*.54,distance*.58));
- if(point)rig.position.copy(point).y=Math.min(1.75,adult[0]*.67);
+ if(mode==='side'){
+   const range=distance/Math.sqrt(root.scale.x);
+   rig.position.copy(local(-range*(coast ? .48 : .74),adult[0]*.54/root.scale.y,range*.58));
+ }
+ if(point)rig.position.copy(point).y=Math.min(1.75,adult[0]*root.scale.y*.67);
  angle=Math.atan2(rig.position.x-target.x,rig.position.z-target.z);
  radius=Math.hypot(rig.position.x-target.x,rig.position.z-target.z);
- aim();if(mode==="jeep")pitch-=.044;hover=null;resize();sync();
+ aim();
+ if(mode==='jeep'){rig.rotation.y=jeepYaw(i);pitch-=.044}
+ hover=null;resize();sync();
 }
 function resize(){
  if(xr())return;
@@ -188,7 +199,7 @@ async function travel(k){
      status('Driving to '+stops[k].title+'…');place('jeep');
      loaded[k].settle();loaded[k].root.visible=true;trip={start:t,k,pitch};
    }
-   if(drive&&view==="jeep"&&Math.abs(rig.rotation.y+.64)<.01)start();else blink(start);
+   if(drive&&view==="jeep"&&Math.abs(rig.rotation.y-jeepYaw(i))<.01)start();else blink(start);
  }catch(e){
    console.error(e);busy=false;status('Connection lost. Try again.');sync();
  }
@@ -308,7 +319,7 @@ renderer.setAnimationLoop(()=>{
    const u=Math.min(1,(t-trip.start)/5.6),f=smooth(u),bend=Math.sin(Math.PI*u)**2;
    rig.position.z=car.position.z=-26*(i+f);
    if(!xr()){
-     rig.rotation.y=-.64*(1-bend);
+     rig.rotation.y=mix(jeepYaw(i),jeepYaw(trip.k),f)*(1-bend);
      pitch=mix(trip.pitch,-.12,bend);
    }
    if(u===1)arrive(trip.k);

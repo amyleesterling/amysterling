@@ -1,6 +1,6 @@
 import {plumage} from './plumage.js?v=down2';
 import {maleModel,beachPlay,watch} from './family_beach.js';
-import {leap,cycles} from './leap.js';
+import {leap,cycles} from './leap.js?v=giants1';
 import {tide} from './tide.js?v=cobalt1';
 import {mouth} from './mouth.js?v=shallows2';
 import * as T from 'three';
@@ -74,10 +74,12 @@ function playground(root,rocks,wood,red,dark){
    const samples=Array.from({length:31},(_,j)=>{
      const yaw=1.45-2.9*j/30;
      return pads.map(p=>{
+       probe.ray.origin.y=1;
        probe.ray.origin.x=m.position.x+p.x*Math.cos(yaw)+p.z*Math.sin(yaw);
        probe.ray.origin.z=m.position.z+p.z*Math.cos(yaw)-p.x*Math.sin(yaw);
        root.localToWorld(probe.ray.origin);
-       return probe.intersectObject(m)[0]?.point.y??.3;
+       const hit=probe.intersectObject(m)[0];
+       return hit?root.worldToLocal(hit.point).y:.3;
      });
    });
    return turn=>pads.map((_,k)=>{
@@ -130,7 +132,7 @@ export async function royal(root,load){
    const yaw=1.45-turn*2.9;
    const [left,right]=surface(turn);
    const top=Math.min(left,right),scale=a.skin.scale.y;
-   const {f,at,y,travel,bias,roll,compression,crouch,absorb}=leap(u,duration,to-from,top,scale);
+   const {f,at,y,travel,bias,roll,compression,crouch,absorb}=leap(u,duration,to-from,top,scale,root.scale.y);
    const lift=4*f*(1-f),tuck=Math.sin(f*Math.PI);
    const x=from+travel;
    a.root.position.set(x,0,z);

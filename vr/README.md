@@ -87,6 +87,8 @@ The [initial generation](https://github.com/amyleesterling/the-animal-game/actio
 
 ### River and beach encounters
 
+The Jeep stays at world scale. [families.js](nursery/families.js) enlarges each family together with its props so the nuzzle, nest and stream stay aligned. The scale factors are visual staging choices. [ride.js](nursery/ride.js) sets the viewing angles for the Jeep and beach. When adjusting scale, verify the landing heights and run the jump checks below.
+
 At [Corythoraptor River](https://amysterling.org/vr/nursery/?stop=1&view=river) wait for both animals to catch up. [follow.js](nursery/follow.js) stages the approach. Triceratops shoulder weights live in rig.py and foreleg flexion in legs.js.
 
 ### Amber and her three young

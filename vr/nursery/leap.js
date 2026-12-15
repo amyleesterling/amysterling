@@ -2,18 +2,19 @@
 // each leap. Takeoff and touchdown times also drive the two landing sounds.
 export const cycles=[5.6,7.65];
 export const flights=[{start:.14,air:.54},{start:.62,air:.5}];
-const g=9.81;
+
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>x*x*(3-2*x);
 
-export function leap(time,cycle,distance,height,scale){
+export function leap(time,cycle,distance,height,scale,worldScale=1){
+ const g=9.81/worldScale;
  const up=time<cycle*.52;
  const {start,air}=flights[up?0:1];
  const t=time-cycle*start;
  const f=clamp(t/air);
  const dy=up?height:-height;
  const v0=dy/air+g*air/2,impact=g*air-v0;
- const load=.102*scale,flex=.108*scale;
+ const load=.102*scale/worldScale,flex=.108*scale/worldScale;
  // A slow counter-movement, followed by rapid extension. Cubic extension
  // matches the ballistic vertical velocity on both sides of the flight.
  const push=3*load/v0,brake=3*flex/impact;

@@ -28,7 +28,7 @@ export function follow(parent,height,stride,young){
    const settled=smooth(t,seconds-.28,seconds+.62);
    const yaw=Math.atan2(dir.x,dir.z)*(1-settled)+(young?1.95:.64)*settled;
    const weight=smooth(t,0,ramp)*(1-smooth(t,seconds-ramp,seconds));
-   const phase=u*length/(height*stride);
+   const phase=u*length/(height*stride*parent.scale.x);
    pos.y=floor(pos.x,pos.z);
    if(pos.y<-.045){
      const r=(t*1.15)%1;
