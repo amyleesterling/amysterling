@@ -34,5 +34,5 @@ export function record(id,spec){
  const museum=id===0?null:'https://www.nhm.ac.uk/discover/dino-directory/'+spec.title.split(' ')[0].toLowerCase()+'.html';
  const link=id===0?'https://www.nature.com/articles/s41598-017-05016-6':
    id===8?'https://doi.org/10.1017/jpa.2020.14':museum;
- return {id,title:spec.title,place:spec.place,age,period,date,diet,movement,fossil,link,museum,length};
+ return {id,title:spec.title,place:spec.place,age,period,date,diet,movement,fossil,link,museum,metres,length};
 }

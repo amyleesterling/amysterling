@@ -1,4 +1,4 @@
-import {record} from './records.js?v=ruler1';
+import {record} from './records.js?v=chart1';
 import {route} from './route.js?v=scale1';
 import * as T from 'three';
 import {offerVR} from '../enter.js';
@@ -17,6 +17,40 @@ const stops=[
  'Quill knobs on a forearm fossil from Mongolia show that Velociraptor had long feathers on its arms. The colors and this family lesson are imagined.','A feathered mother with blue-green wing feathers watches two striped chicks practice jumping'],
  ...additions.map(s=>['portraits/'+s.key,s.place,s.title,s.prompt,s.note+' Colors and behavior are imagined.',s.title+' character study'])
 ];
+// Render only when opened. These are orthographic views, so a metre has
+// the same width on both sides of the chart and in the stacked phone layout.
+const chart=$('#lengths'),giants=new Map([
+ [11,['brachio',2100,1224]],[15,['spino',1640,623]],[3,['amber',1640,738]]
+]);
+function compare(){
+ const profiles=$('#profiles');
+ if(!profiles.childElementCount){
+   const sizes=[];
+   for(const [id,[key,width,height]] of giants){
+     const [,place,title]=stops[id],data=record(id,{place,title});
+     sizes.push(data.metres);
+     const row=document.createElement('article'),ruler=document.createElement('div');
+     row.style.setProperty('--metres',data.metres);
+     ruler.className='ruler';
+     const side=new Image(width,height);side.src='portraits/length-'+key+'.webp';side.alt='';
+     ruler.append(side);
+     const link=document.createElement('a'),label=document.createElement('span');
+     link.href=data.museum;link.target='_blank';link.rel='noopener';
+     label.textContent=data.length;
+     link.append(title,label);row.append(ruler,link);profiles.append(row);
+   }
+   profiles.style.setProperty('--long',sizes[0]+'fr');
+   profiles.style.setProperty('--short',sizes[1]+'fr');
+   profiles.style.setProperty('--first',sizes[0]);
+   profiles.style.setProperty('--second',sizes[1]);
+ }
+ window.speechSynthesis?.cancel();
+ chart.showModal();chart.scrollTop=0;
+}
+chart.addEventListener('click',e=>{
+ const r=chart.getBoundingClientRect();
+ if(e.target===chart&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))chart.close();
+});
 let index=0,refresh=()=>{};
 function show(i){
  index=(i+stops.length)%stops.length;
@@ -36,18 +70,30 @@ function show(i){
    const museum=ref.cloneNode();museum.href=guide.museum;museum.textContent='Natural History Museum';
    detail.append(' · ',museum);
  }
+ if(giants.has(guide.id)){
+   const compareLink=document.createElement('button');compareLink.className='compare';
+   compareLink.setAttribute('aria-haspopup','dialog');compareLink.setAttribute('aria-controls','lengths');
+   compareLink.textContent='Compare lengths';compareLink.onclick=compare;
+   detail.append(' · ',compareLink);
+ }
  $('header a').href='./?stop='+(index+1);
  $('img').src=pic+(route[index]>=5?'.webp':'.png?v=2');$('img').alt=alt;$('#next').textContent=index===stops.length-1?'Start again ↻':'Next family →';
  refresh();
 }
 const start=Number(new URLSearchParams(location.search).get('stop'));
 show(Number.isInteger(start)&&start>0&&start<=stops.length?start-1:0);
+if(giants.has(route[index])&&new URLSearchParams(location.search).get('compare')==='1')compare();
 $('#back').onclick=()=>show(index-1);$('#next').onclick=()=>show(index+1);
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)});
+addEventListener('keydown',e=>{if(chart.open)return;if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)});
 if(window.speechSynthesis){
  $('#voice').hidden=false;
  $('#voice').onclick=()=>{
-   speechSynthesis.cancel();const s=new SpeechSynthesisUtterance(stops[route[index]].slice(2,5).join('. '));s.lang='en-US';s.rate=.92;speechSynthesis.speak(s);
+   speechSynthesis.cancel();
+   const id=route[index],[,place,title]=stops[id],data=record(id,{place,title});
+   const length=data.metres?'Estimated length, '+data.metres+' metres.':'';
+   const speech=$('details').open?[title+'.',data.period+'.',data.date+'.',length,data.diet,data.movement,data.fossil].join(' '):
+     stops[id].slice(2,5).join('. ');
+   const s=new SpeechSynthesisUtterance(speech);s.lang='en-US';s.rate=.92;speechSynthesis.speak(s);
  };
  addEventListener('pagehide',()=>speechSynthesis.cancel());
 }
