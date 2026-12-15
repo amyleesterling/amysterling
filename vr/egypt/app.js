@@ -2,7 +2,7 @@ import {show,move,enterVR,inVR} from './world.js';
 const $=id=>document.getElementById(id), body=document.body
 const icon=(path,size=22,view=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 '+view+' '+view+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
 const arrow=icon('M3 12H21M14 5L21 12L14 19')
-$('begin').innerHTML+=arrow
+$('begin').innerHTML='Begin journey'+arrow;$('begin').disabled=false
 $('back').innerHTML=icon('M21 12H3M10 5L3 12L10 19')
 $('vr').innerHTML=icon('M4 5H20Q22 5 22 8V16Q22 19 19 19H16L13 15Q12 14 11 15L8 19H5Q2 19 2 16V8Q2 5 4 5ZM6 11h2M16 11h2')+'Enter VR'
 $('full').innerHTML=icon('M9 4H4V9M15 4H20V9M9 20H4V15M15 20H20V15')
