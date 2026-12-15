@@ -4,7 +4,7 @@ import {record} from './records.js';
 import {route,slot,roadZ} from './route.js';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
-import {headset} from './headset.js?v=jeep1';
+import {headset} from './headset.js?v=door1';
 import {valley,bank} from './valley.js?v=quest1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=roar1';
 import {chapters} from './tide.js?v=roar1';
@@ -13,7 +13,7 @@ import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
 import {build,stops} from './families.js?v=quest1';
-import {cockpit} from './cockpit.js?v=quest1';
+import {cockpit} from './cockpit.js?v=door1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);

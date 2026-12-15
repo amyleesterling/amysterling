@@ -4,7 +4,7 @@ import {drawRecord} from './fieldguide.js?v=wing1';
 // Coordinates shared by the printed labels, the raycaster and the dwell bar.
 // At 1.5 m each action is at least 23 x 17 cm. Even while loading the
 // session control stays fixed in the upper right of the console.
-const W=1440,header=180,row=180,exitX=1092,exitTime=2000;
+const W=1440,header=180,row=180,exitX=1200,exitTime=2000;
 const depth=1.5,tilt=.507,top=.265,px=1.5/W;
 const light=0xffe3a1;
 const overlay={transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false};
@@ -53,7 +53,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
    // The upper edge stays in place when Explore expands or the Jeep moves.
    panel.scale.y=H/(header+2*row);
    slide(panel,0,top-H*px/2);
-   buttons=[{key:'exit',label:'Exit VR',x:exitX,y:0,w:W-exitX,h:header}];
+   buttons=[{key:'exit',x:exitX,y:0,w:W-exitX,h:header}];
    list.forEach(([key,label],i)=>{
      const line=Math.floor(i/cols);
      const w=W/Math.min(cols,list.length-line*cols);
@@ -73,16 +73,30 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
    ctx.textAlign='left';ctx.fillStyle='#fff4d6';ctx.font='bold 49px sans-serif';
    ctx.fillText(panel.name||'Baby Dinosaurs',38,77,exitX-58);
    ctx.font='34px sans-serif';ctx.fillStyle='#b4eee6';
-   ctx.fillText(exitFailed?'Try Exit VR again or open the headset menu':'Aim the dot and press the trigger or pinch',38,134,exitX-60);
+   const hint=exitFailed?'Try the door again or open the headset menu':
+     ending?'Leaving the safari…':lights.includes('|exit|')?'Select the door or look at it for 2 seconds to leave':
+     'Aim the dot and press the trigger or pinch';
+   ctx.fillText(hint,38,134,exitX-60);
    ctx.textAlign='center';
    for(const {key,label,x,y,w,h} of buttons){
      const lit=lights.includes('|'+key+'|'),exit=key==='exit',gold=key==='next'||key==='follow';
-     box(x+8,y+8,w-16,h-16,32,lit?'#f5fff8':exit?'#814033':gold?'#ffdc86':'#24554e');
-     ctx.fillStyle=lit||gold?'#082922':'white';
-     ctx.font='bold 48px sans-serif';ctx.fillText(exit&&ending?'Exiting…':label,x+w/2,y+(exit?78:h/2+16),w-30);
      if(exit){
-       ctx.font='bold 32px sans-serif';ctx.fillText('Or look here 2s',x+w/2,y+126,w-40);
+       // The outline is deliberately small. Keep the surrounding space
+       // part of its hit area for a shaky controller or a hands-free exit.
+       ctx.save();ctx.translate(x+w/2,y+h/2);
+       ctx.strokeStyle=lit?'#83ffea':'#d3ece5';
+       ctx.lineWidth=lit?9:7;ctx.lineCap='round';ctx.lineJoin='round';
+       ctx.beginPath();
+       ctx.moveTo(2,-19);ctx.lineTo(2,-35);ctx.lineTo(-34,-35);
+       ctx.lineTo(-34,35);ctx.lineTo(2,35);ctx.lineTo(2,19);
+       ctx.moveTo(-11,0);ctx.lineTo(36,0);
+       ctx.moveTo(19,-17);ctx.lineTo(36,0);ctx.lineTo(19,17);
+       ctx.stroke();ctx.restore();
+       continue;
      }
+     box(x+8,y+8,w-16,h-16,32,lit?'#f5fff8':gold?'#ffdc86':'#24554e');
+     ctx.fillStyle=lit||gold?'#082922':'white';
+     ctx.font='bold 48px sans-serif';ctx.fillText(label,x+w/2,y+h/2+16,w-30);
    }
    tex.needsUpdate=true;
  }

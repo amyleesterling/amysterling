@@ -25,7 +25,7 @@ export function headset(renderer,onEnd,stop){
  // On runtimes with a mirrored page the entry button is also an exit.
  const enter=button.onclick;
  renderer.xr.addEventListener('sessionstart',()=>{
-   button.disabled=false;button.textContent='Exit VR';
+   button.disabled=false;button.textContent='Leave';
    button.setAttribute('aria-label','Exit VR');
    button.onclick=()=>renderer.xr.getSession()?.end().catch(()=>{});
  });

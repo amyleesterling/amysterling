@@ -1,7 +1,7 @@
 // Exercise the real raycaster without requiring a headset or a WebGL context.
-// From the safari page console, run await import('./check_cockpit.js?v=quest1').
+// From the safari page console, run await import('./check_cockpit.js?v=door1').
 import * as T from 'three';
-import {cockpit} from './cockpit.js?v=quest1';
+import {cockpit} from './cockpit.js?v=door1';
 
 const V=(...v)=>new T.Vector3(...v);
 const equal=(actual,want)=>{
