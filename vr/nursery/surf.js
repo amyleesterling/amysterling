@@ -80,7 +80,7 @@ export function surf(ctx,master){
    if(u<last||u-last>.6){last=u-.04;foot=-1}
    const cross=x=>last<x&&u>=x;
    if(cross(.94)||cross(9.34)||cross(24.04))rumble(head,u<4?2.28:1.81);
-   if(cross(3.4)||cross(10.97)||cross(26.43)||cross(37.67))peep(chick);
+   if(cross(3.4)||cross(10.97)||cross(26.43)||cross(36.3)||cross(44.2)||cross(58.67))peep(chick);
    if(cross(6.85))impact(body,0,1.26);
    if(cross(11.95))note(at(head),'noise',0,1.23,330,720,265,.26);
    const step=Math.floor(phase*2);
@@ -88,7 +88,7 @@ export function surf(ctx,master){
    if(cross(19.6)||cross(31.8))impact(body,1,.32);
    // Shell-bed scuffs and answering peeps replace the forest landing cues.
    if(cross(4.5)||cross(17.4)||cross(31.2))note(at(chick),'noise',0,.31,750,1440,540,.074);
-   if(cross(6.4)||cross(21.4)||cross(36.4))peep(pepper);
+   if(cross(6.4)||cross(21.4)||cross(35.2)||cross(40.5)||cross(57.4))peep(pepper);
    foot=step;last=u;
  };
 }

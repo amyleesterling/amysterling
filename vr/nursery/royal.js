@@ -1,7 +1,7 @@
 import {plumage} from './plumage.js?v=down2';
-import {beachPlay,watch} from './family_beach.js?v=plates1';
+import {beachPlay,watch} from './family_beach.js?v=nest1';
 import {leap,cycles} from './leap.js?v=giants1';
-import {tide} from './tide.js?v=plates1';
+import {tide} from './tide.js?v=nest1';
 import {mouth} from './mouth.js?v=shallows2';
 import * as T from 'three';
 import {group,V,shadow,smooth,mix,add,meshes} from '../cretaceous/field.js';
@@ -108,12 +108,14 @@ export async function royal(root,load){
  const shorePlay=beachPlay(root,red,dark,dad);
  const viewer=V();
  const fly=dragonfly(root);
+ let peekUp=0;
  const hatch=nest(root,eggs,parent=>{
    const little=actor(parent,honey,'Honey',1.48,.47);
    little.skin.position.y=-.716;little.shade.visible=false;
    little.tail.rotation.x=-.92;little.tip.rotation.x=-.83;
    return {g:little.root,peek(t,look,call){
-     little.pose(t,look*1.6,-.18*call+.11*Math.sin(2*t),.13*Math.cos(t*1.43),0,0,null,{flight:.44+.06*Math.sin(t*3),compression:.032});
+     little.skin.position.y=-.716+.45*peekUp;
+     little.pose(t,look*1.6-.38*peekUp,-.18*call+.11*Math.sin(2*t),.13*Math.cos(t*1.43),0,0,null,{flight:.44+.06*Math.sin(t*3),compression:.032});
    }};
  },soil,true);
  const beach=shoreline(root,rocks,wood);
@@ -166,12 +168,14 @@ export async function royal(root,load){
    shorePlay(onBeach,t,age);
    if(onBeach){
      fly(t,null);
-     if(viewer.z<5)dad.root.visible=false;
+     if(viewer.z<5&&age%60<33)dad.root.visible=false;
    }else{
    const x=jump(red,age,.48,1.83,1.7,logY,cycles[0]);
    jump(dark,age,-3.83,-2.59,.42,rockY,cycles[1]);
    fly(t,x+.84+.38*Math.sin(age*2.1),1.39+red.skin.position.y,1.72,1.4*Math.sin(age*1.1));
    }
+   // Honey stretches above the rim to watch. Preserve the original Hatch replay.
+   peekUp=onBeach&&!Number.isFinite(sinceCrack)?smooth(age%60,35,37)-smooth(age%60,47,49):0;
    hatch(t,Number.isFinite(sinceCrack)?sinceCrack:age-.7);
    if(onBeach){
      red.root.getWorldPosition(scene.sound.chick);

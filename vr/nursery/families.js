@@ -1,5 +1,5 @@
 import {roadZ} from './route.js';
-import {follow} from './follow.js?v=plates1';
+import {follow} from './follow.js?v=nest1';
 import {additions} from './floodplain.js';
 import {crossing} from './crossing.js';
 import {raptors} from './raptors.js';
@@ -8,7 +8,7 @@ import {gaitFor} from './legs.js?v=cobalt1';
 import {encounter,strides} from './arrival.js?v=steps';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=plates1';
+import {royal} from './royal.js?v=nest1';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();

@@ -2,13 +2,13 @@ import {route,slot,roadZ} from './route.js';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {offerVR} from '../enter.js';
-import {valley,bank} from './valley.js?v=plates1';
-import {chapters} from './tide.js?v=plates1';
-import {soundscape} from './sound.js?v=cobalt1';
+import {valley,bank} from './valley.js?v=nest1';
+import {chapters} from './tide.js?v=nest1';
+import {soundscape} from './sound.js?v=nest1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=plates1';
+import {build,stops} from './families.js?v=nest1';
 import {cockpit} from './cockpit.js';
 
 const $=s=>document.querySelector(s),canvas=$('#world');

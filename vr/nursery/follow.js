@@ -1,7 +1,7 @@
 import {roadZ} from './route.js';
 import * as T from 'three';
 import {V,smooth} from '../cretaceous/field.js';
-import {bank,floor} from './valley.js?v=plates1';
+import {bank,floor} from './valley.js?v=nest1';
 
 // The fade covers the long walk from the clearing. In view, mother and
 // chick pick their way down two separate paths to the edge of the water.

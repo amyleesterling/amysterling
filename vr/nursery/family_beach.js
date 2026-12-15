@@ -7,7 +7,7 @@ const pulse=(u,a,b,c,d)=>smooth(u,a,b)-smooth(u,c,d);
 // Carry the gaze between the viewer and the young. Body turns take part
 // of the yaw so the neck never has to rotate through a half circle.
 export function watch(mom,viewer,t,age,onBeach,rest=0){
- const u=onBeach?age%39:age%18;
+ const u=onBeach?age%60:age%18;
  const focus=onBeach?pulse(u,2.4,4.5,12.13,14.8):pulse(u,1.2,3.25,14.4,17.64);
  if(!focus)return;
  const down=onBeach?pulse(u,6.1,7.34,8.96,10.35):pulse(u,5.6,7.52,9.68,11.69);
@@ -47,7 +47,7 @@ export function beachPlay(root,red,dark,dad){
    shells.visible=active;
    dad.root.visible=false;
    if(!active)return;
-   const u=age%39;
+   const u=age%60;
    // Cinnamon inspects the shell bed in short bursts, then checks on the nest.
    const f=age%12;
    const v=2*PI*(.45*smooth(f,.3,3.9)+.55*smooth(f,6.4,11.63));
@@ -62,13 +62,43 @@ export function beachPlay(root,red,dark,dad){
    const stride=(1.05*a-.21*sin(2*a))/(1.06*.51);
    walk(dark,t,-2.58+.62*cos(a),.23+1.42*sin(a),Math.atan2(-.62*sin(a),1.42*cos(a)),stride,trot,
      .46*sin(t*.96),-.1+.22*cos(t*1.68),.15*cos(t*2.6));
-   // A second adult enters from the left while Amber is offshore.
-   if(u>15.6&&u<38.8){
-     dad.root.visible=true;
-     const enter=smooth(u,15.6,23.8),turn=smooth(u,26,30),exit=smooth(u,30,38.8);
-     const weight=pulse(u,15.6,17,22.5,23.8)+.52*pulse(u,26,26.6,29.4,30)+pulse(u,30,31,37.5,38.8);
-     walk(dad,t,-14.5+12.36*(enter-exit),-2.28-.16*cos(u),1.36-2.72*turn,
-       12.36*(enter+exit)/(dad.skin.scale.y*.65)+turn*2,weight,-.76*(1-2*turn),.086+.14*sin(t*.93),.099*sin(t*1.18));
+   // Amber has come ashore on the right. Leave the nest in the foreground.
+   if(u<=28||u>=56)return;
+   dad.root.visible=true;
+   const enter=smooth(u,28,35.7),turn=smooth(u,47,50.5),exit=smooth(u,50.5,56);
+   const weight=pulse(u,28,29.5,34.4,35.7)+.48*pulse(u,47,47.6,49.9,50.5)+pulse(u,50.5,51.5,55,56);
+   const pepper=pulse(u,37,39.1,40.7,42.35);
+   const cinnamon=pulse(u,41.2,43.1,44.8,46.8);
+   const bow=pepper+cinnamon;
+   const phase=10.2*(enter+exit)/(dad.skin.scale.y*.65)+turn*2;
+   dad.root.position.set(-14.7+10.2*(enter-exit),0,-1.45);
+   dad.root.rotation.y=1.13-2.56*turn;
+   dad.pose(t,-.39*(1-2*turn),.14+.06*sin(t*.93),.074*sin(t),phase,weight,null,{compression:.042*bow});
+   // Lead from the base of the neck, rest the lower jaw on the down, then
+   // slide a few centimetres along the crown before lifting to change sides.
+   const sweep=.029*sin((u-39.2)*3.7);
+   const yaw=-.22*pepper+.24*cinnamon+sweep*bow;
+   const dip=.714*pepper+.751*cinnamon-.004*bow*(1+cos((u-39)*4));
+   dad.gaze.forEach((b,j)=>{
+     b.rotation.x=mix(b.rotation.x,[dip-.24,.29,-.05][j],bow);
+     b.rotation.y=mix(b.rotation.y,[yaw,.012*sin(u*3),0][j],bow);
+     b.rotation.z+=bow*(j===2?sweep:0);
+   });
+   // Blend out of the tide-line and shell paths before the short runs.
+   function greet(a,start,end,fromX,fromZ,x,z,facing,stride,nudge){
+     const blend=pulse(u,start-1.2,start,end+2.5,end+3.7);
+     if(!blend)return;
+     const out=smooth(u,start,start+2.25),back=smooth(u,end+.55,end+2.5);
+     const walkWeight=pulse(u,start,start+.37,start+1.88,start+2.25)+pulse(u,end+.55,end+.91,end+2.14,end+2.5);
+     const path=Math.hypot(x-fromX,z-fromZ);
+     const angle=facing+PI*smooth(u,end-.35,end+.55);
+     const pos=a.root.position,old=a.root.rotation.y;
+     const heading=old+blend*Math.atan2(sin(angle-old),cos(angle-old));
+     walk(a,t,mix(pos.x,mix(fromX,x,out-back),blend),mix(pos.z,mix(fromZ,z,out-back),blend),
+       heading,path*(out+back)/stride,walkWeight,.07*sin(t*3)*(1-nudge),
+       -.15-.13*nudge+.03*sin(t*4),.10*sin(u*3)*nudge);
    }
+   greet(dark,34.4,46.8,-3.65,.83,-1.48,.97,PI/2,1.06*.51,pepper);
+   greet(red,35.6,47.5,2.54,.33,.075,-.33,-PI/2,.98*.53,cinnamon);
  };
 }

@@ -105,12 +105,15 @@ function terrain(scene,time){
    `);
  };
  add(scene,geo,mat,false,true);
- // The geometry is indexed row by row, starting at the north end of the map.
+ // After rotation the first row is at z = -479. Derive the stride and
+ // direction from the mesh so culling tracks the Jeep at both ends.
  // Draw only the area within fog range, including the ground behind the Jeep.
+ const rows=geo.parameters.heightSegments, stride=geo.parameters.widthSegments*6;
+ const first=p.getZ(0),last=p.getZ(p.count-1);
  return z=>{
-   const row=Math.round((31-z)*624/510);
-   const start=Math.max(0,row-114),end=Math.min(624,row+114);
-   geo.setDrawRange(636*start,636*(end-start));
+   const row=Math.round((z-first)*rows/(last-first));
+   const start=Math.max(0,row-114),end=Math.min(rows,row+114);
+   geo.setDrawRange(stride*start,stride*(end-start));
  };
 }
 
