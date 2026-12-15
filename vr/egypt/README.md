@@ -1,4 +1,7 @@
 # A morning at Giza • browser prototype
+
+[Development handoff and testing checklist](HANDOFF.md)
+
 Serve the repository root over HTTPS and open /vr/egypt/. All JavaScript, fonts, textures and images are local. No build step or API keys. For embedding in the VR collection, allow xr-spatial-tracking and fullscreen and provide a direct link.
 
 The gold **Next** button shows where the trip goes next. All eleven stops work without walking or completing a challenge. **Back** retraces visits, including jumps from the numbered **Map**. Tap the baker’s loaf or choose Next to return to Maker Station. Play again resets the route and the Nile medal.
