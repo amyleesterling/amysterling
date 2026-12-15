@@ -1,5 +1,7 @@
-:root{color-scheme:dark;--glass:#201337be;--rose:#ffe6fa}
-*{box-sizing:border-box}body{margin:0;background:#392f61 url(assets/kingdom.webp) center/cover;color:white;font:16px/1.4 system-ui;overflow:hidden}
+:root{color-scheme:dark;--glass:#201337be;--rose:#ffe6fa;background:#392f61}
+*{box-sizing:border-box}
+/* The fixed canvas and controls give the loading backdrop no intrinsic height. */
+body{margin:0;height:100vh;height:100dvh;background:url(assets/kingdom.webp) 85% center/cover no-repeat;color:white;font:16px/1.4 system-ui;overflow:hidden}
 canvas,aside{position:fixed;inset:0;touch-action:none}
 aside,section,header,main{pointer-events:none}aside{background:linear-gradient(#1a0f3c88,transparent 26%,transparent 68%,#160d35d6)}
 header,main,section{position:fixed;left:3vw;right:3vw}

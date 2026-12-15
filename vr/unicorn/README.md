@@ -6,6 +6,8 @@
 
 ## A shared animated herd · December 15, 2026
 
+To check the loading screen, pause GLB requests and rotate the phone. The castle and lake should fill the screen once, with no repeated horizons. Keep the explicit viewport height and no-repeat cover in `vale.css` because the fixed canvas and controls do not give the body any height.
+
 Raspberry Mango and Coco now use companion sculpts in the style of Princess Sprinkles. Their public friend IDs, treats and saved friendship stay the same. The new files are `sunberry.glb` and `cococurl.glb`. The earlier models remain in the repository. Each habitat now wraps separate front and rear views with an overlap at the sides. The lake shares the sky’s sight lines and the waves fade toward the horizon. Test by dragging a complete circle in either direction. Distant scenery is panoramic and the foreground is 3D.
 
 All 12 active unicorn GLBs contain skinned meshes and looping Walk and Gallop clips. Each rig has 28 joints. The front leg chain runs from shoulder through elbow, carpus and fetlock to hoof. The hind chain runs from hip through stifle, hock and fetlock to hoof. The game solves those same chains live for variable speed, turns and jumps. Hoof shadows share one instanced draw. On the home circuit each foot keeps a world contact during steady stance. Turns, slopes, landings and abrupt speed changes still merit visual checks.
