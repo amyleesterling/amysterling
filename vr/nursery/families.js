@@ -1,3 +1,4 @@
+import {duration,reunion} from './reunion.js';
 import {gaitFor} from './legs.js?v=ik1';
 import {encounter,strides} from './arrival.js?v=ik1';
 import * as T from 'three';
@@ -12,7 +13,7 @@ function sculpt(parent,model,name,stride,height,x,z,yaw,young=false){
  const animal=model.scene,mesh=animal.getObjectByProperty('isSkinnedMesh',true);
  mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;
  const [neck,upper,head,tail]=['Neck','UpperNeck','Skull','Tail'].map(k=>animal.getObjectByName(k));
- const step=gaitFor(animal,stride);
+ const step=gaitFor(animal,name==='frill'?.54:stride);
  const root=group(parent,x,0,z);root.rotation.y=yaw;root.scale.setScalar(height);root.add(animal);
  shadow(root,0,.004/height,.08,.93,1.35,.62);
  const heavy=name==='frill'||name==='calf';
@@ -21,7 +22,15 @@ function sculpt(parent,model,name,stride,height,x,z,yaw,young=false){
      root.position.set(p.x,0,p.z);root.rotation.y=p.yaw;
      animal.position.y=p.hop/height;
      step(p.phase,p.weight,p.stance??p.weight);
-   }else step(p.brace,.17*Math.sin(Math.PI*p.brace));
+   }else if(name==='frill'&&p.mom){
+     const {away,phase,weight}=p.mom;
+     root.position.set(x+1.23*away,0,z-1.05*away);
+     root.rotation.y=yaw+.43*smooth(away,0,.86);
+     step(phase,weight);
+   }else{
+     root.position.set(x,0,z);root.rotation.y=yaw;
+     step(p.brace,.17*Math.sin(Math.PI*p.brace));
+   }
    const t=time*(young?1.43:1);
    // Short, held glances. The eyes, beak and crest travel with the skull.
    const glance=Math.tanh(3*Math.sin(t*1.15+.59*Math.sin(2.2*t)));
@@ -34,6 +43,16 @@ function sculpt(parent,model,name,stride,height,x,z,yaw,young=false){
    upper.rotation.set(dip*.31,turn*.29,0);
    head.rotation.set(.068*Math.sin(t*2.25)-bob,turn*.48,
      (young?.13:.06)*glance+(young?0:.23*p.tilt),'YXZ');
+   if(p.greeting){
+     // The calf lifts its snout and rubs twice while Mom bows to meet it.
+     const pitch=young?-.215*p.lift-.043*p.rub:.31*p.lift-.012*p.rub;
+     for(const [bone,portion] of [[neck,.28],[upper,.31],[head,.41]]){
+       bone.rotation.x+=(pitch*portion-bone.rotation.x)*p.greeting;
+       bone.rotation.y*=1-p.greeting;
+       bone.rotation.z*=1-p.greeting;
+     }
+     head.rotation.z+=(young?.087:-.024)*p.rub;
+   }
    tail.rotation.y=.076*Math.sin(t*1.45)+(young?.09*p.weight*Math.sin(p.phase*2*Math.PI):0);
  };
 }
@@ -44,7 +63,7 @@ export const stops=[
  {title:'Ornithomimus',place:'Canada',pair:['runner','stripe'],adult:[2.02,.86,-.12,-1.28],young:[.92,-.76,1.06,1.08],distance:5.65,
  fact:'Look for feathers on the long arms. Fossils from Alberta preserve feathers on young and adult Ornithomimus. Adults had wing-like forelimbs.'},
  {title:'Triceratops',place:'United States',pair:['frill','calf'],adult:[3,1.46,-.5,-1.19],young:[1.15,-1.27,1.59,.94],distance:8.65,
- fact:'Compare the little horns above the calf’s eyes with the mother’s horns. Young skulls show how the horns changed shape as Triceratops grew.'},
+ fact:'Tap Baby to replay the nuzzle. Compare the little horns above the calf’s eyes with the mother’s horns. Young skulls show how the horns changed shape as Triceratops grew.'},
  {title:'Tyrannosaurus rex',place:'North America',adult:[4],young:[.85,1.68,2],distance:10.8,
  fact:'Watch an egg wobble and split. We know very little about Tyrannosaurus nests. The egg, the hatchling and the mother watching over them are imagined.'}
 ];
@@ -92,9 +111,18 @@ export async function build(i){
  root.rotation.y=-.64;
  root.position.set(Math.sin(.64)*spec.distance,0,-26*i-Math.cos(.64)*spec.distance);
  const sample=encounter(i,spec.young);
- let start=-Infinity;
- return {root,arrive(t){start=t},settle(t){start=t===undefined?-Infinity:t-sample.end-1},tick(t,dt,f){
-   const pose=sample(t-start);
+ let start=-Infinity,close=false;
+ const rest=sample(Infinity);
+ function poseAt(age){
+   if(i!==2)return sample(age);
+   if(age<duration)return reunion(age,rest);
+   return sample(age-duration+(close?sample.end+1:0));
+ }
+ return {root,arrive(t){start=t;close=false},settle(t){
+   close=t!==undefined;
+   start=i===2?(close?t-2.5:Infinity):(close?t-sample.end-1:-Infinity);
+ },tick(t,dt,f){
+   const pose=poseAt(t-start);
    ticks.forEach(fn=>fn(t,dt,f,pose));
  }};
 }
