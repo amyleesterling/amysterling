@@ -6,7 +6,7 @@ import {bakery} from './bakery.js?v=12'
 import {masonry} from './masonry.js?v=12'
 import {orchard} from './orchard.js?v=12'
 import {palace,palaceFloor} from './palace.js?v=12'
-import {createNavigation} from './xr-navigation.js?v=12'
+import {createNavigation} from './xr-navigation.js?v=12a'
 import {objects,calcite} from './treasures.js?v=8'
 import {HDRLoader} from './HDRLoader.js'
 import {collect,found,medallion} from './seal.js?v=1'
@@ -838,8 +838,8 @@ function station(end){
  box('floor',0,-.1,-3,6,.2,7);box('wood',0,4,-3,6,.2,7)
  ring('gold',0,2,-5.81,1.77,.11,true);ring('sky',0,2,-5.8,1.62,.021,true)
  const disk=new T.CircleGeometry(1.6,96),uv=disk.attributes.uv
- for(let i=0;i<uv.count;i++)uv.setX(i,.40+.56*uv.getX(i))
- portal=new T.Mesh(disk,new T.MeshBasicMaterial({map:texture('market.webp')}));portal.position.set(0,2,-5.83);scene.add(portal)
+ for(let i=0;i<uv.count;i++)uv.setX(i,(end?.183:.40)+.56*uv.getX(i))
+ portal=new T.Mesh(disk,new T.MeshBasicMaterial({map:texture(end?'../images/worlds/cretaceous-sm.webp':'market.webp'),toneMapped:false}));portal.position.set(0,2,-5.83);scene.add(portal)
  table(0,-3.13,3.2);chest(1.52,-4.7)
  for(let i=0;i<3;i++)ring(i===1?'blue':'gold',0,1.17,-3.06,.27+i*.057,.047,true)
  oval('fire',0,1.17,-3.06,.22,.22,.09)
@@ -852,7 +852,10 @@ function station(end){
   const medal=new T.Mesh(new T.CircleGeometry(.363,80),new T.MeshBasicMaterial({map}))
   medal.position.set(0,1.225,-2.908);scene.add(medal)
   pick(0,1.23,-2.9,.84,.85,.112,'Sophie’s Nile medal','You found the crocodile, the grain boat and the river plants. Your time machine made this medal to remember all three.')
- }else if(!end)pick(0,1.25,-3,1,1,.3,'Sun dial','',advance)
+ }else pick(0,1.25,-3,1,1,.3,end?'More VR experiences':'Sun dial','',advance)
+ const door=pick(0,2,-5.72,3.17,3.17,.146,end?'More VR experiences':'Travel to Giza','',advance)
+ door.userData.portal=true
+ if(end)panelText('MORE VR EXPERIENCES   ›',0,1.755,-5.66,2.48,.455)
  panelText(end?'MAKER STATION':'GIZA   /   2500 BCE',0,.67,-2.68,1.15,.25)
 }
 // Grounded shortcuts for touch explorers. Positive yaw looks left.
@@ -960,7 +963,7 @@ function setupXR(n,options){
   else lookAtStop(n,ordered[i])
   xrMenu.message(views[n][i])
  })
- xrMenu=createNavigation(rig,{...options,next:advance,changeView:n===12?options.ride.toggle:changeView})
+ xrMenu=createNavigation(rig,{...options,next:advance,changeView:n===12?options.ride.toggle:n===10?options.replay:n===1?options.worlds:changeView,viewLabel:n===10?'Play again':n===1?'More VR':'View'})
 }
 function init(){
  renderer=new T.WebGLRenderer({antialias:true,alpha:false})

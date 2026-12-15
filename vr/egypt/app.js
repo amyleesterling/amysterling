@@ -1,5 +1,6 @@
+import {music,room,duck,soundEffect} from './music.js?v=12a'
 import {collect,found,finds,medallion} from './seal.js?v=1'
-import {show,move,visitTreasure,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=12';
+import {show,move,visitTreasure,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=12a';
 const $=id=>document.getElementById(id), body=document.body
 const icon=(path,size=22,view=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 '+view+' '+view+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
 const arrow=icon('M3 12H21M14 5L21 12L14 19')
@@ -31,6 +32,10 @@ const trip=[0,1,8,12,6,5,7,4,2,3,9,10]
 let index=0,busy=false,sound=false,audio,ambience
 function audioIcon(){
  $('sound').innerHTML=icon('M3 9H7L12 5V19L7 15H3Z '+(sound?'M16 8Q20 12 16 16M19 5Q25 12 19 19':'M16 9L22 15M22 9L16 15'))
+ $('listen').innerHTML=$('sound').innerHTML+'<span>Music</span>'
+ $('listen').ariaLabel=sound?'Mute music and sounds':'Turn on music and sounds'
+ $('listen').setAttribute('aria-pressed',String(sound))
+ $('listen').title=$('listen').ariaLabel
  $('sound').append(sound?'Mute':'Sound on')
  $('sound').title=sound?'Mute sound':'Turn sound on'
 }
@@ -75,17 +80,18 @@ function riverSounds(){
  }
  if(riverGain)riverGain.gain.setTargetAtTime(wet?.24:0,audio.currentTime,.115)
 }
-$('sound').onclick=()=>{
+$('listen').onclick=$('sound').onclick=()=>{
  sound=!sound;audioIcon()
  if(!audio){audio=new AudioContext();let b=audio.createBuffer(1,audio.sampleRate*4,audio.sampleRate),v=b.getChannelData(0);for(let i=1;i<v.length;i++)v[i]=v[i-1]*.982+(Math.random()-.5)*.09
  let src=audio.createBufferSource();src.loop=true;src.buffer=b;ambience=audio.createGain();src.connect(ambience).connect(audio.destination);src.start()}
  if(sound)audio.resume()
- ambience.gain.value=sound?.22:0;riverSounds();chime()
+ music(audio,sound,index);ambience.gain.value=sound?.03:0;riverSounds()
 }
 audioIcon()
 const voice=window.speechSynthesis
 let reading
 function stopReading(){
+ duck(false)
  if(reading){reading=null;voice.cancel()}
  $('read').textContent='Read aloud'
  $('readPiece').textContent='Listen'
@@ -110,7 +116,7 @@ function narrate(text,control=$('read')){
   if($('vault').open||$('note').open)control.textContent='Voice unavailable'
   else setHint('Voice unavailable. '+prompts[index])
  }
- reading=line;control.textContent=control.id==='readPiece'?'Stop':'Stop reading';voice.speak(line)
+ duck(true);reading=line;control.textContent=control.id==='readPiece'?'Stop':'Stop reading';voice.speak(line)
 }
 $('note').onclose=stopReading
 function progress(){
@@ -169,7 +175,7 @@ const mapStops=trip.slice(1)
 const trail=[]
 const labels=['Start','Maker Station','Pyramid','Chamber','Sphinx','King','Palace','Nile','Market','Baker','Home','Portrait','Boat ride']
 const names=['','Maker Station','Grand Gallery','King’s Chamber','Great Sphinx','King Menkaure','Royal palace','The Nile','Village market','The baker','Welcome home!','Royal portrait','Nile voyage']
-const prompts=['','Tap the glowing dial or choose Next.','Look up at the giant stone steps.','Choose Explore to see the gifts.','Explore between the paws.','Tap the king’s striped headcloth.','Explore 150 treasures or visit the garden behind you.','Explore to find the crocodile!','Drag to look. Explore the stalls.','Tap the bread to go home.','You brought a loaf back through time!','Can you spot the scribe?','Tap a passing boat to wave back!']
+const prompts=['','Tap the glowing dial or choose Next.','Look up at the giant stone steps.','Choose Explore to see the gifts.','Explore between the paws.','Tap the king’s striped headcloth.','Explore 150 treasures or visit the garden behind you.','Explore to find the crocodile!','Drag to look. Explore the stalls.','Tap the bread to go home.','Tap the portal for more VR experiences.','Can you spot the scribe?','Tap a passing boat to wave back!']
 const symbols={
  12:'M2 18Q16 24 30 18L26 25H6ZM8 19V11H24V19M5 11H27L23 7H9ZM2 29Q6 26 10 29T18 29T26 29',
  5:'M4 24H28L29 8L22 14L16 5L10 14L3 8ZM5 28H27',
@@ -244,6 +250,29 @@ function prepareRide(reason,wasPalace){
  }
 }
 function target(){return index===11?5:index===10?1:trip[trip.indexOf(index)+1]}
+function replay(){
+ if(busy)return
+ found.clear();trail.length=0;return go(1,'replay')
+}
+let leaving=false
+async function worlds(){
+ if(leaving)return
+ leaving=true
+ stopReading()
+ if(inVR()){
+  try{await exitVR()}catch{}
+ }
+ const url=new URL('/vr/',location.href)
+ // For same-origin viewers, take the visitor out of the frame as well.
+ try{
+  if(window.top!==window.self&&window.top.location.origin===location.origin)window.top.location.assign(url.href)
+  else location.assign(url.href)
+ }catch{location.assign(url.href)}
+}
+window.addEventListener('pageshow',()=>leaving=false)
+window.addEventListener('egypt-worlds',worlds)
+$('replay').onclick=replay
+$('moreWorlds').onclick=worlds
 function next(){
  if(busy)return
  if(index===12&&rideState!=='docked'){
@@ -251,7 +280,7 @@ function next(){
   return
  }
  if(index===11)return previous()
- if(index===10){found.clear();trail.length=0;return go(1,'replay')}
+ if(index===10)return worlds()
  return go(target())
 }
 function previous(){
@@ -281,7 +310,7 @@ $('hear').hidden=$('read').hidden
 $('hear').insertAdjacentHTML('afterbegin',icon('M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q25 12 19 19'))
 $('hear').onclick=()=>{
  $('places').close()
- const step=index===10?'Play again to start a new journey.':index===11?'Return to the king.':index===12&&rideState!=='docked'?'Next takes you to the royal dock.':'Next takes you to '+labels[target()]+'.'
+ const step=index===10?'Choose More VR to visit another world, or play again.':index===11?'Return to the king.':index===12&&rideState!=='docked'?'Next takes you to the royal dock.':'Next takes you to '+labels[target()]+'.'
  narrate(names[index]+'. '+$('tip').textContent+' '+step)
 }
 const nav=mapStops.map((n,i)=>{
@@ -427,13 +456,16 @@ async function go(n,reason='visit'){
  $('kicker').textContent=n===11?'Extra stop':'Step '+trip.indexOf(n)+' of '+mapStops.length
  $('name').textContent=names[n]
  setHint(prompts[n])
- riverSounds()
+ room(n);riverSounds()
  if(n===7)progress()
  if(n===10&&found.size===3)setHint('Tap your gold medal to save it.')
- const action=n===10?'Play again':n===11?'Return':'Next'
- const destination=n===12?'Royal dock':labels[target()]
- $('advance').innerHTML='<span>'+action+(n===10?'':'<small>'+destination+'</small>')+'</span>'+arrow
- $('advance').ariaLabel=n===10?action:action+' to '+destination
+ body.classList.toggle('arrived',n===10)
+ $('replay').hidden=n!==10
+ $('explore').hidden=n===10
+ const action=n===10?'More VR':n===11?'Return':'Next'
+ const destination=n===10?'experiences':n===12?'Royal dock':labels[target()]
+ $('advance').innerHTML='<span>'+action+'<small>'+destination+'</small></span>'+arrow
+ $('advance').ariaLabel=n===10?'More VR experiences':n===11?action:action+' to '+destination
  photo.replaceChildren();photo.removeAttribute('style')
  if(img){
  photo.style.backgroundImage='url('+img+'.webp)'
@@ -442,7 +474,7 @@ async function go(n,reason='visit'){
  pins?.forEach(([x,y,h,b])=>{const pin=document.createElement('button');pin.className='pin';pin.title=h;pin.ariaLabel=h;pin.style.left=x+'%';pin.style.top=y+'%';pin.onclick=()=>note(h,b);photo.append(pin)})
  }
  const ride=n===12?prepareRide(reason,wasPalace):null
- await show(n,img,next,note,{previous,ride,destination:ride?.moored?'Palace':destination,action,exit:trail.length?trail.at(-1)===0:n===1})
+ await show(n,img,next,note,{previous,replay,worlds,ride,destination:ride?.moored?'Palace':destination,action,exit:trail.length?trail.at(-1)===0:n===1})
  }catch(e){console.error(e);note('Unable to load this stop','Check your connection and try again. The 3D rooms need WebGL 2.')}
  finally{body.classList.remove('changing');busy=false}
 }
@@ -502,7 +534,7 @@ const params=new URLSearchParams(location.search)
 if(params.get('stop')==='treasures'||params.has('treasure')&&!params.has('stop'))inspectTreasure(params.get('treasure'))
 else if(params.get('stop')==='workshop')museum(null,true)
 else if(params.get('stop')==='artifacts'||params.has('artifact'))museum(Number(params.get('artifact')))
-const landing={boat:12,chamber:3,sphinx:4,market:8,baker:9,palace:6,king:5,nile:7}[new URLSearchParams(location.search).get('stop')]
+const landing={station:1,home:10,pyramid:2,boat:12,chamber:3,sphinx:4,market:8,baker:9,palace:6,king:5,nile:7}[new URLSearchParams(location.search).get('stop')]
 if(Number.isInteger(landing))go(landing).then(()=>{
  if(params.get('preview')==='1'){document.head.insertAdjacentHTML('beforeend','<style>header,#hud,#restore,#intro,#copy,#sail{visibility:hidden!important}</style>');}
  if(params.has('treasure'))inspectTreasure(params.get('treasure'))

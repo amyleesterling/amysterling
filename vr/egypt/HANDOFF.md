@@ -12,6 +12,10 @@ The last deployed Egypt revision at handoff was [0c35ee5](https://github.com/amy
 
 Four new rigged figures and eight gestures have been generated and prepared for browser use. They are a grain seller, dockworker, harpist and flute player. The two musicians should touch their instruments and play in time. Avoid repeated generations of these assets. The new instrumental, *Where the Lotus Opens*, is a modern interpretation for the experience.
 
+### Maker Station and music update
+
+[Check the final station](https://amysterling.org/vr/egypt/?stop=home) or [start at the dial](https://amysterling.org/vr/egypt/?stop=station). The end portal and gold **More VR experiences** button now open the collection. **Play again** starts a fresh journey. The speaker toggles a 3½-minute harp and flute instrumental with river ambience. The audio file is served locally and starts only after a gesture.
+
 ## Next release and acceptance checks
 
 These are requested changes, **still in development**. Preserve the view as the boat approaches the palace. Test both the guided route and independent exploration.

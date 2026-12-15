@@ -2,7 +2,7 @@
 // Keep a stable bearing during small head motions so targets stay easy to hit.
 import * as T from './three.module.min.js'
 
-export function createNavigation(rig,{action,destination,previous,next,exit,changeView,ride}){
+export function createNavigation(rig,{action,destination,previous,next,exit,changeView,ride,viewLabel='View'}){
  const root=new T.Group(),bar=new T.Group()
  rig.add(root);root.add(bar)
  bar.position.set(0,-.57,-1.48)
@@ -30,7 +30,7 @@ export function createNavigation(rig,{action,destination,previous,next,exit,chan
   buttons.push(mesh)
  }
  add(exit?'Exit VR':'← Back','',.244,previous)
- if(changeView)add(ride?.label||'View','',ride ? .278 : .22,changeView)
+ if(changeView)add(ride?.label||viewLabel,'',ride||viewLabel.length>5 ? .278 : .22,changeView)
  add(action+(action==='Next'?' →':''),action==='Play again'?'':destination,.322,next,true)
  let x=-buttons.reduce((v,b)=>v+b.geometry.parameters.width+.028,-.028)/2
  for(const b of buttons){

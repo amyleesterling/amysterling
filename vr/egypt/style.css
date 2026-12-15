@@ -390,3 +390,20 @@ dialog p{line-height:1.5;color:#eee4d6}
  #pieceHow{display:none}
  #otherPieces #nextPiece{min-height:44px;font-size:15px}
 }
+
+#listen{position:absolute;right:55px;top:50%;transform:translateY(-50%);height:46px;min-width:46px;padding:0 12px;gap:6px}
+#listen svg{width:20px;height:20px}
+#listen[aria-pressed=true]{color:var(--gold);border-color:#ffd58cba;background:#191711bc}
+body.home #listen{position:static;transform:none}
+#moreWorlds{grid-column:1/-1}
+body.arrived #advance span{font-size:19px}
+body.arrived #advance small{font-size:13px}
+@media(max-width:670px){
+ #listen{right:0;top:calc(100% + 8px);transform:none;min-width:44px;min-height:44px;height:44px;padding:0 11px}
+ #listen span{display:none}
+ #listen:has(~ #sail:not([hidden])){right:auto;left:0}
+ .home header{gap:6px}
+ .home #listen{padding:0 8px}
+ body.arrived #advance span{font-size:17px}
+}
+@media(max-width:348px){.home #brand span{display:none}body.arrived #advance small{font-size:11px}}
