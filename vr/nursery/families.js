@@ -3,7 +3,7 @@ import {gaitFor} from './legs.js?v=steps';
 import {encounter,strides} from './arrival.js?v=steps';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {skeleton,nest} from '../cretaceous/animals.js?v=peek';
+import {royal} from './royal.js';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
@@ -70,52 +70,18 @@ export const stops=[
  fact:'Look for feathers on the long arms. Fossils from Alberta preserve feathers on young and adult Ornithomimus. Adults had wing-like forelimbs.'},
  {title:'Triceratops',place:'United States',pair:['frill','calf'],adult:[3,1.46,-.5,-1.19],young:[1.15,-1.27,1.59,.94],distance:8.65,
  fact:'Tap Baby to replay the nuzzle. Compare the little horns above the calf’s eyes with the mother’s horns. Young skulls show how the horns changed shape as Triceratops grew.'},
- {title:'Tyrannosaurus rex',place:'North America',adult:[4],young:[.85,1.68,2],distance:10.8,
- fact:'Tap Hatch to watch a baby peek out and settle halfway inside its shell. We know very little about Tyrannosaurus nests. The egg, the hatchling and the mother watching over them are imagined.'}
+ {title:'Tyrannosaurus rex',place:'North America',adult:[4.05],young:[.98,1.26,1.7],distance:10.8,
+ fact:'Watch Cinnamon chase a dragonfly and Pepper hop onto a rock. Tap Hatch to meet Honey or Beach to join Amber and her family at the water’s edge. We know very little about Tyrannosaurus nests. The egg, the hatchling and the mother watching over them are imagined.'}
 ];
 export async function build(i){
  const spec=stops[i],root=new T.Group(),ticks=[];
  if(spec.pair){
    const models=await Promise.all(spec.pair.map(k=>load('assets/rigs/'+k)));
    ticks.push(sculpt(root,models[0],spec.pair[0],strides[i],...spec.adult),sculpt(root,models[1],spec.pair[1],strides[i],...spec.young,true));
- }else{
-   const [adult,baby,eggs,soil]=await Promise.all(['trex','baby','nest'].map(k=>load('../cretaceous/assets/'+k)).concat(new T.TextureLoader().loadAsync('assets/soil.webp')));
-   soil.colorSpace=T.SRGBColorSpace;soil.wrapS=soil.wrapT=T.RepeatWrapping;
-   const make=skeleton(baby.scene.getObjectByProperty('isMesh',true)),child=make(root,.63,'#fff4de');
-   child.g.position.set(1.68,.63*.703,2);child.g.rotation.y=-.57;
-   const shade=shadow(root,1.68,.004,2,1.1,1.35,.65);
-   const hatch=nest(root,eggs,make,soil,true);
-   const m=adult.scene,size=new T.Box3().setFromObject(m).getSize(V());
-   m.scale.setScalar(10.5/Math.max(size.x,size.z));m.updateMatrixWorld(true);
-   const box=new T.Box3().setFromObject(m),c=box.getCenter(V());
-   m.position.set(-c.x,-box.min.y,-c.z);
-   const pivot=group(root,1.05,0,-1.4);pivot.rotation.y=-1.32;pivot.add(m);
-   m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false}});
-   shadow(pivot,0,.005,0,3.6,7,.52);
-   const mixer=new T.AnimationMixer(m);
-   mixer.clipAction(adult.animations.find(a=>a.name==='01_Idle')).play();
-   const neck=m.getObjectByName('DEF-neck02'),head=m.getObjectByName('DEF-head');
-   const neutral=[neck,head].map(b=>b.quaternion.clone());
-   function rotate(bone,axis,angle){
-     const frame=bone.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(pivot.getWorldQuaternion(new T.Quaternion()));
-     const q=new T.Quaternion().setFromAxisAngle(axis.applyQuaternion(frame),angle);
-     bone.quaternion.premultiply(q);
-   }
-   ticks.push((t,dt,f,p)=>{
-     neck.quaternion.copy(neutral[0]);head.quaternion.copy(neutral[1]);
-     mixer.update(dt);
-     neutral[0].copy(neck.quaternion);neutral[1].copy(head.quaternion);
-     rotate(neck,V(0,1,0),p.look*.42);
-     rotate(head,V(0,1,0),p.look*.62);
-     rotate(head,V(1,0,0),p.look*.28);
-     rotate(head,V(0,0,1),p.tilt*.19);
-     child.g.position.set(p.x,.63*.703+p.hop,p.z);child.g.rotation.y=p.yaw;
-     shade.position.set(p.x,.004,p.z);shade.rotation.z=p.yaw;
-     child.move(t,.14+.31*p.peek,0,p.weight*Math.sin(p.phase*Math.PI*2));hatch(t,f);
-   });
  }
  root.rotation.y=-.64;
  root.position.set(Math.sin(.64)*spec.distance,0,-26*i-Math.cos(.64)*spec.distance);
+ if(i===3)return royal(root,load);
  const sample=encounter(i,spec.young);
  let start=-Infinity,close=false;
  const rest=sample(Infinity);

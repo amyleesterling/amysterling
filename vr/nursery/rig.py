@@ -7,7 +7,18 @@ import numpy as np
 assets = Path(__file__).parent / 'assets'
 # Hip, tail, neck base, middle neck, atlas (z,y), leg y levels, limb z coordinates.
 # Coordinates in standing heights, measured from the tip of each animal's tail.
+rex = {
+    'amber': (1.14,.78,(1.49,.69),(1.61,.74),(1.74,.78),
+              (.445,.22,.056,.365),[(1.21,1.25,1.36),(1.12,.92,.94)]),
+    'cinnamon': (1.05,.76,(1.32,.56),(1.38,.655),(1.415,.745),
+                 (.35,.17,.043,.259),[(1.1,1.095,1.17),(1.07,.975,1.024)]),
+    'pepper': (.88,.62,(1.09,.55),(1.16,.625),(1.22,.715),
+               (.347,.173,.042,.263),[(.94,.974,1.047),(.875,.801,.817)]),
+    'honey': (1.015,.72,(1.22,.54),(1.29,.65),(1.36,.735),
+              (.354,.167,.044,.27),[(1.052,1.073,1.132),(1.01,.934,.942)])
+}
 fits = {
+    **rex,
     'stripe': (1.38, 1, (1.81,.62),(1.93,.735),(1.97,.876),
                (.48,.28,.038,.395),[(1.43,1.405,1.57),(1.33,1.10,.97)]),
     'runner': (1.42,1.09,(1.80,.62),(1.92,.715),(1.94,.896),
@@ -65,7 +76,15 @@ def rig(name,fit):
     fan = joint('Tail',pelvis,(tail,.56))
     weights = np.zeros((len(y),5+3*len(rows)))
     # Keep the entire cranium (including beak, horns and crest) on one transform.
-    if len(rows)==4:
+    if name in rex:
+        # Cut across the cervical axis below the jaw, isolating the short arms.
+        adult = name=='amber'
+        slope = .16 if adult else .54
+        s = z+slope*(y-atlas[1])
+        cut = atlas[0] - (.014 if adult else .046)
+        gate = smooth(y,.482,.577) if adult else smooth(y,.49,.602)
+        a,b,c = [smooth(s,cut-d-.108,cut-d)*gate for d in (.189,.10,0)]
+    elif len(rows)==4:
         s = z+.24*(y-.53)
         cut = 1.19 if name=='calf' else 1.43
         a,b,c = [smooth(s,cut-d-.10,cut-d) for d in (.15,.075,0)]
@@ -102,6 +121,11 @@ def rig(name,fit):
         low = 1-smooth(y,foot-.013,foot+.022)
         weights *= 1-mix[:,None]
         weights[:,thigh],weights[:,shin],weights[:,toe] = mix*high,mix*(1-high-low),mix*low
+    if name in rex:
+        tip = joint('TailTip',fan,(tail*.48,.56))
+        weights = np.pad(weights,((0,0),(0,1)))
+        weights[:,tip] = weights[:,fan]*(1-smooth(z,tail*.34,tail*.61))
+        weights[:,fan] -= weights[:,tip]
     indices = weights.argsort(axis=1)[:,-4:][:,::-1]
     packed = np.take_along_axis(weights,indices,axis=1)
     assert weights.min()>-1e-5 and np.allclose(packed.sum(1),1)

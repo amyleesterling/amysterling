@@ -7,7 +7,9 @@ const stops=[
  ['wings','Canada','Ornithomimus','Follow the two long tails. Which way would each runner tip if its tail suddenly disappeared?',
  'Alberta fossils preserve feathers on young and adult Ornithomimus. Adults had wing-like forelimbs. Their long tails helped balance their bodies. The stripes and this family outing are imagined.','A striped youngster follows a feathered adult through the shallows'],
  ['horns','United States','Triceratops','Two small horns above the eyes, one bump on the nose. Can you spot the second calf hiding in the ferns?',
- 'Young skulls show how the horns changed shape as Triceratops grew. We imagined this nuzzle, the coat of cinnamon-colored scales and the family group.','A cinnamon-colored calf leans against an adult while a second calf watches from ferns']
+ 'Young skulls show how the horns changed shape as Triceratops grew. We imagined this nuzzle, the coat of cinnamon-colored scales and the family group.','A cinnamon-colored calf leans against an adult while a second calf watches from ferns'],
+ ['rex','North America','Tyrannosaurus rex','Can you spot the dragonfly Cinnamon is chasing? Pepper watches from a rock while Honey peeks out of the shell.',
+ 'Fossils show that young T. rex had more slender builds than adults. The down, colors and family play are artistic interpretations.', 'Amber watches three youngsters at the beach, one leaping after a dragonfly, one on a rock and one in an egg']
 ];
 let index=0,refresh=()=>{};
 function show(i){
@@ -15,12 +17,13 @@ function show(i){
  const [pic,place,title,prompt,note,alt]=stops[index];
  window.speechSynthesis?.cancel();
  $('details').open=false;
- $('small').textContent='Little Giants  ·  0'+(index+1)+' / 03  ·  '+place;
+ $('small').textContent='Little Giants  ·  0'+(index+1)+' / 04  ·  '+place;
  $('h1').textContent=title;$('p').textContent=prompt;$('details div').textContent=note;
- $('img').src=pic+'.png?v=2';$('img').alt=alt;$('#next').textContent=index===2?'Start again ↻':'Next family →';
+ $('img').src=pic+'.png?v=2';$('img').alt=alt;$('#next').textContent=index===stops.length-1?'Start again ↻':'Next family →';
  refresh();
 }
-show(0);
+const start=Number(new URLSearchParams(location.search).get('stop'));
+show(Number.isInteger(start)&&start>0&&start<=stops.length?start-1:0);
 $('#back').onclick=()=>show(index-1);$('#next').onclick=()=>show(index+1);
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)});
 if(window.speechSynthesis){
@@ -45,7 +48,7 @@ if(navigator.xr){
    ctx.fillStyle='#112b28';ctx.fillRect(0,0,1920,1400);ctx.drawImage($('img'),0,0,1920,1080);
    ctx.fillStyle='#ffedbc';ctx.font='66px Georgia';ctx.fillText(stops[id][2]+'   ·   '+stops[id][1],64,1164);
    ctx.fillStyle='#fff';ctx.font='38px sans-serif';ctx.fillText(stops[id][3],64,1244,1790);
-   ctx.fillText('Illustrated reconstruction     /     Pinch or select for the next family     /     '+(id+1)+' of 3',64,1340);
+   ctx.fillText('Illustrated reconstruction     /     Pinch or select for the next family     /     '+(id+1)+' of '+stops.length,64,1340);
    map.needsUpdate=true;
  };
  let last=-1000;

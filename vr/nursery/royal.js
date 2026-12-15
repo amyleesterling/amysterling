@@ -1,0 +1,124 @@
+import * as T from 'three';
+import {group,V,shadow,smooth,mix,add,meshes} from '../cretaceous/field.js';
+import {nest} from '../cretaceous/animals.js?v=peek';
+import {gaitFor} from './legs.js?v=steps';
+import {shoreline} from './shore.js';
+
+function actor(parent,model,name,height,stride){
+ const root=group(parent),skin=model.scene;
+ root.name=name;root.add(skin);skin.scale.setScalar(height);
+ for(const m of meshes(skin)){m.frustumCulled=false;m.castShadow=m.receiveShadow=true}
+ const [neck,upper,head,tail,tip]=['Neck','UpperNeck','Skull','Tail','TailTip'].map(k=>skin.getObjectByName(k));
+ const step=gaitFor(skin,stride);
+ const shade=shadow(root,0,.009,0,height*1.1,height*1.45,.58);
+ function pose(t,yaw,pitch,tilt,phase=0,weight=0,advance=null){
+   step(phase,weight,weight,advance);
+   neck.rotation.set(pitch*.43+.017*Math.sin(t*1.9),yaw*.3,0);
+   upper.rotation.set(pitch*.35,yaw*.33,0);
+   head.rotation.set(pitch*.22+.027*Math.sin(t*2.3),yaw*.37,tilt,'YXZ');
+   tail.rotation.y=.107*Math.sin(t*1.74)+.085*weight*Math.sin(phase*Math.PI*2);
+   tip.rotation.y=.112*Math.sin(t*1.74-.85);
+ }
+ return {root,pose,skin,shade,tail,tip};
+}
+
+// Body and two pairs of veined wings, each articulated about its own root.
+function dragonfly(parent){
+ const root=group(parent),joints=[];
+ const shell=new T.MeshStandardMaterial({color:0x00aaa3,metalness:.48,roughness:.25});
+ const edge=new T.MeshStandardMaterial({color:0x273941,roughness:.25});
+ const film=new T.MeshPhongMaterial({color:0x95f9fa,specular:0xffffff,transparent:true,opacity:.71,depthWrite:false});
+ const oval=new T.SphereGeometry(1,12,8);
+ const body=add(root,oval,shell);body.scale.set(.021,.021,.133);
+ for(const side of [-1,1]){
+   const eye=add(root,oval,edge);eye.scale.setScalar(.018);eye.position.set(.013*side,0,.124);
+   for(const pair of [-1,1]){
+     const pivot=new T.Bone();pivot.name='Wing'+side+'_'+pair;root.add(pivot);
+     pivot.position.z=.051+.028*pair;joints.push(pivot);
+     const w=add(pivot,oval,film);w.scale.set(.101,.002,.026);w.position.x=side*.1;
+     pivot.rotation.y=pair*side*.26;
+     const spar=add(pivot,oval,shell);spar.scale.set(.093,.0018,.002);spar.position.set(side*.101,.001,.013);
+   }
+ }
+ return (t,x,y,z,dir)=>{
+   root.position.set(x,y+.115*Math.sin(t*4),z+.19*Math.cos(t*2.5));root.rotation.y=dir;
+   joints.forEach((w,j)=>w.rotation.z=(j<2?-1:1)*(.28+.82*Math.sin(t*88+j%2)));
+ };
+}
+
+function playground(root,rocks,wood){
+ const stone=meshes(rocks.scene)[2].clone();
+ stone.position.set(-2.59,0,.42);stone.scale.set(.69,.52,.65);
+ stone.castShadow=stone.receiveShadow=true;root.add(stone);
+ const log=meshes(wood.scene)[0].clone();
+ log.rotation.y=Math.PI/2;log.position.set(1.83,-.04,1.7);log.scale.set(.7,1.86,2.68);
+ log.castShadow=log.receiveShadow=true;root.add(log);
+ // Sample the mesh beneath the landing site instead of guessing its height.
+ root.updateMatrixWorld(true);
+ function height(m){
+   const ray=new T.Raycaster(V(m.position.x,1,m.position.z),V(0,-1,0));
+   return ray.intersectObject(m)[0]?.point.y??.32;
+ }
+ return [height(log),height(stone)];
+}
+
+export async function royal(root,load){
+ const [amber,cinnamon,pepper,honey,eggs,rocks,wood,soil]=await Promise.all([
+   ...['amber','cinnamon','pepper','honey'].map(k=>load('assets/rigs/'+k)),
+   load('../cretaceous/assets/nest'),load('assets/rock_moss_set_01'),load('assets/dead_tree_trunk'),
+   new T.TextureLoader().loadAsync('assets/soil.webp')
+ ]);
+ soil.colorSpace=T.SRGBColorSpace;soil.wrapS=soil.wrapT=T.RepeatWrapping;
+ const mom=actor(root,amber,'Amber',4.05,.65);
+ const red=actor(root,cinnamon,'Cinnamon',.98,.53);
+ const dark=actor(root,pepper,'Pepper',1.06,.51);
+ const [logY,rockY]=playground(root,rocks,wood);
+ const fly=dragonfly(root);
+ const hatch=nest(root,eggs,parent=>{
+   const little=actor(parent,honey,'Honey',1.48,.47);
+   little.skin.position.y=-.716;little.shade.visible=false;
+   little.tail.rotation.x=-.92;little.tip.rotation.x=-.83;
+   return {g:little.root,peek(t,look,call){
+     little.pose(t,look*1.6,-.18*call+.11*Math.sin(2*t),.13*Math.cos(t*1.43));
+   }};
+ },soil,true);
+ const beach=shoreline(root,rocks,wood);
+ const home=V(10.8*Math.sin(.64),0,-78-10.8*Math.cos(.64));
+ let start=0,onBeach=false;
+ function coast(active){
+   onBeach=active;beach.group.visible=active;
+   root.position.copy(home);if(active)root.position.x+=240;
+   root.updateMatrixWorld(true);
+ }
+ // Alternating leaps, crouch, landing and a short pause before turning back.
+ function jump(a,t,from,to,z,top,duration){
+   const u=(t%duration)/duration,up=smooth(u,.14,.31),back=smooth(u,.62,.79);
+   const at=up-back;
+   const turn=smooth(u,.41,.57)-smooth(u,.85,.985);
+   const f=Math.max(0,Math.min(1,(u-(u<.5?.14:.62))/.17));
+   const lift=4*f*(1-f),tuck=Math.sin(f*Math.PI);
+   const x=mix(from,to,at);
+   a.root.position.set(x,0,z);
+   a.root.rotation.y=Math.sign(to-from)*(1.45-turn*2.9);
+   a.skin.position.y=top*at+.416*lift;
+   a.shade.position.y=.009+top*smooth(at,.69,.97);
+   a.shade.material.opacity=.55*(1-.79*lift);
+   a.pose(t,.32*Math.sin(t*1.74),-.21+.16*Math.cos(t*1.43)+.32*(f-.5)*tuck,
+     .115*Math.sin(2*t),f*.5+.08+turn,Math.max(tuck,.46*Math.abs(Math.sin(turn*Math.PI))));
+   return x;
+ }
+ return {root,coast,settle(t){if(t===undefined)coast(false);start=t??Infinity},arrive(t){start=t},tick(t,dt,sinceCrack){
+   const age=Math.max(0,t-start);
+   const advance=smooth(age,.78,3.94),remaining=2.16*(1-advance);
+   const yaw=-1.25;
+   mom.root.position.set(.48-Math.sin(yaw)*remaining,0,-1.46-Math.cos(yaw)*remaining);
+   mom.root.rotation.y=yaw;
+   const watch=smooth(age,1.05,3.2)-smooth(age,6.3,8.55);
+   mom.pose(t,.76*watch+.145*Math.sin(.72*t),.14+.12*Math.sin(.89*t),.11*watch,advance,Math.sin(advance*Math.PI),2.16/4.05);
+   const x=jump(red,age,.48,1.83,1.7,logY,5.6);
+   jump(dark,age,-3.83,-2.59,.42,rockY,7.65);
+   fly(t,x+.84+.38*Math.sin(age*2.1),1.39+red.skin.position.y,1.72,1.4*Math.sin(age*1.1));
+   hatch(t,Number.isFinite(sinceCrack)?sinceCrack:age-.7);
+   if(onBeach)beach.tick(t);
+ }};
+}

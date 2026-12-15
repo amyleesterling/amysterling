@@ -38,10 +38,18 @@ Each stop depicts a separate reconstructed habitat. Colors and family behavior a
 
 | Stop | Family | Models in the tour |
 | --- | --- | --- |
-| 1 | Corythoraptor mother and blue chick | [crest](nursery/assets/crest.glb) and [chick](nursery/assets/chick.glb) |
-| 2 | Ornithomimus mother and striped juvenile | [runner](nursery/assets/runner.glb) and [stripe](nursery/assets/stripe.glb) |
-| 3 | Triceratops mother and calf | [frill](nursery/assets/frill.glb) and [calf](nursery/assets/calf.glb) |
-| 4 | T. rex mother, baby and nest | [Shared assets](cretaceous/assets/). Choose [Hatch](https://amysterling.org/vr/nursery/?stop=4&view=hatch) to see a second baby settle halfway out of the shell. Tap **Hatch** again to replay. |
+| 1 | Corythoraptor mother and blue chick | [crest](nursery/assets/rigs/crest.glb) and [chick](nursery/assets/rigs/chick.glb) |
+| 2 | Ornithomimus mother and striped juvenile | [runner](nursery/assets/rigs/runner.glb) and [stripe](nursery/assets/rigs/stripe.glb) |
+| 3 | Triceratops mother and calf | [frill](nursery/assets/rigs/frill.glb) and [calf](nursery/assets/rigs/calf.glb) |
+| 4 | [T. rex at the beach](https://amysterling.org/vr/nursery/?stop=4&view=beach) | [Amber](nursery/assets/rigs/amber.glb), [Cinnamon](nursery/assets/rigs/cinnamon.glb), [Pepper](nursery/assets/rigs/pepper.glb) and [Honey](nursery/assets/rigs/honey.glb) |
+
+### Amber and her three young
+
+[![Illustrated reconstruction of Amber and her young at the beach](nursery/rex.png)](https://amysterling.org/vr/nursery/guide.html?stop=4)
+
+[Play](https://amysterling.org/vr/nursery/?stop=4&view=play) brings you close to Cinnamon chasing the dragonfly and jumping onto a log. Pepper hops onto a mossy rock. [Hatch](https://amysterling.org/vr/nursery/?stop=4&view=hatch) replays Honey’s emergence. Choose **Beach** to move the family to the shore, then **Play** or **Hatch** for a close-up. **Jeep** returns to the forest. Down, colors, setting and behavior are artistic interpretations.
+
+[Royal](nursery/royal.js) drives four individual 12-joint rigs, the dragonfly’s four wing pivots, and the timing of the jumps. [Shore](nursery/shore.js) builds the sandy beach with animated breakers, rocks and [CC0 Coast Sand 01](https://polyhaven.com/a/coast_sand_01). Keep the landing surfaces and nest aligned when editing the paths.
 
 ## Late Cretaceous landscape
 
@@ -70,7 +78,7 @@ python3 -m http.server 8000
 Open [the local tour](http://localhost:8000/vr/nursery/) and [the local collection](http://localhost:8000/vr/). Use an HTTPS deployment for headset testing. A headset’s localhost points to the headset itself.
 
 - [ride.js](nursery/ride.js) controls driving, camera positions, orbiting, teleportation, loading and transitions. [jeep.js](nursery/jeep.js) builds the cabin and [valley.js](nursery/valley.js) builds the landscape.
-- [families.js](nursery/families.js) defines the stops and drives the skeletons. The original Meshy downloads remain in assets. The tour loads [six skinned GLBs](nursery/assets/rigs) with linked leg joints, two neck joints and a separate skull. The animation runs in JavaScript. Rebuild with `python vr/nursery/rig.py` from the repository root with NumPy installed. [Legs](nursery/legs.js) uses two-link inverse kinematics with fixed limb lengths. [Arrival](nursery/arrival.js) sets the timing and paths for each family. Refit the landmarks if the geometry changes. [animals.js](cretaceous/animals.js) supplies the T. rex hatchling and nest behavior. The adult uses AnimalAnimator’s existing rig. The siblings use Mint’s baby model with a five-bone runtime skeleton, animated eyes and a tucked pose for the nest. The half-shell pose is specific to the Jeep tour.
+- [families.js](nursery/families.js) defines the stops and drives the skeletons. Web-sized source meshes remain in assets. The tour loads [ten skinned GLBs](nursery/assets/rigs) with linked leg joints, two neck joints and a separate skull. The animation runs in JavaScript. Rebuild with `python vr/nursery/rig.py` from the repository root with NumPy installed. Run `python vr/nursery/check_rigs.py` to validate all ten embedded skins. [Legs](nursery/legs.js) uses two-link inverse kinematics with fixed limb lengths. [Arrival](nursery/arrival.js) sets the timing and paths for each family. Refit the landmarks if the geometry changes. [animals.js](cretaceous/animals.js) supplies the T. rex hatchling and nest behavior. Only the separate original Cretaceous encounter uses AnimalAnimator’s adult and Mint’s baby. The Jeep tour uses Honey’s own rig in the half shell.
 - [enter.js](enter.js) handles WebXR entry. [cockpit.js](nursery/cockpit.js) handles the in-world dashboard, controller rays, grip and pinch input. Keep the immersive controls usable without desktop overlays.
 - Preserve realistic scale and grounded feet. Inspect limbs, folded wings, joints, posture, eyes and faces from both sides, front and rear. Check every close-up for clipping. Improve blinking, weight shifts and affectionate interactions as the rigs evolve.
 - Keep browser, touch and Quest controls working together. Retain instant travel and avoid forced head turns. Profile texture memory, draw calls, geometry and frame rate on Quest before increasing scene complexity.
@@ -81,7 +89,7 @@ Maintain the [visual inventory](https://interactive-worlds-two.vercel.app/invent
 
 [The Animal Game](https://github.com/amyleesterling/the-animal-game) holds the GitHub Actions setup for Meshy. The [tagged generation workflow](https://github.com/amyleesterling/the-animal-game/tree/little-giants-meshes-v1) contains the six references and generation script. The workflow reads the GitHub environment secret named `MESHY_API_KEY`. Keep the key in GitHub Actions and out of browser code, commits, logs and chat.
 
-**Meshy usage** — The six dinosaurs used 180 credits. Three [forest specimens](https://github.com/amyleesterling/the-animal-game/tree/little-giants-forest-v1) used another 90 credits in [this generation run](https://github.com/amyleesterling/the-animal-game/actions/runs/49455756125). The combined cost for these nine Little Giants assets was 270 credits. Raspberry Mango is tracked separately. Check subsequent generation runs for newer spending.
+**Meshy usage** — The six dinosaurs used 180 credits. Three [forest specimens](https://github.com/amyleesterling/the-animal-game/tree/little-giants-forest-v1) used another 90 credits in [this generation run](https://github.com/amyleesterling/the-animal-game/actions/runs/49455756125). The combined cost for these nine Little Giants assets was 270 credits. Raspberry Mango is tracked separately. The [T. rex family run](https://github.com/amyleesterling/the-animal-game/actions/runs/49561339084) used 120 credits for four models, bringing the Little Giants total to 390. The [full resolution meshes](https://github.com/amyleesterling/the-animal-game/tree/other-lives/rex-models/models) and [reference images](https://github.com/amyleesterling/the-animal-game/tree/little-giants-rex-v1/references) are archived separately.
 
 ### Test and release
 

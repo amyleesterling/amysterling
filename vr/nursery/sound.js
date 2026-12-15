@@ -81,14 +81,18 @@ export function soundscape(){
      if(enabled)next=ctx.currentTime+.8;
      return enabled;
    },
-   tick(cam,index,bank){
+   tick(cam,index,bank,beach=false){
      if(!enabled||!visible||!ctx||document.hidden)return;
      cam.getWorldPosition(position);cam.getWorldQuaternion(orientation);
      forward.set(0,0,-1).applyQuaternion(orientation);up.set(0,1,0).applyQuaternion(orientation);
      const l=ctx.listener,z=position.z;
      l.setPosition(position.x,position.y,z);
      l.setOrientation(forward.x,forward.y,forward.z,up.x,up.y,up.z);
-     river.setPosition(bank(z)+1,.1,z-1.7);canopy.setPosition(-3.8,4,z+1);
+     if(beach){
+       river.setPosition(position.x+1,.1,z-3);canopy.setPosition(position.x-16,4,z+7);
+     }else{
+       river.setPosition(bank(z)+1,.1,z-1.7);canopy.setPosition(-3.8,4,z+1);
+     }
      if(ctx.currentTime>=trill){chorus(z);trill=ctx.currentTime+1.44+Math.random()*3.13}
      if(ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
    }
