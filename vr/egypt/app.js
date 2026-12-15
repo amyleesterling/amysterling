@@ -1,5 +1,5 @@
 import {collect,found,finds,medallion} from './seal.js?v=1'
-import {show,move,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=11';
+import {show,move,visitTreasure,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=12';
 const $=id=>document.getElementById(id), body=document.body
 const icon=(path,size=22,view=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 '+view+' '+view+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
 const arrow=icon('M3 12H21M14 5L21 12L14 19')
@@ -19,8 +19,6 @@ const landmarks={
 }
 const pictures={
  0:['sphinx'],
- 9:['market',[
-[67,62,'bread'],[32,51,'Linen','Flax stems became thread, then cloth. Sunlight helped whiten the linen.'],[55,57,'Painted pottery','Storage jars protected grain from dirt. A clay seal could show if someone had opened a jar.']]],
  11:['court',[
 [51,40,'King Menkaure','The headcloth is called a nemes. A statue of Menkaure and a royal woman inspired this imagined audience.'],
 [64,32,'A royal woman','A close-fitting dress and a long wig appear on the paired statue from Giza. The woman’s identity is uncertain.'],
@@ -90,13 +88,18 @@ let reading
 function stopReading(){
  if(reading){reading=null;voice.cancel()}
  $('read').textContent='Read aloud'
+ $('readPiece').textContent='Listen'
 }
-$('read').hidden=!(voice&&window.SpeechSynthesisUtterance)
+$('readPiece').hidden=$('read').hidden=!(voice&&window.SpeechSynthesisUtterance)
 $('read').onclick=()=>{
  if(reading){stopReading();return}
  narrate($('subject').textContent+'. '+$('detail').textContent)
 }
-function narrate(text){
+$('readPiece').onclick=()=>{
+ if(reading){stopReading();return}
+ narrate($('pieceTitle').textContent+'. '+$('pieceDetail').textContent,$('readPiece'))
+}
+function narrate(text,control=$('read')){
  stopReading()
  const line=new SpeechSynthesisUtterance(text)
  line.lang='en-US';line.rate=.92
@@ -104,10 +107,10 @@ function narrate(text){
  line.onerror=()=>{
   if(reading!==line)return
   stopReading()
-  if($('note').open)$('read').textContent='Voice unavailable'
+  if($('vault').open||$('note').open)control.textContent='Voice unavailable'
   else setHint('Voice unavailable. '+prompts[index])
  }
- reading=line;$('read').textContent='Stop reading';voice.speak(line)
+ reading=line;control.textContent=control.id==='readPiece'?'Stop':'Stop reading';voice.speak(line)
 }
 $('note').onclose=stopReading
 function progress(){
@@ -166,7 +169,7 @@ const mapStops=trip.slice(1)
 const trail=[]
 const labels=['Start','Maker Station','Pyramid','Chamber','Sphinx','King','Palace','Nile','Market','Baker','Home','Portrait','Boat ride']
 const names=['','Maker Station','Grand Gallery','King’s Chamber','Great Sphinx','King Menkaure','Royal palace','The Nile','Village market','The baker','Welcome home!','Royal portrait','Nile voyage']
-const prompts=['','Tap the glowing dial or choose Next.','Look up at the giant stone steps.','Choose Explore to see the gifts.','Explore between the paws.','Tap the king’s striped headcloth.','Explore the treasures or the garden behind you.','Explore to find the crocodile!','Drag to look. Explore the stalls.','Tap the loaf or Next to go home.','You brought a loaf back through time!','Can you spot the scribe?','Tap a passing boat to wave back!']
+const prompts=['','Tap the glowing dial or choose Next.','Look up at the giant stone steps.','Choose Explore to see the gifts.','Explore between the paws.','Tap the king’s striped headcloth.','Explore 150 treasures or visit the garden behind you.','Explore to find the crocodile!','Drag to look. Explore the stalls.','Tap the bread to go home.','You brought a loaf back through time!','Can you spot the scribe?','Tap a passing boat to wave back!']
 const symbols={
  12:'M2 18Q16 24 30 18L26 25H6ZM8 19V11H24V19M5 11H27L23 7H9ZM2 29Q6 26 10 29T18 29T26 29',
  5:'M4 24H28L29 8L22 14L16 5L10 14L3 8ZM5 28H27',
@@ -265,9 +268,9 @@ function setWalking(on){
 const help=[
  '', 'Tap the dial to travel back in time.', 'Walk up the long stone ramp or choose Next.',
  'Try Gifts or Mummies for a closer look.', 'Pick a place to stand by the Sphinx.',
- 'See the king up close or try the portrait.', 'Pick a spot in the palace.',
+ 'Meet the king, queen and palace guards.', 'Walk, visit the garden or pick a treasure to turn in 3D.',
  'Tap the crocodile, boat and reeds to earn a medal.',
- 'Visit a stall or find the river gate.', 'Swipe to look around. Tap the loaf to go home.',
+ 'Visit a stall or find the river gate.', 'Find the bread basket on the table. Tap it to return to Maker Station.',
  'You’re back at Maker Station!', 'Swipe to find the people in the portrait.', 'Tap a passing boat to wave. Next takes you straight to the dock.'
 ]
 function setHint(text){
@@ -338,15 +341,17 @@ $('back').onclick=previous;$('advance').onclick=$('begin').onclick=next
 const shortcuts={
  7:['Bank','Crocodile','Sail','Reeds'],
  8:['Street','Bread','Pottery','Gate'],
- 6:['Courtyard','Treasures','Scribe','Garden','Fountains','Throne'],
- 5:['King','Collar','Side','Portrait'],
+ 9:['Baker','Wheat','Grinding','Ovens'],
+ 6:['Courtyard','Treasures','Scribe','Garden','Fountains','Senet','Harp','River view','Throne'],
+ 5:['Court','King','Throne','Art study','Queen','Guards','Red guard'],
  3:['Coffer','Gifts','Mummies']
 }
 const hints={
  7:[null,'Tap the crocodile’s eyes.','Drag to look around the deck. Tap the sail or cargo.','Tap a papyrus stalk or a blue water lily.'],
+ 9:[null,'Spot the grains inside the sack.','Tap the flat stone. How would you make flour?','Count the clay bread molds.'],
  8:[null,'Tap the loaves to learn how bakers made bread.','Tap the blue vessel to discover its brilliant colour.','Tap the gate to board your boat.'],
- 6:[null,'Tap the collar, mirror or copper jug.','Tap the scribe or find his two ink wells.','Hold the up arrow to walk between the fountains.','Tap a fountain to learn about the garden.'],
- 5:[null,'Tap the rows of beads beneath the ceremonial beard.','Drag to look around the hall or tap the king’s headcloth.'],
+ 6:[null,'Tap the collar, mirror or copper jug.','Tap the scribe or find his two ink wells.','Hold the up arrow to walk between the fountains.','Tap a fountain to learn about the garden.','Count the squares on the game board.','Tap the harp. Can you spot all nine strings?','Look across the Nile for the square sail.'],
+ 5:[null,'Tap the rows of beads beneath the ceremonial beard.','Tap the throne. Can you find the lions?',null,'Tap the queen or one of her companions.','Find the golden falcon on the guard’s belt.','Compare the guards’ beaded collars.'],
  3:[null,'Tap the inlaid box. These gifts are our reconstruction.','Tap the linen models or the projected signs above them.']
 }
 function viewButtons(n){
@@ -358,7 +363,8 @@ function viewButtons(n){
   b.onclick=()=>{
    $('places').close();setWalking(false)
    if(n===5&&i===3)return go(11)
-   if(n===6&&i===5)return go(5)
+   if(n===6&&i===8)return go(5)
+   if(n===5)$('name').textContent=['King Menkaure','King Menkaure','The royal throne','','The queen','Palace guards','The red guard'][i]
    body.classList.toggle('tracking',n===7&&(i===1||i===2))
    if(n===6&&i===3)setWalking(true)
    lookAtStop(n,i)
@@ -433,7 +439,7 @@ async function go(n,reason='visit'){
  photo.style.backgroundImage='url('+img+'.webp)'
  offset=innerWidth/2-Math.max(innerWidth,innerHeight*16/9)*({sphinx:.67,market:.68,nile:.59}[img]||.5)
  fit()
- pins?.forEach(([x,y,h,b])=>{const pin=document.createElement('button');pin.className='pin';pin.title=h;pin.ariaLabel=h;pin.style.left=x+'%';pin.style.top=y+'%';pin.onclick=()=>h==='bread'?next():note(h,b);photo.append(pin)})
+ pins?.forEach(([x,y,h,b])=>{const pin=document.createElement('button');pin.className='pin';pin.title=h;pin.ariaLabel=h;pin.style.left=x+'%';pin.style.top=y+'%';pin.onclick=()=>note(h,b);photo.append(pin)})
  }
  const ride=n===12?prepareRide(reason,wasPalace):null
  await show(n,img,next,note,{previous,ride,destination:ride?.moored?'Palace':destination,action,exit:trail.length?trail.at(-1)===0:n===1})
@@ -468,12 +474,38 @@ for(const button of document.querySelectorAll('.museum')){
  button.title='Explore 94 artifacts'
  button.onclick=()=>{$('places').close();museum()}
 }
+async function inspectTreasure(key){
+ if(busy||inVR())return
+ stopReading();move(0)
+ $('places').close()
+ if($('treasury').open)$('treasury').close()
+ try{
+  const {openVault}=await import('./vault.js?v=12')
+  openVault({museum,stopReading,async visit(item){
+   if(index!==6&&index!==5)await go(6)
+   setWalking(false)
+   visitTreasure(item.index)
+   setHint(item.title+' · Tap a treasure to turn it in 3D.')
+   $('angles').querySelector('[aria-current]')?.removeAttribute('aria-current')
+  }},key)
+ }catch(error){
+  console.error(error)
+  note('Palace treasures','Check your connection and try again.')
+ }
+}
+for(const button of document.querySelectorAll('.openVault')){
+ button.insertAdjacentHTML('afterbegin',icon('M12 2L21 7V17L12 22L3 17V7ZM3 7L12 12L21 7M12 12V22',19))
+ button.onclick=()=>inspectTreasure()
+}
+window.addEventListener('inspect-treasure',e=>inspectTreasure(e.detail))
 const params=new URLSearchParams(location.search)
-if(params.get('stop')==='workshop')museum(null,true)
+if(params.get('stop')==='treasures'||params.has('treasure')&&!params.has('stop'))inspectTreasure(params.get('treasure'))
+else if(params.get('stop')==='workshop')museum(null,true)
 else if(params.get('stop')==='artifacts'||params.has('artifact'))museum(Number(params.get('artifact')))
-const landing={boat:12,chamber:3,sphinx:4,market:8,palace:6,king:5,nile:7}[new URLSearchParams(location.search).get('stop')]
+const landing={boat:12,chamber:3,sphinx:4,market:8,baker:9,palace:6,king:5,nile:7}[new URLSearchParams(location.search).get('stop')]
 if(Number.isInteger(landing))go(landing).then(()=>{
  if(params.get('preview')==='1'){document.head.insertAdjacentHTML('beforeend','<style>header,#hud,#restore,#intro,#copy,#sail{visibility:hidden!important}</style>');}
+ if(params.has('treasure'))inspectTreasure(params.get('treasure'))
  if(shortcuts[landing]){
   const view=new URLSearchParams(location.search).get('view')
   const i=shortcuts[landing].findIndex(k=>k.toLowerCase()===view)

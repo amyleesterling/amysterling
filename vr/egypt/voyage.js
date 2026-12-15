@@ -1,14 +1,22 @@
 import * as T from './three.module.min.js'
-import {works,grid,ship,flock} from './nile.js?v=11'
-import {riverSurface} from './current.js?v=10'
-import {visitor} from './attendants.js?v=11'
-import {nursery} from './garden.js?v=11'
+import {works,grid,ship,flock} from './nile.js?v=12'
+import {riverSurface} from './current.js?v=12'
+import {exhibit} from './models.js?v=12'
+import {masonry} from './masonry.js?v=12'
+import {orchard} from './orchard.js?v=12'
+import {capital,curtain} from './palace.js?v=12'
+import {visitor} from './attendants.js?v=12'
+import {nursery} from './garden.js?v=12'
 import {swimmer} from './crocodile.js?v=1'
 const {PI,sin,cos,abs}=Math
 const ease=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
 export const duration=36
 // A short imagined stretch of water. The palace landing marks the far end.
-function banks(scene,{bake,texture,rand,box,rod,oval,shape,ring,painting,palm,pot}){
+function banks(scene,tools){
+ const {bake,texture,rand,box,rod,oval,shape,ring,painting,pot}=tools
+ const m=masonry(scene,texture)
+ const trees=orchard(scene,tools,841)
+ const palm=(x,z,y,h)=>trees.palm(x,y,z,h,.91,false)
  const {add,done}=works(scene,texture),plants=nursery(scene,texture,rand)
  box('sand',0,-.4,-80,238,2.1,60)
  box('sand',0,-.4,67,207,2.1,36)
@@ -92,37 +100,36 @@ function banks(scene,{bake,texture,rand,box,rod,oval,shape,ring,painting,palm,po
     for(let j=0;j<5;j++)rod('straw',x,1.08+.04*j,z,.126,.031)
    }
   }
-  for(let i=0;i<5;i++)pot(s*(2.98+i*.91),.65,-50.8,.72+rand()*.52,i)
+  exhibit(scene,'urn',s*5.61,.65,-51.12,1.38,-s*.45)
+  for(let i=0;i<2;i++)pot(s*(6.9+i*.91),.65,-50.96,.667+rand()*.53,i)
   for(let i=0;i<4;i++)pot(5.41+.81*i,.71,37+s*1.5,.73+rand()*.41,i+1)
   // Palm crowns stay outside the full roof footprint, including the side towers.
-  for(let j=0;j<3;j++)palm(s*(20.8+j*2.43),-54-j*4,.6,7+rand()*3)
+  for(let j=0;j<3;j++)palm(s*(24.6+j*2.43),-54-j*4,.6,7+rand()*3)
   for(let i=0;i<4;i++){
    const x=s*(3.65+2.64*i)
-   rod('ashlar',x,1.01,-52.8,.84,.75)
-   rod('blue',x,4.43,-52.8,.56,6.35,.437)
-   rod('lapis',x,7.63,-52.8,.46,1.38,.871)
-   for(const [y,r] of [[1.39,.608],[1.58,.609],[2.08,.562],[6.44,.49],[6.68,.51],[6.97,.497],[8.14,.86],[8.27,.925]])rod('electrum',x,y,-52.8,r,.108)
-   for(let j=0;j<12;j++){
-    const a=j*PI/6
-    rod('glaze',x+.407*sin(a),4.39,-52.8+.407*cos(a),.135,4.36,.089)
-   }
+   capital(m,x,.65,-52.8,7.62,.585)
   }
   box('ashlar',s*7.9,4.42,-56,12.2,7.8,1)
-  painting('marsh',s*7.9,4.03,-55.48,12,4.12,3)
+  m.panel('relief',s*7.9,4.03,-55.479,11.98,4.12)
+  curtain(m,s*3.39,8.09,-53.95,2.468,7.36,'wine',s)
   box('lapis',s*7.9,1.21,-55.43,12.2,1.14,.19)
   box('electrum',s*7.9,1.81,-55.41,12.2,.13,.26)
   box('blue',s*1.93,3.14,-55.23,.29,5,.32)
   box('gold',s*1.93,5.47,-55.19,.43,.24,.46)
-  for(let j=0;j<7;j++)box(j%2?'glaze':'electrum',s*(2.57-j*.213),9.93-j*.16,-51.22,3.56-j*.39,.158,.14,0,0,.114*s)
+  m.box('black',s*4.119,1.447,-50.72,1.49,.476,2.44)
+  m.box('gold',s*4.119,1.68,-50.72,1.52,.045,2.471)
+  exhibit(scene,'lion',s*4.119,1.703,-50.72,1.564,-s*.054)
+  m.panel('rosettes',s*4.119,1.476,-49.495,1.416,.263)
+  for(let j=0;j<4;j++)trees.bush(s*(19.816+j*2.04),.62,-50.92,1.51+rand(),true)
   const x=s*15.85
   box('ashlar',x,6.9,-58,5.24,12.54,10)
   box('glaze',x,12.88,-58,5.4,.6,10.28)
   box('electrum',x,13.31,-58,5.72,.25,10.53)
-  painting('bloom',x,11.97,-52.98,5.22,1.12,2)
+  m.panel('lotus',x,11.97,-52.98,5.22,1.12,2)
   for(const a of [-1,1]){
    rod('wood',x+a*1.37,7.74,-52.59,.088,14.23)
    rod('gold',x+a*1.37,14.74,-52.59,.121,.46,.018)
-   box('madder',x+a*1.37,10.1,-52.44,.92,8.47,.04)
+   curtain(m,x+a*1.37,14.05,-52.395,1.662,8.76,'wine',a)
   }
   for(let j=0;j<5;j++){
    box('ashlar',s*(10.85+j*.29),.7-j*.12,-49.41+j*.53,15.4,1.04-j*.13,.56)
@@ -130,12 +137,11 @@ function banks(scene,{bake,texture,rand,box,rod,oval,shape,ring,painting,palm,po
   }
  }
  box('ashlar',0,6.91,-56,4,2.66,1)
- painting('bloom',0,6.48,-55.47,4,1.39,2)
+ m.panel('sun',0,6.48,-55.47,4,1.21)
  box('ashlar',0,9.21,-54,27.42,1.95,5.16)
- painting('bloom',0,9.16,-51.404,27.38,1.24,10)
+ m.panel('lotus',0,9.16,-51.404,27.38,1.262,8)
  for(const y of [8.31,9.92,10.28])box('electrum',0,y,-54,27.68,.17,5.33)
- ring('electrum',0,9.58,-51.13,1.06,.132,true)
- oval('carnelian',0,9.58,-51.13,.98,.98,.18)
+ m.panel('sun',0,9.52,-51.061,12.46,2.782)
  box('plaster',0,6.46,-70,27,12,1)
  painting('marsh',0,3,-69.48,13,4,3)
  for(let s of [-1,1]){
@@ -145,7 +151,9 @@ function banks(scene,{bake,texture,rand,box,rod,oval,shape,ring,painting,palm,po
  }
  box('wood',0,5.86,-58,8,.32,7)
  box('madder',0,.669,-57.74,2.3,.038,15.4)
- return plants.finish()
+ m.finish('Royal landing')
+ const along=plants.finish(),garden=trees.finish()
+ return {step(t,p){along(p);garden(t,p)},dispose:garden.dispose}
 }
 // Two leaves pivot inward around the door jambs when the ferry approaches.
 function palaceDoors(scene,texture){
@@ -197,8 +205,9 @@ export function buildVoyage(scene,tools,rig,events){
  const doors=palaceDoors(scene,texture)
  const birds=flock(scene),ferry=ship(texture,'passenger')
  ferry.rotation.y=-PI/2;scene.add(ferry)
- const dock=[welcome(texture,scene,-1.3,.713,-46.35,'official',0,1),welcome(texture,scene,1.33,.713,-46.85,'woman',2,2)]
- const vendor=welcome(texture,scene,1.9,.709,31.79,'woman',3,3)
+ const dock=[welcome(texture,scene,-.917,.713,-46.32,'steward',0,1),welcome(texture,scene,.937,.713,-46.56,'lotuslady',2,2),
+  welcome(texture,scene,-1.982,.707,-49.416,'guard',4,1),welcome(texture,scene,1.982,.707,-49.416,'guardred',2.6,2)]
+ const vendor=welcome(texture,scene,1.9,.709,31.79,'baker',3,3)
  const croc=swimmer(tools.rand)
  scene.add(croc)
  const replies=new Set()
@@ -208,8 +217,9 @@ export function buildVoyage(scene,tools,rig,events){
   const boat=ship(texture,kind)
   boat.rotation.y=PI/2;scene.add(boat)
   const side=i===1?1:-1
+  const roles=[['sailor','baker','captain'],['porter','official','woman'],['captain','lotuslady','steward']][i]
   const crew=(i===0?[-3.05,-1.58,3.05]:[-2.85,-1.33,1.21]).map((x,j)=>
-   welcome(texture,boat,x,.68+1.06*(x/5.3)**4,-side*(j===2?.53:.18),['woman','captain','official'][(j+i)%3],i+j*.81,(j+i)%4))
+   welcome(texture,boat,x,.68+1.06*(x/5.3)**4,-side*(j===2?.53:.18),roles[j],i+j*.81,(j+i)%4))
   const hit=pick(0,0,0,2.55,3.17,10.74,'Passing crew','',()=>{
    if(abs(rig.position.z-boat.position.z)>20)return
    replies.add(i);events.greet(replies.size)
@@ -245,7 +255,9 @@ export function buildVoyage(scene,tools,rig,events){
    const greeting=ease(gap,-8,.5)*(1-ease(gap,.5,15))
    const facing=Math.atan2(abs(x),gap+crew[1].position.x)
    steer-=side*T.MathUtils.lerp(1.12*greeting,Math.min(facing,1.53),ease(gap,-1.6,2)*(1-ease(gap,4,9)))
+   boat.animate(t,abs(gap)<11)
    for(const person of crew){
+    person.setDetail(abs(gap)<11)
     const dz=gap+person.position.x
     person.rotation.y=Math.atan2(-x,dz)-PI/2
     person.wave(t,near*(.84+.16*sin(t*1.93+person.position.x*3)))
@@ -254,9 +266,10 @@ export function buildVoyage(scene,tools,rig,events){
   vendor.rotation.y=Math.atan2(-1.9,z-31.79);vendor.wave(t,1-ease(u,2,5))
   for(const p of dock){
    p.rotation.y=Math.atan2(-p.position.x,z-p.position.z)
+   p.setDetail(distance>.889)
    p.wave(t,ease(distance,.75,.93))
   }
-  foliage(rig.position)
+  foliage.step(t,rig.position)
   // The swimmer surfaces on the starboard side, keeps pace, then dives
   // before the reed boat passes. Only the flat-screen guide turns to follow.
   const above=ease(u,8.6,10.55)*(1-ease(u,13.55,15.1))
@@ -274,5 +287,5 @@ export function buildVoyage(scene,tools,rig,events){
   else if(u<duration&&closest!==focus){focus=closest;events.pass(closest)}
   events.progress(distance)
  }
- return {step,dip:()=>dip,follow:()=>steer,reflect:water.reflect,dispose:water.dispose}
+ return {step,dip:()=>dip,follow:()=>steer,reflect:water.reflect,dispose(){water.dispose();foliage.dispose()}}
 }

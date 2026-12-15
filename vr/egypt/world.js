@@ -1,18 +1,24 @@
-import {gardens} from './garden.js?v=11'
-import {courtPeople} from './attendants.js?v=11'
-import {createNavigation} from './xr-navigation.js?v=10'
+import {relics,sculptures} from './relics.js?v=12'
+import {atTable} from './gallery.js?v=12'
+import {artisan} from './workshop.js?v=12'
+import {prepareModels,exhibit,studyModel,compact,surfaceURL} from './models.js?v=12'
+import {bakery} from './bakery.js?v=12'
+import {masonry} from './masonry.js?v=12'
+import {orchard} from './orchard.js?v=12'
+import {palace,palaceFloor} from './palace.js?v=12'
+import {createNavigation} from './xr-navigation.js?v=12'
 import {objects,calcite} from './treasures.js?v=8'
 import {HDRLoader} from './HDRLoader.js'
 import {collect,found,medallion} from './seal.js?v=1'
-import {buildNile} from './nile.js?v=11'
-import {buildVoyage,duration} from './voyage.js?v=11'
+import {riverSurface} from './current.js?v=12'
+import {buildNile,ship} from './nile.js?v=12'
+import {buildVoyage,duration} from './voyage.js?v=12'
 import {pigments} from './paint.js?v=1'
-import {sovereign} from './royal.js?v=11'
-import {gathering} from './people.js?v=10'
+import {courtPeople} from './attendants.js?v=12'
 import {carve} from './sphinx.js?v=3'
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
-let courtMotion,kingMotion,courtTime=0,lastShadow=0
+let masonryBatches=[],scenery=[],courtMotion,courtTime=0,lastShadow=0
 const still=matchMedia('(prefers-reduced-motion: reduce)')
 let exitZone,renderer,scene,cam,rig,controller,mode,advance,inspect,walk=0,yaw=0,pitch=0,drag,then=0,dirty=true,seed=1,blocked=[],limits,items=[],floorY=()=>0,portal,xrMenu
 const controllers=[],hoverRay=new T.Raycaster()
@@ -36,10 +42,31 @@ const styles={
  reed:[0,0xd99843],straw:[0,0xffcf87],
  madder:[-1,0xffffff],indigo:[-1,0xffffff],loaf:[-1,0xfffafa],
  bloom:[-1,0xffffff],marsh:[-1,0xffffff],stars:[-1,0xffffff],
- plaster:[0,0xffe6bf,2],red:[0,0xb34420,2],rock:[1,0xffe4b9,4],stone:[0,0xffdeae,1.7],wood:[2,0x995c39,1.6],cedar:[2,0xf4bf7b,1.8],sand:[3,0xffecca,4],clay:[4,0xff9858,1.2],floor:[5,0xffecd7,3],granite:[6,0xffb294,4],black:[0,0x362d28],blue:[0,0x198b9c],linen:[7,0xfff4e7,.65],gold:[-1,0xffbd55],kelp:[0,0x536b2c],leaf:[0,0x95a443],berry:[4,0x913915],sky:[-1,0xa8eeff],fire:[-1,0xffd46b]}
+ plaster:[0,0xffe6bf,2],red:[0,0xb34420,2],rock:[1,0xffe4b9,4],stone:[0,0xffdeae,1.7],wood:[2,0x995c39,1.6],cedar:[2,0xf4bf7b,1.8],sand:[3,0xffecca,4],clay:[4,0xff9858,1.2],floor:[5,0xffecd7,3],granite:[6,0xffb294,4],black:[0,0x362d28],blue:[0,0x198b9c],linen:[7,0xfff4e7,.65],gold:[-1,0xffbd55],kelp:[0,0x536b2c],leaf:[0,0x95a443],date:[4,0x773019],syrup:[4,0x511e12],reedmat:[-1,0xf5e4bd,.92],berry:[4,0x913915],sky:[-1,0xa8eeff],fire:[-1,0xffd46b]}
 function texture(url,srgb=true){
  const key=url+'-'+srgb
- if(!cache[key]){const a=tex.load(url,()=>{dirty=true});a.wrapS=a.wrapT=T.RepeatWrapping;a.anisotropy=4;if(srgb)a.colorSpace=T.SRGBColorSpace;cache[key]=a}return cache[key]
+ if(!cache[key]){const a=tex.load(surfaceURL(url),()=>{dirty=true});a.wrapS=a.wrapT=T.RepeatWrapping;a.anisotropy=4;if(srgb)a.colorSpace=T.SRGBColorSpace;cache[key]=a}return cache[key]
+}
+// Drop texture references from earlier stops, retaining shared materials and
+// maps used in the new scene. A previous market or boat must not grow the
+// GPU budget for the royal court.
+function pruneMaterials(){
+ const current=new Set(),keep=new Set()
+ scene.traverse(o=>{
+  const mat=o.material
+  if(!mat||current.has(mat))return
+  current.add(mat)
+  for(const v of Object.values(mat))if(v?.isTexture)keep.add(v)
+  if(mat.uniforms)for(const u of Object.values(mat.uniforms))if(u.value?.isTexture)keep.add(u.value)
+ })
+ for(const [key,resource] of Object.entries(cache)){
+  if(resource.isTexture&&!keep.has(resource)){
+   resource.dispose();delete cache[key]
+  }else if(resource.isMaterial&&!current.has(resource)){
+   if(resource.map&&!keep.has(resource.map))resource.map.dispose()
+   resource.dispose();delete cache[key]
+  }
+ }
 }
 function woven(k){
  const cv=document.createElement('canvas');cv.width=cv.height=512
@@ -86,6 +113,8 @@ function mat(k){
   m.map=texture('ashlar-Diffuse.webp');m.roughnessMap=texture('ashlar-Rough.webp',false)
   m.normalMap=texture('ashlar-nor_gl.webp',false);m.normalScale.setScalar(.63)
  }
+ if(k==='reedmat'){m.map=texture('estate/rush.webp');m.bumpMap=m.map;m.bumpScale=.008}
+ if(['date','syrup'].includes(k)){m.normalScale.setScalar(.48);m.roughness=.37}
  if(k==='bark'){m.map=texture('bark.webp');m.bumpMap=m.map;m.bumpScale=.043}
  if(k==='honey'){m.map=calcite();m.roughness=.235}
  if(['glaze','lapis','carnelian'].includes(k)){m.roughness=.24;m.normalMap=texture('white_plaster_rough_01_nor_gl.jpg',false);m.normalScale.setScalar(.14)}
@@ -142,12 +171,7 @@ function sunny(){
  scene.background=new T.Color(0xa6cbe0);scene.fog=new T.FogExp2(0xffe2bd,.012)
  const l=new T.DirectionalLight(0xffe5bf,4.3);l.position.set(4.65,21,-1.4);l.target.position.set(0,0,-13);scene.add(l,l.target)
  l.castShadow=true;Object.assign(l.shadow.camera,{left:-20,right:20,bottom:-20,top:20,near:.1,far:60})
- l.shadow.mapSize.set(2048,2048);l.shadow.bias=-.00027;l.shadow.normalBias=.024;l.shadow.radius=3
- if(stop===5||stop===6){
-  l.position.set(-12,37,14);l.target.position.set(0,0,0)
-  Object.assign(l.shadow.camera,{left:-31,right:31,bottom:-34,top:34,far:90})
-  l.shadow.camera.updateProjectionMatrix()
- }
+ l.shadow.mapSize.setScalar(compact?1280:2048);l.shadow.bias=-.00027;l.shadow.normalBias=.024;l.shadow.radius=3
  const bounce=new T.DirectionalLight(0xfff1d9,.97);bounce.position.set(-5,4,6);scene.add(bounce)
  scene.add(new T.HemisphereLight(0xfff9ec,0xffcda0,1.83))
 }
@@ -177,6 +201,17 @@ function table(x,z,w=1.9){
  block(x,z,w,.85);ao(x,0,z,w*1.7,1.75)
 }
 function food(x,y,z,dates){
+ if(stop===8){
+  const item=dates?(z<-12?'figs':'fruit'):'bread'
+  const o=exhibit(scene,item,x,y,z,item==='bread'?.354:item==='figs'?.561:.336,x>0?-.27:.51)
+  if(o){
+   const [w,h,d]=o.extent.map(r=>r*o.scale.x)
+   if(!y)block(x,z,w,d)
+   ao(x,y,z,w*1.78,d*1.82)
+   pick(x,y+h/2,z,w,h+.11,d,dates?'Fruit basket':'Bread basket',dates?'Gardeners grew figs and grapes. Both could be dried to keep for later.':'Bread made from emmer wheat was a staple at Giza. Grinding the grain into flour was hard work.')
+   return
+  }
+ }
  pot(x,y,z,.47,4)
  for(let i=0;i<(dates?64:15);i++){
  let a=rand()*6.28,b=Math.sqrt(rand())*.255
@@ -185,6 +220,14 @@ function food(x,y,z,dates){
  pick(x,y+.48,z,.62,.25,.62,dates?'Dates':'Bread basket',dates?'Dates could be eaten fresh or dried and stored. Their sweetness made them useful in baking.':'Bread made from emmer wheat was a staple at Giza. Grinding the grain into flour was hard work.')
 }
 function chest(x,z){
+ if(stop===8){
+  const o=exhibit(scene,'coffer',x,0,z,.826,x>0?-.71:.68)
+  if(o){
+   block(x,z,1.28,1.26);ao(x,0,z,1.84,1.62)
+   pick(x,.418,z,1.11,.86,1.05,'Painted chest','The painted patterns give the wood a colorful skin. Palace workers could store textiles and fine objects in decorated chests.')
+   return
+  }
+ }
  box('wood',x,.34,z,1.14,.66,.69);box('red',x,.71,z,1.2,.09,.74)
  for(let a of [-.46,0,.46]){box('gold',x+a,.37,z+.35,.052,.7,.022);box('gold',x+a,.76,z,.052,.014,.72)}
  for(let i=0;i<9;i++)box(i%2?'blue':'gold',x-.4+i*.1,.51,z+.35,.085,.07,.025)
@@ -287,6 +330,14 @@ export function sphinxView(i){
  drag=null;walk=0;keys.clear();lens();dirty=true
 }
 export function twilight(on){if(mode==='sphinx')sunset(on)}
+function gathering(parent,entries,ao,block,pick){
+ const crowd=courtPeople(parent,texture,entries,ao,block,pick,false)
+ let last=-Infinity
+ courtMotion={update(t,pos,renderer){
+  crowd(t,pos)
+  if(t-last>.572){last=t;renderer.shadowMap.needsUpdate=true}
+ }}
+}
 function plateau(){
  mode='sphinx';limits=[-51,51,-68,58]
  const sun=new T.DirectionalLight(0xffe4bc,4.88)
@@ -380,11 +431,11 @@ function plateau(){
  // Groups are set outside the central walking line.
  gathering(scene,[
    [9.55,22.43,1.1,.99,'official',0],[1,30.55,.92,.97,'woman',1],[2,31,-2.4,1.01,'official',2],
-   [10.86,22.84,-1.12,.93,'bearer',1],[12.64,22.31,-1.19,1,'porter',2],
-   [-5.3,31.2,2.86,1.02,'porter',1],[-12,29.4,-1.11,.96,'bearer',2],
+   [10.86,22.84,-1.12,.93,'helper',1],[12.64,22.31,-1.19,1,'porter',2],
+   [-5.3,31.2,2.86,1.02,'porter',1],[-12,29.4,-1.11,.96,'sailor',2],
    [-17,20.8,1.2,1.03,'official',3],[-16,20.3,-.9,1,'porter',2],
-   [-21,41,2.27,.97,'woman',0],[-20,40,-.89,.98,'bearer',3],
-   [14,44,.25,.99,'official',2],[14.9,45,-2,1,'porter',1]
+   [-21,41,2.27,.97,'woman',0],[-20,40,-.89,.98,'helper',3],
+   [14,44,.25,.99,'captain',2],[14.9,45,-2,1,'porter',1]
  ],ao,block,pick)
  for(const [x,z] of [[9.32,28.9],[-8,32],[17,40],[-16,44],[18,11],[-23,34]]){
    pot(x,.035,z,1.14,0);pot(x-.66,.035,z+.3,.69,3);pot(x+.72,.035,z+.42,.63,4)
@@ -507,176 +558,14 @@ function painting(k,x,y,z,w,h,reps=1,turn=0,tilt=0){
  for(let j=0;j<uv.count;j++)uv.setX(j,uv.getX(j)*reps)
  shape(g,k,x,y,z,tilt,turn)
 }
-function colonnade(){
- // The audience hall opens on a sunlit court. Raised roof, painted architraves,
- // limestone footings, fluted timber supports and a narrow clerestory.
- for(let s of [-1,1]){
-  painting('marsh',s*11.67,2.21,-15,29.8,2.21,7,-s*PI/2)
-  box('electrum',s*11.65,3.34,-15,.09,.063,29.8)
-  painting('bloom',s*11.66,3.642,-15,29.8,.479,13,-s*PI/2)
-  painting('marsh',s*8.1,2.21,-29.68,6.5,2.21,2)
-  for(let j=0;j<7;j++){
-   const x=s*8.5,z=-2.5-j*4.24
-   box('stone',x,.17,z,.86,.34,.86);rod('blue',x,2.18,z,.31,3.75,.26)
-   rod('red',x,3.82,z,.27,.66,.52)
-   for(const y of [.43,.68,3.45,4.12])rod('electrum',x,y,z,y>4?.54:.34,.084)
-   block(x,z,.84,.84);ao(x,0,z,2.7,2.7)
-   box('wood',s*10,4.24,z,4.4,.24,.32)
-   if(j%2===1)chest(s*10.55,z)
-   else for(let k=0;k<3;k++)pot(s*10.8,0,z+1-k,.72+rand()*.85,k)
-  }
-  box('wood',s*8.5,4.32,-15,.64,.27,30)
-  box('cedar',s*10.12,4.51,-15,4,.15,30)
-  painting('bloom',s*8.16,4.29,-15,30,.36,12,-s*PI/2)
-  for(let z of [-9,-13.3,-17.25,-21.3,-25.5]){
-   const x=s*(z< -17.3?3:4.86)
-   box('stone',x,.15,z,.76,.3,.76);rod('plaster',x,.362,z,.364,.185,.33)
-   rod('blue',x,2.095,z,.282,3.41,.237)
-   for(let j=0;j<12;j++){
-    const a=j*PI/6
-    rod('blue',x+Math.sin(a)*.231,2.012,z+Math.cos(a)*.231,.058,3.13,.036)
-   }
-   rod('red',x,3.805,z,.265,.59,.453)
-   for(let [y,r] of [[.49,.32],[.57,.301],[.96,.302],[3.275,.276],[3.39,.28],[3.5,.283],[3.88,.413],[4.052,.477]]){
-    rod('gold',x,y,z,r,.053)
-   }
-   box('wood',x,4.18,z,.98,.187,.97)
-   block(x,z,.73,.73);ao(x,0,z,2.64,2.64)
-  }
-  box('wood',s*4.86,4.35,-11.6,.62,.26,12)
-  box('wood',s*3,4.35,-23.72,.63,.26,12.8)
-  for(let j=0;j<5;j++)box('cedar',s*4.887,4.55,-7.52-j*2.21,2.6,.19,.27)
-  box('wood',s*4.89,3.87,-23.58,.43,.22,12.33)
-  box('wood',s*4.89,4.96,-23.58,.53,.17,12.33)
-  for(const z of [-17.51,-21.3,-25.5,-29.45]){
-   box('wood',s*4.21,3.88,z,2.17,.27,.24)
-   if(z< -28)box('wood',s*4.89,2,z,.39,4,.39)
-  }
-  for(let j=0;j<8;j++){
-   const z=-18.38-j*1.5
-   box('plaster',s*4.89,4.46,z,.39,1.065,.834)
-  }
-  for(let j=0;j<3;j++)pot(3.9*s,0,-20-j*2.05,.86,j)
- }
- for(let j=0;j<6;j++){
-  box('wood',0,4.6,-17.57-j*2.23,10.66,.281,.24)
- }
- for(let j=0;j<45;j++)box('cedar',0,4.85,-17.37-j*.29,10.5,.15,.248)
- box('wood',0,4.57,-17.26,11.6,.96,.64)
- painting('bloom',0,4.56,-16.933,11.52,.794,4)
- for(let y of [4.123,5.012])box('gold',0,y,-16.925,11.65,.071,.061)
- for(let j=0;j<4;j++)painting('stars',0,4.755,-18.55-j*3,10.5,2.9,1,0,PI/2)
- // Throne recess and painted rear wall
- painting('marsh',0,2.16,-29.68,9.46,2.39,2)
- painting('bloom',0,3.638,-29.651,9.46,.61,4)
- box('wood',0,2.265,-29.38,3.33,4.24,.22)
-
- for(let i=0;i<4;i++)painting('stars',0,.716+1.023*i,-29.249,3.12,1.024,2)
- for(let s of [-1,1]){
-  box('gold',1.52*s,2.153,-29.184,.081,3.8,.1)
-  box('red',1.67*s,2.174,-29.152,.187,3.9,.16)
-  box('gold',1.782*s,2.174,-29.135,.056,3.9,.19)
-  for(let i=0;i<5;i++)box(i%2?'blue':'gold',.776*s,3.19-.088*i,-29.17,1.19-i*.139,.08,.091,0,0,.159*s)
- }
- oval('gold',0,3.066,-29.1,.348,.348,.094)
- oval('red',0,3.066,-29.03,.289,.289,.077)
- painting('bloom',0,3.919,-29.016,3.65,.55,2)
- painting('bloom',0,1.651,-28.462,.674,.159)
- painting('bloom',0,.68,-27.824,.714,.099)
- pick(11.61,2.21,-12,.2,2.3,11.2,'A marsh on the wall','Spot the long-legged bird. Artists painted birds and plants from the Nile marshes in Old Kingdom tombs. We borrowed that idea for this imagined palace.')
- pick(-11.61,2.21,-12,.2,2.3,11.2,'Blue water lilies','Egyptian artists turned the petals of water lilies into patterns. Find this flower again on the beam above the king’s hall.')
-}
-
-function throne(){
- const z=-28.2
- box('wood',0,.68,z,.735,.115,.749)
- box('red',0,.755,z,.692,.059,.688)
- box('wood',0,1.17,z-.34,.76,1.18,.084)
- box('blue',0,1.23,z-.293,.68,.96,.02)
- box('gold',0,1.753,z-.34,.82,.065,.109)
- for(let i=0;i<13;i++)box(i%2?'blue':'red',(i-6)*.059,1.753,z-.284,.044,.027,.006)
- for(const s of [-1,1]){
-  for(const dz of [-.33,.33]){
-   const x=s*.33
-   rod('wood',x,.55,z+dz,.039,.65,.05)
-   rod('gold',x,.256,z+dz,.049,.09)
-   for(let j of [.32,.58,.67,.89])rod('gold',x,j,z+dz,.052,.026)
-   oval('gold',x,.972,z+dz,.054,.046,.061)
-  }
-  box('gold',s*.354,1.25,z-.277,.031,.974,.035)
-  box('wood',s*.313,.935,z,.099,.081,.775)
-  box('gold',s*.313,.927,z+.004,.104,.018,.778)
-  for(let j=0;j<12;j++)box(j%2?'gold':'blue',s*.294,.793+j*.076,z-.278,.066,.065,.023)
- }
- box('cedar',0,.209,z+.44,.61,.023,.32)
- ao(0,.204,z,1.6,1.5);ao(0,.224,z+.44,.7,.4)
- kingMotion=sovereign(scene,texture)
- light(-1.12,2.07,-27.43,4.1,3.7,0xffedcf)
- const meet=advance
- pick(0,1.493,-28.12,.43,.226,.39,'The royal headcloth','The striped cloth is called a nemes. A cobra rests above the king’s brow. Sculptors showed Menkaure wearing a nemes, but his living face and these colours are imagined.',meet)
- pick(0,1.173,-28.03,.46,.209,.088,'A collar of many colours','Look for rows of bright beads. Artisans used gold, blue-green faience and orange-red carnelian. How many colours can you count?',meet)
- pick(0,.818,-28.13,.72,.499,.72,'King Menkaure','Menkaure built the smallest of the three great pyramids at Giza. His statue with a royal woman helped us imagine this audience. Tap Portrait to explore the illustrated court.',meet)
- pick(0,.456,-28.18,.86,.5,.84,'The throne','Wooden chairs could have gold fittings and colourful inlays. This design is a reconstruction.',meet)
-}
 function court(audience=false){
- if(!audience)exitZone=({x,z})=>Math.abs(x)<2.3&&z<-25.25
- sunny();desertSky();limits=[-11.38,11.38,-29.2,29.9]
- box('sand',0,-.17,-14,110,.28,110);box('floor',0,-.12,-15,24,.24,30)
- const wall=(x,z,w,d)=>{
- box('red',x,.44,z,w,.88,d);box('black',x,.92,z,w,.075,d);box('plaster',x,2.49,z,w,3.03,d);block(x,z,w,d)
- }
- for(let s of [-1,1]){
- wall(s*12,-15,.6,30)
- for(const z of [-2.4,-6]){
-  const x=s*4.86
-  rod('blue',x,2.07,z,.32,4.14,.26)
-  rod('red',x,3.85,z,.27,.61,.51)
-  rod('gold',x,4.14,z,.54,.12);rod('gold',x,.41,z,.35,.092)
-  block(x,z,.7,.7);ao(x,0,z,2.48,2.48)
- }
- box('wood',s*4.86,4.32,-2.82,.62,.27,5.68)
- table(s*3.84,-15.3);for(let j=0;j<4;j++)pot(s*3.84-.72+j*.46,.85,-15.3,.33+rand()*.33,j)
- for(let j=0;j<6;j++)pot(s*(4.05+rand()*.9),0,-7.3-j*1.19,.62+rand()*.58,j%4)
-
- chest(s*2,-26.8);lamp(s*1.48,.2,-27.1)
- }
- wall(0,-30,24,.6)
- box('wood',0,4.53,-2.87,10.6,.23,5.8)
- painting('stars',0,4.397,-2.87,10.6,5.8,3,0,PI/2)
- box('wood',0,4.31,-.1,10.6,.29,.28)
- colonnade()
- box('stone',0,.1,-28.2,4,.2,2.6);block(0,-28.2,4,2.6)
- throne()
- scribe(2.52,-12);chest(-3.3,-12);food(-2.3,0,-12,true)
- for(let j=0;j<3;j++)food(-2.55+j*.77,0,-19,j===1)
- box('red',0,.01,-22,2.3,.02,9)
- for(let s of [-1,1])for(let j=0;j<3;j++)box(j===1?'black':'cedar',s*(.92+.072*j),.026,-22,.06,.01,9)
- table(2.9,-8);for(let i=0;i<3;i++)pot(2.2+.69*i,.85,-8,.68,i+1)
- // Keep the garden batches separate so the frustum can reject them in the hall.
- bake()
- const garden=gardens(scene,{bake,texture,rand,box,rod,ring,oval,painting,block,palm,ao,pick})
- bake()
- const visitors=courtPeople(scene,texture,[
-   [5.5,-6.8,-1.21,1,'woman',1],[-6.1,-16,.89,1,'captain',2],
-   [-5.7,9.17,2.43,.99,'woman',0],[2.68,20,-2.91,1.03,'official',1],
-   [2.81,-12.82,-.33,.98,'scribe',3],[-2.95,-13.2,.6,.97,'woman',1],
-   [-2.11,-18.53,2.9,1.02,'captain',2],[2.2,-22,-1.13,1,'official',0],
-   [-1.79,-24.67,1.14,.95,'woman',3]
- ],ao,block,pick)
- courtMotion=(t,pos)=>{garden(t,pos);visitors(t,pos);kingMotion(t)}
- // Light filters through the reed shade onto the jeweler's table.
- for(const x of [-4.68,-1.69]){
-  box('wood',x,2.87,-7.71,.087,.14,3.22)
-  rod('wood',x,1.42,-9.13,.058,2.84)
-  block(x,-9.13,.12,.12)
- }
- for(let j=0;j<29;j++)box(j%4?'reed':'wood',-3.16,2.96,-6.22-j*.107,3.44,.029,.054,0,0,.003*Math.sin(j))
- table(-3.16,-8);treasures.courtTable(-3.16,-8)
- table(-3,-10,1.42);box('cedar',-3,.89,-10,.56,.08,.27);rod('wood',-3,1.037,-10,.07,.25)
- for(let a=-3;a<=3;a++)box('cedar',-3+a*.08,1.17+a*a*.012,-10,.088,.07,.22,0,0,.28*a)
- pick(-3,1.1,-10,.65,.5,.35,'Wooden headrest','A curved support cradled the head during sleep. Some headrests were beautifully carved.')
+ if(!audience)exitZone=({x,z})=>Math.abs(x)<2.57&&z<-38.48
+ limits=[-60.1,60.1,-51.65,101]
+ for(const side of [-1,1])block(side*46.58,-26.16,46.6,56.99)
+ floorY=palaceFloor
+ courtMotion=palace(scene,{texture,block,pick,ao,box,shape,rod,pot,oval,painting,ring,bake,scribe,food,table,treasures,advance,palm})
 }
-function riverGate(){
+function riverGate(m,plants){
  // A real walk-through threshold, visible from the first row of stalls.
  const z=-22.7
  for(const sign of [-1,1]){
@@ -694,24 +583,38 @@ function riverGate(){
  box('wood',0,3.92,z,3.13,.76,1.14)
  box('plaster',0,4.36,z,8.5,.28,1.52)
  box('gold',0,4.17,z+.69,8.23,.055,.06)
- painting('bloom',0,4.365,z+.768,8.44,.264,6)
- for(const s of [-1,1])painting('marsh',s*2.9,2.639,z+.753,1.64,2.78)
- for(let side of [-1,1])for(let j=0;j<4;j++)
-   box('gold',side*.86,4.07-j*.09,z+.675,1.04-j*.12,.05,.07,0,0,.08*side)
- ring('gold',0,3.91,z+.69,.41,.05,true)
- oval('gold',0,3.91,z+.7,.33,.33,.085)
- // The shaded entrance to the landing
- box('plaster',0,2.6,-37,15,5.2,.5)
- box('red',0,.65,-36.7,15,1.3,.15)
- box('wood',0,4.1,-34,15,.33,5.8)
- for(const x of [-4.8,-1.6,1.6,4.8]){
-   box('wood',x,2,-31.5,.45,4,.45)
-   box('stone',x,.19,-31.5,.7,.38,.7)
-   box('gold',x,3.5,-31.5,.48,.1,.48)
+ m.panel('lotus',0,4.365,z+.768,8.44,.268,5)
+ for(const s of [-1,1]){
+  m.panel('relief',s*2.97,2.639,z+.757,1.65,2.78)
+  m.panel('signs',s*1.78,2.694,z+.848,2.96,.377,1,0,0,s*PI/2)
  }
- box('wood',0,1.55,-36.55,2.1,3.1,.25)
+ m.panel('sun',0,3.905,z+.699,3.214,.752)
+ m.finish('The market gate')
+ // A glimpse of the actual river and its moored boat beyond the gate.
+ box('sand',0,-.25,-25.84,82,.488,7.43)
+ box('wood',0,-.04,-31.85,3.61,.206,7.754)
+ for(const s of [-1,1])for(let j=0;j<5;j++){
+  rod('wood',s*1.747,.142,-28.814-j*1.553,.118,.734)
+  for(let k=0;k<3;k++)ring('straw',s*1.747,.264+.043*k,-28.814-j*1.553,.124,.021)
+ }
+ const pool=riverSurface(scene,null,-.195,false)
+ const ferry=ship(texture,'ferry')
+ ferry.position.set(.821,-.204,-36.69);ferry.rotation.y=.258
+ ferry.animate(0,false);scene.add(ferry)
+ for(let j=0;j<15;j++){
+  const x=-48+6.7*j,z=-65-rand()*4,h=2.541+rand()*4.11
+  m.box('wall',x,h/2,z,6.851,h,6.353)
+  m.box('carmine',x,h-.394,z,6.911,.18,6.416)
+  m.box('limestone',x,h+.109,z,6.931,.265,6.48)
+  for(const i of [-1,0,1])m.box('ebony',x+2*i,h-1.417,z+3.19,.678,.84,.118)
+  if(j%4!==2)plants.palm(x+rand()*2,.11,-60.837-rand(),h+1.59+rand()*3.91,.981,false)
+  for(let i=0;i<5;i++)plants.bush(x-2.55+i*1.432,.081,-60.994+rand()*.601,.778+.664*rand())
+ }
+ for(let j=-7;j<=7;j++)if(Math.abs(j)>1)plants.bush(1.588*j,.012,-28.84,.612+.517*rand())
+
  pick(0,2,z+.69,3,4.5,.24,'River gate','',advance)
  exitZone=({x,z})=>Math.abs(x)<1.5&&z<-22.2
+ return {pool,ferry}
 }
 function canopy(s,i,z){
  // Tensioned linen over each stall with a woven hem and a little sag.
@@ -748,7 +651,7 @@ function canopy(s,i,z){
   }
  }
 }
-function streetDetails(){
+function streetDetails(plants){
  // Rope and bundles of dates hanging over the tables
  for(let s of [-1,1]){
   for(let i=0;i<4;i++){
@@ -757,29 +660,40 @@ function streetDetails(){
    shape(new T.TubeGeometry(cord,24,.015,5),'cedar',0,0,0)
    for(let j=0;j<4;j++){
     const p=cord.getPoint(.13+.224*j)
-    rod('cedar',p.x,p.y-.13,p.z,.009,.26)
+    const drop=.127+rand()*.12
+    rod('cedar',p.x,p.y-drop*.5,p.z,.006,drop)
     if((i+s+j)%3){
-     for(let q=0;q<14;q++){
-      const r=.079-q*.004
-      shape(new T.SphereGeometry(1,7,5).scale(.039,.068,.042),q%3?'berry':'clay',p.x+r*Math.cos(q*2.4),p.y-.228-q*.014,p.z+r*Math.sin(q*2.4))
+     // Small ripe dates on slender strands, dangling under their own weight.
+     for(let n=0;n<5;n++){
+      const a=n*2.4,h=.121+.094*rand(),r=.039+.035*rand()
+      const line=new T.CatmullRomCurve3([p.clone().add(new T.Vector3(0,-drop,0)),new T.Vector3(p.x+r*Math.cos(a),p.y-drop-.06,p.z+r*Math.sin(a)),new T.Vector3(p.x+r*Math.cos(a)*.85,p.y-drop-h,p.z+r*Math.sin(a)*.85)])
+      shape(new T.TubeGeometry(line,6,.0022,3),'straw',0,0,0)
+      for(let q=0;q<5;q++){
+       const b=line.getPoint(.24+.185*q),t=a+q*2.4
+       const g=new T.SphereGeometry(1,7,5).scale(.0138,.025+rand()*.009,.015)
+       shape(g,q%3?'date':'syrup',b.x+.012*Math.cos(t),b.y-.012,b.z+.012*Math.sin(t),.36*Math.sin(t),0,.53*Math.cos(t))
+      }
      }
     }else{
-     oval('kelp',p.x,p.y-.31,p.z,.065,.146,.061,0,.23)
-     oval('leaf',p.x,p.y-.29,p.z-.056,.079,.151,.05,0,-.16)
+     for(let n=0;n<6;n++){
+      const h=.211+rand()*.176,a=n*2.4
+      plants.inst(0,p.x,p.y-drop+.018,p.z,h*.49,h,h*.23,a,PI+.22+rand()*.413,rand()*.436,[0xddc466,0xc8c884,0x97af68][n%3])
+     }
     }
+    for(let h=0;h<3;h++)ring('straw',p.x,p.y-drop+h*.009,p.z,.023,.0049)
    }
-   pick(s*1.75,2.19,z,.36,.61,3.41,'Dates and herbs','Drying fruit made it easier to keep. Can you spot the dark dates in a basket on the street?')
+   pick(s*1.75,2.19,z,.36,.61,3.41,'Dates and herbs','Drying fruit made it easier to keep. Can you see the small brown dates hanging from their stalks?')
    ao(s*2.37,.003,z,3.93,5.5)
-   if(i===2)for(let j=0;j<4;j++)pot(s*(1.84+.391*j),.85,z-.3,.24+rand()*.21,(i+j)%4)
-   if(i%2){
-    for(let j of [0,3])oval('loaf',s*(1.85+.351*j),.932,z+.201,.163,.084,.13,j*.41)
-   }
+   // A bound reed mat under the goods, cloth fronts and a low trestle.
+   box(i%2?'madder':'indigo',s*2.38,.735,z+.441,1.736,.238,.022)
+   for(const a of [-1,1])box('cedar',s*2.4,.298,z+.321*a,1.56,.048,.07)
+   box('reedmat',s*2.4,.846,z,1.704,.024,.872)
    for(const a of [-1,1]){
     rod('cedar',1.75*s,3.08,z+1.78*a,.077,.435)
     rod('wood',1.75*s,.124,z+1.78*a,.116,.234)
    }
   }
-  for(let j=0;j<3;j++)palm(s*(4.2+j*1.66),-7-j*6.3)
+  for(let j=0;j<3;j++)plants.palm(s*(5.28+j*1.66),0,-7-j*6.3,7.3+rand()*2.11,1,false)
   for(let j=0;j<130;j++){
    const r=.009+rand()**4*.052
    shape(new T.SphereGeometry(r,5,3).scale(1.55,.61,1),j%3?'stone':'clay',s*(.2+rand()*1.72),-.004,-2-20*rand(),0,j)
@@ -790,25 +704,47 @@ function streetDetails(){
  for(let j of [-1.4,-3.65])box('wood',0,3.636,j,8.35,.118,.127)
 }
 
+function merchandise(name,x,y,z,h,a=0){
+ const art=exhibit(scene,name,x,y,z,h,a)
+ if(!art)return
+ const [w,,d]=art.extent.map(r=>r*art.scale.x)
+ const entry=relics.find(item=>item.id===name)
+ ao(x,y+.002,z,w*1.98,d*2.04)
+ if(y===0)block(x,z,w*.85,d*.85)
+ if(entry){
+  const target=pick(x,y+h*.5,z,w,h+.02,d,entry.title,entry.detail)
+  target.userData.relic=entry.index
+ }
+}
 function market(){
  sunny();desertSky()
  light(-1.6,2.38,-2.85,3.1,3.1,0xffe7bb)
  gathering(scene,[
-  [-2.35,-4.76,.65,.98,'woman',2],[2.38,-4.78,-.4,1.01,'official',0],
-  [-2.36,-10.08,.7,.97,'woman',1],[2.43,-10.05,-.48,1,'woman',3],
-  [-2.33,-15.22,.36,1.02,'official',1],[2.39,-15.25,-.42,.95,'woman',2],
-  [-1.16,-7.82,1.36,1.01,'porter',2],[1.36,-9.26,-1.74,.96,'woman',3],
-  [-1.42,-11.27,2.74,.98,'woman',0],[-1.17,-12.4,-.09,1,'official',1],
-  [1.18,-14.93,-.56,.94,'bearer',1],[1.13,-18.03,-2.3,1.04,'porter',0],
-  [-.92,-19.72,.8,1.01,'official',2]
+  [-2.35,-4.76,.65,.98,'woman',2],[2.38,-4.78,-.4,1.01,'sailor',0],
+  [-2.36,-10.08,.7,.97,'baker',1],[2.43,-10.05,-.48,1,'steward',3],
+  [-2.33,-15.22,.36,1.02,'captain',1],[2.39,-15.25,-.42,.95,'baker',2],
+  [-1.16,-7.82,1.36,1.01,'porter',2],[1.22,-8.7,-1.74,.96,'woman',3],
+  [-1.42,-11.27,2.74,.98,'sailor',0],[-1.17,-12.4,-.09,1,'official',1],
+  [1.18,-14.93,-.56,.94,'helper',1],[1.13,-18.03,-2.3,1.04,'porter',0],
+  [-.92,-19.72,.8,1.01,'woman',2]
  ],ao,block,pick)
- limits=[-3.55,3.55,-23,-1];riverGate()
- box('sand',0,-.16,-14,240,.32,240)
- shape(new T.ConeGeometry(40,40,4).rotateY(PI/4),'stone',-2,19,-88)
+ limits=[-3.55,3.55,-23,-.86]
+ const m=masonry(scene,texture)
+ const plants=orchard(scene,{texture,block,ao},67)
+ const {pool,ferry}=riverGate(m,plants)
+ box('sand',0,-.16,6.5,240,.32,72)
+ box('sand',0,-.103,-86,240,.47,51)
+ shape(new T.ConeGeometry(60,55,4).rotateY(.624),'stone',-4,27,-132)
  for(let s of [-1,1]){
  for(let i=0;i<7;i++){
  let z=-i*5,h=3+rand()*3
- box('plaster',6*s,h/2,z,4,h,4.95)
+ m.box('wall',6*s,h/2,z,4,h,4.994)
+ m.box('limestone',6*s,h+.063,z,4.18,.155,4.995)
+ if(h>4.42)for(let j of [-1,1]){
+  m.box('dark',s*3.983,h-1.156,z+j,.058,.68,.791)
+  m.box('teak',s*3.955,h-.758,z+j,.14,.124,.983)
+  for(let k=-3;k<=3;k++)m.box('ebony',s*3.94,h-1.132,z+j+.11*k,.05,.72,.036)
+ }
  box('red',3.99*s,.28,z,.1,.55,5)
  box('wood',3.94*s,1,z, .15,2,1.07)
  for(let j=0;j<5;j++)box('wood',3.9*s,h-.46,z-2+j,.58,.17,.17)
@@ -820,27 +756,65 @@ function market(){
  }
  canopy(s,i,z)
  table(2.4*s,z,1.7)
- if(i===0&&s===1)for(let j=0;j<5;j++)box(j%2?'linen':'stone',2.5,.9+j*.1,z,.83,.096,.54,j*.08)
- else if(!i){
-  treasures.vessel(-2.94,.85,z-.145,.54,'honey',1)
-  treasures.vessel(-2.46,.85,z-.169,.519,'glaze',1)
-  treasures.ewer(-1.981,.85,z-.182)
-  treasures.vessel(-1.917,.85,z+.16,.149,'bronze',2)
-  treasures.vessel(-2.32,.85,z+.16,.244)
-  treasures.vessel(-2.643,.85,z+.16,.213,'lapis',1)
-  for(let n=0;n<3;n++)treasures.vessel(-3.112+.145*n,.85,z+.186,.107,'honey',3)
+ if(i===0&&s===1){
+  for(let j=0;j<5;j++)box(['linen','madder','linen','indigo','linen'][j],2.76,.908+j*.084,z,.72,.083,.572,(j-1)*.084)
+  merchandise('coffer',1.976,.861,z,.463,-.26)
+  for(let j=0;j<4;j++){
+   const a=j*PI/4
+   shape(new T.CylinderGeometry(.102,.102,.845+j*.069,22),j%2?'madder':'indigo',3.519+.24*Math.cos(a),.53,z+.61+.24*Math.sin(a),.21,0,-.042)
+  }
+  pot(3.496,0,z+.698,.47,4)
  }
- else if(i%2)food(2.42*s,.85,z,s===1)
- else for(let j=0;j<3;j++)pot(2.4*s-.56+j*.55,.85,z+.083,.4+rand()*.36,j)
- pot(s*2.6,0,z+1,.79,i)
+ else if(!i){
+  treasures.vessel(-2.94,.861,z-.145,.54,'honey',1)
+  treasures.vessel(-2.46,.861,z-.169,.519,'glaze',1)
+  treasures.ewer(-1.981,.861,z-.182)
+  treasures.vessel(-1.917,.861,z+.16,.149,'bronze',2)
+  treasures.vessel(-2.32,.861,z+.16,.244)
+  treasures.vessel(-2.643,.861,z+.16,.213,'lapis',1)
+  for(let n=0;n<3;n++)treasures.vessel(-3.112+.145*n,.861,z+.186,.107,'honey',3)
+ }
+ else if(i===1){
+  food(2.084*s,.861,z,s===1)
+  merchandise(s>0?'figs':'wheat',2.84*s,.861,z,s>0?.552:.587,1.78)
+  merchandise(s>0?'onions':'bread',2.46*s,0,z+.99,s>0?.398:.342,-.87*s)
+ }else if(i===2){
+  if(s<0){
+   merchandise('nilotic',1.944*s,.861,z,.59,.376)
+   merchandise('urn',2.58*s,.861,z-.083,.735,.45)
+   treasures.vessel(-3.015,.861,z,.43,'glaze',1)
+   treasures.vessel(-2.325,.861,z+.184,.196,'bronze',2)
+  }else{
+   merchandise('catch',1.963,.861,z,.152)
+   merchandise('onions',2.808,.861,z,.385)
+  }
+  merchandise('nilotic',s*2.61,0,z+.932,.69,-.74*s)
+ }else{
+  merchandise(s>0?'fruit':'wheat',s*2.021,.861,z,.508,1.091)
+  merchandise(s>0?'bread':'onions',s*2.817,.861,z,s>0?.281:.343)
+  merchandise(s>0?'wheat':'figs',s*2.569,0,z+.994,.764)
+ }
+ if(!i)merchandise(s>0?'urn':'nilotic',s*2.9,0,z+.964,s>0?.956:.688,-.44*s)
  if(i===2)chest(s*2.58,z-1.05)
  }
- palm(3*s,-25);palm(7*s,-28)
+ plants.palm(3.82*s,0,-25,6.46);plants.palm(7*s,0,-28,7.13)
  }
- streetDetails()
- pick(2.5,1.13,-4,1,.54,.67,'Folded linen','Linen came in different grades. Fine cloth could be given as a reward for work.')
+ m.finish('Market houses')
+ streetDetails(plants)
+ const wind=plants.finish(),people=courtMotion.update
+ courtMotion={
+  update(t,p,r){
+   people(t,p,r);wind(t,p)
+   ferry.animate(t,false)
+   ferry.position.y=-.205+.027*Math.sin(1.31*t)
+   pool.update(t,null,ferry)
+  },
+  reflect(r,cam,t,p){if(p.z<-13.6)pool.reflect(r,cam,false,t)},
+  dispose(){wind.dispose();pool.dispose()}
+ }
+ pick(2.76,1.13,-4,.73,.54,.59,'Folded linen','Linen came in different grades. Fine cloth could be given as a reward for work.')
  food(-1.09,0,-5.13,true);food(1.14,0,-4.85,false)
- pot(-1.28,0,-5.8,1.09,1);pot(1.38,0,-5.52,.94,3)
+ merchandise('urn',-1.336,0,-5.826,.843,.563);merchandise('nilotic',1.385,0,-5.693,.645,-.76)
  food(1.8,0,-7.2,true);food(-1.75,0,-6.5,false)
 }
 function panelText(text,x,y,z,w,h,sign=false){
@@ -871,7 +845,7 @@ function station(end){
  oval('fire',0,1.17,-3.06,.22,.22,.09)
  for(let j=0;j<12;j++){let a=j*PI/6;oval('sky',Math.sin(a)*.39,1.17+Math.cos(a)*.39,-3,.023,.023,.023)}
  light(0,1.48,-2.45,5,4);light(0,2.46,-5,12,5,0x66deff)
- if(end){food(.98,.85,-3.17,false);oval('cedar',.68,.965,-2.85,.22,.1,.18)}else pot(1,.85,-3.18,.68,2)
+ if(end){merchandise('bread',.969,.854,-3.158,.332,.018)}else pot(1,.85,-3.18,.68,2)
  pot(-1.21,.85,-3.18,.71,5);pot(-.82,.85,-3,.39)
  if(end&&found.size===3){
   const map=new T.CanvasTexture(medallion());map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
@@ -899,26 +873,40 @@ export function rideControls(label,destination,message){
 export function pauseRiver(value){paused=value;dirty=true}
 const angles={
  7:[[0,2.42,0,-.116],[0,2.42,0,-.254],[0,2.42,0,-.159],[.01,3.932,-.525,-.337]],
- 8:[[0,-2.16,0,.065],[.21,-3.72,-.675,-.695],[-1.63,-2.88,.62,-.458],[0,-15.78,0,.204]],
- 6:[[0,-8.36,0,.035],[-3.16,-6.72,0,-.57],[1.72,-10.49,-.49,-.385],[0,-3.98,PI,-.037],[0,12.19,PI-.72,-.14]],
- 5:[[0,-26.05,0,-.184],[.14,-26.82,.119,-.224],[1.14,-26.84,.749,-.225]],
+ 9:[[0,-1.28,0,-.105],[.806,-2.256,-.378,-.324],[-3.32,-2.695,.178,-.307],[2.02,-3.17,-.691,-.329]],
+ 8:[[0,-1.25,0,-.066],[.21,-3.72,-.675,-.695],[-1.63,-2.88,.62,-.458],[0,-15.78,0,.204]],
+ 6:[[0,-7,0,.13],[-5.01,-11.82,0,-.57],[4.08,-11.59,-.49,-.385],[0,2.14,PI,-.112],[-2.51,22.14,PI-1.109,.009],[-5.02,-19.22,0,-.486],[-4.82,-30.87,0,-.217],[-.13,89.33,PI,.056]],
+ 5:[[0,-39.38,0,.039],[.136,-44.02,.079,.035],[2.76,-42.32,.678,.022],[0,-39.38,0,.039],[1.428,-43.385,.085,.037],[-2.392,-41.571,.296,.008],[2.392,-41.571,-.296,.008]],
  3:[[1.92,.15,1.54,-.06],[2.36,1.52,-.046,-.144],[-1.06,1.02,0,.033]]
 }
 let stop=0
 export function lookAtStop(n,i){
  if(n!==stop)return
- const [x,z,a,b]=angles[n][i]
+ if(!angles[n]?.[i])return
+ const portrait=cam.aspect<.85
+ const [x,z,a,b]=n===5&&i===0&&portrait?[0,-34.864,0,.097]:n===5&&i===4&&portrait?[1.356,-43.631,.144,.04]:angles[n][i]
  viewIndex=i;yaw=a;pitch=b;rig.position.set(x,floorY(z),z);rig.rotation.y=inVR()?a:0
+ walk=0;keys.clear();drag=null;lens();dirty=true
+}
+export function visitTreasure(index){
+ if(stop!==6&&stop!==5)return
+ const [x,z,a,b]=atTable(index,cam.aspect<.85)
+ rig.position.set(x,floorY(z),z);yaw=a;viewIndex=-2
+ const hit=items.find(m=>m.userData.relic===index)
+ pitch=hit?Math.atan2(hit.position.y-cam.position.y,Math.abs(x-hit.position.x)):b
  walk=0;keys.clear();drag=null;lens();dirty=true
 }
 function lens(){
  const portrait=cam.aspect<.85
  cam.fov=mode==='sphinx'?(viewIndex===0?(portrait?41:30):viewIndex===-1?(portrait?45:39):viewIndex===1?(portrait?63:52):viewIndex===3?(portrait?83:65):portrait?79:66):(portrait?79:66)
- if(stop===5)cam.fov=(viewIndex===1?32:viewIndex===2?51:54)*(portrait?1:.74)
+ if(stop===10&&portrait)cam.fov=87
+ if(stop===5)cam.fov=viewIndex===1?(portrait?46:36):viewIndex===2?(portrait?69:49):viewIndex===4?(portrait?64:37):(viewIndex===5||viewIndex===6)?(portrait?61:42):(portrait?84:54)
  if(stop===7)cam.fov=portrait?[72,64,83,72][viewIndex]:[57,46,72,62][viewIndex]
  if(stop===12)cam.fov=portrait?85:67
+ if(stop===9)cam.fov=viewIndex===0?(portrait?67:52):viewIndex===1?(portrait?67:50):portrait?78:58
  if(stop===8)cam.fov=viewIndex===0?(portrait?78:65):viewIndex===2?(portrait?87:48):65
- if(stop===6)cam.fov=viewIndex===0?(portrait?76:62):viewIndex===1?(portrait?87:45):viewIndex===3&&portrait?91:69
+ if(stop===6)cam.fov=viewIndex===0?(portrait?76:62):viewIndex===1?(portrait?87:45):viewIndex===3?(portrait?82:58):viewIndex===5?(portrait?90:45):63
+ if(viewIndex===-2)cam.fov=portrait?71:45
  if(stop===3&&viewIndex)cam.fov=portrait?84:68
  cam.updateProjectionMatrix()
 }
@@ -931,7 +919,12 @@ function choose(){
  if(inVR()&&xrMenu?.select(ray))return
  const hit=ray.intersectObjects(items,false)[0]
  if(hit){
-  const {fn,title,desc}=hit.object.userData
+  const {fn,title,desc,relic}=hit.object.userData
+  if(relic!==undefined){
+   if(inVR())studyTreasure(relic)
+   else window.dispatchEvent(new CustomEvent('inspect-treasure',{detail:relic}))
+   return
+  }
   if(fn&&!(fn===advance&&stop===5))fn()
   else if(inVR()){
    if(stop===7)collect(title)
@@ -947,16 +940,24 @@ function choose(){
   travel(d.x*length,d.z*length)
  }
 }
+function studyTreasure(index){
+ xrMenu?.study({index,items:relics,async show(item,current){
+  if(sculptures.has(item.id))await studyModel(item.id)
+  if(current())return artisan(texture)(item,true)
+ }})
+}
 function clearXR(){
  xrMenu?.dispose();xrMenu=null
 }
 function setupXR(n,options){
  const views={3:['Coffer','Gifts','Mummies'],4:viewpoints.map(v=>v[0]),
-  5:['King','Collar','Side'],6:['Courtyard','Treasures','Scribe','Garden','Fountains'],8:['Street','Bread','Pottery','Gate']}
+  5:['Court','King','Throne','Queen','Guards','Red guard'],6:['Courtyard','Treasures','Scribe','Garden','Fountains','Senet','Harp','River view','150 treasures'],8:['Street','Bread','Pottery','Gate'],9:['Baker','Wheat','Grinding','Ovens']}
  const changeView=views[n]&&(()=>{
-  const i=(viewIndex+1)%views[n].length
+  const ordered=n===5?[0,1,2,4,5,6]:views[n].map((_,i)=>i)
+  const i=(ordered.indexOf(viewIndex)+1)%ordered.length
+  if(n===6&&i===8){viewIndex=i;studyTreasure(0);return}
   if(n===4)sphinxView(i)
-  else lookAtStop(n,i)
+  else lookAtStop(n,ordered[i])
   xrMenu.message(views[n][i])
  })
  xrMenu=createNavigation(rig,{...options,next:advance,changeView:n===12?options.ride.toggle:changeView})
@@ -964,7 +965,7 @@ function setupXR(n,options){
 function init(){
  renderer=new T.WebGLRenderer({antialias:true,alpha:false})
  renderer.xr.enabled=true;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.55))
+ renderer.setPixelRatio(Math.min(devicePixelRatio,compact?1.35:1.55))
  const canvas=renderer.domElement;document.getElementById('stage').append(canvas)
  cam=new T.PerspectiveCamera(65,1,.025,400);rig=new T.Group();rig.add(cam)
  resize();window.addEventListener('resize',resize)
@@ -997,7 +998,7 @@ function init(){
  controller=renderer.xr.getController(i);rig.add(controller);controllers.push(controller)
  const beam=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,0,-3)]),new T.LineBasicMaterial({color:0xffd685}));controller.add(beam)
  controller.addEventListener('select',e=>{if(xrMenu){ray.setFromXRController(e.target);choose()}})
- controller.addEventListener('squeeze',()=>{if(xrMenu)advance()})
+ controller.addEventListener('squeeze',()=>{if(xrMenu?.inspecting)xrMenu.closeStudy();else if(xrMenu)advance()})
  }
  renderer.xr.addEventListener('sessionstart',()=>{rig.rotation.y=yaw});renderer.xr.addEventListener('sessionend',()=>{clearXR();rig.rotation.y=0;cam.position.set(0,1.58,0);resize()})
  renderer.setAnimationLoop(frame)
@@ -1006,7 +1007,7 @@ function travel(dx,dz){
  if(stop===12)return
  if(mode==='sphinx'&&viewIndex===0){sphinxView(2);return}
  if(stop===7&&(viewIndex===1||viewIndex===2))return
- if(stop===5&&viewIndex===1){viewIndex=0;lens()}
+ if(stop===5&&viewIndex!==0||stop===6&&[-2,1,2,5,6].includes(viewIndex)){viewIndex=0;lens()}
  let n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.1)),p=rig.position
  const valid=(x,z)=>x>=limits[0]&&x<=limits[1]&&z>=limits[2]&&z<=limits[3]&&!blocked.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)
  for(let i=0;i<n;i++){if(valid(p.x+dx/n,p.z))p.x+=dx/n;if(valid(p.x,p.z+dz/n))p.z+=dz/n}
@@ -1018,7 +1019,7 @@ function frame(t){
  if(!scene||mode==='photo'&&!inVR())return
  if(courtMotion&&!document.hidden&&(dirty||inVR()||!still.matches&&t-lastDraw>=40&&!document.querySelector('dialog[open]'))){
   if(!still.matches)courtTime+=dt
-  courtMotion(courtTime,rig.position);lastDraw=t;dirty=true
+  courtMotion.update(courtTime,rig.position,renderer,dirty);lastDraw=t;dirty=true
  }
  if(stop===12&&(dirty||!paused&&t-lastShadow>230)){
   renderer.shadowMap.needsUpdate=true;lastShadow=t
@@ -1038,6 +1039,11 @@ function frame(t){
  }
  if(river&&(dirty||lastDraw===t||inVR())){
   river.reflect(renderer,cam,dirty,riverTime);dirty=true
+ }
+ if(dirty||inVR()){
+  for(const prop of scenery)prop.setDetail(prop.position.distanceTo(rig.position)<(prop.name==='throne'?11:compact?6.5:9.5))
+  for(const adjust of masonryBatches)adjust(rig.position)
+  if(courtMotion) courtMotion.reflect?.(renderer,cam,courtTime,rig.position)
  }
  if(inVR())xrMenu?.update(renderer.xr.getCamera(),performance.now(),controllers,hoverRay)
  if(dirty||inVR()){renderer.render(scene,cam);dirty=false}
@@ -1061,15 +1067,17 @@ export async function show(n,img,next,note,options){
  if(stop===6&&n===5&&!inVR()&&scene){
   stop=5;exitZone=null;lookAtStop(5,0);return
  }
+ const releaseModels=await prepareModels(n)
  advance=next;inspect=note;stop=n;viewIndex=0
- sunset=null;courtMotion=null;kingMotion=null;lastDraw=-Infinity
+ sunset=null;courtMotion?.dispose?.();courtMotion=null;lastDraw=-Infinity
  if(river){river.dispose();river=null}
  manualLook=false
- if(scene){scene.remove(rig);scene.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.geometry?.dispose();o.shadow?.dispose();if(o.material&&!Object.values(cache).includes(o.material)){if(!Object.values(cache).includes(o.material.map))o.material.map?.dispose();o.material.dispose()}})}
+ if(scene){scene.remove(rig);scene.traverse(o=>{if(o.userData.sharedAsset){o.skeleton?.dispose();return}if(o.isInstancedMesh)o.dispose();o.geometry?.dispose();o.shadow?.dispose();if(o.material&&!Object.values(cache).includes(o.material)){if(!Object.values(cache).includes(o.material.map))o.material.map?.dispose();o.material.dispose()}})}
+ releaseModels()
  exitZone=null;scene=new T.Scene();scene.add(rig);seed=16;blocked=[];items=[];limits=[-1,1,-1,1];floorY=()=>0;portal=null;drag=null;walk=0;keys.clear()
- const lit=[3,5,6,8,12].includes(n)
+ const lit=[3,5,6,8,9,12].includes(n)
  renderer.toneMapping=lit?T.ACESFilmicToneMapping:T.NoToneMapping
- renderer.toneMappingExposure=n===3?1.24:.91
+ renderer.toneMappingExposure=n===3?1.24:n===6||n===5?1.02:.91
  if(lit)reflections(scene)
  mode=img?'photo':'walk';yaw=0;pitch=-.09
  let [x,z]=({1:[0,-.66],2:[0,-1.55],3:[1.92,.15],6:[0,-4.22],8:[0,-1.8],10:[0,-.66]})[n]||[0,0]
@@ -1096,8 +1104,16 @@ export async function show(n,img,next,note,options){
   river=buildVoyage(scene,{bake,texture,rand,box,shape,palm,rod,pot,oval,painting,ring,pick,desertSky},rig,options.ride)
  }
  if(n===8){market();pitch=.004}
+ if(n===9){
+  limits=[-5.018,5.018,-9.167,2.301]
+  courtMotion=bakery(scene,{block,pick,ao,texture,advance,box,shape,table,light,sunny,desertSky,merchandise})
+ }
  bake()
  }
+ pruneMaterials()
+ scenery=scene.children.filter(o=>o.userData.distanceDetail)
+ masonryBatches=[]
+ if(n===12)scene.traverse(o=>{if(o.userData.adjustRelief)masonryBatches.push(o.userData.adjustRelief)})
  lens();rig.position.set(x,floorY(z),z);rig.rotation.y=inVR()?yaw:0
  if(angles[n])lookAtStop(n,0)
  if(!inVR())cam.position.set(0,1.58,0)

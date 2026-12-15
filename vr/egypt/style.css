@@ -286,3 +286,107 @@ dialog p{line-height:1.5;color:#eee4d6}
 #course{margin:6px auto 0;width:85%;height:4px;background:#17120ba6;border-radius:8px;overflow:hidden}
 #wake{height:100%;background:var(--gold);transform-origin:left}
 @media(max-height:520px) and (min-width:540px){#sail{top:0;right:56px}#name{font-size:21px}}
+
+#veil{display:grid;place-items:center}
+.preparing{display:grid;place-items:center;gap:1.1em;color:#ffe4b4;font:500 clamp(17px,2.5vw,24px) var(--font,sans-serif);animation:arrive .38s .28s backwards}
+.preparing progress{width:min(16em,68vw);height:6px;accent-color:#f2bb66;border:0;background:#493521;border-radius:4px;overflow:hidden}
+.preparing progress::-webkit-progress-bar{background:#493521}
+.preparing progress::-webkit-progress-value{background:#ffcc7b}
+@keyframes arrive{from{opacity:0}to{opacity:1}}
+
+/* The royal collection. Leave the full viewport for the world between visits. */
+.openVault{height:48px;gap:12px;background:linear-gradient(110deg,#173c3c,#133037);color:#fff5dd;border:1px solid #cdae6f8c;border-radius:14px;padding:0 15px}
+.openVault svg,.openVault span{color:var(--gold)}
+.openVault span{margin-left:auto;font-size:22px}
+.openVault:hover{background:#255451}
+#treasureBtn{width:100%;margin:0 0 11px}
+#museumVault{width:100%;margin-block:16px}
+#vault{
+ margin:0;padding:0;width:100%;height:100%;max-width:100%;max-height:100%;overflow:hidden;
+ background:#141312;color:#fff7e8;border:0;border-radius:0;--gap:clamp(15px,4vw,60px)
+}
+#vault[open]{display:flex;flex-direction:column}
+.vaultBar{display:flex;align-items:center;gap:21px;padding:calc(env(safe-area-inset-top) + 11px) var(--gap) 11px;border-bottom:1px solid #f4d59835}
+#vault h2{font:37px/1.04 Book,Georgia;margin:0}
+#vault button{min-height:44px}
+#leaveVault,#otherPieces button{border-radius:34px;background:var(--gold);color:#24190e;padding:0 19px}
+#leaveVault{margin-left:auto}
+#pieceCount{white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums;color:#dcc5a5}
+#vaultBrowse{overflow-y:auto;overscroll-behavior:contain;padding:0 var(--gap) calc(3rem + env(safe-area-inset-bottom))}
+#vaultBrowse>*{max-width:1440px;margin-inline:auto}
+.vaultIntro{padding-block:23px;display:flex;gap:1.2rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#vault .vaultIntro p{color:#e5d5bb;margin:0;font-size:15px;max-width:430px}
+.choosePieces{display:flex;gap:9px}
+.choosePieces :is(input,select){
+ font:16px Sans,Arial;min-width:0;min-height:46px;border-radius:12px;border:1px solid #826b48;color:#fff6df;background:#272420;
+ padding:0 13px;width:clamp(163px,22vw,270px);color-scheme:dark
+}
+#pieceGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.6vw,21px)}
+#pieceGrid h3{grid-column:1/-1;font-weight:600;font-size:15px;letter-spacing:.015em;color:var(--gold);padding-top:22px;margin:10px 0 0;border-top:1px solid #ffebc92e}
+#pieceGrid button{
+ font-weight:550;letter-spacing:.01em;display:flex;flex-direction:column;justify-content:start;text-align:center;
+ border:1px solid #f8cc831e;border-radius:16px;padding:4px 6px 16px;background:radial-gradient(ellipse at 50% 42%,#494036,#26221f 73%);color:#fff7e8
+}
+#pieceGrid img{width:100%;aspect-ratio:300/242;object-fit:contain;filter:drop-shadow(0 7px 6px #0005)}
+#pieceGrid button:hover,#turnTools button:hover{border-color:#ecc27c;background-color:#503a23}
+#vaultStudy{display:grid;flex:1;min-height:0;grid-template-columns:minmax(0,1.54fr) minmax(340px,1fr)}
+.orbit{display:flex;flex-direction:column;min-height:0;background:radial-gradient(ellipse at 50% 45%,#5d4d3a 0,#332b23 44%,#201e1c 85%);position:relative}
+#turntable{position:relative;min-height:0;flex:1}
+#turntable canvas,#loadingPiece{position:absolute;inset:0;width:100%;height:100%}
+#turntable canvas{cursor:grab;filter:drop-shadow(0 16px 24px #0906045c)}
+#turntable canvas:active{cursor:grabbing}
+#loadingPiece{text-align:center;display:flex;flex-direction:column;justify-content:center;gap:14px;color:#e1c59b}
+#loadingPiece img{max-height:70%;width:auto;object-fit:contain}
+#turnTools{display:flex;gap:8px;justify-content:center;padding:5px 0 calc(20px + env(safe-area-inset-bottom))}
+#turnTools button,#otherPieces #prevPiece{border:1px solid #f4dbab61;border-radius:28px;min-width:46px;font:23px Sans;background:#160f0ba8;color:#fff4e1}
+#turnTools #resetPiece{font:600 15px Sans;padding-inline:16px}
+.aboutPiece{display:flex;flex-direction:column;min-height:0;justify-content:center;gap:28px;padding:var(--gap) var(--gap) calc(env(safe-area-inset-bottom) + var(--gap))}
+#pieceNote{overflow:auto;overscroll-behavior:contain}
+#pieceLabel{color:var(--gold);display:block;font-weight:750;font-size:12px;margin-bottom:15px}
+#vault #pieceTitle{font-size:clamp(40px,4vw,67px);text-wrap:balance}
+#pieceDetail{font-size:clamp(16px,1.3vw,20px);line-height:1.53;margin:15px 0;color:#f9e9d2}
+#vault #pieceHow{font-size:14px;color:#c7b9a6}
+.pieceLinks,#otherPieces{display:flex;align-items:center;gap:10px}
+#allTreasures,.pieceLinks button{color:var(--gold);border-bottom:1px solid #f3ce9838}
+.pieceLinks{flex-wrap:wrap;column-gap:20px;row-gap:3px}
+#otherPieces #nextPiece{min-height:50px;flex:1;max-width:277px;font-size:17px}
+#otherPieces #prevPiece{padding:0;width:50px;height:50px}
+@media(max-width:900px){
+ #pieceGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .choosePieces{width:100%}
+ .choosePieces :is(input,select){flex:1 1 0;width:1px;font-size:16px;padding-inline:9px}
+ #vault #pieceTitle{font-size:34px}
+}
+@media(max-aspect-ratio:1/1),(max-width:640px) and (min-height:550px){
+ #vaultStudy{display:flex;flex-direction:column}
+ .orbit{flex:1;min-height:0}
+ #turnTools{padding:0 0 12px}
+ .aboutPiece{gap:12px;flex:none;max-height:44%;padding:16px var(--gap) calc(12px + env(safe-area-inset-bottom))}
+ #pieceNote{max-height:30dvh}
+ #pieceLabel{margin-bottom:8px}
+ #pieceDetail{margin:9px 0 5px}
+ #pieceHow{display:none}
+ #otherPieces #nextPiece{max-width:none}
+ .pieceLinks{gap:12px;font-size:14px}
+}
+@media(max-width:650px){
+ .vaultBar{font-size:13px;gap:12px}
+ #vault h2{font-size:27px}
+ #vault #vaultName:not([hidden])~#pieceCount{display:none}
+ #pieceCount{font-size:12px}
+ #leaveVault{padding:0 12px}
+ #pieceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #pieceGrid button{font-size:14px;line-height:1.23}
+ .vaultIntro{gap:12px;padding-block:15px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .vaultBar{padding-block:5px}
+ #vaultStudy{grid-template-columns:minmax(270px,1.15fr) minmax(0,1fr)}
+ #turnTools{padding:0 0 6px;gap:4px}
+ .aboutPiece{gap:10px;padding:10px 20px 8px}
+ #pieceLabel{margin-bottom:5px}
+ #pieceDetail{margin:6px 0 0;font-size:14px}
+ .pieceLinks button{font-size:13px}
+ #pieceHow{display:none}
+ #otherPieces #nextPiece{min-height:44px;font-size:15px}
+}

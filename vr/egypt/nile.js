@@ -1,7 +1,8 @@
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
-import {gathering} from './people.js?v=10'
-import {riverSurface} from './current.js?v=10'
+import {visitor} from './attendants.js?v=12'
+import {exhibit} from './models.js?v=12'
+import {riverSurface} from './current.js?v=12'
 import {swimmer} from './crocodile.js?v=1'
 const {sin,cos,abs,PI,pow,sqrt,max}=Math,TAU=2*PI
 const V=(...p)=>new T.Vector3(...p)
@@ -52,8 +53,9 @@ export function works(group,texture){
  return {add,beam,cord,orb,done}
 }
 export function ship(texture,style="grain"){
- const sailing=style==='grain'||style==='cargo'
+ const distant=style==='ferry',sailing=style==='grain'||style==='cargo'||distant
  const player=style==='passenger',royal=style==='canopy'
+ const cargo=[],crew=[]
  const hull=new T.Group(),{add,cord,beam,orb,done}=works(hull,texture)
  // Curving planked hull, lashed steering oars, cargo, bipod mast and square sail.
  function hullPoint(u,v){
@@ -97,21 +99,22 @@ export function ship(texture,style="grain"){
   if(i%2===0)cord('fiber',[sail(u,1),[-.48,7.91,.01]],.014)
  }
  for(const v of [.04,.066,.948])cord('ochre',Array.from({length:30},(_,j)=>sail(j/29,v)),v===.066?.015:.026)
- for(let i=0;i<8;i++){
-  const x=(i%4)*.76-.12,z=i<4?.49:-.49
-  if(i===3||i===5){
-   orb('ochre',x,1.1,z,.274,.427,.274);beam('ochre',[x,1.36,z],[x,1.628,z],.137,.103)
-   for(let j=0;j<3;j++)add(j===1?'blue':'fiber',new T.TorusGeometry(.222-j*.019,.012,5,28).rotateX(PI/2).translate(x,1.34+.034*j,z))
-   beam('fiber',[x,1.564,z],[x,1.605,z],.136)
-  }else{
-   beam('fiber',[x,.69,z],[x,1.42,z],.248,.316)
-   for(let l=0;l<17;l++)add(l%6?'fiber':'timber',new T.TorusGeometry(.255+.004*l,.009,4,19).rotateX(PI/2).translate(x,.738+.042*l,z))
-   orb('light',x,1.406,z,.31,.095,.31)
-   for(let g=0;g<(style==="grain"?54:14);g++){
-    const a=g*2.4,r=.281*sqrt(g/54)
-    orb(g%4?'fiber':'light',x+sin(a)*r,1.509-.085*(g/54),z+cos(a)*r,.028,.015,.012)
-   }
+ if(distant){
+  for(let j=0;j<16;j++){
+   const h=.817+Math.floor(j/4)*.157,z=(j%4-1.5)*.21
+   beam(j%2?'rush':'fiber',[.118,h,z],[2.534,h+.064,z],.091)
   }
+ }else{
+ const goods=['wheat','onions','wheat','nilotic','figs','wheat','bread','fruit']
+ for(let i=0;i<goods.length;i++){
+  const x=(i%4)*.73-.034,z=i<4?.423:-.423
+  const y=.681+1.06*(x/5.3)**4
+  const bag=exhibit(hull,goods[i],x,y,z,[.654,.34,.729,.573,.61,.724,.282,.442][i],i*.716)
+  if(bag){
+   bag.rotation.z=.8*(x/5.3)**3
+   cargo.push(bag)
+  }
+ }
  }
  }
  if(!sailing){
@@ -173,10 +176,18 @@ export function ship(texture,style="grain"){
   }
  }
  done()
- if(style!=='grain')return hull
- const crew=new T.Group(),noop=()=>{}
- gathering(crew,[[-3.39,0,-1.35,.98,'official',0],[3.09,-.18,-1.3,1.02,'woman',2]],noop,noop,noop)
- crew.position.y=.831;hull.add(crew)
+ if(style==='grain'||distant){
+  for(const [i,x,role] of [[0,-3.41,distant?'official':'sailor'],[1,3.127,'captain']]){
+   const passenger=visitor(texture,role,1.28*i,i)
+   passenger.position.set(x,.678+1.06*(x/5.3)**4,i?-.23:0)
+   passenger.rotation.y=i?-1.84:-1.21
+   hull.add(passenger);crew.push(passenger)
+  }
+ }
+ hull.animate=(t,near)=>{
+  for(const p of crew){p.wave(t,.244+.24*sin(t*.93));p.setDetail(near)}
+  for(const bag of cargo)bag.setDetail(near)
+ }
  return hull
 }
 function wetlands(scene,rand,texture){
@@ -280,7 +291,7 @@ export function buildNile(scene,tools){
  desertSky()
  const water=riverSurface(scene),croc=swimmer(rand),boat=ship(texture),birds=flock(scene)
  scene.add(croc,boat)
- const far=boat.clone();far.scale.setScalar(.68);scene.add(far)
+ const far=ship(texture);far.scale.setScalar(.68);scene.add(far)
  box('sand',0,-.37,22.15,320,1.08,40)
  box('sand',0,.2,-86,340,.96,70)
  box('sand',0,-.087,-51,340,.31,4.9)
@@ -351,6 +362,7 @@ export function buildNile(scene,tools){
  }
  function step(t){
   croc.tick(t);birds(t)
+  boat.animate(t,true);far.animate(t+.21,false)
   // Each hull follows its heading through a slow turn.
   const a=.051*t,b=.041*t
   boat.position.set(-1.21-8*sin(a),.024*sin(1.23*t),-23.57+3.9*cos(a-.28))

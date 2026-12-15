@@ -25,12 +25,13 @@ function ripples(){
  m.generateMipmaps=true;m.needsUpdate=true
  return m
 }
-export function riverSurface(scene,fleet=null){
- const mirror=new T.PerspectiveCamera(),target=new T.WebGLRenderTarget(400,400)
+export function riverSurface(scene,fleet=null,level=0,gardens=level!==0){
+ const mirror=new T.PerspectiveCamera(),target=new T.WebGLRenderTarget(gardens?576:400,gardens?384:400)
  const u={traffic:{value:Array.from({length:3},()=>new T.Vector4())},clock:{value:0},waves:{value:ripples()},image:{value:target.texture},vp:{value:new T.Matrix4()},
     animal:{value:new T.Vector4()},craft:{value:new T.Vector4()},reflecting:{value:0}}
- const mesh=new T.Mesh(new T.PlaneGeometry(420,240).rotateX(-Math.PI/2),new T.ShaderMaterial({
- defines:fleet?{VOYAGE:1}:{},uniforms:u,vertexShader:`
+ if(gardens){u.animal.value.set(999,999,1,0);u.craft.value.set(999,999,1,0)}
+ const mesh=new T.Mesh(new T.PlaneGeometry(gardens?500:420,gardens?180:240).rotateX(-Math.PI/2),new T.ShaderMaterial({
+ defines:fleet?{VOYAGE:1}:gardens?{POOLS:1}:{},uniforms:u,vertexShader:`
  varying vec3 p;
  void main(){
    p=(modelMatrix*vec4(position,1.)).xyz;
@@ -72,6 +73,15 @@ export function riverSurface(scene,fleet=null){
    r+=.62*(texture2D(waves,p.xz*.8-t*.7).xy-.5);
    r+=vec2(.062,.082)*sin(p.z*7.+clock*1.36+a.z*9.);
    r.y+=wake*sign(q.y)*.53;
+   #ifdef POOLS
+   // Circular waves spread out from the four falling rings of droplets.
+   float row=step(39.,p.z);
+   vec2 delta=vec2(abs(p.x),p.z)-mix(vec2(10.5,26.),vec2(15.8,53.),row);
+   float ring=length(delta)-mix(3.7,4.8,row);
+   float spray=exp(-abs(ring)*1.56);
+   r*=.58;
+   r+=delta/max(.1,length(delta))*sin(14.*abs(ring)-6.*clock)*(.36*spray+.1*exp(-abs(ring)*.29));
+   #endif
    vec3 normal=normalize(vec3(.37*r.x,1.,.54*r.y));
    vec3 refl=reflect(-eye,normal);
    float incidence=clamp(dot(eye,normal),0.,1.);
@@ -82,14 +92,29 @@ export function riverSurface(scene,fleet=null){
    vec3 reflected=mix(vec3(1.,.69,.39),vec3(.2,.49,.79),smoothstep(.07,.64,refl.y));
    if(reflecting>.5)reflected=texture2D(image,clamp(v,.002,.998)).rgb;
    vec3 body=mix(vec3(.007,.054,.079),vec3(.073,.27,.219),a.z*.93+r.y*.7);
-   #ifndef VOYAGE
+   #if !defined(VOYAGE) && !defined(POOLS)
    body=mix(body,vec3(.26,.239,.096),.74*smoothstep(-3.,2.,p.z));
+   #endif
+   #ifdef POOLS
+   vec2 pool=vec2(abs(abs(p.x)-13.375)-9.725,abs(delta.y)-mix(10.,11.,row));
+   float edge=smoothstep(-2.7,0.,max(pool.x,pool.y));
+   float caustic=pow(1.-abs(sin(1.5*a.z+1.48*c.z+5.5*r.y)),4.);
+   body=mix(vec3(.012,.113,.106),vec3(.05,.31,.278),a.z+.26*caustic);
+   body=mix(body,vec3(.253,.426,.273)+caustic*.13,edge*.61);
+   body*=1.-.78*exp(-dot(delta,delta)*.44);
+   fac=clamp(.16+.81*pow(1.-incidence,2.9),.08,.97);
+   if(p.z>100.)body=vec3(.092,.23,.222)+.068*a.z;
    #endif
    vec3 col=mix(body,reflected,fac)*boatShade;
    col*=.92+.43*r.y+.25*r.x;
    float bow=length((q-vec2(.12,0.))*vec2(.84,1.));
    col+=vec3(.66,.72,.57)*exp(-abs(bow-.216-.06*sin(clock*4.))*33.)*.77;
+   #ifdef POOLS
+   col+=vec3(.68,.72,.7)*spray*(.26+.4*a.z+abs(r.x));
+   float glint=max(dot(refl,normalize(vec3(.7,.79,.85))),0.);
+   #else
    float glint=max(dot(refl,normalize(vec3(-.196,.234,-1.))),0.);
+   #endif
    col+=vec3(1.,.74,.37)*(.25*pow(glint,45.)+3.5*pow(glint,610.)+6.*pow(glint,3450.));
    float shadow=exp(-pow(abs(q.x-1.47)*.61,2.)-q.y*q.y*5.);
    col*=1.-.78*shadow;
@@ -99,11 +124,12 @@ export function riverSurface(scene,fleet=null){
    gl_FragColor=vec4(col,1.);
    #include <colorspace_fragment>
  }`}))
- mesh.position.z=-37;scene.add(mesh)
+ mesh.position.set(0,level,gardens?94:-37);scene.add(mesh)
  const up=new T.Vector3(0,1,0),dir=new T.Vector3(),plane=new T.Plane(),clip=new T.Vector4(),corner=new T.Vector4()
  let last=-Infinity
  function update(t,croc,ship){
   u.clock.value=t
+  if(gardens)return
   if(!croc)u.animal.value.set(900.,900.,1.,0.)
   function frame(obj,v,bow){
    const x=Math.cos(obj.rotation.y),z=-Math.sin(obj.rotation.y)
@@ -116,10 +142,10 @@ export function riverSurface(scene,fleet=null){
  function reflect(renderer,cam,force,t){
   if(renderer.xr.isPresenting){u.reflecting.value=0;return}
   // Reflections can run at a lower refresh rate while the water moves at full speed.
-  if(!force&&t-last<.09)return
+  if(!force&&t-last<(gardens?.137:.09))return
   last=t
   cam.updateWorldMatrix(true,false)
-  mirror.position.copy(cam.position).applyMatrix4(cam.parent.matrixWorld);mirror.position.y*=-1
+  mirror.position.copy(cam.position).applyMatrix4(cam.parent.matrixWorld);mirror.position.y=2*level-mirror.position.y
   cam.getWorldDirection(dir);dir.y*=-1
   mirror.up.set(0,1,0);mirror.lookAt(dir.add(mirror.position))
   mirror.updateMatrixWorld()
@@ -127,7 +153,7 @@ export function riverSurface(scene,fleet=null){
   u.vp.value.multiplyMatrices(proj,mirror.matrixWorldInverse)
   // Oblique near clipping plane at the waterline, so submerged surfaces never
   // block the mirror camera below the river.
-  plane.set(up,.008).applyMatrix4(mirror.matrixWorldInverse)
+  plane.set(up,.008-level).applyMatrix4(mirror.matrixWorldInverse)
   clip.set(plane.normal.x,plane.normal.y,plane.normal.z,plane.constant)
   corner.set(Math.sign(clip.x)/e[0],Math.sign(clip.y)/e[5],-1,(1+e[10])/e[14])
   clip.multiplyScalar(2/clip.dot(corner))
