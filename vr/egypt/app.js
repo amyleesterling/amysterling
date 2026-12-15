@@ -473,6 +473,7 @@ if(params.get('stop')==='workshop')museum(null,true)
 else if(params.get('stop')==='artifacts'||params.has('artifact'))museum(Number(params.get('artifact')))
 const landing={boat:12,chamber:3,sphinx:4,market:8,palace:6,king:5,nile:7}[new URLSearchParams(location.search).get('stop')]
 if(Number.isInteger(landing))go(landing).then(()=>{
+ if(params.get('preview')==='1'){document.head.insertAdjacentHTML('beforeend','<style>header,#hud,#restore,#intro,#copy,#sail{visibility:hidden!important}</style>');}
  if(shortcuts[landing]){
   const view=new URLSearchParams(location.search).get('view')
   const i=shortcuts[landing].findIndex(k=>k.toLowerCase()===view)

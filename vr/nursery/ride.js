@@ -3,7 +3,7 @@ import {record} from './records.js';
 import {route,slot,roadZ} from './route.js';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
-import {headset} from './headset.js';
+import {headset} from './headset.js?v=land2';
 import {valley,bank} from './valley.js?v=wing1';
 import {chapters} from './tide.js?v=nest1';
 import {soundscape} from './sound.js?v=visor1';
@@ -29,7 +29,9 @@ ring.rotation.x=-Math.PI/2;scene.add(ring);
 const veil=new T.Mesh(new T.SphereGeometry(.23,16,10),new T.MeshBasicMaterial({color:0x071914,transparent:true,depthTest:false,side:T.BackSide,fog:false}));
 veil.renderOrder=1000;rig.add(veil);
 let i=route[0],t=0,crack=Infinity,view='jeep',busy=true,trip=null,fade=null,angle=0,radius=0,pitch=0;
-let instant=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const query=new URLSearchParams(location.search), landMode=query.get('mode')==='land', galleryPreview=query.get('preview')==='1';
+let instant=landMode||matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(galleryPreview)document.head.insertAdjacentHTML('beforeend','<style>header,footer,aside,#leave,#chirp,#follow,#scale{visibility:hidden!important}</style>');
 let target=V(),pointer=null,hover=null;
 let coast=false,follow=false;
 const cache=[],loaded=[],ground=new T.Plane(V(0,1,0),0),caster=new T.Raycaster();
@@ -168,7 +170,8 @@ function place(mode,point){
  const seated=Math.min(.68,adult[0]*root.scale.y*.55);
  if(mode==='side'){
    const range=distance/Math.sqrt(root.scale.x);
-   rig.position.copy(local(-range*(coast ? .48 : .74),seated/root.scale.y,range*.58));
+   rig.position.copy(local(-range*(coast ? .48 : .74),(landMode?1.12:seated)/root.scale.y,range*.58));
+   if(landMode){target=local(0,Math.max(.55,adult[0]*.30),.55);}
  }
  if(point)rig.position.copy(point).y=seated;
  angle=Math.atan2(rig.position.x-target.x,rig.position.z-target.z);
@@ -196,7 +199,7 @@ function arrive(k){
  invited=false;i=k;trip=null;busy=false;crack=Infinity;loaded[i].arrive(t);
  car.position.z=roadZ(i);
  loaded.forEach((o,j)=>o.root.visible=j===i);
- status();place('jeep');refreshGuide();
+ status();place(landMode?'side':'jeep');refreshGuide();
  // Retain only neighboring new stops on memory-constrained phones.
  loaded.forEach((o,j)=>{
    if(Math.abs(slot(j)-slot(i))<=1)return;
@@ -324,7 +327,7 @@ canvas.onpointerleave=()=>hover=null;
 window.onresize=()=>{if(!xr()){clearZoom();resize()}};resize();
 renderer.xr.addEventListener('sessionstart',()=>{guide.dismiss();follow=false;clearZoom();audio.setVisible(true)});
 renderer.xr.addEventListener('sessionend',()=>audio.setVisible(onscreen));
-headset(renderer,()=>{resize();if(!busy)place('jeep')},()=>slot(i)+1);
+headset(renderer,()=>{resize();if(!busy)place(view==='jeep'&&!landMode?'jeep':'side')},()=>slot(i)+1);
 let onscreen=true;
 new IntersectionObserver(([entry])=>{onscreen=entry.isIntersecting;audio.setVisible(onscreen||xr())}).observe(canvas);
 // Navigation stays available even if a mobile GPU loses the WebGL context.
@@ -402,7 +405,6 @@ $('#choose').onclick=()=>{
  picker.showModal();
 };
 sync();
-const query=new URLSearchParams(location.search);
 const requested=Number(query.get('stop'));
 const first=route[Number.isInteger(requested)&&requested>=1&&requested<=route.length?requested-1:0];
 get(first).then(()=>{

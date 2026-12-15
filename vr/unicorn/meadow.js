@@ -55,6 +55,7 @@ const loader=new GLTFLoader(),textures=new T.TextureLoader(),sound=chimes(),redu
 const atlas=$('#atlas'),names=Object.keys(places),keys=new Set(),pointers=new Map();
 const target=V(),look=V(),spot=V(),step=V(),forward=V(),head=V(),aimPoint=V(),focusPoint=V();
 const params=new URLSearchParams(location.search);
+if(params.get('preview')==='1')document.head.insertAdjacentHTML('beforeend','<style>header,section,main,aside{visibility:hidden!important}</style>');
 let tour=null,selected=0,place,pair,world,animate,detail,busy=false,zoom=0,lens=1,walk=false,ride=false,fly=-40,found=false;
 try{found=localStorage.getItem('vale.daisy')==='yes'}catch{}
 let guests=[],guest=null;

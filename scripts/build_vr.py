@@ -4,13 +4,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLDS = [
- ("nursery","Little Giants","Prehistoric wildlife","Join a Jeep safari to meet 18 dinosaur families, from tiny hatchlings to giants.","/vr/nursery/?v=wing1","/vr/nursery/forest-preview.jpg"),
+ ("nursery","Baby Dinosaurs","Prehistoric wildlife","Stand among dinosaur families and watch their babies play, walk and discover the prehistoric world.","/vr/nursery/?mode=land&v=land2","/vr/nursery/forest-preview.jpg"),
  ("sky","On the Wing","Flight","Fly alongside a red-tailed tropicbird above a Pacific island and its waterfalls.","https://interactive-worlds-two.vercel.app/","https://interactive-worlds-two.vercel.app/docs/preview.jpg"),
  ("unicorn","Cloudberry Vale","Fantasy","Meet, feed and ride magical unicorns across seven enchanted habitats.","/vr/unicorn/","/vr/unicorn/vale-preview.jpg"),
  ("egypt","Ancient Egypt","Time travel","Travel back to Giza with Sophie, explore monuments and discover ancient artifacts.","/vr/egypt/","/vr/egypt/sphinx.webp"),
- ("safari","First Light","Wildlife","Drive through the African savanna at sunrise and discover 35 species.","https://interactive-worlds-two.vercel.app/safari/","https://interactive-worlds-two.vercel.app/safari/assets/preview.jpg"),
+ ("safari","Safari","Wildlife","Drive through the African savanna at sunrise and discover 35 species.","https://interactive-worlds-two.vercel.app/safari/","https://interactive-worlds-two.vercel.app/safari/assets/preview.jpg"),
  ("cubs","Cheetahs & Cubs","Wildlife","Watch a cheetah family from an observation hide and look through your binoculars.","https://interactive-worlds-two.vercel.app/safari/hide.html","https://interactive-worlds-two.vercel.app/safari/assets/dawn.webp"),
- ("cretaceous","Cretaceous","Prehistoric wildlife","Meet a T. rex family on the beach, follow the young along the tideline and see Amber swim.","/vr/nursery/?stop=4&view=beach&v=wing1","/vr/nursery/rex.png"),
+ ("cretaceous","Cretaceous","Prehistoric wildlife","Meet a T. rex family on the beach, follow the young along the tideline and see Amber swim.","/vr/nursery/?stop=4&view=beach&v=land2","/vr/nursery/rex.png"),
 ]
 BRAIN = [
  ("scales","Scales of the Brain","Neuroscience","Travel from an entire human brain to a single neuron.","https://whatisabrain.com/vr/?stage=brain","https://whatisabrain.com/vr/thumbs/brain.jpg?v=2"),
@@ -23,11 +23,25 @@ BRAIN = [
 def e(value):
     return escape(value, quote=True)
 
+PREVIEW = {
+ "nursery": "/vr/nursery/?mode=land&preview=1&v=land2",
+ "sky": "https://interactive-worlds-two.vercel.app/?preview=1",
+ "unicorn": "/vr/unicorn/?preview=1",
+ "egypt": "/vr/egypt/?stop=boat&preview=1",
+ "safari": "https://interactive-worlds-two.vercel.app/safari/?preview=1",
+ "cubs": "https://interactive-worlds-two.vercel.app/safari/hide.html?preview=1",
+ "cretaceous": "/vr/nursery/?stop=4&view=beach&preview=1&v=land2",
+ "scales": "https://whatisabrain.com/vr/?stage=brain&clean&surf=22",
+ "mind": "https://whatisabrain.com/vr/?stage=mind&clean",
+ "starship": "https://whatisabrain.com/vr/?stage=intro&clean",
+ "fly": "https://whatisabrain.com/vr/?stage=fly&clean",
+}
+
 def card(world, i):
     key,title,category,description,url,image = map(e,world)
     extra = '<p class="extra"><a href="/vr/cretaceous/">Original hatchling encounter ↗</a> · <a href="https://interactive-worlds-two.vercel.app/cretaceous/">River drive ↗</a></p>' if key == "cretaceous" else ""
     return f"""<article class="experience" id="{key}">
-  <a class="preview" href="{url}" data-preview="{url}" aria-label="Open {title}">
+  <a class="preview" href="{url}" data-preview="{e(PREVIEW.get(world[0], world[4]))}" aria-label="Open {title}">
     <img src="{image}" alt="" loading="{'eager' if i < 3 else 'lazy'}" decoding="async">
     <span class="preview-mask"></span><span class="preview-tag">▶ <span>Live preview</span></span>
   </a>

@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Interactive Worlds &amp; VR | Amy Sterling</title>
+<title>Other Worlds | Amy Sterling</title>
 <meta name="description" content="Explore original interactive 3D experiences by Amy Sterling: dinosaurs, unicorns, history, wildlife and neuroscience. Play on your phone, computer or compatible VR headset.">
-<link rel="canonical" href="https://amysterling.org/vr/"><meta property="og:title" content="Interactive Worlds &amp; VR — Amy Sterling"><meta property="og:description" content="Extraordinary worlds you can step inside, from a dinosaur safari to the inside of a brain."><meta property="og:image" content="https://amysterling.org/vr/nursery/forest-preview.jpg"><meta name="theme-color" content="#081423">
-<link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="gallery.css?v=1"><script src="gallery.js?v=1" defer></script>
+<link rel="canonical" href="https://amysterling.org/vr/"><meta property="og:title" content="Other Worlds — Amy Sterling"><meta property="og:description" content="Extraordinary worlds you can step inside, from a dinosaur safari to the inside of a brain."><meta property="og:image" content="https://amysterling.org/vr/nursery/forest-preview.jpg"><meta name="theme-color" content="#081423">
+<link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="gallery.css?v=2"><script src="gallery.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#experiences">Skip to experiences</a>
@@ -14,23 +14,28 @@
 <nav aria-label="Page navigation"><a href="#experiences">Worlds</a><a href="#brain">Neuroscience</a><a class="nav-request" href="#request">Request an experience</a></nav>
 </header>
 <main>
-<section class="intro wrap" id="our-experiences" aria-labelledby="title">
-<p class="kicker">Interactive worlds &amp; virtual reality</p>
-<h1 id="title">Somewhere <em>else.</em></h1>
-<p class="lede">Step into another life, another place, another scale of reality. Original interactive animations built to explore, not just watch.</p>
-<div class="platforms" aria-label="Supported devices"><span>iPhone &amp; mobile</span><span>Laptops</span><span>Gaming PCs</span><span>VR headsets</span></div>
-<p class="compat">Play in your browser with touch, mouse or keyboard, or enter immersive VR on a compatible WebXR headset. No headset required.</p>
-<div class="intro-actions"><a class="primary" href="#experiences">Explore the worlds <span aria-hidden="true">↓</span></a><a href="#request">What should we build next? ↗</a></div>
+<section class="intro immersive-hero" id="our-experiences" aria-labelledby="title">
+<div class="hero-visual" data-cinematic="https://interactive-worlds-two.vercel.app/?preview=1" aria-hidden="true"><img src="/vr/images/sunlit-bay.png" alt="" fetchpriority="high"><div class="cinematic-frame"></div></div>
+<div class="hero-gradient"></div>
+<div class="wrap hero-content"><h1 id="title">Other <em>Worlds</em></h1>
+<p class="lede">Step into another life, another time, another scale of reality. Original interactive animations built to explore.</p>
+<div class="intro-actions"><a class="primary" href="#experiences">Explore the worlds <span aria-hidden="true">↓</span></a><a href="#request">Request an experience ↗</a></div></div>
+<div class="wrap hero-footer"><p>Flight over a Pacific island</p><button type="button" class="motion-toggle" data-motion="hero" aria-pressed="false">Pause animation</button></div>
 </section>
 <section class="gallery wrap" id="experiences" aria-labelledby="worlds-title">
-<div class="section-heading"><h2 id="worlds-title">Other <em>worlds</em></h2><p>Hover over a card for a live preview, or open any world to play. On touch screens, tap Preview.</p></div>
+<div class="section-heading"><h2 id="worlds-title">Choose your <em>world.</em></h2><p>Play in your browser or in a compatible VR headset. Hover to preview; tap any world to explore.</p></div>
 <div class="grid">
 <!-- W0RLDS -->
 </div>
 <p class="screen-only">Also from our studio: <a href="https://amyleesterling.github.io/the-animal-game/safari.html">The Sunset Safari ↗</a> — a separate interactive browser game with no immersive VR mode.</p>
 </section>
 <section class="brain" id="brain" aria-labelledby="brain-title">
-<div class="wrap"><div class="section-heading"><div><p class="kicker">What is a Brain?</p><h2 id="brain-title">Inside the <em>brain</em></h2></div><p>Explore neuroscience across extraordinary scales, from the architecture of a brain to the branching world of a neuron.</p></div>
+<div class="wrap"><div class="brain-banner">
+<div class="brain-visual" data-cinematic="https://whatisabrain.com/vr/?stage=brain&amp;clean&amp;surf=22"><img src="https://whatisabrain.com/vr/thumbs/brain.jpg?v=2" alt="" loading="lazy"><div class="cinematic-frame"></div></div>
+<div class="brain-gradient"></div>
+<div class="brain-copy"><a class="kicker" href="https://whatisabrain.com/">What is a Brain?</a><h2 id="brain-title">Inside the <em>brain</em></h2><p>Venture into the luminous architecture of a human brain, then journey down to the scale of a single neuron.</p><a class="primary" href="https://whatisabrain.com/vr/?stage=brain">Explore the human brain ↗</a></div>
+<div class="brain-caption"><span>HCP1065 tractography · measured white matter pathways</span><button type="button" class="motion-toggle" data-motion="brain" aria-pressed="false">Pause animation</button></div>
+</div>
 <div class="grid brain-grid">
 <!-- BRA1N -->
 </div>
@@ -38,11 +43,11 @@
 </div></section>
 <section class="request wrap" id="request" aria-labelledby="request-title">
 <div class="request-copy"><p class="kicker">Dream up a world</p><h2 id="request-title">Request a new <em>experience.</em></h2><p>Where would you go if you could go anywhere? Tell me what you'd love to explore, learn, or experience in 3D.</p></div>
-<form id="request-form" action="mailto:amysterling@princeton.edu" method="post" enctype="text/plain">
+<form id="request-form" method="post" action="https://interactive-worlds-two.vercel.app/api/experience-request">
 <div class="field-row"><label>Your name <span>(optional)</span><input name="name" autocomplete="name" maxlength="100" placeholder="Name"></label><label>Your email <span>(optional)</span><input name="email" type="email" autocomplete="email" maxlength="200" placeholder="you@example.com"></label></div>
 <label>Your idea<textarea name="idea" required maxlength="2000" rows="5" placeholder="I'd love to explore…"></textarea></label>
 <label>How would you like to explore it?<select name="device"><option value="Any device">Any device</option><option>iPhone or mobile</option><option>Laptop or desktop</option><option>Gaming PC</option><option>VR headset</option></select></label>
-<button class="primary" type="submit">Compose request email ↗</button><p class="form-note">Opens your email app with the request filled in. Review and send it to Amy. Nothing is submitted until you send the email.</p><p id="request-status" role="status" hidden></p>
+<label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><button class="primary" type="submit">Submit request ↗</button><p class="form-note">Your suggestion goes to a private inbox. Email is optional and is only used if we need to follow up.</p><noscript><p>Enable JavaScript to submit this form.</p></noscript><p id="request-status" role="status" hidden></p>
 </form>
 </section>
 </main>

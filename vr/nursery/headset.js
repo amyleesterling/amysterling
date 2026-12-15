@@ -17,6 +17,7 @@ export function headset(renderer,onEnd,stop){
    const link=new URL('./',location.href);
    if(!isSecureContext)link.protocol='https:';
    link.searchParams.set('stop',stop());
+   if(new URLSearchParams(location.search).get('mode')==='land')link.searchParams.set('mode','land');
    direct.href=link;copy.textContent='Copy link';copy.hidden=!navigator.clipboard?.writeText;
    status.textContent=reasons[reason];
    if(!dialog.open)dialog.showModal();
