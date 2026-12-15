@@ -1,13 +1,13 @@
 import {duration,reunion} from './reunion.js';
-import {gaitFor} from './legs.js?v=tide1';
+import {gaitFor} from './legs.js?v=stride2';
 import {encounter,strides} from './arrival.js?v=steps';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=tide1';
+import {royal} from './royal.js?v=stride2';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
-const load=name=>loader.loadAsync(name+'.glb'+(name.startsWith('assets/rigs/')?'?v=tide1':''));
+const load=name=>loader.loadAsync(name+'.glb'+(name.startsWith('assets/rigs/')?'?v=stride2':''));
 // Each glTF carries bind matrices, skin weights and a parented skeleton.
 function sculpt(parent,model,name,stride,height,x,z,yaw,young=false){
  const animal=model.scene,mesh=animal.getObjectByProperty('isSkinnedMesh',true);

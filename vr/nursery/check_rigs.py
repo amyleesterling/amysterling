@@ -15,11 +15,11 @@ def verify(name, count):
     doc = json.loads(data[20:20 + size])
     attrs = doc['meshes'][0]['primitives'][0]['attributes']
 
-    def read(key, dtype):
+    def read(key, dtype, width=4):
         a = doc['accessors'][attrs[key]]
         v = doc['bufferViews'][a['bufferView']]
         offset = 28 + size + v.get('byteOffset', 0) + a.get('byteOffset', 0)
-        return np.ndarray((a['count'], 4), dtype, data, offset)
+        return np.ndarray((a['count'], width), dtype, data, offset)
 
     joints, weights = read('JOINTS_0', 'u1'), read('WEIGHTS_0', '<f')
     bones = doc['skins'][0]['joints']
@@ -33,7 +33,18 @@ def verify(name, count):
         skull, jaw = [next(i for i in bones if doc['nodes'][i]['name']==key) for key in ('Skull','Jaw')]
         assert jaw in doc['nodes'][skull]['children']
         assert len(doc['nodes'][jaw]['extras']['seam'])>100
-        assert len(weights)==doc['accessors'][attrs['POSITION']]['count']
+        pos=read('POSITION','<f',3)
+        assert len(weights)==len(pos)
+        # In the swim pose even a small pelvis influence stretches the chin.
+        x,y,z=pos.T
+        def attached(mask, labels):
+            allowed=[k for k,b in enumerate(bones) if doc['nodes'][b]['name'] in labels]
+            assert mask.any() and np.isin(joints[mask][weights[mask]>1e-5],allowed).all(), labels
+        attached((z>.84)&(y<.58),['Jaw'])
+        attached(z>.84,['Jaw','Skull'])
+        for side,foot in [('L',1.36),('R',.94)]:
+            pad=((x<0)==(side=='L')) & (z+1.14>foot+.058) & (y<.104)
+            attached(pad,['Hind'+side+'Foot','Hind'+side+'Toes'])
     if count in (15,16,21) or name=="amber":
         prefixes = ['HindL','HindR'] + (['ForeL','ForeR'] if count==21 else [])
         parts = ['Thigh','Shin'] + ([] if count==21 else ['Hock']) + ['Foot','Toes']

@@ -1,4 +1,4 @@
-import {surf} from './surf.js';
+import {surf} from './surf.js?v=stride2';
 import * as T from 'three';
 
 // All sources, including the imagined animal calls, are generated locally.

@@ -100,6 +100,10 @@ def rig(name,fit):
         s = z+slope*(y-atlas[1])
         cut = atlas[0] - (.014 if adult else .046)
         gate = smooth(y,.482,.577) if adult else smooth(y,.49,.602)
+        if adult:
+            # The underside of the snout is lower than the tops of the arms.
+            # The arm mask must end at the neck, well behind the jaw joint.
+            gate = np.maximum(gate,smooth(z,1.69,1.79))
         a,b,c = [smooth(s,cut-d-.108,cut-d)*gate for d in (.189,.10,0)]
     elif len(rows)==4:
         s = z+.24*(y-.53)
@@ -146,6 +150,12 @@ def rig(name,fit):
             mix *= 1-smooth(y,kneecap-.018,blend_top)*(1-smooth(abs(x),0,abs(lateral)*.75))
         high = smooth(y,knee-.032,knee+.032)
         low = 1-smooth(y,foot-.013,foot+.022)
+        if name=='amber':
+            # Claw roots extend above the ankle. Keep the whole toe box
+            # rigid with the foot, tapering only around the metatarsus.
+            pad_mask = smooth(z-f,.005,.057)
+            low = np.maximum(1-smooth(y,foot-.005,foot+.047),
+                             pad_mask*(1-smooth(y,.104,.146)))
         weights *= 1-mix[:,None]
         weights[:,parent],weights[:,lower],weights[:,foot_joint] = mix*high,mix*(1-high-low),mix*low
         if kneecap is not None:
@@ -164,7 +174,9 @@ def rig(name,fit):
         jaw = joint('Jaw',skull,curve[0])
         nodes[jaw+1]['extras'] = dict(seam=seam,curve=curve)
         weights = np.pad(weights,((0,0),(0,1)))
-        weights[:,jaw] = weights[:,skull]*smooth(z,1.88,1.94)*lower_lip
+        # The throat stretches over a broader area than the lip hinge.
+        throat = 1-smooth(y,.633,.76)
+        weights[:,jaw] = weights[:,skull]*smooth(z,1.88-.12*throat,1.94+.028*throat)*lower_lip
         weights[:,skull] -= weights[:,jaw]
     indices = weights.argsort(axis=1)[:,-4:][:,::-1]
     packed = np.take_along_axis(weights,indices,axis=1)

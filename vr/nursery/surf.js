@@ -1,3 +1,4 @@
+import {cycles,flights} from './leap.js';
 // Original, speculative animal voices and coastal Foley. One reusable noise
 // buffer, short envelopes and a separate bus that fades on leaving the beach.
 export function surf(ctx,master){
@@ -88,9 +89,8 @@ export function surf(ctx,master){
    function landing(point,cycle,delay){
      if(Math.floor((u-delay)/cycle)!==Math.floor((last-delay)/cycle))impact(point,0,.22);
    }
-   for(const [point,cycle] of [[chick,5.6],[pepper,7.65]]){
-     landing(point,cycle,cycle*.14+.61);
-     landing(point,cycle,cycle*.62+.56);
+   for(const [point,cycle] of [[chick,cycles[0]],[pepper,cycles[1]]]){
+     for(const {start,air} of flights)landing(point,cycle,cycle*start+air);
    }
    foot=step;last=u;
  };

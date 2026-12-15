@@ -1,10 +1,11 @@
-import {tide} from './tide.js';
-import {mouth} from './mouth.js';
+import {leap,cycles} from './leap.js';
+import {tide} from './tide.js?v=stride2';
+import {mouth} from './mouth.js?v=stride2';
 import * as T from 'three';
 import {group,V,shadow,smooth,mix,add,meshes} from '../cretaceous/field.js';
 import {nest} from '../cretaceous/animals.js?v=peek';
-import {gaitFor,padTurn} from './legs.js?v=tide1';
-import {shoreline} from './shore.js?v=tide1';
+import {gaitFor,padTurn} from './legs.js?v=stride2';
+import {shoreline} from './shore.js?v=stride2';
 
 function actor(parent,model,name,height,stride){
  const root=group(parent),skin=model.scene;
@@ -116,27 +117,23 @@ export async function royal(root,load){
  // Alternating leaps, crouch, landing and a short pause before turning back.
  function jump(a,t,from,to,z,surface,duration){
    const u=t%duration;
-   const up=u<duration*.52;
-   const launch=duration*(up ? .14:.62);
-   const flightTime=up ? .61:.56,landing=launch+flightTime;
-   const f=Math.max(0,Math.min(1,(u-launch)/flightTime));
-   const at=up?f:1-f,turn=smooth(u,duration*.30,duration*.51)-smooth(u,duration*.765,duration*.985);
+   const turn=smooth(u,duration*.30,duration*.51)-smooth(u,duration*.765,duration*.985);
    const yaw=1.45-turn*2.9;
    const [left,right]=surface(turn);
-   const top=(left+right)*.5,scale=a.skin.scale.y;
+   const top=Math.min(left,right),scale=a.skin.scale.y;
+   const {f,at,y,travel,bias,roll,compression,crouch,absorb}=leap(u,duration,to-from,top,scale);
    const lift=4*f*(1-f),tuck=Math.sin(f*Math.PI);
-   const crouch=smooth(u,launch-.34,launch-.105)-smooth(u,launch-.105,launch);
-   const absorb=smooth(u,landing-.025,landing+.11)-smooth(u,landing+.11,landing+.37);
-   const x=mix(from,to,at);
+   const x=from+travel;
    a.root.position.set(x,0,z);
    a.root.rotation.y=yaw;
-   a.skin.position.y=top*at+1.22625*flightTime*flightTime*lift;
+   a.skin.position.y=y;
    a.shade.position.y=.009+top*smooth(at,.69,.97);
    a.shade.material.opacity=.55*(1-.79*lift);
-   const action={flight:f,turn,direction:-2.9,compression:.047*crouch+.056*absorb,
+   const action={flight:f,turn,direction:-2.9,compression,bias,roll,yaw,
       support:[at*(left-top)/scale,at*(right-top)/scale]};
-   a.pose(t,.32*Math.sin(t*1.74),-.21+.16*Math.cos(t*1.43)+.32*(f-.5)*tuck+.13*(crouch+absorb),
+   a.pose(t,.32*Math.sin(t*1.74),-.21+.16*Math.cos(t*1.43)+.32*(f-.5)*tuck+.23*crouch+.155*absorb,
      .115*Math.sin(2*t),0,0,null,action);
+   a.tail.rotation.x=.13*crouch+.09*absorb-.08*tuck;
    return x;
  }
  return {root,coast,sound:scene.sound,settle(t){if(t===undefined)coast(false);start=t??Infinity},arrive(t){start=t},tick(t,dt,sinceCrack){
@@ -153,8 +150,8 @@ export async function royal(root,load){
      const watch=smooth(age,1.05,3.2)-smooth(age,6.3,8.55);
      mom.pose(t,.76*watch+.145*Math.sin(.72*t),.14+.12*Math.sin(.89*t),.11*watch,advance,Math.sin(advance*Math.PI),2.16/4.05);
    }
-   const x=jump(red,age,.48,1.83,1.7,logY,5.6);
-   jump(dark,age,-3.83,-2.59,.42,rockY,7.65);
+   const x=jump(red,age,.48,1.83,1.7,logY,cycles[0]);
+   jump(dark,age,-3.83,-2.59,.42,rockY,cycles[1]);
    fly(t,x+.84+.38*Math.sin(age*2.1),1.39+red.skin.position.y,1.72,1.4*Math.sin(age*1.1));
    hatch(t,Number.isFinite(sinceCrack)?sinceCrack:age-.7);
    if(onBeach){

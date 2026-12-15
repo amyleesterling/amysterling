@@ -1,6 +1,5 @@
 import * as T from 'three';
 
-
 // Amber's snout curves sideways. Use the actual lip contours on either side
 // for both the palate and the mandibular floor, in the jaw's bind frame.
 export function mouth(skin){
@@ -16,11 +15,14 @@ export function mouth(skin){
    const [x0,y0]=curve[Math.max(0,j-1)],[x1,y1]=curve[j];
    return [(a+b)*.5,y0+(y1-y0)*(z+1.14-x0)/(x1-x0||1)-hinge[1],(b-a)*.5];
  }
- const enamel=new T.MeshStandardMaterial({color:0xd4b58a,roughness:.48});
- const tooth=new T.ConeGeometry(1,1,9,4).translate(0,.5,0);
+ // Thick, recurved crowns with rounded tips and buried roots.
+ const enamel=new T.MeshStandardMaterial({color:0xd4bb91,roughness:.39});
+ const profile=[[.86,-.18],[1,0],[.88,.31],[.65,.62],[.35,.87],[.14,.98],[0,1]];
+ const tooth=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),12);
  const v=tooth.attributes.position;
- for(let i=0;i<v.count;i++)v.setZ(i,v.getZ(i)-.65*v.getY(i)**2);
+ for(let i=0;i<v.count;i++)v.setZ(i,v.getZ(i)-.96*v.getY(i)**2);
  tooth.computeVertexNormals();
+ const gums=new T.MeshStandardMaterial({color:0x803e37,roughness:.58});
  const parts=[];
  for(const sign of [-1,1]){
    const group=new T.Group();parts.push(group);
@@ -41,19 +43,26 @@ export function mouth(skin){
    geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
    geo.computeVertexNormals();
    group.add(new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.54})));
-   const teeth=new T.InstancedMesh(tooth,enamel,26),dummy=new T.Object3D();
+   const count=sign>0?13:12;
+   const teeth=new T.InstancedMesh(tooth,enamel,2*count),dummy=new T.Object3D();
    let n=0;
-   for(let i=0;i<13;i++){
-     const z=back+.108+(zmax-back-.123)*(i+(sign>0?.36:0))/12;
-     const [x,y,w]=section(z);
-     for(const side of [-1,1]){
-       dummy.position.set(x+side*w*(sign>0?.69:.84),y-.002*sign,z-back);
-       dummy.rotation.set(.24*sign,0,sign<0?Math.PI:0);
-       dummy.scale.set(.008,(sign>0?.026:.039)*(.74+.26*Math.sin(i*.31)),.009);
+   for(const side of [-1,1]){
+     const ridge=[];
+     for(let i=0;i<count;i++){
+       const u=i/(count-1),z=back+.117+(zmax-back-.133)*u;
+       const [x,y,w]=section(z);
+       const root=new T.Vector3(x+side*w*(sign>0?.68:.81),y,z-back);
+       ridge.push(root);
+       const size=(.65+.36*Math.sin(Math.PI*(u**.79)))*(1+.086*Math.sin(21*i+side));
+       const width=(sign>0?.0081:.0092)*size;
+       dummy.position.copy(root);
+       dummy.rotation.set(-.11*sign,0,sign<0?Math.PI:0);
+       dummy.scale.set(width,(sign>0?.024:.036)*size,width*1.09);
        dummy.updateMatrix();teeth.setMatrixAt(n++,dummy.matrix);
      }
+     group.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(ridge),32,.0052,8,false),gums));
    }
-   group.add(teeth);
+   group.add(teeth);group.userData.crowns=teeth;
    if(sign===1){
      const path=[];
      for(let i=0;i<17;i++){
@@ -79,8 +88,8 @@ export function mouth(skin){
  lining.position.copy(jaw.position);skull.add(lining);lining.frustumCulled=false;
  const tmp=new T.Vector3();
  return open=>{
-   jaw.rotation.x=open*.38;
-   for(const part of parts){part.visible=open>.003;part.children[1].visible=open>.09}
+   jaw.rotation.x=open*.34;
+   for(const part of parts){part.visible=open>.003;part.userData.crowns.visible=open>.09}
    lining.visible=open>.003;
    if(!lining.visible)return;
    strip.forEach((v,i)=>{

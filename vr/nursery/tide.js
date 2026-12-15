@@ -18,7 +18,7 @@ export function tide(mom,speak){
  function animate(t,age){
    const u=age%39;
    const rest=pulse(u,4.2,7.15,11.8,14.9);
-   const call=pulse(u,.92,1.64,2.22,3.24)+.52*pulse(u,9.3,10,10.3,11.2)+.39*pulse(u,24,24.6,25,26.15);
+   const call=pulse(u,.92,1.64,2.22,3.24)+.52*pulse(u,9.3,10,10.3,11.2);
    const motion=pulse(u,15,16.5,36.5,38);
    // Constant distance per step, with a 1.5 second acceleration at either end.
    const travel=Math.min(1,Math.max(0,(u<16.5?Math.max(0,u-15)**2/3:
@@ -35,12 +35,14 @@ export function tide(mom,speak){
    root.position.copy(pos);root.position.y=-Math.min(bed,2.75)+swim*.073*sin(t*2.55);
    root.rotation.y=yaw;
    skin.rotation.z=swim*.049*sin(phase*2*Math.PI);
-   const action={adult:true,rest,swim,compression:rest*(.297+.003*breath)};
+   const brace=pulse(u,3.49,4.36,14.65,15.36);
+   const action={adult:true,rest,brace,swim,compression:rest*(.278+.003*breath)};
    mom.pose(t,turn,pitch,.062*sin(t*1.43),phase,motion*(1-swim),null,action);
    tail.rotation.x=-.20*rest+.11*swim;
    tail.rotation.y+=.24*swim*sin(phase*2*Math.PI);
    tip.rotation.y+=.33*swim*sin(phase*2*Math.PI-1.24);
    shade.visible=bed<.12;shade.material.opacity=.57+rest*.28;
+   // Keep the lips sealed during the low offshore rumble.
    speak(call);
    sound.time=u;sound.wet=wet;sound.phase=phase;
    skull.getWorldPosition(sound.head);root.getWorldPosition(sound.body);

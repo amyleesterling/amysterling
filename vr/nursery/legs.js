@@ -9,7 +9,10 @@ const ease=x=>x*x*(3-2*x);
 export function padTurn(turn,index){
  const s=turn*6,start=index+2*Math.floor((s-index)/2);
  const u=clamp(s-start);
- return {angle:mixStep(start-1,start+1,ease(u))/6,lift:Math.sin(u*Math.PI)**2};
+ // Left swings last on beat five, right on beat six. Both must finish
+ // square to the launch direction before a return leap.
+ const land=k=>k===5?6:Math.max(0,Math.min(6,k));
+ return {angle:(land(start-1)*(1-ease(u))+land(start+1)*ease(u))/6,lift:Math.sin(u*Math.PI)**2};
 }
 export function gaitFor(model,stride){
  const pelvis=model.getObjectByName('Pelvis'),rest=pelvis.position.y;
@@ -60,9 +63,23 @@ export function gaitFor(model,stride){
        leg.rise=lift*.043+tuck*(left ? .092:.069)+(action.support?.[left?0:1]??0);
        leg.pitch=lift*.11+tuck*(left ? .19:.37);
        leg.curl=lift*.17+tuck*.31;
+       if(action.roll){
+         // Rotate about the toe joint while the ankle lifts. Counter-rotate
+         // the digit so the toe pad stays flat until the body leaves it.
+         const {y,z}=leg.toes.position,c=Math.cos(action.roll),s=Math.sin(action.roll);
+         leg.rise+=y*(1-c)+z*s;
+         leg.z+=z*(1-c)-y*s;
+         leg.pitch+=action.roll;
+         leg.curl-=action.roll;
+       }
+       if(action.bias){
+         leg.z-=action.bias*Math.sin(action.yaw);
+         leg.dx-=action.bias*Math.cos(action.yaw);
+       }
      }
-     if(action?.rest){
-       leg.z+=((leg.offset===0?.196:.115)-leg.z)*action.rest;
+     if(action?.brace && leg.offset===.5){
+       leg.z+=(.115-leg.z)*action.brace;
+       leg.rise+=.048*Math.sin(Math.PI*action.brace)**2;
      }
      if(action?.swim){
        const kick=phase*Math.PI*2+leg.offset*2*Math.PI;
@@ -77,7 +94,8 @@ export function gaitFor(model,stride){
        leg.pitch+=hop*.62;
        leg.curl+=hop*.87;
      }
-     const max=leg.lenA+leg.lenB;
+     // A jumping leg can extend beyond its bent bind pose.
+     const max=action?.flight!==undefined ? leg.femur+leg.tibia+leg.lenB-.001 : leg.lenA+leg.lenB;
      drop=Math.max(drop,leg.height-leg.rise-Math.sqrt(Math.max(0,max*max-leg.z**2-leg.dx**2)));
    }
    pelvis.position.y=rest-drop;
@@ -88,6 +106,10 @@ export function gaitFor(model,stride){
      // length. The three physical segments stay at their bind lengths.
      const shorter=Math.max(0,Math.hypot(l.height,l.reach)-d);
      let a=l.knee?Math.max(Math.abs(l.femur-l.tibia)+.002,Math.abs(d-b),l.lenA-.42*shorter):l.lenA;
+     if(action?.flight!==undefined){
+       const extra=Math.max(0,d-b-l.lenA+.008);
+       a=Math.max(a,Math.min(l.femur+l.tibia-.0005,l.lenA+extra*.95)-.42*shorter);
+     }
      if(action?.rest){
        const folded=Math.hypot(vertical-.032,l.z-Math.sqrt(b*b-.032**2));
        a+=(Math.max(folded,Math.abs(l.femur-l.tibia)+.006)-a)*action.rest;
@@ -112,4 +134,3 @@ export function gaitFor(model,stride){
    }
  };
 }
-function mixStep(a,b,u){return Math.max(0,Math.min(6,a))*(1-u)+Math.max(0,Math.min(6,b))*u}

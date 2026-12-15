@@ -55,6 +55,8 @@ The beach loops every 39 seconds. [Call](https://amysterling.org/vr/nursery/?sto
 
 [jaw.py](nursery/jaw.py) splits the lips on the original Amber mesh when rebuilding with rig.py. [mouth.js](nursery/mouth.js) fits the palate, cheek lining, teeth and tongue to that seam. [tide.js](nursery/tide.js) sets her path and poses. Keep the sand slope in shore.js aligned with her depth calculation. [surf.js](nursery/surf.js) synthesizes the waves, splashes, footfalls and family calls locally. If you retime the beach, adjust the audio cues as well. The swimming stroke, family behavior and voices are speculative.
 
+[Leap](nursery/leap.js) calculates the two youngsters’ squat, toe release, flight and braking in metres and seconds. The 9.81 m/s² trajectory uses the pelvis as an approximation for the centre of mass. The timing is an animation choice. If editing the rig or props, run `python check_rigs.py` in the nursery directory and `await import('./check_jumps.js')` in the browser console on a freshly loaded nursery page. Check both landings and the return jumps. For Amber, inspect the raised chin during Swim, the open jaw during Call and both sets of toes during Rest.
+
 ## Late Cretaceous landscape
 
 [![Corythoraptor mother and chick seen from the Jeep among tree ferns](nursery/forest-preview.jpg)](https://amysterling.org/vr/nursery/)

@@ -2,12 +2,12 @@ import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {offerVR} from '../enter.js';
 import {valley,bank} from './valley.js?v=rain1';
-import {chapters} from './tide.js';
-import {soundscape} from './sound.js?v=tide1';
+import {chapters} from './tide.js?v=stride2';
+import {soundscape} from './sound.js?v=stride2';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=tide1';
+import {build,stops} from './families.js?v=stride2';
 import {cockpit} from './cockpit.js';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
