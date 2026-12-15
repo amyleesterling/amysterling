@@ -7,12 +7,12 @@ import {gaitFor} from './legs.js?v=cobalt1';
 import {encounter,strides} from './arrival.js?v=steps';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=cobalt1';
+import {royal} from './royal.js?v=down2';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
 const load=async name=>{
- const model=await loader.loadAsync(name+'.glb'+(name.startsWith('assets/rigs/')?'?v=cobalt1':''));
+ const model=await loader.loadAsync(name+'.glb'+(/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':''));
  // Cap the decoded surface maps on phones before the first GPU upload.
  if(matchMedia('(pointer:coarse)').matches||innerWidth<700){
    const seen=new Set();

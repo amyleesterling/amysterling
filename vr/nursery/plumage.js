@@ -35,7 +35,7 @@ export function plumage(skin,name){
  for(let i=0;i<position.count;i++){
    v.fromBufferAttribute(position,i);
    const {y,z}=v;
-   const cover=Math.max(clamp((face-z)/.108)*clamp((y-.28)/.14),clamp((y-.884)/.052)*clamp((face+.34-z)/.09));
+   const cover=Math.max(clamp((face-z)/.108)*clamp((y-.28)/.14),clamp((y-.907)/.042)*clamp((face+.34-z)/.09));
    if(random()>cover*Math.min(1,24000/position.count)||!cover)continue;
    axis.fromBufferAttribute(normal,i).normalize();
    side.set(random()-.5,random()-.5,random()-.5).cross(axis).normalize();

@@ -95,6 +95,10 @@ On the shore Cinnamon investigates shells and Pepper runs along the water. [Dad]
 
 For the babies, [down.py](nursery/down.py) smooths the original surface during rigging. [plumage.js](nursery/plumage.js) adds short curved strands with the same skin weights as their roots. Inspect the eyes, crown, shoulder and tail in side light after changing a model.
 
+| Cinnamon | Pepper | Honey |
+| --- | --- | --- |
+| ![Cinnamon with rust-colored down](nursery/portraits/Cinnamon.jpg) | ![Pepper with dark mottled down](nursery/portraits/Pepper.jpg) | ![Honey with golden down](nursery/portraits/Honey.jpg) |
+
 [![Illustrated reconstruction of Amber and her young at the beach](nursery/rex.png)](https://amysterling.org/vr/nursery/guide.html?stop=4)
 
 [Play](https://amysterling.org/vr/nursery/?stop=4&view=play) brings you close to Cinnamon chasing the dragonfly and jumping onto a log. Pepper hops onto a mossy rock. [Hatch](https://amysterling.org/vr/nursery/?stop=4&view=hatch) replays Honey’s emergence. Choose **Beach** to move the family to the shore, then **Play** or **Hatch** for a close-up. **Jeep** returns to the forest. Down, colors, setting and behavior are artistic interpretations.

@@ -1,4 +1,4 @@
-import {plumage} from './plumage.js';
+import {plumage} from './plumage.js?v=down2';
 import {maleModel,beachPlay,watch} from './family_beach.js';
 import {leap,cycles} from './leap.js';
 import {tide} from './tide.js?v=cobalt1';

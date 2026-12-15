@@ -24,7 +24,7 @@ def soften(doc,data,p,name,hip):
     x,y,z=v.T.copy()
     face={'cinnamon':.38,'pepper':.35,'honey':.38}[name]
     keep=fade((face-z)/.108)*fade((y-.27)/.105)
-    keep=np.maximum(keep,fade((y-.852)/.045)*fade((face+.36-z)/.09))
+    keep=np.maximum(keep,fade((y-.901)/.038)*fade((face+.36-z)/.09))
     keep*=1-fade((z-.18)/.08)*fade((.54-y)/.105)
     # Trim the highest curvature first, then relax the remaining down.
     original=v.copy()
