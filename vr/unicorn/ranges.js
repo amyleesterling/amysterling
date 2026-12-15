@@ -1,4 +1,5 @@
-import {stride} from './gait.js?v=stud1';
+import {roseBridge} from './rosebridge.js?v=trail1';
+import {stride} from './gait.js?v=trail1';
 import * as T from 'three';
 import {V,batch,add,halo,TAU,rand} from '../cretaceous/field.js';
 
@@ -9,8 +10,8 @@ export const gateZ=-20;
 export const inGate=p=>abs(p.x)<1.44&&abs(p.z-gateZ)<.93;
 const loop=(x,z)=>hypot(x*15/17,z+5);
 const stream=(x,z)=>hypot(x*.59,z+14);
-const spine=(x,z)=>abs(x)<1.47&&abs(z+14)<3.65;
-function deck(z){return .16+.58*cos((z+14)*Math.PI/7.3)}
+const spine=(x,z)=>abs(x)<1.34&&abs(z+14)<=3.75;
+function deck(z){return .202+.55*cos((z+14)*Math.PI/7.5)}
 // Both the XR landing ray and the terrain use the same shoreline.
 export function hill(x,z){
  const r=hypot(x,z+5),b=loop(x,z);
@@ -35,6 +36,7 @@ export function canopyLight(x,z,frost){
 }
 export function landAt(x,z){
  if(spine(x,z))return deck(z);
+ if(abs(z+14)<=3.75&&abs(x)<1.66)return null;
  const y=hill(x,z);
  if(y<-.035||abs(z-gateZ)<.6&&abs(abs(x)-2.03)<.53)return null;
  for(const [tx,tz,h] of orchards)if((x-tx)**2+(z-tz)**2<(.145*h)**2)return null;
@@ -117,16 +119,7 @@ export function range(group,key,props,low){
       #include <colorspace_fragment>
     }`
  }));curtain.position.set(0,2.13,gateZ);
- const boards=[],stones=[];
- for(let i=0;i<=38;i++){
-   const z=-17.65+i*7.3/38;boards.push([0,deck(z)-.062,z,[3,.12,.19],0,new T.Color().setHSL(i/48+.44,.94,.54)]);
- }
- for(const x of [-1.49,1.49])for(let j=0;j<13;j++){
-   const z=-17.6+j*.6;
-   stones.push([x,deck(z)+.07,z,[.104,.19,.105],0]);
- }
- batch(group,new T.BoxGeometry(),new T.MeshStandardMaterial({roughness:.29,metalness:.18}),boards);
- batch(group,new T.OctahedronGeometry(1),new T.MeshStandardMaterial({color:0xffe4ab,emissive:0xe78a34}),stones);
+ const gleam=roseBridge(group,deck,frost,low);
  // Falling petals and flakes occupy a bounded volume round the visitor.
  const count=low?380:990,drift=new T.BufferGeometry(),v=new Float32Array(count*3);
  drift.setAttribute('position',new T.BufferAttribute(v,3));
@@ -134,7 +127,7 @@ export function range(group,key,props,low){
    transparent:true,depthWrite:false,map:halo([[0,1],[.61,.96],[1,0]])}));
  snow.frustumCulled=false;group.add(snow);
  return (t,eye,rider,camera)=>{
-   cull(eye,rider,camera);
+   cull(eye,rider,camera);gleam(t);
    if(palace)palace.position.y=2+.49*sin(t*.38);
    dots.material.opacity=.76+.22*sin(2*t);curtain.material.uniforms.time.value=t;
    snow.position.set(Math.round(eye.x/22)*22,0,Math.round(eye.z/22)*22);

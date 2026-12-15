@@ -4,6 +4,20 @@
 
 [![Raspberry Mango and Coco together in the meadow](vale-preview.jpg)](https://amysterling.org/vr/unicorn/?place=meadow)
 
+## Exploring for unicorns · December 15, 2026
+
+[![The rose bridge at Aurora Fjord](rose-bridge.jpg)](https://amysterling.org/vr/unicorn/?place=frost)
+
+On [Cloudberry Meadow](https://amysterling.org/vr/unicorn/?place=meadow), look for Honeybee on the far hill. Walk up or tap her to get closer, give her a peach, then turn around to look for Cloudberry. The Explore panel lists the visitors you’ve met on this device. Recenter returns to your resident. A resident pair can still nuzzle, play and take you for a ride. Visiting unicorns offer greetings, treats, petting and jumps.
+
+- [trails.js](trails.js) defines safe grazing areas. Each unicorn chooses a new destination, turns, walks, pauses and grazes on its own clock. The two residents keep separate home areas and meet for social actions. The guided trail ride and Lark’s flight still follow authored routes.
+- The larger meadow and shore share their terrain height with movement and teleportation. Two visitors each roam Cloudberry Meadow, Rainbow Shore, Cherryblossom Court, Aurora Fjord and Ribbon Isles. These are four existing characters visiting other areas. See the sightings table in the source to adjust their locations.
+- [visitors.js](visitors.js) loads the small skinned GLBs after the residents. Each has about 3,800 triangles, a 384 px coat and the same 28 joints. A visitor requests the detailed sculpt within 7 m, switches at 6.5 m, returns to low detail past 8.5 m and releases the larger model beyond 12 m. Resident models stay detailed. The pivot, stride phase and interaction timers survive the swap. Discovery uses local storage key `vale.sightings`.
+- [rosebridge.js](rosebridge.js) builds the inlaid deck, gold and marble rails, rose vines and crystal lights on both sides of the rose portal. The bridge uses the same height function as desktop walking and XR teleportation. Keep the center clear.
+- Princess Sprinkles has high, cupped ears bound to the existing Poll joint. The duck now sits higher on the crown. The [rig notes](rig/README.md) cover rebuilding her and the visitor models.
+
+For a regression check, open the meadow with a clear cache. Confirm the far Honeybee file loads ahead of the detailed one. Approach her, feed her and recenter. Cross the bridge by walking from the court to the fjord and check that the old guests disappear. Confirm the journal survives a reload and Thistledown stays hidden until found. Check slope contacts and the mobile camera near the island edges. Test on a headset before making any Quest frame-rate claims.
+
 ## Sprinkles and the Soft collection · December 15, 2026
 
 Use [the Drive reference folder](https://drive.google.com/drive/folders/1HnFQn340KrFboIXY157DPFDFEyjyKf3C) for character art. Soft 01–04 supplied the source pictures for Cloudberry, Honeybee, Rainbow Sprout and Cherry Blossom. Princess Sprinkles uses a new neutral reference derived from the center portrait of Princess-Sprinkles-Character-Reference.png. Her old sculpt and the original motion preview are obsolete. The horn, eyes and muzzle are aligned in the bind pose. Both eyelids now have a narrower mask and the doughnuts and duck follow the new horn.
@@ -12,7 +26,7 @@ Use [the Drive reference folder](https://drive.google.com/drive/folders/1HnFQn34
 
 [![Cherry Blossom and Honeybee](honeybee-hollow.jpg)](https://amysterling.org/vr/unicorn/?place=hollow)
 
-Rainbow Shore and Honeybee Hollow are new visits within the existing meadow and woodland habitats. They reuse the scenery with different views and flowers, loading only the active pair. The Meadow welcome and prior links remain available. A direct friend link puts that friend closest to the visitor, except for hidden foals. Keep the resident order stable for saved bonds. In herd.js, nuzzle offsets use the muzzle in each facing frame. Check a touch from both sides before adjusting.
+Rainbow Shore and Honeybee Hollow are new visits within the existing meadow and woodland habitats. They reuse the scenery with different views and flowers, loading the resident pair first. The Meadow welcome and prior links remain available. A direct friend link puts that friend closest to the visitor, except for hidden foals. Keep the resident order stable for saved bonds. In herd.js, nuzzle offsets use the muzzle in each facing frame. Check a touch from both sides before adjusting.
 
 [Meshy job and original GLBs](https://github.com/amyleesterling/the-animal-game/actions/runs/49585485937) · [Reference images](https://github.com/amyleesterling/the-animal-game/tree/0779c7c4888e80e86c8e1514ffc599f2abb28e18/references). All five jobs consumed 30 credits each, bringing the expansion total to 690. The current source archive for these five is Cloudberry-Soft-Rigs.zip. For a rebuild, follow [rig preparation](rig/README.md).
 
@@ -90,7 +104,7 @@ Unicorn runtime files embed WebP at 1536 px for albedo and 768 px for the other 
 
 Serve the repository root with `python3 -m http.server 8000`. Open [the local scene](http://localhost:8000/vr/unicorn/). The optional [smoke test](smoke.cjs) needs Playwright and Chromium. Run `node vr/unicorn/smoke.cjs` from an environment with those installed. The static site needs no build.
 
-Desktop Chromium and emulated touch checks cover all nine stops, the family meeting, food, spells, lighting, zoom, riding and flight. A separate Chromium run checked the crown, a full trail ride, crossing the arch, terrain heights, pinch zoom and rotating from the court in portrait to the fjord in landscape. The path was sampled from twelve starting angles. Controller and hand events were simulated. Lower detail reduces foliage, pixel ratio and shadow work on small or coarse-pointer devices. Only one resident group animates. Measure actual Quest frame timing, memory, controller and hand accuracy, and comfort before raising budgets. On real phones check hot reloads, rotation, audio and tab resume. Inspect hoof sliding at turns, collisions during social encounters, blink alignment, and folded wing transitions. Inspect branch occlusion when orbiting on a trail ride. Improve hoof planting on slopes, add more independent steering and build a landable palace courtyard next.
+Desktop Chromium and emulated touch checks cover all nine stops, the family meeting, food, spells, lighting, zoom, riding and flight. A separate Chromium run checked the crown, a full trail ride, crossing the arch, terrain heights, pinch zoom and rotating from the court in portrait to the fjord in landscape. The path was sampled from twelve starting angles. Controller and hand events were simulated. Lower detail reduces foliage, pixel ratio and shadow work on small or coarse-pointer devices. One resident group and up to two visitors animate. Measure actual Quest frame timing, memory, controller and hand accuracy, and comfort before raising budgets. On real phones check hot reloads, rotation, audio and tab resume. Inspect hoof sliding at turns, collisions during social encounters, blink alignment, and folded wing transitions. Inspect branch occlusion when orbiting on a trail ride. Check foot placement on steep slopes and build a landable palace courtyard next.
 
 ## Superseded meadow models
 

@@ -12,9 +12,16 @@ python pose.py sprinkles sprout cloudberry honeybee sakurabloom
 node eyes.mjs
 python "$VALE/rig/bind.py" sprinkles sprout cloudberry honeybee sakurabloom
 node "$VALE/rig/animate.mjs"
+python "$VALE/rig/ears.py" animated/sprinkles.glb sprinkles.glb
 ```
 
 Pose preparation aligns the body and head separately, transforms normals and fits the orbital surface. Run the eye texture bake once after posing. Do not apply the old runtime head rotation. In the game, compare an open-eyed front view to the center portrait in Drive and inspect the profiles, pet blink, chewing, crown and nose contact in motion. The GLBs contain both gait actions. Browser code adds facial motion and the accessories.
+
+Use the final sprinkles.glb in the staging directory for the game and Blender. The ear pass runs once on the 45,352-vertex Sugarplum rig after the eye bake and skin binding. It fills the low attachments, adds the inner ear color and binds both ears to Poll. Recheck the landmarks and UVs if the source changes.
+
+### Distant visitors
+
+Run `node rig/distance.mjs` from vr/unicorn with glTF Transform core, extensions and functions 4.5.1, Sharp and meshoptimizer 1.2.0 available. The script produces four WebP-textured skinned models in assets/far. These use procedural posing in the game, so only the detailed files need the baked Blender clips. Verify the joint count, compare both silhouettes and watch each visitor walking through the detail transition before publishing.
 
 ### Full herd
 

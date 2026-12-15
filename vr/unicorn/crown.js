@@ -41,7 +41,7 @@ export function crown(pony,duck){
      d.position.y=.012+i*.042+hop**2*i*.058;
      d.rotation.set(.05*sin(t+i)+hop*.31,t*.22+hop*i*3,.06*cos(t+i));
    }
-   duck.position.set(-.069+.093*hop,.133+.34*hop+.004*sin(6*t),.092+.076*hop);
+   duck.position.set(-.033+.052*hop,.195+.34*hop+.004*sin(6*t),.163+.076*hop);
    duck.rotation.set(.16*sin(4*t)-.35*hop,.96+.43*sin(t*2)+TAU*hop,.14*sin(t*3));
  };
 }

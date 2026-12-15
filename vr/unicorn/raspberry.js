@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {locomotion,stride} from './gait.js?v=petal1';
+import {locomotion,stride} from './gait.js?v=trail1';
 const {sin,cos,abs,hypot}=Math,{smoothstep:s}=T.MathUtils;
 // Height and facial landmarks measured in the original normalized sculpt.
 const fits={
@@ -20,10 +20,10 @@ const fits={
  sakurabloom:[2.22, 0.733, 1.076, 0.848, [-0.01, 0.717, 1.265], 0.827, 1.191, 0],
  honeybee:[2.05, 0.76, 1.097, 0.857, [0, 0.709, 1.25], 0.852, 1.192, 0],
 };
-export async function raspberry(loader,id='sunberry'){
+export async function raspberry(loader,id='sunberry',far=false){
  const [height,centerZ,poll,topY,lip,eyeY,eyeZ,mid]=fits[id];
  const baby=['sprout','cloudberry','thistle','pip','sprinkles','mallow','cococurl','sunberry'].includes(id);
- const {scene:root}=await loader.loadAsync('assets/'+id+'.glb?v=petal1');
+ const {scene:root}=await loader.loadAsync((far?'assets/far/':'assets/')+id+'.glb?v=trail1');
  const mesh=root.getObjectByProperty('isSkinnedMesh',true);
  const bones=Object.fromEntries(mesh.skeleton.bones.map(b=>[b.name,b]));
  const {Neck:neck,Poll:head,Dock:tail,Tail:tip,Ribcage:ribs,Crest:mane}=bones;

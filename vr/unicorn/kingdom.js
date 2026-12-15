@@ -1,4 +1,5 @@
-import {wide,hill,trail,canopyLight} from './ranges.js?v=stud1';
+import {meadowHeight} from './trails.js?v=trail1';
+import {wide,hill,trail,canopyLight} from './ranges.js?v=trail1';
 import * as T from 'three';
 import {V,Garden,rand,halo,TAU,texture,add,batch,C} from '../cretaceous/field.js';
 
@@ -70,18 +71,14 @@ export function kingdom(scene,day,night,grass,place,low,reverse){
  const ambient=new T.HemisphereLight(0xfffaff,0xffceb0,1.72);
  const rim=new T.DirectionalLight(0xffc6ee,2.1);rim.position.set(3,5,-12);
  scene.add(sun,sun.target,ambient,rim);
- // A turf island with a level central circuit for planted hooves.
+ // A turf island with a level central lawn for planted hooves.
  const height=broad?hill:(x,z)=>{
    const r=Math.hypot(x,(z+5)*1.22)+.54*sin(1.7*x+.54*z)+.36*sin(2*z);
-   if(meadow){
-     const d=Math.hypot(x,z+5);
-     const shore=d+1.25*sin(x*.63+z*.35)+.62*cos(x*.43-z*.66);
-     return -.003+T.MathUtils.smoothstep(d,4.45,7.8)*(.24+.21*cos(z*.81+x*.67))-.97*T.MathUtils.smoothstep(shore,8.5,11.4);
-   }
+   if(meadow)return meadowHeight(x,z);
    if(skyland&&r>6.35)return -.012-Math.pow(r-6.35,1.2)*1.65;
    return -.012+T.MathUtils.smoothstep(r,4.2,6.1)*(.25+.15*cos(3*x+z))-.95*T.MathUtils.smoothstep(r,6.25,8.2);
  };
- const land=broad?new T.PlaneGeometry(72,72,low?132:182,low?132:182):new T.PlaneGeometry(meadow?30:sea?54:21,meadow?30:sea?48:18,low?64:100,low?58:86);land.rotateX(-Math.PI/2);land.translate(0,0,-5);
+ const land=broad?new T.PlaneGeometry(72,72,low?132:182,low?132:182):new T.PlaneGeometry(meadow?44:sea?54:21,meadow?44:sea?48:18,low?64:100,low?58:86);land.rotateX(-Math.PI/2);land.translate(0,0,-5);
  const p=land.attributes.position,colors=[];
  for(let j=0;j<p.count;j++){
    const x=p.getX(j),z=p.getZ(j);p.setY(j,sea?-.06+.045*sin(.6*x+z):height(x,z));
@@ -93,11 +90,11 @@ export function kingdom(scene,day,night,grass,place,low,reverse){
    }else colors.push(.83*light,1.15*light,.93*light);
  }
  land.setAttribute('color',new T.Float32BufferAttribute(colors,3));land.computeVertexNormals();
- grass.wrapS=grass.wrapT=T.RepeatWrapping;grass.repeat.set(broad?23:meadow?11:sea?17:7,broad?23:meadow?11:sea?15:6);grass.anisotropy=4;
+ grass.wrapS=grass.wrapT=T.RepeatWrapping;grass.repeat.set(broad?23:meadow?16:sea?17:7,broad?23:meadow?16:sea?15:6);grass.anisotropy=4;
  add(scene,land,new T.MeshStandardMaterial({color:sea?0x77dbe8:cave?0x9483f7:0xffffff,map:grass,vertexColors:true,bumpMap:grass,bumpScale:.035}));
  const flowers=new Garden(),leaves=new Garden(),dust=[],hues=place==='hollow'?['#fff099','#ffc342','#ff8aa3','#fff9d9','#ffb941']:shore?['#85dbff','#b791ff','#ffaadd','#fff1fc','#87acff']:['#ff9dba','#fff4de','#f6bfff','#9c88ff','#ffcd59'];
  for(let i=0;i<(broad?(low?440:900):low?740:1450);i++){
-   const near=!broad||i%3,rad=meadow?9:near?7:24;
+   const near=!broad||i%3,rad=meadow?(i%3?8:15):near?7:24;
    const x=rand(-rad,rad),z=rand(-rad,rad)-5,y=height(x,z);
    if(broad&&trail(x,z)>.6)continue;
    if(frost){if(i%6===0)dust.push(x,y+.04,z);continue}
