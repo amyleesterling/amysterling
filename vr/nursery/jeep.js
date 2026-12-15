@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-// The driver's eyes are at (0,1.85,0). Dimensions are in metres.
+// The driver's eyes are at (0,2.12,0). Dimensions are in metres.
 export function createJeep(scene) {
   const cabin = new T.Group();
   cabin.name = 'Open safari truck';
@@ -148,20 +148,11 @@ export function createJeep(scene) {
         rod(steel,[x,1.214,z+dz],[x-s*.075,1.214,z+dz],.009,6);
       }
     }
-    // Tinted convex mirror with a blurred band of grassland and sky.
-    const mirror=dialMat(128,192,(c,w,h)=>{
-      const grad=c.createLinearGradient(0,0,-12,h);
-      for(const [v,color] of [[0,'#709cbf'],[.38,'#dbe3e5'],[.5,'#fae4bd'],[.53,'#929078'],[.59,'#d4b476'],[.95,'#81714e']]) grad.addColorStop(v,color);
-      c.fillStyle=grad;c.fillRect(0,0,w,h);
-      c.fillStyle='#4c513a';
-      for(let i=0;i<7;i++){
-        const tx=w*rand(),ty=88+rand()*12;
-        c.fillRect(tx,ty,3,108-ty);
-        c.beginPath();c.ellipse(tx,ty,15+rand()*8,5+rand()*3,-.12,0,2*pi);c.fill();
-      }
-      c.fillStyle='#ececd0';
-      for(let i=0;i<240;i++) c.fillRect(rand()*w,rand()*h,.65,.7);
-    });
+    // Static tinted landscape in the small mirrors avoids two more render passes.
+    const reflection=new T.TextureLoader().load('../cretaceous/assets/sunrise.png');
+    reflection.colorSpace=T.SRGBColorSpace;
+    reflection.repeat.set(-.18,.68);reflection.offset.set(s<0?.37:.92,.07);
+    const mirror=new T.MeshBasicMaterial({map:reflection,color:0xb1c7c0});
     const mx=x+s*.19,mz=s<0?-.206:-.606;
     bend(steel,[[x,1.225,mz+.043],[x+s*.125,1.303,mz+.024],[mx,1.36,mz],[mx,1.447,mz]],.013);
     const angle=Math.atan2(-mx,-mz)*.52;

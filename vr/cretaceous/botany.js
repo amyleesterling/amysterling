@@ -3,7 +3,7 @@ import {C,V,Garden,batch,rand,mix,smooth,TAU} from './field.js';
 
 // One shared model per growth habit. Each leaflet has a tapered midrib, camber
 // and its own insertion angle on a curved stem. Crowns sway from their bases.
-function crown(tall){
+export function crown(tall,compact=false){
   const g=new Garden(),h=tall?1.9:.14;
   const trunk=V(0,h,0);
   const wood=C(tall?'#503622':'#594324');
@@ -32,15 +32,15 @@ function crown(tall){
       const next=axis(i/12);
       g.stem(last,next,mix(.016,.004,(i-1)/12),mix(.016,.004,i/12),'#526629','#889533',4);last=next
     }
-    const count=tall?22:19;
+    const count=compact?15:tall?22:19;
     for(let j=0;j<count;j++)for(const side of [-1,1]){
       const u=.12+.865*(j+(side===1?.38:0))/count;
       const base=axis(u),spread=(tall?.31:.173)*Math.pow(Math.sin(Math.PI*u),.58)*rand(.8,1.12);
       const end=axis(Math.min(1,u+.052+.066*u)).addScaledVector(across,side*spread);
       const sag=rand(-.28,.2)*spread;end.y+=sag;
-      const pale=rand(.7,1.12),width=(tall?.036:.017)*(.55+Math.sin(Math.PI*u)*.49);
+      const pale=rand(.7,1.12),width=(compact?1.28:1)*(tall?.036:.017)*(.55+Math.sin(Math.PI*u)*.49);
       const midColor=color.clone().lerp(tip,u*.22).multiplyScalar(pale);
-      g.grid(2,tall?4:3,(f,t)=>{
+      g.grid(compact?1:2,compact?2:tall?4:3,(f,t)=>{
         const q=base.clone().lerp(end,t),rib=Math.sin(Math.PI*t);
         q.addScaledVector(dir,(f*2-1)*width*Math.pow(rib,.69)-.022*rib);
         q.y+=spread*rib*.19+(f===.5?.012:-.009)*rib;

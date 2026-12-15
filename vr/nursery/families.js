@@ -1,5 +1,4 @@
 import * as T from 'three';
-import {Garden,batch,meshes,rand} from "../cretaceous/field.js";
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {skeleton,nest} from '../cretaceous/animals.js?v=2';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
@@ -82,27 +81,7 @@ export async function build(i){
    mixer.clipAction(adult.animations.find(a=>a.name==='01_Idle')).play();
    ticks.push((t,dt,f)=>{mixer.update(dt);child.move(t,.14,0,0);hatch(t,f)});
  }
- grove(root,i);
  root.rotation.y=-.64;
  root.position.set(Math.sin(.64)*spec.distance,0,-26*i-Math.cos(.64)*spec.distance);
  return {root,tick(...args){ticks.forEach(fn=>fn(...args))}};
-}
-
-// Local patches are culled with each stop, leaving a clear corridor to the young.
-let greenery;
-function grove(root,i){
- greenery??=load('../cretaceous/assets/fern');
- const plants=new Garden(),patches=[[],[],[],[]];
- for(let j=0;j<108;j++){
-   const a=rand(-2,2),radius=rand(1,1.8)*[2.8,3.9,5.2,6.4][i];
-   const x=radius*Math.sin(a),z=-radius*Math.cos(a),s=rand(.55,2.6);
-   const worldX=stops[i].distance*.597+x*.802-z*.597;
-   if(worldX<1.65||worldX>14)continue;
-   if(j%2)patches[Math.floor(j/2)%4].push([x,-.022,z,s,rand(0,6.28),j%3?'#b4de84':'#edda78']);
-   for(let k=0;k<9;k++)plants.blade(V(x,-.03,z),k*2.4,rand(.14,.38)*s,rand(.05,.34)*s,rand(.05,.16)*s,.024*s,'#1a4526',k%3?'#8baa36':'#548634',4);
- }
- plants.build(root,false);
- greenery.then(g=>meshes(g.scene).forEach((m,k)=>{
-   if(patches[k]?.length)batch(root,m.geometry,m.material,patches[k]);
- })).catch(console.warn);
 }

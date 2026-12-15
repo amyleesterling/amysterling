@@ -33,6 +33,14 @@ Each stop depicts a separate reconstructed habitat. Colors and family behavior a
 | 3 | Triceratops mother and calf | [frill](nursery/assets/frill.glb) and [calf](nursery/assets/calf.glb) |
 | 4 | T. rex mother, baby and nest | [Shared assets](cretaceous/assets/). Choose **Hatch** to watch another baby emerge, then **Restart** to return to the first family. |
 
+## Late Cretaceous landscape
+
+[![Corythoraptor mother and chick seen from the Jeep among tree ferns](nursery/forest-preview.jpg)](https://amysterling.org/vr/nursery/)
+
+The four clearings share a reconstructed floodplain. [Valley](nursery/valley.js) blends scanned soil and leaf litter, lights the scene and shades the water using a dawn panorama. [Woodland](nursery/woodland.js) places the trees, rocks, logs and bankside horsetails. [Understory](nursery/understory.js) builds curved fern fronds and fallen leaves. The [shared botany module](cretaceous/botany.js) supplies tree ferns and cycads with a lighter mesh option for the Jeep route.
+
+Modern scans serve as visual analogues for Late Cretaceous vegetation. See **How to play → Credits** for the Poly Haven sources. The mirror uses a fixed landscape texture. When changing plant placement, check the mobile view, ground teleport, side and baby cameras as well as the moving Jeep. Test performance on a physical headset before drawing conclusions from desktop render statistics.
+
 ## Development guide
 
 Serve the repository root so relative imports and shared assets resolve. No build step is required for this tour.

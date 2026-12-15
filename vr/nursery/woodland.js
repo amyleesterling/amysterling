@@ -1,0 +1,191 @@
+import * as T from 'three';
+import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
+import {C,V,TAU,group,rand,Garden,meshes,batch} from '../cretaceous/field.js';
+import {understory} from './understory.js';
+import {crown} from '../cretaceous/botany.js?v=forest1';
+const {sin,cos,abs}=Math;
+
+// Layer curved sprays of needles around a tapering trunk. The UV rectangle
+// isolates one branch in the fir atlas. Each level has a different insertion angle.
+function boughs(){
+ const xyz=[],uv=[];
+ for(let j=0;j<51;j++){
+  const t=j/51,a=j*2.4,r=(1-.82*t)*rand(.69,1.12);
+  const at=(f,s)=>{
+   const w=s*r*.42,l=r*(f-.08);
+   xyz.push(cos(a)*l-sin(a)*w,.28+.69*t+r*(.07*f*f-.04*abs(s)-.034*sin(f*3)),sin(a)*l+cos(a)*w);
+   uv.push(.456+s*.164,.215+.337*f);
+  };
+  at(0,-1);at(1,-1);at(0,1);
+  at(1,-1);at(1,1);at(0,1);
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g;
+}
+function breeze(mat,time){
+ mat.onBeforeCompile=s=>{
+   s.uniforms.windTime=time;
+   s.vertexShader='uniform float windTime;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    float gust=.026*sin(windTime*1.39+instanceMatrix[3].x*.82+position.z)+.011*sin(windTime*2.58+instanceMatrix[3].z);
+    transformed.y+=gust*dot(position.xz,position.xz);
+    transformed.x+=gust*position.y*.58;
+   `);
+ };
+ return mat;
+}
+function shoots(g,x,y,z,h){
+ const base=V(x,y,z);
+ const end=V(x+rand(-.11,.11),y+h,z+.05);
+ g.stem(base,end,.012,.006,'#33502d','#aac051',5);
+ for(let n=1;n<6;n++){
+   const node=base.clone().lerp(end,.15*n);
+   for(let j=0;j<7;j++)g.blade(node,j*.898+n,.19*h*(1.3-n*.14),h*.12,.02,.009,'#2c612f','#b9ce66',2);
+ }
+}
+export function woodland(scene,floor,bank,tile,time){
+ const scatter=understory(time,floor,bank);
+ const loader=new GLTFLoader(),zones=[];
+ const bark=tile('../cretaceous/assets/bark_brown_02.jpg');bark.repeat.set(1.5,5);
+ const wood=new T.MeshStandardMaterial({map:bark,bumpMap:bark,bumpScale:.095});
+ const trunk=new T.CylinderGeometry(.14,1,1,10,3),branch=boughs();
+ const needles=new T.MeshLambertMaterial({map:tile('assets/needles.webp'),alphaTest:.32,side:T.DoubleSide});
+ const fronds=[crown(true,true),crown(false,true)];
+ const green=breeze(new T.MeshStandardMaterial({vertexColors:true,roughness:.76,side:T.DoubleSide}),time);
+ const plant=(name)=>loader.loadAsync(name+'.glb').then(m=>meshes(m.scene)).catch(e=>{console.warn(name,e);return []});
+ const rocks=plant('assets/rock_moss_set_01'),logs=plant('assets/dead_tree_trunk');
+ const ferns=plant('../cretaceous/assets/fern').then(ms=>ms.map(m=>{breeze(m.material,time);return m}));
+ // Repeat the riverbank in short sections so distant plants can leave the draw list.
+ for(let i=-1;i<=4;i++){
+   const z0=-26*i,far=group(scene),near=group(scene),close=group(scene);
+   zones.push({z:z0-5,far,near,close});
+   const stems=[],canopy=[],trees=[],cycads=[],patches=[[],[],[],[]],stones=[],debris=[],roots=new Garden();
+   const forest=(x,z,h,w)=>{
+     const y=floor(x,z);
+     stems.push([x,y+h*.5-.28,z,[w,h,w],rand(0,TAU),'#948675']);
+     canopy.push([x,y,z,[h*.21,h,h*.21],rand(0,TAU),C('#71956c').lerp(C('#ebdfaa'),rand())]);
+     if(abs(x)<17)for(let j=0;j<6;j++){
+       const a=TAU*j/6+rand(-.2,.2),end=V(x+w*3*cos(a),y-.085,z+w*3*sin(a));
+       roots.stem(V(x,y+w,z),end,.44*w,.035,'#493428','#736643',6);
+     }
+   };
+   for(let j=0;j<32;j++){
+     const z=z0+rand(-18,8);
+     const x=j<17?rand(-23,-6):bank(z)+rand(15,25);
+     forest(x,z,rand(10,23),rand(.21,.72));
+   }
+   const fern=(x,z,s,j)=>patches[j%4].push([x,floor(x,z)-.022,z,s,rand(0,TAU),j%3?'#d5f59b':'#a5d689']);
+   const rock=(x,z,s)=>stones.push([x,floor(x,z)-.05*s,z,s,rand(0,TAU),'#b7be9a']);
+   const palm=(x,z,s,tall)=>(tall?trees:cycads).push([x,floor(x,z)-.035,z,[s,s*rand(.89,1.13),s],rand(0,TAU),rand()>.48?'#e3db9f':'#8ab899']);
+   for(let j=0;j<6;j++){
+     const z=z0+rand(-17,-13),x=rand(3.2,13.4);
+     if(i!==1||j===0)forest(x,z,rand(9,19),rand(.22,.64));
+     if(j<3)palm(x+.54,z+1,rand(1.05,1.95),true);
+   }
+   for(let j=0;j<22;j++){
+     const z=z0+rand(-18,8),x=j<13?rand(-6,-2.35):bank(z)-rand(.5,2.1);
+     if(j%5===0)palm(x,z,rand(.68,1.7),j%2===0);
+     fern(x,z,rand(1.5,4.5),j);
+     if(j%3===0)rock(x,z,rand(.4,1.75));
+   }
+   // Frame each family in its own local coordinates. Keep a window across
+   // the river for the runners and open space directly in front of the nest.
+   const d=[4.5,5.65,8.65,10.8][i]||6;
+   const local=(x,z)=>[.597*(d-z)+.802*x,z0-.802*(d-z)+.597*x];
+   const width=[2.35,3.38,4.35,5.65][i]||3;
+   for(const side of [-1,1]){
+     const [x,z]=local(side*(width+1.7),-2.55);
+     if(x>2&&x<14&&i!==1)forest(x,z,rand(10,17),rand(.27,.56));
+     const [a,b]=local(side*(width+1.02),-1.9);
+     if(a>1.8&&a<14)palm(a,b,i===1?.81:1.53,true);
+     for(let k=0;k<4;k++){
+       const [u,v]=local(side*(width+rand(.1,1.5)),rand(-2.35,-.68));
+       if(u<1.82||u>14)continue;
+       if(k===0)palm(u,v,rand(.55,1.13),false);
+       else rock(u,v,rand(.41,1.35));
+     }
+   }
+   for(let j=0;j<47;j++){
+     const [x,z]=local(rand(-width-1.6,width+1.6),rand(-4.8,-1.72));
+     if(x<1.85||x>14.45)continue;
+     const scale=i===1?.53:i===3?.84:1;
+     if(j%2===0)fern(x,z,rand(1.15,3.24)*scale,j/2);
+     if(j%8===0)rock(x,z,rand(.34,1.33));
+     if(j%14===0)palm(x,z,scale*rand(.48,1.26),false);
+   }
+   if(i===1||i===3){
+     const [x,z]=local(.27,-3.25);debris.push([x,floor(x,z)-.04,z,1.35,-.38,'#ceb984']);
+   }
+   for(let j=0;j<76;j++){
+     const z=z0+rand(-18,8),x=bank(z)-rand(.45,1.4);
+     if(j%7===0)shoots(roots,x,floor(x,z)-.05,z,rand(.37,1.15));
+     if(j%5===0)rock(x,z,rand(.12,.6));
+   }
+   for(let j=0;j<98;j++){
+     const x=rand(1.9,13),z=z0+rand(-18,8);
+     if(j%8===0)rock(x,z,rand(.045,.19));
+     for(let k=0;k<6;k++)roots.blade(V(x,-.006,z),rand(0,TAU),rand(.04,.15),rand(.02,.11),.035,.011,'#3a5122','#abc052',3);
+   }
+   // A belt of younger trees along the opposite shore breaks up the skyline.
+   for(let j=0;j<11;j++){
+     const z=z0-17+j*2.31;
+     const x=bank(z)+15+1.1*cos(j*8),y=floor(x,z),h=7+3*sin(j*5);
+     stems.push([x,y+h*.5-.27,z,[.18,h,.18],j,'#857459']);
+     canopy.push([x,y,z,[h*.29,h,h*.29],j,'#aec180']);
+   }
+   // Fill the gap between stops without narrowing the vehicle corridor.
+   for(let j=0;j<12;j++){
+     const x=2.65+(j*7.67)%11,z=z0-18.4-4*(.5+.5*cos(2.47*j));
+     const h=9+4*sin(j*4.19+i);
+     stems.push([x,h*.5-.28,z,[.29,h,.29],j,'#806953']);
+     canopy.push([x,0,z,[h*.25,h,h*.25],j,'#86a17d']);
+   }
+   scatter(near,close,z0,local,width,i);
+   roots.build(near);
+   batch(far,trunk,wood,stems,true);
+   batch(far,branch,needles,canopy);
+   if(trees.length)batch(near,fronds[0],green,trees,true);
+   if(cycads.length)batch(close,fronds[1],green,cycads,true);
+   ferns.then(ms=>ms.forEach((m,k)=>batch(close,m.geometry,m.material,patches[k],true)));
+   rocks.then(ms=>ms.forEach((m,k)=>{
+     const geo=m.geometry.clone();geo.computeBoundingBox();const box=geo.boundingBox,c=box.getCenter(V()),size=box.getSize(V());
+     geo.translate(-c.x,-box.min.y,-c.z);const s=1/Math.max(size.x,size.z);geo.scale(s,s,s);
+     batch(near,geo,m.material,stones.filter((p,j)=>j%ms.length===k),true);
+   }));
+   if(debris.length)logs.then(ms=>ms.forEach(m=>batch(near,m.geometry,m.material,debris,true)));
+ }
+ // Keep the line of sight open when a visitor steps into a plant bed.
+ // Store original transforms once and restore them on return to the vehicle.
+ const sight=new WeakMap(),matrix=new T.Matrix4();
+ function clearView(m,x,z,target){
+   if(!m.isInstancedMesh)return;
+   let state=sight.get(m);
+   if(!target&&!state)return;
+   const buffer=m.instanceMatrix;
+   if(!state){
+     if(!m.boundingSphere)m.computeBoundingSphere();
+     state={base:buffer.array.slice(),hidden:new Uint8Array(m.count)};
+     sight.set(m,state);
+   }
+   const dx=target?target.x-x:0,dz=target?target.z-z:0;
+   for(let j=0;j<m.count;j++){
+     const at=16*j,px=state.base[at+12]-x,pz=state.base[at+14]-z;
+     const u=Math.min(.84,Math.max(0,(dx*px+dz*pz)/(dx*dx+dz*dz||1)));
+     const hide=Number(!!target && (px*px+pz*pz<3.85 || (px-u*dx)**2+(pz-u*dz)**2<1.22));
+     if(hide===state.hidden[j])continue;
+     state.hidden[j]=hide;
+     matrix.fromArray(state.base,at);
+     if(hide)matrix.elements[13]-=70;
+     m.setMatrixAt(j,matrix);buffer.needsUpdate=true;
+   }
+   if(!target)sight.delete(m);
+ }
+ return (t,x,z,target)=>{
+   for(const zone of zones){
+     const distance=abs(z-zone.z);
+     zone.far.visible=distance<52;zone.near.visible=distance<24;zone.close.visible=distance<19;
+     for(const g of [zone.far,zone.near,zone.close]){
+       for(const m of g.children)clearView(m,x,z,distance<23?target:null);
+     }
+   }
+ };
+}

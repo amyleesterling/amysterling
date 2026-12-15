@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {offerVR} from '../enter.js';
-import {valley} from './valley.js';
-import {createJeep} from './jeep.js';
-import {build,stops} from './families.js';
+import {valley} from './valley.js?v=forest1';
+import {createJeep} from './jeep.js?v=forest1';
+import {build,stops} from './families.js?v=forest1';
 import {cockpit} from './cockpit.js';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -201,7 +201,7 @@ renderer.setAnimationLoop(()=>{
  }
  if(!xr()){camera.position.set(0,0,0);camera.rotation.set(pitch,0,0)}
  veil.position.copy(camera.position);
- weather(t,rig.position.x,rig.position.z);
+ weather(t,rig.position.x,rig.position.z,view==='jeep'?null:target);
  loaded.forEach(o=>{if(o.root.visible)o.tick(t,dt,t-crack)});
  const p=dash.tick()??(!xr()&&hover);
  ring.visible=!!p&&!busy&&!fade;if(p)ring.position.copy(p);
