@@ -20,3 +20,8 @@ header,footer{gap:5px}button,header a{padding:11px 13px;font-size:13px}footer{fl
 @media(max-width:400px){footer button{padding-inline:6px}#back{padding-inline:8px}header{gap:3px}}
 @media(max-width:350px){footer div{margin:0}footer{justify-content:center}header a,header button{padding-inline:6px;font-size:11px}}
 #scale{position:fixed;top:max(72px,12vh);right:3vw;z-index:2;padding:9px 14px}#world{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#moments[hidden]{display:none}
+#moments{gap:5px;margin:0 0 10px}
+#moments button{padding:8px 15px;background:#183c3ccf;border-color:#ffefcf91;color:#fff6de;font-size:13px}
+#moments button:hover,#moments button:focus-visible{background:#fff6de;color:#143531}
+@media(max-height:480px){#moments{position:absolute;right:3vw;bottom:65px}#moments button{padding:6px 10px}}

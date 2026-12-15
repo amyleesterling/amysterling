@@ -2,11 +2,12 @@ import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {offerVR} from '../enter.js';
 import {valley,bank} from './valley.js?v=rain1';
-import {soundscape} from './sound.js?v=coast';
+import {chapters} from './tide.js';
+import {soundscape} from './sound.js?v=tide1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=feet2';
+import {build,stops} from './families.js?v=tide1';
 import {cockpit} from './cockpit.js';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -27,7 +28,7 @@ veil.renderOrder=1000;rig.add(veil);
 let i=0,t=0,crack=Infinity,view='jeep',busy=true,trip=null,fade=null,angle=0,radius=0,pitch=0;
 let instant=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let target=V(),pointer=null,hover=null;
-let coast=false;
+let coast=false,follow=false;
 const cache=[],loaded=[],ground=new T.Plane(V(0,1,0),0),caster=new T.Raycaster();
 const xr=()=>renderer.xr.isPresenting;
 const spec=()=>stops[i];
@@ -48,12 +49,14 @@ function sync(){
  $('#back').disabled=busy||i===0;
  $('#river').textContent=i===3?'Beach':'River';
  $('#baby').textContent=i===3?'Play':'Baby';
+ $('#moments').hidden=!coast;
  $('#hatch').hidden=i!==3;
  $('#hatch').setAttribute('aria-pressed',String(view==='hatch'));
  $('#motion').textContent=instant?'Travel · Instant':'Travel · Drive';
  const list=[['jeep','Jeep'],['baby',i===3?'Play':'Baby'],['side','Side'],['river',i===3?'Beach':'River']];
  for(const [key] of list)$('#'+key).setAttribute('aria-pressed',key===view);
  if(i===3)list.push(['hatch','Hatch']);
+ if(coast)list.push(['call','Call'],['rest','Rest'],['swim','Swim']);
  list.push(['sound',$('#sound').getAttribute('aria-pressed')==='true'?'Mute':'Sound']);
  list.push(['motion',instant?'Instant':'Drive']);
  if(i)list.push(['back','Back']);
@@ -73,7 +76,7 @@ function orbit(){
  aim();
 }
 function place(mode,point){
- clearZoom();view=mode;
+ clearZoom();view=mode;follow=false;
  const {adult,young,distance}=spec(),root=loaded[i].root;
  coast=i===3&&(mode==='river'||(coast&&mode!=='jeep'));
  if(i===3)loaded[i].coast(coast);
@@ -176,6 +179,20 @@ const actions={sound:()=>{
  },next:()=>travel((i+1)%4),back:()=>travel(i-1),motion:()=>{instant=!instant;sync()},
  cycle:()=>jump(view==='jeep'?'baby':view==='baby'?'side':'jeep')};
 for(const id of ['jeep','baby','side','river','hatch'])actions[id]=()=>jump(id);
+function replay(key){
+ place('river');
+ loaded[3].arrive(t-chapters[key]);
+ if(key==='swim'){
+   const root=loaded[3].root;
+   target=root.localToWorld(V(.1,.55,-9.6));
+   rig.position.copy(root.localToWorld(V(0,2.42,3.42)));
+   follow=!xr()&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+   aim();
+ }
+}
+for(const key of Object.keys(chapters))actions[key]=()=>{
+ if(!busy&&!fade&&coast)blink(()=>replay(key));
+};
 const dash=cockpit(renderer,rig,actions,landing,p=>jump('ground',p));
 for(const [id,fn] of Object.entries(actions))if($('#'+id))$('#'+id).onclick=fn;
 $('#help').onclick=()=>$('dialog').showModal();
@@ -195,6 +212,7 @@ function cast(e){
 }
 const clearZoom=gestures(canvas,camera,()=>busy||fade||xr(),{
  start(e){
+ follow=false;
  pointer={x:e.clientX,y:e.clientY,yaw:rig.rotation.y,angle,pitch};hover=null;
 },
  move(e){
@@ -220,7 +238,7 @@ const clearZoom=gestures(canvas,camera,()=>busy||fade||xr(),{
 });
 canvas.onpointerleave=()=>hover=null;
 window.onresize=()=>{if(!xr()){clearZoom();resize()}};resize();
-renderer.xr.addEventListener('sessionstart',()=>{clearZoom();audio.setVisible(true)});
+renderer.xr.addEventListener('sessionstart',()=>{follow=false;clearZoom();audio.setVisible(true)});
 renderer.xr.addEventListener('sessionend',()=>audio.setVisible(onscreen));
 offerVR(renderer,$('#vr'),()=>{resize();if(!busy)place('jeep')});
 let onscreen=true;
@@ -249,9 +267,17 @@ renderer.setAnimationLoop(()=>{
  veil.position.copy(camera.position);
  weather(t,rig.position.x,rig.position.z,view==='jeep'?null:target);
  loaded.forEach(o=>{if(o.root.visible)o.tick(t,dt,t-crack)});
+ if(follow&&coast&&!xr()){
+   const {head,body}=loaded[3].sound;
+   target.copy(body).lerp(head,.69);
+   target.y=Math.max(.55,head.y*.64);
+   const yaw=Math.atan2(rig.position.x-target.x,rig.position.z-target.z);
+   const gap=yaw-rig.rotation.y;
+   rig.rotation.y+=Math.atan2(Math.sin(gap),Math.cos(gap))*(1-Math.exp(-dt*4));
+ }
  const p=dash.tick()??(!xr()&&hover);
  ring.visible=!!p&&!busy&&!fade;if(p)ring.position.copy(p);
- audio.tick(xr()?renderer.xr.getCamera():camera,i,bank,coast);
+ audio.tick(xr()?renderer.xr.getCamera():camera,i,bank,coast?loaded[3].sound:null);
  renderer.render(scene,camera);
 });
 sync();
@@ -263,6 +289,7 @@ get(first).then(()=>{
  if(first===3){
    const mode=new Map([['hatch','hatch'],['beach','river'],['play','baby']]).get(query.get('view'));
    if(mode)place(mode);
+   else if(Object.hasOwn(chapters,query.get('view')))replay(query.get('view'));
  }
 }).catch(e=>{
  console.error(e);status('Could not load the family. ');

@@ -9,7 +9,7 @@ assets = Path(__file__).parent / 'assets'
 # Coordinates in standing heights, measured from the tip of each animal's tail.
 rex = {
     'amber': (1.14,.78,(1.49,.69),(1.61,.74),(1.74,.78),
-              (.445,.22,.056,.365),[(1.21,1.25,1.36),(1.12,.92,.94)]),
+              (.445,.22,.056,.365),[(1.19,1.25,1.36),(1.045,.92,.94)]),
     'cinnamon': (1.05,.76,(1.32,.56),(1.38,.655),(1.415,.745),
                  (.35,.17,.043,.259),[(1.1,1.095,1.17),(1.07,.975,1.024)]),
     'pepper': (.88,.62,(1.09,.55),(1.16,.625),(1.22,.715),
@@ -36,7 +36,8 @@ fits = {
 # In the original fits the middle landmark on bipeds is the visible hock.
 # Add a forward knee under the feathered thigh and a hinge at the toe pads.
 # Values are knee elevation, forward bow from the hip-hock line, toe offset.
-juveniles = {
+articulated = {
+    'amber': (.31,.067,.077),
     'cinnamon': (.245,.049,.074), 'pepper': (.246,.046,.069),
     'honey': (.25,.052,.07), 'chick': (.208,.034,.052),
     'stripe': (.364,.065,.07), 'calf': (None,None,.063)
@@ -66,6 +67,11 @@ def rig(name,fit):
     pos[:,2] -= hip
     attr.update(min=pos.min(0).tolist(),max=pos.max(0).tolist())
     del pos
+    if name=='amber':
+        from jaw import split_lips
+        coords,lower_lip,seam,curve = split_lips(doc,data,hip)
+        x,y,z = coords.T.copy()
+        z += hip
     nodes = doc['nodes']
     assert len(nodes)==1 and nodes[0]['mesh']==0
     nodes[0].update(skin=0,name=name)
@@ -83,7 +89,7 @@ def rig(name,fit):
     upper = joint('UpperNeck',neck,mid)
     skull = joint('Skull',upper,atlas)
     fan = joint('Tail',pelvis,(tail,.56))
-    kneecap,bow,pad = juveniles.get(name,(None,None,None))
+    kneecap,bow,pad = articulated.get(name,(None,None,None))
     per_leg = 3 + int(kneecap is not None) + int(pad is not None)
     weights = np.zeros((len(y),5+per_leg*len(rows)))
     # Keep the entire cranium (including beak, horns and crest) on one transform.
@@ -154,6 +160,12 @@ def rig(name,fit):
         weights = np.pad(weights,((0,0),(0,1)))
         weights[:,tip] = weights[:,fan]*(1-smooth(z,tail*.34,tail*.61))
         weights[:,fan] -= weights[:,tip]
+    if name=='amber':
+        jaw = joint('Jaw',skull,curve[0])
+        nodes[jaw+1]['extras'] = dict(seam=seam,curve=curve)
+        weights = np.pad(weights,((0,0),(0,1)))
+        weights[:,jaw] = weights[:,skull]*smooth(z,1.88,1.94)*lower_lip
+        weights[:,skull] -= weights[:,jaw]
     indices = weights.argsort(axis=1)[:,-4:][:,::-1]
     packed = np.take_along_axis(weights,indices,axis=1)
     assert weights.min()>-1e-5 and np.allclose(packed.sum(1),1)

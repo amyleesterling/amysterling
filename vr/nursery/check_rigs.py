@@ -6,7 +6,7 @@ import numpy as np
 
 folder = Path(__file__).parent / 'assets' / 'rigs'
 models = dict(crest=11, chick=15, runner=11, stripe=15, frill=17, calf=21,
-              amber=12, cinnamon=16, pepper=16, honey=16)
+              amber=17, cinnamon=16, pepper=16, honey=16)
 
 
 def verify(name, count):
@@ -29,7 +29,12 @@ def verify(name, count):
     assert weights.shape == joints.shape and joints.max() < count, name
     names = {doc['nodes'][i]['name'] for i in bones}
     assert {'Skull', 'UpperNeck', 'Tail', 'HindLFoot', 'HindRFoot'} <= names, name
-    if count in (15,16,21):
+    if name=='amber':
+        skull, jaw = [next(i for i in bones if doc['nodes'][i]['name']==key) for key in ('Skull','Jaw')]
+        assert jaw in doc['nodes'][skull]['children']
+        assert len(doc['nodes'][jaw]['extras']['seam'])>100
+        assert len(weights)==doc['accessors'][attrs['POSITION']]['count']
+    if count in (15,16,21) or name=="amber":
         prefixes = ['HindL','HindR'] + (['ForeL','ForeR'] if count==21 else [])
         parts = ['Thigh','Shin'] + ([] if count==21 else ['Hock']) + ['Foot','Toes']
         by_name = {doc['nodes'][i]['name']:i for i in bones}

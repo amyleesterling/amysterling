@@ -1,8 +1,10 @@
+import {tide} from './tide.js';
+import {mouth} from './mouth.js';
 import * as T from 'three';
 import {group,V,shadow,smooth,mix,add,meshes} from '../cretaceous/field.js';
 import {nest} from '../cretaceous/animals.js?v=peek';
-import {gaitFor,padTurn} from './legs.js?v=feet2';
-import {shoreline} from './shore.js';
+import {gaitFor,padTurn} from './legs.js?v=tide1';
+import {shoreline} from './shore.js?v=tide1';
 
 function actor(parent,model,name,height,stride){
  const root=group(parent),skin=model.scene;
@@ -89,6 +91,8 @@ export async function royal(root,load){
  ]);
  soil.colorSpace=T.SRGBColorSpace;soil.wrapS=soil.wrapT=T.RepeatWrapping;
  const mom=actor(root,amber,'Amber',4.05,.65);
+ const speak=mouth(mom.skin);
+ const scene=tide(mom,speak);
  const red=actor(root,cinnamon,'Cinnamon',.98,.53);
  const dark=actor(root,pepper,'Pepper',1.06,.51);
  const [logY,rockY]=playground(root,rocks,wood,red,dark);
@@ -135,18 +139,28 @@ export async function royal(root,load){
      .115*Math.sin(2*t),0,0,null,action);
    return x;
  }
- return {root,coast,settle(t){if(t===undefined)coast(false);start=t??Infinity},arrive(t){start=t},tick(t,dt,sinceCrack){
+ return {root,coast,sound:scene.sound,settle(t){if(t===undefined)coast(false);start=t??Infinity},arrive(t){start=t},tick(t,dt,sinceCrack){
    const age=Math.max(0,t-start);
-   const advance=smooth(age,.78,3.94),remaining=2.16*(1-advance);
-   const yaw=-1.25;
-   mom.root.position.set(.48-Math.sin(yaw)*remaining,0,-1.46-Math.cos(yaw)*remaining);
-   mom.root.rotation.y=yaw;
-   const watch=smooth(age,1.05,3.2)-smooth(age,6.3,8.55);
-   mom.pose(t,.76*watch+.145*Math.sin(.72*t),.14+.12*Math.sin(.89*t),.11*watch,advance,Math.sin(advance*Math.PI),2.16/4.05);
+   let wake;
+   if(onBeach)wake=scene.animate(t,age);
+   else{
+     scene.reset();
+     speak(.72*(smooth(age,3.8,4.4)-smooth(age,4.7,5.53)));
+     const advance=smooth(age,.78,3.94),remaining=2.16*(1-advance);
+     const yaw=-1.25;
+     mom.root.position.set(.48-Math.sin(yaw)*remaining,0,-1.46-Math.cos(yaw)*remaining);
+     mom.root.rotation.y=yaw;
+     const watch=smooth(age,1.05,3.2)-smooth(age,6.3,8.55);
+     mom.pose(t,.76*watch+.145*Math.sin(.72*t),.14+.12*Math.sin(.89*t),.11*watch,advance,Math.sin(advance*Math.PI),2.16/4.05);
+   }
    const x=jump(red,age,.48,1.83,1.7,logY,5.6);
    jump(dark,age,-3.83,-2.59,.42,rockY,7.65);
    fly(t,x+.84+.38*Math.sin(age*2.1),1.39+red.skin.position.y,1.72,1.4*Math.sin(age*1.1));
    hatch(t,Number.isFinite(sinceCrack)?sinceCrack:age-.7);
-   if(onBeach)beach.tick(t);
+   if(onBeach){
+     red.root.getWorldPosition(scene.sound.chick);
+     dark.root.getWorldPosition(scene.sound.pepper);
+     beach.tick(t,wake);
+   }
  }};
 }

@@ -49,7 +49,11 @@ Each stop depicts a separate reconstructed habitat. Colors and family behavior a
 
 [Play](https://amysterling.org/vr/nursery/?stop=4&view=play) brings you close to Cinnamon chasing the dragonfly and jumping onto a log. Pepper hops onto a mossy rock. [Hatch](https://amysterling.org/vr/nursery/?stop=4&view=hatch) replays Honey’s emergence. Choose **Beach** to move the family to the shore, then **Play** or **Hatch** for a close-up. **Jeep** returns to the forest. Down, colors, setting and behavior are artistic interpretations.
 
-[Royal](nursery/royal.js) drives Amber’s 12-joint rig and three 16-joint juvenile rigs, the dragonfly’s four wing pivots, and the timing of the jumps. [Shore](nursery/shore.js) builds the sandy beach with animated breakers, rocks and [CC0 Coast Sand 01](https://polyhaven.com/a/coast_sand_01). Keep the landing surfaces and nest aligned when editing the paths.
+[Royal](nursery/royal.js) drives Amber’s 17-joint rig and three 16-joint juvenile rigs, the dragonfly’s four wing pivots, and the timing of the jumps. [Shore](nursery/shore.js) builds the sandy beach with animated breakers, rocks and [CC0 Coast Sand 01](https://polyhaven.com/a/coast_sand_01). Keep the landing surfaces and nest aligned when editing the paths.
+
+The beach loops every 39 seconds. [Call](https://amysterling.org/vr/nursery/?stop=4&view=call), [Rest](https://amysterling.org/vr/nursery/?stop=4&view=rest) and [Swim](https://amysterling.org/vr/nursery/?stop=4&view=swim) jump into that sequence. Swim has a closer viewpoint. The browser follows Amber until you drag. VR and reduced-motion mode keep a fixed direction. Tap Beach to return to the wide view. The browser needs a gesture for sound. Use headphones to hear where the calls come from.
+
+[jaw.py](nursery/jaw.py) splits the lips on the original Amber mesh when rebuilding with rig.py. [mouth.js](nursery/mouth.js) fits the palate, cheek lining, teeth and tongue to that seam. [tide.js](nursery/tide.js) sets her path and poses. Keep the sand slope in shore.js aligned with her depth calculation. [surf.js](nursery/surf.js) synthesizes the waves, splashes, footfalls and family calls locally. If you retime the beach, adjust the audio cues as well. The swimming stroke, family behavior and voices are speculative.
 
 ## Late Cretaceous landscape
 

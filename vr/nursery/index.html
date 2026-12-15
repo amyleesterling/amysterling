@@ -3,20 +3,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Little Giants · A dinosaur family safari</title>
-<link rel="stylesheet" href="ride.css?v=arrival">
+<link rel="stylesheet" href="ride.css?v=tide1">
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
 <canvas id="world" aria-label="Dinosaur safari. Pinch to zoom. Drag to look around, tap the ground to move or use the viewpoint buttons."></canvas>
 <header><span>Little Giants</span><a href="guide.html">Field guide</a><button id="sound" aria-pressed="false">Sound off</button><button id="help">Help</button><button hidden id="vr">Enter VR</button></header>
 <button id="scale" hidden aria-label="Reset zoom"></button>
 <aside role="status">Finding the first family…</aside>
 <footer>
-<section><small></small><h1></h1><p id="tip"></p></section>
+<section><div id="moments" hidden aria-label="Amber’s beach scenes"><button id="call">Call</button><button id="rest">Rest</button><button id="swim">Swim</button></div><small></small><h1></h1><p id="tip"></p></section>
 <nav aria-label="Viewpoint"><button id="jeep">Jeep</button><button id="baby">Baby</button><button id="side">Side</button><button id="river">River</button><button id="hatch" hidden>Hatch</button></nav>
 <div><button id="back" aria-label="Previous stop">←</button><button id="next">Next stop →</button></div>
 </footer>
 <dialog><form method="dialog"><button>Close</button></form><h2>Little Giants</h2>
 <p>Pinch with two fingers to zoom around a detail, or scroll in the full-page tour. Tap the zoom level to reset. Tap Jeep while seated to replay the family’s arrival scene. At T. rex, choose Play for the dragonfly chase, Hatch to see Honey emerge, or Beach to visit the coast. At Triceratops, tap Baby to replay the nose nuzzle. Drag to look from the Jeep. Tap the ground for a new angle, then drag to orbit the family. Use Jeep to return to your seat. Arrow keys change stops.</p>
-<p>Choose River for a close look at the shallows. Drag to look along the bank. Forest sounds start after your first interaction. Use Sound to mute or restore water, leaves and imagined dinosaur calls. Headphones help you locate each sound.</p>
+<p>Choose River for a close look at the shallows. Drag to look along the bank. On the T. rex beach, choose Call, Rest or Swim to replay a moment with Amber. Sounds start after your first interaction. Use Sound to mute or restore water, leaves and imagined dinosaur calls. Headphones help you locate each sound.</p>
 <p>In VR, point at the dashboard or ground and press the trigger or pinch. Squeeze the grip to change views. The ring shows your landing spot. Stay seated while driving.</p>
 <button id="motion">Travel · Drive</button> <button id="listen">Listen</button>
 <h3></h3><p id="fact"></p><p>Each stop imagines a separate habitat. Colors and family behavior are reconstructions.</p>
@@ -34,5 +34,5 @@
 <a href="https://polyhaven.com/a/dead_tree_trunk">fallen timber</a>.</p>
 <p>New forest models created with OpenAI reference images and Meshy. The beach uses <a href="https://polyhaven.com/a/coast_sand_01">Coast Sand 01</a>. Additional CC0 surfaces from Poly Haven include <a href="https://polyhaven.com/a/mud_forest">forest mud</a> and <a href="https://polyhaven.com/a/river_small_rocks">river gravel</a>. The tracks, mist, insects and sounds are artistic reconstructions.</p>
 </details><p><a href="../" target="_top">Explore more VR worlds ↗</a></p></dialog>
-<script type="module" src="ride.js?v=feet2"></script>
+<script type="module" src="ride.js?v=tide1"></script>
 </html>

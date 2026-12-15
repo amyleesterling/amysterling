@@ -43,7 +43,7 @@ export function gaitFor(model,stride){
        leg.rise=lift*leg.height*.19;
        leg.pitch=.15*lift;
      }
-     if(action){
+     if(action&&!action.adult){
        const left=leg.offset===0;
        const {flight=0,turn=0,direction=0}=action;
        // Alternate planted feet through six small steps. Keep the support
@@ -61,6 +61,16 @@ export function gaitFor(model,stride){
        leg.pitch=lift*.11+tuck*(left ? .19:.37);
        leg.curl=lift*.17+tuck*.31;
      }
+     if(action?.rest){
+       leg.z+=((leg.offset===0?.196:.115)-leg.z)*action.rest;
+     }
+     if(action?.swim){
+       const kick=phase*Math.PI*2+leg.offset*2*Math.PI;
+       leg.z+=action.swim*(-.156+.096*Math.cos(kick)-leg.z);
+       leg.rise+=action.swim*(.127+.057*Math.sin(kick));
+       leg.pitch+=action.swim*(.82-.24*Math.cos(kick));
+       leg.curl+=.22*action.swim;
+     }
      if(hop>0){
        const lift=hop*leg.height;
        leg.rise+=lift*.6;
@@ -77,7 +87,11 @@ export function gaitFor(model,stride){
      // Share compression between knee and hock. Only the diagonal changes
      // length. The three physical segments stay at their bind lengths.
      const shorter=Math.max(0,Math.hypot(l.height,l.reach)-d);
-     const a=l.knee?Math.max(Math.abs(l.femur-l.tibia)+.002,Math.abs(d-b),l.lenA-.42*shorter):l.lenA;
+     let a=l.knee?Math.max(Math.abs(l.femur-l.tibia)+.002,Math.abs(d-b),l.lenA-.42*shorter):l.lenA;
+     if(action?.rest){
+       const folded=Math.hypot(vertical-.032,l.z-Math.sqrt(b*b-.032**2));
+       a+=(Math.max(folded,Math.abs(l.femur-l.tibia)+.006)-a)*action.rest;
+     }
      const hip=aim+l.sign*acos((a*a+d*d-b*b)/(2*a*d));
      const lower=l.v-aim+l.sign*acos((b*b+d*d-a*a)/(2*b*d));
      let upper=l.u-hip,shin=upper;

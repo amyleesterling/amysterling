@@ -1,13 +1,14 @@
+import {surf} from './surf.js';
 import * as T from 'three';
 
 // All sources, including the imagined animal calls, are generated locally.
 export function soundscape(){
- let ctx,master,river,canopy,next=0,trill=0,visible=true,enabled=false;
+ let ctx,master,forest,coast,atSea=false,river,canopy,next=0,trill=0,visible=true,enabled=false;
  const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
  function source(x,y,z,reach){
    const p=ctx.createPanner();
    p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=reach;p.rolloffFactor=1.15;
-   p.setPosition(x,y,z);p.connect(master);return p;
+   p.setPosition(x,y,z);p.connect(forest);return p;
  }
  function bed(out,center,band,level,speed){
    const buf=ctx.createBuffer(1,ctx.sampleRate*7,ctx.sampleRate),samples=buf.getChannelData(0);
@@ -42,9 +43,10 @@ export function soundscape(){
  function init(){
    ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;
    master.connect(ctx.destination);
+   forest=ctx.createGain();forest.connect(master);coast=surf(ctx,master);
    // Diffuse stereo foliage continues even far from the bank.
    for(const side of [-1,1]){
-     const pan=ctx.createStereoPanner();pan.pan.value=.78*side;pan.connect(master);
+     const pan=ctx.createStereoPanner();pan.pan.value=.78*side;pan.connect(forest);
      bed(pan,420+side*53,.83,.075,.066+side*.023);
      bed(pan,3650+side*390,6,.024,.22+side*.067);
    }
@@ -88,11 +90,12 @@ export function soundscape(){
      const l=ctx.listener,z=position.z;
      l.setPosition(position.x,position.y,z);
      l.setOrientation(forward.x,forward.y,forward.z,up.x,up.y,up.z);
-     if(beach){
-       river.setPosition(position.x+1,.1,z-3);canopy.setPosition(position.x-16,4,z+7);
-     }else{
-       river.setPosition(bank(z)+1,.1,z-1.7);canopy.setPosition(-3.8,4,z+1);
+     coast(beach);
+     if(atSea!==!!beach){
+       atSea=!!beach;forest.gain.setTargetAtTime(atSea?0:1,ctx.currentTime,.08);
      }
+     if(beach)return;
+     river.setPosition(bank(z)+1,.1,z-1.7);canopy.setPosition(-3.8,4,z+1);
      if(ctx.currentTime>=trill){chorus(z);trill=ctx.currentTime+1.44+Math.random()*3.13}
      if(ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
    }
