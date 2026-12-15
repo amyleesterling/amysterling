@@ -1,0 +1,131 @@
+"""Build articulated glTF models from the original Meshy exports. Requires NumPy."""
+import json
+import struct
+from pathlib import Path
+import numpy as np
+
+assets = Path(__file__).parent / 'assets'
+# Hip, tail, neck base, middle neck, atlas (z,y), leg y levels, limb z coordinates.
+# Coordinates in standing heights, measured from the tip of each animal's tail.
+fits = {
+    'stripe': (1.38, 1, (1.81,.62),(1.93,.735),(1.97,.876),
+               (.48,.28,.038,.395),[(1.43,1.405,1.57),(1.33,1.10,.97)]),
+    'runner': (1.42,1.09,(1.80,.62),(1.92,.715),(1.94,.896),
+               (.48,.28,.038,.395),[(1.48,1.425,1.54),(1.36,1.17,1.10)]),
+    'chick': (.45,.20,(.59,.585),(.65,.665),(.688,.744),
+              (.30,.153,.03,.22),[(.42,.36,.37),(.485,.48,.52)]),
+    'crest': (.67,.42,(.944,.62),(1.028,.715),(1.07,.791),
+              (.39,.17,.032,.30),[(.60,.52,.475),(.67,.675,.70)]),
+    'calf': (.67,.4,(1.07,.535),(1.15,.56),(1.23,.58),
+             (.375,.18,.047,.30),[(.67,.61,.59),(.72,.68,.69),(1.21,1.22,1.245),(1.31,1.325,1.345)]),
+    'frill': (.86,.56,(1.27,.565),(1.36,.58),(1.45,.59),
+              (.385,.18,.047,.30),[(.78,.78,.78),(.78,.78,.78),(1.405,1.405,1.405),(1.405,1.405,1.405)])
+}
+
+def smooth(x,a,b):
+    t = np.clip((x-a)/(b-a),0,1)
+    return t*t*(3-2*t)
+
+def rig(name,fit):
+    hip,tail,base,mid,atlas,levels,rows = fit
+    top,knee,foot,bottom = levels
+    raw = (assets/(name+'.glb')).read_bytes()
+    length = struct.unpack_from('<I', raw,12)[0]
+    doc = json.loads(raw[20:20+length])
+    data = bytearray(raw[28+length:])
+    prim = doc['meshes'][0]['primitives'][0]['attributes']
+    attr = doc['accessors'][prim['POSITION']]
+    view = doc['bufferViews'][attr['bufferView']]
+    pos = np.ndarray((attr['count'],3),'<f',data,
+                     view.get('byteOffset',0)+attr.get('byteOffset',0),
+                     strides=(view.get('byteStride',12),4))
+    pos -= pos.min(0)
+    pos /= pos[:,1].max()
+    pos[:,0] -= pos[:,0].max()/2
+    x,y,z = pos.T.copy()
+    pos[:,2] -= hip
+    attr.update(min=pos.min(0).tolist(),max=pos.max(0).tolist())
+    del pos
+    nodes = doc['nodes']
+    assert len(nodes)==1 and nodes[0]['mesh']==0
+    nodes[0].update(skin=0,name=name)
+    origins = []
+    def joint(label, parent, zy, side=0):
+        point = np.array([side,zy[1],zy[0]-hip])
+        offset = point-origins[parent] if parent is not None else point
+        if parent is not None:
+            nodes[parent+1].setdefault('children',[]).append(len(nodes))
+        nodes.append(dict(name=label,translation=offset.tolist()))
+        origins.append(point)
+        return len(origins)-1
+    pelvis = joint('Pelvis',None,(hip,top))
+    neck = joint('Neck',pelvis,base)
+    upper = joint('UpperNeck',neck,mid)
+    skull = joint('Skull',upper,atlas)
+    fan = joint('Tail',pelvis,(tail,.56))
+    weights = np.zeros((len(y),5+3*len(rows)))
+    # Keep the entire cranium (including beak, horns and crest) on one transform.
+    if len(rows)==4:
+        s = z+.24*(y-.53)
+        cut = 1.19 if name=='calf' else 1.43
+        a,b,c = [smooth(s,cut-d-.10,cut-d) for d in (.15,.075,0)]
+    else:
+        s = y+.31*(z-base[0])
+        a,b,c = [smooth(s,v+.31*(u-base[0])-w,v+.31*(u-base[0])+w)
+                 for (u,v),w in zip((base,mid,atlas),(.085,.057,.042))]
+        gate = smooth(z,base[0]-.175,base[0]-.048)
+        a,b,c = a*gate,b*gate,c*gate
+        # End blending below the jawline, including the narrow beak tip.
+        threshold = {'stripe':.845,'runner':.868,'crest':.774,'chick':.732}[name]
+        c = smooth(y+.34*(z-atlas[0]),threshold-.066,threshold)*gate
+        b,a = np.maximum(b,c),np.maximum(a,c)
+        # The short-necked chick has a broad skull extending back over its spine.
+        if name=='chick':
+            c = np.maximum(c,smooth(y,.66,.742))
+            b,a = np.maximum(b,c),np.maximum(a,c)
+    weights[:,neck],weights[:,upper],weights[:,skull] = a-b,b-c,c
+    weights[:,fan] = (1-a)*(1-smooth(z,tail-.12,tail+.12))
+    weights[:,pelvis] = 1-a-weights[:,fan]
+    side = np.where((name in ('runner','stripe')) & (y<.32),z<1.346,x>=0)
+    limb = side.astype(int)
+    if len(rows)==4:
+        limb += 2*(z>(.92 if name=='calf' else 1.08))
+    for i,(h,k,f) in enumerate(rows):
+        sel = (limb==i)&(y<bottom)&(z>min(h,k,f)-.24)&(z<max(h,k,f)+.29)
+        lateral = float(np.median(x[sel & (abs(y-knee)<.023)]))
+        label = ('Hind' if i<2 else 'Fore')+('R' if i%2 else 'L')
+        thigh = joint(label+'Thigh',pelvis,(h,top),lateral)
+        shin = joint(label+'Shin',thigh,(k,knee),lateral)
+        toe = joint(label+'Foot',shin,(f,foot),lateral)
+        mix = (1-smooth(y,bottom-.062,bottom))*sel
+        high = smooth(y,knee-.032,knee+.032)
+        low = 1-smooth(y,foot-.013,foot+.022)
+        weights *= 1-mix[:,None]
+        weights[:,thigh],weights[:,shin],weights[:,toe] = mix*high,mix*(1-high-low),mix*low
+    indices = weights.argsort(axis=1)[:,-4:][:,::-1]
+    packed = np.take_along_axis(weights,indices,axis=1)
+    assert weights.min()>-1e-5 and np.allclose(packed.sum(1),1)
+    def append(array,kind,component):
+        data.extend(bytes(-len(data)%4))
+        doc['bufferViews'].append(dict(buffer=0,byteOffset=len(data),byteLength=array.nbytes))
+        data.extend(array.tobytes())
+        doc['accessors'].append(dict(bufferView=len(doc['bufferViews'])-1,componentType=component,
+                                     type=kind,count=len(array)))
+        return len(doc['accessors'])-1
+    prim['JOINTS_0'] = append(indices.astype('u1'),'VEC4',5121)
+    prim['WEIGHTS_0'] = append(packed.astype('<f'),'VEC4',5126)
+    inv = np.tile(np.eye(4,dtype='<f'),(len(origins),1,1))
+    inv[:,3,:3] = -np.array(origins)
+    doc['skins'] = [dict(joints=list(range(1,len(nodes))),skeleton=1,
+                         inverseBindMatrices=append(inv,'MAT4',5126))]
+    doc['scenes'][0]['nodes'].append(1)
+    doc['buffers'][0]['byteLength'] = len(data)
+    js = json.dumps(doc,separators=(',',':')).encode()
+    js += b' '*(-len(js)%4)
+    out = struct.pack('<4sIII4s',b'glTF',2,28+len(js)+len(data),len(js),b'JSON')
+    (assets/'rigs'/(name+'.glb')).write_bytes(out+js+struct.pack('<I4s',len(data),b'BIN\0')+data)
+
+if __name__=='__main__':
+    (assets/'rigs').mkdir(exist_ok=True)
+    for key,fit in fits.items():
+        rig(key,fit)

@@ -6,7 +6,7 @@ import {soundscape} from './sound.js?v=canopy';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=arrival';
+import {build,stops} from './families.js?v=ik1';
 import {cockpit} from './cockpit.js';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -76,9 +76,10 @@ function place(mode,point){
  target=local(0,adult[0]*.43,0);
  if(mode==='jeep')rig.position.set(0,2.12,car.position.z);
  if(mode==='baby'){
-   loaded[i].settle();
-   target=local(x,h*.6,z);
-   rig.position.copy(local(x+.24,h*.93+.12,z+Math.max(1.32,h*2.05)));
+   loaded[i].settle(t);
+   const shift=i===3?-.26:.42;
+   target=local(x+h*shift,h*.57,z);
+   rig.position.copy(local(x+h*shift,h*.93+.12,z+Math.max(1.32,h*(i===2?2.78:2.28))));
  }
  if(mode==='hatch'){
    target=local(-1.24,.52,1.94);rig.position.copy(local(-1.54,1.25,3.65));crack=t;
