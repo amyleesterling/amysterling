@@ -3,7 +3,7 @@ import json
 from html import escape
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-items=[i for i in json.loads((ROOT/'vr/experiences.json').read_text()) if i.get('listed',True)]
+items=[i for i in json.loads((ROOT/'vr/experiences.json').read_text(encoding='utf-8')) if i.get('listed',True)]
 web_items=sorted([i for i in items if i.get('platform','web')=='web'],key=lambda i:i.get('priority',20))
 quest_items=[i for i in items if i.get('platform')=='quest']
 def e(value): return escape(str(value),quote=True)
@@ -22,9 +22,9 @@ def card(item):
 html='''<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Somewhere Else — Playful VR Worlds | Amy Sterling</title>
-<meta name="description" content="Fly with a red-tailed tropicbird in On the Wing or meet 35 animals in First Light, a free 3D safari. Explore browser VR and Quest games.">
+<meta name="description" content="Fly with a tropicbird, explore a safari, or follow a T. rex and hatch a dinosaur egg in Cretaceous. Play free in a browser or VR headset.">
 <link rel="canonical" href="https://amysterling.org/vr/"><meta property="og:title" content="Somewhere Else — Playful VR Worlds"><meta property="og:description" content="Playful worlds to explore and build in. Browser VR and affordable Quest games, selected by Amy Sterling."><meta property="og:url" content="https://amysterling.org/vr/"><meta property="og:type" content="website"><meta name="theme-color" content="#d8f2fa">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="vr.css?v=11"><script src="worlds.js" defer></script><script src="vr.js?v=7" defer></script><script src="scenery.js?v=3" defer></script><link rel="icon" href="/favicon.ico?v=sunshine-1" sizes="16x16 32x32 48x48">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="vr.css?v=12"><script src="worlds.js" defer></script><script src="vr.js?v=7" defer></script><script src="scenery.js?v=3" defer></script><link rel="icon" href="/favicon.ico?v=sunshine-1" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunshine-1" sizes="any">
 </head><body>
 <a class="skip" href="#our-experiences">Skip to our experiences</a>
@@ -37,9 +37,10 @@ html='''<!doctype html><html lang="en"><head>
 <nav class="worlds" aria-label="Choose a wildlife experience">
 <a data-world="sky" href="https://interactive-worlds-two.vercel.app/" aria-current="true">On the Wing</a>
 <a data-world="safari" href="https://interactive-worlds-two.vercel.app/safari/">First Light · Safari</a>
+<a data-world="cretaceous" href="/vr/cretaceous/">Cretaceous · T. rex</a>
 </nav>
 <iframe class="flight-player" title="On the Wing — interactive 3D flight with a red-tailed tropicbird" src="https://interactive-worlds-two.vercel.app/" allow="fullscreen; xr-spatial-tracking; autoplay" allowfullscreen></iframe>
-<div class="studio-caption"><p data-caption="sky">Free 3D flight · Touch, mouse or arrow keys<br>VR · Pinch to fly or pause. Choose Steer myself to turn.</p><p data-caption="safari" hidden>Free 3D safari · 35 species and a field guide<br>VR · Pinch the wheel and push the throttle, or choose Next.</p><a href="#experiences">Browse the collection ↓</a></div>
+<div class="studio-caption"><p data-caption="sky">Free 3D flight · Touch, mouse or arrow keys<br>VR · Pinch to fly or pause. Choose Steer myself to turn.</p><p data-caption="safari" hidden>Free 3D safari · 35 species and a field guide<br>VR · Pinch the wheel and push the throttle, or choose Next.</p><p data-caption="cretaceous" hidden>Follow a T. rex along the river, hatch an egg or call the babies.<br>VR · Use the trigger to choose a spot and the grip to switch views.</p><a href="#experiences">Browse the collection ↓</a></div>
 </div>
 <section class="savanna" aria-labelledby="savanna-title">
 <div><h2 id="savanna-title">The Sunset Safari</h2><p>Join Sophia and Cora for seven story stops and 25 more discoveries.<br>3D browser game · No immersive VR mode.</p></div>
@@ -69,5 +70,5 @@ html='''<!doctype html><html lang="en"><head>
 <section class="about wrap" id="about" aria-labelledby="about-title"><h2 id="about-title">About this selection</h2><details><summary>What “family-minded” means here</summary><p>This is an editorial collection of content ideas, not formal age ratings. The selection includes exploration, friendly creatures, creative building and some quiet visual scenes. Social worlds are marked in their notes; begin with solo modes where available. An adult should preview every world. Motion notes describe the design, not a guarantee of comfort. Several projects are experimental, and older ones are labeled.</p></details><details><summary>What has been checked</summary><p>Reviewed December 13, 2026. The nine browser entries rendered in desktop browsers. Movement was also checked in Enchanted Forest and Stellarium. Creature quests and VR-only interactions were not completed. The six Quest games have released store listings; prices and creator previews were reviewed. <strong>No headset sessions have been tested for this guide.</strong> Sources are linked under Before you go. Several destinations belong to the same creator.</p></details><details><summary>Sources, artwork &amp; the open web</summary><p>Discovery draws on creator portfolios, official project repositories, <a href="https://wolvic.com/en/start/">Wolvic</a>, <a href="https://vrsites.com/">VR Sites</a>, <a href="https://goxr.io/">GoXR</a> and <a href="https://www.nxtwebxr.com/">NXT/WebXR</a>. Creator descriptions take precedence over directory labels.</p><p>Preview images show the actual projects and belong to their credited creators. Browser captures and creator screenshots are labeled. There are no substitute illustrations. The sunlit cover is an illustration created for this guide with image generation. Its gentle animation supports reduced motion and a pause control. Saved favorites remain only in this browser.</p><p>Hello WebXR’s original host has gone offline; <a href="https://vrsites.com/news/hello-webxr-rescued.php">a restored archive</a> exists. Its dark and vertigo rooms make it a better adult-led curiosity than a default first stop. VR Endless Forest includes animal surprises and storm effects, so it was left out.</p></details></section>
 </main><footer><a href="/">Amy Sterling</a><p>Selected by Amy Sterling · December 2026</p><a href="#title">Back to top</a></footer></body></html>'''
 html=html.replace('NEW_COUNT',str(sum(bool(i.get('new')) for i in items))).replace('COUNT',str(len(items))).replace('WEBTOTAL',str(len(web_items))).replace('QUESTTOTAL',str(len(quest_items))).replace('WEBCARDS','\n'.join(card(i) for i in web_items)).replace('QUESTCARDS','\n'.join(card(i) for i in quest_items))
-(ROOT/'vr/index.html').write_text(html)
+(ROOT/'vr/index.html').write_text(html, encoding='utf-8', newline='\n')
 print(f'Built {len(items)} destinations.')

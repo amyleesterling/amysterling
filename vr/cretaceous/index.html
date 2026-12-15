@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102f2c">
+<title>Cretaceous • A T. rex encounter</title>
+<link rel="icon" href="./fern.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./assets/three.module.js"}}</script>
+</head>
+<body>
+<main id="experience" aria-label="Cretaceous. Explore a T. rex family at the river.">
+  <div id="scene"></div>
+  <div id="cover"></div>
+  <header class="controls">
+    <div class="brand"><img src="./fern.svg" alt=""><div><h1>Cretaceous</h1><div class="epoch">Hell Creek · 66 million years ago</div></div></div>
+    <div class="tools">
+      <button id="sound" data-icon="mute" aria-label="Turn sound on" title="Turn sound on"></button>
+      <button id="night" data-icon="moon" aria-label="Watch night fall" title="Watch night fall"></button>
+      <button id="guide" data-icon="book" aria-label="Field guide" title="Field guide"></button>
+      <button id="vr" data-icon="vr"><span>VR</span></button>
+    </div>
+  </header>
+  <div class="side controls">
+    <button id="reset" data-icon="reset" aria-label="Reset view" title="Reset view"></button>
+    <button id="pause" data-icon="pause" aria-label="Pause" title="Pause"></button>
+    <button id="hide" data-icon="frame" aria-label="Hide controls" title="Hide controls"></button>
+  </div>
+  <button id="reveal" data-icon="frame" title="Show controls" aria-label="Show controls" hidden></button>
+  <footer class="controls">
+    <div id="note" aria-live="polite"></div>
+    <div class="actions">
+      <button id="action" class="gold" data-icon="hatch"><span>Hatch an egg</span></button>
+      <div id="gaits" hidden>
+        <button data-mode="roam">Roam</button><button data-mode="idle">Rest</button><button data-mode="walk">Walk</button><button data-mode="run">Run</button><button data-mode="display">Display</button>
+      </div>
+    </div>
+    <nav aria-label="Choose a view">
+      <button data-view="0" data-icon="river" aria-pressed="true"><span>Riverbank</span></button>
+      <button data-view="1" data-icon="rex"><span>T. rex</span></button>
+      <button data-view="2" data-icon="egg"><span>Nest</span></button>
+      <button data-view="3" data-icon="babies"><span>Babies</span></button>
+      <button data-view="4" data-icon="wings"><span>Butterfly</span></button>
+    </nav>
+  </footer>
+  <div id="loading" role="status"><img src="./fern.svg" alt=""><h2>Cretaceous</h2><div class="bar"><div></div></div><span id="status">Following the river…</span><button id="retry" hidden>Try again</button></div>
+</main>
+<dialog id="info" aria-labelledby="title">
+  <div class="head"><h2 id="title">Field guide</h2><button id="close" data-icon="close" aria-label="Close"></button></div>
+  <section id="explore">
+    <p>Try tapping a dinosaur, the nest, or the pink flower. Drag to look around and pinch or scroll to zoom. Use the moon to find fireflies.</p>
+    <p>With a keyboard, press 1–5 to change views, the arrows to look and zoom, Space to pause, and H to hide or show the controls.</p>
+    <h3>At the water’s edge</h3>
+    <p>Imagine the floodplains of western North America near the end of the Cretaceous. Ferns carpet the damp ground. Conifers rise above flowering trees. Look up for gliding pterosaurs.</p>
+    <p>Butterflies were already around by then. The blue and copper pattern here is imagined. So are the eggs, the hatchlings’ colors and calls, and the way this family stays together.</p>
+    <p>The adult is scaled to about 12 metres. Select T. rex to follow it around the bend. Roam lets it stop and look around. Walk and Run keep it moving. Choose Rest to stop it or Display to see it open its jaws.</p>
+  </section>
+  <section id="headset">
+    <h3>Through a headset</h3>
+    <p id="vrNote"></p>
+    <p>Open this experience in a headset browser with immersive WebXR support. If you’re in the gallery, select Open full page first. Select <strong>Enter VR</strong> and allow the immersive session.</p>
+    <p>Point at an animal or the nest and press the trigger. Trigger on empty space to show or hide the menu. Use the grip to switch spots and the thumbstick to turn in 30° steps. Stay in one place and look around.</p>
+  </section>
+  <details id="sources">
+    <summary>Models, credits &amp; reading</summary>
+    <p>Tyrannosaurus rex 3D model by <a href="https://animalanimator.com/free-3d-animated-t-rex-reference/">AnimalAnimator.com</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Scaled, relit and animated along a new riverbank route with additional head and tail movements in this habitat.</p>
+    <p>Public domain models include <a href="https://www.innerscene.com/tools/library/3d-parts/dinosaur-nest-with-8-eggs-3c046ee9">Innerscene’s nest and eggs</a>, Mint’s <a href="https://mint.gg/free-3d-models/baby-tyrannosaurus-rex">baby T. rex</a>, and <a href="https://polyhaven.com/a/fern_02">Poly Haven’s fern</a>. Ground and bark from <a href="https://polyhaven.com/license">Poly Haven</a>.</p>
+    <p>Original tree ferns, cycads, magnolias, hatching egg, wing rig, animation and synthesized sound. Distant landscapes and wing texture made with OpenAI image generation. Built with <a href="./assets/THREE-LICENSE.txt">Three.js</a>.</p>
+    <p>Read about the <a href="https://www.fs.usda.gov/sites/default/files/fs_media/fs_document/Last-of-the-Dinosaurs.pdf">Hell Creek landscape</a> and the <a href="https://www.nature.com/articles/s41559-023-02041-9">early history of butterflies</a>.</p>
+  </details>
+</dialog>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
