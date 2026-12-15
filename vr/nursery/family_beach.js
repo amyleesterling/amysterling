@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,smooth,mix,shadow} from '../cretaceous/field.js';
 import {footwork} from './footwork.js?v=roar1';
-import {steps} from './steps.js?v=roar1';
+import {steps} from './steps.js?v=scale1';
 import {shellBank} from './shells.js?v=quest1';
 
 const {sin,cos,PI}=Math;

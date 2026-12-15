@@ -57,6 +57,14 @@ For a desktop regression test import [check_families.js](check_families.js) from
 - [rig.py](rig.py) fits skeletons from the source meshes in assets. [jaw.py](jaw.py) follows each adult’s lip seam. [theropod.py](theropod.py) measures the legs and weights each arm by surface distance from the fingers. [down.py](down.py) smooths the juveniles and [plumage.js](plumage.js) binds short strands to the skeleton. [legs.js](legs.js) solves limb motion. [reunion.js](reunion.js) stages the Triceratops greeting. Keep the beak weights on the skull below the cheek, as checked by check_rigs.py. [stream.js](stream.js) sets the Stegosaurus paths and timed greeting. The Blender gait follows distance along each curve.
 - [Blender source files](https://github.com/amyleesterling/the-animal-game/tree/other-lives/floodplain-blender/blender) cover Stegosaurus and stops 7–18. See [flood_rig.py](flood_rig.py) and [crossing.js](crossing.js) for export and playback. Siblings can share a mesh with independent skeletons.
 
+## Giant encounters and the tree games
+
+At [stop 12](https://amysterling.org/vr/nursery/?stop=12) the adult Brachiosaurus is 14 m high in the bind pose. In the 30 second Jeep check she reaches about 13.8 m. At [stop 16](https://amysterling.org/vr/nursery/?stop=16) the adult Spinosaurus spans 14.6 m between the snout and tail tips in the bind pose. These are artistic staging choices. They do not assert exact fossil measurements. The enlarged Spinosaurus uses the refit in [flood_rig.py](flood_rig.py) and matching shifted corneas in [irises.js](irises.js). Keep the same eye positions and use a 1536 px texture cap when rebuilding the adult for web.
+
+The Jeep seat, framing and portrait offsets live in [seating.js](seating.js). Use `await import('./check_giants.js')` for shoulder clearance and head positions through the cycle at ten aspect ratios. Room to turn belongs to the glade in [clearing.js](clearing.js).
+
+At [stop 7](https://amysterling.org/vr/nursery/?stop=7) the club connects with a dead conifer at 5.2 seconds. The two halves share a torn edge. [snag.py](snag.py) builds both and [timber.js](timber.js) drives the swing and debris. At [stop 10](https://amysterling.org/vr/nursery/?stop=10) four chicks split into pairs behind a buttress tree. Their paths, hiding places and peek timing are in [peek.js](peek.js). Run `await import('./check_woods.js')` for the two tree interactions. Replay with Jeep.
+
 ## Velociraptor
 
 The 40 fps Blender clips in [raptor_rig.py](raptor_rig.py) include shoulder, elbow and wrist joints on both sides. [flight_feathers.py](flight_feathers.py) adds individually weighted flight feathers to the mother. [down.py](down.py) relaxes the spiky relief on the chicks before skinning. The short down in [plumage.js](plumage.js) moves with the chicks. This is a wing-assisted leap, an imagined behavior. It does not imply Velociraptor could fly.

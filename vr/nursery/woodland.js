@@ -1,11 +1,11 @@
 import {standalone,modelPath} from './quality.js?v=quest1';
-import {rexGlade} from './clearing.js';
-import {route,roadZ} from './route.js';
-import {additions} from './floodplain.js';
+import {largeGlade} from './clearing.js?v=scale1';
+import {route,roadZ,bearing} from './route.js?v=scale1';
+import {additions} from './floodplain.js?v=scale1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {C,V,TAU,group,rand,Garden,meshes,batch} from '../cretaceous/field.js';
-import {understory} from './understory.js?v=quest1';
+import {understory} from './understory.js?v=scale1';
 import {crown} from '../cretaceous/botany.js?v=forest1';
 const {sin,cos,abs}=Math;
 
@@ -75,7 +75,7 @@ export function woodland(scene,floor,bank,tile,time){
    zones.push({z:z0-5,far,near,close});
    const stems=[],canopy=[],trees=[],cycads=[],patches=[[],[],[],[]],stones=[],debris=[],roots=new Garden();
    const forest=(x,z,h,w)=>{
-     if(rexGlade(x,z,w*2.5+1.35))return;
+     if(largeGlade(x,z,w*2.5+1.35))return;
      const y=floor(x,z);
      stems.push([x,y+h*.5-.28,z,[w,h,w],rand(0,TAU),'#948675']);
      canopy.push([x,y,z,[h*.21,h,h*.21],rand(0,TAU),C('#71956c').lerp(C('#ebdfaa'),rand())]);
@@ -89,9 +89,9 @@ export function woodland(scene,floor,bank,tile,time){
      const x=j<17?rand(-23,-6):bank(z)+rand(15,25);
      forest(x,z,rand(10,23),rand(.21,.72));
    }
-   const fern=(x,z,s,j)=>!rexGlade(x,z,s*.45)&&patches[j%4].push([x,floor(x,z)-.022,z,s,rand(0,TAU),j%3?'#d5f59b':'#a5d689']);
-   const rock=(x,z,s)=>(s<.22||!rexGlade(x,z,s*.6))&&stones.push([x,floor(x,z)-.05*s,z,s,rand(0,TAU),'#b7be9a']);
-   const palm=(x,z,s,tall)=>!rexGlade(x,z,s*1.75)&&(tall?trees:cycads).push([x,floor(x,z)-.035,z,[s,s*rand(.89,1.13),s],rand(0,TAU),rand()>.48?'#e3db9f':'#8ab899']);
+   const fern=(x,z,s,j)=>!largeGlade(x,z,s*.45)&&patches[j%4].push([x,floor(x,z)-.022,z,s,rand(0,TAU),j%3?'#d5f59b':'#a5d689']);
+   const rock=(x,z,s)=>(s<.22||!largeGlade(x,z,s*.6))&&stones.push([x,floor(x,z)-.05*s,z,s,rand(0,TAU),'#b7be9a']);
+   const palm=(x,z,s,tall)=>!largeGlade(x,z,s*1.75)&&(tall?trees:cycads).push([x,floor(x,z)-.035,z,[s,s*rand(.89,1.13),s],rand(0,TAU),rand()>.48?'#e3db9f':'#8ab899']);
    for(let j=0;j<6;j++){
      const z=z0+rand(-17,-13),x=rand(3.2,13.4);
      if(i!==1||j===0)forest(x,z,rand(9,19),rand(.22,.64));
@@ -106,7 +106,8 @@ export function woodland(scene,floor,bank,tile,time){
    // Frame each family in its own local coordinates. Keep a window across
    // the river for the runners and open space directly in front of the nest.
    const d=[4.5,5.65,8.65,10.8,4.62][i]||additions[i-5]?.distance||6;
-   const local=(x,z)=>[.597*(d-z)+.802*x,z0-.802*(d-z)+.597*x];
+   const left=sin(bearing(i)),along=cos(bearing(i));
+   const local=(x,z)=>[left*(d-z)+along*x,z0-along*(d-z)+left*x];
    const width=[2.35,3.38,4.35,5.65,2.32][i]||d*.55;
    for(const side of [-1,1]){
      const [x,z]=local(side*(width+1.7),-2.55);
@@ -168,7 +169,7 @@ export function woodland(scene,floor,bank,tile,time){
    // Fill the gap between stops without narrowing the vehicle corridor.
    for(let j=0;j<12;j++){
      const x=2.65+(j*7.67)%11,z=z0-18.4-4*(.5+.5*cos(2.47*j));
-     if(rexGlade(x,z,1.74))continue;
+     if(largeGlade(x,z,1.74))continue;
      const h=9+4*sin(j*4.19+i);
      stems.push([x,h*.5-.28,z,[.29,h,.29],j,'#806953']);
      canopy.push([x,0,z,[h*.25,h,h*.25],j,'#86a17d']);
@@ -176,10 +177,10 @@ export function woodland(scene,floor,bank,tile,time){
    if(i>=0&&i<18){
      const places=[[],[],[]];
      function specimen(k,x,z,h,rotation){
-       if(rexGlade(x,z,h*.52))return;
+       if(largeGlade(x,z,h*.52))return;
        if(x>1.85&&x<14.7||x< -2.25)places[k].push([x,floor(x,z)-.036*h,z,h,rotation,'#f2ebce']);
      }
-     specimen(0,...local(width+.71,-2.96),3.7+i*.24,.46+i);
+     if(![6,9,10].includes(i))specimen(0,...local(width+.71,-2.96),3.7+i*.24,.46+i);
      specimen(0,-3.6,z0-7.4,5.4,-.7);
      specimen(1,...local(-width-.54,-2.54),1.87,-.55);
      specimen(1,...local(width+.37,-1.18),1.27,-1.04);

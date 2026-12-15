@@ -1,19 +1,20 @@
+import {lookHeight,seatHeight,seatYaw,fieldOfView} from './seating.js?v=scale1';
 import {standalone} from './quality.js?v=quest1';
-import {fieldGuide} from './fieldguide.js?v=wing1';
+import {fieldGuide} from './fieldguide.js?v=scale1';
 import {record} from './records.js';
-import {route,slot,roadZ} from './route.js';
+import {route,slot,roadZ} from './route.js?v=scale1';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=door1';
-import {valley,bank} from './valley.js?v=quest1';
-import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=roar1';
-import {chapters} from './tide.js?v=roar1';
-import {soundscape} from './sound.js?v=jeep1';
+import {valley,bank} from './valley.js?v=scale1';
+import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=scale1';
+import {chapters} from './tide.js?v=scale1';
+import {soundscape} from './sound.js?v=scale1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=fold2';
-import {cockpit} from './cockpit.js?v=door1';
+import {build,stops} from './families.js?v=scale1';
+import {cockpit} from './cockpit.js?v=scale1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
@@ -115,9 +116,11 @@ function sync(){
  dash.set(busy?$('aside').textContent:title,busy?[]:list);
 }
 // Give the calf room on the left without pulling back from the adult.
+// For the very low chicks, use the passenger sightline over the open
+// door instead of looking across the empty seat and the rear-view mirror.
+const cabinOffset=stop=>stop===9?-.752:0;
 function jeepYaw(stop){
- const inset=stop===2 ? .24 : stop===3 ? .15 : 0;
- return -.64+inset;
+ return seatYaw(stop,camera.aspect,xr());
 }
 function aim(){
  const d=target.clone().sub(rig.position);
@@ -151,11 +154,9 @@ function place(mode,point){
  const local=(x,y,z)=>root.localToWorld(V(x,y,z));
  const [h,x,z]=young;
  car.visible=mode==='jeep'||mode==='trail';
- car.position.set(0,0,roadZ(i));car.rotation.y=0;
- target=local(0,adult[0]*.43,0);
- if(spec().key==='micro')target=local(0,1.8,0);
- if(spec().key==='brachio')target=local(0,4.58,0);
- if(mode==='jeep')rig.position.set(0,1.93,car.position.z);
+ car.position.set(cabinOffset(i),0,roadZ(i));car.rotation.y=0;
+ target=local(0,lookHeight(spec()),0);
+ if(mode==='jeep')rig.position.set(0,seatHeight,car.position.z);
  if(mode==='baby'){
    if(!coast)loaded[i].settle(t);
    if(spec().key){
@@ -233,9 +234,10 @@ function place(mode,point){
 }
 function resize(){
  if(xr())return;
+ const prior=view==='jeep'&&!trip?jeepYaw(i):0;
  camera.aspect=innerWidth/innerHeight;
- camera.fov=Math.min(93,Math.max(view==='jeep'?47:52,2*Math.atan(.49/camera.aspect)*180/Math.PI));
- if(spec().key==='brachio'&&view==='jeep')camera.fov=Math.max(61,camera.fov);
+ if(view==='jeep'&&!trip)rig.rotation.y+=jeepYaw(i)-prior;
+ camera.fov=fieldOfView(spec().key,camera.aspect,view==='jeep');
  camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
 }
 function blink(fn){fade={start:t,fn}}
@@ -287,9 +289,8 @@ async function travel(k){
      if(view!=='jeep')place('jeep');else clearZoom();
      loaded[k].settle();loaded[k].root.visible=true;
      sync();
-     const {adult,key,distance}=stops[k],scale=loaded[k].root.scale.y;
-     const height=key==='micro'?1.8:key==='brachio'?4.58:adult[0]*.43;
-     const endPitch=Math.atan2(height*scale-1.93,distance)-.044;
+     const {distance}=stops[k],scale=loaded[k].root.scale.y;
+     const endPitch=Math.atan2(lookHeight(stops[k])*scale-seatHeight,distance)-.044;
      trip={start:t,k,pitch,yaw:rig.rotation.y,endPitch};
    }
    if(drive&&view==='jeep')start();else blink(start);
@@ -481,6 +482,7 @@ renderer.setAnimationLoop(()=>{
  if(trip){
    const u=Math.min(1,(t-trip.start)/5.6),f=smooth(u),bend=Math.sin(Math.PI*u)**2;
    rig.position.z=car.position.z=mix(roadZ(i),roadZ(trip.k),f);
+   car.position.x=mix(cabinOffset(i),cabinOffset(trip.k),f);
    if(!xr()){
      // A small suspension movement is confined to the visible hood.
      // Keep the seat steady, particularly in a headset.

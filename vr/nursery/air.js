@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {slot} from './route.js?v=scale1';
 import {dragonfly} from './darner.js';
 import {V,texture,halo,rand} from '../cretaceous/field.js';
 
@@ -35,6 +36,11 @@ export function air(scene,time){
    for(let j=0;j<10;j++){
      const m=new T.Mesh(beam,sunbeam),w=rand(.27,1.21);
      m.position.set(2+j*1.59,0,z-6-5*Math.sin(j*3.69+k));if(j<3)m.position.set(5.3+j*.87,0,z-4.85-(k%5)*1.6);
+     // Put shafts beyond the two tallest silhouettes. At the Jeep
+     // these clearings open to the sky, with shade near the far bank.
+     if(k===slot(11)||k===slot(15)){
+       m.position.z-=13;
+     }
      m.position.addScaledVector(axis,7.1);
      m.quaternion.setFromUnitVectors(V(0,1,0),axis);m.scale.set(w,1,w);
      scene.add(m);shafts.push(m);

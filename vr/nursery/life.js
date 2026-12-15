@@ -1,12 +1,14 @@
+import {curiosity} from './peek.js?v=scale1';
+import {swing} from './timber.js?v=scale1';
 import {perch} from './perch.js';
-import {riverside} from './riverside.js?v=fold2';
+import {riverside} from './riverside.js?v=scale1';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
 
 const {sin,cos,max}=Math;
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
 const pulse=(t,width=1)=>ease(t/(width*.28))*ease((width-t)/(width*.33));
-const periods=[9,8,14,12,8,20,16,17.5,9.5,12,8,15,13,12.5,12.5,13.5,7.5,10];
+const periods=[9,8,14,12,8,20,16,17.5,9.5,24,8,15,13,12.5,12.5,13.5,7.5,10];
 const cues=[
  'Watch the little crest bow and wait for a reply.',
  'Who spots the dragonfly first?',
@@ -14,10 +16,10 @@ const cues=[
  'Listen for the little ones calling Amber.',
  'Watch Pip fold his wings and Sorrel leap over the clearing.',
  'Watch the little swimmers trade splashes.',
- 'Who can swing their tail like Mom?',
+ 'Watch the tail club. Can the calves copy that swing?',
  'Listen for a high call and a deep echo.',
  'Watch for a dragonfly landing on those long fingers.',
- 'Follow the little beaks down the line.',
+ 'Which little beak peeks around the tree first?',
  'Watch the leader slow down to tease the pursuer.',
  'Watch the calf study you and check back with Mom.',
  'Look for a new face in each nest.',
@@ -98,8 +100,11 @@ export function familyLife(scene,i){
          case 4: roll=(j===2?-1:1)*.26*pulse(beat-4,1.42);note+=4;break;
          case 5: pitch=(kid?.18:.29)*b;yaw=.2*sin(.63*age)*a;tail=.16*b;break;
          case 6:{
-           const wag=pulse(beat-11.2,3.2);
-           tail=.4*wag*sin(beat*4.6);yaw=-tail*.59;pitch=.19*wag;note+=11.2;break;
+           swing(age,j,turn);
+           const watch=pulse(cycle-4.8,2.13);
+           pitch=-.13*watch;
+           yaw=kid?-.21*watch:0;
+           note+=4.96;break;
          }
          case 7:{
            const song=pulse(beat-12.6,2.75);
@@ -113,8 +118,11 @@ export function familyLife(scene,i){
            note+=3.73;break;
          }
          case 9:{
-           const peck=beat-7.15-.17*j;
-           pitch=.49*(pulse(peck,.63)+pulse(peck-.83,.57));tail=.22*b;note+=7.15+.17*j;break;
+           if(!ford.active)curiosity(cycle,j,turn);
+           const peck=cycle-15.28-.15*j;
+           pitch=.42*(pulse(peck,.54)+pulse(peck-.57,.43));
+           tail=.16*sin(3.97*beat);
+           note=[8.3,7.5,9.76,8.51,10.33][j];break;
          }
          case 10: yaw=(kid?.27:-.37)*a;roll=.24*b;pitch=-.18*a;tail=.21*b;break;
          case 11: pitch=(kid?.32:.42)*pulse(beat-9.5,3.7);yaw=.17*sin(.53*age);roll=-.21*a;note+=9.5;break;
@@ -193,6 +201,7 @@ export function familyLife(scene,i){
      players[j](t,age,eye);
      if(!j&&perchGame&&!ford.active)perchGame.land(t,age);
    }
+   scene.effect?.(age,voices);
    previous=t;
  };
  return scene;

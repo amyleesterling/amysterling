@@ -1,5 +1,5 @@
 import {record} from './records.js';
-import {slot} from './route.js';
+import {slot} from './route.js?v=scale1';
 
 export function fieldGuide(link,current){
  const card=document.querySelector('#field-card');

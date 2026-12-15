@@ -1,11 +1,12 @@
+import {impacts} from './impacts.js?v=scale1';
 import {canopyCalls} from './canopy.js';
-import {additions} from './floodplain.js';
+import {additions} from './floodplain.js?v=scale1';
 import {surf} from './surf.js?v=roar1';
 import * as T from 'three';
 
 // All sources, including the imagined animal calls, are generated locally.
 export function soundscape(){
- let prev=null,song,rolling,motor,rpm=0;
+ let prev=null,song,foley,rolling,motor,rpm=0;
  let ctx,master,forest,coast,atSea=false,river,canopy,next=0,trill=0,visible=true,enabled=false;
  const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
  function source(x,y,z,reach){
@@ -53,6 +54,7 @@ export function soundscape(){
    const idle=ctx.createGain();idle.gain.value=.056;
    motor.connect(idle).connect(rolling);motor.start();
    song=canopyCalls(ctx,source);
+   foley=impacts(ctx);
    // Diffuse stereo foliage continues even far from the bank.
    for(const side of [-1,1]){
      const pan=ctx.createStereoPanner();pan.pan.value=.78*side;pan.connect(forest);
@@ -65,6 +67,7 @@ export function soundscape(){
  }
  function call(z,i,voice){
    const p=voice?source(voice.pos.x,voice.pos.y,voice.pos.z,6):source((Math.random()>.5?1:-1)*(7+Math.random()*8),1.7,z-9+Math.random()*16,5);
+   if(voice?.sound)return foley(voice.sound,p);
    if(voice){p.disconnect();p.connect(master)}
    const hz=(voice?.pitch??1)*([520,340,103,67,620][i]??additions[i-5].hz)*(.91+Math.random()*.21);
    const duration=voice?(voice.pitch>1?.31:i===7?1.57:.73):(hz>240)?.39:1.94;

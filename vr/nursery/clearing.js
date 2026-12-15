@@ -1,9 +1,30 @@
-import {roadZ} from './route.js';
+import {roadZ} from './route.js?v=scale1';
 
 // Horizontal envelope of Amber's nose, hips and tail over the approach,
 // invitation and idle turns. Apply globally, including neighboring zones.
 // Heights below 20 cm are fine ground cover. Reserve extra width for fronds.
-export function rexGlade(x,z,margin=0){
+export function largeGlade(x,z,margin=0){
+ // Project the Brachiosaurus and calf onto the ground in metres.
+ // Her tail passes over the bank and her head sweeps across the other
+ // side of the clearing. Apply the clearance to neighbouring cells too.
+ const ahead=roadZ(11)-z;
+ if(ahead>-6-margin&&ahead<22+margin){
+   const lateral=.802096*x-.597195*ahead;
+   const depth=.597195*x+.802096*ahead;
+   if(lateral>=-8.8-margin&&lateral<=18+margin&&depth>=9.3-margin&&depth<=18.2+margin)return true;
+   if(Math.abs(lateral)<=5.1+margin&&depth>=5.4-margin&&depth<=11+margin)return true;
+ }
+ // Keep the facing bank and the waders' shared lagoon open from
+ // the tips of the jaws to the moving end of the paddle tail.
+ const lagoon=roadZ(15)-z;
+ if(lagoon>=-4-margin&&lagoon<24+margin){
+   const side=.802096*x-.597195*lagoon;
+   const range=.597195*x+.802096*lagoon;
+   if(side>=-7.9-margin&&side<=11.3+margin&&range>=8.8-margin&&range<=17.6+margin)return true;
+   if(Math.abs(side)<=6.6+margin&&range>4.1-margin&&range<10.3+margin)return true;
+ }
+ // Preserve sightlines around both sides of the hiding tree.
+ if(x>.48-margin&&x<9.2+margin&&Math.abs(roadZ(9)-z-1.75)<5.12+margin)return true;
  const forward=roadZ(3)-z;
  return forward>=4.8-margin&&forward<=15.1+margin&&x>=-1.9-margin&&x<=19.65+margin;
 }

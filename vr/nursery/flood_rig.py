@@ -125,6 +125,26 @@ def rig(name):
         coords[:,0]+=.29 if name=="micro" else .35
     center=(hip+shoulder)*.5 if quad else hip
     coords[:,1]+=center
+    if name=='spino':
+        # Refit the adult to a long trunk and a deep tapering tail.
+        # Keep the toes and the face at their original local proportions.
+        # A rigid translation carries the skull, the eyes and the hands.
+        forward=center-coords[:,1]
+        height=coords[:,2]
+        f=forward-center
+        rear=.605*np.maximum(0,(-f-.048)/.8981)**1.08
+        front=.31*smooth(f,-.05,.462)
+        shoulder_mask=smooth(f,.156,.243)
+        # Blend the original hind legs into the broader pelvis and the
+        # translated forelimbs into the front of the ribcage.
+        attachment=1-smooth(height,.321,.572)
+        change=(front-rear)*(1-attachment)+.31*shoulder_mask*attachment
+        change=np.where(f<-.26,-rear,change)
+        coords[:,1]-=change
+        shoulder+=.31
+        neck=(neck[0]+float(.31*smooth(.34,-.05,.462)),neck[1])
+        atlas=(atlas[0]+.31,atlas[1])
+        tail-=float(.605*((.31-.048)/.8981)**1.08)
     mesh.data.vertices.foreach_set('co',coords.astype('f').ravel())
     mesh.data.update()
     x,y,z=coords[:,0],coords[:,2],center-coords[:,1]

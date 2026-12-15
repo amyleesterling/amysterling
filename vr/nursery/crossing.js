@@ -1,5 +1,7 @@
-import {trail,approach,pursuit} from './trails.js?v=roar1';
+import {hiding,hideaway} from './peek.js?v=scale1';
+import {trail,approach,pursuit} from './trails.js?v=scale1';
 import {footwork} from './footwork.js?v=roar1';
+import {brace,timber} from './timber.js?v=scale1';
 import {streamGame} from './stream.js?v=roar1';
 import * as T from 'three';
 import {group,shadow} from '../cretaceous/field.js';
@@ -93,9 +95,12 @@ export async function crossing(root,load,spec){
  const {key,adult:[height],young:[baby,bx,bz]}=spec;
  const models=await Promise.all([key,key+'kid'].map(k=>load('assets/rigs/'+k)));
  const ticks=[],mixers=[];
+ if(key==='psitta')await hideaway(root,load);
+ const effect=key==='anky'?await timber(root,load):null;
  const wet=['stego','deino','spino','para'].includes(key);
  const level=key==='stego'?.075:key==='spino'?.245:.13;
- if(wet)ticks.push(shallows(root,spec.distance*.76,key==='stego'?1.62:4.85,key==='stego'?bz:.28,level));
+ if(key==='spino')ticks.push(shallows(root,9.73,5.92,.58,level));
+ else if(wet)ticks.push(shallows(root,spec.distance*.76,key==='stego'?1.62:4.85,key==='stego'?bz:.28,level));
  let child=0;
  const fly=key==='micro',chase=key==='pachy';
  function animal(k,h,x,z,yaw,delay=0,steps=3,path=null,player=null){
@@ -105,7 +110,7 @@ export async function crossing(root,load,spec){
    actor.add(model);model.scale.setScalar(h);
    const game=player===null?null:streamGame(player,bz,h,model);
    const stride=(['anky','stego','brachio'].includes(key)?.34:.5)*h;
-   const route=chase?pursuit(k,h):game?game.position:k&&!path?trail(spec,child++,stride):null;
+   const route=key==='psitta'?hiding(child++,h):chase?pursuit(k,h):game?game.position:k&&!path?trail(spec,child++,stride):null;
    const walk=route??(steps?approach(x,z,yaw,steps,stride,delay,k?.91:1.72):null);
    const plant=walk?footwork(model):null;
    const mixer=new T.AnimationMixer(model),clip=animations[0];
@@ -124,7 +129,7 @@ export async function crossing(root,load,spec){
      // The Blender clip supplies head, arms and tail, with a continuous
      // clock so they don't snap when switching from walking to watching.
      mixer.setTime(clip.tracks[0].times[0]+(clipTime%1+1)%1*clip.duration);
-     if(gait)plant(actor,gait);
+     if(gait)plant(actor,gait,key==='anky'&&!k?brace(t):0);
      else if(!fly)for(const [b,bind] of pins)b.quaternion.copy(bind);
      game?.pose();
      if(splash&&gait)splash(gait.phase,gait.motion);
@@ -143,7 +148,11 @@ export async function crossing(root,load,spec){
  }else{
    const line=['psitta','anky','para','spino'].includes(key);
    const big=key==='brachio';
-   animal(0,big?height*.91:height,big?2.24:height*.17,big?-1.54:key==='anky'?-.54:-height*.17,-1.16,0,big||key==='maia'||key==='theri'?0:1);
+   // Stand broadside up the bank. The taller mother's feet are clear
+   // of the calf's lane and her neck reaches over the road-side ferns.
+   if(big)animal(0,height,3.04,-1.69,-1.53,0,0);
+   else if(key==='spino')animal(0,height,-.13,-1.55,-1.34,0,1);
+   else animal(0,height,height*.17,key==='anky'?-.54:-height*.17,key==='anky'?-1.44:-1.16,0,key==='maia'||key==='theri'?0:1);
    if(key==='stego'){
      animal(1,baby,0,bz,0,0,0,null,0);
      animal(1,baby*.934,0,bz,0,0,0,null,1);
@@ -177,7 +186,7 @@ export async function crossing(root,load,spec){
  }
  let start;
  const reset=t=>{start=t};
- return {root,arrive:reset,settle:reset,tick(t){for(const f of ticks)f(start==null?0:t-start)},
+ return {root,effect,arrive:reset,settle:reset,tick(t){for(const f of ticks)f(start==null?0:t-start)},
    dispose(){
      mixers.forEach(m=>m.stopAllAction());
      const resources=new Set();

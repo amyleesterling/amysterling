@@ -1,6 +1,6 @@
-// In the safari console run await import('./check_rex.js?v=fold2'). Test the same
+// In the safari console run await import('./check_rex.js?v=scale1'). Test the same
 // skinned models used for the visit, including the otherwise hidden jaw.
-import {build} from './families.js?v=fold2';
+import {build} from './families.js?v=scale1';
 import {Vector3} from 'three';
 
 const scene=await build(3),{root}=scene;

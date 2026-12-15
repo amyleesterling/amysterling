@@ -16,8 +16,7 @@ const routes={
  anky:[2.52,.89,16,11.6,3.85,-1,-.018],
  para:[3.83,1.18,17.5,12.6,2.87,-1,-.013],
  dilo:[1.62,.65,9.5,6.7,3.01,1,.012],
- psitta:[1.42,.48,12,7.2,2.84,-1,.084],
- brachio:[2.6,1.59,15,9.8,0,-1,0],
+ brachio:[2.83,1.09,15,9.8,0,-1,0],
  theri:[1.96,.89,12.5,6.64,0,1,.035],
  deino:[2.56,.93,12.5,7.35,0,1,0],
  spino:[3.84,1.06,13.5,10.7,3.76,-1,.02],
@@ -27,10 +26,10 @@ export function trail(spec,j,stride){
  const p=routes[spec.key];
  if(!p)return;
  const [w,d,half,duration,gap,side,offset]=p,[h,,z]=spec.young;
- const center=z+({sino:.34,psitta:.26,anky:.97,theri:.18,dilo:.19}[spec.key]??0);
+ const center=z+({sino:.34,anky:.97,theri:.18,dilo:.19}[spec.key]??0);
  const route=course(f=>{
    const a=tau*f;
-   const wave=spec.key==='psitta'?.115:spec.key==='sino'?.091:0;
+   const wave=spec.key==='sino'?.091:0;
    return {x:side*w*sin(a),z:center+d*cos(a)+wave*sin(3*a),
      yaw:atan2(side*w*cos(a),-d*sin(a)+3*wave*cos(3*a))};
  },h);
