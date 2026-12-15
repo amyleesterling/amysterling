@@ -12,6 +12,7 @@ The goal is to feel present with a family of animals. Give the young soft, expre
 | --- | --- |
 | [VR collection](https://amysterling.org/vr/) | [index.html](index.html) and [worlds.js](worlds.js) switch among worlds. Keep the [neuroscience section](https://amysterling.org/vr/#brain) connected to [What Is a Brain?](https://whatisabrain.com/) for more interactives. |
 | [Little Giants](https://amysterling.org/vr/nursery/) | [nursery/](nursery/) contains the four-stop Jeep safari and [illustrated field guide](https://amysterling.org/vr/nursery/guide.html). |
+| [Ancient Egypt](https://amysterling.org/vr/egypt/) | [Sophie’s Time Machine](egypt/README.md) visits Giza in a mix of walkable 3D spaces and interactive stills. |
 | [Moonlit Meadow](https://amysterling.org/vr/unicorn/) | [unicorn/](unicorn/) includes Raspberry Mango and Coco. |
 | [Cretaceous hatchling](https://amysterling.org/vr/cretaceous/) | [cretaceous/](cretaceous/) supplies the standalone encounter, shared Three.js files, T. rex family and nest. |
 | [On the Wing](https://interactive-worlds-two.vercel.app/) | [Interactive Worlds](https://github.com/amyleesterling/interactive-worlds) hosts the red-tailed tropicbird flight and supporting wildlife experiences. |

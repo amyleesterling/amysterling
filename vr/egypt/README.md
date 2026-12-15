@@ -1,0 +1,14 @@
+# A morning at Giza • browser prototype
+Serve the repository root over HTTPS and open /vr/egypt/. All JavaScript, fonts, textures and images are local. No build step or API keys. For embedding in the VR collection, allow xr-spatial-tracking and fullscreen and provide a direct link.
+
+Drag to look, hold the arrow buttons or use WASD to walk. Tap artifacts and photo markers. The dial or the gold button starts the trip. Take the loaf to teleport back to the workbench. On a WebXR headset the grip advances, selecting a floor point moves the rig, and pointing at a modeled object and pulling the trigger reveals its name. Controller support needs physical headset testing.
+
+The virtual rooms are procedural Three.js geometry in world.js. Surfaces use maps from Poly Haven (CC0), procedural contact shading and static shadow maps. The playable build simplifies the plan to the main hall and forecourt. The street and audience hall are interpretations. Four AI-generated scenic views in app.js are stills with detail markers in the browser and large picture panels in VR. People and wildlife in these views are not meshes. The VR route uses the same stops without the browser's popup articles. No recorded narration or saved progress.
+
+## References
+
+- [AERA’s Giza excavations](https://aeraweb.org/projects/lost-city/) and [Building M discussion, pages 12–13](https://aeraweb.org/wp-content/uploads/2022/08/aeragram19_2.pdf#page=12)
+- [MFA Boston, Menkaura and queen](https://collections.mfa.org/objects/230/king-menkaura-mycerinus-and-queen)
+- [Khufu’s pyramid](https://egymonuments.gov.eg/monuments/the-great-pyramid/) and [passages](https://www.nature.com/articles/s41467-023-36351-0/figures/1)
+- [Poly Haven](https://polyhaven.com/textures) CC0 materials. Asset names match the map filenames before the diff or nor_gl suffix.
+- Three.js r180, Noto Sans Egyptian Hieroglyphs, Manrope and Cormorant Garamond. See local license files.

@@ -6,6 +6,9 @@
  function display(key){
    const link=tabs.find(a=>a.dataset.world===key)||tabs[0];
    if(player.src!==link.href)player.src=link.href;
+   if(link.dataset.world==='egypt' && innerWidth<=680){
+     player.scrollIntoView({block:'center',behavior:'instant'});
+   }
    player.title=link.textContent+' — interactive experience';
    open.href=link.href;
    open.setAttribute('aria-label','Open '+link.textContent+' in its own tab');

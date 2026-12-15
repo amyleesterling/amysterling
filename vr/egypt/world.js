@@ -1,0 +1,377 @@
+import * as T from './three.module.min.js'
+import {mergeGeometries} from './merge.js'
+let renderer,scene,cam,rig,controller,mode,advance,inspect,walk=0,yaw=0,pitch=0,drag,then=0,dirty=true,seed=1,blocked=[],limits,items=[],floorY=()=>0,portal,panel
+const PI=Math.PI,rand=()=>((seed=seed*16807%2147483647)/2147483647),cache={},tex=new T.TextureLoader(),keys=new Set(),ray=new T.Raycaster()
+const maps=['white_plaster_rough_01','large_sandstone_blocks','rough_wood','sand_01','clay_plaster','monastery_stone_floor','granite_wall']
+const styles={
+ plaster:[0,0xffe6bf,2],red:[0,0xb34420,2],rock:[1,0xffe4b9,4],stone:[0,0xffdeae,1.7],wood:[2,0x995c39,1.6],cedar:[2,0xf4bf7b,1.8],sand:[3,0xffecca,4],clay:[4,0xff9858,1.2],floor:[5,0xffecd7,3],granite:[6,0xffb294,4],black:[0,0x362d28],blue:[0,0x198b9c],linen:[0,0xffefca],gold:[-1,0xffbd55],kelp:[0,0x536b2c],leaf:[0,0x95a443],berry:[4,0x913915],sky:[-1,0xa8eeff],fire:[-1,0xffd46b]}
+function texture(url,srgb=true){
+ const key=url+'-'+srgb
+ if(!cache[key]){const a=tex.load(url,()=>{dirty=true});a.wrapS=a.wrapT=T.RepeatWrapping;a.anisotropy=4;if(srgb)a.colorSpace=T.SRGBColorSpace;cache[key]=a}return cache[key]
+}
+function mat(k){
+ if(cache[k])return cache[k]
+ let [id,col]=styles[k],src=maps[id]
+ let m=new T.MeshStandardMaterial({color:col,roughness:k==='gold'?.32:.87,metalness:k==='gold'?.47:0,vertexColors:true})
+ if(src){m.map=texture(src+'_diff.jpg');m.normalMap=texture(src+'_nor_gl.jpg',false);m.normalScale.setScalar(['granite','rock','floor'].includes(k)?.68:.35)}
+ if(k==='fire'||k==='sky')m.emissive.set(col).multiplyScalar(2)
+ return cache[k]=m
+}
+let batch={}
+function shape(g,k,x,y,z,rx=0,ry=0,rz=0,box=false){
+ const p=g.attributes.position,u=g.attributes.uv,n=g.attributes.normal,c=[],scale=styles[k][2]||1.5,shade=.89+rand()*.17,off=rand(),off2=rand()
+ for(let i=0;i<p.count;i++){
+ const a=p.getX(i),b=p.getY(i),d=p.getZ(i)
+ if(box)u.setXY(i,(Math.abs(n.getX(i))>.5?d:a)/scale+off,(Math.abs(n.getY(i))>.5?d:b)/scale+off2)
+ let v=shade*(y+b<.07&&Math.abs(n.getY(i))<.5?.57:1)
+ c.push(v,v,v)
+ }
+ g.setAttribute('color',new T.Float32BufferAttribute(c,3))
+ g.rotateX(rx);g.rotateZ(rz);g.rotateY(ry);g.translate(x,y,z)
+ ;(batch[k]??=[]).push(g)
+}
+function box(k,x,y,z,w,h,d,ry=0,rx=0,rz=0){shape(new T.BoxGeometry(w,h,d),k,x,y,z,rx,ry,rz,true)}
+function oval(k,x,y,z,a,b,c,ry=0,rz=0){shape(new T.SphereGeometry(1,18,12).scale(a,b,c),k,x,y,z,0,ry,rz)}
+function rod(k,x,y,z,r,h,t=r){shape(new T.CylinderGeometry(t,r,h,24),k,x,y,z)}
+function ring(k,x,y,z,r,b,vertical=false){shape(new T.TorusGeometry(r,b,8,48),k,x,y,z,vertical?0:PI/2)}
+function block(x,z,w,d){blocked.push([x-w/2-.21,x+w/2+.21,z-d/2-.21,z+d/2+.21])}
+const floors=[]
+function ao(x,y,z,w,d){
+ if(!cache.ao){
+ let canvas=document.createElement('canvas');canvas.width=canvas.height=128
+ let ctx=canvas.getContext('2d'),gr=ctx.createRadialGradient(64,64,0,64,64,64)
+ gr.addColorStop(0,'#160800df');gr.addColorStop(.38,'#19090089');gr.addColorStop(1,'#23090000');ctx.fillStyle=gr;ctx.fillRect(0,0,128,128)
+ cache.ao=new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),transparent:true,depthWrite:false})
+ }
+ floors.push(new T.PlaneGeometry(w,d).rotateX(-PI/2).translate(x,y+.006,z))
+}
+function bake(){
+ for(let [k,list] of Object.entries(batch)){
+ let mesh=new T.Mesh(mergeGeometries(list),mat(k));mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh)
+ }
+ if(floors.length)scene.add(new T.Mesh(mergeGeometries(floors),cache.ao))
+ batch={};floors.length=0
+}
+function pick(x,y,z,w,h,d,title,desc,fn){
+ const obj=new T.Mesh(new T.BoxGeometry(w,h,d),cache.hit??=new T.MeshBasicMaterial({visible:false}))
+ obj.position.set(x,y,z);obj.userData={title,desc,fn};scene.add(obj);items.push(obj)
+}
+function light(x,y,z,p,d=10,col=0xffb963){let l=new T.PointLight(col,p,d);l.position.set(x,y,z);scene.add(l)}
+function sunny(){
+ scene.background=new T.Color(0xa6cbe0);scene.fog=new T.FogExp2(0xffe2bd,.012)
+ const l=new T.DirectionalLight(0xffe5bf,4.3);l.position.set(9,18,-4);l.target.position.set(0,0,-13);scene.add(l,l.target)
+ l.castShadow=true;Object.assign(l.shadow.camera,{left:-20,right:20,bottom:-20,top:20,near:.1,far:60})
+ l.shadow.mapSize.set(2048,2048);l.shadow.bias=-.00027;l.shadow.normalBias=.024;l.shadow.radius=3
+ scene.add(new T.HemisphereLight(0xfff7e5,0xf7be93,1.65))
+}
+function pot(x,y,z,h,type=0){
+ const k=['clay','stone','blue','red','cedar','gold'][type],r=h*(type===4?.67:.34)
+ const pts=type===4?[[0,0],[.74,0],[1,.93],[1,1],[.91,1],[.71,.08],[0,.08]]:[[0,0],[.46,0],[.63,.06],[.89,.27],[1,.51],[.98,.64],[.87,.73],[.52,.85],[.48,.93],[.61,.95],[.61,1],[.44,1],[.39,.84],[.8,.68],[.88,.49],[.42,.09],[0,.09]]
+ shape(new T.LatheGeometry(pts.map(([a,b])=>new T.Vector2(a*r,b*h)),32),k,x,y,z)
+ if(type===4){for(let i=0;i<12;i++)ring('cedar',x,y+h*(.1+i*.08),z,r*(.77+i*.022),h*.033)}
+ else{
+ ring(k,x,y+h*.99,z,r*.092+r*.49,h*.026)
+ if(type!==1)for(let i of [.52,.57,.62])ring(i===.57?'black':type?'gold':'linen',x,y+h*i,z,r*(i===.62?.983:1),h*.014)
+ rod('black',x,y+h*.82,z,r*.49,.01)
+ }
+ ao(x,y,z,3*r,3*r)
+ if(!y)block(x,z,r*1.45,r*1.45)
+ pick(x,y+h/2,z,r*2,h,r*2,['Storage jar','Calcite jar','Blue vessel','Red ware','Reed basket','Gilded cup'][type],['Clay from the Nile valley could be shaped and fired into storage vessels. Some jars were closed with mud seals.','Polished calcite lets a little light through its walls. Craftspeople shaped these jars with stone tools.','Blue-green Egyptian faience gets its shining surface from a glaze. This imagined vessel borrows that color.','Iron-rich clay can turn a warm red during firing. Potters also used fine clay coatings called slips.','Reeds and grasses could be coiled and bound to make light containers for carrying food.','Gold could be hammered into thin sheets to cover a wooden object.'][type])
+}
+function table(x,z,w=1.9){
+ box('wood',x,.8,z,w,.1,.85);for(let a of [-1,1])for(let b of [-1,1])box('wood',x+a*(w/2-.1),.38,z+b*.32,.085,.77,.085)
+ block(x,z,w,.85);ao(x,0,z,w*1.7,1.75)
+}
+function food(x,y,z,dates){
+ pot(x,y,z,.47,4)
+ for(let i=0;i<(dates?64:15);i++){
+ let a=rand()*6.28,b=Math.sqrt(rand())*.255
+ oval(dates?'berry':'cedar',x+Math.sin(a)*b,y+.43+(.26-b)*.55+rand()*.055,z+Math.cos(a)*b,dates?.038:.11,dates?.036:.05,dates?.058:.115,a,a*.4)
+ }
+ pick(x,y+.48,z,.62,.25,.62,dates?'Dates':'Bread basket',dates?'Dates could be eaten fresh or dried and stored. Their sweetness made them useful in baking.':'Bread made from emmer wheat was a staple at Giza. Grinding the grain into flour was hard work.')
+}
+function chest(x,z){
+ box('wood',x,.34,z,1.14,.66,.69);box('red',x,.71,z,1.2,.09,.74)
+ for(let a of [-.46,0,.46]){box('gold',x+a,.37,z+.35,.052,.7,.022);box('gold',x+a,.76,z,.052,.014,.72)}
+ for(let i=0;i<9;i++)box(i%2?'blue':'gold',x-.4+i*.1,.51,z+.35,.085,.07,.025)
+ block(x,z,1.15,.73);ao(x,0,z,1.8,1.35);pick(x,.36,z,1.2,.8,.8,'Painted chest','Wood was valuable. Joinery, paint and gilding transformed a simple storage box into a royal possession.')
+}
+function scribe(x,z){
+ table(x,z,2.4);box('linen',x-.18,.86,z,.85,.01,.48)
+ for(let a of [-.6,.24])box('stone',x+a,.9,z,.08,.09,.5)
+ box('cedar',x+.61,.89,z,.24,.055,.56);rod('black',x+.61,.92,z-.14,.07,.022);rod('red',x+.61,.92,z+.06,.07,.022)
+ for(let i=0;i<4;i++)box('wood',x+.82+i*.046,.89,z,.012,.014,.45,i*.07)
+ for(let i=0;i<7;i++)for(let j=0;j<9;j++)box(j?'black':'red',x-.48+j*.072,.87,z-.17+i*.052,.025+rand()*.028,.005,.01)
+ pot(x-.94,.85,z,.28,2)
+ pick(x+.73,.94,z,.62,.25,.68,'Scribe’s palette','One well holds black ink made with soot. The other holds red ochre for important words and headings.')
+ pick(x-.17,.93,z,.93,.2,.52,'Papyrus roll','Thin strips from the stem of the papyrus plant were layered, pressed and dried to form a writing surface.')
+}
+function lamp(x,y,z){
+ rod('black',x,y+.52,z,.093,1.04,.055);rod('gold',x,y+.12,z,.18,.08,.1);rod('gold',x,y+1.06,z,.09,.15,.23)
+ oval('fire',x,y+1.22,z,.05,.14,.05);light(x,y+1.4,z,6,4);ao(x,y,z,.75,.75)
+ pick(x,y+.67,z,.44,1.4,.44,'Light in the dark','These lamps are visitor lighting for the time machine. The pyramid did not have windows to light the way.')
+}
+function gallery(){
+ const a=Math.atan(.5),len=46.7,h=len*Math.sin(a),d=len*Math.cos(a)
+ limits=[-.29,.29,-d+.6,-.6];floorY=z=>-z*.5
+ box('stone',0,h/2-.16,-d/2,2.15,.32,len,0,a)
+ for(let s of [-1,1]){
+ box('rock',s*.8,h/2+.25,-d/2,.56,.59,len,0,a)
+ for(let j=0;j<8;j++){
+ let bottom=j===0?0:2.3+(j-1)*.9,th=j===0?2.3:.9
+ box('rock',s*(1.33-j*.078),h/2+bottom+th/2,-d/2,.56,th*1.13,len,0,a)
+ }
+ }
+ box('rock',0,h/2+8.74,-d/2,2,.36,len,0,a)
+ box('rock',0,4,.12,3,10,.29);box('rock',0,h+4,-d,3,10,.25)
+ for(let j=0;j<6;j++){let z=-4-j*7;lamp(.76*(j%2?1:-1),-z*.5+.55,z)}
+ light(0,3,-2,14);light(0,8,-8,24);pitch=.43
+}
+function king(){
+ limits=[-4.86,4.86,-2.26,2.26]
+ for(let s of [-1,1]){
+ box('granite',s*5.5,2.9,0,.5,5.8,5.3);box('granite',0,2.9,s*2.85,11,5.8,.5)
+ }
+ box('floor',0,-.12,0,11,.24,5.4);for(let j=0;j<9;j++)box('granite',j*1.17-4.68,6,0,1.16,.4,5.6)
+ for(let a of [-1,1]){
+ box('granite',-3.85+a*.42,.53,0,.14,1.06,2.28);box('granite',-3.85,.53,a*1.06,.8,1.06,.16)
+ lamp(-3.25,0,a*1.84)
+ }
+ box('black',-3.85,.09,0,.86,.18,2.08);block(-3.85,0,1,2.28);ao(-3.85,0,0,2,3.7)
+ pick(-3.85,.6,0,1.05,1.2,2.3,'Khufu’s coffer','A granite chest still stands at the west end of the chamber. No mummy of Khufu was found in it.')
+ for(let i=0;i<2;i++){
+ let x=-1.7+i*1.22,z=-2.04
+ box('black',x,.13,z,.87,.26,.8);box('sky',x,.265,z,.82,.012,.75)
+ oval('linen',x,1.89,z,.158,.2,.178)
+ for(let j=0;j<28;j++){let r=.13+.13*Math.sin(j/28*2.35);oval('linen',x,.32+j*.051,z,r,.079,r*.82,0,Math.sin(j)*.065)}
+ for(let j of [10,20,21])oval('gold',x,.32+j*.051,z,.26,.043,.215)
+ block(x,z,.85,.78);pick(x,1.14,z,.65,2.04,.58,'Linen mummy model','This is a time-machine reconstruction of a wrapped burial. These two models were never found in this chamber.')
+ }
+ light(-1,2,-1.39,9,5,0x9bdcff);light(2,2,1,19)
+ panelText('𓏏   𓈖   𓇳   𓋹',-1.1,2.59,-2.53,2.6,.59,true)
+ pick(-1.1,2.59,-2.5,2.65,.6,.1,'Projected signs','The first sign is a loaf of bread. This is a projected sign chart. Khufu’s chamber walls were left plain.')
+}
+function palm(x,z){
+ const h=4.2+rand()*2.55
+ rod('wood',x,h/2,z,.24,h,.15)
+ for(let j=0;j<24;j++)rod('cedar',x,h-.065*j,z,.145,.085,.24-j*.002)
+ // Curved midribs and opposite leaflets
+ for(let i=0;i<21;i++){
+ let a=i*2.4,r=2.6+rand()*1.2,q=i%5*.85+1.2
+ const P=(t,u=0,v=0)=>new T.Vector3(x+Math.sin(a)*r*t+Math.cos(a)*u,h+q*t-3.3*t*t+v,z+Math.cos(a)*r*t-Math.sin(a)*u)
+ const color=i%3?'kelp':'leaf'
+ let pts=Array.from({length:10},(_,j)=>P(j/9))
+ shape(new T.TubeGeometry(new T.CatmullRomCurve3(pts),12,.024,4),color,0,0,0)
+ const geo=new T.BufferGeometry(),pos=[],uv=[],idx=[]
+ for(let j=0;j<27;j++)for(let side of [-1,1]){
+ const t=j/27,b=side*(.05+Math.sin((.16+.84*t)*PI)*(.38+rand()*.2)),k=pos.length/3
+ for(let point of [P(t),P(t+.05),P(t+.135,b,-Math.abs(b)*.58),P(t+.125,b,-Math.abs(b)*.59)])pos.push(...point.toArray())
+ idx.push(k,k+1,k+2,k,k+2,k+3);uv.push(0,0,0,1,1,1,1,0)
+ }
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals()
+ mat(color).side=T.DoubleSide;shape(geo,color,0,0,0)
+ }
+}
+function court(){
+ sunny();limits=[-5.45,5.45,-29.2,-1]
+ box('sand',0,-.17,-14,110,.28,110);box('floor',0,-.12,-15,12,.24,30)
+ const wall=(x,z,w,d)=>{
+ box('red',x,.44,z,w,.88,d);box('black',x,.92,z,w,.075,d);box('plaster',x,2.49,z,w,3.03,d);block(x,z,w,d)
+ }
+ for(let s of [-1,1]){
+ wall(s*6,-12,.6,12);wall(s*5,-24,.6,12);wall(s*5.5,-18,1,.6);wall(s*2.55,-3,.55,6);wall(s*4.06,-6,3.55,.6)
+ for(let j=0;j<7;j++)wall(s*5.64,-7-j*1.55,.32,.49)
+ for(let z of [-18.4,-22.4,-26.4]){
+ let x=s*3;box('stone',x,.23,z,.72,.46,.72);box('wood',x,2.15,z,.44,3.5,.44);block(x,z,.68,.68)
+ for(let y of [.53,.68,3.32,3.47])box('gold',x,y,z,.46,.065,.46)
+ ao(x,0,z,2.7,2.7)
+ }
+ box('wood',s*3,3.8,-24,.55,.3,12)
+ palm(s*7,-14);palm(s*8,-8)
+ table(s*3.84,-15.3);for(let j=0;j<4;j++)pot(s*3.84-.72+j*.46,.85,-15.3,.33+rand()*.33,j)
+ for(let j=0;j<6;j++)pot(s*(4.05+rand()*.9),0,-7.3-j*1.19,.62+rand()*.58,j%4)
+ for(let j=0;j<4;j++)pot(s*4,0,-20-j*2,.86,j)
+ chest(s*2,-26.8);lamp(s*1.48,.2,-27.1)
+ }
+ wall(0,-30,10,.6);wall(0,0,6,.55)
+ box('wood',0,4,-3,6,.24,6);box('wood',0,3.8,-6,11.8,.34,.36)
+ for(let j=0;j<27;j++)box('cedar',0,4,-18-j*.455,10.5,.19,.365)
+ box('stone',0,.1,-28.2,4,.2,2.6);block(0,-28.2,4,2.6)
+ box('wood',0,.52,-28.2,.98,.64,.8);box('wood',0,1.17,-28.57,1.05,1.1,.12)
+ for(let s of [-1,1]){box('gold',s*.47,1.02,-28.2,.09,.09,.85);rod('gold',s*.47,.72,-27.82,.06,.72);oval('gold',s*.47,1.12,-27.82,.11,.1,.13)}
+ box('red',0,.864,-28.14,.83,.07,.68);box('gold',0,1.72,-28.57,1.05,.06,.14)
+ pick(0,1,-28.2,1.24,1.8,1.1,'Royal throne','This reconstructed audience hall borrows the seated pose of Khafre for Menkaure. The exact palace layout is unknown.')
+ scribe(2.52,-12);chest(-3.3,-12);food(-2.3,0,-12,true)
+ for(let j=0;j<3;j++)food(-2+j*.77,0,-19,j===1)
+ box('red',0,.01,-22,2.3,.02,9)
+ for(let s of [-1,1])for(let j=0;j<3;j++)box(j===1?'black':'cedar',s*(.92+.072*j),.026,-22,.06,.01,9)
+ table(2.9,-8);for(let i=0;i<3;i++)pot(2.2+.69*i,.85,-8,.68,i+1)
+ table(-3.16,-8);box('cedar',-3,.89,-8,.56,.08,.27);rod('wood',-3,1.037,-8,.07,.25)
+ for(let a=-3;a<=3;a++)box('cedar',-3+a*.08,1.17+a*a*.012,-8,.088,.07,.22,0,0,.28*a)
+ pick(-3,1.1,-8,.65,.5,.35,'Wooden headrest','A curved support cradled the head during sleep. Some headrests were beautifully carved.')
+}
+function market(){
+ sunny();limits=[-3.55,3.55,-23,-1]
+ box('sand',0,-.16,-14,240,.32,240)
+ shape(new T.ConeGeometry(40,40,4).rotateY(PI/4),'stone',-2,19,-88)
+ for(let s of [-1,1]){
+ for(let i=0;i<7;i++){
+ let z=-i*5,h=3+rand()*3
+ box('plaster',6*s,h/2,z,4,h,4.95)
+ box('red',3.99*s,.28,z,.1,.55,5)
+ box('wood',3.94*s,1,z, .15,2,1.07)
+ for(let j=0;j<5;j++)box('wood',3.9*s,h-.46,z-2+j,.58,.17,.17)
+ }
+ for(let i=0;i<4;i++){
+ let z=-4-i*5.25
+ for(let a of [-1,1]){
+ rod('wood',1.75*s,1.52,z+a*1.78,.074,3.04);block(1.75*s,z+a*1.78,.14,.14)
+ }
+ for(let j=0;j<17;j++)box(j%4===0?(i%2?'red':'blue'):'linen',2.76*s,3.05,z-1.8+j*.225,2.7,.046,.226,0,0,.19*s)
+ table(2.4*s,z,1.7)
+ if(i===0&&s===1)for(let j=0;j<5;j++)box(j%2?'linen':'stone',2.5,.9+j*.1,z,.83,.096,.54,j*.08)
+ else if(i%2)food(2.42*s,.85,z,s===1)
+ else for(let j=0;j<3;j++)pot(2.4*s-.56+j*.55,.85,z,.4+rand()*.36,j)
+ pot(s*2.6,0,z+1,.79,i)
+ if(i===2)chest(s*2.58,z-1.05)
+ }
+ palm(3*s,-25);palm(7*s,-28)
+ }
+ pick(2.5,1.13,-4,1,.54,.67,'Folded linen','Linen came in different grades. Fine cloth could be given as a reward for work.')
+ food(1.8,0,-7.2,true);food(-1.75,0,-6.5,false)
+}
+function panelText(text,x,y,z,w,h,sign=false){
+ const cv=document.createElement('canvas');cv.width=1024;cv.height=224;let ctx=cv.getContext('2d')
+ ctx.fillStyle='#14222a';ctx.fillRect(0,0,1024,224);ctx.strokeStyle='#d9ac56';ctx.lineWidth=6;ctx.strokeRect(8,8,1008,208)
+ ctx.fillStyle='#ffdb94';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=sign?'125px Glyph':'600 60px Sans';ctx.fillText(text,512,112,949)
+ const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace
+ const obj=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}));obj.position.set(x,y,z);scene.add(obj);return obj
+}
+function station(end){
+ limits=[-2.6,2.6,-5.6,-.42]
+ for(let s of [-1,1]){
+ box('wood',3*s,1.95,-3,.3,4,7);box('black',0,1.95,-3+s*3.2,6,4,.3)
+ for(let j=0;j<7;j++)box('gold',s*2.68,1.98,-j,.07,4,.06)
+ for(let j=0;j<3;j++){
+ box('cedar',2.55*s,.68+j*.9,-4,.63,.08,3.6)
+ for(let i=0;i<5;i++)pot(2.53*s,.72+j*.9,-2.64-i*.67,.37+rand()*.4,(j+i)%6)
+ }
+ block(s*2.6,-4,.75,3.6);light(s*2,2.8,-3.3,9)
+ }
+ box('floor',0,-.1,-3,6,.2,7);box('wood',0,4,-3,6,.2,7)
+ ring('gold',0,2,-5.81,1.77,.11,true);ring('sky',0,2,-5.8,1.62,.021,true)
+ const disk=new T.CircleGeometry(1.6,96),uv=disk.attributes.uv
+ for(let i=0;i<uv.count;i++)uv.setX(i,.32+.56*uv.getX(i))
+ portal=new T.Mesh(disk,new T.MeshBasicMaterial({map:texture('sphinx.webp')}));portal.position.set(0,2,-5.83);scene.add(portal)
+ table(0,-3.13,3.2);chest(1.52,-4.7)
+ for(let i=0;i<3;i++)ring(i===1?'blue':'gold',0,1.17,-3.06,.27+i*.057,.047,true)
+ oval('fire',0,1.17,-3.06,.22,.22,.09)
+ for(let j=0;j<12;j++){let a=j*PI/6;oval('sky',Math.sin(a)*.39,1.17+Math.cos(a)*.39,-3,.023,.023,.023)}
+ light(0,1.48,-2.45,5,4);light(0,2.46,-5,12,5,0x66deff)
+ if(end){food(.98,.85,-3.17,false);oval('cedar',.68,.965,-2.85,.22,.1,.18)}else pot(1,.85,-3.18,.68,2)
+ pot(-1.21,.85,-3.18,.71,5);pot(-.82,.85,-3,.39)
+ pick(0,1.25,-3,1,1,.3,'Sun dial','',advance)
+ panelText(end?'MAKER STATION':'GIZA   /   2500 BCE',0,.67,-2.68,1.15,.25)
+}
+function resize(){
+ cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.85?79:66;cam.updateProjectionMatrix()
+ renderer.setSize(innerWidth,innerHeight);dirty=true
+}
+function choose(){
+ const hits=ray.intersectObjects(items,false)
+ if(hits.length){
+ const {fn,title,desc}=hits[0].object.userData
+ if(fn)fn()
+ else if(inVR()){
+ if(panel){scene.remove(panel);panel.geometry.dispose();panel.material.map.dispose();panel.material.dispose()}
+ panel=panelText(title,rig.position.x,rig.position.y+1.65,rig.position.z-1.35,1.2,.26)
+ }else inspect(title,desc,'Artifact guide')
+ return
+ }
+ if(inVR()){
+ let d=ray.ray.direction
+ if(mode==='photo')advance();else if(d.y<-.28)travel(-d.x/d.y*1.5,-d.z/d.y*1.5)
+ else advance()
+ }
+}
+function init(){
+ renderer=new T.WebGLRenderer({antialias:true,alpha:false})
+ renderer.xr.enabled=true;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.55))
+ const canvas=renderer.domElement;document.getElementById('stage').append(canvas)
+ cam=new T.PerspectiveCamera(65,1,.025,240);rig=new T.Group();rig.add(cam)
+ resize();window.addEventListener('resize',resize)
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]}
+ canvas.onpointermove=e=>{
+ if(!drag)return
+ yaw=drag[2]-(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(drag[3]-(e.clientY-drag[1])*.005,-1.35,1.35);dirty=true
+ }
+ canvas.onpointerup=e=>{
+ if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<7){
+ ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-e.clientY/innerHeight*2},cam);choose()
+ }drag=null}
+ canvas.onlostpointercapture=()=>drag=null
+ window.addEventListener('keydown',e=>keys.add(e.code));window.addEventListener('keyup',e=>keys.delete(e.code))
+ window.addEventListener('blur',()=>{keys.clear();walk=0})
+ for(let i=0;i<2;i++){
+ controller=renderer.xr.getController(i);rig.add(controller)
+ const beam=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,0,-3)]),new T.LineBasicMaterial({color:0xffd685}));controller.add(beam)
+ controller.addEventListener('select',e=>{ray.setFromXRController(e.target);choose()})
+ controller.addEventListener('squeeze',()=>advance())
+ }
+ renderer.xr.addEventListener('sessionstart',()=>{rig.rotation.y=yaw});renderer.xr.addEventListener('sessionend',()=>{rig.rotation.y=0;cam.position.set(0,1.58,0);resize()})
+ renderer.setAnimationLoop(frame)
+}
+function travel(dx,dz){
+ let n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.1)),p=rig.position
+ const valid=(x,z)=>x>=limits[0]&&x<=limits[1]&&z>=limits[2]&&z<=limits[3]&&!blocked.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)
+ for(let i=0;i<n;i++){if(valid(p.x+dx/n,p.z))p.x+=dx/n;if(valid(p.x,p.z+dz/n))p.z+=dz/n}
+ p.y=floorY(p.z);dirty=true
+}
+function frame(t){
+ const dt=Math.min(.05,(t-then)/1000);then=t
+ if(!scene||mode==='photo'&&!inVR())return
+ if(!inVR()&&!document.querySelector('dialog').open){
+ const key=k=>Number(keys.has(k)),turn=key('ArrowLeft')-key('ArrowRight')
+ if(turn){yaw+=turn*dt*1.8;dirty=true}
+ let f=walk+key('KeyW')-key('KeyS')+key('ArrowUp')-key('ArrowDown'),s=key('KeyD')-key('KeyA')
+ if(f||s)travel((s*Math.cos(yaw)-f*Math.sin(yaw))*dt*2.6,(-s*Math.sin(yaw)-f*Math.cos(yaw))*dt*2.6)
+ cam.rotation.set(pitch,yaw,0,'YXZ')
+ }
+ if(dirty||inVR()){renderer.render(scene,cam);dirty=false}
+}
+export function move(d){walk=d}
+export function inVR(){return !!renderer?.xr.isPresenting}
+export async function enterVR(){
+ if(!await navigator.xr?.isSessionSupported('immersive-vr'))throw Error('No XR')
+ if(!renderer)init()
+ const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']})
+ renderer.xr.setReferenceSpaceType('local-floor');await renderer.xr.setSession(session)
+}
+export async function show(n,[area,title,tip,label,img],next,note){
+ if(!renderer&&img)return
+ if(!renderer)init()
+ if(n===3)await document.fonts.load('125px Glyph')
+ advance=next;inspect=note
+ if(scene){const old=rig.getObjectByName("xrHint");if(old)scene.add(old);scene.remove(rig);scene.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose();if(o.material&&!Object.values(cache).includes(o.material)){if(!Object.values(cache).includes(o.material.map))o.material.map?.dispose();o.material.dispose()}})}
+ scene=new T.Scene();scene.add(rig);seed=16;blocked=[];items=[];limits=[-1,1,-1,1];floorY=()=>0;panel=null;portal=null;drag=null;walk=0;keys.clear()
+ mode=img?'photo':'walk';yaw=0;pitch=-.09
+ let [x,z]=({1:[0,-.66],2:[0,-1.55],3:[1.35,.75],6:[0,-4.22],8:[0,-1.4],10:[0,-.66]})[n]||[0,0]
+ if(img){
+ const picture=new T.Mesh(new T.PlaneGeometry(10,5.625),new T.MeshBasicMaterial({map:texture(img+'.webp')}))
+ picture.position.set(0,1.65,-4.7);scene.add(picture)
+ panelText(title+'   /   '+label,0,-.53,-4.48,3.3,.45)
+ }else{
+ scene.add(new T.HemisphereLight(0xffe4c4,0xe5a46e,n===2?.54:.4))
+ if(n===1||n===10)station(n===10)
+ if(n===2)gallery()
+ if(n===3){king();yaw=1.16}
+ if(n===6)court()
+ if(n===8)market()
+ bake()
+ }
+ rig.position.set(x,floorY(z),z);rig.rotation.y=inVR()?yaw:0
+ if(!inVR())cam.position.set(0,1.58,0)
+ else if(!img){const hud=panelText('Grip   /   '+label,0,.92,-1.85,1.02,.16);rig.add(hud);hud.name='xrHint'}
+ renderer.shadowMap.needsUpdate=true;dirty=true
+}
