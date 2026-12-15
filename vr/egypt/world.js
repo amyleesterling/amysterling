@@ -1,3 +1,4 @@
+import {createNavigation} from './xr-navigation.js?v=9'
 import {objects,calcite} from './treasures.js?v=8'
 import {HDRLoader} from './HDRLoader.js'
 import {collect,found,medallion} from './seal.js?v=1'
@@ -8,7 +9,8 @@ import {gathering} from './people.js?v=2'
 import {carve} from './sphinx.js?v=3'
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
-let exitZone,renderer,scene,cam,rig,controller,mode,advance,inspect,walk=0,yaw=0,pitch=0,drag,then=0,dirty=true,seed=1,blocked=[],limits,items=[],floorY=()=>0,portal,panel
+let exitZone,renderer,scene,cam,rig,controller,mode,advance,inspect,walk=0,yaw=0,pitch=0,drag,then=0,dirty=true,seed=1,blocked=[],limits,items=[],floorY=()=>0,portal,xrMenu
+const controllers=[],hoverRay=new T.Raycaster()
 const PI=Math.PI,rand=()=>((seed=seed*16807%2147483647)/2147483647),cache={},tex=new T.TextureLoader(),keys=new Set(),ray=new T.Raycaster()
 const maps=['white_plaster_rough_01','large_sandstone_blocks','rough_wood','sand_01','clay_plaster','monastery_stone_floor','granite_wall','rough_linen']
 // The light probe is shared across visits. Only shiny surfaces need strong reflections.
@@ -384,6 +386,7 @@ function plateau(){
 
 function gallery(){
  const a=Math.atan(.5),len=46.7,h=len*Math.sin(a),d=len*Math.cos(a)
+ exitZone=({z})=>z < -d+1.1
  limits=[-.29,.29,-d+.6,-.6];floorY=z=>-z*.5
  box('stone',0,h/2-.16,-d/2,2.15,.32,len,0,a)
  for(let s of [-1,1]){
@@ -822,7 +825,7 @@ function station(end){
   const medal=new T.Mesh(new T.CircleGeometry(.363,80),new T.MeshBasicMaterial({map}))
   medal.position.set(0,1.225,-2.908);scene.add(medal)
   pick(0,1.23,-2.9,.84,.85,.112,'Sophie’s Nile medal','You found the crocodile, the grain boat and the river plants. Your time machine made this medal to remember all three.')
- }else pick(0,1.25,-3,1,1,.3,'Sun dial','',advance)
+ }else if(!end)pick(0,1.25,-3,1,1,.3,'Sun dial','',advance)
  panelText(end?'MAKER STATION':'GIZA   /   2500 BCE',0,.67,-2.68,1.15,.25)
 }
 // Grounded shortcuts for touch explorers. Positive yaw looks left.
@@ -857,23 +860,39 @@ function resize(){
  renderer.setSize(innerWidth,innerHeight);dirty=true
 }
 function choose(){
- const hits=ray.intersectObjects(items,false)
- if(inVR()&&mode==='sphinx'&&ray.ray.direction.y>=-.28){sphinxView((viewIndex+1)%6);return}
- if(hits.length){
- const {fn,title,desc}=hits[0].object.userData
- if(fn&&!(fn===advance&&stop===5))fn()
- else if(inVR()){
- if(panel){scene.remove(panel);panel.geometry.dispose();panel.material.map.dispose();panel.material.dispose()}
- if(stop===7)collect(title)
- panel=panelText(stop===7?title+'   '+found.size+' / 3':title,rig.position.x,rig.position.y+1.65,rig.position.z-1.35,1.2,.26)
- }else inspect(title,desc,'Artifact guide')
- return
+ if(document.body.classList.contains('changing'))return
+ if(inVR()&&xrMenu?.select(ray))return
+ const hit=ray.intersectObjects(items,false)[0]
+ if(hit){
+  const {fn,title,desc}=hit.object.userData
+  if(fn&&!(fn===advance&&stop===5))fn()
+  else if(inVR()){
+   if(stop===7)collect(title)
+   xrMenu?.message(stop===7?title+'   '+found.size+' / 3':title)
+  }else inspect(title,desc,'Artifact guide')
+  return
  }
- if(inVR()){
- let d=ray.ray.direction
- if(mode==='photo')advance();else if(d.y<-.28)travel(-d.x/d.y*1.5,-d.z/d.y*1.5)
- else advance()
+ // A missed pick should never skip a stop. Aim down for a single short step.
+ if(inVR()&&mode!=='photo'&&ray.ray.direction.y<-.42){
+  const d=ray.ray.direction
+  const height=Math.max(0,ray.ray.origin.y-rig.position.y)
+  const length=Math.min(height/-d.y,1.3/Math.max(.001,Math.hypot(d.x,d.z)))
+  travel(d.x*length,d.z*length)
  }
+}
+function clearXR(){
+ xrMenu?.dispose();xrMenu=null
+}
+function setupXR(n,options){
+ const views={3:['Coffer','Gifts','Mummies'],4:viewpoints.map(v=>v[0]),
+  5:['King','Collar','Side'],6:['Courtyard','Treasures','Scribe'],8:['Street','Bread','Pottery','Gate']}
+ const changeView=views[n]&&(()=>{
+  const i=(viewIndex+1)%views[n].length
+  if(n===4)sphinxView(i)
+  else lookAtStop(n,i)
+  xrMenu.message(views[n][i])
+ })
+ xrMenu=createNavigation(rig,{...options,next:advance,changeView})
 }
 function init(){
  renderer=new T.WebGLRenderer({antialias:true,alpha:false})
@@ -904,12 +923,12 @@ function init(){
  window.addEventListener('keydown',e=>{if(!document.querySelector('dialog[open]'))keys.add(e.code)});window.addEventListener('keyup',e=>keys.delete(e.code))
  window.addEventListener('blur',()=>{keys.clear();walk=0})
  for(let i=0;i<2;i++){
- controller=renderer.xr.getController(i);rig.add(controller)
+ controller=renderer.xr.getController(i);rig.add(controller);controllers.push(controller)
  const beam=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,0,-3)]),new T.LineBasicMaterial({color:0xffd685}));controller.add(beam)
- controller.addEventListener('select',e=>{ray.setFromXRController(e.target);choose()})
- controller.addEventListener('squeeze',()=>advance())
+ controller.addEventListener('select',e=>{if(xrMenu){ray.setFromXRController(e.target);choose()}})
+ controller.addEventListener('squeeze',()=>{if(xrMenu)advance()})
  }
- renderer.xr.addEventListener('sessionstart',()=>{rig.rotation.y=yaw});renderer.xr.addEventListener('sessionend',()=>{rig.rotation.y=0;cam.position.set(0,1.58,0);resize()})
+ renderer.xr.addEventListener('sessionstart',()=>{rig.rotation.y=yaw});renderer.xr.addEventListener('sessionend',()=>{clearXR();rig.rotation.y=0;cam.position.set(0,1.58,0);resize()})
  renderer.setAnimationLoop(frame)
 }
 function travel(dx,dz){
@@ -941,17 +960,20 @@ function frame(t){
  if(river&&(dirty||lastDraw===t||inVR())){
   river.reflect(renderer,cam,dirty,riverTime);dirty=true
  }
+ if(inVR())xrMenu?.update(renderer.xr.getCamera(),performance.now(),controllers,hoverRay)
  if(dirty||inVR()){renderer.render(scene,cam);dirty=false}
 }
 export function move(d){walk=d}
 export function inVR(){return !!renderer?.xr.isPresenting}
+export function exitVR(){return renderer?.xr.getSession()?.end()}
 export async function enterVR(){
  if(!await navigator.xr?.isSessionSupported('immersive-vr'))throw Error('No XR')
  if(!renderer)init()
  const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']})
  renderer.xr.setReferenceSpaceType('local-floor');await renderer.xr.setSession(session)
 }
-export async function show(n,[area,title,tip,label,img],next,note){
+export async function show(n,img,next,note,options){
+ clearXR()
  if(!renderer&&img)return
  if(!renderer)init()
  if(n===3)await document.fonts.load('125px Glyph')
@@ -963,8 +985,8 @@ export async function show(n,[area,title,tip,label,img],next,note){
  advance=next;inspect=note;stop=n;viewIndex=0
  sunset=null
  if(river){river.dispose();river=null}
- if(scene){const old=rig.getObjectByName("xrHint");if(old)scene.add(old);scene.remove(rig);scene.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose();if(o.material&&!Object.values(cache).includes(o.material)){if(!Object.values(cache).includes(o.material.map))o.material.map?.dispose();o.material.dispose()}})}
- exitZone=null;scene=new T.Scene();scene.add(rig);seed=16;blocked=[];items=[];limits=[-1,1,-1,1];floorY=()=>0;panel=null;portal=null;drag=null;walk=0;keys.clear()
+ if(scene){scene.remove(rig);scene.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose();if(o.material&&!Object.values(cache).includes(o.material)){if(!Object.values(cache).includes(o.material.map))o.material.map?.dispose();o.material.dispose()}})}
+ exitZone=null;scene=new T.Scene();scene.add(rig);seed=16;blocked=[];items=[];limits=[-1,1,-1,1];floorY=()=>0;portal=null;drag=null;walk=0;keys.clear()
  const lit=[3,5,6,8].includes(n)
  renderer.toneMapping=lit?T.ACESFilmicToneMapping:T.NoToneMapping
  renderer.toneMappingExposure=n===3?1.24:.91
@@ -974,7 +996,7 @@ export async function show(n,[area,title,tip,label,img],next,note){
  if(img){
  const picture=new T.Mesh(new T.PlaneGeometry(10,5.625),new T.MeshBasicMaterial({map:texture(img+'.webp')}))
  picture.position.set(0,1.65,-4.7);scene.add(picture)
- panelText(title+'   /   '+label,0,-.53,-4.48,3.3,.45)
+
  }else{
  scene.add(new T.HemisphereLight(0xffe4c4,0xe5a46e,n===2?.54:.4))
  if(n===1||n===10)station(n===10)
@@ -993,6 +1015,6 @@ export async function show(n,[area,title,tip,label,img],next,note){
  lens();rig.position.set(x,floorY(z),z);rig.rotation.y=inVR()?yaw:0
  if(angles[n])lookAtStop(n,0)
  if(!inVR())cam.position.set(0,1.58,0)
- else if(!img){const hud=panelText('Grip   /   '+label,0,.92,-1.85,1.02,.16);rig.add(hud);hud.name='xrHint'}
+ else setupXR(n,options)
  renderer.shadowMap.needsUpdate=true;dirty=true
 }

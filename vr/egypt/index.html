@@ -1,21 +1,48 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Ancient Egypt · Sophie's Time Machine</title>
-<link rel="preload" href="sphinx.webp" as="image"><link rel="stylesheet" href="style.css?v=8">
+<link rel="preload" href="sphinx.webp" as="image"><link rel="stylesheet" href="style.css?v=9">
 <body class="home">
 <div id="stage"></div><div id="photo"><div id="picture"></div></div><div id="shade"></div>
-<header><button id="brand" aria-label="Maker Station"><svg viewBox="0 0 64 44" width="54" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 12Q21 -1 39 8T61 10M4 23Q17 8 35 17L59 24Q46 25 35 24Q20 35 4 23ZM21 29L16 41L24 29M30 27Q34 43 44 39C52 35 46 28 43 33"/><circle cx="23" cy="21" r="6" fill="currentColor"/></svg><span>Sophie’s<br>Time Machine</span></button>
-<div class="tools"><button class="round" id="clear" aria-label="Hide controls" title="Hide controls"></button><button id="sound" class="round" title="Turn sound on"></button><button class="round" id="full" title="Full screen"></button><button id="vr">Enter VR</button></div></header>
+<header><button id="brand" aria-label="Start journey"><svg viewBox="0 0 64 44" width="54" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 12Q21 -1 39 8T61 10M4 23Q17 8 35 17L59 24Q46 25 35 24Q20 35 4 23ZM21 29L16 41L24 29M30 27Q34 43 44 39C52 35 46 28 43 33"/><circle cx="23" cy="21" r="6" fill="currentColor"/></svg><span>Sophie’s<br>Time Machine</span></button>
+<button class="glass" id="mapToggle" aria-haspopup="dialog">Map</button>
+<div id="copy" aria-live="polite" aria-atomic="true"><div id="kicker"></div><h2 id="name"></h2></div>
+<button class="glass" id="options" aria-label="More options" aria-haspopup="dialog"></button>
+</header>
+<button id="restore" class="glass">Show buttons</button>
 <section id="intro"><div id="date">Giza &nbsp; · &nbsp; 2500 BCE</div><h1>Ancient<br>Egypt</h1><div class="controls"><button id="begin" class="action" disabled>Loading…</button><button class="museum" aria-label="Artifacts"></button></div></section>
-<section id="hud"><div id="copy"><div id="kicker"></div><h2 id="name"></h2><p id="tip"></p></div><div class="controls"><button id="back" class="round" aria-label="Previous stop"></button><button id="advance" class="action"></button><button class="museum" aria-label="Artifacts"></button></div></section>
+<section id="hud">
+ <p id="tip"></p>
+ <div class="controls">
+  <button id="back" class="glass">Back</button>
+  <button id="explore" class="glass" aria-haspopup="dialog">Explore</button>
+  <button id="advance" class="action"></button>
+ </div>
+</section>
+<dialog class="sheet" id="map" aria-labelledby="mapTitle">
+ <div class="sheetTitle"><h2 id="mapTitle">Your journey</h2><button data-dismiss>Done</button></div>
+ <nav id="route" aria-label="Jump to a stop"></nav>
+</dialog>
+<dialog class="sheet" id="settings" aria-label="Options">
+ <div class="sheetTitle"><h2>Options</h2><button data-dismiss>Done</button></div>
+ <div class="choices"><button id="sound"></button><button id="full"></button>
+ <button id="clear">Hide buttons</button><button id="vr">Enter VR</button></div>
+ <p>Drag to look around. Choose Explore to walk or see a close-up. Next takes you on the trip.</p>
+</dialog>
+<dialog class="sheet" id="places" aria-labelledby="exploreTitle">
+ <div class="sheetTitle"><h2 id="exploreTitle">Explore</h2><button data-dismiss>Done</button></div>
+ <p id="help"></p>
 <div hidden id="angles" role="group" aria-label="Explore the scene"></div>
 <div hidden id="views" role="group" aria-label="Sphinx viewpoints"><button>Face</button><button>Front</button><button>Paws</button><button>Side</button><button>Tail</button><button>Temple</button><button aria-pressed="false" id="dusk">Dusk</button></div>
-<div id="pad"><button id="forward" aria-label="Walk forward"></button><button id="reverse" aria-label="Walk backward"></button></div>
-<nav id="route" aria-label="Jump to location"></nav>
-<dialog id="note"><button id="close" aria-label="Close">×</button><div id="tag">Field notes</div><h2 id="subject"></h2><p id="detail"></p><div id="stamps" hidden></div><button id="compare" hidden></button><button id="read" hidden>Read aloud</button></dialog>
+<div class="choices extras"><button id="resetView">Look ahead</button><button id="walkToggle">Walk</button>
+ <button class="museum">Artifacts</button><button id="hear" hidden>Hear hint</button></div>
+</dialog>
+<div id="pad"><button id="forward" aria-label="Walk forward"></button><button id="reverse" aria-label="Walk backward"></button><button id="stopWalk">Done</button></div>
+
+<dialog id="note"><button id="close">Done</button><div id="tag">Field notes</div><h2 id="subject"></h2><p id="detail"></p><div id="stamps" hidden></div><button id="compare" hidden></button><button id="read" hidden>Read aloud</button></dialog>
 <dialog id="treasury" aria-label="Egyptian artifacts">
  <div class="museumBar">
   <button id="catalogBack" hidden>‹ &nbsp; Collection</button>
   <h2 id="collectionTitle">The Treasury</h2>
-  <span id="itemNumber"></span><button id="museumExit" aria-label="Return to journey" class="round">×</button>
+  <span id="itemNumber"></span><button id="museumExit">Back to trip</button>
  </div>
  <div id="catalog">
   <div id="workbench">
@@ -51,8 +78,8 @@
    <p id="clue" hidden></p><p id="medium"></p><p id="credit"></p>
    <a id="record" target="_blank" rel="noopener">View at The Met ↗</a>
   </div>
-  <div id="turnPage"><button id="earlier">← &nbsp; Previous</button><button id="later">Next &nbsp; →</button></div>
+  <div id="turnPage"><button id="earlier">← &nbsp; Previous</button><button id="later">Next object →</button></div>
  </div>
 </dialog>
 <div id="veil"></div>
-<script type="module" src="app.js?v=8"></script></body></html>
+<script type="module" src="app.js?v=9"></script></body></html>

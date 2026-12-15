@@ -1,45 +1,39 @@
 import {collect,found,finds,medallion} from './seal.js?v=1'
-import {show,move,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=8';
+import {show,move,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=9';
 const $=id=>document.getElementById(id), body=document.body
 const icon=(path,size=22,view=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 '+view+' '+view+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
 const arrow=icon('M3 12H21M14 5L21 12L14 19')
-$('begin').innerHTML='Begin journey'+arrow;$('begin').disabled=false
-$('back').innerHTML=icon('M21 12H3M10 5L3 12L10 19')
+$('begin').innerHTML='Start journey'+arrow;$('begin').disabled=false
+$('back').innerHTML=icon('M21 12H3M10 5L3 12L10 19')+'Back'
 $('vr').innerHTML=icon('M4 5H20Q22 5 22 8V16Q22 19 19 19H16L13 15Q12 14 11 15L8 19H5Q2 19 2 16V8Q2 5 4 5ZM6 11h2M16 11h2')+'Enter VR'
 $('full').innerHTML=icon('M9 4H4V9M15 4H20V9M9 20H4V15M15 20H20V15')
 $('forward').innerHTML=icon('M5 15L12 8L19 15')
 $('reverse').innerHTML=icon('M5 9L12 16L19 9')
-const stops=[
-['Maker Station','Station',1,'M16 1V6M16 26V31M1 16H6M26 16H31M16 4A12 12 0 1 1 15.99 4M16 8A8 8 0 1 1 15.99 8M19 12L17 17L13 20L15 15Z'],
-['Great Pyramid','Pyramid',2,'M1 26L13 5L25 26ZM13 5L16 26M20 17L24 11L31 26H25M7 21H15M10 16H14'],
-['The Sphinx','Sphinx',4,'M1 26H31M3 26V23Q3 21 7 21H13L11 16L9 19L5 17V10L3 8L6 4H15L19 9L17 14Q27 14 29 21V26M5 11H8M11 16L14 9L5 8M16 17L20 21H25M9 23H18L16 26M6 14H7'],
-['Royal Palace','Palace',6,'M2 27H30M4 24H28M6 24V12L4 8H28L26 12V24M4 12H28M10 12V24M14 12V24M18 12V24M22 12V24M2 5H30'],
-['The Nile','Nile',7,'M2 20H30L25 25H7ZM16 20V2L5 17H16M19 5L26 17H19ZM2 29Q5 26 9 29Q12 31 16 29Q20 26 24 29Q27 31 30 29'],
-['Village Market','Market',8,'M3 13L6 5H26L29 13Q26 19 22 13Q19 19 16 13Q13 19 10 13Q6 19 3 13ZM5 16V27H27V16M6 21H26M12 5L10 13M20 5L22 13M16 5V13']]
-const scenes=[
-[0,'','','','sphinx'],
-[0,'Maker Station','Tap the dial to land in Giza’s market. The king is waiting at the palace.','To the market'],
-[1,'The Grand Gallery','Hold the arrows to walk. Look up at the seven stone steps.','King’s Chamber'],
-[1,'King’s Chamber','Khufu’s walls were plain. Tap the coffer, or turn right for a display of possible burial gifts.','Back to the market'],
-[2,'The Great Sphinx','Tap Face for a close look. Explore the temple and the path between the paws.','Enter the pyramid'],
-[3,'An audience with Menkaure','Tap the king, his collar or his royal headcloth.','Visit the Nile'],
-[3,'The royal court','Walk to the throne or visit the scribe’s table.','Meet the king'],
-[4,'On the Nile','Tap a crocodile, a boat and a plant to earn a souvenir.','Visit the Sphinx'],
-[5,'The village market','Hold ↑ to walk past the stalls. Follow the golden sun to the palace gate.','Enter the palace'],
-[5,'Bread for the journey','Take a warm loaf from the baker to teleport home.','Take bread & return','market',[
+const landmarks={
+ 1:['Maker Station','M16 1V6M16 26V31M1 16H6M26 16H31M16 4A12 12 0 1 1 15.99 4M16 8A8 8 0 1 1 15.99 8M19 12L17 17L13 20L15 15Z'],
+ 2:['Great Pyramid','M1 26L13 5L25 26ZM13 5L16 26M20 17L24 11L31 26H25M7 21H15M10 16H14'],
+ 4:['The Sphinx','M1 26H31M3 26V23Q3 21 7 21H13L11 16L9 19L5 17V10L3 8L6 4H15L19 9L17 14Q27 14 29 21V26M5 11H8M11 16L14 9L5 8M16 17L20 21H25M9 23H18L16 26M6 14H7'],
+ 6:['Royal Palace','M2 27H30M4 24H28M6 24V12L4 8H28L26 12V24M4 12H28M10 12V24M14 12V24M18 12V24M22 12V24M2 5H30'],
+ 7:['The Nile','M2 20H30L25 25H7ZM16 20V2L5 17H16M19 5L26 17H19ZM2 29Q5 26 9 29Q12 31 16 29Q20 26 24 29Q27 31 30 29'],
+ 8:['Village Market','M3 13L6 5H26L29 13Q26 19 22 13Q19 19 16 13Q13 19 10 13Q6 19 3 13ZM5 16V27H27V16M6 21H26M12 5L10 13M20 5L22 13M16 5V13'],
+}
+const pictures={
+ 0:['sphinx'],
+ 9:['market',[
 [67,62,'bread'],[32,51,'Linen','Flax stems became thread, then cloth. Sunlight helped whiten the linen.'],[55,57,'Painted pottery','Storage jars protected grain from dirt. A clay seal could show if someone had opened a jar.']]],
-[0,'Back at the Maker Station','Welcome back, Sophie! The loaf made it through time with you.','Play again'],
-[3,'A court portrait','Can you find the scribe recording a delivery?','Return to the king','court',[
+ 11:['court',[
 [51,40,'King Menkaure','The headcloth is called a nemes. A statue of Menkaure and a royal woman inspired this imagined audience.'],
 [64,32,'A royal woman','A close-fitting dress and a long wig appear on the paired statue from Giza. The woman’s identity is uncertain.'],
 [87,53,'The scribe','A scribe could use a reed brush, black ink and red ink to record deliveries. The grain came by boat along the Nile.'],
-[21,63,'A stone vessel','Artisans shaped fine vessels from translucent calcite. Look for the pale jars on the tables.']]]]
+[21,63,'A stone vessel','Artisans shaped fine vessels from translucent calcite. Look for the pale jars on the tables.']]]
+}
 // Stable scene IDs, shared by browser and headset. The market opens and closes the trip.
 const trip=[0,1,8,6,5,7,4,2,3,9,10]
-const tabs=[0,5,3,4,2,1].map(id=>({id,stop:stops[id]}))
+
 let index=0,busy=false,sound=false,audio,ambience
 function audioIcon(){
  $('sound').innerHTML=icon('M3 9H7L12 5V19L7 15H3Z '+(sound?'M16 8Q20 12 16 16M19 5Q25 12 19 19':'M16 9L22 15M22 9L16 15'))
+ $('sound').append(sound?'Mute':'Sound on')
  $('sound').title=sound?'Mute sound':'Turn sound on'
 }
 function chime(){
@@ -100,20 +94,30 @@ function stopReading(){
 $('read').hidden=!(voice&&window.SpeechSynthesisUtterance)
 $('read').onclick=()=>{
  if(reading){stopReading();return}
- const line=new SpeechSynthesisUtterance($('subject').textContent+'. '+$('detail').textContent)
+ narrate($('subject').textContent+'. '+$('detail').textContent)
+}
+function narrate(text){
+ stopReading()
+ const line=new SpeechSynthesisUtterance(text)
  line.lang='en-US';line.rate=.92
  line.onend=()=>{if(reading===line)stopReading()}
- line.onerror=()=>{if(reading===line){stopReading();$('read').textContent='Voice unavailable'}}
+ line.onerror=()=>{
+  if(reading!==line)return
+  stopReading()
+  if($('note').open)$('read').textContent='Voice unavailable'
+  else setHint('Voice unavailable. '+prompts[index])
+ }
  reading=line;$('read').textContent='Stop reading';voice.speak(line)
 }
 $('note').onclose=stopReading
 function progress(){
- $('kicker').textContent='Nile discoveries  ·  '+found.size+' / 3'
+ $('kicker').textContent='Step 5 of 10  ·  '+found.size+'/3 found'
  for(const i of found)$('angles').children[i+1]?.classList.add('found')
- if(found.size===3)$('tip').textContent='You found all three! Look for your gold medal at the Maker Station.'
+ if(found.size===3)setHint('You earned a medal! Find it back home.')
 }
 let icons
 function note(title,desc,tag='Field notes'){
+ stopReading()
  const stamps=$('stamps')
  stamps.hidden=true;stamps.replaceChildren()
  if(index===7&&finds.some(f=>f.titles.includes(title))){
@@ -149,29 +153,117 @@ function note(title,desc,tag='Field notes'){
 }
 $('close').onclick=()=>$('note').close()
 $('note').onclick=e=>{if(e.target===$('note'))$('note').close()}
+$('full').append('Full screen')
 if(!document.fullscreenEnabled)$('full').hidden=true
-$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():body.requestFullscreen()
-$('vr').onclick=async()=>{try{await enterVR();go(index===0?1:index)}catch(e){note('Headset mode','Open this link in a WebXR browser on a compatible headset, such as Meta Quest Browser. On this device, choose Begin journey to explore with touch or a mouse.','Enter VR')}}
-$('route').innerHTML=tabs.map(({stop:[title,short,go,path]})=>'<button title="'+title+'">'+icon(path,32,32)+'<span>'+(innerWidth<730?short:title)+'</span></button>').join('<i></i>')
-$('views').querySelectorAll('button:not(#dusk)').forEach((b,i)=>b.onclick=()=>sphinxView(i))
+$('full').onclick=async()=>{
+ $('settings').close()
+ if(document.fullscreenElement)await document.exitFullscreen()
+ else await body.requestFullscreen()
+}
+document.addEventListener('fullscreenchange',()=>{$('full').lastChild.textContent=document.fullscreenElement?'Exit full screen':'Full screen'})
+$('vr').onclick=async()=>{try{$('settings').close();await enterVR();go(index===0?1:index,'reset')}catch(e){note('Headset mode','Open this link in a WebXR browser on a compatible headset, such as Meta Quest Browser. On this device, choose Start journey to explore with touch or a mouse.','Enter VR')}}
+const mapStops=trip.slice(1)
+const trail=[]
+const labels=['Start','Maker Station','Pyramid','Chamber','Sphinx','King','Palace','Nile','Market','Baker','Home','Portrait']
+const names=['','Maker Station','Grand Gallery','King’s Chamber','Great Sphinx','King Menkaure','Royal palace','The Nile','Village market','The baker','Welcome home!','Royal portrait']
+const prompts=['','Tap the glowing dial or choose Next.','Look up at the giant stone steps.','Choose Explore to see the gifts.','Explore between the paws.','Tap the king’s striped headcloth.','Choose Explore to find the treasures.','Explore to find the crocodile!','Drag to look. Explore the stalls.','Tap the loaf or Next to go home.','You brought a loaf back through time!','Can you spot the scribe?']
+const symbols={
+ 5:'M4 24H28L29 8L22 14L16 5L10 14L3 8ZM5 28H27',
+ 3:'M4 11L8 6H24L28 11V25H4ZM4 12H28M13 12V18H19V12',
+ 9:'M4 21Q-1 14 8 9Q16 3 26 9Q33 14 28 21Q24 27 4 21ZM8 9L12 15M15 7L18 13M22 8L25 13',
+ 10:'M2 15L16 3L30 15M6 12V28H26V12M13 28V19H19V28'
+}
+function target(){return index===11?5:index===10?1:trip[trip.indexOf(index)+1]}
+function next(){
+ if(busy)return
+ if(index===11)return previous()
+ if(index===10){found.clear();trail.length=0;return go(1,'replay')}
+ return go(target())
+}
+function previous(){
+ if(busy)return
+ const n=trail.at(-1)??(index===11?5:trip[trip.indexOf(index)-1])
+ if(!n&&inVR())return exitVR()
+ return go(n??0,'back')
+}
+function setWalking(on){
+ body.classList.toggle('walking',on)
+ if(!on)move(0)
+ $('walkToggle').innerHTML=icon('M13 3a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M5 13l2-5 6-2 3 5 4 1M13 6l-2 7 4 3 1 6M11 13l-2 5-5 3')+(on?'Stop walking':'Walk')
+}
+const help=[
+ '', 'Tap the dial to travel back in time.', 'Walk up the long stone ramp or choose Next.',
+ 'Try Gifts or Mummies for a closer look.', 'Pick a place to stand by the Sphinx.',
+ 'See the king up close or try the portrait.', 'Pick a spot in the palace.',
+ 'Tap the crocodile, boat and reeds to earn a medal.',
+ 'Visit a stall or jump to the palace gate.', 'Swipe to look around. Tap the loaf to go home.',
+ 'You’re back at Maker Station!', 'Swipe to find the people in the portrait.'
+]
+function setHint(text){
+ $('tip').textContent=text
+ $('help').textContent=text===prompts[index]?help[index]:text
+}
+$('hear').hidden=$('read').hidden
+$('hear').insertAdjacentHTML('afterbegin',icon('M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q25 12 19 19'))
+$('hear').onclick=()=>{
+ $('places').close()
+ const step=index===10?'Play again to start a new journey.':index===11?'Return to the king.':'Next takes you to '+labels[target()]+'.'
+ narrate(names[index]+'. '+$('tip').textContent+' '+step)
+}
+const nav=mapStops.map((n,i)=>{
+ const [title,path]=landmarks[n]||[]
+ const b=document.createElement('button')
+ b.title=symbols[n]?names[n]:title
+ b.innerHTML=icon(symbols[n]||path,26,32)+'<span><small>'+(i+1)+'</small>'+(n===10?'Back home':names[n])+'</span>'
+ b.onclick=()=>{$('map').close();if(index!==n)go(n)}
+ $('route').append(b)
+ return b
+})
+function sheets(trigger,id){
+ $(trigger).onclick=()=>{
+  if(busy)return
+  move(0)
+  $(id).showModal()
+  if(id==='map')$('route').querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
+ }
+ $(id).querySelector('[data-dismiss]').onclick=()=>$(id).close()
+ $(id).onclick=e=>{
+  if(e.target!==$(id))return
+  const box=e.target.getBoundingClientRect()
+  if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)e.target.close()
+ }
+}
+sheets('mapToggle','map');sheets('explore','places');sheets('options','settings')
+$('mapToggle').insertAdjacentHTML('afterbegin',icon('M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22ZM9 2V19M15 5V22'))
+$('options').innerHTML=icon('M5 12h.01M12 12h.01M19 12h.01')
+$('explore').insertAdjacentHTML('afterbegin',icon('M3 12a9 9 0 1 1 18 0a9 9 0 1 1-18 0M16 8l-2.6 5.4L8 16l2.6-5.4Z'))
+$('resetView').insertAdjacentHTML('afterbegin',icon('M3 5V11H9M3 11A9 9 0 1 1 6 19'))
+$('resetView').onclick=()=>{$('places').close();go(index,'reset')}
+$('walkToggle').onclick=()=>{
+ $('places').close()
+ if(body.classList.contains('tracking'))$('angles').firstChild.click()
+ setWalking(!body.classList.contains('walking'))
+ setHint(body.classList.contains('walking')?'Hold an arrow to walk. Drag to turn.':prompts[index])
+}
+$('stopWalk').onclick=()=>{setWalking(false);setHint(prompts[index])}
+$('views').querySelectorAll('button:not(#dusk)').forEach((b,i)=>b.onclick=()=>{
+ $('places').close();setWalking(false);sphinxView(i)
+ $('views').querySelector('[aria-current]')?.removeAttribute('aria-current')
+ b.setAttribute('aria-current','true')
+ setHint(['Look for the cobra above the forehead.','Can you see the whole lion?','Look up at the Sphinx.','How long is the lion’s body?','Find the end of the tail.','Tap the temple stones.'][i])
+})
 $('dusk').onclick=()=>{
  const on=$('dusk').getAttribute('aria-pressed')!=='true'
  $('dusk').setAttribute('aria-pressed',on)
- twilight(on)
+ $('dusk').textContent=on?'Daylight':'Dusk'
+ twilight(on);$('places').close()
 }
-function clearView(on){
- body.classList.toggle('clear',on)
- $('clear').title=$('clear').ariaLabel=on?'Show controls':'Hide controls'
- $('clear').innerHTML=icon(on?'M4 8H8V4M16 4V8H20M20 16H16V20M8 20V16H4':'M2 8V5H7 M17 5H22V8 M22 16V19H17 M7 19H2V16 M6 12Q12 4 18 12Q12 20 6 12Z M11 12A1 1 0 1 0 13 12A1 1 0 1 0 11 12')
-}
-clearView(false)
-$('clear').onclick=()=>clearView(!body.classList.contains('clear'))
-const nav=[...$('route').querySelectorAll('button')]
-nav.forEach((b,i)=>b.onclick=()=>go(tabs[i].stop[2]))
-nav[0].classList.add('active')
-function next(){if(index===10)found.clear();go(index===11?5:index===10?1:trip[trip.indexOf(index)+1])}
-$('brand').onclick=()=>go(index===0?1:0)
-$('back').onclick=()=>go(index===11?5:trip[trip.indexOf(index)-1]);$('advance').onclick=$('begin').onclick=next
+function clearView(on){body.classList.toggle('clear',on)}
+$('clear').insertAdjacentHTML('afterbegin',icon('M2 12Q12 -3 22 12Q12 27 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0'))
+$('clear').onclick=()=>{$('settings').close();clearView(true)}
+$('restore').onclick=()=>clearView(false)
+$('brand').onclick=next
+$('back').onclick=previous;$('advance').onclick=$('begin').onclick=next
 const shortcuts={
  7:['Bank','Crocodile','Sail','Reeds'],
  8:['Street','Bread','Pottery','Gate'],
@@ -180,9 +272,9 @@ const shortcuts={
  3:['Coffer','Gifts','Mummies']
 }
 const hints={
- 7:[null,'Tap the crocodile’s eyes or watch how its tail pushes the water.','Drag to look around the deck. Tap the sail or cargo.','Tap a papyrus stalk or a blue water lily.'],
+ 7:[null,'Tap the crocodile’s eyes.','Drag to look around the deck. Tap the sail or cargo.','Tap a papyrus stalk or a blue water lily.'],
  8:[null,'Tap the loaves to learn how bakers made bread.','Tap the blue vessel to discover its brilliant colour.','Tap the sun gate or walk through to the royal court.'],
- 6:[null,'Tap the collar, mirror or ewer to compare them with museum finds.','Tap the scribe or find his two ink wells.'],
+ 6:[null,'Tap the collar, mirror or copper jug.','Tap the scribe or find his two ink wells.'],
  5:[null,'Tap the rows of beads beneath the ceremonial beard.','Drag to look around the hall or tap the king’s headcloth.'],
  3:[null,'Tap the inlaid box. These gifts are our reconstruction.','Tap the linen models or the projected signs above them.']
 }
@@ -193,28 +285,28 @@ function viewButtons(n){
   b.textContent=label
   if(i===0)b.setAttribute('aria-current','true')
   b.onclick=()=>{
+   $('places').close();setWalking(false)
    if(n===5&&i===3)return go(11)
    if(n===6&&i===3)return go(5)
-   body.classList.toggle('closeup',((n===6||n===3)&&i===1)||(n===8&&i===2))
    body.classList.toggle('tracking',n===7&&(i===1||i===2))
    lookAtStop(n,i)
    row.querySelector('[aria-current]')?.removeAttribute('aria-current')
    b.setAttribute('aria-current','true')
-   $('tip').textContent=hints[n][i]||scenes[n][2]
+   setHint(hints[n][i]||prompts[n])
    if(n===7&&found.size===3)progress()
   }
   row.append(b)
  })
- body.classList.remove('tracking','closeup')
+ body.classList.remove('tracking')
  if(n===7){
   const toggle=document.createElement('button')
   let paused=matchMedia('(prefers-reduced-motion: reduce)').matches
   const set=()=>{
    toggle.innerHTML=paused?icon('M7 4L20 12L7 20Z',16):icon('M8 5V19M16 5V19',16)
    toggle.title=toggle.ariaLabel=paused?'Play river animation':'Pause river animation'
-   pauseRiver(paused)
+   toggle.append(toggle.title);pauseRiver(paused)
   }
-  toggle.id='motion';toggle.onclick=()=>{paused=!paused;set()};set();row.append(toggle)
+  toggle.id='motion';toggle.onclick=()=>{paused=!paused;set();$('places').close()};set();row.append(toggle)
  }
 }
 const photo=$('picture')
@@ -228,24 +320,38 @@ function fit(){
 photo.onpointerdown=e=>{if(index&&!e.target.closest('button')){start=[e.clientX,offset];photo.setPointerCapture(e.pointerId)}}
 photo.onpointermove=e=>{if(start){offset=start[1]+e.clientX-start[0];fit()}}
 photo.onlostpointercapture=()=>start=null
-window.addEventListener('resize',()=>{nav.forEach((b,i)=>b.lastChild.textContent=tabs[i].stop[innerWidth<730?1:0]);fit()})
-async function go(n){
- if(busy||n<0||!scenes[n])return
- busy=true;body.classList.add('changing');chime()
+window.addEventListener('resize',fit)
+async function go(n,reason='visit'){
+ if(busy||n<0||names[n]===undefined)return
+ stopReading();busy=true;body.classList.add('changing');chime()
  try{
- const [area,title,tip,label,img,pins]=scenes[n]
+ const [img,pins]=pictures[n]||[]
  let ready=Promise.resolve()
  if(img){const a=new Image();a.src=img+'.webp';ready=a.decode()}
  await Promise.all([ready,new Promise(r=>setTimeout(r,270))])
- clearView(false);$('dusk').setAttribute('aria-pressed','false')
+ if(reason==='back')trail.pop()
+ else if(reason==='visit'&&index!==n)trail.push(index)
+ clearView(false);setWalking(false)
+ $('dusk').setAttribute('aria-pressed','false');$('dusk').textContent='Dusk'
+ $('views').querySelector('[aria-current]')?.removeAttribute('aria-current')
  $('views').hidden=n!==4;viewButtons(n);index=n;body.classList.toggle('home',n===0);body.classList.toggle('walk',!img)
- nav.forEach((b,i)=>b.classList.toggle('active',area===tabs[i].id))
- $('kicker').textContent=n===10?'Journey complete':n===1?'Present day':'Giza  ·  2500 BCE'
- $('name').textContent=title;$('tip').textContent=tip+(img&&innerWidth<innerHeight?' Swipe to look around.':'')
+ $('walkToggle').hidden=!!img
+ nav.forEach((b,i)=>{
+  const here=mapStops[i]===(n===11?5:n)
+  if(here)b.setAttribute('aria-current','step')
+  else b.removeAttribute('aria-current')
+  b.querySelector('small').textContent=here?'You are here':i+1
+ })
+ $('kicker').textContent=n===11?'Extra stop':'Step '+trip.indexOf(n)+' of '+mapStops.length
+ $('name').textContent=names[n]
+ setHint(prompts[n])
  riverSounds()
  if(n===7)progress()
- if(n===10&&found.size===3)$('tip').textContent='Welcome home, Sophie! Tap the gold medal to save it.'
- $('advance').innerHTML=label+arrow
+ if(n===10&&found.size===3)setHint('Tap your gold medal to save it.')
+ const action=n===10?'Play again':n===11?'Return':'Next'
+ const destination=labels[target()]
+ $('advance').innerHTML='<span>'+action+(n===10?'':'<small>'+destination+'</small>')+'</span>'+arrow
+ $('advance').ariaLabel=n===10?action:action+' to '+destination
  photo.replaceChildren();photo.removeAttribute('style')
  if(img){
  photo.style.backgroundImage='url('+img+'.webp)'
@@ -253,7 +359,7 @@ async function go(n){
  fit()
  pins?.forEach(([x,y,h,b])=>{const pin=document.createElement('button');pin.className='pin';pin.title=h;pin.ariaLabel=h;pin.style.left=x+'%';pin.style.top=y+'%';pin.onclick=()=>h==='bread'?next():note(h,b);photo.append(pin)})
  }
- await show(n,scenes[n],next,note)
+ await show(n,img,next,note,{previous,destination,action,exit:trail.length?trail.at(-1)===0:n===1})
  }catch(e){console.error(e);note('Unable to load this stop','Check your connection and try again. The 3D rooms need WebGL 2.')}
  finally{body.classList.remove('changing');busy=false}
 }
@@ -277,13 +383,13 @@ const comparisons={
 }
 async function museum(id,panorama=false){
  stopReading()
- try{(await import('./museum.js?v=8')).openMuseum(id,panorama)}
+ try{(await import('./museum.js?v=9')).openMuseum(id,panorama)}
  catch(error){console.error(error);note('Collection unavailable','Please reconnect and try again.')}
 }
 for(const button of document.querySelectorAll('.museum')){
  button.innerHTML=icon('M2 6L7 2H17L22 6L12 21ZM2 6H22M7 2L8 6L12 21L16 6L17 2M8 6L12 2L16 6',20)+'Artifacts'
  button.title='Explore 94 artifacts'
- button.onclick=()=>museum()
+ button.onclick=()=>{$('places').close();museum()}
 }
 const params=new URLSearchParams(location.search)
 if(params.get('stop')==='workshop')museum(null,true)
@@ -297,5 +403,5 @@ if(Number.isInteger(landing))go(landing).then(()=>{
  }
  if(landing===4&&new URLSearchParams(location.search).get('light')==='dusk')$('dusk').click()
 })
-window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||inVR())return;if(e.key==='Escape')body.classList.contains('clear')?clearView(false):go(0);if(e.key==='Enter'&&e.target===body)next()})
+window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||inVR())return;if(e.key==='Escape')body.classList.contains('clear')?clearView(false):previous();if(e.key==='Enter'&&e.target===body)next()})
 for(const img of ['court','market']){const a=new Image();a.src=img+'.webp'}

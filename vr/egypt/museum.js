@@ -143,7 +143,7 @@ export function openMuseum(id,panorama){
 }
 $('period').onchange=$('searchArt').oninput=results
 $('catalogBack').onclick=back
-$('museumExit').onclick=()=>museum.close()
+$('museumExit').onclick=()=>{museum.close();if($('note').open)$('note').close()}
 $('earlier').onclick=()=>display(at-1)
 $('later').onclick=()=>display(at+1)
 museum.oncancel=e=>{if(catalog.hidden){e.preventDefault();back()}}
@@ -155,10 +155,10 @@ museum.onkeydown=e=>{
 // Tap to magnify the photograph around the selected point. Pan only the image.
 let zoom=false,dx=0,dy=0,drag
 function position(){
- const sx=Math.min(stage.clientWidth/photo.naturalWidth,stage.clientHeight/photo.naturalHeight)
+ const sx=Math.min(stage.clientWidth/photo.naturalWidth,photo.clientHeight/photo.naturalHeight)
  const clamp=(n,m)=>Math.min(Math.max(n,-m),m)
  dx=clamp(dx,Math.max(0,(3*photo.naturalWidth*sx-stage.clientWidth)/2))
- dy=clamp(dy,Math.max(0,(3*photo.naturalHeight*sx-stage.clientHeight)/2))
+ dy=clamp(dy,Math.max(0,(3*photo.naturalHeight*sx-photo.clientHeight)/2))
  photo.style.transform='translate('+dx+'px,'+dy+'px) scale(3)'
 }
 function setZoom(on,x=0,y=0){
@@ -185,7 +185,7 @@ stage.onpointerup=e=>{
  }
  if(Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<7){
   const r=stage.getBoundingClientRect()
-  setZoom(!zoom,e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)
+  setZoom(!zoom,e.clientX-r.left-r.width/2,e.clientY-r.top-photo.clientHeight/2)
  }
  drag=null
 }
