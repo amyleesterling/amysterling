@@ -80,6 +80,10 @@ Set the story around Giza during the Fourth Dynasty. A working Nile branch and a
 
 Run `node --no-warnings tests/gestures.mjs` in this folder. With Playwright and Chromium installed, run `node tests/visit.cjs` against the local server above. Set `CHROMIUM` for a system executable or `EGYPT_URL` to check a staged or live tour. The tour test uses a 375-pixel touch viewport and reduced motion. Separately check animated movement and the headset.
 
+Use `node tests/music.cjs` with Playwright and a server that supports byte ranges for MP3s. Set `EGYPT_URL=https://amysterling.org/vr/egypt/` for the public build or `WEBKIT=1` for Playwright WebKit. The test simulates two failed module requests within the browser, checks the retry button, then measures audio from all seven tracks, the garden transition, quieter playback during narration, volume and mute. It does not change the server.
+
+If an initial module fetch fails, the tour retries once on a fresh navigation. **Try again** reloads the same stop after a second failure or when offline. Surface textures retry once while still in use. A neutral colour or flat normal replaces any texture that remains unavailable.
+
 - Test a fresh visit at phone width and on desktop. Try **Next** at each stop without exploring, then try **Back**, Map jumps, replay and a direct link. Check that the final portal lands on the VR collection.
 - Verify reduced motion, character controls, audio opt-in, hidden-tab resume and safe release of an object on tracking loss or scene change.
 - Test both hands and controllers in a real WebXR headset. A simulated ray or browser screenshot can check placement and behavior but cannot establish physical comfort, hand recognition or headset performance.

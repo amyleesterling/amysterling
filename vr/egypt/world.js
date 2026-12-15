@@ -69,7 +69,7 @@ let actorTime=0
 window.addEventListener('egyptmotion',()=>{timer.reset();dirty=true})
 let exitZone,renderer,scene,cam,rig,mode,advance,inspect,walk=0,yaw=0,pitch=0,drag,then=0,dirty=true,seed=1,blocked=[],limits,items=[],floorY=()=>0,portal,xrMenu
 const controllers=[],hoverRay=new T.Raycaster()
-const PI=Math.PI,rand=()=>((seed=seed*16807%2147483647)/2147483647),cache={},tex=new T.TextureLoader(),keys=new Set(),ray=new T.Raycaster()
+const PI=Math.PI,rand=()=>((seed=seed*16807%2147483647)/2147483647),cache={},images=new T.ImageLoader(),keys=new Set(),ray=new T.Raycaster()
 const maps=['white_plaster_rough_01','large_sandstone_blocks','rough_wood','sand_01','clay_plaster','monastery_stone_floor','granite_wall','rough_linen']
 // The light probe is shared across visits. Only shiny surfaces need strong reflections.
 let probe
@@ -92,7 +92,34 @@ const styles={
  plaster:[0,0xffe6bf,2],red:[0,0xb34420,2],rock:[1,0xffe4b9,4],stone:[0,0xffdeae,1.7],wood:[2,0x995c39,1.6],cedar:[2,0xf4bf7b,1.8],sand:[3,0xffecca,4],clay:[4,0xff9858,1.2],floor:[5,0xffecd7,3],granite:[6,0xffb294,4],black:[0,0x362d28],blue:[0,0x198b9c],linen:[7,0xfff4e7,.65],gold:[-1,0xffbd55],kelp:[0,0x536b2c],leaf:[0,0x95a443],date:[4,0x773019],syrup:[4,0x511e12],reedmat:[-1,0xf5e4bd,.92],berry:[4,0x913915],sky:[-1,0xa8eeff],fire:[-1,0xffd46b]}
 function texture(url,srgb=true){
  const key=url+'-'+srgb
- if(!cache[key]){const a=tex.load(surfaceURL(url),()=>{dirty=true});a.wrapS=a.wrapT=T.RepeatWrapping;a.anisotropy=4;if(srgb)a.colorSpace=T.SRGBColorSpace;cache[key]=a}return cache[key]
+ if(cache[key])return cache[key]
+ const surface=cache[key]=new T.Texture()
+ surface.wrapS=surface.wrapT=T.RepeatWrapping
+ surface.anisotropy=4
+ if(srgb)surface.colorSpace=T.SRGBColorSpace
+ // Keep the texture already bound to the meshes. A brief network failure
+ // should not leave a black path or an inverted normal for the entire visit.
+ const apply=image=>{
+  surface.image=image
+  surface.needsUpdate=true
+  dirty=true
+ }
+ const src=surfaceURL(url)
+ const fallback=()=>{
+  if(cache[key]!==surface)return
+  const pixel=document.createElement('canvas')
+  pixel.width=pixel.height=1
+  const brush=pixel.getContext('2d')
+  brush.fillStyle=/(?:-n|-nor_gl|_nor_gl)\./.test(src)?'#8080ff':'#ffffff'
+  brush.fillRect(0,0,1,1)
+  apply(pixel)
+ }
+ images.load(src,apply,undefined,()=>{
+  setTimeout(()=>{
+   if(cache[key]===surface)images.load(src,apply,undefined,fallback)
+  },430)
+ })
+ return surface
 }
 // Drop texture references from earlier stops, retaining shared materials and
 // maps used in the new scene. A previous market or boat must not grow the

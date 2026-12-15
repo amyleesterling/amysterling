@@ -187,4 +187,21 @@
  </div>
 </dialog>
 <div id="veil"></div>
-<script type="module" src="app.js?v=14"></script></body></html>
+<script type="module" src="app.js?v=14.1" id="journeyScript"></script>
+<script>
+// A missing module prevents the tour from starting. A fresh page can fetch
+// that module again. Retry only on the first navigation and keep deep links.
+document.getElementById('journeyScript').addEventListener('error',()=>{
+ const start=document.getElementById('begin')
+ if(!start.disabled)return
+ if(navigator.onLine&&performance.getEntriesByType('navigation')[0]?.type==='navigate'){
+  start.textContent='Reconnecting…'
+  setTimeout(()=>location.reload(),800)
+ }else{
+  start.textContent='Try again'
+  start.disabled=false
+  start.onclick=()=>location.reload()
+ }
+})
+</script>
+</body></html>
