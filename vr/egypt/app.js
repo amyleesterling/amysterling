@@ -1,4 +1,4 @@
-import {show,move,enterVR,inVR,sphinxView} from './world.js?v=5';
+import {show,move,enterVR,inVR,sphinxView,lookAtStop,twilight} from './world.js?v=6';
 const $=id=>document.getElementById(id), body=document.body
 const icon=(path,size=22,view=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 '+view+' '+view+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
 const arrow=icon('M3 12H21M14 5L21 12L14 19')
@@ -21,12 +21,8 @@ const scenes=[
 [1,'The Grand Gallery','Hold the arrows to walk. Look up at the seven stone steps.','King’s Chamber'],
 [1,'King’s Chamber','Khufu’s walls were plain. Tap the coffer, or turn right for a display of possible burial gifts.','Back to the market'],
 [2,'The Great Sphinx','Tap Face for a close look. Explore the temple and the path between the paws.','Enter the pyramid'],
-[3,'An audience with Menkaure','The king’s scribe is recording a delivery. Can you find him?','Visit the Nile','court',[
-[51,40,'King Menkaure','The headcloth is called a nemes. A statue of Menkaure and a royal woman inspired this imagined audience.'],
-[64,32,'A royal woman','A close-fitting dress and a long wig appear on the paired statue from Giza. The woman’s identity is uncertain.'],
-[87,53,'The scribe','A scribe could use a reed brush, black ink and red ink to record deliveries. The grain came by boat along the Nile.'],
-[21,63,'A stone vessel','Artisans shaped fine vessels from translucent calcite. Look for the pale jars on the tables.']]],
-[3,'The royal court','Walk between the pillars to the throne. Tap the royal treasures along the way.','Meet the king'],
+[3,'An audience with Menkaure','Tap the king, his collar or his royal headcloth.','Visit the Nile'],
+[3,'The royal court','Walk to the throne or visit the scribe’s table.','Meet the king'],
 [4,'On the Nile','Find the crocodile before heading up to the plateau.','Visit the Sphinx','nile',[
 [58,55,'Nile crocodile','Look for the eyes and nostrils high on its head. It can see and breathe while most of its body stays underwater.'],
 [22,43,'A boatload of grain','The Nile had a branch much closer to Giza. At high water boats could carry supplies to the pyramid builders.'],
@@ -34,7 +30,12 @@ const scenes=[
 [5,'The village market','Hold ↑ to walk past the stalls. Follow the golden sun to the palace gate.','Enter the palace'],
 [5,'Bread for the journey','Take a warm loaf from the baker to teleport home.','Take bread & return','market',[
 [67,62,'bread'],[32,51,'Linen','Flax stems became thread, then cloth. Sunlight helped whiten the linen.'],[55,57,'Painted pottery','Storage jars protected grain from dirt. A clay seal could show if someone had opened a jar.']]],
-[0,'Back at the Maker Station','Welcome back, Sophie! The loaf made it through time with you.','Play again']]
+[0,'Back at the Maker Station','Welcome back, Sophie! The loaf made it through time with you.','Play again'],
+[3,'A court portrait','Can you find the scribe recording a delivery?','Return to the king','court',[
+[51,40,'King Menkaure','The headcloth is called a nemes. A statue of Menkaure and a royal woman inspired this imagined audience.'],
+[64,32,'A royal woman','A close-fitting dress and a long wig appear on the paired statue from Giza. The woman’s identity is uncertain.'],
+[87,53,'The scribe','A scribe could use a reed brush, black ink and red ink to record deliveries. The grain came by boat along the Nile.'],
+[21,63,'A stone vessel','Artisans shaped fine vessels from translucent calcite. Look for the pale jars on the tables.']]]]
 // Stable scene IDs, shared by browser and headset. The market opens and closes the trip.
 const trip=[0,1,8,6,5,7,4,2,3,9,10]
 const tabs=[0,5,3,4,2,1].map(id=>({id,stop:stops[id]}))
@@ -54,6 +55,22 @@ $('sound').onclick=()=>{
  ambience.gain.value=sound?.22:0;chime()
 }
 audioIcon()
+const voice=window.speechSynthesis
+let reading
+function stopReading(){
+ if(reading){reading=null;voice.cancel()}
+ $('read').textContent='Read aloud'
+}
+$('read').hidden=!(voice&&window.SpeechSynthesisUtterance)
+$('read').onclick=()=>{
+ if(reading){stopReading();return}
+ const line=new SpeechSynthesisUtterance($('subject').textContent+'. '+$('detail').textContent)
+ line.lang='en-US';line.rate=.92
+ line.onend=()=>{if(reading===line)stopReading()}
+ line.onerror=()=>{if(reading===line){stopReading();$('read').textContent='Voice unavailable'}}
+ reading=line;$('read').textContent='Stop reading';voice.speak(line)
+}
+$('note').onclose=stopReading
 function note(title,desc,tag='Field notes'){
  $('subject').textContent=title;$('detail').textContent=desc;$('tag').textContent=tag;$('note').showModal()
 }
@@ -63,13 +80,54 @@ if(!document.fullscreenEnabled)$('full').hidden=true
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():body.requestFullscreen()
 $('vr').onclick=async()=>{try{await enterVR();go(index===0?1:index)}catch(e){note('Headset mode','Open this link in a WebXR browser on a compatible headset, such as Meta Quest Browser. On this device, choose Begin journey to explore with touch or a mouse.','Enter VR')}}
 $('route').innerHTML=tabs.map(({stop:[title,short,go,path]})=>'<button title="'+title+'">'+icon(path,32,32)+'<span>'+(innerWidth<730?short:title)+'</span></button>').join('<i></i>')
-$('views').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>sphinxView(i))
+$('views').querySelectorAll('button:not(#dusk)').forEach((b,i)=>b.onclick=()=>sphinxView(i))
+$('dusk').onclick=()=>{
+ const on=$('dusk').getAttribute('aria-pressed')!=='true'
+ $('dusk').setAttribute('aria-pressed',on)
+ twilight(on)
+}
+function clearView(on){
+ body.classList.toggle('clear',on)
+ $('clear').title=$('clear').ariaLabel=on?'Show controls':'Hide controls'
+ $('clear').innerHTML=icon(on?'M4 8H8V4M16 4V8H20M20 16H16V20M8 20V16H4':'M2 8V5H7 M17 5H22V8 M22 16V19H17 M7 19H2V16 M6 12Q12 4 18 12Q12 20 6 12Z M11 12A1 1 0 1 0 13 12A1 1 0 1 0 11 12')
+}
+clearView(false)
+$('clear').onclick=()=>clearView(!body.classList.contains('clear'))
 const nav=[...$('route').querySelectorAll('button')]
 nav.forEach((b,i)=>b.onclick=()=>go(tabs[i].stop[2]))
 nav[0].classList.add('active')
-function next(){go(index===10?1:trip[trip.indexOf(index)+1])}
+function next(){go(index===11?5:index===10?1:trip[trip.indexOf(index)+1])}
 $('brand').onclick=()=>go(index===0?1:0)
-$('back').onclick=()=>go(trip[trip.indexOf(index)-1]);$('advance').onclick=$('begin').onclick=next
+$('back').onclick=()=>go(index===11?5:trip[trip.indexOf(index)-1]);$('advance').onclick=$('begin').onclick=next
+const shortcuts={
+ 8:['Street','Bread','Pottery','Gate'],
+ 6:['Courtyard','Treasures','Scribe','Throne'],
+ 5:['King','Collar','Side','Portrait'],
+ 3:['Coffer','Gifts','Mummies']
+}
+const hints={
+ 8:[null,'Tap the loaves to learn how bakers made bread.','Tap the blue vessel to discover its brilliant colour.','Tap the sun gate or walk through to the royal court.'],
+ 6:[null,'The curved wooden object is for sleeping. Tap it to see how.','Tap the scribe or find his two ink wells.'],
+ 5:[null,'Tap the rows of beads beneath the ceremonial beard.','Drag to look around the hall or tap the king’s headcloth.'],
+ 3:[null,'These gifts are examples from another burial. Tap the box.','Tap the linen models or the projected signs above them.']
+}
+function viewButtons(n){
+ const row=$('angles');row.replaceChildren();row.hidden=!shortcuts[n]
+ shortcuts[n]?.forEach((label,i)=>{
+  const b=document.createElement('button')
+  b.textContent=label
+  if(i===0)b.setAttribute('aria-current','true')
+  b.onclick=()=>{
+   if(n===5&&i===3)return go(11)
+   if(n===6&&i===3)return go(5)
+   lookAtStop(n,i)
+   row.querySelector('[aria-current]')?.removeAttribute('aria-current')
+   b.setAttribute('aria-current','true')
+   $('tip').textContent=hints[n][i]||scenes[n][2]
+  }
+  row.append(b)
+ })
+}
 const photo=$('picture')
 let offset=0,start=null
 function fit(){
@@ -90,7 +148,8 @@ async function go(n){
  let ready=Promise.resolve()
  if(img){const a=new Image();a.src=img+'.webp';ready=a.decode()}
  await Promise.all([ready,new Promise(r=>setTimeout(r,270))])
- $('views').hidden=n!==4;index=n;body.classList.toggle('home',n===0);body.classList.toggle('walk',!img)
+ clearView(false);$('dusk').setAttribute('aria-pressed','false')
+ $('views').hidden=n!==4;viewButtons(n);index=n;body.classList.toggle('home',n===0);body.classList.toggle('walk',!img)
  nav.forEach((b,i)=>b.classList.toggle('active',area===tabs[i].id))
  $('kicker').textContent=n===10?'Journey complete':n===1?'Present day':'Giza  ·  2500 BCE'
  $('name').textContent=title;$('tip').textContent=tip+(img&&innerWidth<innerHeight?' Swipe to look around.':'')
@@ -109,7 +168,9 @@ async function go(n){
 for(const [id,d] of [['forward',1],['reverse',-1]]){
  let b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);move(d)};b.onlostpointercapture=()=>move(0)
 }
-const landing={sphinx:4,market:8,palace:6}[new URLSearchParams(location.search).get('stop')]
-if(Number.isInteger(landing))go(landing)
-window.addEventListener('keydown',e=>{if($('note').open||inVR())return;if(e.key==='Escape')go(0);if(e.key==='Enter'&&e.target===body)next()})
+const landing={sphinx:4,market:8,palace:6,king:5}[new URLSearchParams(location.search).get('stop')]
+if(Number.isInteger(landing))go(landing).then(()=>{
+ if(landing===4&&new URLSearchParams(location.search).get('light')==='dusk')$('dusk').click()
+})
+window.addEventListener('keydown',e=>{if($('note').open||inVR())return;if(e.key==='Escape')body.classList.contains('clear')?clearView(false):go(0);if(e.key==='Enter'&&e.target===body)next()})
 for(const img of ['court','market','nile']){const a=new Image();a.src=img+'.webp'}

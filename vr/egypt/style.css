@@ -21,15 +21,32 @@ body{--edge:5vw;--foot:82px}#picture{background-position:75% center}.home #shade
 @media(max-height:560px){body{--foot:54px}header{top:12px}#brand{font-size:9px}#brand svg{width:36px}#begin,.round,.action,#vr{min-height:38px;height:38px;font-size:13px}#route button{flex-direction:row;font-size:11px}#route button svg{width:20px;height:20px}#intro{top:47%}h1{font-size:16vh}#hud{bottom:65px}#tip{font-size:11px}#name{font-size:30px;margin:6px 0}#pad{top:26%}#pad button{width:42px;height:42px}#date{font-size:10px}}
 [hidden]{display:none!important}
 @font-face{font-family:Glyph;src:url(glyph.ttf)}
-#views{position:fixed;top:max(4vh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;border-radius:32px;background:#24190f9c;border:1px solid #fff5;backdrop-filter:blur(10px)}
-#views button{font-size:13px;padding:0 17px;height:44px;border-radius:32px}
-#views button:hover,#views button:focus-visible{background:#ffdb9c;color:#271806}
-@media(max-width:980px){#views{top:calc(max(20px,env(safe-area-inset-top)) + 55px)}#views button{height:40px;padding:0 15px}}
-@media(max-height:560px){#views{top:12px}#views button{height:36px;padding:0 10px;font-size:11px}.tools{gap:5px}}
-@media(max-width:450px){#views button{padding-inline:11px}}
-body:has(#views:not([hidden])) #tip{display:none}
-body:has(#views:not([hidden])) #name{margin-bottom:0}
-@media(max-width:1130px){#views{top:calc(max(20px,env(safe-area-inset-top)) + 58px)}#views button{padding-inline:10px}}
-@media(max-width:396px){#views button{padding-inline:8px;font-size:12px}}
-@media(max-height:540px){#views{top:60px}#views button{height:32px}}
-@media(orientation:portrait){body:has(#views:not([hidden])) #pad{top:45%}body:has(#views:not([hidden])) #pad button{width:44px;height:44px}}
+:is(#views,#angles){position:fixed;top:max(4vh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;border-radius:32px;background:#24190f9c;border:1px solid #fff5;backdrop-filter:blur(10px)}
+:is(#views,#angles) button{font-size:13px;padding:0 17px;height:44px;border-radius:32px}
+:is(#views,#angles) button:hover,:is(#views,#angles) button:focus-visible{background:#ffdb9c;color:#271806}
+@media(max-width:980px){:is(#views,#angles){top:calc(max(20px,env(safe-area-inset-top)) + 55px)}:is(#views,#angles) button{height:40px;padding:0 15px}}
+@media(max-height:560px){:is(#views,#angles){top:12px}:is(#views,#angles) button{height:36px;padding:0 10px;font-size:11px}.tools{gap:5px}}
+@media(max-width:450px){:is(#views,#angles) button{padding-inline:11px}}
+body:has(:is(#views,#angles):not([hidden])) #tip{display:none}
+body:has(:is(#views,#angles):not([hidden])) #name{margin-bottom:0}
+@media(max-width:1130px){:is(#views,#angles){top:calc(max(20px,env(safe-area-inset-top)) + 58px)}:is(#views,#angles) button{padding-inline:10px}}
+@media(max-width:396px){:is(#views,#angles) button{padding-inline:8px;font-size:12px}}
+@media(max-height:540px){:is(#views,#angles){top:60px}:is(#views,#angles) button{height:32px}}
+@media(orientation:portrait){body:has(:is(#views,#angles):not([hidden])) #pad{top:45%}body:has(:is(#views,#angles):not([hidden])) #pad button{width:44px;height:44px}}
+
+body:has(#angles:not([hidden])) #tip{display:block;margin-top:8px}
+#angles button:focus-visible,#views button:focus-visible{outline:1px solid #f6dca2}
+@media (max-height:580px){body:has(#angles:not([hidden])) #tip{display:none}}
+#dusk{color:#ffe0a7;border:1px solid #ffdf9961}
+#dusk[aria-pressed=true]{background:#ffd58c;color:#2d1d10}
+.home #clear,.clear :is(#brand,#sound,#vr,#full,#route,#hud,#pad,#angles,#views,#shade,.pin){display:none!important}
+.clear header{justify-content:end}
+.clear #clear{opacity:.66}
+@media(max-width:520px){#views button{font-size:12px;padding-inline:8px}}
+@media(max-width:375px){#views button{font-size:11px;padding-inline:6px}.tools{gap:4px}#brand{font-size:8px;letter-spacing:1px}}
+@media(max-width:346px){#brand span{display:none}#views button{padding-inline:5px}}
+#read{font-size:14px;background:#ffd58c;color:#22190e;border-radius:32px;min-height:42px;padding:0 18px;margin:21px 0 4px}
+#angles button[aria-current]{background:#ffdb9c;color:#271806}
+@media (max-width:730px) and (orientation:landscape){header{top:7px}#vr{width:38px;font-size:0;gap:0;padding:0}#views,#angles{top:51px}#pad{top:31%}#route i{display:none}}
+button{-webkit-tap-highlight-color:transparent}
+@media(hover:none){#dusk[aria-pressed=false]:hover{background:none;color:#ffe0a7}}

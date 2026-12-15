@@ -1,20 +1,61 @@
-import {gathering} from './people.js?v=1'
-import {carve} from './sphinx.js?v=2'
+import {pigments} from './paint.js?v=1'
+import {sovereign} from './royal.js?v=1'
+import {gathering} from './people.js?v=2'
+import {carve} from './sphinx.js?v=3'
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
 let exitZone,renderer,scene,cam,rig,controller,mode,advance,inspect,walk=0,yaw=0,pitch=0,drag,then=0,dirty=true,seed=1,blocked=[],limits,items=[],floorY=()=>0,portal,panel
 const PI=Math.PI,rand=()=>((seed=seed*16807%2147483647)/2147483647),cache={},tex=new T.TextureLoader(),keys=new Set(),ray=new T.Raycaster()
 const maps=['white_plaster_rough_01','large_sandstone_blocks','rough_wood','sand_01','clay_plaster','monastery_stone_floor','granite_wall']
 const styles={
+ reed:[0,0xd99843],straw:[0,0xffcf87],
+ madder:[-1,0xffffff],indigo:[-1,0xffffff],loaf:[-1,0xfffafa],
+ bloom:[-1,0xffffff],marsh:[-1,0xffffff],stars:[-1,0xffffff],
  plaster:[0,0xffe6bf,2],red:[0,0xb34420,2],rock:[1,0xffe4b9,4],stone:[0,0xffdeae,1.7],wood:[2,0x995c39,1.6],cedar:[2,0xf4bf7b,1.8],sand:[3,0xffecca,4],clay:[4,0xff9858,1.2],floor:[5,0xffecd7,3],granite:[6,0xffb294,4],black:[0,0x362d28],blue:[0,0x198b9c],linen:[0,0xffefca],gold:[-1,0xffbd55],kelp:[0,0x536b2c],leaf:[0,0x95a443],berry:[4,0x913915],sky:[-1,0xa8eeff],fire:[-1,0xffd46b]}
 function texture(url,srgb=true){
  const key=url+'-'+srgb
  if(!cache[key]){const a=tex.load(url,()=>{dirty=true});a.wrapS=a.wrapT=T.RepeatWrapping;a.anisotropy=4;if(srgb)a.colorSpace=T.SRGBColorSpace;cache[key]=a}return cache[key]
 }
+function woven(k){
+ const cv=document.createElement('canvas');cv.width=cv.height=512
+ const ctx=cv.getContext('2d')
+ let n=148
+ const rnd=()=>((n=n*16807%2147483647)/2147483647)
+ const bar=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+ const color=k==='madder'?'#b44823':'#245963'
+ bar(0,0,512,512,k==='loaf'?'#eeaf62':'#efd29d')
+ if(k==='loaf'){
+  for(let i=0;i<680;i++){
+   const x=rnd()*512,y=rnd()*512,r=rnd()**5*29+4
+   const gr=ctx.createRadialGradient(x,y,0,x,y,r)
+   gr.addColorStop(0,i%3?'#702700b8':'#fffacfb9');gr.addColorStop(1,'#cf944400')
+   bar(x-r,y-r,2*r,2*r,gr)
+  }
+ }else{
+  for(let x=0;x<512;x+=256){
+   bar(x,0,146,512,color)
+   for(let d of [12,126])bar(x+d,0,6,512,'#ffdb8f')
+   for(let d of [158,242])bar(x+d,0,4,512,color)
+  }
+  for(let j=0;j<512;j++){
+   bar(0,j,512,1,'rgba(54,19,2,'+rnd()*.27+')')
+   bar(j,0,1,512,'rgba(255,243,203,'+rnd()*.24+')')
+  }
+ }
+ for(let j=0;j<9000;j++)bar(rnd()*512,rnd()*512,1+rnd()*2,1+rnd()*3,j%2?'#663e214d':'#ffffed57')
+ const m=new T.CanvasTexture(cv);m.colorSpace=T.SRGBColorSpace;m.wrapS=m.wrapT=T.RepeatWrapping;m.anisotropy=4;return m
+}
+
 function mat(k){
  if(cache[k])return cache[k]
  let [id,col]=styles[k],src=maps[id]
  let m=new T.MeshStandardMaterial({color:col,roughness:k==='gold'?.32:.87,metalness:k==='gold'?.47:0,vertexColors:true})
+ if(['madder','indigo','loaf'].includes(k)){
+  m.map=woven(k);m.bumpMap=m.map;m.bumpScale=k==='loaf'?.012:.003
+ }
+ if(['bloom','marsh','stars'].includes(k)){
+  m.map=pigments(k);m.normalMap=texture('white_plaster_rough_01_nor_gl.jpg',false);m.normalScale.setScalar(.24)
+ }
  if(src){m.map=texture(src+'_diff.jpg');m.normalMap=texture(src+'_nor_gl.jpg',false);m.normalScale.setScalar(['granite','rock','floor'].includes(k)?.68:.35)}
  if(k==='fire'||k==='sky')m.emissive.set(col).multiplyScalar(2)
  return cache[k]=m
@@ -33,9 +74,9 @@ function shape(g,k,x,y,z,rx=0,ry=0,rz=0,box=false){
  ;(batch[k]??=[]).push(g)
 }
 function box(k,x,y,z,w,h,d,ry=0,rx=0,rz=0){shape(new T.BoxGeometry(w,h,d),k,x,y,z,rx,ry,rz,true)}
-function oval(k,x,y,z,a,b,c,ry=0,rz=0){shape(new T.SphereGeometry(1,18,12).scale(a,b,c),k,x,y,z,0,ry,rz)}
-function rod(k,x,y,z,r,h,t=r){shape(new T.CylinderGeometry(t,r,h,24),k,x,y,z)}
-function ring(k,x,y,z,r,b,vertical=false){shape(new T.TorusGeometry(r,b,8,48),k,x,y,z,vertical?0:PI/2)}
+function oval(k,x,y,z,a,b,c,ry=0,rz=0){shape(new T.SphereGeometry(1,a<.075?10:18,a<.075?7:12).scale(a,b,c),k,x,y,z,0,ry,rz)}
+function rod(k,x,y,z,r,h,t=r){shape(new T.CylinderGeometry(t,r,h,r<.1?12:24),k,x,y,z)}
+function ring(k,x,y,z,r,b,vertical=false){shape(new T.TorusGeometry(r,b,r<.4?6:8,r<.4?28:48),k,x,y,z,vertical?0:PI/2)}
 function block(x,z,w,d){blocked.push([x-w/2-.21,x+w/2+.21,z-d/2-.21,z+d/2+.21])}
 const floors=[]
 function ao(x,y,z,w,d){
@@ -61,16 +102,24 @@ function pick(x,y,z,w,h,d,title,desc,fn){
 function light(x,y,z,p,d=10,col=0xffb963){let l=new T.PointLight(col,p,d);l.position.set(x,y,z);scene.add(l)}
 function sunny(){
  scene.background=new T.Color(0xa6cbe0);scene.fog=new T.FogExp2(0xffe2bd,.012)
- const l=new T.DirectionalLight(0xffe5bf,4.3);l.position.set(9,18,-4);l.target.position.set(0,0,-13);scene.add(l,l.target)
+ const l=new T.DirectionalLight(0xffe5bf,4.3);l.position.set(4.65,21,-1.4);l.target.position.set(0,0,-13);scene.add(l,l.target)
  l.castShadow=true;Object.assign(l.shadow.camera,{left:-20,right:20,bottom:-20,top:20,near:.1,far:60})
  l.shadow.mapSize.set(2048,2048);l.shadow.bias=-.00027;l.shadow.normalBias=.024;l.shadow.radius=3
- scene.add(new T.HemisphereLight(0xfff7e5,0xf7be93,1.65))
+ const bounce=new T.DirectionalLight(0xfff1d9,.97);bounce.position.set(-5,4,6);scene.add(bounce)
+ scene.add(new T.HemisphereLight(0xfff9ec,0xffcda0,1.83))
 }
 function pot(x,y,z,h,type=0){
  const k=['clay','stone','blue','red','cedar','gold'][type],r=h*(type===4?.67:.34)
  const pts=type===4?[[0,0],[.74,0],[1,.93],[1,1],[.91,1],[.71,.08],[0,.08]]:[[0,0],[.46,0],[.63,.06],[.89,.27],[1,.51],[.98,.64],[.87,.73],[.52,.85],[.48,.93],[.61,.95],[.61,1],[.44,1],[.39,.84],[.8,.68],[.88,.49],[.42,.09],[0,.09]]
  shape(new T.LatheGeometry(pts.map(([a,b])=>new T.Vector2(a*r,b*h)),32),k,x,y,z)
- if(type===4){for(let i=0;i<12;i++)ring('cedar',x,y+h*(.1+i*.08),z,r*(.77+i*.022),h*.033)}
+ if(type===4){
+  for(let i=0;i<14;i++)rod(i%4?'reed':'straw',x,y+h*(.033+i*.072),z,r*(.781+i*.019),h*.056)
+  for(let i=0;i<32;i++){
+   const a=i*PI/16
+   box('straw',x+Math.sin(a)*r*.893,y+h*.5,z+Math.cos(a)*r*.893,h*.018,h*1.01,h*.022,a,.169)
+  }
+  ring('straw',x,y+h,z,r,h*.036)
+ }
  else{
  ring(k,x,y+h*.99,z,r*.092+r*.49,h*.026)
  if(type!==1)for(let i of [.52,.57,.62])ring(i===.57?'black':type?'gold':'linen',x,y+h*i,z,r*(i===.62?.983:1),h*.014)
@@ -88,7 +137,7 @@ function food(x,y,z,dates){
  pot(x,y,z,.47,4)
  for(let i=0;i<(dates?64:15);i++){
  let a=rand()*6.28,b=Math.sqrt(rand())*.255
- oval(dates?'berry':'cedar',x+Math.sin(a)*b,y+.43+(.26-b)*.55+rand()*.055,z+Math.cos(a)*b,dates?.038:.11,dates?.036:.05,dates?.058:.115,a,a*.4)
+ oval(dates?'berry':'loaf',x+Math.sin(a)*b,y+.43+(.26-b)*.55+rand()*.055,z+Math.cos(a)*b,dates?.038:.11,dates?.036:.05,dates?.058:.115,a,a*.115)
  }
  pick(x,y+.48,z,.62,.25,.62,dates?'Dates':'Bread basket',dates?'Dates could be eaten fresh or dried and stored. Their sweetness made them useful in baking.':'Bread made from emmer wheat was a staple at Giza. Grinding the grain into flour was hard work.')
 }
@@ -113,11 +162,13 @@ function lamp(x,y,z){
  oval('fire',x,y+1.22,z,.05,.14,.05);light(x,y+1.4,z,6,4);ao(x,y,z,.75,.75)
  pick(x,y+.67,z,.44,1.4,.44,'Light in the dark','These lamps are visitor lighting for the time machine. The pyramid did not have windows to light the way.')
 }
+let sunset,skyTint
 function desertSky(){
+ skyTint={value:0}
  const sky=new T.Mesh(new T.SphereGeometry(243,40,24),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,uniforms:{skyMap:{value:texture('sky.webp')}},
+  side:T.BackSide,depthWrite:false,uniforms:{dusk:skyTint,skyMap:{value:texture('sky.webp')}},
   vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;}',
-  fragmentShader:`varying vec3 dir; uniform sampler2D skyMap;
+  fragmentShader:`varying vec3 dir; uniform sampler2D skyMap; uniform float dusk;
   void main(){
     vec3 n=normalize(dir);
     float az=atan(n.x,n.z);
@@ -125,6 +176,19 @@ function desertSky(){
     vec3 c=textureLod(skyMap,uv,0.5).rgb;
     c=mix(vec3(1.,.68,.39),c*vec3(.85,1.11,1.23),smoothstep(-.06,.41,n.y));
     c+=vec3(1.,.59,.26)*pow(max(0.,dot(n,normalize(vec3(-.92,.42,.58)))),18.)*.34;
+    if(dusk>.5){
+     float y=max(0.,n.y);
+     float sun=max(0.,dot(n,normalize(vec3(-.587,.349,-.8))));
+     vec3 evening=mix(vec3(1.,.299,.087),vec3(.145,.106,.235),smoothstep(0.,.32,y));
+     evening=mix(evening,vec3(.014,.025,.084),smoothstep(.23,.7,y));
+     evening+=vec3(1.,.42,.089)*(pow(sun,19.)*.62+pow(sun,350.)*2.3);
+     evening+=vec3(1.,.87,.68)*smoothstep(.9996,.99972,sun);
+     vec2 p=floor(uv*vec2(1620.,810.));
+     float v=fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
+     float r=length(fract(uv*vec2(1620.,810.))-.5);
+     evening+=vec3(smoothstep(.998,1.,v)*(1.-smoothstep(.03,.38,r))*smoothstep(.26,.65,y));
+     c=evening*(.87+c*.23);
+    }
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
   }`
@@ -133,10 +197,10 @@ function desertSky(){
 }
 function limestone(){
  if(cache.lion)return cache.lion
- const m=new T.MeshStandardMaterial({color:0xfff4de,map:texture('limestone.jpg'),vertexColors:true,bumpMap:texture('limestone.jpg'),bumpScale:.085,roughness:.92,side:T.DoubleSide})
+ const m=new T.MeshStandardMaterial({color:0xfff4de,map:texture('limestone.jpg'),vertexColors:true,bumpMap:texture('limestone.jpg'),bumpScale:.18,roughness:.92,side:T.DoubleSide})
  m.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
-   if(p.y>11.0){
+   if(p.y>0.0){
      #include <normal_fragment_maps>
    }
   `)
@@ -150,15 +214,15 @@ function limestone(){
    vec3 beds=texture2D(strata,uv*vec2(.11,.22)).rgb;
    float face=smoothstep(9.,14.,p.y);
    vec3 detail=(large+small*.64)*.61;
-   detail*=mix(.56+beds*vec3(2.1,2.5,3.2),vec3(1.075),face);
+   detail*=mix(.34+beds*vec3(3.,3.5,4.),vec3(1.06),face);
    float variation=clamp((large.r-.45)*1.2,-.35,.43);
-   detail*=1.+variation*(1.-.62*face);
+   detail*=1.+variation*(1.34-.58*face);
    diffuseColor.rgb*=detail;`)
  }
  return cache.lion=m
 }
 const viewpoints=[
- ['Face',12,19,.628,.115],
+ ['Face',12,19,.632,.102],
  ['Front',0,40,0,.21],
  ['Paws',0,14,0,.79],
  ['Side',50,1,1.36,.065],
@@ -173,13 +237,31 @@ export function sphinxView(i){
  rig.position.set(x,i===0?11.8:0,z);yaw=turn;pitch=tilt;rig.rotation.y=inVR()?yaw:0
  drag=null;walk=0;keys.clear();lens();dirty=true
 }
+export function twilight(on){if(mode==='sphinx')sunset(on)}
 function plateau(){
  mode='sphinx';limits=[-51,51,-68,58]
- const sun=new T.DirectionalLight(0xffe4bc,4.03)
- sun.position.set(-55,38,48);sun.target.position.set(0,0,-9)
+ const sun=new T.DirectionalLight(0xffe4bc,4.88)
+ sun.position.set(-62,44,39);sun.target.position.set(0,0,-9)
  sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-54,right:54,bottom:-44,top:44,near:1,far:162})
  sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00018;sun.shadow.normalBias=.043
- scene.add(sun,sun.target,new T.HemisphereLight(0xfff1df,0xffbe86,.89))
+ const fill=new T.HemisphereLight(0xfff1df,0xffbe86,.66)
+ const rim=new T.DirectionalLight(0xffd898,1.13)
+ rim.position.set(14,11,-22);scene.add(sun,sun.target,fill,rim)
+ const lamps=[]
+ for(const side of [-1,1]){
+  const l=new T.PointLight(0xff902f,0,18)
+  l.position.set(side*5,3.4,11);lamps.push(l);scene.add(l)
+ }
+ sunset=on=>{
+  skyTint.value=Number(on)
+  sun.position.set(...(on?[-73,17,-4]:[-62,44,39]))
+  sun.color.set(on?0xff9d5b:0xffe4bc);sun.intensity=on?3.65:4.88
+  fill.color.set(on?0xbac3ff:0xfff1df);fill.groundColor.set(on?0xdb7548:0xffbe86)
+  fill.intensity=on?.61:.66;rim.intensity=on?.62:1.13
+  for(const l of lamps)l.intensity=on?127:0
+  scene.fog.color.set(on?0x9e5b59:0xffdfb1)
+  renderer.shadowMap.needsUpdate=true;dirty=true
+ }
  scene.fog=new T.FogExp2(0xffdfb1,.0050)
  desertSky()
  const m=limestone()
@@ -248,17 +330,20 @@ function plateau(){
  }
  // Groups are set outside the central walking line.
  gathering(scene,[
-   [8.85,28.4,1.1,.99,'official',0],[1,30.55,.92,.97,'woman',1],[2,31,-2.4,1.01,'official',2],
-   [10.3,28.15,-1.12,.93,'bearer',1],[13.32,28.67,-1.19,1,'porter',2],
+   [9.55,22.43,1.1,.99,'official',0],[1,30.55,.92,.97,'woman',1],[2,31,-2.4,1.01,'official',2],
+   [10.86,22.84,-1.12,.93,'bearer',1],[12.64,22.31,-1.19,1,'porter',2],
    [-5.3,31.2,2.86,1.02,'porter',1],[-12,29.4,-1.11,.96,'bearer',2],
    [-17,20.8,1.2,1.03,'official',3],[-16,20.3,-.9,1,'porter',2],
    [-21,41,2.27,.97,'woman',0],[-20,40,-.89,.98,'bearer',3],
    [14,44,.25,.99,'official',2],[14.9,45,-2,1,'porter',1]
  ],ao,block,pick)
- for(const [x,z] of [[12,29],[-8,32],[17,40],[-16,44],[18,11],[-23,34]]){
+ for(const [x,z] of [[9.32,28.9],[-8,32],[17,40],[-16,44],[18,11],[-23,34]]){
    pot(x,.035,z,1.14,0);pot(x-.66,.035,z+.3,.69,3);pot(x+.72,.035,z+.42,.63,4)
    block(x,z,1.78,1)
  }
+ // Long fronds at the edge of the approach
+ palm(17.09,27.21)
+ block(17.09,27.21,.48,.48)
  pick(0,3.3,49.5,49,6.6,6.9,'The unfinished temple','Builders used blocks from the Sphinx quarry to make a temple in front of the lion. They left it unfinished. We have no clear evidence that priests held regular ceremonies here in Menkaure’s time.')
  pick(-34,3,23,2,6,31,'Khafre’s Valley Temple','A causeway led uphill from the valley temple to Khafre’s pyramid complex. The builders’ settlement lay farther south.')
  pick(0,15,0,9.8,10.5,8.6,'The face of the Sphinx','The builders carved the face from the rock of the plateau. Look for the royal headcloth and cobra. We imagined the missing details, including the shape of the nose.')
@@ -303,7 +388,7 @@ function king(){
  for(const x of [2.03,2.52,3.01])box('gold',x,1.1,-1.74,.06,.48,.025)
  for(let i=0;i<12;i++)box(i%2?'red':'gold',2.1+i*.076,1.21,-1.73,.06,.058,.02)
  pick(2.52,1.16,-2.05,1.2,.65,.65,'A possible burial gift','Gilded furniture and boxes were found in the nearby tomb of Queen Hetepheres I. This imagined chest shows what a royal burial could include. It was not found in Khufu’s chamber.')
- panelText('BURIAL GIFTS   /   RECONSTRUCTION',2.44,1.97,-2.54,3.4,.58)
+ panelText('BURIAL GIFTS   /   RECONSTRUCTION',2.44,1.97,-2.54,2.66,.46)
  light(2.45,2.32,-1.18,8,4)
  panelText('MUMMY MODELS',-1.1,3.14,-2.53,1.85,.37)
  for(let i=0;i<2;i++){
@@ -339,8 +424,105 @@ function palm(x,z){
  mat(color).side=T.DoubleSide;shape(geo,color,0,0,0)
  }
 }
-function court(){
- exitZone=({x,z})=>Math.abs(x)<2.3&&z<-25.25
+function painting(k,x,y,z,w,h,reps=1,turn=0,tilt=0){
+ const g=new T.PlaneGeometry(w,h),uv=g.attributes.uv
+ for(let j=0;j<uv.count;j++)uv.setX(j,uv.getX(j)*reps)
+ shape(g,k,x,y,z,tilt,turn)
+}
+function colonnade(){
+ // The audience hall opens on a sunlit court. Raised roof, painted architraves,
+ // limestone footings, fluted timber supports and a narrow clerestory.
+ for(let s of [-1,1]){
+  painting('marsh',s*5.45,2.21,-12.04,11.2,2.21,3,-s*PI/2)
+  box('gold',s*5.43,3.34,-12,.09,.063,11.3)
+  painting('bloom',s*5.44,3.642,-12,11.2,.479,5,-s*PI/2)
+  painting('marsh',s*4.69,2.213,-23.98,11.32,2.38,3,-s*PI/2)
+  for(let z of [-9,-13.3,-17.25,-21.3,-25.5]){
+   const x=s*(z< -17.3?3:4.86)
+   box('stone',x,.15,z,.76,.3,.76);rod('plaster',x,.362,z,.364,.185,.33)
+   rod('blue',x,2.095,z,.282,3.41,.237)
+   for(let j=0;j<12;j++){
+    const a=j*PI/6
+    rod('blue',x+Math.sin(a)*.231,2.012,z+Math.cos(a)*.231,.058,3.13,.036)
+   }
+   rod('red',x,3.805,z,.265,.59,.453)
+   for(let [y,r] of [[.49,.32],[.57,.301],[.96,.302],[3.275,.276],[3.39,.28],[3.5,.283],[3.88,.413],[4.052,.477]]){
+    rod('gold',x,y,z,r,.053)
+   }
+   box('wood',x,4.18,z,.98,.187,.97)
+   block(x,z,.73,.73);ao(x,0,z,2.64,2.64)
+  }
+  box('wood',s*4.86,4.35,-11.6,.62,.26,12)
+  box('wood',s*3,4.35,-23.72,.63,.26,12.8)
+  for(let j=0;j<5;j++)box('cedar',s*4.887,4.55,-7.52-j*2.21,2.6,.19,.27)
+  for(let j=0;j<8;j++){
+   const z=-18.38-j*1.5
+   box('plaster',s*4.89,4.46,z,.39,1.065,.834)
+  }
+  for(let j=0;j<3;j++)pot(3.9*s,0,-20-j*2.05,.86,j)
+ }
+ for(let j=0;j<6;j++){
+  box('wood',0,4.6,-17.57-j*2.23,10.66,.281,.24)
+ }
+ for(let j=0;j<45;j++)box('cedar',0,4.85,-17.37-j*.29,10.5,.15,.248)
+ box('wood',0,4.57,-17.26,11.6,.96,.64)
+ painting('bloom',0,4.56,-16.933,11.52,.794,4)
+ for(let y of [4.123,5.012])box('gold',0,y,-16.925,11.65,.071,.061)
+ for(let j=0;j<4;j++)painting('stars',0,4.755,-18.55-j*3,10.5,2.9,1,0,PI/2)
+ // Throne recess and painted rear wall
+ painting('marsh',0,2.16,-29.68,9.46,2.39,2)
+ painting('bloom',0,3.638,-29.651,9.46,.61,4)
+ box('wood',0,2.265,-29.38,3.33,4.24,.22)
+
+ for(let i=0;i<4;i++)painting('stars',0,.716+1.023*i,-29.249,3.12,1.024,2)
+ for(let s of [-1,1]){
+  box('gold',1.52*s,2.153,-29.184,.081,3.8,.1)
+  box('red',1.67*s,2.174,-29.152,.187,3.9,.16)
+  box('gold',1.782*s,2.174,-29.135,.056,3.9,.19)
+  for(let i=0;i<5;i++)box(i%2?'blue':'gold',.776*s,3.19-.088*i,-29.17,1.19-i*.139,.08,.091,0,0,.159*s)
+ }
+ oval('gold',0,3.066,-29.1,.348,.348,.094)
+ oval('red',0,3.066,-29.03,.289,.289,.077)
+ painting('bloom',0,3.919,-29.016,3.65,.55,2)
+ painting('bloom',0,1.651,-28.462,.674,.159)
+ painting('bloom',0,.68,-27.824,.714,.099)
+ pick(5.41,2.21,-12,.2,2.3,11.2,'A marsh on the wall','Spot the long-legged bird. Artists painted birds and plants from the Nile marshes in Old Kingdom tombs. We borrowed that idea for this imagined palace.')
+ pick(-5.41,2.21,-12,.2,2.3,11.2,'Blue water lilies','Egyptian artists turned the petals of water lilies into patterns. Find this flower again on the beam above the king’s hall.')
+}
+
+function throne(){
+ const z=-28.2
+ box('wood',0,.68,z,.735,.115,.749)
+ box('red',0,.755,z,.692,.059,.688)
+ box('wood',0,1.17,z-.34,.76,1.18,.084)
+ box('blue',0,1.23,z-.293,.68,.96,.02)
+ box('gold',0,1.753,z-.34,.82,.065,.109)
+ for(let i=0;i<13;i++)box(i%2?'blue':'red',(i-6)*.059,1.753,z-.284,.044,.027,.006)
+ for(const s of [-1,1]){
+  for(const dz of [-.33,.33]){
+   const x=s*.33
+   rod('wood',x,.55,z+dz,.039,.65,.05)
+   rod('gold',x,.256,z+dz,.049,.09)
+   for(let j of [.32,.58,.67,.89])rod('gold',x,j,z+dz,.052,.026)
+   oval('gold',x,.972,z+dz,.054,.046,.061)
+  }
+  box('gold',s*.354,1.25,z-.277,.031,.974,.035)
+  box('wood',s*.313,.935,z,.099,.081,.775)
+  box('gold',s*.313,.927,z+.004,.104,.018,.778)
+  for(let j=0;j<12;j++)box(j%2?'gold':'blue',s*.294,.793+j*.076,z-.278,.066,.065,.023)
+ }
+ box('cedar',0,.209,z+.44,.61,.023,.32)
+ ao(0,.204,z,1.6,1.5);ao(0,.224,z+.44,.7,.4)
+ sovereign(scene,texture)
+ light(-1.12,2.07,-27.43,4.1,3.7,0xffedcf)
+ const meet=advance
+ pick(0,1.493,-28.12,.43,.226,.39,'The royal headcloth','The striped cloth is called a nemes. A cobra rests above the king’s brow. Sculptors showed Menkaure wearing a nemes, but his living face and these colours are imagined.',meet)
+ pick(0,1.173,-28.03,.46,.209,.088,'A collar of many colours','Look for rows of bright beads. Artisans used gold, blue-green faience and orange-red carnelian. How many colours can you count?',meet)
+ pick(0,.818,-28.13,.72,.499,.72,'King Menkaure','Menkaure built the smallest of the three great pyramids at Giza. His statue with a royal woman helped us imagine this audience. Tap Portrait to explore the illustrated court.',meet)
+ pick(0,.456,-28.18,.86,.5,.84,'The throne','Wooden chairs could have gold fittings and colourful inlays. This design is a reconstruction.',meet)
+}
+function court(audience=false){
+ if(!audience)exitZone=({x,z})=>Math.abs(x)<2.3&&z<-25.25
  sunny();desertSky();limits=[-5.45,5.45,-29.2,-1]
  box('sand',0,-.17,-14,110,.28,110);box('floor',0,-.12,-15,12,.24,30)
  const wall=(x,z,w,d)=>{
@@ -349,33 +531,24 @@ function court(){
  for(let s of [-1,1]){
  wall(s*6,-12,.6,12);wall(s*5,-24,.6,12);wall(s*5.5,-18,1,.6);wall(s*2.55,-3,.55,6);wall(s*4.06,-6,3.55,.6)
  for(let j=0;j<7;j++)wall(s*5.64,-7-j*1.55,.32,.49)
- for(let z of [-18.4,-22.4,-26.4]){
- let x=s*3;box('stone',x,.23,z,.72,.46,.72);box('wood',x,2.15,z,.44,3.5,.44);block(x,z,.68,.68)
- for(let y of [.53,.68,3.32,3.47])box('gold',x,y,z,.46,.065,.46)
- ao(x,0,z,2.7,2.7)
- }
- box('wood',s*3,3.8,-24,.55,.3,12)
  palm(s*7,-14);palm(s*8,-8)
  table(s*3.84,-15.3);for(let j=0;j<4;j++)pot(s*3.84-.72+j*.46,.85,-15.3,.33+rand()*.33,j)
  for(let j=0;j<6;j++)pot(s*(4.05+rand()*.9),0,-7.3-j*1.19,.62+rand()*.58,j%4)
- for(let j=0;j<4;j++)pot(s*4,0,-20-j*2,.86,j)
+
  chest(s*2,-26.8);lamp(s*1.48,.2,-27.1)
  }
  wall(0,-30,10,.6);wall(0,0,6,.55)
  box('wood',0,4,-3,6,.24,6);box('wood',0,3.8,-6,11.8,.34,.36)
- for(let j=0;j<27;j++)box('cedar',0,4,-18-j*.455,10.5,.19,.365)
+ colonnade()
  box('stone',0,.1,-28.2,4,.2,2.6);block(0,-28.2,4,2.6)
- box('wood',0,.52,-28.2,.98,.64,.8);box('wood',0,1.17,-28.57,1.05,1.1,.12)
- for(let s of [-1,1]){box('gold',s*.47,1.02,-28.2,.09,.09,.85);rod('gold',s*.47,.72,-27.82,.06,.72);oval('gold',s*.47,1.12,-27.82,.11,.1,.13)}
- box('red',0,.864,-28.14,.83,.07,.68);box('gold',0,1.72,-28.57,1.05,.06,.14)
- pick(0,1,-28.2,1.24,1.8,1.1,'Royal throne','This reconstructed audience hall borrows the seated pose of Khafre for Menkaure. The exact palace layout is unknown.')
+ throne()
  scribe(2.52,-12);chest(-3.3,-12);food(-2.3,0,-12,true)
  for(let j=0;j<3;j++)food(-2.55+j*.77,0,-19,j===1)
  box('red',0,.01,-22,2.3,.02,9)
  for(let s of [-1,1])for(let j=0;j<3;j++)box(j===1?'black':'cedar',s*(.92+.072*j),.026,-22,.06,.01,9)
  table(2.9,-8);for(let i=0;i<3;i++)pot(2.2+.69*i,.85,-8,.68,i+1)
  gathering(scene,[
-   [2.18,-10.94,2.69,.98,'official',3],[-2.95,-13.2,.6,.97,'woman',1],
+   [2.81,-12.82,-.33,.98,'scribe',3],[-2.95,-13.2,.6,.97,'woman',1],
    [-2.11,-18.53,2.9,1.02,'porter',2],[2.2,-22,-1.13,1,'official',0],
    [-1.79,-24.67,1.14,.95,'woman',3]
  ],ao,block,pick)
@@ -401,10 +574,12 @@ function palaceGate(){
  box('wood',0,3.92,z,3.13,.76,1.14)
  box('plaster',0,4.36,z,8.5,.28,1.52)
  box('gold',0,4.17,z+.69,8.23,.055,.06)
+ painting('bloom',0,4.365,z+.768,8.44,.264,6)
+ for(const s of [-1,1])painting('marsh',s*2.9,2.639,z+.753,1.64,2.78)
  for(let side of [-1,1])for(let j=0;j<4;j++)
    box('gold',side*.86,4.07-j*.09,z+.675,1.04-j*.12,.05,.07,0,0,.08*side)
  ring('gold',0,3.91,z+.69,.41,.05,true)
- oval('fire',0,3.91,z+.7,.33,.33,.085)
+ oval('gold',0,3.91,z+.7,.33,.33,.085)
  // A glimpse of the shaded portico beyond the threshold
  box('plaster',0,2.6,-37,15,5.2,.5)
  box('red',0,.65,-36.7,15,1.3,.15)
@@ -418,9 +593,90 @@ function palaceGate(){
  pick(0,2,z+.69,3,4.5,.24,'Palace gate','',advance)
  exitZone=({x,z})=>Math.abs(x)<1.5&&z<-22.2
 }
+function canopy(s,i,z){
+ // Tensioned linen over each stall with a woven hem and a little sag.
+ const color=(i+(s===1?1:0))%2?'madder':'indigo'
+ const sheet=(drop=false)=>{
+  const g=new T.PlaneGeometry(1,1,36,38),p=g.attributes.position,uv=g.attributes.uv
+  for(let j=0;j<p.count;j++){
+   const u=uv.getX(j),v=uv.getY(j)
+   const edge=Math.sin(v*PI),t=drop?0:u
+   const drape=.26*edge+.034*Math.sin(v*42+.78*t)+.021*Math.sin(v*91)
+   p.setXYZ(j,s*(1.22+2.96*t+.05*edge+(drop?.056*Math.sin(61*v)*u:0)),3.17+t*.67-drape-.16*Math.sin(t*PI)-(drop?u*(.272+.035*Math.cos(67*v)):0),z-1.92+3.84*v)
+   uv.setXY(j,v*2,drop?.14*u:u*1.4)
+  }
+  g.computeVertexNormals()
+  shape(g,color,0,0,0)
+ }
+ mat(color).side=T.DoubleSide
+ sheet();sheet(true)
+ for(const side of [-1,1]){
+  box('wood',s*2.75,3.454,z+1.79*side,3.1,.085,.08,0,0,s*.218)
+  for(let j=0;j<5;j++)ring('cedar',1.75*s,2.908+j*.037,z+side*1.78,.083,.018)
+ }
+ // Bolts of cloth hung on the shaded side of the stall
+ if(i===0||i===2){
+  for(let j=0;j<5;j++){
+   const k=['linen','madder','linen','indigo','linen'][j],h=1.24+rand()*.64
+   const g=new T.PlaneGeometry(.63,h,20,9)
+   const p=g.attributes.position,uv=g.attributes.uv
+   for(let q=0;q<p.count;q++){
+    const t=uv.getX(q)
+    p.setZ(q,.049*Math.sin(18*t)+.02*Math.sin(37*t)+.05*uv.getY(q))
+   }
+   g.computeVertexNormals();shape(g,k,s*3.61,2.965-h/2,z+1.06-j*.55,0,-s*PI/2)
+  }
+ }
+}
+function streetDetails(){
+ // Rope and bundles of dates hanging over the tables
+ for(let s of [-1,1]){
+  for(let i=0;i<4;i++){
+   const z=-4-i*5.25
+   const cord=new T.CatmullRomCurve3([-1.8,-.85,0,.85,1.8].map(t=>new T.Vector3(1.75*s,2.39+.128*t*t,z+t)))
+   shape(new T.TubeGeometry(cord,24,.015,5),'cedar',0,0,0)
+   for(let j=0;j<4;j++){
+    const p=cord.getPoint(.13+.224*j)
+    rod('cedar',p.x,p.y-.13,p.z,.009,.26)
+    if((i+s+j)%3){
+     for(let q=0;q<14;q++){
+      const r=.079-q*.004
+      shape(new T.SphereGeometry(1,7,5).scale(.039,.068,.042),q%3?'berry':'clay',p.x+r*Math.cos(q*2.4),p.y-.228-q*.014,p.z+r*Math.sin(q*2.4))
+     }
+    }else{
+     oval('kelp',p.x,p.y-.31,p.z,.065,.146,.061,0,.23)
+     oval('leaf',p.x,p.y-.29,p.z-.056,.079,.151,.05,0,-.16)
+    }
+   }
+   pick(s*1.75,2.19,z,.36,.61,3.41,'Dates and herbs','Drying fruit made it easier to keep. Can you spot the dark dates in a basket on the street?')
+   ao(s*2.37,.003,z,3.93,5.5)
+   if(i%2===0&&!(i===0&&s===1))for(let j=0;j<4;j++)pot(s*(1.84+.391*j),.85,z-.3,.24+rand()*.21,(i+j)%4)
+   if(i%2){
+    for(let j of [0,3])oval('loaf',s*(1.85+.351*j),.932,z+.201,.163,.084,.13,j*.41)
+   }
+   for(const a of [-1,1]){
+    rod('cedar',1.75*s,3.08,z+1.78*a,.077,.435)
+    rod('wood',1.75*s,.124,z+1.78*a,.116,.234)
+   }
+  }
+  for(let j=0;j<3;j++)palm(s*(4.2+j*1.66),-7-j*6.3)
+  for(let j=0;j<130;j++){
+   const r=.009+rand()**4*.052
+   shape(new T.SphereGeometry(r,5,3).scale(1.55,.61,1),j%3?'stone':'clay',s*(.2+rand()*1.72),-.004,-2-20*rand(),0,j)
+  }
+ }
+ // A screen above the start frames the sunlit street. Slits admit strips of daylight.
+ for(let j=0;j<28;j++)box(j%3?'cedar':'wood',0,3.732-.065*Math.sin(j*.135),-1.38-.086*j,8.4,.046,.067,0,0,.012)
+ for(let j of [-1.4,-3.65])box('wood',0,3.636,j,8.35,.118,.127)
+}
+
 function market(){
  sunny();desertSky()
+ light(-1.6,2.38,-2.85,3.1,3.1,0xffe7bb)
  gathering(scene,[
+  [-2.35,-4.76,.65,.98,'woman',2],[2.38,-4.78,-.4,1.01,'official',0],
+  [-2.36,-10.08,.7,.97,'woman',1],[2.43,-10.05,-.48,1,'woman',3],
+  [-2.33,-15.22,.36,1.02,'official',1],[2.39,-15.25,-.42,.95,'woman',2],
   [-1.16,-7.82,1.36,1.01,'porter',2],[1.36,-9.26,-1.74,.96,'woman',3],
   [-1.42,-11.27,2.74,.98,'woman',0],[-1.17,-12.4,-.09,1,'official',1],
   [1.18,-14.93,-.56,.94,'bearer',1],[1.13,-18.03,-2.3,1.04,'porter',0],
@@ -442,16 +698,17 @@ function market(){
  for(let a of [-1,1]){
  rod('wood',1.75*s,1.52,z+a*1.78,.074,3.04);block(1.75*s,z+a*1.78,.14,.14)
  }
- for(let j=0;j<17;j++)box(j%4===0?(i%2?'red':'blue'):'linen',2.76*s,3.05,z-1.8+j*.225,2.7,.046,.226,0,0,.19*s)
+ canopy(s,i,z)
  table(2.4*s,z,1.7)
  if(i===0&&s===1)for(let j=0;j<5;j++)box(j%2?'linen':'stone',2.5,.9+j*.1,z,.83,.096,.54,j*.08)
  else if(i%2)food(2.42*s,.85,z,s===1)
- else for(let j=0;j<3;j++)pot(2.4*s-.56+j*.55,.85,z,.4+rand()*.36,j)
+ else for(let j=0;j<3;j++)pot(2.4*s-.56+j*.55,.85,z+.083,.4+rand()*.36,j)
  pot(s*2.6,0,z+1,.79,i)
  if(i===2)chest(s*2.58,z-1.05)
  }
  palm(3*s,-25);palm(7*s,-28)
  }
+ streetDetails()
  pick(2.5,1.13,-4,1,.54,.67,'Folded linen','Linen came in different grades. Fine cloth could be given as a reward for work.')
  food(-1.09,0,-5.13,true);food(1.14,0,-4.85,false)
  pot(-1.28,0,-5.8,1.09,1);pot(1.38,0,-5.52,.94,3)
@@ -490,9 +747,27 @@ function station(end){
  pick(0,1.25,-3,1,1,.3,'Sun dial','',advance)
  panelText(end?'MAKER STATION':'GIZA   /   2500 BCE',0,.67,-2.68,1.15,.25)
 }
+// Grounded shortcuts for touch explorers. Positive yaw looks left.
+const angles={
+ 8:[[0,-2.16,0,.065],[.21,-3.72,-.675,-.695],[-.43,-2.46,.881,-.215],[0,-15.78,0,.204]],
+ 6:[[0,-8.36,0,.035],[-1.52,-6.68,.886,-.32],[1.72,-10.49,-.49,-.385]],
+ 5:[[0,-26.05,0,-.184],[.14,-26.82,.119,-.224],[1.14,-26.84,.749,-.225]],
+ 3:[[1.92,.15,1.54,-.06],[2.36,1.52,-.046,-.144],[-1.06,1.02,0,.033]]
+}
+let stop=0
+export function lookAtStop(n,i){
+ if(n!==stop)return
+ const [x,z,a,b]=angles[n][i]
+ viewIndex=i;yaw=a;pitch=b;rig.position.set(x,0,z);rig.rotation.y=inVR()?a:0
+ walk=0;keys.clear();drag=null;lens();dirty=true
+}
 function lens(){
  const portrait=cam.aspect<.85
- cam.fov=mode==='sphinx'?(viewIndex===0?(portrait?41:30):viewIndex===-1?(portrait?49:40):viewIndex===1?(portrait?63:52):viewIndex===3?(portrait?83:65):portrait?79:66):(portrait?79:66)
+ cam.fov=mode==='sphinx'?(viewIndex===0?(portrait?41:30):viewIndex===-1?(portrait?45:39):viewIndex===1?(portrait?63:52):viewIndex===3?(portrait?83:65):portrait?79:66):(portrait?79:66)
+ if(stop===5)cam.fov=(viewIndex===1?32:viewIndex===2?51:54)*(portrait?1:.74)
+ if(stop===8)cam.fov=viewIndex===0?(portrait?78:65):65
+ if(stop===6)cam.fov=viewIndex===0?(portrait?76:62):69
+ if(stop===3&&viewIndex)cam.fov=portrait?84:68
  cam.updateProjectionMatrix()
 }
 function resize(){
@@ -504,7 +779,7 @@ function choose(){
  if(inVR()&&mode==='sphinx'&&ray.ray.direction.y>=-.28){sphinxView((viewIndex+1)%6);return}
  if(hits.length){
  const {fn,title,desc}=hits[0].object.userData
- if(fn)fn()
+ if(fn&&!(fn===advance&&stop===5))fn()
  else if(inVR()){
  if(panel){scene.remove(panel);panel.geometry.dispose();panel.material.map.dispose();panel.material.dispose()}
  panel=panelText(title,rig.position.x,rig.position.y+1.65,rig.position.z-1.35,1.2,.26)
@@ -546,7 +821,8 @@ function init(){
  renderer.setAnimationLoop(frame)
 }
 function travel(dx,dz){
- if(mode==='sphinx'&&viewIndex===0){sphinxView(1);return}
+ if(mode==='sphinx'&&viewIndex===0){sphinxView(2);return}
+ if(stop===5&&viewIndex===1){viewIndex=0;lens()}
  let n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.1)),p=rig.position
  const valid=(x,z)=>x>=limits[0]&&x<=limits[1]&&z>=limits[2]&&z<=limits[3]&&!blocked.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)
  for(let i=0;i<n;i++){if(valid(p.x+dx/n,p.z))p.x+=dx/n;if(valid(p.x,p.z+dz/n))p.z+=dz/n}
@@ -577,7 +853,13 @@ export async function show(n,[area,title,tip,label,img],next,note){
  if(!renderer&&img)return
  if(!renderer)init()
  if(n===3)await document.fonts.load('125px Glyph')
- advance=next;inspect=note
+ // The close encounter takes place inside the same hall. Keep its meshes and
+ // shadow map when walking up to the king instead of rebuilding them.
+ if(stop===6&&n===5&&!inVR()&&scene){
+  stop=5;exitZone=null;lookAtStop(5,0);return
+ }
+ advance=next;inspect=note;stop=n;viewIndex=0
+ sunset=null
  if(scene){const old=rig.getObjectByName("xrHint");if(old)scene.add(old);scene.remove(rig);scene.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose();if(o.material&&!Object.values(cache).includes(o.material)){if(!Object.values(cache).includes(o.material.map))o.material.map?.dispose();o.material.dispose()}})}
  exitZone=null;scene=new T.Scene();scene.add(rig);seed=16;blocked=[];items=[];limits=[-1,1,-1,1];floorY=()=>0;panel=null;portal=null;drag=null;walk=0;keys.clear()
  mode=img?'photo':'walk';yaw=0;pitch=-.09
@@ -591,12 +873,13 @@ export async function show(n,[area,title,tip,label,img],next,note){
  if(n===1||n===10)station(n===10)
  if(n===2)gallery()
  if(n===3){king();yaw=1.54;pitch=-.06}
- if(n===4){plateau();x=cam.aspect<.85?17:25;z=cam.aspect<.85?40:36;yaw=cam.aspect<.85?.464:.805;pitch=cam.aspect<.85?.145:.151;viewIndex=-1}
- if(n===6)court()
+ if(n===4){plateau();x=15.8;z=34.5;yaw=.483;pitch=.209;viewIndex=-1}
+ if(n===6||n===5)court(n===5)
  if(n===8){market();pitch=.004}
  bake()
  }
  lens();rig.position.set(x,floorY(z),z);rig.rotation.y=inVR()?yaw:0
+ if(angles[n])lookAtStop(n,0)
  if(!inVR())cam.position.set(0,1.58,0)
  else if(!img){const hud=panelText('Grip   /   '+label,0,.92,-1.85,1.02,.16);rig.add(hud);hud.name='xrHint'}
  renderer.shadowMap.needsUpdate=true;dirty=true

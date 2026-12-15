@@ -26,7 +26,8 @@ function surface(nx,ny,fn){
    const [x,y,z,shade=1,u=x/4,v=y/4]=fn(i/nx,j/ny)
    const t=y+.022*sin(x*1.7+z*.8)+.06*sin(z*.35+x*.61)
    const w=sat((13-y)/3)
-   const layer=.12*sin(t*4.9)+.064*sin(t*16)+.025*sin(t*37)-.28*gauss(sin(t*2.34)*6)
+   const wave=t+.063*sin(.89*z+x)+.033*sin(x*2.73)+.019*sin(2.14*z-x)
+   const layer=.13*sin(wave*4.9)+.089*sin(wave*16)+.042*sin(t*37)-.37*gauss(sin(wave*2.34)*6)
    const seam=gauss((t-8.8)/.18)+gauss((t-6.44)/.12)+gauss((t-4.62)/.11)
    const c=shade*(.99+w*layer-.28*seam)*(.38+.62*sat(y/1.45))
    pos.push(x,y,z);uv.push(u,v);color.push(c,c*.95,c*.88)
@@ -55,11 +56,13 @@ function head(parts){
     d+=mask*(.31*lid*gauss((Y-.04)/.25)+.105*gauss((Y-top-.05)/.071)+.075*gauss((Y-base+.025)/.06))
     d-=mask*.075*gauss((Y-top-.168)/.042)
     c-=mask*sat(1.44-abs(X))*(.78*gauss((Y-top+.012)/.045)+.50*gauss((Y-base-.017)/.028))
-    c-=.66*G(X,Y-.036,.30,.18)
+    c*=1-.84*G(X,Y-.036,.265,.174)
+    d-=.036*G(X,Y-.036,.149,.125)
+    c*=1-.14*G(X,Y+.21,1,.117)
    }
    const brow=Y-.48-.13*(1-X*X)+.06*X
    d+=.28*gauss(brow/.18)*gauss((X/1.28)**2)
-   c-=.64*gauss((brow-.025)/.1)*gauss((X/1.24)**2)
+   c-=.76*gauss((brow-.025)/.1)*gauss((X/1.24)**2)
    // Bridge, alae and nostrils
    d+=.48*G(x,y-15.96,.31,.91)+.71*G(x,y-15.425,.416,.424)
    d+=.47*G(h-.36,y-15.25,.198,.195)-.16*G(h-.247,y-15.145,.099,.061)
@@ -69,14 +72,14 @@ function head(parts){
    // Closed lips with an upturned corner
    const M=y-14.417-.086*(h/.82)**2,lip=gauss((h/.88)**4)
    d+=lip*(.29*gauss((M-.104-.043*gauss((h-.21)/.14))/.115)+.295*gauss((M+.134)/.139)-.051*gauss(M/.036))
-   c-=.58*gauss(M/.039)*gauss((h/.87)**4)
+   c-=.7*gauss(M/.05)*gauss((h/.87)**4)
    d-=.072*G(h-.82,M,.106,.119)
    z+=d*sat(cos(a)*3)
    c*=1-.17*gauss((Y-.08)/.44)*gauss((X/1.42)**2)-.24*gauss((y-15.04)/.13)*gauss(x/.5)
    c*=1-.3*gauss((y-13.06)/.22)-.27*gauss((h-1.97)/.22)
-   c-=.27*gauss((y-17.45)/.16)
+   c-=.39*gauss((y-17.45)/.18)
   }
-  return [x,y,z,c,(u-.5)*4,y/3.2]
+  return [x,y,z,max(.035,c),(u-.5)*4,y/3.2]
  }))
  // Striated nemes, its crown and lower flaps
  const hood=spline([[8.4,3.45,1.28,-3.3],[10.4,3.96,1.67,-4.25],[12.4,3.65,1.84,-4.5],[14.4,4.76,1.58,-4.15],[15.18,4.98,1.56,-3.85],[17.05,4.12,1.83,-3.38],[17.88,3.68,2.84,-3.14],[18.72,3.21,3.24,-2.76],[19.53,2.4,2.81,-2.04],[20.06,.1,.31,.02]])
@@ -84,7 +87,7 @@ function head(parts){
   const a=(u-.5)*tau,y=8.4+11.66*v,[w,f,b]=hood(y)
   let d=(.058-.049*sat((y-17.1)/1.1))*cos((y+.29*cos(a))*17.9),x=(w+d)*sp(sin(a),.72)
   const z=(f+b)/2+((f-b)/2+d)*sp(cos(a),.63)
-  return [x,y,z,.87+2.6*d,u*7,y/3]
+  return [x,y,z,.85+2.9*d-.145*gauss(sin(a*14)*4)*sat(y-17.65),u*7,y/3]
  }))
  const flap=spline([[8.97,1.24,3.75,3.35],[9.21,1.25,3.76,3.57],[10.8,1.52,3.73,3.05],[12.84,1.95,3.94,2.26],[14.92,2.02,5.06,1.68],[15.8,2.09,4.64,1.37],[17.37,1.89,3.73,1.47],[18.1,1.31,3.22,1.69],[18.7,1.24,2.48,1.2]])
  for(const s of [-1,1]){
@@ -92,7 +95,7 @@ function head(parts){
    const a=tau*(u-.5)*s,y=8.97+9.73*v,[lo,hi,f]=flap(y),x=(lo+hi)/2+sp(sin(a),.39)*(hi-lo)/2
    let groove=gauss(sin((y-.056*x)*PI/.362)*2.8)
    let z=f-1.1+1.16*sp(cos(a),.25)-.092*groove-.075*(x-lo)
-   return [s*x,y,z,1-.52*groove-.15*gauss((x-lo)/.09),u*2,y/4]
+   return [s*x,y,z,1-.66*groove-.26*gauss((x-lo)/.09),u*2,y/4]
   }))
   // Auricle relief
   parts.push(surface(52,36,(u,v)=>{
@@ -117,7 +120,7 @@ function body(parts){
  const width=spline([[-47,.08,2],[-46,4.8,4.8],[-43,8.7,7.7],[-38,9.2,8.7],[-31,7.3,8.3],[-23,6.36,8.3],[-14,7.16,9.41],[-6,7.85,11.23],[-2,7.91,11.89],[1,7.62,11.05],[3,6.69,9.52],[4.85,4.95,6.76],[5.77,.15,3.1]])
  function stratum(y,z){
   const t=y+.06*sin(z*.62)+.021*sin(z*3)
-  return .185*sin(2.53*t)+.063*sin(9*t)+.04*sin(16*t+z*.43)+.076*sin(.91*z)-.2*gauss((t-6.44)/.27)
+  return .11*sin(1.2*z+.83*y)*gauss(sin(t*3.14)*3)+.185*sin(2.53*t)+.063*sin(9*t)+.04*sin(16*t+z*.43)+.076*sin(.91*z)-.2*gauss((t-6.44)/.27)
  }
  parts.push(surface(176,150,(u,v)=>{
   let a=(u-.5)*tau,z=-47+52.77*v,[w,h]=width(z)

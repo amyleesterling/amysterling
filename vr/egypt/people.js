@@ -61,14 +61,37 @@ export function gathering(scene,entries,ao,block,pick){
   if(role==='official'||role==='woman'){
    for(let j=0;j<4;j++)form(j%2?gold:blue,[[1.4+j*.022,.181-j*.025,.133-j*.012],[1.425+j*.022,.159-j*.025,.124-j*.012]],24)
   }
-  form(skin,[[1.5,.037,.055,0,.04],[1.534,.066,.085,0,.025],[1.61,.088,.107,0,.009],[1.694,.092,.1],[1.738,.069,.078],[1.76,.006,.009]],20)
-  for(let a of [-1,1]){
-   orb(skin,.087*a,1.603,0,.017,.03,.019)
-   orb(black,.034*a,1.622,.107,.014,.004,.004)
-   orb(black,.035*a,1.638,.103,.018,.003,.004)
+  // Jaw, soft cheeks and orbital rims. Shade the eyes and lips in the same mesh.
+  const xy=[],index=[],tints=[],skinTint=new T.Color(skin)
+  const G=x=>Math.exp(-x*x),profile=[[0,.018,.101,.045],[.013,.041,.111,.028],[.044,.064,.115,-.038],[.091,.079,.111,-.08],[.126,.081,.104,-.095],[.171,.081,.104,-.093],[.201,.075,.086,-.078],[.224,.057,.058,-.061],[.234,.026,.027,-.03],[.237,.001,.001,0]]
+  const rows=44,cols=46
+  for(let j=0;j<=rows;j++){
+   const y=j/rows*.237
+   const k=profile.findIndex((r,i)=>i>0&&r[0]>=y),a=profile[k-1],b=profile[k],q=(y-a[0])/(b[0]-a[0])
+   const [w,front,back]=a.slice(1).map((v,n)=>v+q*(b[n+1]-v))
+   for(let i=0;i<=cols;i++){
+    const phase=(i/cols-.5)*2*PI,ang=phase-.51*sin(phase),x=w*sin(ang),X=Math.abs(x),l=j*(cols+1)+i
+    let z=(front+back)/2+(front-back)/2*cos(ang),v=.74+.26*G((y-.086)/.093)
+    if(cos(ang)>0){
+     const H=(a,b,c,d)=>G((X-a)/c)*G((y-b)/d)
+     z+=.012*H(.042,.086,.026,.02)-.009*H(.033,.114,.02,.011)+.012*H(.035,.133,.021,.01)
+     z+=.016*H(0,.105,.01,.033)+.022*H(0,.083,.014,.011)+.01*H(.014,.078,.007,.007)
+     z+=.008*H(0,.05,.025,.011)+.006*H(0,.019,.018,.012)
+     v*=1-.57*H(.033,.111,.023,.012)-.72*H(.035,.132,.026,.005)-.67*H(.007,.075,.009,.003)-.83*H(0,.049,.024,.004)
+    }
+    xy.push(x,1.524+y,z);tints.push(skinTint.r*v,skinTint.g*v,skinTint.b*v)
+    if(i&&j)index.push(l-cols-2,l-cols-1,l,l-cols-2,l,l-1)
+   }
   }
-  form(skin,[[1.585,.017,.012,0,.106],[1.594,.013,.015,0,.114],[1.635,.007,.007,0,.105]])
-  orb(0x52251c,0,1.562,.114,.023,.004,.003)
+  const head=new T.BufferGeometry()
+  head.setAttribute('position',new T.Float32BufferAttribute(xy,3));head.setIndex(index);head.computeVertexNormals()
+  add(head,skin);head.setAttribute('color',new T.Float32BufferAttribute(tints,3))
+  for(let a of [-1,1]){
+   orb(skin,.079*a,1.623,.011,.012,.025,.015)
+   orb(0xd4b591,.033*a,1.637,.091,.013,.004,.006)
+   orb(black,.033*a,1.637,.097,.005,.005,.003)
+   if(dressed)orb(gold,.085*a,1.602,.019,.005,.009,.005)
+  }
   if(role!=='official'){
    form(black,[[1.65,.098,.11],[1.71,.095,.103],[1.76,.056,.063],[1.77,.001,.002]],18)
    orb(black,0,1.633,-.053,.097,.12,.073)
@@ -93,8 +116,8 @@ export function gathering(scene,entries,ao,block,pick){
    for(let j=0;j<5;j++)orb(0xd9984c,cos(j*1.26)*.12,2.01,sin(j*1.26)*.12,.091,.055,.079)
   }
   ao(x,.035,z,1.08,1.04);block(x,z,.45,.38)
-  const label=carry?'Basket carrier':role==='official'?'An official':'A visitor to Giza'
-  pick(x,.94,z,.51,1.89,.5,label,carry?'People carried goods in woven baskets. At Giza archaeologists found a town with bakeries and grain stores, about 400 metres south of the Sphinx.':'These people are imagined. Workers, artisans and administrators lived near the plateau. We do not know exactly who was here on a particular day.')
+  const label=role==='scribe'?'The royal scribe':carry?'Basket carrier':role==='official'?'An official':'A visitor to Giza'
+  pick(x,.94,z,.51,1.89,.5,label,role==='scribe'?'A scribe counted deliveries and wrote them down. Can you find both red ink and black ink on his table?':carry?'People carried goods in woven baskets. At Giza archaeologists found a town with bakeries and grain stores, about 400 metres south of the Sphinx.':'These people are imagined. Workers, artisans and administrators lived near the plateau. We do not know exactly who was here on a particular day.')
  }
  entries.forEach(args=>figure(...args))
  const group=new T.Mesh(mergeGeometries(shapes),new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.91}))
