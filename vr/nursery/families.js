@@ -105,7 +105,25 @@ export const stops=[
  {title:'Velociraptor',place:'Mongolia',adult:[1.15],young:[.365,-.23,.71],distance:4.62,
  fact:'Watch Pip open both wings for balance. Can you spot Fern jumping a moment later? Quill knobs on a Velociraptor forearm from Mongolia show that long feathers attached there. We imagined their colors and how the chicks might practice together.'},...additions
 ];
-export async function build(i){return familyLife(await encounterScene(i),i)}
+export async function build(i){
+ const scene=familyLife(await encounterScene(i),i);
+ // The second chick stays in the clearing while the lead chick visits the river.
+ if(i!==0||new URLSearchParams(location.search).get('mode')!=='land')return scene;
+ const spec=stops[i],lane=group(scene.root,1.30,0,.47);
+ lane.name='Hatchling sibling';
+ lane.scale.setScalar(.85);
+ const sibling=sculpt(lane,await load('assets/rigs/chick'),'chick',strides[i],...spec.young,true);
+ const stroll=encounter(i,spec.young,scene.root.scale.y*lane.scale.y);
+ const tick=scene.tick;
+ let elapsed=0;
+ scene.tick=(t,dt,f,eye)=>{
+   tick.call(scene,t,dt,f,eye);
+   elapsed+=dt;
+   const age=stroll.end+2.1+elapsed*.89;
+   sibling(t+2.7,dt,f,stroll(age),age);
+ };
+ return scene;
+}
 async function encounterScene(i){
  const spec=stops[i],root=new T.Group(),ticks=[];
  // Keep feet, props and joint targets in the same local space. The Jeep
