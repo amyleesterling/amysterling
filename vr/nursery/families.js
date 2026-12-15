@@ -1,16 +1,38 @@
+import {follow} from './follow.js?v=cobalt1';
 import {additions} from './floodplain.js';
 import {crossing} from './crossing.js';
 import {raptors} from './raptors.js';
 import {duration,reunion} from './reunion.js';
-import {gaitFor} from './legs.js?v=stride2';
+import {gaitFor} from './legs.js?v=cobalt1';
 import {encounter,strides} from './arrival.js?v=steps';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=stride2';
+import {royal} from './royal.js?v=cobalt1';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
-const load=name=>loader.loadAsync(name+'.glb'+(name.startsWith('assets/rigs/')?'?v=stride2':''));
+const load=async name=>{
+ const model=await loader.loadAsync(name+'.glb'+(name.startsWith('assets/rigs/')?'?v=cobalt1':''));
+ // Cap the decoded surface maps on phones before the first GPU upload.
+ if(matchMedia('(pointer:coarse)').matches||innerWidth<700){
+   const seen=new Set();
+   model.scene.traverse(m=>{
+     if(!m.material)return;
+     for(const key of ['map','normalMap','metalnessMap','roughnessMap']){
+       const tex=m.material[key],image=tex?.image;
+       if(!image||seen.has(image)||image.width<=1024)continue;
+       seen.add(image);
+       const buffer=document.createElement('canvas');
+       buffer.width=1024;buffer.height=Math.round(image.height*1024/image.width);
+       const ctx=buffer.getContext('2d');
+       if(!ctx)continue;
+       ctx.drawImage(image,0,0,buffer.width,buffer.height);
+       tex.image=buffer;tex.needsUpdate=true;
+     }
+   });
+ }
+ return model;
+};
 // Each glTF carries bind matrices, skin weights and a parented skeleton.
 function sculpt(parent,model,name,stride,height,x,z,yaw,young=false){
  const animal=model.scene,mesh=animal.getObjectByProperty('isSkinnedMesh',true);
@@ -18,14 +40,22 @@ function sculpt(parent,model,name,stride,height,x,z,yaw,young=false){
  const [neck,upper,head,tail]=['Neck','UpperNeck','Skull','Tail'].map(k=>animal.getObjectByName(k));
  const step=gaitFor(animal,name==='frill'?.54:stride);
  const root=group(parent,x,0,z);root.rotation.y=yaw;root.scale.setScalar(height);root.add(animal);
- shadow(root,0,.004/height,.08,.93,1.35,.62);
+ const shade=shadow(root,0,.004/height,.08,.93,1.35,.62);
  const heavy=name==='frill'||name==='calf';
- return (time,dt,f,p,age)=>{
-   if(young){
+ const outing=(name==='crest'||name==='chick')?follow(parent,height,stride,young):null;
+ return (time,dt,f,p,age,riverAge)=>{
+   const walk=outing?.(riverAge);
+   if(walk){
+     root.position.copy(walk.pos);root.rotation.y=walk.yaw;
+     animal.position.y=0;shade.visible=walk.pos.y>-.06;
+     step(walk.phase,walk.weight,walk.weight);
+     p={...p,weight:walk.weight,phase:walk.phase,peek:0,look:0,tilt:0};
+   }else if(young){
      root.position.set(p.x,0,p.z);root.rotation.y=p.yaw;
      animal.position.y=p.hop/height;
      step(p.phase,p.weight,p.stance??p.weight,null,null,p.hop/height);
    }else if(!heavy){
+     root.rotation.y=yaw;
      const advance=name==='runner'?.56:.32;
      const phase=smooth(age,.64,3.24);
      const remaining=(1-phase)*advance*height;
@@ -40,13 +70,14 @@ function sculpt(parent,model,name,stride,height,x,z,yaw,young=false){
      root.position.set(x,0,z);root.rotation.y=yaw;
      step(p.brace,.17*Math.sin(Math.PI*p.brace));
    }
+   if(!walk)shade.visible=true;
    const t=time*(young?1.43:1);
    // Short, held glances. The eyes, beak and crest travel with the skull.
    const glance=Math.tanh(3*Math.sin(t*1.15+.59*Math.sin(2.2*t)));
    const attention=young?p.peek:p.look;
    const turn=(heavy?.55:1)*(attention*(young?.48:1.12)+(1-attention)*
      ((young?.35:.21)*glance+.095*Math.sin(t*.59)));
-   const dip=(heavy?.12:.28)*smooth(Math.cos(t*.98),.27,.98)*(1-attention);
+   const dip=(walk?.settled??0)*.19*(1+Math.sin(t*1.5))+(heavy?.12:.28)*smooth(Math.cos(t*.98),.27,.98)*(1-attention);
    const bob=young?.053*p.weight*Math.sin(4*Math.PI*p.phase):0;
    neck.rotation.set(dip*.64+bob+.023*Math.sin(t*1.8),turn*.23,0);
    upper.rotation.set(dip*.31,turn*.29,0);
@@ -90,18 +121,19 @@ export async function build(i){
  if(i===4)return raptors(root,load);
  if(i===3)return royal(root,load);
  const sample=encounter(i,spec.young);
- let start=-Infinity,close=false;
+ let start=-Infinity,close=false,riverStart=null;
  const rest=sample(Infinity);
  function poseAt(age){
    if(i!==2)return age<0?rest:sample(age);
    if(age<duration)return reunion(age,rest);
    return sample(age-duration+(close?sample.end+1:0));
  }
- return {root,arrive(t){start=t;close=false},settle(t){
+ return {root,river(t){riverStart=t},arrive(t){start=t;close=false;riverStart=null},settle(t){
+   riverStart=null;
    close=t!==undefined;
    start=i===2?(close?t-2.5:Infinity):(close?t-sample.end-1:Infinity);
  },tick(t,dt,f){
    const age=t-start,pose=poseAt(age);
-   ticks.forEach(fn=>fn(t,dt,f,pose,age));
+   ticks.forEach(fn=>fn(t,dt,f,pose,age,riverStart===null?null:t-riverStart));
  }};
 }

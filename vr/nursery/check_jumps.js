@@ -5,7 +5,7 @@ import {build} from './families.js';
 import {cycles,flights} from './leap.js';
 
 const scene=await build(3);
-scene.coast(true);
+scene.coast(false);
 scene.arrive(0);
 const p=new Vector3();
 function check(name,cycle,{start,air}){

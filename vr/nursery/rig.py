@@ -28,9 +28,9 @@ fits = {
     'crest': (.67,.42,(.944,.62),(1.028,.715),(1.07,.791),
               (.39,.17,.032,.30),[(.60,.52,.475),(.67,.675,.70)]),
     'calf': (.67,.4,(1.07,.535),(1.15,.56),(1.23,.58),
-             (.375,.18,.047,.30),[(.67,.61,.59),(.72,.68,.69),(1.21,1.22,1.245),(1.31,1.325,1.345)]),
+             (.375,.18,.047,.30),[(.67,.61,.59),(.72,.68,.69),(1.208,1.187,1.272),(1.29,1.27,1.38)]),
     'frill': (.86,.56,(1.27,.565),(1.36,.58),(1.45,.59),
-              (.385,.18,.047,.30),[(.78,.78,.78),(.78,.78,.78),(1.405,1.405,1.405),(1.405,1.405,1.405)])
+              (.385,.18,.047,.30),[(.79,.836,.766),(.79,.836,.766),(1.395,1.37,1.45),(1.395,1.37,1.45)])
 }
 
 # In the original fits the middle landmark on bipeds is the visible hock.
@@ -65,11 +65,16 @@ def rig(name,fit):
     pos[:,0] -= pos[:,0].max()/2
     x,y,z = pos.T.copy()
     pos[:,2] -= hip
+    if name in ('cinnamon','pepper','honey'):
+        from down import soften
+        soften(doc,data,pos,name,hip)
+        x,y,z=pos.T.copy()
+        z+=hip
     attr.update(min=pos.min(0).tolist(),max=pos.max(0).tolist())
     del pos
     if name=='amber':
         from jaw import split_lips
-        coords,lower_lip,seam,curve = split_lips(doc,data,hip)
+        coords,lower_lip,oral,pivot,local = split_lips(doc,data,hip)
         x,y,z = coords.T.copy()
         z += hip
     nodes = doc['nodes']
@@ -123,6 +128,10 @@ def rig(name,fit):
         if name=='chick':
             c = np.maximum(c,smooth(y,.66,.742))
             b,a = np.maximum(b,c),np.maximum(a,c)
+    if len(rows)==4:
+        # Keep the underside of the frill and the moving shoulders separate.
+        gate=smooth(y,.335,.505)
+        a,b,c=a*gate,b*gate,c*gate
     weights[:,neck],weights[:,upper],weights[:,skull] = a-b,b-c,c
     weights[:,fan] = (1-a)*(1-smooth(z,tail-.12,tail+.12))
     weights[:,pelvis] = 1-a-weights[:,fan]
@@ -148,8 +157,18 @@ def rig(name,fit):
         if kneecap is not None:
             # Fade toward the belly at the inner thigh, keeping both sides independent.
             mix *= 1-smooth(y,kneecap-.018,blend_top)*(1-smooth(abs(x),0,abs(lateral)*.75))
+        if len(rows)==4:
+            # Wrap each elbow without dragging the belly or the opposite foot.
+            span=.167 if name=='frill' else .152
+            axis=np.interp(y,[foot,knee,top],[f,k,h])
+            mask=(limb==i)*(1-smooth(abs(z-axis),span,span+.085))
+            inner=smooth(abs(x),.044,abs(lateral)*.75)
+            mix=mask*(1-smooth(y,top-.135,top+.027))*(1-(1-inner)*smooth(y,.17,.26))
         high = smooth(y,knee-.032,knee+.032)
         low = 1-smooth(y,foot-.013,foot+.022)
+        if len(rows)==4:
+            high=smooth(y,knee-.052,knee+.054)
+            low=1-smooth(y,foot+.007,foot+.068)
         if name=='amber':
             # Claw roots extend above the ankle. Keep the whole toe box
             # rigid with the foot, tapering only around the metatarsus.
@@ -171,15 +190,18 @@ def rig(name,fit):
         weights[:,tip] = weights[:,fan]*(1-smooth(z,tail*.34,tail*.61))
         weights[:,fan] -= weights[:,tip]
     if name=='amber':
-        jaw = joint('Jaw',skull,curve[0])
-        nodes[jaw+1]['extras'] = dict(seam=seam,curve=curve)
+        jaw = joint('Jaw',skull,(pivot[2]+hip,pivot[1]),pivot[0])
+        nodes[jaw+1]['extras'] = oral
         weights = np.pad(weights,((0,0),(0,1)))
         # The throat stretches over a broader area than the lip hinge.
         throat = 1-smooth(y,.633,.76)
-        weights[:,jaw] = weights[:,skull]*smooth(z,1.88-.12*throat,1.94+.028*throat)*lower_lip
+        weights[:,jaw] = weights[:,skull]*smooth(local[:,2],.012-.133*throat,.061+.014*throat)*lower_lip
         weights[:,skull] -= weights[:,jaw]
     indices = weights.argsort(axis=1)[:,-4:][:,::-1]
     packed = np.take_along_axis(weights,indices,axis=1)
+    if len(rows)==4:
+        assert np.allclose(weights.sum(1),1) and packed.sum(1).min()>.86
+        packed/=packed.sum(1,keepdims=True)
     assert weights.min()>-1e-5 and np.allclose(packed.sum(1),1)
     def append(array,kind,component):
         data.extend(bytes(-len(data)%4))

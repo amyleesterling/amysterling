@@ -65,7 +65,20 @@ def verify(name, count):
         def attached(mask, labels):
             allowed=[k for k,b in enumerate(bones) if doc['nodes'][b]['name'] in labels]
             assert mask.any() and np.isin(joints[mask][weights[mask]>1e-5],allowed).all(), labels
-        attached((z>.84)&(y<.58),['Jaw'])
+        # Measure clearance in the jaw frame. A world-height threshold would
+        # classify the low corner of the upper lip as part of the mandible.
+        oral=doc['nodes'][jaw]['extras']
+        c,s=np.cos(oral['yaw']),np.sin(oral['yaw'])
+        a,b=np.cos(oral['roll']),np.sin(oral['roll'])
+        frame=np.array([[c*a,-c*b,s],[b,a,0],[-s*a,s*b,c]])
+        lateral,vertical,forward=((pos-[-.09,.788,.78])@frame).T
+        gap=vertical-np.interp(forward,*zip(*oral['curve']))
+        attached((forward>.10)&(gap<-.022),['Jaw'])
+        attached((forward>.10)&(gap>.022),['Skull'])
+        # The duplicated upper and lower edges must meet at rest on both cheeks.
+        seam=np.array(oral['seam']).reshape(-1,3)
+        assert seam[:,0].min()<-.11 and seam[:,0].max()>.11
+        assert np.isfinite(seam).all() and seam[:,2].max()>.31
         attached(z>.84,['Jaw','Skull'])
         for side,foot in [('L',1.36),('R',.94)]:
             pad=((x<0)==(side=='L')) & (z+1.14>foot+.058) & (y<.104)

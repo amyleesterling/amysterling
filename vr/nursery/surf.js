@@ -1,4 +1,4 @@
-import {cycles,flights} from './leap.js';
+
 // Original, speculative animal voices and coastal Foley. One reusable noise
 // buffer, short envelopes and a separate bus that fades on leaving the beach.
 export function surf(ctx,master){
@@ -86,12 +86,9 @@ export function surf(ctx,master){
    const step=Math.floor(phase*2);
    if(foot>=0&&step>foot)impact(body,wet,1-.82*wet);
    if(cross(19.6)||cross(31.8))impact(body,1,.32);
-   function landing(point,cycle,delay){
-     if(Math.floor((u-delay)/cycle)!==Math.floor((last-delay)/cycle))impact(point,0,.22);
-   }
-   for(const [point,cycle] of [[chick,cycles[0]],[pepper,cycles[1]]]){
-     for(const {start,air} of flights)landing(point,cycle,cycle*start+air);
-   }
+   // Shell-bed scuffs and answering peeps replace the forest landing cues.
+   if(cross(4.5)||cross(17.4)||cross(31.2))note(at(chick),'noise',0,.31,750,1440,540,.074);
+   if(cross(6.4)||cross(21.4)||cross(36.4))peep(pepper);
    foot=step;last=u;
  };
 }

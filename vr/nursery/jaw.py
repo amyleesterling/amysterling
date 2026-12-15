@@ -2,10 +2,26 @@
 import numpy as np
 
 def split_lips(doc, data, hip):
-    # Lateral profile in standing heights. Include the offset at the tip.
-    curve = [(1.88,.776),(1.922,.755),(1.964,.712),(1.99,.703),(2.027,.702),
-             (2.042,.695),(2.055,.684),(2.08,.653),(2.105,.632),(2.135,.618),
-             (2.16,.61),(2.2,.603),(2.24,.602),(2.27,.606)]
+    # Independent profiles measured along the dark crease of each textured
+    # cheek. Work in the skull frame, since Amber looks to one side at bind.
+    left=[(-.005,.788),(.028,.772),(.047,.762),(.068,.735),(.083,.721),
+          (.099,.715),(.118,.713),(.139,.708),(.155,.694),(.165,.674),
+          (.178,.644),(.192,.624),(.217,.608),(.25,.591),(.289,.575),
+          (.311,.568),(.327,.567),(.37,.571)]
+    right=[(.012,.787),(.032,.772),(.064,.758),(.083,.738),(.103,.715),
+           (.121,.707),(.143,.707),(.165,.693),(.179,.67),(.192,.643),
+           (.206,.62),(.23,.601),(.257,.585),(.288,.572),(.312,.567),
+           (.327,.567),(.37,.571)]
+    yaw,roll=-.28,.11
+    c,s=np.cos(yaw),np.sin(yaw)
+    a,b=np.cos(roll),np.sin(roll)
+    basis=np.array([[c*a,-c*b,s],[b,a,0],[-s*a,s*b,c]])
+    pivot=np.array([-.09,.788,1.92-hip])
+    def local(v):return (v[:3]-pivot)@basis
+    def profile(u,side):
+        return np.interp(u,*zip(*side))-.788
+    keys=sorted({0.}|{u for u,y in left+right if u>0})
+    curve=[[u,float((profile(u,left)+profile(u,right))*.5)] for u in keys]
     prim = doc['meshes'][0]['primitives'][0]
     def read(i, dtype, n):
         a = doc['accessors'][i]
@@ -13,10 +29,11 @@ def split_lips(doc, data, hip):
         return np.frombuffer(data,dtype,count=a['count']*n,offset=v['byteOffset']).reshape(-1,n).copy()
     vertices = np.hstack([read(i,'<f',n) for i,n in enumerate((3,3,2))])
     faces = read(3,'<u2',1).reshape(-1,3)
-    z = vertices[:,2]+hip
-    d = vertices[:,1]-np.interp(z,*zip(*curve))
+    lateral,vertical,z=((vertices[:,:3]-pivot)@basis).T
+    blend=np.clip(.5+lateral/.089,0,1)
+    d=vertical-((1-blend)*profile(z,left)+blend*profile(z,right))
     below = d<0
-    cut = (z[faces].max(1)>1.872)&below[faces].any(1)&~below[faces].all(1)
+    cut = (z[faces].max(1)>0)&below[faces].any(1)&~below[faces].all(1)
     tris = faces[~cut].tolist()
     out = vertices.tolist()
     lower = below.tolist()
@@ -31,7 +48,7 @@ def split_lips(doc, data, hip):
                 if below[i]!=below[j]:
                     u = d[i]/(d[i]-d[j])
                     v = vertices[i]*(1-u)+vertices[j]*u
-                    edge.append(v[:3].tolist())
+                    edge.append(local(v).tolist())
                     poly.append(len(out))
                     out.append(v.tolist())
                     lower.append(side)
@@ -57,4 +74,5 @@ def split_lips(doc, data, hip):
         data.extend(bytes(-len(data)%4))
         view.update(byteOffset=len(data),byteLength=a.nbytes)
         data.extend(a.tobytes())
-    return verts[:,:3],np.array(lower),seam,curve
+    return (verts[:,:3],np.array(lower),dict(seam=seam,curve=curve,yaw=yaw,roll=roll),
+            pivot,(verts[:,:3]-pivot)@basis)

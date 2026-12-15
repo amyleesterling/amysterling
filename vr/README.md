@@ -85,7 +85,15 @@ To rebuild, use the [Sorrel and Fern originals](https://github.com/amyleesterlin
 
 The [initial generation](https://github.com/amyleesterling/the-animal-game/actions/runs/49575529454) and [replacement chick](https://github.com/amyleesterling/the-animal-game/actions/runs/49576678053) used 120 of the 1,000 authorized Meshy credits, including the discarded sideways-tail version. The [13 additional family studies and alternate colors](https://amysterling.org/vr/nursery/plates/) were approved for the next 13 stops.
 
+### River and beach encounters
+
+At [Corythoraptor River](https://amysterling.org/vr/nursery/?stop=1&view=river) wait for both animals to catch up. [follow.js](nursery/follow.js) stages the approach. Triceratops shoulder weights live in rig.py and foreleg flexion in legs.js.
+
 ### Amber and her three young
+
+On the shore Cinnamon investigates shells and Pepper runs along the water. [Dad](https://amysterling.org/vr/nursery/?stop=4&view=visit) cues Cobalt’s entrance from the left. He is an independently animated variant of Amber with a broader profile and teal and copper coloring. [family_beach.js](nursery/family_beach.js) also controls Amber’s gaze. **Exit beach** is an ordinary link back to the forest and works independently of the animation loop.
+
+For the babies, [down.py](nursery/down.py) smooths the original surface during rigging. [plumage.js](nursery/plumage.js) adds short curved strands with the same skin weights as their roots. Inspect the eyes, crown, shoulder and tail in side light after changing a model.
 
 [![Illustrated reconstruction of Amber and her young at the beach](nursery/rex.png)](https://amysterling.org/vr/nursery/guide.html?stop=4)
 

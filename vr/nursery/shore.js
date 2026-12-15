@@ -21,7 +21,7 @@ export function shoreline(root,rocks,wood){
      if(key==='Diffuse')t.colorSpace=T.SRGBColorSpace;
      return t;
    }
-   const sand=new T.PlaneGeometry(96,96,156,170).rotateX(-Math.PI/2);
+   const sand=new T.PlaneGeometry(96,96,98,112).rotateX(-Math.PI/2);
    const p=sand.attributes.position,colors=[];
    for(let i=0;i<p.count;i++){
      const x=p.getX(i),z=p.getZ(i),slope=Math.max(0,-z-2.65-.28*Math.sin(x));
@@ -50,7 +50,7 @@ export function shoreline(root,rocks,wood){
      `);
    };
    add(g,sand,surface);
-   const sea=new T.PlaneGeometry(190,96,200,180).rotateX(-Math.PI/2).translate(0,0,-50);
+   const sea=new T.PlaneGeometry(190,96,114,110).rotateX(-Math.PI/2).translate(0,0,-50);
    const mat=new T.ShaderMaterial({
      uniforms:{clock,trail,foam},side:T.DoubleSide,
      vertexShader:`varying vec3 pt;varying vec3 eye;uniform float clock;
@@ -103,11 +103,14 @@ export function shoreline(root,rocks,wood){
      const x=(i%2?-1:1)*rand(9,38),z=rand(-31,-8);
      scatter.push([x,-.5,z,[rand(1,4),rand(2,8),rand(2,5)],rand(0,6),'#82736b']);
    }
+   batch(g,stone.geometry,stone.material,scatter.slice(125),false);
+   // Tiny shingle does not need the 1,100-triangle scanned boulder or its shadow pass.
+   const gravel=scatter.slice(0,125);
    for(let i=0;i<230;i++){
      const x=rand(-6.5,6.5),z=rand(2.8,7.6);
-     if(Math.abs(x+1.3+.34*z)>.6)scatter.push([x,0,z,rand(.008,.062),rand(0,6),'#d6b699']);
+     if(Math.abs(x+1.3+.34*z)>.6)gravel.push([x,0,z,rand(.008,.062),rand(0,6),'#d6b699']);
    }
-   batch(g,stone.geometry,stone.material,scatter,true);
+   batch(g,new T.IcosahedronGeometry(.65,0),new T.MeshStandardMaterial({roughness:1,color:0x907c62}),gravel,false);
    const trunk=meshes(wood.scene)[0];
    batch(g,trunk.geometry,trunk.material,[[5,.01,-.2,1.65,.8],[-5.6,.01,2.7,.82,1.3]],true);
  }

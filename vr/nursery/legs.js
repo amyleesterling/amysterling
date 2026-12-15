@@ -22,7 +22,7 @@ export function gaitFor(model,stride){
    const a=shin.position.clone(),b=foot.position;
    if(knee)a.add(lower.position);
    const u=angle(a),v=angle(b);
-   return {thigh,shin,lower,foot,toes,knee,u,v,lenA:a.length(),lenB:b.length(),height:-a.y-b.y,
+   return {fore:thigh.name.startsWith("Fore"),thigh,shin,lower,foot,toes,knee,u,v,lenA:a.length(),lenB:b.length(),height:-a.y-b.y,
      femur:shin.position.length(),tibia:lower.position.length(),upperRest:angle(shin.position),
      shinRest:angle(lower.position),reach:a.z+b.z,sign:Math.sign(u-v)||-1,offset:[0,.5,.75,.25][i]};
  });
@@ -33,9 +33,9 @@ export function gaitFor(model,stride){
      const f=(phase+leg.offset)%1;
      const swing=f<.5?Math.sin(f*2*Math.PI)**2:0;
      const travel=f<.5?f*2-Math.sin(f*4*Math.PI)/(2*Math.PI)-.5:1.5-2*f;
-     leg.z=leg.reach*(1-stance)+stance*stride*travel*.5;
-     leg.rise=w*swing*leg.height*.155;
-     leg.pitch=w*swing*.135;
+     leg.z=leg.reach*(limbs.length===4?1:1-stance)+stance*stride*travel*.5;
+     leg.rise=w*swing*leg.height*(limbs.length===4?.106:.155);
+     leg.pitch=w*swing*(limbs.length===4?.067:.135);
      leg.curl=leg.pitch*.82;
      leg.dx=leg.twist=0;
      if(advance!==null){

@@ -114,7 +114,18 @@ export function woodland(scene,floor,bank,tile,time){
        else rock(u,v,rand(.41,1.35));
      }
    }
-   for(let j=0;j<47;j++){
+   // Keep landmarks behind the animals and out of the Jeep corridor.
+   const dry=[4,8,9,10].includes(i),marsh=[5,7,14,15].includes(i);
+   if(i>=4&&i<18)for(let k=0;k<16;k++){
+     const [x,z]=local((k/15-.5)*(width*2+2),-rand(5.2,7.8));
+     if(x<2||x>14.2)continue;
+     const y=floor(x,z);
+     if(dry&&k%2===0)stones.push([x,y-.2,z,[rand(2,4),rand(1.4,5.6),2],rand(0,TAU),i===8?'#c57849':'#dbaf78']);
+     if(marsh)shoots(roots,x,y-.05,z,rand(.76,1.75));
+     if([11,13,17].includes(i)&&k%3===0)forest(x,z,rand(17,25),rand(.51,.77));
+     if([6,12,16].includes(i)&&k%3===0)palm(x,z,rand(1.3,2.1),true);
+   }
+   for(let j=0;j<(dry?12:47);j++){
      const [x,z]=local(rand(-width-1.6,width+1.6),rand(-5.4,i>4?-3.6:-1.72));
      if(x<1.85||x>14.45)continue;
      const scale=i===1?.53:i===3?.84:1;
@@ -201,7 +212,9 @@ export function woodland(scene,floor,bank,tile,time){
    for(let j=0;j<m.count;j++){
      const at=16*j,px=state.base[at+12]-x,pz=state.base[at+14]-z;
      const u=Math.min(.84,Math.max(0,(dx*px+dz*pz)/(dx*dx+dz*dz||1)));
-     const hide=Number(!!target && (px*px+pz*pz<3.85 || (px-u*dx)**2+(pz-u*dz)**2<1.22));
+     const ford=target&&Math.abs(target.z+6.25)<.001&&Math.abs(target.x-15.75)<.001&&
+       state.base[at+12]>11.8&&state.base[at+12]<17&&state.base[at+14]<-4.5&&state.base[at+14]>-10;
+     const hide=Number(ford||!!target && (px*px+pz*pz<3.85 || (px-u*dx)**2+(pz-u*dz)**2<1.22));
      if(hide===state.hidden[j])continue;
      state.hidden[j]=hide;
      matrix.fromArray(state.base,at);
@@ -213,7 +226,8 @@ export function woodland(scene,floor,bank,tile,time){
  return (t,x,z,target)=>{
    for(const zone of zones){
      const distance=abs(z-zone.z);
-     zone.far.visible=distance<52;zone.near.visible=distance<24;zone.close.visible=distance<19;
+     zone.far.visible=x<100&&distance<52;zone.near.visible=x<100&&distance<24;zone.close.visible=x<100&&distance<19;
+     if(x>100)continue;
      for(const g of [zone.far,zone.near,zone.close]){
        for(const m of g.children)clearView(m,x,z,distance<23?target:null);
      }

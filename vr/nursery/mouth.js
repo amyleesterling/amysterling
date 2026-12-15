@@ -4,16 +4,22 @@ import * as T from 'three';
 // for both the palate and the mandibular floor, in the jaw's bind frame.
 export function mouth(skin){
  const jaw=skin.getObjectByName('Jaw'),skull=jaw.parent;
- const {seam,curve}=jaw.userData;
- const hinge=curve[0],back=hinge[0]-1.14;
+ const {seam,yaw,roll}=jaw.userData;
+ const basis=new T.Quaternion().setFromEuler(new T.Euler(0,yaw,roll,'YXZ'));
+ const axis=new T.Vector3(1,0,0).applyQuaternion(basis);
+ const back=0;
  const points=seam.flat();
  const zmax=Math.max(...points.map(p=>p[2]));
  function section(z){
-   const xs=points.filter(p=>Math.abs(p[2]-z)<.009).map(p=>p[0]);
-   const a=Math.min(...xs),b=Math.max(...xs);
-   const j=curve.findIndex(p=>p[0]>=z+1.14);
-   const [x0,y0]=curve[Math.max(0,j-1)],[x1,y1]=curve[j];
-   return [(a+b)*.5,y0+(y1-y0)*(z+1.14-x0)/(x1-x0||1)-hinge[1],(b-a)*.5];
+   const xs=[];
+   for(const [p,q] of seam){
+     const f=(z-p[2])/(q[2]-p[2]);
+     if(f>=0&&f<=1)xs.push([p[0]+f*(q[0]-p[0]),p[1]+f*(q[1]-p[1])]);
+   }
+   if(!xs.length)for(const p of points)if(Math.abs(p[2]-z)<.012)xs.push(p);
+   xs.sort((a,b)=>a[0]-b[0]);
+   const [a,lo]=xs[0],[b,hi]=xs.at(-1);
+   return [(a+b)*.5,(lo+hi)*.5,(b-a)*.5,(hi-lo)*.5];
  }
  // Thick, recurved crowns with rounded tips and buried roots.
  const enamel=new T.MeshStandardMaterial({color:0xd4bb91,roughness:.39});
@@ -25,13 +31,13 @@ export function mouth(skin){
  const gums=new T.MeshStandardMaterial({color:0x803e37,roughness:.58});
  const parts=[];
  for(const sign of [-1,1]){
-   const group=new T.Group();parts.push(group);
+   const group=new T.Group();group.quaternion.copy(basis);parts.push(group);
    (sign===1?jaw:skull).add(group);
    if(sign===-1)group.position.copy(jaw.position);
    const pos=[],colors=[];
    function vertex([x,y,z],u){
      const [mid,cy]=section(z);
-     pos.push(x+(mid-x)*u,(y-hinge[1])*(1-u)+cy*u-sign*.004*u,z-back);
+     pos.push(x+(mid-x)*u,y*(1-u)+cy*u-sign*.004*u,z-back);
      colors.push(.25-.2*u,.052-.045*u,.04-.032*u);
    }
    for(const [a,b] of seam){
@@ -43,21 +49,22 @@ export function mouth(skin){
    geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
    geo.computeVertexNormals();
    group.add(new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.54})));
-   const count=sign>0?13:12;
+   const count=sign>0?10:9;
    const teeth=new T.InstancedMesh(tooth,enamel,2*count),dummy=new T.Object3D();
    let n=0;
    for(const side of [-1,1]){
      const ridge=[];
      for(let i=0;i<count;i++){
-       const u=i/(count-1),z=back+.117+(zmax-back-.133)*u;
-       const [x,y,w]=section(z);
-       const root=new T.Vector3(x+side*w*(sign>0?.68:.81),y,z-back);
+       const u=i/(count-1),z=back+.151+(zmax-back-.163)*u;
+       const [x,y,w,tilt]=section(z);
+       const inset=sign>0?.66:.82;
+       const root=new T.Vector3(x+side*w*inset,y+side*tilt*inset,z-back);
        ridge.push(root);
        const size=(.65+.36*Math.sin(Math.PI*(u**.79)))*(1+.086*Math.sin(21*i+side));
-       const width=(sign>0?.0081:.0092)*size;
+       const width=(sign>0?.0065:.0073)*size;
        dummy.position.copy(root);
-       dummy.rotation.set(-.11*sign,0,sign<0?Math.PI:0);
-       dummy.scale.set(width,(sign>0?.024:.036)*size,width*1.09);
+       dummy.rotation.set(-.035*sign,0,sign<0?Math.PI:0);
+       dummy.scale.set(width,(sign>0?.021:.030)*size,width*1.09);
        dummy.updateMatrix();teeth.setMatrixAt(n++,dummy.matrix);
      }
      group.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(ridge),32,.0052,8,false),gums));
@@ -66,7 +73,7 @@ export function mouth(skin){
    if(sign===1){
      const path=[];
      for(let i=0;i<17;i++){
-       const dz=.012+.016*i,[x,y]=section(back+dz);
+       const dz=.025+.0158*i,[x,y]=section(back+dz);
        path.push(new T.Vector3(x,y-.001,dz));
      }
      const tongue=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(path),32,.016,14,false),
@@ -77,24 +84,24 @@ export function mouth(skin){
  // Flexible cheek lining spans the two hinges and closes the throat.
  const walls=new T.BufferGeometry(),strip=[],faces=[];
  for(let i=-12;i<=12;i++){
-   const dz=.009+.009*Math.abs(i),[x,y,w]=section(back+dz);
+   const dz=.016+.0101*Math.abs(i),[x,y,w,tilt]=section(back+dz);
    const j=strip.length;
-   strip.push(new T.Vector3(x+Math.sign(i)*w*.87,y,dz));
+   strip.push(new T.Vector3(x+Math.sign(i)*w*.93,y+Math.sign(i)*tilt,dz));
    if(j)faces.push(j*2-2,j*2-1,j*2,j*2,j*2-1,j*2+1);
  }
  const verts=new T.Float32BufferAttribute(new Float32Array(strip.length*6),3);
  walls.setAttribute('position',verts);walls.setIndex(faces);
  const lining=new T.Mesh(walls,new T.MeshStandardMaterial({color:0x552425,side:T.DoubleSide}));
- lining.position.copy(jaw.position);skull.add(lining);lining.frustumCulled=false;
- const tmp=new T.Vector3();
+ lining.quaternion.copy(basis);lining.position.copy(jaw.position);skull.add(lining);lining.frustumCulled=false;
+ const tmp=new T.Vector3(),localX=new T.Vector3(1,0,0);
  return open=>{
-   jaw.rotation.x=open*.34;
+   jaw.quaternion.setFromAxisAngle(axis,open*.31);
    for(const part of parts){part.visible=open>.003;part.userData.crowns.visible=open>.09}
    lining.visible=open>.003;
    if(!lining.visible)return;
    strip.forEach((v,i)=>{
      verts.setXYZ(i*2,v.x,v.y+.01,v.z);
-     tmp.copy(v);tmp.y-=.013;tmp.applyQuaternion(jaw.quaternion);
+     tmp.copy(v);tmp.y-=.013;tmp.applyAxisAngle(localX,open*.31);
      verts.setXYZ(i*2+1,tmp.x,tmp.y,tmp.z);
    });
    verts.needsUpdate=true;walls.computeVertexNormals();

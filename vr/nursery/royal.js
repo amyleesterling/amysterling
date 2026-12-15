@@ -1,11 +1,13 @@
+import {plumage} from './plumage.js';
+import {maleModel,beachPlay,watch} from './family_beach.js';
 import {leap,cycles} from './leap.js';
-import {tide} from './tide.js?v=stride2';
-import {mouth} from './mouth.js?v=stride2';
+import {tide} from './tide.js?v=cobalt1';
+import {mouth} from './mouth.js?v=shallows2';
 import * as T from 'three';
 import {group,V,shadow,smooth,mix,add,meshes} from '../cretaceous/field.js';
 import {nest} from '../cretaceous/animals.js?v=peek';
-import {gaitFor,padTurn} from './legs.js?v=stride2';
-import {shoreline} from './shore.js?v=stride2';
+import {gaitFor,padTurn} from './legs.js?v=cobalt1';
+import {shoreline} from './shore.js?v=cobalt1';
 
 function actor(parent,model,name,height,stride){
  const root=group(parent),skin=model.scene;
@@ -13,6 +15,7 @@ function actor(parent,model,name,height,stride){
  for(const m of meshes(skin)){m.frustumCulled=false;m.castShadow=m.receiveShadow=true}
  const [neck,upper,head,tail,tip]=['Neck','UpperNeck','Skull','Tail','TailTip'].map(k=>skin.getObjectByName(k));
  const step=gaitFor(skin,stride);
+ if(['Cinnamon','Pepper','Honey'].includes(name))plumage(skin,name);
  const shade=shadow(root,0,.009,0,height*1.1,height*1.45,.58);
  function pose(t,yaw,pitch,tilt,phase=0,weight=0,advance=null,action=null){
    step(phase,weight,weight,advance,action);
@@ -22,7 +25,7 @@ function actor(parent,model,name,height,stride){
    tail.rotation.y=.107*Math.sin(t*1.74)+.085*weight*Math.sin(phase*Math.PI*2);
    tip.rotation.y=.112*Math.sin(t*1.74-.85);
  }
- return {root,pose,skin,shade,tail,tip};
+ return {root,pose,skin,shade,tail,tip,gaze:[neck,upper,head]};
 }
 
 // Body and two pairs of veined wings, each articulated about its own root.
@@ -44,6 +47,7 @@ function dragonfly(parent){
    }
  }
  return (t,x,y,z,dir)=>{
+   root.visible=x!==null;if(!root.visible)return;
    root.position.set(x,y+.115*Math.sin(t*4),z+.19*Math.cos(t*2.5));root.rotation.y=dir;
    joints.forEach((w,j)=>w.rotation.z=(j<2?-1:1)*(.28+.82*Math.sin(t*88+j%2)));
  };
@@ -81,7 +85,7 @@ function playground(root,rocks,wood,red,dark){
      return mix(samples[i][k],samples[i+1][k],j-i);
    });
  }
- return [landing(log,red),landing(stone,dark)];
+ return [landing(log,red),landing(stone,dark),log,stone];
 }
 
 export async function royal(root,load){
@@ -91,12 +95,16 @@ export async function royal(root,load){
    new T.TextureLoader().loadAsync('assets/soil.webp')
  ]);
  soil.colorSpace=T.SRGBColorSpace;soil.wrapS=soil.wrapT=T.RepeatWrapping;
+ const dad=actor(root,maleModel(amber),'Cobalt',4.45,.65);
+ dad.root.visible=false;
  const mom=actor(root,amber,'Amber',4.05,.65);
  const speak=mouth(mom.skin);
  const scene=tide(mom,speak);
  const red=actor(root,cinnamon,'Cinnamon',.98,.53);
  const dark=actor(root,pepper,'Pepper',1.06,.51);
- const [logY,rockY]=playground(root,rocks,wood,red,dark);
+ const [logY,rockY,log,stone]=playground(root,rocks,wood,red,dark);
+ const shorePlay=beachPlay(root,red,dark,dad);
+ const viewer=V();
  const fly=dragonfly(root);
  const hatch=nest(root,eggs,parent=>{
    const little=actor(parent,honey,'Honey',1.48,.47);
@@ -110,6 +118,7 @@ export async function royal(root,load){
  const home=V(10.8*Math.sin(.64),0,-78-10.8*Math.cos(.64));
  let start=0,onBeach=false;
  function coast(active){
+   log.visible=stone.visible=!active;
    onBeach=active;beach.group.visible=active;
    root.position.copy(home);if(active)root.position.x+=240;
    root.updateMatrixWorld(true);
@@ -136,9 +145,10 @@ export async function royal(root,load){
    a.tail.rotation.x=.13*crouch+.09*absorb-.08*tuck;
    return x;
  }
- return {root,coast,sound:scene.sound,settle(t){if(t===undefined)coast(false);start=t??Infinity},arrive(t){start=t},tick(t,dt,sinceCrack){
+ return {root,coast,sound:scene.sound,settle(t){if(t===undefined)coast(false);start=t??Infinity},arrive(t){start=t},tick(t,dt,sinceCrack,eye){
    const age=Math.max(0,t-start);
    let wake;
+   if(eye)root.worldToLocal(viewer.copy(eye));else viewer.set(0,1.8,10.58);
    if(onBeach)wake=scene.animate(t,age);
    else{
      scene.reset();
@@ -150,9 +160,16 @@ export async function royal(root,load){
      const watch=smooth(age,1.05,3.2)-smooth(age,6.3,8.55);
      mom.pose(t,.76*watch+.145*Math.sin(.72*t),.14+.12*Math.sin(.89*t),.11*watch,advance,Math.sin(advance*Math.PI),2.16/4.05);
    }
+   watch(mom,viewer,t,age,onBeach,wake?.rest);
+   shorePlay(onBeach,t,age);
+   if(onBeach){
+     fly(t,null);
+     if(viewer.z<5)dad.root.visible=false;
+   }else{
    const x=jump(red,age,.48,1.83,1.7,logY,cycles[0]);
    jump(dark,age,-3.83,-2.59,.42,rockY,cycles[1]);
    fly(t,x+.84+.38*Math.sin(age*2.1),1.39+red.skin.position.y,1.72,1.4*Math.sin(age*1.1));
+   }
    hatch(t,Number.isFinite(sinceCrack)?sinceCrack:age-.7);
    if(onBeach){
      red.root.getWorldPosition(scene.sound.chick);

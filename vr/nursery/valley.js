@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';
-import {woodland} from './woodland.js?v=vales1';
+import {woodland} from './woodland.js?v=cobalt1';
 import {impressions} from './tracks.js';
 import {air} from './air.js?v=vales1';
 
@@ -14,7 +14,7 @@ function tile(url,color=true){
  return tex;
 }
 export const bank=z=>16.7+1.55*sin(.137*z)+.44*sin(.63*z);
-function floor(x,z){
+export function floor(x,z){
  const d=x-bank(z),edge=Math.max(-x-6,d-16,0);
  const rise=smooth(abs(x),2,14);
  return .002*sin(2*x+.76*z)+rise*(.13+.12*cos(.6*z+.9*x))*smooth(d,-4,-2)
@@ -121,11 +121,11 @@ function river(scene,time){
  const panorama=textures.load('../cretaceous/assets/sunrise.png');
  panorama.colorSpace=T.SRGBColorSpace;
  function surface(water){
-  return new T.ShaderMaterial({uniforms:{panorama:{value:panorama},pebbles:{value:pebbles},time},
+  return new T.ShaderMaterial({uniforms:{mist:{value:scene.fog.color},panorama:{value:panorama},pebbles:{value:pebbles},time},
    side:water?T.FrontSide:T.BackSide,depthWrite:water,defines:water?{RIVER:1}:{},
    vertexShader:`varying vec3 point;
     void main(){point=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);}`,
-   fragmentShader:`varying vec3 point;uniform sampler2D panorama,pebbles;uniform float time;
+   fragmentShader:`varying vec3 point;uniform vec3 mist;uniform sampler2D panorama,pebbles;uniform float time;
     void main(){
       vec3 d=normalize(point-cameraPosition);
       float a=atan(d.x,-d.z),u=.5+.46*sin(a*.97);
@@ -165,7 +165,7 @@ function river(scene,time){
       #else
        col=mix(col,vec3(.22,.46,.64),smoothstep(.86,1.18,v));
       #endif
-      vec3 mist=vec3(.64,.673,.53);
+
       #ifdef RIVER
        col=mix(col,mist,1.-exp(-.00068*dot(point-cameraPosition,point-cameraPosition)));
       #else
@@ -192,7 +192,17 @@ export function valley(scene,renderer){
  const sky=river(scene,time);
  const ground=terrain(scene,time);
  const animate=woodland(scene,floor,bank,tile,time),haze=air(scene,time);
- return (t,x,z,target)=>{
+ const climates=[
+   [0xd1d6c0,.026],[0xf4d8ac,.022],[0xc3d8bd,.028],[0xe3c7a3,.023],
+   [0xf3c197,.020],[0xb3d3ce,.034],[0xabc3ad,.031],[0xe5cfb2,.023],
+   [0xffca91,.019],[0xf5d8ab,.021],[0xe6b08d,.024],[0xabc5cc,.033],
+   [0xf7daa2,.022],[0xb0cfbe,.038],[0x9abdb8,.034],[0xbad9de,.024],
+   [0xf8c78c,.028],[0x9fb7cf,.041],[0xbfe3ef,.016]
+ ].map(([hex,d])=>[new T.Color(hex),d]);
+ return (t,x,z,target,station=0)=>{
+   const [color,density]=climates[x>150?18:station];
+   scene.fog.color.lerp(color,.08);
+   scene.fog.density+=(density-scene.fog.density)*.08;
    time.value=t;
    ground(z);sky.position.set(x,1.7,z);
    sun.target.position.set(x,0,z-3);sun.position.set(x-11,14,z+3);
