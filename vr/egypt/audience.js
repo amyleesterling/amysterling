@@ -1,8 +1,10 @@
 import * as T from './three.module.min.js'
-import {masonry,patch,seedRandom,TAU,vec} from './masonry.js?v=12'
-import {curtain} from './palace.js?v=12'
-import {visitor} from './attendants.js?v=12'
-import {object3D} from './models.js?v=12'
+import {masonry,patch,seedRandom,TAU,vec} from './masonry.js?v=13'
+import {curtain} from './palace.js?v=13'
+import {procession} from './gift.js?v=13'
+import {personHit} from './roles.js?v=13'
+import {visitor} from './attendants.js?v=13'
+import {object3D} from './models.js?v=13'
 const {sin,cos,PI}=Math
 
 // Sweep an outer layer of linen over the seated king's knees.
@@ -132,8 +134,10 @@ export function royalAudience(scene,m,tools,z,level){
  block(0,z-1.078,6.16,4.72)
  canopy(m,z,level,tools)
  chair(scene,m,z,y)
+ const royalGift=procession(scene,tools,z,level)
  const king=visitor(texture,'menkaure',.27,1)
  king.position.set(0,y,z);scene.add(king)
+ personHit(pick,king,0,y+1.195,z+.21,.776,1.21,.483)
  // Light from a high aperture picks out faces and hands, with a warmer
  // return off the gold screen. Give the near field its own fine shadow map.
  const key=new T.SpotLight(0xffe4c2,35,11,1.03,.88,2)
@@ -158,7 +162,7 @@ export function royalAudience(scene,m,tools,z,level){
   court.push([s*2.654,z-.212,-s*.095,1,s<0?'bearer2':'bearer',s+1,y])
   court.push([s*3.147,z+1.919,-s*.39,1,s===1?'guardred':'guard',s+1,level])
   court.push([s*5.956,z+1.468,-s*.681,1,s===1?'official':'woman',s+1,level])
-  court.push([s*6.291,z+3.56,-s*.612,.978,s===1?'woman':'captain',1,level])
+  court.push([s*5.192,z+3.76,-s*.612,.978,s===1?'woman':'captain',1,level])
   pick(s*3.187,y+2.367,z-.123,1.25,1.46,.65,'A fan for the king','The plumes are light. A long handle lets an attendant move air over the king from several steps away.')
  }
  pick(0,y+1.586,z+.062,.456,.343,.368,'The royal headcloth','The striped cloth is called a nemes. A cobra rests above the king’s brow. Artists showed Menkaure wearing a nemes. We imagined his face and colors.',advance)
@@ -166,8 +170,10 @@ export function royalAudience(scene,m,tools,z,level){
  pick(0,y+.741,z+.094,.65,.492,.81,'King Menkaure','Menkaure built the smallest of the three great pyramids at Giza. His statue with a royal woman helped us imagine this audience.',advance)
  pick(0,y+1.276,z-.364,1.51,2.54,.243,'The throne','Furniture makers fit pieces of wood together before adding gold leaf and colorful inlays. This imagined high-backed seat has a lion on each arm.',advance)
  pick(0,y+.31,z+.28,1.26,.62,.713,'The throne','Find the lion paws on the legs of this chair. In ancient Egypt even furniture could have animal feet.',advance)
- return {court,update(t,pos){
-  if(pos.z>2)return
-  king.setDetail(pos.z<-31);king.wave(t);for(const fan of fans)fan(t)
+ return {court,royalGift,update(t,pos){
+  const greeting=royalGift.update(t,pos)
+  if(pos.z>2){king.visible=false;return}
+  king.visible=true
+  king.setDetail(pos.z<-31);king.wave(t,greeting);for(const fan of fans)fan(t)
  }}
 }

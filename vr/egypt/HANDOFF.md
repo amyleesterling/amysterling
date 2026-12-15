@@ -8,9 +8,11 @@ A child should be able to follow the gold **Next** button all the way home. Each
 
 ## Release status
 
-The last deployed Egypt revision at handoff was [0c35ee5](https://github.com/amyleesterling/amysterling/commit/0c35ee59d1e3b130eb51a34ca46c7b2f8181222c). It has 11 stops, a 3D Nile crossing with three passing crews and a crocodile, the royal landing, the queen and court, an open garden, a 150-object collection, the Sphinx, pyramid, bakery and a return to Maker Station. Fourteen characters use rigged models. The collection viewer supports rotation and zoom. Directly holding an object in the scene is part of the next release.
+The tour now includes 18 rigged people, a 56-second animated Nile voyage, an escorted disembarkation, an explorable palace and garden, 150 palace treasures, a redesigned Sphinx face and an optional breadmaking demonstration. All eleven stops can be visited through the map. [Start in the market](https://amysterling.org/vr/egypt/?stop=market).
 
-Four new rigged figures and eight gestures have been generated and prepared for browser use. They are a grain seller, dockworker, harpist and flute player. The two musicians should touch their instruments and play in time. Avoid repeated generations of these assets. The new instrumental, *Where the Lotus Opens*, is a modern interpretation for the experience.
+**Try these on a phone.** Pick up an object and press **Carry** before walking away. Tap a worker for a job card. [String beads](https://amysterling.org/vr/egypt/?stop=beads) and choose **Keep it**. At the [audience](https://amysterling.org/vr/egypt/?stop=king), wait for the pendant, turn it over and keep it. At [home](https://amysterling.org/vr/egypt/?stop=home), check your keepsakes beside the dial. [Visit the flute player](https://amysterling.org/vr/egypt/?stop=nile&view=music) and [watch the baker](https://amysterling.org/vr/egypt/?stop=baker&view=bake).
+
+The grain seller, dockworker, harpist, flute player and eight motion clips are already in the build. The last asset batch used 164 Meshy credits. Reuse these files. Check motion and grip in a physical headset before declaring the experience headset-tested.
 
 ### Maker Station and music update
 
@@ -26,9 +28,9 @@ Four new rigged figures and eight gestures have been generated and prepared for 
 
 The first track was made with Suno. The other four use original scores and synthesized plucked strings, reed melodies, hand drums and resonances. All five are contemporary interpretations. No account or streaming service is required to listen.
 
-## Next release and acceptance checks
+## Acceptance checks
 
-These are requested changes, **still in development**. Preserve the view as the boat approaches the palace. Test both the guided route and independent exploration.
+The upgraded pyramid interior and extra garden discoveries are still in development. Preserve the view as the boat approaches the palace. Test both the guided route and independent exploration.
 
 | Stop | What a visitor should be able to do |
 | --- | --- |
@@ -50,13 +52,16 @@ This is a static Three.js and WebXR site. From the repository root run `python3 
 
 | File | Responsibility |
 | --- | --- |
-| [app.js](app.js), [index.html](index.html), [style.css](style.css) | Tour order, map, hints, touch UI, narration and sound. The order is defined by `trip`, not by numerical scene IDs. |
+| [app.js](app.js), [index.html](index.html), [style.css](style.css) | Tour order, map, hints, touch UI, narration and sound. The `trip` array defines the order. |
 | [world.js](world.js), [xr-navigation.js](xr-navigation.js) | Three.js lifecycle, input, movement, hit targets, camera, station, street and pyramid. Keep desktop, touch and headset actions consistent. |
 | [models.js](models.js), [attendants.js](attendants.js) | Per-stop model loading, lower-resolution phone textures, shared geometry, separate skeletons and character movement. |
 | [voyage.js](voyage.js), [nile.js](nile.js), [current.js](current.js) | The crossing, the separate riverbank stop and water rendering. The VR collection embeds a muted preview using `?stop=boat&preview=1`. |
 | [palace.js](palace.js), [audience.js](audience.js), [offerings.js](offerings.js), [garden.js](garden.js) | Hall, dais, attendants, instruments, displays and grounds. Check both standing and seated eye heights. |
 | [gallery.js](gallery.js), [relics.js](relics.js), [workshop.js](workshop.js) | Table placements and the [150 treasures](https://amysterling.org/vr/egypt/?stop=treasures). Maintain object identities when switching between table and close inspection. |
-| [sphinx.js](sphinx.js), [bakery.js](bakery.js) | The limestone sculpture and the final activity. |
+| [sphinx.js](sphinx.js), [bakery.js](bakery.js), [baking.js](baking.js) | Limestone carving, bakehouse and breadmaking demonstration. |
+| [footpaths.js](footpaths.js), [handling.js](handling.js), [tracked.js](tracked.js) | Collision-aware routes, physical object handling, hand and controller input. |
+| [roles.js](roles.js), [jewels.js](jewels.js), [bench.js](bench.js), [gift.js](gift.js) | Job cards, local keepsakes, craft activity and the king’s gift. |
+| [performance.js](performance.js), [instruments.js](instruments.js), [motion.js](motion.js), [music.js](music.js) | Retargeted animation, musicians, separate clocks and opt-in music. |
 
 ## Historical boundaries
 

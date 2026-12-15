@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js'
-import {mergeGeometries} from './merge.js'
-import {relics,families} from './relics.js?v=12'
-import {artisan} from './workshop.js?v=12'
+import {stock} from './handling.js?v=13'
+import {relics,families} from './relics.js?v=13'
+import {artisan} from './workshop.js?v=13'
 
 // The outer cases sit in the bays beyond the second colonnade. All fifteen
 // bays open toward the central aisle. Right and left are from the entrance.
@@ -54,10 +54,7 @@ export function collection(scene,m,tools){
   block(x,z,1.53,5)
   ao(x,0,z,3.21,7.65)
   m.finish(label+' display')
-  // Batch the small craft pieces. The sculpted pieces already share an
-  // atlas with separate geometry for view frustum culling.
-  const parts=[]
-  let material
+  // Keep each original removable, including its contact shadow.
   for(const item of relics.slice(section*10,section*10+10)){
    const art=create(item,false)
    if(!art)continue
@@ -67,20 +64,12 @@ export function collection(scene,m,tools){
    art.scale.setScalar(scale)
    art.rotation.y=yaw
    art.position.set(a,b,c)
-   if(art.isMesh){
-    art.updateMatrix()
-    parts.push(art.geometry.applyMatrix4(art.matrix))
-    material=art.material
-   }else tray.add(art)
-   ao(a,b,c,Math.min(.745,d*1.68+.16),Math.min(.839,w*1.67+.17))
+   tray.add(art)
+   const shade=tools.shade(a,b,c,Math.min(.745,d*1.68+.16),Math.min(.839,w*1.67+.17))
+   tray.add(shade)
    const hit=pick(a,b+Math.max(.111,h)*.5,c,Math.max(.23,d),Math.max(.111,h)+.029,Math.max(.43,w+.059),item.title,item.detail)
    hit.userData.relic=item.index
-  }
-  if(parts.length){
-   const mesh=new T.Mesh(mergeGeometries(parts),material)
-   mesh.name=label+' · inlaid work'
-   mesh.castShadow=mesh.receiveShadow=true
-   tray.add(mesh)
+   stock(hit,art,shade,{fine:true,beads:['beads','collar'].includes(item.id)})
   }
  }
  return pos=>{

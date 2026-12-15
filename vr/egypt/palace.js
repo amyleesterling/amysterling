@@ -1,10 +1,10 @@
 import * as T from './three.module.min.js'
-import {masonry,patch,clamp,TAU,seedRandom,vec} from './masonry.js?v=12'
-import {gardens} from './garden.js?v=12'
-import {courtPeople} from './attendants.js?v=12'
-import {royalAudience} from './audience.js?v=12'
-import {collection} from './gallery.js?v=12'
-import {exhibits} from './offerings.js?v=12'
+import {masonry,patch,clamp,TAU,seedRandom,vec} from './masonry.js?v=13'
+import {gardens} from './garden.js?v=13'
+import {courtPeople} from './attendants.js?v=13'
+import {royalAudience} from './audience.js?v=13'
+import {collection} from './gallery.js?v=13'
+import {exhibits} from './offerings.js?v=13'
 const {PI,sin,cos}=Math
 
 // In plan the gate looks out over the lake (+Z). A shallow flight takes
@@ -248,12 +248,13 @@ export function palace(scene,tools){
  const carving=[]
  scene.traverse(o=>{if(o.userData.adjustRelief)carving.push(o.userData.adjustRelief)})
  return {
-  update(t,pos,renderer,force){
-   light(t,pos,renderer,force)
+  royalGift:audience.royalGift,
+  update(t,pos,renderer,force,cast=t){
+   light(Math.max(cast,t),pos,renderer,force)
    for(const adjust of carving)adjust(pos)
-   audience.update(t,pos)
+   audience.update(cast,pos)
    galleries(pos)
-   visitors(t,pos)
+   visitors(cast,pos)
    park.update(t,pos)
   },
   reflect:park.reflect,dispose:park.dispose

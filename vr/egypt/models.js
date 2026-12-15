@@ -6,11 +6,11 @@ import {clone} from './SkeletonUtils.js'
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const models=new Map(),pending=new Map(),lods=new WeakMap()
 const residents=['lady','official','captain']
-const market=['lady','official','baker','porter','sailor','captain','steward','bread','fruit','figs','wheat','nilotic','onions','catch','coffer','urn']
-const voyage=[...residents,'guard','guardred','lotuslady','porter','sailor','baker','steward','bread','figs','wheat','nilotic','lion','urn','fruit','onions']
+const market=['grainseller','dockworker','lady','official','baker','porter','sailor','captain','steward','bread','fruit','figs','wheat','nilotic','onions','catch','coffer','urn']
+const voyage=['dockworker',...residents,'guard','guardred','lotuslady','porter','sailor','baker','steward','bread','figs','wheat','nilotic','lion','urn','fruit','onions']
 const bakers=['baker','lady','sailor','porter','official','fruit','wheat','bread','nilotic']
-const shore=['sailor','captain','wheat','nilotic','fruit','figs','bread','onions']
-const royal=['menkaure','throne','queen','lotuslady','steward','guard','guardred','bearer','plume','falcon','coffer','cat','urn','lion','lotus','shelves']
+const shore=['flutist','sailor','captain','wheat','nilotic','fruit','figs','bread','onions']
+const royal=['harpist','flutist','menkaure','throne','queen','lotuslady','steward','guard','guardred','bearer','plume','falcon','coffer','cat','urn','lion','lotus','shelves']
 
 // Prefer the smaller textures on phones and standalone headsets. Animation
 // and geometry are identical, so switching the texture budget cannot alter a pose.
@@ -32,7 +32,7 @@ function decode(model){
   if(!o.isMesh)return
   o.castShadow=o.receiveShadow=true
   o.userData.sharedAsset=true
-  o.material.map.anisotropy=4
+  if(o.material.map)o.material.map.anisotropy=4
   o.material.normalScale?.setScalar(.67)
   o.material.envMapIntensity=o.isSkinnedMesh?1.48:1.82
   const {lodIndex,lodCount}=o.userData
@@ -101,7 +101,7 @@ export function shelfCopy(name){
  return holder
 }
 export async function prepareModels(stop){
- const names=({4:['lady','porter','official','sailor','bread','captain'],5:[...residents,...royal],6:[...residents,...royal],7:shore,8:market,9:bakers,10:['bread'],12:voyage})[stop]??[]
+ const names=({4:['horizon','lady','porter','official','sailor','bread','captain'],5:[...residents,...royal],6:[...residents,...royal],7:shore,8:market,9:bakers,10:['bread'],12:voyage})[stop]??[]
  active=new Set(names);recent=[]
  const jobs=names.filter(n=>!models.has(n))
  if(jobs.length){

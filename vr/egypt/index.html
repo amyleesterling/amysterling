@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Ancient Egypt · Sophie's Time Machine</title>
-<link rel="preload" href="sphinx.webp" as="image"><link rel="stylesheet" href="style.css?v=12b">
+<link rel="preload" href="sphinx.webp" as="image"><link rel="stylesheet" href="style.css?v=13">
 <body class="home">
 <div id="stage"></div><div id="photo"><div id="picture"></div></div><div id="shade"></div>
 <header><button id="brand" aria-label="Start journey"><svg viewBox="0 0 64 44" width="54" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 12Q21 -1 39 8T61 10M4 23Q17 8 35 17L59 24Q46 25 35 24Q20 35 4 23ZM21 29L16 41L24 29M30 27Q34 43 44 39C52 35 46 28 43 33"/><circle cx="23" cy="21" r="6" fill="currentColor"/></svg><span>Sophie’s<br>Time Machine</span></button>
@@ -12,6 +12,11 @@
 <section id="intro"><div id="date">Giza &nbsp; · &nbsp; 2500 BCE</div><h1>Ancient<br>Egypt</h1><div class="controls"><button id="begin" class="action" disabled>Loading…</button><button class="museum" aria-label="Artifacts"></button></div></section>
 <section id="hud">
  <p id="tip"></p>
+ <div id="breadLesson" hidden>
+  <button id="bakePlay" class="glass">Watch the baker</button>
+  <button id="bakeClose" class="glass" hidden>Done</button>
+ </div>
+ <button id="takeGift" class="action" hidden>Take the pendant</button>
  <div class="controls">
   <button id="back" class="glass">Back</button>
   <button id="explore" class="glass" aria-haspopup="dialog">Explore</button>
@@ -26,7 +31,7 @@
 <dialog class="sheet" id="settings" aria-label="Options">
  <div class="sheetTitle"><h2>Options</h2><button data-dismiss>Done</button></div>
  <div class="choices"><button id="sound"></button><button id="full"></button><button id="moreWorlds">More VR experiences</button>
- <button id="clear">Hide buttons</button><button id="vr">Enter VR</button></div>
+ <button type="button" class="castToggle" id="castToggle">People</button><button id="clear">Hide buttons</button><button id="vr">Enter VR</button></div>
  <section class="score">
   <label for="musicChoice">Background music</label>
   <span id="nowPlaying" role="status">Sound is off</span>
@@ -39,14 +44,51 @@
 <dialog class="sheet" id="places" aria-labelledby="exploreTitle">
  <div class="sheetTitle"><h2 id="exploreTitle">Explore</h2><button data-dismiss>Done</button></div>
  <p id="help"></p>
+<button class="castToggle" id="playPeople" hidden>Play character motion</button>
+<div class="craft-actions"><button id="beadShop" hidden>Make a necklace</button><button id="keepsakes" hidden>My keepsakes</button><button id="askKing" hidden>Receive the king’s gift</button><button id="bakeNow" hidden>Watch the baker</button></div>
 <button class="openVault" id="treasureBtn">150 treasures in 3D <span>→</span></button>
 <div hidden id="angles" role="group" aria-label="Explore the scene"></div>
 <div hidden id="views" role="group" aria-label="Sphinx viewpoints"><button>Face</button><button>Front</button><button>Paws</button><button>Side</button><button>Tail</button><button>Temple</button><button aria-pressed="false" id="dusk">Dusk</button></div>
 <div class="choices extras"><button id="resetView">Look ahead</button><button id="walkToggle">Walk</button>
  <button class="museum">Artifacts</button><button id="hear" hidden>Hear hint</button></div>
 </dialog>
+<aside id="hologram" hidden aria-live="polite" aria-labelledby="whoName">
+ <div class="signal"><svg aria-hidden="true" width="20" height="18" viewBox="0 0 20 18" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M1 4V1h4m10 0h4v3M1 14v3h4m10 0h4v-3M0 9h20"/><circle cx="10" cy="9" r="4"/></svg><span id="whoSource"></span></div>
+ <button id="whoClose" type="button" aria-label="Close hologram">×</button>
+ <h2 id="whoName"></h2><p id="whoStory"></p>
+ <div class="whoActions"><button id="whoObject" type="button">Museum clue <span>↗</span></button><button id="whoHear" type="button">Listen</button><button id="whoPlay" type="button" hidden></button></div>
+</aside>
+<section id="handling" aria-label="Object in your hand" hidden>
+ <div class="objectTitle"><h2 id="thing" aria-live="polite"></h2><p id="handlingHelp"></p></div>
+ <div class="controls"><button id="aboutHeld" class="glass">Learn</button><button id="makeBeads" class="glass" hidden>String beads</button><button id="carry" class="glass">Carry</button><button id="putBack" class="action">Put back</button></div>
+</section>
 <div id="pad"><button id="forward" aria-label="Walk forward"></button><button id="reverse" aria-label="Walk backward"></button><button id="stopWalk">Done</button></div>
 
+<dialog id="jewels" aria-labelledby="benchTitle">
+  <div class="studio">
+   <div class="studioTop">
+    <div><div class="eyebrow" id="benchKicker">At the jeweler’s bench</div>
+     <h2 id="benchTitle">Make a necklace</h2></div>
+    <button class="glass" id="benchDone">Done</button>
+   </div>
+   <section id="strand"><canvas id="strandView" tabindex="0" aria-label="3D necklace. Drag or use arrow keys to turn it."></canvas><span id="turnHint">Drag to turn</span></section>
+   <section class="studioTools">
+    <p id="craftHint" aria-live="polite"></p>
+    <div id="beads" aria-label="Choose a bead"></div>
+    <div id="stringControls" class="controls">
+     <button id="unthread" class="glass">Undo</button>
+     <button id="startOver" class="glass">Clear</button>
+     <button id="pattern" class="glass">Repeat</button>
+     <button id="keep" class="action">Keep it</button>
+    </div>
+    <div id="jewelControls" class="controls" hidden>
+     <button id="showOther" class="glass" hidden></button>
+     <button id="editStrand" class="glass">Make a necklace</button>
+     <button id="returnToTour" class="action">Back</button>
+    </div>
+   </section>
+  </div>
+</dialog>
 <dialog id="note"><button id="close">Done</button><div id="tag">Field notes</div><h2 id="subject"></h2><p id="detail"></p><div id="stamps" hidden></div><button id="compare" hidden></button><button id="read" hidden>Read aloud</button></dialog>
 <dialog id="treasury" aria-label="Egyptian artifacts">
  <div class="museumBar">
@@ -60,6 +102,7 @@
    <div class="caption"><span class="eyebrow">Middle Kingdom · imagined scene</span>
     <h2>At the jeweler’s bench</h2>
     <p>Travel centuries past Menkaure’s reign. Tap a + to see a related object at The Met.</p>
+    <button class="stringIt">Make a necklace</button>
     <button id="expandBench">Explore full screen ↗</button>
    </div>
   </div>
@@ -75,6 +118,7 @@
   <p id="empty" hidden>No matching objects. Try another material or period.</p>
  </div>
  <div id="explorer" hidden>
+  <button class="stringIt" id="stringScene" hidden>Make a necklace</button>
   <div id="sceneTabs" role="group" aria-label="Illustrated reconstructions"><button>Market</button><button>Palace</button><button>Jeweler</button></div>
   <div id="scrollScene" tabindex="0"><div id="landscape"></div></div>
   <div id="sceneGuide"></div>
@@ -141,4 +185,4 @@
  </div>
 </dialog>
 <div id="veil"></div>
-<script type="module" src="app.js?v=12b"></script></body></html>
+<script type="module" src="app.js?v=13"></script></body></html>

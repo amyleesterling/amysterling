@@ -1,4 +1,4 @@
-import {collection} from './collection.js?v=8'
+import {collection} from './collection.js?v=13'
 const $=id=>document.getElementById(id)
 const museum=$('treasury'),catalog=$('catalog'),page=$('objectPage')
 const photo=$('objectPhoto'),stage=$('zoomStage')
@@ -37,6 +37,7 @@ function fitScene(){
 function explore(i,restore=false){
  if(!catalog.hidden)catalogY=catalog.scrollTop
  currentScene=i
+ $('stringScene').hidden=i!==2
  const [file,,pins]=scenes[i]
  catalog.hidden=true;page.hidden=true;explorer.hidden=false
  $('catalogBack').hidden=false;$('collectionTitle').hidden=true

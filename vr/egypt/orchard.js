@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
-import {seedRandom,vec,patch,TAU} from './masonry.js?v=12'
+import {seedRandom,vec,patch,TAU} from './masonry.js?v=13'
 const {PI,sin,cos,abs,sqrt}=Math
 
 // Split a date palm frond into pairs of tapering leaflets. The texture

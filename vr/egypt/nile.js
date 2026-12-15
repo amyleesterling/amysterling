@@ -1,9 +1,11 @@
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
-import {visitor} from './attendants.js?v=12'
-import {exhibit} from './models.js?v=12'
-import {riverSurface} from './current.js?v=12'
-import {swimmer} from './crocodile.js?v=1'
+import {riverbank} from './riverbank.js?v=13'
+import {personHit} from './roles.js?v=13'
+import {visitor} from './attendants.js?v=13'
+import {exhibit} from './models.js?v=13'
+import {riverSurface} from './current.js?v=13'
+import {swimmer} from './crocodile.js?v=13'
 const {sin,cos,abs,PI,pow,sqrt,max}=Math,TAU=2*PI
 const V=(...p)=>new T.Vector3(...p)
 export function grid(n,m,fn){
@@ -184,6 +186,7 @@ export function ship(texture,style="grain"){
    hull.add(passenger);crew.push(passenger)
   }
  }
+ hull.crew=crew
  hull.animate=(t,near)=>{
   for(const p of crew){p.wave(t,.244+.24*sin(t*.93));p.setDetail(near)}
   for(const bag of cargo)bag.setDetail(near)
@@ -216,46 +219,6 @@ function wetlands(scene,rand,texture){
     return [x+dx*v*v+w,h*v-.2*v*v,z+dz*v+abs(w)]
    }))
   }
-  for(let j=0;j<54;j++){
-   const x=s*(.65+rand()*3.8),z=1.48-rand()*4.55
-   const a=rand()*TAU,r=.08+rand()*.148
-   add(j%3?'leaf':'reeds',grid(24,3,(u,v)=>[x+r*v*sin(a+u*6.03),.011+.015*v*v+.006*sin(18*u),z+r*v*cos(a+u*6.03)]))
-   if(j%4===0){
-    beam('rush',[x,0,z],[x,.15,z],.009)
-    for(let i=0;i<18;i++){
-     const t=TAU*i/9,r=i<9?.137:.087
-     add(i<9?'purple':'bud',grid(4,5,(u,v)=>{
-      const w=(u-.5)*.076*sin(v*PI)
-      return [x+v*r*cos(t)-w*sin(t),.138+v*v*(i<9?.058:.094)+.014*abs(2*u-1),z+v*r*sin(t)+w*cos(t)]
-     }))
-    }
-    orb('gold',x,.177,z,.045,.039,.045)
-   }
-  }
- }
- done()
-}
-export function village(scene,texture,rand){
- const {beam,add,orb,done}=works(scene,texture)
- // In the distance the fronds resolve to long bent leaves.
- for(let i=0;i<110;i++){
-  const x=rand()*190-95,z=-54-rand()*26,h=2.5+6.3*rand(),dx=rand()*1.5-.75
-  beam('timber',[x,.4,z],[x+dx,h,z],.216,.134)
-  for(let j=0;j<15;j++){
-   const a=j*2.4,r=1.36+rand()*1.44,q=j%6*.48+1
-   add(j%3?'rush':'reeds',grid(2,5,(u,v)=>{
-    const w=(u-.5)*(.16+.764*sin(PI*v))
-    return [x+dx+cos(a)*r*v+w*sin(a),h+q*v-2.62*v*v-.63*abs(w),z+sin(a)*r*v-w*cos(a)]
-   }))
-  }
- }
- for(let j=0;j<221;j++){
-  const x=rand()*223-111,z=-51-rand()*9,h=.34+rand()*1.63
-  for(let i=0;i<5;i++)orb(i%4?'rush':'leaf',x+2*rand()-1,.51,z+rand(),.41+rand()*.75,h*(.45+.7*rand()),.78)
- }
- for(let j=0;j<1170;j++){
-  const x=rand()*188-94,z=-51-rand()*1.97
-  add(j%4?'rush':'reeds',new T.ConeGeometry(.098,.65+rand()*1.02,4).rotateZ(rand()-.5).translate(x,.65,z))
  }
  done()
 }
@@ -283,26 +246,21 @@ export function flock(scene){
  }
 }
 export function buildNile(scene,tools){
- const {texture,rand,box,shape,palm,block,pick,rod,pot,desertSky}=tools
+ const {texture,rand,box,shape,block,pick,rod,desertSky}=tools
  scene.fog=new T.FogExp2(0xffdfb6,.0056)
  scene.add(new T.HemisphereLight(0xfff7e7,0xf4cc99,1.75))
- const sun=new T.DirectionalLight(0xffdda4,3.89);sun.position.set(-15,19,-9);scene.add(sun)
+ const sun=new T.DirectionalLight(0xffe4bf,3.51);sun.position.set(-15,19,-9);scene.add(sun)
+ sun.castShadow=true
+ Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,far:53})
+ sun.shadow.camera.updateProjectionMatrix()
+ sun.shadow.mapSize.setScalar(1280)
+ sun.shadow.normalBias=.034;sun.shadow.bias=-.00036
  const rim=new T.DirectionalLight(0xfff1d2,1.33);rim.position.set(8,6,15);scene.add(rim)
  desertSky()
  const water=riverSurface(scene),croc=swimmer(rand),boat=ship(texture),birds=flock(scene)
  scene.add(croc,boat)
  const far=ship(texture);far.scale.setScalar(.68);scene.add(far)
- box('sand',0,-.37,22.15,320,1.08,40)
- box('sand',0,.2,-86,340,.96,70)
- box('sand',0,-.087,-51,340,.31,4.9)
- for(let j=0;j<12;j++)box('sand',0,-.264-j*.012,2.25-.124*j,340,.829,.19)
- box('sand',0,2.7,-143,354,5.76,94)
- for(let i=0;i<47;i++){
-  const x=rand()*150-75,z=-63-rand()*23,h=2.8+rand()*3.8
-  box('plaster',x,h/2,z,6.9,h,5.8)
-  box('red',x,h-.35,z+.06,7,.19,5.85)
-  for(const dx of [-1.94,0,1.94])box('wood',x+dx,h-1.31,z+2.92,.63,1.09,.12)
- }
+ const bank=riverbank(scene,tools)
  for(let i=0;i<80;i++){
   const x=rand()*250-125
   box('rock',x,.42,-90-rand()*15,14,6+rand()*6.8,13,rand()*.23)
@@ -310,24 +268,11 @@ export function buildNile(scene,tools){
  for(let [x,z,r] of [[31,-187,64],[-49,-161,43],[-99,-137,23]]){
   shape(new T.ConeGeometry(r,r*.936,4).rotateY(.655),'plaster',x,r*.468+5,z)
  }
- village(scene,texture,rand);wetlands(scene,rand,texture)
+ wetlands(scene,rand,texture)
  for(const s of [-1,1]){
-  for(let i=0;i<4;i++){const x=s*(4.21+rand()*4),z=3+i*2.12;palm(x,z);block(x,z,.58,.58)}
-  for(let i=0;i<3;i++)pot(s*(2.4+.76*i),.17,3.39,.68+.41*rand(),i===0?4:i===1?3:0)
   pick(4*s,1.08,.83,5.2,2.23,2.43,'Papyrus','Look at the umbrella of fine stems. Ancient Egyptians cut the soft inside of the stalk into strips and pressed two layers together to make a writing sheet.')
   pick(2.51*s,.126,-1.16,3.85,.41,2.2,'Blue water lilies','These flowers open above the water in daylight. Can you find their pointed petals painted in the palace too?')
  }
- // The rest of the near bank can be seen from the boat and the tracking view.
- for(let side of [-1,1]){
-  for(let j=0;j<14;j++){
-   const x=side*(11+j*5.46),z=8+rand()*7,h=2.26+rand()*2.56
-   box('plaster',x,h/2,z,5.14,h,5.8)
-   box('wood',x,h*.315,z-2.96,1.13,h*.63,.22)
-   box('red',x,.5,z-2.91,5.12,.64,.025)
-   box('cedar',x,h,z,5.42,.17,6.15)
-  }
- }
- for(let j=-4;j<=4;j++)box('plaster',j*4.3,2,18,4.16,4,4)
  const bend=works(scene,texture)
  for(let side of [-1,1])for(let i=0;i<66;i++){
   const z=rand()*58-52,x=side*(78+rand()*13)
@@ -348,7 +293,7 @@ export function buildNile(scene,tools){
   block(s*1.32,z,.22,.22)
  }
  for(const s of [-1,1])box('wood',s*1.31,.112,3.72,.18,.2,3.44)
- const targets=[]
+ const targets=[],passengers=[]
  function target(obj,x,y,w,h,d,title,body){
   const mesh=pick(0,0,0,w,h,d,title,body)
   targets.push({mesh,obj,x,y})
@@ -357,12 +302,17 @@ export function buildNile(scene,tools){
  target(croc,-1.12,.165,1.22,.53,1.33,'Eyes above the water','The eyes, ears and nostrils sit high on the head. The crocodile can watch, listen and breathe while nearly all of it stays hidden.')
  for(const ship of [boat,far]){
   target(ship,0,.74,10.5,1.58,2.21,'A boatload of grain','A branch of the Nile once ran much closer to the pyramids. Cargo boats could bring supplies for Giza’s bakers, who fed the builders.')
-  target(ship,-3.39,1.705,.81,1.84,.74,'The lookout','Look over the bow. River channels shifted with the seasons. Crews needed to watch the water for shallow places and sandbars.')
+  for(const actor of ship.crew){
+   const hit=personHit(pick,actor,0,0,0,.727,1.763,.672)
+   if(actor.userData.job==='sailor')hit.userData.title='The lookout'
+   passengers.push([hit,actor,ship])
+  }
   target(ship,-.71,5.52,5.82,4.61,3.14,'A square sail','The Nile flows north. Winds often blow south, helping a boat sail upstream. Look for the two long steering oars at the stern.')
  }
- function step(t){
+ function step(t,cast=t,dt=0,pos=V()){
+  bank.update(t,cast,pos)
   croc.tick(t);birds(t)
-  boat.animate(t,true);far.animate(t+.21,false)
+  boat.animate(cast,true);far.animate(cast+.21,false)
   // Each hull follows its heading through a slow turn.
   const a=.051*t,b=.041*t
   boat.position.set(-1.21-8*sin(a),.024*sin(1.23*t),-23.57+3.9*cos(a-.28))
@@ -372,6 +322,10 @@ export function buildNile(scene,tools){
   for(const {obj,mesh,x,y} of targets){
    mesh.position.set(x,y,0).multiplyScalar(obj.scale.x).applyQuaternion(obj.quaternion).add(obj.position)
    mesh.scale.copy(obj.scale);mesh.quaternion.copy(obj.quaternion)
+  }
+  for(const [hit,actor,ship] of passengers){
+   hit.position.copy(actor.position).add(V(0,.9,0)).multiplyScalar(ship.scale.x).applyQuaternion(ship.quaternion).add(ship.position)
+   hit.scale.copy(ship.scale);hit.quaternion.copy(ship.quaternion)
   }
   water.update(t,croc,boat)
  }
@@ -389,5 +343,5 @@ export function buildNile(scene,tools){
   }
   return 0
  }
- return {step,follow,reflect:water.reflect,dispose:water.dispose}
+ return {step,follow,reflect:water.reflect,dispose(){bank.dispose();water.dispose()}}
 }

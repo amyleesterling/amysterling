@@ -16,7 +16,7 @@ export function calcite(){
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
  return map
 }
-export function objects({shape,box,ring,oval,rod,ao,pick}){
+export function objects({shape,box,ring,oval,rod,ao,pick,lot=f=>f()}){
  function turn(k,x,y,z,profile){
   const path=profile.map(p=>new T.Vector2(...p))
   const g=new T.LatheGeometry(path,48)
@@ -106,19 +106,21 @@ export function objects({shape,box,ring,oval,rod,ao,pick}){
   }
   pick(x+.05,y+.034,z-.05,.23,.09,.23,'Inlaid bracelets','Tiny pieces of colored stone fit side by side in these imagined bracelets. Find the rows of beads in the later museum example.')
  }
+ const handle=(make,options)=>(...args)=>lot(()=>make(...args),options)
+ const ware=handle(vessel),jug=handle(ewer),bangles=handle(cuffs)
  function courtTable(x,z){
   const y=.862
   box('oat',x,.855,z,1.74,.012,.832)
-  jewels(x,y,z+.09)
-  mirror(x,y,z-.289)
-  ewer(x-.339,y,z-.247)
-  vessel(x+.31,y,z-.248,.347)
-  vessel(x+.543,y,z-.094,.31,'glaze',1)
-  vessel(x-.55,y,z-.013,.394,'honey',1)
-  vessel(x-.428,y,z+.142,.164,'honey',3)
-  cuffs(x+.404,y,z+.271)
-  vessel(x-.699,y,z+.23,.104,'bronze',2)
-  vessel(x+.685,y,z+.21,.103,'electrum',2)
+  handle(jewels,{beads:true})(x,y,z+.09)
+  handle(mirror)(x,y,z-.289)
+  jug(x-.339,y,z-.247)
+  ware(x+.31,y,z-.248,.347)
+  ware(x+.543,y,z-.094,.31,'glaze',1)
+  ware(x-.55,y,z-.013,.394,'honey',1)
+  ware(x-.428,y,z+.142,.164,'honey',3)
+  bangles(x+.404,y,z+.271)
+  ware(x-.699,y,z+.23,.104,'bronze',2)
+  ware(x+.685,y,z+.21,.103,'electrum',2)
  }
- return {vessel,ewer,cuffs,courtTable}
+ return {vessel:ware,ewer:jug,cuffs:bangles,courtTable}
 }

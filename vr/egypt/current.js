@@ -30,7 +30,7 @@ export function riverSurface(scene,fleet=null,level=0,gardens=level!==0){
  const u={traffic:{value:Array.from({length:3},()=>new T.Vector4())},clock:{value:0},waves:{value:ripples()},image:{value:target.texture},vp:{value:new T.Matrix4()},
     animal:{value:new T.Vector4()},craft:{value:new T.Vector4()},reflecting:{value:0}}
  if(gardens){u.animal.value.set(999,999,1,0);u.craft.value.set(999,999,1,0)}
- const mesh=new T.Mesh(new T.PlaneGeometry(gardens?500:420,gardens?180:240).rotateX(-Math.PI/2),new T.ShaderMaterial({
+ const mesh=new T.Mesh(new T.PlaneGeometry(gardens?500:420,gardens?180:fleet?540:240).rotateX(-Math.PI/2),new T.ShaderMaterial({
  defines:fleet?{VOYAGE:1}:gardens?{POOLS:1}:{},uniforms:u,vertexShader:`
  varying vec3 p;
  void main(){
@@ -124,7 +124,7 @@ export function riverSurface(scene,fleet=null,level=0,gardens=level!==0){
    gl_FragColor=vec4(col,1.);
    #include <colorspace_fragment>
  }`}))
- mesh.position.set(0,level,gardens?94:-37);scene.add(mesh)
+ mesh.position.set(0,level,gardens?94:fleet?102:-37);scene.add(mesh)
  const up=new T.Vector3(0,1,0),dir=new T.Vector3(),plane=new T.Plane(),clip=new T.Vector4(),corner=new T.Vector4()
  let last=-Infinity
  function update(t,croc,ship){

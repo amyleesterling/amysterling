@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
-import {exhibit} from './models.js?v=12'
-import {seedRandom} from './masonry.js?v=12'
+import {exhibit} from './models.js?v=13'
+import {seedRandom} from './masonry.js?v=13'
 const {cos,sin,PI}=Math
 
 // Curved harp neck, soundbox and strings are individual solid parts.
@@ -112,9 +112,9 @@ export function exhibits(scene,m,tools){
  pick(x,1.105,z,.7,.521,.34,'Wooden headrest','The curved wood held a sleeping person’s head above the bed. The base helped keep the headrest upright.')
  m.finish('Royal gifts')
  return [
-  [5.06,-14.11,-.233,.98,'scribe',3],[-5.32,-14.21,.37,.948,'woman',2],
+  [5.06,-14.11,-.233,.98,'scribe',3],[-5.32,-14.21,.37,.948,'woman',2,0,'jeweler'],
   [-5.27,-21.42,.61,1,'official',1],[5.18,-21.32,-.42,1,'woman',3],
-  [-5.59,-34.13,.56,1,'woman',1],[5.91,-34.17,-.64,.988,'official',2],
+  [-4.555,-33.49,0,1,'harpist',1],[-3.407,-33.168,-.31,1,'flutist',2],[5.401,-34.17,-.64,.988,'official',2],
   [19.72,-14.1,-1.74,1,'captain',0],[-19.96,-15.45,1.36,1,'official',3]
  ]
 }

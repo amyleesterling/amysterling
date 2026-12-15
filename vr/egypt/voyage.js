@@ -1,16 +1,19 @@
 import * as T from './three.module.min.js'
-import {works,grid,ship,flock} from './nile.js?v=12'
-import {riverSurface} from './current.js?v=12'
-import {exhibit} from './models.js?v=12'
-import {masonry} from './masonry.js?v=12'
-import {orchard} from './orchard.js?v=12'
-import {capital,curtain} from './palace.js?v=12'
-import {visitor} from './attendants.js?v=12'
-import {nursery} from './garden.js?v=12'
-import {swimmer} from './crocodile.js?v=1'
+import {personHit} from './roles.js?v=13'
+import {charactersOn} from './motion.js?v=13'
+import {soundEffect} from './music.js?v=13'
+import {works,grid,ship,flock} from './nile.js?v=13'
+import {riverSurface} from './current.js?v=13'
+import {exhibit} from './models.js?v=13'
+import {masonry} from './masonry.js?v=13'
+import {orchard} from './orchard.js?v=13'
+import {capital,curtain} from './palace.js?v=13'
+import {visitor} from './attendants.js?v=13'
+import {nursery} from './garden.js?v=13'
+import {swimmer} from './crocodile.js?v=13'
 const {PI,sin,cos,abs}=Math
 const ease=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
-export const duration=36
+export const duration=56
 // A short imagined stretch of water. The palace landing marks the far end.
 function banks(scene,tools){
  const {bake,texture,rand,box,rod,oval,shape,ring,painting,pot}=tools
@@ -19,7 +22,11 @@ function banks(scene,tools){
  const palm=(x,z,y,h)=>trees.palm(x,y,z,h,.91,false)
  const {add,done}=works(scene,texture),plants=nursery(scene,texture,rand)
  box('sand',0,-.4,-80,238,2.1,60)
- box('sand',0,-.4,67,207,2.1,36)
+ // Keep the channel open astern. The far bank turns towards the east
+ // behind a cluster of painted houses and continues into the haze.
+ const meander=z=>Math.max(0,z-60)**1.4*.061
+ const contour=(s,z)=>meander(z)+s*(19+1.02*sin(.18*z)+1.79*sin(.064*z))
+ const astern=[]
  for(const side of [-1,1]){
   box('sand',side*57,-.64,0,79,2.18,160)
   box('sand',side*58,.59,0,70,.5,156)
@@ -65,7 +72,24 @@ function banks(scene,tools){
     }else for(let j=0;j<6;j++)face('ashlar',.42+j*.47,.85+j*.206,-1.89,.52,.22+j*.412,1.21)
    }
   }
-  for(let j=0;j<6;j++)box('plaster',side*(3+j*5),1.73,53,4.8,3.5+rand()*2.1,5.8)
+  const bank=grid(15,100,(a,b)=>{
+   const z=56+b*231,u=side>0?1-a:a
+   const dx=(u**1.7)*81
+   return [contour(side,z)+side*(dx-4.21),-.58+1.49*ease(dx,.04,6.8)+.122*sin(z*.67+side*dx)+.27*sin(z*.23)+Math.max(0,dx-14)*(.152+.072*sin(z*.07)),z]
+  })
+  shape(bank,'sand',0,0,0,0,0,0,true)
+  for(let j=0;j<27;j++){
+   const z=56+4.23*j,x=contour(side,z)
+   if(j<11)plants.tuft(x,.117,z,1.42+rand())
+   if(j%3!==0&&j<19)palm(x+side*(2.56+2*rand()),z,.33,4.6+rand()*6.8)
+   if(j%5<3){
+    const h=2.6+rand()*2.7,wall=x+side*(7+rand()*4.1)
+    box('plaster',wall,h*.5+.61,z,6,h,4.9)
+    box('wood',wall,h+.36,z,6.24,.15,5.01)
+    box('ashlar',wall,h+.76,z,6.03,.43,4.955)
+    for(const q of [-1,1])box('wood',wall+1.82*q,h-.531,z-2.5,.79,1.04,.15)
+   }
+  }
   for(let j=0;j<11;j++)box('rock',side*(49+rand()*17),1.65,-70+j*15,20,4+rand()*5,19,rand()*.4)
   bake()
  }
@@ -152,8 +176,19 @@ function banks(scene,tools){
  box('wood',0,5.86,-58,8,.32,7)
  box('madder',0,.669,-57.74,2.3,.038,15.4)
  m.finish('Royal landing')
+ for(let i=0;i<2;i++){
+  const sail=ship(texture,'ferry')
+  sail.rotation.y=i?1.08:-1.864
+  sail.scale.setScalar(i?1.21:.967);scene.add(sail);astern.push(sail)
+ }
  const along=plants.finish(),garden=trees.finish()
- return {step(t,p){along(p);garden(t,p)},dispose:garden.dispose}
+ return {step(t,p,cast=t){along(p);garden(t,p)
+  for(let i=0;i<2;i++){
+   const z=(i?99:68)+(i?-1:1)*Math.sin(t*.031+i)*10
+   astern[i].position.set(meander(z)+(i?6:-5),.014*sin(t+i),z)
+   astern[i].animate(cast,false)
+  }
+ },dispose:garden.dispose}
 }
 // Two leaves pivot inward around the door jambs when the ferry approaches.
 function palaceDoors(scene,texture){
@@ -189,6 +224,8 @@ function welcome(texture,parent,x,y,z,role,phase,tone){
  if(parent.isGroup)shade.rotation.y=-.8*(x/5.3)**3
  parent.add(shade)
  parent.add(p);p.position.set(x,y,z)
+ p.shade=shade
+ p.mark=p.position.clone()
  return p
 }
 export function buildVoyage(scene,tools,rig,events){
@@ -208,9 +245,22 @@ export function buildVoyage(scene,tools,rig,events){
  const dock=[welcome(texture,scene,-.917,.713,-46.32,'steward',0,1),welcome(texture,scene,.937,.713,-46.56,'lotuslady',2,2),
   welcome(texture,scene,-1.982,.707,-49.416,'guard',4,1),welcome(texture,scene,1.982,.707,-49.416,'guardred',2.6,2)]
  const vendor=welcome(texture,scene,1.9,.709,31.79,'baker',3,3)
+ const loader=welcome(texture,scene,3.69,.709,32.31,'dockworker',1,3)
+ for(const [i,p] of [...dock,vendor,loader].entries()){
+  if(i<2)p.userData.assignment='guide'
+  p.token=personHit(pick,p,p.position.x,p.position.y+.924,p.position.z)
+ }
  const croc=swimmer(tools.rand)
  scene.add(croc)
- const replies=new Set()
+ const replies=new Set(),noticed=[-99,-99,-99]
+ let now=0,arriving=null,escort=-1,requested=false,blink=false,done=false,lastFoot=0
+ function greet(i){
+  if(i<0||i>2||finished||abs(rig.position.z-boats[i].boat.position.z)>20)return false
+  if(now-noticed[i]<1.8)return true
+  noticed[i]=now
+  if(!replies.has(i)){replies.add(i);events.greet(replies.size)}
+  return true
+ }
  let dip=0
  let focus=-1,steer=0,finished=false
  const boats=['cargo','skiff','canopy'].map((kind,i)=>{
@@ -220,9 +270,13 @@ export function buildVoyage(scene,tools,rig,events){
   const roles=[['sailor','baker','captain'],['porter','official','woman'],['captain','lotuslady','steward']][i]
   const crew=(i===0?[-3.05,-1.58,3.05]:[-2.85,-1.33,1.21]).map((x,j)=>
    welcome(texture,boat,x,.68+1.06*(x/5.3)**4,-side*(j===2?.53:.18),roles[j],i+j*.81,(j+i)%4))
+  for(const person of crew){
+   const token=personHit(pick,person,0,.92,0)
+   token.userData.crew=i
+   person.add(token)
+  }
   const hit=pick(0,0,0,2.55,3.17,10.74,'Passing crew','',()=>{
-   if(abs(rig.position.z-boat.position.z)>20)return
-   replies.add(i);events.greet(replies.size)
+   greet(i)
   })
   if(i===0){
    const sail=pick(0,5.4,0,4,4.52,6.48,'Cargo sail','',hit.userData.fn)
@@ -232,16 +286,22 @@ export function buildVoyage(scene,tools,rig,events){
   return {boat,crew,hit,side}
  })
  const water=riverSurface(scene,boats.map(b=>b.boat))
- function step(t){
-  // Ease out of the berth and coast to a stop with a level horizon.
-  const u=Math.min(t,duration),ramp=3
-  const distance=(u<ramp?u*u/(2*ramp):u>duration-ramp?duration-ramp-(duration-u)**2/(2*ramp):u-ramp/2)/(duration-ramp)
+ const path=new T.CatmullRomCurve3([
+  [0,.72,-38],[.518,.812,-38.44],[1.963,.778,-39.17],[2.062,.718,-41.63],[1.86,.711,-44.56],
+  [.554,.711,-46.63],[0,.707,-49.13],[0,.654,-50.53],[0,.685,-55.51],[0,.69,-58.81]
+ ].map(a=>new T.Vector3(...a)))
+ const view=new T.Vector3()
+ function step(t,cast=t,dt=0){
+  now=cast
+  // The original 36 choreography cues are spread over the entire crossing.
+  const u=Math.min(t/duration,1)*36,ramp=3
+  const distance=(u<ramp?u*u/(2*ramp):u>36-ramp?36-ramp-(36-u)**2/(2*ramp):u-ramp/2)/(36-ramp)
   const z=37-75*distance
   ferry.position.set(0,.015*sin(t*1.41),z)
   rig.position.set(0,.72,z)
   birds(t)
   let closest=-1
-  steer=-.16*(1-ease(u,0,3.75))
+  steer=-.306*(1-ease(u,1.1,3.84))
   doors(distance)
   for(const [i,{boat,crew,hit,side}] of boats.entries()){
    const x=side*(4.3+.27*sin(t*.29+i)),bz=[15,-10,-37][i]+[.82,.76,.67][i]*u
@@ -250,26 +310,62 @@ export function buildVoyage(scene,tools,rig,events){
    boat.rotation.set(.014*sin(t*1.24+i),PI/2,.012*sin(t*.86+i),'YXZ')
    hit.position.set(x,1.49,bz)
    const near=ease(gap,-8,-1)*(1-ease(gap,10,19))
-   if(gap<16&&gap>-4)closest=i
+   if(gap<17.5&&gap>-5.5)closest=i
    // Briefly look toward the greeting, never rotating a headset.
    const greeting=ease(gap,-8,.5)*(1-ease(gap,.5,15))
    const facing=Math.atan2(abs(x),gap+crew[1].position.x)
    steer-=side*T.MathUtils.lerp(1.12*greeting,Math.min(facing,1.53),ease(gap,-1.6,2)*(1-ease(gap,4,9)))
-   boat.animate(t,abs(gap)<11)
-   for(const person of crew){
+   boat.animate(cast,abs(gap)<11)
+   for(const [idx,person] of crew.entries()){
     person.setDetail(abs(gap)<11)
     const dz=gap+person.position.x
     person.rotation.y=Math.atan2(-x,dz)-PI/2
-    person.wave(t,near*(.84+.16*sin(t*1.93+person.position.x*3)))
+    const answer=cast-noticed[i]-.193*idx
+    const nod=ease(answer,0,.38)*(1-ease(answer,2,3.08))
+    const hello=near*(idx===0?.76+.218*sin(cast*1.93):.148+.132*sin(cast*2.63+idx))
+    person.wave(cast,Math.max(hello,nod),'crew')
+    if(nod>.13)person.motion('wave',Math.min(5.2,1.33*answer+.773),.73*nod)
    }
   }
-  vendor.rotation.y=Math.atan2(-1.9,z-31.79);vendor.wave(t,1-ease(u,2,5))
-  for(const p of dock){
+  const aboard=charactersOn(),lift=aboard?ease(t,.12,1.02):0
+  vendor.rotation.y=Math.atan2(-1.9,z-31.79)
+  vendor.wave(cast,aboard?ease(t,.87,1.73)*(1-ease(t,5.71,7.63)):0,'leave',lift)
+  loader.rotation.y=Math.atan2(-3.69,z-32.31)
+  loader.wave(cast,0,'crew')
+  if(aboard&&t>.7&&t<6.02)loader.motion('wave',t-.7,ease(t,.7,1.35)*(1-ease(t,5.21,6.02)))
+  else loader.motion('look',cast%7.83,.71*ease(cast%7.83,0,.51)*(1-ease(cast%7.83,7,7.81)))
+  if(distance>.821&&arriving===null)arriving=cast
+  // A skip to the landing can put the guides seven metres away. Complete
+  // their walk before turning them around to lead the visitor up the jetty.
+  if(requested&&escort<0&&(events.moored||!aboard||cast-arriving>=6.14))escort=0
+  for(const [i,p] of dock.entries()){
+   const side=i%2?1:-1
+   const elapsed=arriving===null?0:cast-arriving
+   const travel=i<2?5.59+i*.67:0
+   const a=aboard&&!events.moored?T.MathUtils.clamp((elapsed-.42*i)/5.67,0,1):1
+   const progress=escort<0?a:1
+   const covered=travel*progress,walk=escort<0?ease(progress,0,.087)*(1-ease(progress,.918,1)):0
+   p.position.set(p.mark.x,p.mark.y,p.mark.z-travel+covered)
+   const hello=elapsed-5.27-.47*i
+   p.setDetail(distance>.785)
    p.rotation.y=Math.atan2(-p.position.x,z-p.position.z)
-   p.setDetail(distance>.889)
-   p.wave(t,ease(distance,.75,.93))
+   p.wave(cast,i>1?0:ease(hello,0,.79)*(1-ease(hello,3.98,4.91)),'dock')
+   if(i<2){
+    p.stridePose(covered,walk)
+    if(escort>=0){
+     const e=escort-.4*i,turn=ease(e,.16,1.39)
+     const d=Math.max(0,e-1.03)*1.31
+     p.rotation.y=-side*(.096+(PI-.096)*turn)
+     p.position.set(side*(abs(p.mark.x)-.217*ease(d,1,6)),.713-.061*ease(d,3.42,4.13),p.mark.z-d)
+     p.wave(cast,0,'dock')
+     p.stridePose(d,ease(e,.93,1.47))
+    }
+    p.position.y-=.059*ease(-p.position.z,49.53,50.17)*(escort<0?1:0)
+    p.shade.position.copy(p.position);p.shade.position.y+=.013
+    p.token.position.copy(p.position);p.token.position.y+=.943
+   }
   }
-  foliage.step(t,rig.position)
+  foliage.step(t,rig.position,cast)
   // The swimmer surfaces on the starboard side, keeps pace, then dives
   // before the reed boat passes. Only the flat-screen guide turns to follow.
   const above=ease(u,8.6,10.55)*(1-ease(u,13.55,15.1))
@@ -283,9 +379,22 @@ export function buildVoyage(scene,tools,rig,events){
   dip=-.424*watch+.306*ease(u,27.2,35.6)
   if(watch>.46)closest=3
   water.update(t,above>.83?croc:null,ferry)
-  if(u>=duration&&!finished){finished=true;events.arrive()}
-  else if(u<duration&&closest!==focus){focus=closest;events.pass(closest)}
+  if(escort>=0&&!done){
+   escort+=dt
+   const progress=T.MathUtils.clamp((escort-.51)/13.81,0,1)
+   const f=blink?(progress<.2?0:progress<.54?.27:progress<.8?.573:.813):progress
+   path.getPointAt(f,view)
+   rig.position.copy(view)
+   // Rise from the thwart, cross the side gangway and follow both greeters.
+   if(!blink)rig.position.y+=.157*ease(escort,0,.546)*(1-ease(escort,.546,1.92))
+   steer=-.248*ease(escort,0,.73)*(1-ease(escort,1.16,2.69))+.284*ease(escort,1.5,3.4)*(1-ease(escort,5.67,7.98))
+   dip=.306*(1-ease(escort,0,1.53))-.083*sin(PI*f)
+   if(!blink&&progress>0&&escort-lastFoot>.477){soundEffect(f<.53?'wood':'step');lastFoot=escort}
+   if(progress===1){done=true;events.enter()}
+  }
+  if(u>=36&&!finished){finished=true;events.arrive()}
+  else if(u<36&&closest!==focus){focus=closest;events.pass(closest)}
   events.progress(distance)
  }
- return {step,dip:()=>dip,follow:()=>steer,reflect:water.reflect,dispose(){water.dispose();foliage.dispose()}}
+ return {step,wave:(id=focus)=>greet(id),escort(inVR){if(!finished||requested)return false;requested=true;blink=inVR;return true},dip:()=>dip,follow:()=>steer,reflect:water.reflect,dispose(){water.dispose();foliage.dispose()}}
 }

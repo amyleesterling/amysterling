@@ -1,10 +1,10 @@
 import * as T from './three.module.min.js'
-import {patch,TAU,seedRandom} from './masonry.js?v=12'
+import {patch,TAU,seedRandom} from './masonry.js?v=13'
 import {mergeGeometries} from './merge.js'
 
 const {PI,sin,cos}=Math
 // Radial pleats, a notch cut to the center and three whorls of petals.
-export function lilyGarden(scene,tools,level){
+export function lilyGarden(scene,tools,level,shore=null){
  const rnd=seedRandom(4676)
  const pad=patch(39,4,(u,v)=>{
   const a=.12+(TAU-.24)*u,r=.001+v*(.94+.039*cos(17*a)+.048*cos(6*a))
@@ -44,7 +44,8 @@ export function lilyGarden(scene,tools,level){
    if(rnd()<.26)instance(blossoms,px+.49*w,.128+.13*rnd(),pz,.146+rnd()*.162,a)
   }
  }
- for(const s of [-1,1]){
+ if(shore)for(const [x,z,r] of shore)cluster(x,z,r)
+ else for(const s of [-1,1]){
   for(const [a,b] of [[16,36],[42,64]]){
    for(const x of [5.6,20.96]){
     for(const z of [a+2.02,b-2.07,(a+b)/2+rnd()*4-2])cluster(s*x,z,1.378)
@@ -64,7 +65,7 @@ export function lilyGarden(scene,tools,level){
   platform.add(mesh)
  }
  return (t,pos)=>{
-  platform.visible=pos.z>0&&pos.z<83
+  platform.visible=!!shore||pos.z>0&&pos.z<83
   platform.position.y=level+.006*sin(t*1.75)
  }
 }
