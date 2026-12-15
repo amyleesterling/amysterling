@@ -17,12 +17,21 @@ export function headset(renderer,onEnd,stop){
    const link=new URL('./',location.href);
    if(!isSecureContext)link.protocol='https:';
    link.searchParams.set('stop',stop());
-   if(new URLSearchParams(location.search).get('mode')==='land')link.searchParams.set('mode','land');
    direct.href=link;copy.textContent='Copy link';copy.hidden=!navigator.clipboard?.writeText;
    status.textContent=reasons[reason];
    if(!dialog.open)dialog.showModal();
  }
  const probe=offerVR(renderer,button,onEnd,explain);
+ // On runtimes with a mirrored page the entry button is also an exit.
+ const enter=button.onclick;
+ renderer.xr.addEventListener('sessionstart',()=>{
+   button.disabled=false;button.textContent='Exit VR';
+   button.setAttribute('aria-label','Exit VR');
+   button.onclick=()=>renderer.xr.getSession()?.end().catch(()=>{});
+ });
+ renderer.xr.addEventListener('sessionend',()=>{button.onclick=enter});
+ // Leave more time for tracking and interaction on standalone headsets.
+ renderer.xr.setFramebufferScaleFactor(.73);
  retry.onclick=async()=>{
    // Preserve a fresh gesture for requestSession after checking for a device.
    const reason=await probe();

@@ -3,16 +3,16 @@ import {record} from './records.js';
 import {route,slot,roadZ} from './route.js';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
-import {headset} from './headset.js?v=land2';
-import {valley,bank} from './valley.js?v=roar1';
+import {headset} from './headset.js?v=jeep1';
+import {valley,bank} from './valley.js?v=jeep1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=roar1';
 import {chapters} from './tide.js?v=roar1';
-import {soundscape} from './sound.js?v=roar1';
+import {soundscape} from './sound.js?v=jeep1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=roar1';
-import {cockpit} from './cockpit.js?v=shore2';
+import {build,stops} from './families.js?v=jeep1';
+import {cockpit} from './cockpit.js?v=jeep1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
@@ -30,8 +30,18 @@ ring.rotation.x=-Math.PI/2;scene.add(ring);
 const veil=new T.Mesh(new T.SphereGeometry(.23,16,10),new T.MeshBasicMaterial({color:0x071914,transparent:true,depthTest:false,side:T.BackSide,fog:false}));
 veil.renderOrder=1000;rig.add(veil);
 let i=route[0],t=0,crack=Infinity,view='jeep',busy=true,trip=null,fade=null,angle=0,radius=0,pitch=0;
-const query=new URLSearchParams(location.search), landMode=query.get('mode')==='land', galleryPreview=query.get('preview')==='1';
-let instant=landMode||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const query=new URLSearchParams(location.search), galleryPreview=query.get('preview')==='1';
+// Viewpoints never change the travel preference. Old gallery links
+// that used mode=land can still use the Jeep on this and later stops.
+let instant=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let preference=query.get('travel');
+if(!preference)try{preference=sessionStorage.getItem('nursery.travel')}catch{}
+if(preference==='drive'||preference==='instant')instant=preference==='instant';
+function switchDrive(){
+ instant=!instant;
+ try{sessionStorage.setItem('nursery.travel',instant?'instant':'drive')}catch{}
+ sync();
+}
 if(galleryPreview)document.head.insertAdjacentHTML('beforeend','<style>header,footer,aside,#scale{visibility:hidden!important}</style>');
 let target=V(),pointer=null,hover=null;
 let coast=false,follow=false,exploring=false,began=0;
@@ -78,22 +88,22 @@ function sync(){
  $('#river').textContent=i===3?'Beach':'River';
  $('#baby').textContent=i===3?'Play':i===4?'Chicks':'Baby';
  $('#moments').hidden=!coast;
- $('#jeep').textContent=coast?'Exit beach':'Jeep';
+ $('#jeep').textContent=coast?'Back to Jeep':'Jeep';
  $('#walk').setAttribute('aria-pressed',String(view==='walk'));
  $('#hatch').hidden=i!==3||coast;
  $('#follow').hidden=!invited||coast||busy||i!==3||view==='hatch';
  $('#hatch').setAttribute('aria-pressed',String(view==='hatch'));
- $('#motion').textContent=instant?'Travel · Instant':'Travel · Drive';
+ $('#motion').setAttribute('aria-checked',String(!instant));
  const list=[];
  for(const id of ['jeep','baby','side','river'])$('#'+id).setAttribute('aria-pressed',String(id===view));
  $('#chirp').hidden=busy||!loaded[i];
  if(exploring){
    for(const id of ['jeep','baby','side','river','chirp','hatch']){
      const button=$('#'+id);
-     if(!button.hidden)list.push([id,button.textContent]);
+     if(!button.hidden)list.push([id,id==='jeep'&&coast?'Jeep':button.textContent]);
    }
    if(coast)list.push(['walk','Walk'],['call','Call'],['rest','Rest'],['swim','Swim'],['visit','Dad']);
-   list.push(['motion',instant?'Instant':'Drive'],['explore','Done']);
+   list.push(['motion',instant?'Drive off':'Drive on'],['explore','Done']);
  }else{
    list.push(['guide','Guide'],['sound',$('#sound').getAttribute('aria-pressed')==='true'?'Mute':'Sound'],['explore','Explore']);
    if(!$('#follow').hidden)list.push(['follow','Follow']);
@@ -204,8 +214,7 @@ function place(mode,point){
  const seated=Math.min(.68,adult[0]*root.scale.y*.55);
  if(mode==='side'){
    const range=distance/Math.sqrt(root.scale.x);
-   rig.position.copy(local(-range*(coast ? .48 : .74),(landMode?1.12:seated)/root.scale.y,range*.58));
-   if(landMode){target=local(0,Math.max(.55,adult[0]*.30),.55);}
+   rig.position.copy(local(-range*(coast ? .48 : .74),seated/root.scale.y,range*.58));
  }
  if(point)rig.position.copy(point).y=coast?1.46:seated;
  if(mode==='walk'||mode==='trail'){
@@ -240,7 +249,7 @@ function arrive(k){
  invited=false;i=k;trip=null;busy=false;crack=Infinity;loaded[i].arrive(t);
  car.position.z=roadZ(i);
  loaded.forEach((o,j)=>o.root.visible=j===i);
- status();place(landMode?'side':'jeep');refreshGuide();
+ status();place('jeep');refreshGuide();
  // Retain only neighboring new stops on memory-constrained phones.
  loaded.forEach((o,j)=>{
    if(Math.abs(slot(j)-slot(i))<=1)return;
@@ -268,13 +277,21 @@ async function travel(k){
  status('Finding '+stops[k].title+'…');sync();
  try{
    await get(k);
-   const drive=!instant&&slot(k)===slot(i)+1;
+   // Next and Back both follow the road. The stop picker can still
+   // take a visitor directly across several habitats in one fade.
+   const drive=!instant&&Math.abs(slot(k)-slot(i))===1;
    function start(){
      if(!drive)return arrive(k);
-     status('Driving to '+stops[k].title+'…');place('jeep');
-     loaded[k].settle();loaded[k].root.visible=true;trip={start:t,k,pitch};
+     status('Driving to '+stops[k].title+'…');
+     if(view!=='jeep')place('jeep');else clearZoom();
+     loaded[k].settle();loaded[k].root.visible=true;
+     sync();
+     const {adult,key,distance}=stops[k],scale=loaded[k].root.scale.y;
+     const height=key==='micro'?1.8:key==='brachio'?4.58:adult[0]*.43;
+     const endPitch=Math.atan2(height*scale-1.93,distance)-.044;
+     trip={start:t,k,pitch,yaw:rig.rotation.y,endPitch};
    }
-   if(drive&&view==="jeep"&&Math.abs(rig.rotation.y-jeepYaw(i))<.01)start();else blink(start);
+   if(drive&&view==='jeep')start();else blink(start);
  }catch(e){
    console.error(e);busy=false;status('Connection lost. Try again.');sync();
  }
@@ -328,14 +345,14 @@ const menu=$('#expedition');
 const actions={guide:()=>dash.guide(record(i,spec())),explore:()=>{
  if(xr()){exploring=!exploring;sync()}
  else menu.showModal();
-},follow:()=>jump(matchMedia('(prefers-reduced-motion: reduce)').matches?'river':'trail'),chirp:()=>{if(!busy)loaded[i]?.chirp(t)},sound:()=>{
+},follow:()=>jump(instant?'river':'trail'),chirp:()=>{if(!busy)loaded[i]?.chirp(t)},sound:()=>{
    soundChosen=true;
    try{
      const active=audio.toggle();
      $('#sound').setAttribute('aria-pressed',String(active));
      $('#sound').title=active?'Mute sound':'Turn on sound';sync();
    }catch{$('#sound').title='Audio unavailable'}
- },next:()=>travel(route[(slot(i)+1)%route.length]),back:()=>travel(route[slot(i)-1]),motion:()=>{instant=!instant;sync()},
+ },next:()=>travel(route[(slot(i)+1)%route.length]),back:()=>travel(route[slot(i)-1]),motion:switchDrive,
  cycle:()=>jump(view==='jeep'?'baby':view==='baby'?'side':'jeep')};
 for(const id of ['jeep','baby','side','river','hatch','walk'])actions[id]=()=>jump(id);
 // Keep both pads in frame while Cobalt crosses the sand. The tripod stays
@@ -369,12 +386,12 @@ for(const key of Object.keys(chapters))actions[key]=()=>{
  if(!busy&&!fade&&coast){if(xr())blink(()=>replay(key));else replay(key)}
 };
 const dash=cockpit(renderer,rig,key=>{
- if(exploring&&key!=='explore'){exploring=false;sync()}
+ if(exploring&&key!=='explore'&&key!=='motion'){exploring=false;sync()}
  actions[key]();
 },landing,p=>jump('ground',p));
 for(const [id,fn] of Object.entries(actions))if($('#'+id))$('#'+id).onclick=fn;
 menu.addEventListener('click',e=>{
- if(e.target.closest('button[id]'))menu.close();
+ if(e.target.closest('button[id]:not(#motion)'))menu.close();
  if(e.target===menu){
    const r=menu.getBoundingClientRect();
    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close();
@@ -389,6 +406,7 @@ $('#listen').onclick=()=>{
 window.addEventListener('pagehide',()=>window.speechSynthesis?.cancel());
 window.onkeydown=e=>{
  if(e.defaultPrevented||document.querySelector('dialog:modal')||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.key==='Escape'&&xr()){dash.leave();return}
  if(e.key==='Escape'&&coast){actions.jeep();return}
  if(coast&&['w','a','s','d'].includes(e.key.toLowerCase()))keys.add(e.key.toLowerCase());
  if(e.key==='ArrowRight')actions.next();
@@ -426,15 +444,23 @@ const clearZoom=gestures(canvas,camera,()=>busy||fade||xr(),{
 });
 canvas.onpointerleave=()=>hover=null;
 window.onresize=()=>{if(!xr()){clearZoom();resize()}};resize();
-renderer.xr.addEventListener('sessionstart',()=>{guide.dismiss();follow=false;clearZoom();audio.setVisible(true)});
+renderer.xr.addEventListener('sessionstart',()=>{
+ guide.dismiss();follow=false;hover=null;clearZoom();audio.setVisible(true);
+ // Reopen at a readable seat height if the spectator was on the ground.
+ if(!busy&&view==='ground')rig.position.y=Math.max(1.1,rig.position.y);
+ sync();
+});
 renderer.xr.addEventListener('sessionend',()=>{exploring=false;sync();audio.setVisible(onscreen)});
-headset(renderer,()=>{resize();if(!busy)place(view==='jeep'&&!landMode?'jeep':'side')},()=>slot(i)+1);
+headset(renderer,()=>{resize();if(!busy)place(view==='jeep'?'jeep':'side')},()=>slot(i)+1);
 let onscreen=true;
 new IntersectionObserver(([entry])=>{onscreen=entry.isIntersecting;audio.setVisible(onscreen||xr())}).observe(canvas);
 // Navigation stays available even if a mobile GPU loses the WebGL context.
+// Keep a way out independent of drawing the 3D console.
+window.addEventListener('pagehide',()=>{if(xr())dash.leave()});
 function recover(){
+ if(xr())dash.leave();
  const a=document.createElement('a');
- a.href='./?stop='+(slot(i)+1)+(landMode?'&mode=land':'');a.textContent='Reload at the Jeep';a.style.color='white';
+ a.href='./?stop='+(slot(i)+1);a.textContent='Reload at the Jeep';a.style.color='white';
  status('3D paused. ');$('aside').append(a);
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();recover()});
@@ -442,7 +468,8 @@ canvas.addEventListener('webglcontextrestored',()=>location.reload());
 const clock=new T.Clock();
 renderer.setAnimationLoop(()=>{
  if(!onscreen&&!xr()&&document.hidden){clock.getDelta();return}
- const dt=Math.min(.5,clock.getDelta());t+=dt;
+ if(xr()&&renderer.xr.getSession()?.visibilityState==='hidden'){clock.getDelta();return}
+ const dt=Math.min(xr()?.075:.5,clock.getDelta());t+=dt;
  if(fade){
    const u=(t-fade.start)/.36;
    if(u>=.5&&fade.fn){fade.fn();fade.fn=null}
@@ -452,10 +479,13 @@ renderer.setAnimationLoop(()=>{
  veil.visible=!!fade;
  if(trip){
    const u=Math.min(1,(t-trip.start)/5.6),f=smooth(u),bend=Math.sin(Math.PI*u)**2;
-   rig.position.z=car.position.z=-26*(slot(i)+f);
+   rig.position.z=car.position.z=mix(roadZ(i),roadZ(trip.k),f);
    if(!xr()){
-     rig.rotation.y=mix(jeepYaw(i),jeepYaw(trip.k),f)*(1-bend);
-     pitch=mix(trip.pitch,-.12,bend);
+     // A small suspension movement is confined to the visible hood.
+     // Keep the seat steady, particularly in a headset.
+     car.position.y=.021*bend*Math.sin(rig.position.z*2.27);
+     rig.rotation.y=mix(trip.yaw,jeepYaw(trip.k),f)*(1-bend);
+     pitch=mix(mix(trip.pitch,trip.endPitch,f),-.12,bend);
    }
    if(u>=.5&&u<1&&!trip.approaching){trip.approaching=true;refreshGuide()}
    if(u===1)arrive(trip.k);
@@ -508,7 +538,9 @@ renderer.setAnimationLoop(()=>{
  }
  const p=dash.tick()??(!xr()&&hover);
  ring.visible=!!p&&!busy&&!fade;if(p)ring.position.copy(p);
- audio.tick(xr()?renderer.xr.getCamera():camera,i,bank,coast?loaded[3].sound:null,i===4?loaded[i]?.cycle:null,busy?null:loaded[i]?.voices);
+ audio.tick(xr()?renderer.xr.getCamera():camera,i,bank,coast?loaded[3].sound:null,i===4?loaded[i]?.cycle:null,busy?null:loaded[i]?.voices,
+   trip?4*smooth((t-trip.start)/5.6)*(1-smooth((t-trip.start)/5.6)):
+   view==='trail'?.54*(smooth(t-began,.55,2.4)-smooth(t-began,15.8,trailSeconds)):0);
  renderer.render(scene,camera);
 });
 const picker=$('#stops');
@@ -534,7 +566,8 @@ get(first).then(async o=>{
    await Promise.race([o.prepareCoast(),new Promise(resolve=>setTimeout(resolve,4200))]);
  }
  arrive(first);
- if(first!==3&&query.get('view')==='river')place('river');
+ if(view==='side')place('side');
+ if(first!==3&&view==='river')place('river');
  if(first>=5&&query.get('view')==='baby')place('baby');
  if(first===4&&query.get('view')==='chicks')place('baby');
  if(first===3){

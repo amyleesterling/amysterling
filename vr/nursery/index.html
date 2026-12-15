@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="assets/rex.svg">
 <title>Baby Dinosaurs · A dinosaur family safari</title>
-<link rel="stylesheet" href="ride.css?v=shore2">
+<link rel="stylesheet" href="ride.css?v=jeep1">
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
 <canvas id="world" aria-label="Dinosaur safari. Pinch to zoom. Drag to look around, tap the ground to move or use the viewpoint buttons."></canvas>
 <header>
@@ -37,14 +37,16 @@
  <div class="choices"><button id="chirp" hidden>Chirp</button><button id="hatch" hidden>Hatch</button>
   <div id="moments" hidden><button id="walk">Walk with them</button><button id="call">Call</button><button id="rest">Rest</button><button id="swim">Swim</button><button id="visit">Dad</button></div>
  </div>
+ <button id="motion" role="switch" aria-checked="true">Drive between stops<span aria-hidden="true"></span></button>
  <div class="tour"><button id="previous" aria-label="Previous stop">← Back</button><button id="choose" aria-haspopup="dialog">All stops</button><button id="help" aria-haspopup="dialog">Help</button></div>
 </dialog>
 <dialog id="helpbox"><form method="dialog"><button>Close</button></form><h2>Baby Dinosaurs</h2>
-<p>Open Explore for viewpoints, family moments and the full list of stops. On the beach, choose Walk with them to join the family. Tap open sand to move, or use W, A, S and D. Choose Jeep to leave the beach.</p>
+<p>Choose Next stop to ride in the Jeep. In Explore, use Back to retrace the road or All stops to choose a family. Turn off Drive between stops to skip the ride. On the beach, choose Walk with them to join the family. Tap open sand to move, or use W, A, S and D. Choose Back to Jeep to leave the beach.</p>
 <p>Tap Chirp to get the family’s attention. Watch for head tilts and turn on sound to hear their replies. Pinch with two fingers to zoom around a detail, or scroll in the full-page tour. Tap the zoom level to reset. Tap Jeep while seated to replay the family’s arrival scene. At T. rex, choose Play for the dragonfly chase, Hatch to see Honey emerge in the forest, or Follow to beach when Amber looks back at you. At Triceratops, tap Baby to replay the nose nuzzle. Drag to look from the Jeep. Tap the ground for a new angle, then drag to orbit the family. Use Jeep to return to your seat. Arrow keys change stops.</p>
-<p>Open Field guide for the animal’s age, diet and fossil clues. Leave it open to see each new family as you travel. Choose River and a youngster will walk over to you. Tap River again to replay the visit. Drag to look along the bank. At Velociraptor, tap Chicks to replay their practice jumps. On the T. rex beach, choose Call, Rest or Swim to replay a moment with Amber. Choose Dad to see the babies run up to Cobalt for a nuzzle while Amber watches from the sand. Sounds start after your first interaction. Use Sound to mute or restore water, leaves and imagined dinosaur calls. Headphones help you locate each sound.</p>
-<p>In VR, point at the dashboard or ground and press the trigger or pinch. Squeeze the grip to change views. The ring shows your landing spot. Stay seated while driving.</p>
-<button id="motion">Travel · Drive</button> <button id="listen">Listen</button>
+<p>Open Field guide for the animal’s age, diet and fossil clues. Leave it open to see each new family as you travel. Choose River and a youngster will walk over to you. Tap River again to replay the visit. Drag to look along the bank. At Velociraptor, tap Chicks to replay their practice jumps. On the T. rex beach, choose Call, Rest or Swim to replay a moment with Amber. Choose Dad to hear Cobalt roar, then watch him bend down to greet both chicks. Sounds start after your first interaction. Use Sound to mute or restore water, leaves and imagined dinosaur calls. Headphones help you locate each sound.</p>
+<p>In VR, look just below eye level for the dashboard. Aim the dot and pinch or press the trigger. Point at the ground to move to the ring. Squeeze one grip to change views. Stay seated while driving.</p>
+<p>To leave, select <b>Exit VR</b> or look directly at it for two seconds. With controllers you can also hold both grip buttons together.</p>
+<button id="listen">Listen</button>
 <h3></h3><p id="fact"></p><p>Each stop imagines a separate habitat. Colors and family behavior are reconstructions.</p>
 <details><summary>Credits</summary>
 <p>Forty original dinosaur models created with OpenAI images and Meshy, rigged for this tour. Built with <a href="../cretaceous/assets/THREE-LICENSE.txt">Three.js</a>.</p>
@@ -72,9 +74,9 @@
 <dialog id="headset" aria-labelledby="xr-title">
 <form method="dialog"><button>Close</button></form><h2 id="xr-title">Play in VR</h2>
 <p role="status"></p>
-<p>Open this stop in the browser on your headset, such as Meta Quest Browser. Choose <b>Enter VR</b> and allow headset access.</p>
+<p>Open this stop in the browser on your headset, such as Meta Quest Browser. Choose <b>Enter VR</b> and allow headset access. To leave, select <b>Exit VR</b> on the dashboard or look directly at it for two seconds.</p>
 <p><a target="_top">Open this stop directly ↗</a></p>
 <button id="recheck">Check again</button> <button id="copy">Copy link</button>
 </dialog>
-<script type="module" src="ride.js?v=roar1"></script>
+<script type="module" src="ride.js?v=jeep1"></script>
 </html>

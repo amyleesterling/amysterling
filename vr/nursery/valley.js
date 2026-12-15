@@ -97,13 +97,15 @@ function terrain(scene,time){
      normal=normalize(tbn*bump);
    `);
  };
- add(scene,geo,mat,false,true);
+ const path=add(scene,geo,mat,false,true);
  // After rotation the first row is at z = -479. Derive the stride and
  // direction from the mesh so culling tracks the Jeep at both ends.
  // Draw only the area within fog range, including the ground behind the Jeep.
  const rows=geo.parameters.heightSegments, stride=geo.parameters.widthSegments*6;
  const first=p.getZ(0),last=p.getZ(p.count-1);
- return z=>{
+ return (z,visible)=>{
+   path.visible=visible;
+   if(!visible)return;
    const row=Math.round((z-first)*rows/(last-first));
    const start=Math.max(0,row-114),end=Math.min(rows,row+114);
    geo.setDrawRange(stride*start,stride*(end-start));
@@ -176,7 +178,7 @@ function river(scene,time){
  const sky=add(scene,new T.SphereGeometry(150,36,22),surface(false),false,false);
  const water=add(scene,new T.PlaneGeometry(21,510),surface(true),false,false);
  water.rotation.x=-Math.PI/2;water.position.set(23,-.085,-224);
- return sky;
+ return {sky,water};
 }
 
 export function valley(scene,renderer){
@@ -187,7 +189,7 @@ export function valley(scene,renderer){
  sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=2.5;sun.shadow.normalBias=.018;sun.shadow.bias=-.00022;
  scene.add(sun,sun.target,new T.HemisphereLight(0xe6f5ff,0xd9b79b,1.69));
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
- const sky=river(scene,time);
+ const {sky,water}=river(scene,time);
  const ground=terrain(scene,time);
  const animate=woodland(scene,floor,bank,tile,time),haze=air(scene,time);
  const climates=[
@@ -202,7 +204,12 @@ export function valley(scene,renderer){
    scene.fog.color.lerp(color,.08);
    scene.fog.density+=(density-scene.fog.density)*.08;
    time.value=t;
-   ground(z);sky.position.set(x,1.7,z);
+   // The bounding spheres of the long terrain strips reach the beach.
+   // They should never be submitted there, especially in stereo.
+   water.visible=x<150;ground(z,water.visible);sky.position.set(x,1.7,z);
+   // In stereo keep the bone-following foot and body contact shadows
+   // and skip the extra shadow pass over the entire valley.
+   sun.castShadow=renderer.shadowMap.enabled=!renderer.xr.isPresenting;
    sun.target.position.set(x,0,z-3);sun.position.set(x-11,14,z+3);
    animate(t,x,z,target,ford);haze(t,x,z);
  };

@@ -5,7 +5,7 @@ import * as T from 'three';
 
 // All sources, including the imagined animal calls, are generated locally.
 export function soundscape(){
- let prev=null,song;
+ let prev=null,song,rolling,motor,rpm=0;
  let ctx,master,forest,coast,atSea=false,river,canopy,next=0,trill=0,visible=true,enabled=false;
  const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
  function source(x,y,z,reach){
@@ -47,6 +47,11 @@ export function soundscape(){
    ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;
    master.connect(ctx.destination);
    forest=ctx.createGain();forest.connect(master);coast=surf(ctx,master);
+   rolling=ctx.createGain();rolling.gain.value=0;rolling.connect(master);
+   bed(rolling,164,.8,.15,.14);bed(rolling,790,1.1,.048,.11);
+   motor=ctx.createOscillator();motor.type='triangle';motor.frequency.value=45;
+   const idle=ctx.createGain();idle.gain.value=.056;
+   motor.connect(idle).connect(rolling);motor.start();
    song=canopyCalls(ctx,source);
    // Diffuse stereo foliage continues even far from the bank.
    for(const side of [-1,1]){
@@ -88,8 +93,13 @@ export function soundscape(){
      if(enabled)next=ctx.currentTime+.8;
      return enabled;
    },
-   tick(cam,index,bank,beach=false,cycle=null,voices=null){
+   tick(cam,index,bank,beach=false,cycle=null,voices=null,drive=0){
      if(!enabled||!visible||!ctx||document.hidden)return;
+     if(Math.abs(drive-rpm)>.014||(!drive&&rpm)){
+       rpm=drive;
+       motor.frequency.setTargetAtTime(45+26*drive,ctx.currentTime,.09);
+       rolling.gain.setTargetAtTime(drive,ctx.currentTime,.08);
+     }
      cam.getWorldPosition(position);cam.getWorldQuaternion(orientation);
      forward.set(0,0,-1).applyQuaternion(orientation);up.set(0,1,0).applyQuaternion(orientation);
      const l=ctx.listener,z=position.z;

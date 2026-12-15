@@ -108,7 +108,7 @@ export const stops=[
 export async function build(i){
  const scene=familyLife(await encounterScene(i),i);
  // The second chick stays in the clearing while the lead chick visits the river.
- if(i!==0||new URLSearchParams(globalThis.location?.search).get('mode')!=='land')return scene;
+ if(i!==0)return scene;
  const spec=stops[i],lane=group(scene.root,1.30,0,.47);
  lane.name='Hatchling sibling';
  lane.scale.setScalar(.85);
