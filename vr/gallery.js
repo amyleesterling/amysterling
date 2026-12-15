@@ -52,6 +52,46 @@
   reduce.addEventListener('change', () => { if (reduce.matches) stop(); });
   const requested = new URLSearchParams(location.search).get('world');
   if (requested && cards.some(card => card.id === requested)) document.getElementById(requested).scrollIntoView({block:'center'});
+  const rail=[...document.querySelectorAll('.rail article')],stage=document.querySelector('#stage');
+  const cover=document.querySelector('#cover'),play=document.querySelector('#play');
+  let index=0,near=false,playing='';
+  function mount(){
+    const card=rail[index],url=card.querySelector('a').href;
+    if(document.hidden)return;
+    if(!near){if(playing!==url){stage.replaceChildren();playing=''}return}
+    if(playing===url)return;
+    playing=url;
+    const f=document.createElement('iframe');
+    f.title=card.querySelector('h3').textContent+' interactive experience';
+    f.allow='fullscreen; xr-spatial-tracking';f.allowFullscreen=true;f.src=url;
+    stage.setAttribute('aria-busy','true');
+    f.onload=()=>{if(f.isConnected)stage.setAttribute('aria-busy','false')};
+    stage.replaceChildren(f);
+  }
+  function choose(i,enter=false){
+    index=(i+rail.length)%rail.length;
+    const card=rail[index],name=card.querySelector('h3').textContent,url=card.querySelector('a').href;
+    const src='/vr/images/worlds/'+card.id+'.webp';
+    cover.src=src;stage.style.backgroundImage='url('+src+')';
+    rail.forEach(c=>c.querySelector('a').setAttribute('aria-current',String(c===card)));
+    play.textContent='Play '+name;
+    document.querySelectorAll('.direct').forEach(a=>a.href=url);
+    document.querySelector('#playing').textContent=name;
+    document.querySelector('#story').textContent=card.dataset.story;
+    card.parentElement.scrollLeft=card.offsetLeft-card.parentElement.offsetLeft-4;
+    if(enter){stop();near=true;document.querySelector('#player').scrollIntoView({block:'start'})}
+    mount();
+  }
+  rail.forEach((card,i)=>card.querySelectorAll('a').forEach(a=>a.onclick=e=>{
+    if(e.metaKey||e.shiftKey||e.ctrlKey||e.altKey)return;
+    e.preventDefault();choose(i,true);
+  }));
+  document.querySelector('#prev').onclick=()=>choose(index-1);
+  document.querySelector('#next').onclick=()=>choose(index+1);
+  choose(Math.max(0,rail.findIndex(c=>c.id===requested)));
+  if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{near=e.intersectionRatio>=.32;mount()},{threshold:.32}).observe(stage);
+  else{near=true;mount()}
+  document.addEventListener('visibilitychange',mount);
   // Only load the large animated canvases near the viewport. Fade over the poster rather than showing a blank screen.
   const cinematic = [...document.querySelectorAll('[data-cinematic]')];
   const scenes = cinematic.map(el=>{

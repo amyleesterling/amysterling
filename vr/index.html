@@ -4,96 +4,71 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Other Worlds | Amy Sterling</title>
 <meta name="description" content="Explore original interactive 3D experiences by Amy Sterling: dinosaurs, unicorns, history, wildlife and neuroscience. Play on your phone, computer or compatible VR headset.">
-<link rel="canonical" href="https://amysterling.org/vr/"><meta property="og:title" content="Other Worlds — Amy Sterling"><meta property="og:description" content="Extraordinary worlds you can step inside, from a dinosaur safari to the inside of a brain."><meta property="og:image" content="https://amysterling.org/vr/nursery/forest-preview.jpg"><meta name="theme-color" content="#081423">
-<link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="gallery.css?v=2"><script src="gallery.js?v=2" defer></script>
+<link rel="canonical" href="https://amysterling.org/vr/"><meta property="og:title" content="Other Worlds — Amy Sterling"><meta property="og:description" content="Extraordinary worlds you can step inside, from a dinosaur safari to the inside of a brain."><meta property="og:image" content="https://amysterling.org/vr/images/worlds/nursery.webp"><meta name="theme-color" content="#081423">
+<link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="gallery.css?v=cinema5"><script src="gallery.js?v=cinema5" defer></script>
 </head>
 <body>
 <a class="skip" href="#experiences">Skip to experiences</a>
 <header class="site-header wrap">
-<a class="brand" href="/">Amy Sterling</a>
-<nav aria-label="Page navigation"><a href="#experiences">Worlds</a><a href="#brain">Neuroscience</a><a class="nav-request" href="#request">Request an experience</a></nav>
+<a class="brand" href="#our-experiences">
+    <svg viewBox="0 0 50 44" width="48" height="43" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <circle cx="25" cy="22" r="17"/><ellipse cx="25" cy="22" rx="8" ry="17" transform="rotate(26 25 22)"/>
+      <path d="M11 12q11 13 31 14M8 20q10 12 30 13M13 8Q0 31 4 34q5 7 28-7T41 8"/>
+      <path d="M42 1q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7" fill="currentColor" stroke-width="1"/>
+    </svg>Other Worlds
+  </a>
+<nav aria-label="Page navigation"><a href="#experiences">Worlds</a><a href="#brain">Neuroscience</a><a class="nav-request" href="#request">Request an experience</a><a href="/">Amy Sterling ↗</a></nav>
 </header>
 <main>
 <section class="intro immersive-hero" id="our-experiences" aria-labelledby="title">
-<div class="hero-visual" data-cinematic="https://interactive-worlds-two.vercel.app/?preview=1" aria-hidden="true"><img src="/vr/images/sunlit-bay.png" alt="" fetchpriority="high"><div class="cinematic-frame"></div></div>
+<div class="hero-visual"><img id="cover" src="/vr/images/worlds/nursery.webp" alt="" fetchpriority="high"></div>
 <div class="hero-gradient"></div>
-<div class="wrap hero-content"><h1 id="title">Other <em>Worlds</em></h1>
+<div class="wrap hero-content">
+<h1 id="title">Other Worlds</h1>
 <p class="lede">Step into another life, another time, another scale of reality. Original interactive animations built to explore.</p>
-<div class="intro-actions"><a class="primary" href="#experiences">Explore the worlds <span aria-hidden="true">↓</span></a><a href="#request">Request an experience ↗</a></div></div>
-<div class="wrap hero-footer"><p>Flight over a Pacific island</p><button type="button" class="motion-toggle" data-motion="hero" aria-pressed="false">Pause animation</button></div>
-</section>
+<div class="intro-actions"><a class="primary" id="play" href="#player">Play Baby Dinosaurs</a><a class="direct" href="/vr/nursery/?mode=land&amp;stop=6">Open full page ↗</a></div>
+</div></section>
 <section class="gallery wrap" id="experiences" aria-labelledby="worlds-title">
-<div class="section-heading"><h2 id="worlds-title">Choose your <em>world.</em></h2><p>Play in your browser or in a compatible VR headset. Hover to preview; tap any world to explore.</p></div>
-<div class="grid">
-<article class="experience" id="nursery">
-  <a class="preview" href="/vr/nursery/?mode=land&amp;v=land2" data-preview="/vr/nursery/?mode=land&amp;preview=1&amp;v=land2" aria-label="Open Baby Dinosaurs">
-    <img src="/vr/nursery/forest-preview.jpg" alt="" loading="eager" decoding="async">
-    <span class="preview-mask"></span><span class="preview-tag">▶ <span>Live preview</span></span>
-  </a>
-  <div class="card-info"><p class="category">Prehistoric wildlife</p><h3><a href="/vr/nursery/?mode=land&amp;v=land2">Baby Dinosaurs</a></h3>
-  <p class="description">Stand among dinosaur families and watch their babies play, walk and discover the prehistoric world.</p>
-  <div class="card-actions"><a class="launch" href="/vr/nursery/?mode=land&amp;v=land2">Explore <span aria-hidden="true">↗</span></a><button class="peek" type="button" aria-pressed="false" aria-label="Preview Baby Dinosaurs" hidden>Preview</button></div></div>
-</article>
-<article class="experience" id="sky">
-  <a class="preview" href="https://interactive-worlds-two.vercel.app/" data-preview="https://interactive-worlds-two.vercel.app/?preview=1" aria-label="Open On the Wing">
-    <img src="https://interactive-worlds-two.vercel.app/docs/preview.jpg" alt="" loading="eager" decoding="async">
-    <span class="preview-mask"></span><span class="preview-tag">▶ <span>Live preview</span></span>
-  </a>
-  <div class="card-info"><p class="category">Flight</p><h3><a href="https://interactive-worlds-two.vercel.app/">On the Wing</a></h3>
-  <p class="description">Fly alongside a red-tailed tropicbird above a Pacific island and its waterfalls.</p>
-  <div class="card-actions"><a class="launch" href="https://interactive-worlds-two.vercel.app/">Explore <span aria-hidden="true">↗</span></a><button class="peek" type="button" aria-pressed="false" aria-label="Preview On the Wing" hidden>Preview</button></div></div>
-</article>
-<article class="experience" id="unicorn">
-  <a class="preview" href="/vr/unicorn/" data-preview="/vr/unicorn/?preview=1" aria-label="Open Cloudberry Vale">
-    <img src="/vr/unicorn/vale-preview.jpg" alt="" loading="eager" decoding="async">
-    <span class="preview-mask"></span><span class="preview-tag">▶ <span>Live preview</span></span>
-  </a>
-  <div class="card-info"><p class="category">Fantasy</p><h3><a href="/vr/unicorn/">Cloudberry Vale</a></h3>
-  <p class="description">Meet, feed and ride magical unicorns across seven enchanted habitats.</p>
-  <div class="card-actions"><a class="launch" href="/vr/unicorn/">Explore <span aria-hidden="true">↗</span></a><button class="peek" type="button" aria-pressed="false" aria-label="Preview Cloudberry Vale" hidden>Preview</button></div></div>
-</article>
-<article class="experience" id="egypt">
-  <a class="preview" href="/vr/egypt/" data-preview="/vr/egypt/?stop=boat&amp;preview=1" aria-label="Open Ancient Egypt">
-    <img src="/vr/egypt/sphinx.webp" alt="" loading="lazy" decoding="async">
-    <span class="preview-mask"></span><span class="preview-tag">▶ <span>Live preview</span></span>
-  </a>
-  <div class="card-info"><p class="category">Time travel</p><h3><a href="/vr/egypt/">Ancient Egypt</a></h3>
-  <p class="description">Travel back to Giza with Sophie, explore monuments and discover ancient artifacts.</p>
-  <div class="card-actions"><a class="launch" href="/vr/egypt/">Explore <span aria-hidden="true">↗</span></a><button class="peek" type="button" aria-pressed="false" aria-label="Preview Ancient Egypt" hidden>Preview</button></div></div>
-</article>
-<article class="experience" id="safari">
-  <a class="preview" href="https://interactive-worlds-two.vercel.app/safari/" data-preview="https://interactive-worlds-two.vercel.app/safari/?preview=1" aria-label="Open Safari">
-    <img src="https://interactive-worlds-two.vercel.app/safari/assets/preview.jpg" alt="" loading="lazy" decoding="async">
-    <span class="preview-mask"></span><span class="preview-tag">▶ <span>Live preview</span></span>
-  </a>
-  <div class="card-info"><p class="category">Wildlife</p><h3><a href="https://interactive-worlds-two.vercel.app/safari/">Safari</a></h3>
-  <p class="description">Drive through the African savanna at sunrise and discover 35 species.</p>
-  <div class="card-actions"><a class="launch" href="https://interactive-worlds-two.vercel.app/safari/">Explore <span aria-hidden="true">↗</span></a><button class="peek" type="button" aria-pressed="false" aria-label="Preview Safari" hidden>Preview</button></div></div>
-</article>
-<article class="experience" id="cubs">
-  <a class="preview" href="https://interactive-worlds-two.vercel.app/safari/hide.html" data-preview="https://interactive-worlds-two.vercel.app/safari/hide.html?preview=1" aria-label="Open Cheetahs &amp; Cubs">
-    <img src="https://interactive-worlds-two.vercel.app/safari/assets/dawn.webp" alt="" loading="lazy" decoding="async">
-    <span class="preview-mask"></span><span class="preview-tag">▶ <span>Live preview</span></span>
-  </a>
-  <div class="card-info"><p class="category">Wildlife</p><h3><a href="https://interactive-worlds-two.vercel.app/safari/hide.html">Cheetahs &amp; Cubs</a></h3>
-  <p class="description">Watch a cheetah family from an observation hide and look through your binoculars.</p>
-  <div class="card-actions"><a class="launch" href="https://interactive-worlds-two.vercel.app/safari/hide.html">Explore <span aria-hidden="true">↗</span></a><button class="peek" type="button" aria-pressed="false" aria-label="Preview Cheetahs &amp; Cubs" hidden>Preview</button></div></div>
-</article>
-<article class="experience" id="cretaceous">
-  <a class="preview" href="/vr/nursery/?stop=4&amp;view=beach&amp;v=land2" data-preview="/vr/nursery/?stop=4&amp;view=beach&amp;preview=1&amp;v=land2" aria-label="Open Cretaceous">
-    <img src="/vr/nursery/rex.png" alt="" loading="lazy" decoding="async">
-    <span class="preview-mask"></span><span class="preview-tag">▶ <span>Live preview</span></span>
-  </a>
-  <div class="card-info"><p class="category">Prehistoric wildlife</p><h3><a href="/vr/nursery/?stop=4&amp;view=beach&amp;v=land2">Cretaceous</a></h3>
-  <p class="description">Meet a T. rex family on the beach, follow the young along the tideline and see Amber swim.</p>
-  <div class="card-actions"><a class="launch" href="/vr/nursery/?stop=4&amp;view=beach&amp;v=land2">Explore <span aria-hidden="true">↗</span></a><button class="peek" type="button" aria-pressed="false" aria-label="Preview Cretaceous" hidden>Preview</button></div><p class="extra"><a href="/vr/cretaceous/">Original hatchling encounter ↗</a> · <a href="https://interactive-worlds-two.vercel.app/cretaceous/">River drive ↗</a></p></div>
-</article>
+<div class="chooser"><h2 id="worlds-title">Choose a world</h2><button id="prev" aria-label="Previous world">←</button><button id="next" aria-label="Next world">→</button></div>
+<div class="grid rail">
+<article class="experience" id="nursery" data-story="Stand among dinosaur families and watch their babies play, walk and discover the prehistoric world.">
+        <a class="preview" href="/vr/nursery/?mode=land&amp;stop=6&amp;v=land2" data-preview="/vr/nursery/?mode=land&amp;stop=6&amp;preview=1&amp;v=land2" aria-label="Play Baby Dinosaurs" aria-current="true">
+        <img src="/vr/images/worlds/nursery-sm.webp" alt=""></a>
+        <h3><a href="/vr/nursery/?mode=land&amp;stop=6&amp;v=land2">Baby Dinosaurs</a></h3><button class="peek" type="button" aria-label="Preview Baby Dinosaurs" hidden>Preview</button></article>
+<article class="experience" id="egypt" data-story="Travel back to Giza with Sophie, explore monuments and discover ancient artifacts.">
+        <a class="preview" href="/vr/egypt/" data-preview="/vr/egypt/?stop=boat&amp;preview=1" aria-label="Play Ancient Egypt" aria-current="false">
+        <img src="/vr/images/worlds/egypt-sm.webp" alt=""></a>
+        <h3><a href="/vr/egypt/">Ancient Egypt</a></h3><button class="peek" type="button" aria-label="Preview Ancient Egypt" hidden>Preview</button></article>
+<article class="experience" id="unicorn" data-story="Meet, feed and ride magical unicorns across seven enchanted habitats.">
+        <a class="preview" href="/vr/unicorn/" data-preview="/vr/unicorn/?preview=1" aria-label="Play Cloudberry Vale" aria-current="false">
+        <img src="/vr/images/worlds/unicorn-sm.webp" alt=""></a>
+        <h3><a href="/vr/unicorn/">Cloudberry Vale</a></h3><button class="peek" type="button" aria-label="Preview Cloudberry Vale" hidden>Preview</button></article>
+<article class="experience" id="sky" data-story="Fly alongside a red-tailed tropicbird above a Pacific island and its waterfalls.">
+        <a class="preview" href="https://interactive-worlds-two.vercel.app/" data-preview="https://interactive-worlds-two.vercel.app/?preview=1" aria-label="Play On the Wing" aria-current="false">
+        <img src="/vr/images/worlds/sky-sm.webp" alt=""></a>
+        <h3><a href="https://interactive-worlds-two.vercel.app/">On the Wing</a></h3><button class="peek" type="button" aria-label="Preview On the Wing" hidden>Preview</button></article>
+<article class="experience" id="safari" data-story="Drive through the African savanna at sunrise and discover 35 species.">
+        <a class="preview" href="https://interactive-worlds-two.vercel.app/safari/" data-preview="https://interactive-worlds-two.vercel.app/safari/?preview=1" aria-label="Play Safari" aria-current="false">
+        <img src="/vr/images/worlds/safari-sm.webp" alt=""></a>
+        <h3><a href="https://interactive-worlds-two.vercel.app/safari/">Safari</a></h3><button class="peek" type="button" aria-label="Preview Safari" hidden>Preview</button></article>
+<article class="experience" id="cubs" data-story="Watch a cheetah family from an observation hide and look through your binoculars.">
+        <a class="preview" href="https://interactive-worlds-two.vercel.app/safari/hide.html" data-preview="https://interactive-worlds-two.vercel.app/safari/hide.html?preview=1" aria-label="Play Cheetahs &amp; Cubs" aria-current="false">
+        <img src="/vr/images/worlds/cubs-sm.webp" alt=""></a>
+        <h3><a href="https://interactive-worlds-two.vercel.app/safari/hide.html">Cheetahs &amp; Cubs</a></h3><button class="peek" type="button" aria-label="Preview Cheetahs &amp; Cubs" hidden>Preview</button></article>
+<article class="experience" id="cretaceous" data-story="Meet a T. rex family on the beach, follow the young along the tideline and see Amber swim.">
+        <a class="preview" href="/vr/nursery/?stop=4&amp;view=beach&amp;v=land2" data-preview="/vr/nursery/?stop=4&amp;view=beach&amp;preview=1&amp;v=land2" aria-label="Play T. rex Beach" aria-current="false">
+        <img src="/vr/images/worlds/cretaceous-sm.webp" alt=""></a>
+        <h3><a href="/vr/nursery/?stop=4&amp;view=beach&amp;v=land2">T. rex Beach</a></h3><button class="peek" type="button" aria-label="Preview T. rex Beach" hidden>Preview</button></article>
 </div>
+<section id="player" aria-label="Interactive player">
+<div class="chooser"><h2 id="playing">Baby Dinosaurs</h2><a class="direct" href="/vr/nursery/?mode=land&amp;stop=6">Full page ↗</a></div>
+<div id="stage"></div><p id="story"></p>
+<p class="compat">Play on iPhone, laptops and gaming PCs. For immersive VR, open the full page in a compatible headset browser.</p></section>
 <p class="screen-only">Also from our studio: <a href="https://amyleesterling.github.io/the-animal-game/safari.html">The Sunset Safari ↗</a> — a separate interactive browser game with no immersive VR mode.</p>
 </section>
 <section class="brain" id="brain" aria-labelledby="brain-title">
 <div class="wrap"><div class="brain-banner">
-<div class="brain-visual" data-cinematic="https://whatisabrain.com/vr/?stage=brain&amp;clean&amp;surf=22"><img src="https://whatisabrain.com/vr/thumbs/brain.jpg?v=2" alt="" loading="lazy"><div class="cinematic-frame"></div></div>
+<div class="brain-visual" data-cinematic="https://whatisabrain.com/vr/?stage=brain&amp;clean&amp;surf=22"><img src="https://whatisabrain.com/vr/thumbs/brain.jpg?v=cinema5" alt="" loading="lazy"><div class="cinematic-frame"></div></div>
 <div class="brain-gradient"></div>
 <div class="brain-copy"><a class="kicker" href="https://whatisabrain.com/">What is a Brain?</a><h2 id="brain-title">Inside the <em>brain</em></h2><p>Venture into the luminous architecture of a human brain, then journey down to the scale of a single neuron.</p><a class="primary" href="https://whatisabrain.com/vr/?stage=brain">Explore the human brain ↗</a></div>
 <div class="brain-caption"><span>HCP1065 tractography · measured white matter pathways</span><button type="button" class="motion-toggle" data-motion="brain" aria-pressed="false">Pause animation</button></div>
