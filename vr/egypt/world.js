@@ -94,6 +94,8 @@ const styles={
  madder:[-1,0xffffff],indigo:[-1,0xffffff],loaf:[-1,0xfffafa],
  bloom:[-1,0xffffff],marsh:[-1,0xffffff],stars:[-1,0xffffff],
  plaster:[0,0xffe6bf,2],red:[0,0xb34420,2],rock:[1,0xffe4b9,4],stone:[0,0xffdeae,1.7],wood:[2,0x995c39,1.6],cedar:[2,0xf4bf7b,1.8],sand:[3,0xffecca,4],clay:[4,0xff9858,1.2],floor:[5,0xffecd7,3],granite:[6,0xffb294,4],black:[0,0x362d28],blue:[0,0x198b9c],linen:[7,0xfff4e7,.65],gold:[-1,0xffbd55],kelp:[0,0x536b2c],leaf:[0,0x95a443],date:[4,0x773019],syrup:[4,0x511e12],reedmat:[-1,0xf5e4bd,.92],berry:[4,0x913915],sky:[-1,0xa8eeff],fire:[-1,0xffd46b]}
+const arriving=new WeakMap()
+let preparingMaps=false
 function texture(url,srgb=true){
  const key=url+'-'+srgb
  if(cache[key])return cache[key]
@@ -101,29 +103,76 @@ function texture(url,srgb=true){
  surface.wrapS=surface.wrapT=T.RepeatWrapping
  surface.anisotropy=4
  if(srgb)surface.colorSpace=T.SRGBColorSpace
- // Keep the texture already bound to the meshes. A brief network failure
- // should not leave a black path or an inverted normal for the entire visit.
+ // A one-pixel swatch is only needed if the request stalls or fails.
+ // Late arrivals keep the same material reference. Release the GPU storage
+ // for the little swatch before uploading the full-sized replacement.
+ const src=surfaceURL(url)
  const apply=image=>{
+  if(cache[key]!==surface)return
+  if(surface.image)surface.dispose()
   surface.image=image
   surface.needsUpdate=true
   dirty=true
  }
- const src=surfaceURL(url)
- const fallback=()=>{
-  if(cache[key]!==surface)return
+ const swatch=()=>{
+  if(cache[key]!==surface||surface.image)return
   const pixel=document.createElement('canvas')
   pixel.width=pixel.height=1
   const brush=pixel.getContext('2d')
-  brush.fillStyle=/(?:-n|-nor_gl|_nor_gl)(?:-s)?\./.test(src)?'#8080ff':'#ffffff'
+  const normal=/(?:-n|-nor_gl|_nor_gl)(?:-s)?\./.test(src)
+  brush.fillStyle=normal?'#8080ff':/leaves\./.test(src)?'transparent':
+   /\/lane(?:-s)?\./.test(src)?'#5ca545':/sky\.|clouds\./.test(src)?'#c4d9ee':
+   srgb?'#e3d3bb':'#ffffff'
   brush.fillRect(0,0,1,1)
   apply(pixel)
  }
- images.load(src,apply,undefined,()=>{
+ let finish
+ const ready=new Promise(resolve=>{finish=resolve})
+ arriving.set(surface,{ready,swatch})
+ const done=image=>{
+  if(image)apply(image)
+  else swatch()
+  arriving.delete(surface)
+  finish()
+ }
+ images.load(src,done,undefined,()=>{
   setTimeout(()=>{
-   if(cache[key]===surface)images.load(src,apply,undefined,fallback)
+   if(cache[key]===surface)images.load(src,done,undefined,()=>done())
+   else done()
   },430)
  })
  return surface
+}
+// On first entry WebKit can present an untextured frame while the models
+// are already visible. Keep the transition up for the current stop only.
+// A slow connection never blocks the headset loop or holds up navigation
+// indefinitely. Remaining maps replace their swatches as they arrive.
+async function prepareSurfaces(){
+ const maps=Object.values(cache).map(t=>arriving.get(t)).filter(Boolean)
+ if(!maps.length)return
+ if(inVR()){
+  for(const m of maps)m.swatch()
+  return
+ }
+ preparingMaps=true
+ const label=document.createElement('div'),bar=document.createElement('progress')
+ label.className='preparing'
+ label.setAttribute('role','status')
+ bar.max=maps.length;bar.value=0
+ bar.setAttribute('aria-label','Scene details')
+ label.append('Adding the details…',bar)
+ document.getElementById('veil').append(label)
+ let timeout
+ try{
+  const complete=Promise.all(maps.map(m=>m.ready.then(()=>{bar.value++})))
+  await Promise.race([complete,new Promise(resolve=>{timeout=setTimeout(resolve,1700)})])
+  for(const m of maps)m.swatch()
+ }finally{
+  clearTimeout(timeout)
+  label.remove()
+  preparingMaps=false
+  dirty=true
+ }
 }
 // Drop texture references from earlier stops, retaining shared materials and
 // maps used in the new scene. A previous market or boat must not grow the
@@ -1401,7 +1450,7 @@ function travel(dx,dz){
 }
 function frame(t){
  const elapsed=Math.max(0,(t-then)/1000),dt=Math.min(.1,elapsed);then=t
- if(!scene||mode==='photo'&&!inVR())return
+ if(!scene||(preparingMaps||mode==='photo')&&!inVR())return
  const clear=!document.hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('changing')
  if(selectedActor&&!reduced()&&clear){hologram.rotation.y=t*.0013;dirty=true}
  if(clear&&navigator3D?.step(Math.min(.24,elapsed),performance.now()))dirty=true
@@ -1536,5 +1585,6 @@ export async function show(n,img,next,note,options){
  if(n===5)courtMotion.royalGift.request()
  if(!inVR())cam.position.set(0,1.58,0)
  else setupXR(n,options)
+ await prepareSurfaces()
  renderer.shadowMap.needsUpdate=true;dirty=true
 }

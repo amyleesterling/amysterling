@@ -1,7 +1,7 @@
 import {souvenirs} from './jewels.js?v=14'
 import {music,room,duck,soundEffect,songs,chooseMusic,scoreVolume} from './music.js?v=14'
 import {collect,found,finds,medallion} from './seal.js?v=14'
-import {show,walkPyramid,bakeAction,closeRole,summon,acceptPendant,move,visitTreasure,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=16';
+import {show,walkPyramid,bakeAction,closeRole,summon,acceptPendant,move,visitTreasure,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=17';
 import {charactersOn,setCharacters,reduced} from './motion.js?v=14'
 const $=id=>document.getElementById(id), body=document.body
 const icon=(path,size=22,view=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 '+view+' '+view+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'

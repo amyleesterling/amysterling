@@ -125,7 +125,9 @@ Run `node tests/potter.cjs` to verify all three forms, inspection, carry, the po
 
 Use `node tests/music.cjs` with Playwright and a server that supports byte ranges for MP3s. Set `EGYPT_URL=https://amysterling.org/vr/egypt/` for the public build or `WEBKIT=1` for Playwright WebKit. The test simulates two failed module requests within the browser, checks the retry button, then measures audio from all seven tracks, the garden transition, quieter playback during narration, volume and mute. It does not change the server.
 
-If an initial module fetch fails, the tour retries once on a fresh navigation. **Try again** reloads the same stop after a second failure or when offline. Surface textures retry once while still in use. A neutral colour or flat normal replaces any texture that remains unavailable.
+If an initial module fetch fails, the tour retries once on a fresh navigation. **Try again** reloads the same stop after a second failure or when offline. Surface textures retry once while still in use. The browser transition waits up to 1.7 seconds for remaining surface maps after model loading. In immersive VR, the headset keeps drawing immediately. While a map is still missing, a swatch or flat normal keeps the material visible. A late map can replace the swatch without changing which object the visitor is holding.
+
+Run `node tests/surfaces.cjs` with the same local setup to hold one image back, fail a normal map twice and verify a successful retry on a third texture. The test checks the first frame as well as the final textures. Use `WEBKIT=1` to exercise the mobile WebKit path.
 
 - Test a fresh visit at phone width and on desktop. Try **Next** at each stop without exploring, then try **Back**, Map jumps, replay and a direct link. Check that the final portal lands on the VR collection.
 - Verify reduced motion, character controls, audio opt-in, hidden-tab resume and safe release of an object on tracking loss or scene change.
