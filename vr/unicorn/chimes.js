@@ -3,7 +3,7 @@ import {narrator} from './narrator.js?v=duet23';
 import {score} from './procession-music.js?v=lily18';
 // One listener, a softly filtered water loop, and short-lived positional voices.
 export function chimes() {
- let clop,box,noise,duet;
+ let clop,box,noise,duet,viola;
  let ctx,out,water,stream,shoreline,music,voice,enabled=true,aloud=false,interrupted=false,caption='';
  function speak(){
    if(!ctx)return;
@@ -103,7 +103,14 @@ export function chimes() {
    duet??=musicBox(ctx,out,'assets/rainbow-duet.mp3');
    duet.update(time,play);
  }
+ function ballet(time,play=false){
+   if(time===undefined){viola?.dispose();viola=null;return}
+   if(!ctx||!enabled||interrupted)return;
+   viola??=musicBox(ctx,out,'assets/pearl-ballet.mp3');
+   viola.update(time,play);
+ }
  function volume(){
+   viola?.mute(!enabled||interrupted);
    duet?.mute(!enabled||interrupted);
    box?.mute(!enabled||interrupted);
    if(out)out.gain.setTargetAtTime(enabled&&!interrupted?.36:0,ctx.currentTime,.02);
@@ -112,7 +119,7 @@ export function chimes() {
  function journey(phase,age,cart){
    if(enabled&&cart)music?.update(phase,age,cart);else music?.mute();
  }
- return {unlock,sing,chirp,quack,listen,toggle,journey,hoof,lullaby,rainbow,
+ return {unlock,sing,chirp,quack,listen,toggle,journey,hoof,lullaby,rainbow,ballet,
    get enabled(){return enabled},get reading(){return aloud},
    read(){aloud=!aloud;if(aloud&&!enabled)toggle();else unlock();speak();return aloud},
    caption(text){caption=text;speak()},

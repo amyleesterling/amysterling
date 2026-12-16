@@ -86,7 +86,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
          for(const wheel of wheels)check(Math.abs(wheel.scale.y*wheel.rotation.x+cart.distance)<1e-6,'wheel sliding');
          if(phase==='flight'){
            check(cart.ajar===0,'door opened in flight');
-           if(cart.air>.01)check(!stair.visible,'step extended in flight');
+           if(cart.air>.01)check(stair.position.x<-.27&&stair.rotation.z>.48,'step extended in flight');
          }else{
            const {pos}=framing(phase,t,1.51,cart,false);
            const local=coach.worldToLocal(pos.clone());

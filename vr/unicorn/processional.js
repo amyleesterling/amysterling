@@ -69,7 +69,7 @@ export function coachAt(phase,t){
 // The hostess turns first, walks to her next mark and waits for the visitor.
 // Her step clock is driven by actual travelled metres in journey.js.
 const faces=[
-  [2.79,-3.68,1.425],[2.57,1.773,1.96],[2.71,-4.18,.61],
+  [2.79,-3.68,1.425],[3.02,1.773,1.96],[2.71,-4.18,.61],
   [1.18,-14.9,.56],[1.09,-27.88,.52],[3.45,-47.12,.692]
 ];
 const route={
@@ -123,8 +123,8 @@ export function framing(phase,t,aspect,cart,outside){
   const coach=()=>{
     // On a portrait screen the team moves into the foreground, so its
     // horizontal silhouette narrows. Frame the entire party in either view.
-    const half=.581-.251*narrow**1.392;
-    const aim=.467-.662*s(narrow,0,.612)+.11*s(narrow,.69,1);
+    const half=.599-.251*narrow**1.392;
+    const aim=.607-.662*s(narrow,0,.612)+.11*s(narrow,.69,1);
     return view(8.86-4.17*narrow,2.51+1.57*narrow,-7.563-6.45*narrow,aim,1.614,-2.31,
       Math.max(36.5,2*Math.atan(half/aspect)*180/PI));
   };

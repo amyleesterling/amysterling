@@ -6,10 +6,10 @@ import {highView,highCamera,fogEnd} from './estate-skyline.js?v=silhouette28';
 import {airshow,showLength,showLens} from './lookout.js?v=silhouette28';
 import {gardenStory} from './garden-story.js?v=vista25';
 import {maribelSteps} from './garden-steps.js?v=silhouette28';
-import {royalSteps} from './royal-steps.js?v=silhouette28';
+import {royalSteps} from './royal-steps.js?v=nacre30';
 import {spell} from './magic.js?v=pearl7';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=vista25';
-import {procession} from './carriage.js?v=silhouette28';
+import {procession} from './carriage.js?v=nacre30';
 import {lines} from './dialogue.js?v=lullaby22';
 import {sightlines} from './sightlines.js?v=optics27';
 import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=vista25';
@@ -17,7 +17,7 @@ import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=vista
 import {swallowtail} from './swallowtail.js?v=vista25';
 import {orchard} from './gardens.js?v=vista25';
 import {palace,palaceFloor,gardenPortal} from './palace.js?v=silhouette28';
-import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye} from './processional.js?v=silhouette28';
+import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye} from './processional.js?v=nacre30';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 

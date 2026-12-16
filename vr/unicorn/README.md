@@ -12,7 +12,7 @@ Princess Maribel greets you by the water. Tap her for a rainbow. Her [Golden Blo
 
 [Call the carriage](https://amysterling.org/vr/unicorn/) and meet [Dawn and Dusk](https://amysterling.org/vr/unicorn/?place=coach). **Climb aboard** and choose **Take off**. Use **Pause** or **Skip flight** at any time. **Outside view** in the browser follows the team over the lake and through the clouds. Use **Read aloud** to hear the guide. The captions and sound controls work separately. The spoken lines are local synthetic recordings made with Kokoro.
 
-The carriage has [a pearl shell](opal-coach.js), crystal lanterns, a hinged door and retracting stairs. The carved seal on the door is [Lark](tools/herald.mjs) in mid-leap. The two Pegasi have their own [flight rigs](rig/pegasus-flight.js). Their feathers start to unfold as their hooves push off. The harness rings rise with their shoulders and the bows follow their tails. Lark is a wingless unicorn on [Ribbon Isles](https://amysterling.org/vr/unicorn/?friend=lark).
+The carriage has [a pearl shell](opal-coach.js), crystal lanterns, a hinged door and retracting stairs. The carved seal on the door is [Lark](tools/herald.mjs) in mid-leap. The two Pegasi have their own [flight rigs](rig/pegasus-flight.js). Their feathers start to unfold as their hooves push off. The harness rings rise with their shoulders. Each strap curves around its horse as the pair spread out, and the bows follow their tails. Lark is a wingless unicorn on [Ribbon Isles](https://amysterling.org/vr/unicorn/?friend=lark).
 
 | The royal carriage | Over the lake | Landing at the castle |
 | --- | --- | --- |
@@ -88,6 +88,14 @@ Open **Map** beside **Explore** or press **M**. You can also find the map inside
 
 The shore, lagoon and grotto have about 23,450 m², 13,755 m² and 13,305 m² of connected walkable area respectively, measured at one-metre intervals. Ribbon Isles has 6,236 m² sampled on a half-metre grid. The measurements count accessible floor and exclude walls, deep water and scenery beyond the walking limits. Run `node rig/check-coast.mjs`, `node rig/check-reef.mjs`, `node rig/check-starcave.mjs` and `node rig/check-swim.mjs`. For Ribbon Isles, run `node rig/check-ribbon.mjs` and `node rig/check-soar.mjs`. With the site running, `node rig/check-regions.cjs` visits each location and uses its activity. The shore uses the shared Poly Haven CC0 Sand 01 texture and normals, palm bark and botanical atlas from the Egypt project, and the nursery’s Coastal Cliff 02.
 
+### The Pearl Ballet
+
+[![Ondine in Pearl Lagoon, with a silk tail and a pink and lilac mane](ondine.webp)](https://amysterling.org/vr/unicorn/?place=lagoon)
+
+Choose **Pearl ballet** in [Pearl Lagoon](https://amysterling.org/vr/unicorn/?place=lagoon) or **Watch ballet** at [Nacre Hall](https://amysterling.org/vr/unicorn/?place=lagoon&spot=hall). A viola plays Ondine’s part and a celesta answers. Watch the three lines of light as she turns. One follows her horn and the others trace each tip of her tail.
+
+Tap the water or choose **Send a pearl** to send her a glint. **Pause** holds the dance and music together. Choose **Encore** to see her dance again or **To the cove** to swim with her. You can also [listen to the music](assets/pearl-ballet.mp3) on its own.
+
 ### Ride to a landmark
 
 Choose **Trail ride** with a grown unicorn, **Fly with Lark** or **Swim along**. You can also open **Play** while on a guided trail. Drag to turn the camera. **Pause** holds the view. **Next view** moves forward to a marked point. **Visit stop** takes you to the named activity on foot. **Dismount** brings you back to the clearing. Opening a map holds your place on the route. When the device requests reduced motion, each ride begins at a stationary view and waits for you to choose **Resume** or **Next view**.
@@ -158,7 +166,7 @@ On foot, cross the rainbow footbridge and walk through the rose arch, or tap its
 | [Aurora Fjord](https://amysterling.org/vr/unicorn/?place=frost) | Solstice and Pip | Try Explore → Nuzzle. Give Pip a blueberry and pet Solstice beneath the aurora. |
 | [Wildrose Falls](https://amysterling.org/vr/unicorn/?place=grove) | Briar and Thistledown | Look behind pink flowers on the right, tap the foal or choose Find foal. Open Explore and choose Nuzzle. |
 | [Starlight Grotto](https://amysterling.org/vr/unicorn/?place=grotto) | Vesper and Prism | Pet Vesper for falling stars, then listen to Prism’s chord. |
-| [Pearl Lagoon](https://amysterling.org/vr/unicorn/?place=lagoon) | Ondine | Swim along, offer a sea grape and watch the bubbles. |
+| [Pearl Lagoon](https://amysterling.org/vr/unicorn/?place=lagoon) | Ondine | Swim along, watch the Pearl Ballet or offer a sea grape. |
 | [Ribbon Isles](https://amysterling.org/vr/unicorn/?place=sky) | Lark | Explore eight islands over nine bridges. **Fly with Lark** follows a 593 m loop through the clouds. |
 
 **Explore** changes habitats and shows the selected friend’s story. Walking, jumping, food breaks, play and meetings also happen on their own. Pair friendships grow through tag and nuzzles. Watch for the second friend to respond to a pat once they have bonded. The foal discovery and pair progress live in local storage under `vale.daisy` and `vale.bond.*`. Storage is optional. The URL accepts a place or a friend ID such as `?friend=prism`.
@@ -218,7 +226,7 @@ Run `node rig/check-guardians.mjs` to check that the shallow relief fits both pa
 
 Run `node rig/check-return.cjs` to make four round trips through Rainbow Shore, Pearl Lagoon and the royal garden. Chromium draws a small WebGL frame at each destination. The test compares resource counts after the first loop and checks for references to departed worlds after garbage collection.
 
-Run `node rig/check-procession.mjs` to check the [guide’s steps](royal-steps.js) and both harnesses through departure and landing. For the live rigs, start with `node rig/check-motion.mjs`, `node rig/check-pegasi.mjs` and `node rig/check-ondine.mjs` from this directory. `node rig/check-koi.mjs` checks both levels of detail, the swimming paths and clearances under the lily pads. `node rig/check-lens.mjs` covers slopes, the hive and the sightline when two friends nuzzle. `node rig/check-score.mjs` checks the waltz and celesta synthesis. The [recovery tests](rig/check-recovery.cjs) deliberately interrupt downloads and switch destinations to check the last map choice and the disposal of decoded artwork.
+Run `node rig/check-stairs.mjs` to check the brass guides, sill and stair clearance as the coach steps fold underneath the cabin. Run `node rig/check-procession.mjs` to check the [guide’s steps](royal-steps.js) and both harnesses through departure and landing. For the live rigs, start with `node rig/check-motion.mjs`, `node rig/check-pegasi.mjs` and `node rig/check-ondine.mjs` from this directory. `node rig/check-ballet.mjs` follows Ondine’s fins as she turns between the columns in Nacre Hall. `node rig/check-koi.mjs` checks both levels of detail, the swimming paths and clearances under the lily pads. `node rig/check-lens.mjs` covers slopes, the hive and the sightline when two friends nuzzle. `node rig/check-score.mjs` checks the waltz and celesta synthesis. The [recovery tests](rig/check-recovery.cjs) deliberately interrupt downloads and switch destinations to check the last map choice and the disposal of decoded artwork.
 
 The [walking route](garden-walk.js) and [story](walk-lines.js) share stop IDs with the map. `node rig/check-garden-walk.mjs` checks the sightlines and turns. `node rig/check-garden-steps.mjs` samples Maribel’s skinned hooves on the path, ramps and bridges. `node rig/check-peafowl-bedtime.mjs` checks the sleeping family’s clearance at both detail levels. With the local scene running, `node rig/check-stroll.cjs` exercises the phone controls, audio pause, replay and reduced motion. [The Garden’s Lullaby](assets/garden-lullaby.mp3) is an original arrangement of the royal waltz. [The synthesis script](tools/garden-lullaby.py) uses NumPy, SciPy and FFmpeg.
 

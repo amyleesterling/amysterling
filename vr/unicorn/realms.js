@@ -9,7 +9,7 @@ export async function prepareRegion(place,loader,textures){
   case 'hollow':return (await import('./hollow.js?v=glade17')).hollow;
   case 'sky':return (await import('./skyways.js?v=stereo16')).skyways;
   case 'grotto':return (await import('./constellations.js?v=tide13b')).constellations;
-  case 'lagoon':return (await import('./lagoon.js?v=canter14')).lagoon;
+  case 'lagoon':return (await import('./lagoon.js?v=nacre30')).lagoon;
   case 'shore':{
     const [scene,cliff,grass,normal,bark,botanical]=await Promise.all([
       import('./coast.js?v=vista25'),loader.loadAsync('../nursery/assets/coastal_cliff_02.glb'),

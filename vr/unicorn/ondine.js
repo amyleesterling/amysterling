@@ -21,6 +21,12 @@ export async function ondine(loader){
  m.emissiveMap=m.map;m.emissive.set(0xffffff);
  seaSilk(m,clock,blink);
  const swim=swimmer(bones);
+ function dance(t,pose){
+   swim(pose.phase,pose);
+   headPose(bones,pose);
+   clock.value=t;blink.value=pose.eyes;
+   m.emissiveIntensity=.114+.024*pose.lift;
+ }
  function update(t,state={}){
    const {turn=0,pet=0}=state;
    const {eyes,chew,neck,head:nod,yaw,roll}=manner('ondine',t,{...state,swim:1,walk:0});
@@ -32,5 +38,5 @@ export async function ondine(loader){
    m.emissiveIntensity=.089+.013*Math.cos(phase)+.08*pet;
  }
  update(0);
- return {root,meshes:[body],mouth,update,head,height,stride:.58,pace:.93};
+ return {root,meshes:[body],mouth,update,dance,head,height,stride:.58,pace:.93};
 }

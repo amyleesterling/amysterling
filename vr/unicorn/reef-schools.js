@@ -143,7 +143,7 @@ export function marineLife(parent,tide,low){
       [-30,1.73,-25,3.3,4.21,27,10,.47],[28,1.9,28,6.5,2,34,14,.59],[41,2.4,-14,6,4,28,9,.49]],
     [[4.4,3.45,-14.71,5.22,2.86,22,10,.49,2.07],[-1,3.6,-57,5,3.2,28,10,.65],
       [-31,1.81,18,6.7,4.6,31,15,.51],[4,2.05,31,4,3,26,8,.52],[-53,1.57,-4,5,4,26,10,.52]],
-    [[-8,3.14,-7,3.58,2.82,21,6,.54,1.01],[18,2.7,-22,4.47,3.61,39,9,.61],
+    [[-8,3.14,-7,3.58,2.82,21,6,.54,1.01],[22.42,2.7,-22,3.11,3.42,39,9,.58],
       [-33,3.01,-19,2.96,6.4,29,12,.54],[32,2.46,27,5.1,2.2,31,11,.51],[-26,3.5,34,4.06,3.21,26,9,.51]]
   ];
   for(const [i,list] of varieties.entries())
@@ -158,9 +158,20 @@ export function marineLife(parent,tide,low){
   species('Eagle rays',manta(low),rays,true);
 
   const bounds=new T.Sphere();
-  let call=-40,speciesCall='';
+  let call=-40,speciesCall='',ballet=-1,now=0;
   function reveal(path,time,p,ray){
     path.sample(time,p);
+    if(ballet>=0&&path.x===12&&!ray){
+      // Let the school make a spiral in the rear arch. Fish in the
+      // foreground would cut through the dancer on the second turn.
+      const bar=ballet+(time-now),a=path.phase+.66*bar;
+      const u=T.MathUtils.smoothstep(bar,0,2.66);
+      const flower=T.MathUtils.smoothstep(bar,12,16)*(1-T.MathUtils.smoothstep(bar,26,31));
+      p.x+=u*(12+(2.74+.39*cos(3*a)*flower)*sin(a)-p.x);
+      p.y+=u*(3.21+1.46*cos(a)+.54*sin(2*a+bar)*flower-p.y);
+      p.z+=u*(-32.67+1.45*sin(2*a)-p.z);
+      return;
+    }
     const elapsed=time-call;
     if(elapsed<0||elapsed>10)return;
     const u=T.MathUtils.smoothstep(elapsed,0,3.5)*(1-T.MathUtils.smoothstep(elapsed,6.7,10));
@@ -177,6 +188,7 @@ export function marineLife(parent,tide,low){
     }
   }
   function update(t,eye,camera){
+    now=t;
     const use=camera?.isPerspectiveCamera;
     if(use)frustum.setFromProjectionMatrix(pose.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
 
@@ -198,5 +210,6 @@ export function marineLife(parent,tide,low){
     }
   }
   update.callSchool=(id,t)=>{speciesCall=id;call=t};
+  update.ballet=value=>{ballet=value;call=-40};
   return update;
 }

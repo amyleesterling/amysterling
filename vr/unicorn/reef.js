@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {waterLight} from './reef-light.js?v=pearl7';
-import {marineLife} from './reef-schools.js?v=pearl7';
+import {marineLife} from './reef-schools.js?v=nacre30';
 import {landmarks} from './reef-hall.js?v=pearl7';
 import {shoalTide,terrain} from './reef-surfaces.js?v=pearl7';
 import {gardens} from './reef-flora.js?v=pearl7';
@@ -21,5 +21,6 @@ export function reef(parent,{sand,low=false}){
     swim(t,eye,camera);
   };
   tick.callSchool=swim.callSchool;
+  tick.ballet=swim.ballet;
   return tick;
 }

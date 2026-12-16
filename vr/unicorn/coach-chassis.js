@@ -72,16 +72,43 @@ function suspension(b,low){
   }
 }
 
+// The two studs on the top tread run in curved brass guides under the
+// coach. Build the guides from the very same motion as the studs.
+function travel(close){
+  const s=T.MathUtils.smoothstep,fold=s(close,0,.58),slide=s(close,.39,1);
+  const angle=.492*fold;
+  return {angle,x:.964+.632*sin(angle)-1.55*slide,
+    y:.632*(1-cos(angle))-.396*fold-.016*slide};
+}
+function guides(b){
+  for(const k of sides){
+    const slot=t=>{
+      const {x,y,angle:a}=travel(t);
+      return V(x+.032*cos(a)-.513*sin(a),y+.032*sin(a)+.513*cos(a),k*.662);
+    };
+    b.strand('enamel',sapphire,.038,slot,48,10);
+    b.strand('gilt',gold,.018,t=>slot(t).add(V(0,0,.031*k)),48);
+    for(const t of [0,1]){
+      const p=slot(t);
+      b.bead('gilt',gold,...p.toArray(),.05,.05,.047);
+      b.rod('gilt',champagne,p,V(.78*p.x,.7,p.z),.036,.051,10);
+    }
+    for(const x of [-.438,.54]){
+      b.rod('gilt',gold,V(x,.136,.662*k),V(.87*x,.59,.662*k),.02,.043,9);
+    }
+  }
+}
+
 function staircase(parent,low){
   const b=new Inlay(low);
   for(let j=0;j<4;j++){
-    const x=.112+j*.213,y=.591-.183*j,w=.924+j*.074;
+    const x=.112+j*.213,y=.6-.145*j,w=.924+j*.074;
     const step=(u,t)=>V(x+.116*t+.052*sin(PI*u),y,w*(.5-u));
-    b.cloth('nacre',pearl,(u,v)=>step(u,.86).add(V(0,-.157*(1-v),0)),16,2);
+    b.cloth('nacre',pearl,(u,v)=>step(u,.86).add(V(0,-.13*(1-v),0)),16,2);
     b.cloth('velvet',0xb82056,(u,v)=>step(u,1.96*v-1.04).add(V(0,.003,0)),22,2);
-    for(const k of [-.156,0])b.strand('gilt',gold,.018,t=>step(t,.867).add(V(0,k,0)),18);
+    for(const k of [-.129,0])b.strand('gilt',gold,.018,t=>step(t,.867).add(V(0,k,0)),18);
     for(const side of sides){
-      const foot=t=>step(.5+side*.492*t,1.021).add(V(0,-.085+.029*sin(6*t*PI),0));
+      const foot=t=>step(.5+side*.492*t,1.021).add(V(0,-.067+.023*sin(6*t*PI),0));
       b.strand('gilt',champagne,.009,foot,low?18:30,5);
       for(let i=1;i<4;i++){
         const p=foot(i*.252);
@@ -91,13 +118,19 @@ function staircase(parent,low){
     b.gem(petal,...step(.5,1.047).add(V(0,-.078,0)).toArray(),.029,.061,.049);
   }
   for(const side of sides){
-    const rail=(t,y)=>V(.032+t*.904,.657-.627*t+.086*cos(TAU*t)+y,side*(.476+.09*t));
+    b.rod('gilt',gold,V(.032,.513,side*.49),V(.032,.513,side*.709),.027,.027,10);
+    b.bead('gilt',champagne,.032,.513,side*.71,.044,.044,.028);
+    // The high scroll on the first riser must pass under the door's
+    // brass edge both at the stop and while the stairs tuck underneath.
+    const rail=(t,y)=>V(.032+t*.904,.657-.517*t+.086*cos(TAU*t)+y
+      -.23*(1-T.MathUtils.smoothstep(t,0,.5)),side*(.476+.09*t));
     b.strand('nacre',cream,.064,t=>rail(t,0),23,10);
     for(const k of [-1,1])b.strand('gilt',gold,.014,t=>rail(t,.053*k),23,6);
     for(const k of [0,1]){
       const p=rail(k,.01);
-      b.bead('gilt',gold,...p.toArray(),.093,.104,.046);
-      scroll(b,(u,v)=>V(p.x+.115*u,p.y+.115*v,p.z+side*.05),.017,champagne,1.29);
+      const r=k?.059:.094;
+      b.bead('gilt',gold,...p.toArray(),.81*r,.93*r,.046);
+      scroll(b,(u,v)=>V(p.x+r*u,p.y+r*v,p.z+side*.05),.017,champagne,1.29);
     }
   }
   const steps=b.finish(parent,false);
@@ -105,7 +138,8 @@ function staircase(parent,low){
   return steps;
 }
 
-export function chassis(parent,body,low){
+export function chassis(parent,body,low,trim){
+  guides(trim);
   const first=wheel(parent,low),wheels=[];
   for(const [r,z,x] of axles)for(const side of sides){
     const wheel=wheels.length?first.clone():first;
@@ -117,12 +151,10 @@ export function chassis(parent,body,low){
   const steps=staircase(body,low);
   return (distance,open)=>{
     for(const [wheel,r] of wheels)wheel.rotation.x=-distance/r;
-    // Rotate the whole flight of treads up, then slide it into the belly
-    // of the coach. Keep the top pivot fixed through the first motion.
-    const close=1-open,s=T.MathUtils.smoothstep;
-    const theta=.602*s(close,0,.58),slide=s(close,.39,1);
-    steps.rotation.z=theta;
-    steps.position.set(.964+.632*sin(theta)-1.747*slide,.632*(1-cos(theta))-.157*slide,0);
-    steps.visible=open>.003;
+    // As the outer treads rise, lower the carriage end to keep the brass
+    // scrolls clear of the door. Draw the flat flight into the wheelbase.
+    const {x,y,angle}=travel(1-open);
+    steps.rotation.z=angle;
+    steps.position.set(x,y,0);
   };
 }

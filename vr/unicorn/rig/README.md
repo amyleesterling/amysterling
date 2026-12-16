@@ -125,3 +125,9 @@ node rig/check-swim.mjs
 ```
 
 Run these from vr/unicorn. The fitter solves weights on the welded surface, then copies the same four joints and 16-bit weights to each UV split. It stores a separate four-channel mask for the curl, fin, tail and mane. The game uses that mask and the original vertex coordinates for the eyelids and shifting highlights. The GLB contains the Swim and Dive clips. Live turns, feeding, blinks and following a visitor use the controls in `ondine.js`.
+
+### The Pearl Ballet
+
+Run `node rig/check-ballet.mjs` from `vr/unicorn` to sample the skinned model in Nacre Hall. The check covers framing and clearance above the mosaic and between the columns in seven screen shapes with regular and reduced motion. `node rig/check-regions.cjs lagoon` checks the controls and the return to the cove in Chromium.
+
+The dance follows [a 32-second score](../tools/pearl-ballet.py). Run `python3 tools/pearl-ballet.py` with NumPy, SciPy and FFmpeg to render it. Keep the length in sync with [the choreography](pearl-steps.js).

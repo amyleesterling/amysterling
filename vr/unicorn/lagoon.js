@@ -1,6 +1,7 @@
 import * as T from 'three';
+import {hallPerformance,sightline} from './pearl-ballet.js?v=nacre30';
 import {shower} from './shower.js?v=pearl7';
-import {reef,reefSites,reefFloor,reefClear,swimLane,circuitSeconds} from './reef.js?v=pearl7';
+import {reef,reefSites,reefFloor,reefClear,swimLane,circuitSeconds} from './reef.js?v=nacre30';
 
 const {sin,cos,atan2,hypot}=Math,{smoothstep:s,lerp,clamp}=T.MathUtils;
 const V=(...v)=>new T.Vector3(...v);
@@ -94,7 +95,8 @@ export function lagoon(parent,{grass,low}){
    magic.play(kind,t,x,y,z);fauna.callSchool(id,t);
    return {at:V(x,y,z),hz,notes};
  }
- return {tick,perform,sites:reefSites,ride:migration,
+ return {tick,perform,sites:reefSites,ride:migration,sightline,
+   ballet:(f,sound,reduced,portrait)=>hallPerformance(parent,f,fauna,low,sound,reduced,portrait),
    floor:reefFloor,clear:reefClear,bounds:[-93,-91,93,81],colors:['#124980','#32d8cf','#e1ffea'],
    route:Array.from({length:161},(_,j)=>{const p=swimLane(j*circuitSeconds/160);return [p.x,p.z]})};
 }

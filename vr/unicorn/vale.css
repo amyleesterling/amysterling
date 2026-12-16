@@ -207,6 +207,8 @@ footer{color:#dfd4f4;font-size:13px;margin-top:14px}
  nav:has(#dive:not([hidden])):has(#switch[hidden]) #ride{grid-column:span 2}
  nav:has(#dive:not([hidden])) #paint{grid-column:span 2}
  nav:has(#dive:not([hidden])) #reset{grid-column:span 2}
+ nav:has(#dive:not([hidden])) #recital{grid-column:span 2}
+ nav:has(#recital:not([hidden])) :is(#paint,#reset){grid-column:span 1}
 }
 #atlas[data-garden]{width:min(810px,95vw);background:radial-gradient(ellipse at 35% 32%,#624582,#2d1f4a 53%,#21152e)}
 #atlas[data-garden]>:is(#stations,#garden-map,#camera-map,#landmarks,article,h3,#routes,#paths,#seen,footer){display:none}
@@ -258,6 +260,7 @@ main:has(#sight:not([hidden])) :is(nav,#trail,p){display:none}
 }
 @media(max-width:414px){
  #sight .actions{display:grid;grid-template-columns:repeat(2,minmax(0,147px))}
+ #sight:has(#local-chart:not([hidden])) #ballet{grid-column:1 / -1}
 }
 @media(max-height:505px){
  #sight small{margin-bottom:2px;font-size:10px}

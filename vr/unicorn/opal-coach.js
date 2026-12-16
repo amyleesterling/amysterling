@@ -5,7 +5,7 @@ import {V,TAU,group} from '../cretaceous/field.js';
 import {Inlay,pendant,gold,champagne,pearl} from './ornaments.js?v=opal5';
 import {cream,petal,sapphire,sides,honey,scroll,acanthus,glassLamp} from './coach-detail.js?v=team6';
 import {salon} from './coach-salon.js?v=team6';
-import {chassis} from './coach-chassis.js?v=team6';
+import {chassis} from './coach-chassis.js?v=nacre30';
 import {garlands} from './rosettes.js?v=glass26';
 
 const {sin,cos,abs,PI,max,pow}=Math;
@@ -338,7 +338,7 @@ export function carriage(parent,low=false,relief){
   const suspension=group(parent),body=group(suspension),inlay=new Inlay(low);
   body.scale.set(1.088,.983,1.216);
   body.name='The pearl coach';
-  const wheel=chassis(parent,body,low);
+  const wheel=chassis(parent,body,low,inlay);
   const flowers=garlands(body,true,381);
   upper(inlay,flowers,low);
   canopy(inlay);
@@ -350,7 +350,7 @@ export function carriage(parent,low=false,relief){
   flowers.finish();
   return (time,distance,air,open,ajar=open)=>{
     wheel(distance,open);
-    gate.rotation.y=-1.623*ajar;
+    gate.rotation.y=-1.394*ajar;
     suspension.position.y=.037*air*sin(time*2.13);
   };
 }

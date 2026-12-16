@@ -2,7 +2,7 @@ import * as T from 'three';
 import {V,TAU,shadow,group} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl,teal,lake} from './ornaments.js?v=opal5';
 import {flightFeathers} from './pegasus.js?v=silhouette28';
-import {carriage} from './opal-coach.js?v=glass26';
+import {carriage} from './opal-coach.js?v=nacre30';
 import {stride} from './gait.js?v=silhouette28';
 
 const {PI,cos,sin,abs}=Math;
@@ -15,6 +15,9 @@ const sides=[-1,1];
 function harness(dusk,low,collarGroup){
   const b=new Inlay(low),accent=dusk?lake:raspberry;
   const [mid,width,z,depth]=dusk?[-.009,.133,.203,.127]:[0,.159,.285,.132];
+  // Fit the rings on the outer face of the velvet. The traces leave
+  // their centres, so a nod cannot drag a ribbon through the shoulder.
+  const eye=width+(dusk?.010:.013);
   const collar=t=>V(mid+width*cos(PI*t),.51-.055*sin(t*PI),z+depth*sin(t*PI));
   b.strand('silk',accent,.021,collar,32,9);
   for(let j=0;j<14;j++){
@@ -24,13 +27,13 @@ function harness(dusk,low,collarGroup){
   }
   for(const side of sides){
     b.strand('gilt',champagne,.005,t=>{const p=collar(t);p.y+=side*.018;return p},24);
-    b.ring('gilt',gold,mid+side*width,.51,z,.027,.007,[0,PI/2,0]);
+    b.ring('gilt',gold,mid+side*eye,.51,z,.027,.007,[0,PI/2,0]);
     b.strand('silk',accent,.014,[V(mid+side*width,.51,z),V(mid+side*width,.572,z-.012),V(mid+side*.07,.632,z-.074),V(mid,.648,z-.08)]);
   }
   b.bead('gilt',gold,mid,.456,z+depth+.024,.041,.051,.014);
   b.gem(dusk?0xfa83b7:teal,mid,.456,z+depth+.036,.032,.042,.016);
   b.finish(collarGroup,false).name='Breast collar';
-  return sides.map(sign=>group(collarGroup,mid+sign*width,.51,z));
+  return sides.map(sign=>group(collarGroup,mid+sign*eye,.51,z));
 }
 
 // A slim coronet sits above the eyes, clear of each forelock. The
@@ -88,7 +91,13 @@ export function tack(pony,dusk,low){
 }
 
 function trace(parent,anchor,side,edge,dusk){
-  const n=18,g=new T.PlaneGeometry(.046,1,5,n),pos=g.attributes.position;
+  // The plumes of the two tails fall to opposite sides. Run each trace
+  // beside its horse until it has cleared the last lock, then let it
+  // turn back to the hitch. All dimensions here are in coach metres.
+  const outer=edge!==side;
+  const reach=dusk?(outer?1.56:2.05):(outer?2.53:2.08);
+  const flare=dusk?(outer?.037:.27):(outer?.15:.032);
+  const n=54,g=new T.PlaneGeometry(.046,1,5,n),pos=g.attributes.position;
   const dye=dusk?lake:raspberry,colors=[];
   for(let i=0;i<=n;i++)for(const c of [champagne,gold,dye,dye,gold,champagne])colors.push(...new T.Color(c).toArray());
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
@@ -96,12 +105,25 @@ function trace(parent,anchor,side,edge,dusk){
   ribbon.name='Trace '+side+' '+edge;
   ribbon.frustumCulled=false;parent.add(ribbon);
   const start=V(side*.789-edge*.182,.733,-2.167),end=V(),p=V();
-  return ()=>{
+  // Use a little more of the strip on the bends as the team closes ranks.
+  const rows=Array.from({length:n+1},(_,i)=>i/n+.034*sin(2*TAU*i/n));
+  return (steer=0,spread=0)=>{
     anchor.getWorldPosition(end);parent.worldToLocal(end);
+    const slope=-side*Math.tan(steer),span=start.z-end.z;
+    // Give the inner pair a little slack beneath the folding feathers.
+    const drop=outer?.154:.154+.17*sin(PI*spread)**2;
     for(let i=0;i<=n;i++){
-      const u=i/n;
-      p.lerpVectors(start,end,u);p.y-=.154*sin(PI*u);
-      p.x-=edge*.112*sin(PI*u);
+      const u=rows[i],sag=sin(PI*u);
+      p.lerpVectors(start,end,u);p.y-=drop*sag;
+      p.x-=edge*.112*sag;
+      // Follow the heading at the breast ring. A soft maximum leaves a
+      // taut trace alone and eases it around the outside of a turn.
+      const back=p.z-end.z;
+      const line=end.x+slope*back-edge*flare*s(back,0,reach*.9);
+      const bend=edge*(p.x-line),soft=.091*s(back,0,.68);
+      const offset=.5*(bend+Math.sqrt(bend*bend+soft*soft));
+      const w=Math.max(0,(back-reach)/(span-reach));
+      p.x-=edge*offset*(1-w*w*(.65+.35*w));
       for(let k=0;k<6;k++){
         const a=(k-2.5)*.0097;
         pos.setXYZ(6*i+k,p.x+a*.41,p.y+a,p.z);
@@ -164,7 +186,7 @@ export function procession(scene,ponies,low,relief){
           patch.position.set(foot.x,.008,foot.z);patch.material.opacity=.72*(1-s(foot.y,.08,.21));
         }
       }
-      for(const update of traces)update();
+      for(const update of traces)update(steer,spread);
     }
   }
   return {coach,team,pose};

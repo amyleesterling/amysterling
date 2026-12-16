@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="700">
 <meta property="og:image:alt" content="Princess Maribel at the lakeshore under a cherry tree">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="vale.css?v=vista25">
+<link rel="stylesheet" href="vale.css?v=nacre30">
 <link rel="modulepreload" href="../cretaceous/assets/three.module.js">
 <script>
 {
@@ -96,6 +96,7 @@
    <small id="local-title"></small>
    <div id="local-hint" role="status"></div>
    <div class="actions">
+     <button id="ballet" class="gold" hidden>Watch ballet</button>
      <button id="magic" class="gold"></button>
      <button id="wander">Next stop <svg><use href="#right"/></svg></button>
      <button id="local-chart">Map</button>
@@ -110,6 +111,7 @@
  <nav hidden id="playbar" aria-label="Unicorn activities">
   <button id="switch">Pick Coco</button><button id="call">Greet</button><button id="pet">Pet</button>
   <button id="eat">Feed</button><button id="jump">Cloud leap</button>
+  <button id="recital" class="gold" hidden>Pearl ballet</button>
   <button id="dive" hidden>Dive to Pearl Lagoon</button>
   <button id="hold" hidden>Pause</button><button id="next-view" hidden>Next view</button>
   <button id="alight" hidden class="gold">Visit stop</button>
@@ -188,8 +190,8 @@
  // The HTTPS release combines the scene modules, while local development
  // works directly from the same source with any ordinary static server.
  const params=new URLSearchParams(location.search);
- const source=()=>import('./meadow.js?v=ballet29');
- const bundle='./cloudberry.min.js?v=e3e82b95954272';
+ const source=()=>import('./meadow.js?v=nacre30');
+ const bundle='./cloudberry.min.js?v=040c9ade54a722';
  async function start(){
    if(params.has('modules')||location.protocol!=='https:'&&!params.has('packed'))return source();
    try{return await import(bundle)}

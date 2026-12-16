@@ -8,7 +8,9 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
  try{
    const page=await browser.newPage({hasTouch:true,viewport:{width:390,height:844}});
    const errors=[];
-   page.setDefaultTimeout(65000);
+   let recordings=0;
+   page.on('request',req=>{if(req.url().includes('pearl-ballet.mp3'))recordings++});
+   page.setDefaultTimeout(140000);
    page.on('pageerror',err=>errors.push(err.message));
    page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});
    page.on('response',response=>{if(response.status()>=400)errors.push(response.url())});
@@ -22,7 +24,8 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
          window.inspect=()=>({place,busy,friend:pair&&current()?.id,
            site:attraction?.id,sites:region?.sites.map(s=>s.id),
            route:region?.sites.map(s=>s.entry),feet:spot.toArray(),
-           camera:eye.position.toArray(),riding:ride});
+           camera:eye.position.toArray(),riding:ride,ballet:recital?.time,
+           actor:pair&&current()?.pivot.position.toArray(),wake:!!world?.getObjectByName('Ondine’s ribbons')});
          window.focusSpot=(x,y,z)=>{
            eye.updateMatrixWorld();const screen=V(x,y,z).project(eye);
            return [(1+screen.x)*innerWidth*.5,(1-screen.y)*innerHeight*.5];
@@ -61,6 +64,27 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await step(.5);assert.deepEqual(await page.evaluate(()=>window.stroke()),faded);
    await click('#ride');assert((await step(29)).riding);await click('#ride');
    assert(!(await step()).riding);
+   await click('#recital');
+   const performance=await step(9,true);
+   assert(performance.wake&&performance.site==='hall'&&performance.ballet>8.99);
+   assert.equal(recordings,1,'one score for one performance');
+   await click('#magic');await step(.43);
+   await click('#ballet');
+   const held=await step();
+   assert(await page.locator('#magic').isDisabled());
+   assert.deepEqual(await step(2),held,'dancer moved during the pause');
+   await click('#ballet');
+   await click('#map');
+   assert.equal((await step(1)).ballet,held.ballet,'dance continued behind the map');
+   await page.keyboard.press('Escape');
+   const bow=await step(23,true);
+   assert.equal(await page.locator('#ballet').textContent(),'Encore');
+   assert(bow.wake&&bow.ballet>32);
+   await click('#ballet');
+   assert((await step(.6)).ballet<1);
+   await click('#go-back');
+   const home=await step(.12);
+   assert(!home.wake&&home.ballet===undefined&&home.actor[2]>-8,'dancer did not return to her cove');
    await click('#dive');assert.equal((await ready('shore')).friend,'nereid');
    for(const place of process.argv.length>2?process.argv.slice(2):['shore','lagoon','grotto','sky','hollow','grove','frost','meadow','court']){
      const start=place==='shore'?await step():await goto(place);

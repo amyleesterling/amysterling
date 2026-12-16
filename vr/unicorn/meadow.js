@@ -5,8 +5,8 @@ import {gardenMap} from './estate-map.js?v=vista25';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pearl7';
 import {routesFor,outing} from './outings.js?v=silhouette28';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=vista25';
-import {journeyStart,shortcuts} from './processional.js?v=silhouette28';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=nacre30';
+import {journeyStart,shortcuts} from './processional.js?v=nacre30';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=ballet29';
 import {sightings} from './trails.js?v=photo24';
@@ -24,7 +24,7 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=duet23";
+import {chimes} from "./chimes.js?v=nacre30";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
@@ -88,6 +88,7 @@ const target=V(),look=V(),spot=V(),step=V(),head=V(),aimPoint=V(),focusPoint=V()
 const params=new URLSearchParams(location.search);
 const preview=params.get('preview')==='1';
 if(preview)document.head.insertAdjacentHTML('beforeend','<style>header,section,main,aside,#crossing{visibility:hidden!important}</style>');
+let recital=null;
 let attraction=null,region=null,tour=null,selected=0,place,pair,world,animate,detail,busy=false,zoom=0,lens=1,walk=false,ride=false,found=false;
 try{found=localStorage.getItem('vale.daisy')==='yes'}catch{}
 let guests=[],guest=null,story=null,storyPanel=null,trail=null,encountered=false;
@@ -163,6 +164,7 @@ function labels(){
  const f=current(),other=pair.friends[companion()],mate=guest?null:pair.friends[1-selected];
  $('#landmarks').hidden=!region;$('#area-map').hidden=!region||!!attraction;
  if(region)$('#landmarks span').textContent=places[place].name+' map';
+ $('#recital').hidden=place!=='lagoon'||ride||!!guest;
  $('#dive').hidden=ride||!!guest||!!trail||!(place==='lagoon'||place==='shore'&&f.id==='nereid');
  $('#dive').textContent=place==='lagoon'?'To the shore':'Dive to Pearl Lagoon';
  $('#switch').hidden=!other;
@@ -244,6 +246,7 @@ function act(kind){
 }
 function dispose(group){
  if(!group)return;
+ if(group===world)finishRecital();
  // Each GLTF load has its own decoded images. The GPU disposal events
  // release the textures. Close their bitmaps once, after the last use.
  const unique=new Set(),images=new Set();
@@ -296,7 +299,7 @@ async function visit(key,friend,path=null,marker){
  travelNotice('Travelling to '+data.name+'…');
  try{
    const [ponies,day,moon,grass,tree,rocks,gem,props,reverse,buildRegion]=await Promise.all([
-     Promise.all(ids.map(id=>id==='ondine'?import('./ondine.js?v=ballet29').then(m=>m.ondine(loader)):raspberry(loader,id==='coco'?'cococurl':id==='raspberry'?'sunberry':id))),
+     Promise.all(ids.map(id=>id==='ondine'?import('./ondine.js?v=nacre30').then(m=>m.ondine(loader)):raspberry(loader,id==='coco'?'cococurl':id==='raspberry'?'sunberry':id))),
      textures.loadAsync('assets/'+art(key)+'.webp'),
      ['meadow','shore','sky'].includes(key)?textures.loadAsync('../cretaceous/assets/moonrise.png'):null,
      textures.loadAsync(key==='frost'?'assets/snow.webp':['court','meadow','hollow'].includes(key)?'assets/turf.webp':key==='shore'?'../egypt/sand_01_diff.jpg':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
@@ -398,7 +401,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=silhouette28');
+   const {journey}=await import('./journey.js?v=nacre30');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -477,10 +480,64 @@ function localCaption(text){
  $('#local-hint').textContent=text;
  syncReading(text);
 }
+function finishRecital(){
+ if(!recital)return;
+ recital.stop(dispose);
+ $('#local-chart').hidden=false;$('#go-back').textContent='Recenter';
+ recital=null;
+}
+const atHall=()=>place==='lagoon'&&attraction?.id==='hall';
+function recitalLabel(){
+ return !recital?'Watch ballet':recital.done?'Encore':recital.held?'Resume':'Pause';
+}
+function recitalText(){
+ return recital.done?'One last bow for you.':recital.held?'The Pearl Ballet is paused.':'The Pearl Ballet';
+}
+function recap(){
+ $('#local-title').textContent=attraction.title;
+ $('#local-hint').textContent=recitalText();
+ $('#ballet').textContent=recitalLabel();
+ $('#local-chart').hidden=true;$('#go-back').textContent='To the cove';
+ $('#magic').textContent='Send a pearl';
+ $('#magic').disabled=recital.held;
+ updateBoard();
+}
+function stageDepth(){
+ return xr()?0:region.sightline(eye);
+}
+function toggleBallet(){
+ if(busy||!atHall())return;
+ if(recital&&!recital.done){
+   recital.pause();
+ }else{
+   finishRecital();
+   // Only a flat-screen visitor who chose the show moves to the stalls.
+   // A headset keeps its tracking origin, gaze and room-scale offsets.
+   if(!xr()){
+     spot.set(12,surface(12,-18),-18);
+     pitch=-.14;yaw=0;lens=eye.aspect<.82?.77:.79;
+   }
+   keys.clear();drag=null;pointers.clear();
+   sound.unlock();syncReading('');
+   recital=region.ballet(current(),sound,reduced,stageDepth());
+ }
+ recap();
+}
+$('#ballet').onclick=toggleBallet;
+$('#recital').onclick=()=>{
+ if(busy||place!=='lagoon')return;
+ jumpToLandmark(region.sites.find(q=>q.id==='hall'));
+ toggleBallet();
+};
 function showLandmark(site){
  if(attraction===site)return;
+ finishRecital();
  attraction=site;$('#sight').hidden=!site;
  $('#area-map').hidden=!region||!!site;
+ $('#ballet').hidden=!atHall();
+ $('#magic').classList.toggle('gold',!atHall());
+ $('#magic').disabled=false;
+ if(atHall())$('#ballet').textContent=recitalLabel();
  if(site){
    const [action,prose]=stopLine(place,site);
    $('#local-title').textContent=site.title;$('#magic').textContent=action;
@@ -490,6 +547,9 @@ function showLandmark(site){
 }
 function checkLandmark(){
  if(!region||ride||guest||(!walk&&!xr()))return;
+ if(recital&&Math.hypot(target.x-12,target.z+18)>3.18){
+   showLandmark(null);
+ }
  if(attraction&&Math.hypot(target.x-attraction.entry[0],target.z-attraction.entry[1])<8.72)return;
  showLandmark(region.sites.find(s=>stopLine(place,s)&&Math.hypot(target.x-s.entry[0],target.z-s.entry[1])<5.3)||null);
 }
@@ -503,6 +563,7 @@ function localSound(action){
 }
 function doLandmark(){
  if(!attraction||busy)return;
+ if(recital){recital.offer();return}
  localSound(region.perform(attraction.id,t));
  if(place==='sky'){
    const id={berry:'cloudberry',petal:'sakurabloom'}[attraction.id];
@@ -760,6 +821,7 @@ function tap(e){
  aim(e);
  if(story){story.select(ray);return}
  if(tour)return;
+ if(recital){recital.offer();return}
  const i=hitFriend();
  if(i>=pair.friends.length){pick(i);return}
  if(i>=0){const hidden=pair.friends[i].hidden;pick(i);if(!hidden)act('greet');return}
@@ -880,6 +942,15 @@ function updateBoard(){
  if(!pair)return;
  if(attraction){
    const [verb,prose]=stopLine(place,attraction);
+   if(atHall()){
+     pressBoard=sign(board,[
+       [.18,[attraction.title,null,'heading',43],voiceButton()],
+       [.26,[recital?recitalText():prose,null,'',34]],
+       [.26,[recitalLabel(),toggleBallet,'gold',37],[recital?'Send a pearl':verb,doLandmark]],
+       [.3,['Next stop',nextLandmark],['Recenter',center],['Explore',()=>openBook()]]
+     ]);
+     return;
+   }
    pressBoard=sign(board,[
      [.19,[attraction.title,null,'heading',43],voiceButton()],
      [.29,[prose,null,'',34]],
@@ -919,6 +990,7 @@ function select(c,pinch){
  if(bookPage){closeStoryMap();return}
  if(travelText)return;
  if(story){story.select(ray);return}
+ if(recital){recital.offer();return}
  const i=hitFriend();
  if(i>=pair.friends.length){pick(i);if(pinch&&guest===guests[i-pair.friends.length])act('eat');return}
  if(i>=0){
@@ -1086,12 +1158,14 @@ r.setAnimationLoop(()=>{
    story.frame(travelText||bookPage||atlas.open?0:dt);
    sound.listen(immersive()||eye,'journey');r.render(scene,eye);return;
  }
- const rate=tour&&(tour.held||travelText||bookPage||atlas.open)?0:dt;
+ const rate=(tour||recital)&&(tour?.held||recital?.held||busy||travelText||bookPage||atlas.open)?0:dt;
  t+=rate;night=damp(night,Number(dark),2.7,dt);
  if(t>notice&&!busy)idle();
  if(xr()){gestures(dt);immersive().getWorldPosition(target)}
  else eye.getWorldPosition(target);
- pair.tick(t,rate,target,night,ride?selected:-1,tour);
+ if(recital){
+   if(recital.frame(rate,stageDepth()))recap();
+ }else pair.tick(t,rate,target,night,ride?selected:-1,tour);
  if(tour){
    if(tour.advance(rate))center();
    else renderRide();
