@@ -9,6 +9,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    const p=await b.newPage({hasTouch:true,viewport:{width:780,height:440}});
    const errors=[];
    p.on('pageerror',e=>errors.push(e.message));
+   p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,500))});
    p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
    await p.route('**/meadow.js*',async route=>{
      const response=await route.fetch();
@@ -94,10 +95,48 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
          gestures(.016);if(easel.grab)throw Error('ghost pinch');
          aim(moveHead());event('selectstart');event('disconnected');
          if(easel.grab)throw Error('ghost controller');
+         // A fist often makes the aim ray vanish and can look like a
+         // pinch to the runtime. Neither event may activate the button.
+         easel.reset();
+         const j=h.joints;
+         for(const name of ['wrist',...['middle-finger','ring-finger','pinky-finger'].flatMap(f=>[f+'-tip',f+'-phalanx-proximal'])]){
+           j[name]=new T.Object3D();
+         }
+         function palm(x,closed){
+           for(const [name,joint] of Object.entries(j)){
+             const dz=name==='wrist'?0:name.endsWith('proximal')?.083:closed?.048:.164;
+             joint.position.set(x,-.17,-.383-dz);joint.visible=true;
+           }
+         }
+         fold();palm(-.19,false);
+         for(let i=0;i<8;i++){
+           aim(moveHead());gestures(.08);
+         }
+         if(easel.folded)throw Error('open palm did not reveal the controls');
+         aim(board.localToWorld(V(0,-.037,0)));gestures(.02);
+         const before=board.position.x;
+         palm(-.19,true);h.dispatchEvent({type:'pinchstart'});gestures(.02);
+         if(easel.grab?.mode!=='fist')throw Error('missing fist');
+         c.visible=false;palm(.2,true);gestures(.02);
+         if(board.position.x<before+.5)throw Error('lost the fist with the ray');
+         palm(.2,false);gestures(.02);
+         if(easel.grab||story.phase!=='welcome')throw Error('fist activated a button');
+         c.visible=true;palm(.2,false);aim(center());gestures(.02);
+         palm(.2,true);gestures(.02);h.visible=false;
+         gestures(.086);gestures(.086);
+         if(easel.grab)throw Error('ghost fist');
+         h.visible=true;
          easel.reset();
          if(old.distanceTo(board.position)>.001)throw Error('recenter failed');
        };
-       window.signImage=()=>board.material.map.image.toDataURL();
+       window.signImage=()=>{
+         const camera=new T.PerspectiveCamera(20.5,780/440,.02,12);
+         const layer=new T.Scene(),copy=board.clone();
+         copy.position.set(0,-.044,-1.99);copy.rotation.set(0,0,0);copy.scale.setScalar(1);
+         layer.background=new T.Color('#a5bcee');layer.add(copy);
+         r.render(layer,camera);
+         return r.domElement.toDataURL();
+       };
        window.pointSign=([x,y,pinch])=>{
          if(story)story.frame(.01);
          scene.updateMatrixWorld(true);
@@ -141,13 +180,15 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    }
    await p.goto(base);await here({mode:'welcome'});
    await p.evaluate(()=>window.dragSign());
-   if(process.env.VALE_SIGN)require('fs').writeFileSync(process.env.VALE_SIGN,Buffer.from((await p.evaluate(()=>window.signImage())).split(',')[1],'base64'));
+   const picture=await p.evaluate(()=>window.signImage());
+   if(process.env.VALE_SIGN)require('fs').writeFileSync(process.env.VALE_SIGN,Buffer.from(picture.split(',')[1],'base64'));
    await point(.14,.85,{reading:true},true);
    await point(.5,.56,{mode:'entrance'});
    await point(.5,.56,{paused:true},true);
    await point(.5,.56,{paused:false});
    await point(.5,.86,{mode:'coach'});
-   await point(.5,.58,{mode:'seated'});
+   await point(.5,.58,{mode:'board'});
+   await point(.5,.86,{mode:'seated'});
    await point(.5,.58,{mode:'flight'},true);
    await point(.55,.56,{paused:true});
    await point(.5,.87,{mode:'arrived',paused:false});

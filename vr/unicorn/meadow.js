@@ -6,7 +6,7 @@ import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pearl7';
 import {routesFor,outing} from './outings.js?v=silhouette28';
 import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=lilybells32';
-import {journeyStart,shortcuts} from './processional.js?v=nacre30';
+import {journeyStart,shortcuts} from './processional.js?v=blossom35';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=canter33';
 import {sightings} from './trails.js?v=photo24';
@@ -24,9 +24,10 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=lilybells32";
-import {sign} from './sign.js?v=opal34';
-import {signMount} from './sign-mount.js?v=opal34';
+import {chimes} from "./chimes.js?v=blossom35";
+import {sign,loadCharms} from './sign.js?v=blossom35';
+import {handGrab} from './hand-grab.js?v=blossom35';
+import {signMount} from './sign-mount.js?v=blossom35';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
 const $=s=>document.querySelector(s),canvas=$('canvas'),scene=new T.Scene();
@@ -403,7 +404,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=canter33');
+   const {journey}=await import('./journey.js?v=blossom35');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -924,6 +925,7 @@ const board=new T.Mesh(new T.PlaneGeometry(.99,.49),new T.MeshBasicMaterial({
 }));
 board.visible=false;observer.add(board);board.renderOrder=1000;
 const easel=signMount(board);
+loadCharms().then(()=>{easel.refresh();if(xr())updateBoard()});
 function positionBoard(){
  easel.position(['board','seated','flight','arrived'].includes(storyPanel?.phase));
 }
@@ -1004,6 +1006,7 @@ for(let i=0;i<2;i++){
  ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);
  const line=new T.Line(new T.BufferGeometry().setFromPoints([V(),V(0,0,-1)]),new T.LineBasicMaterial({color:0xd4fbff,transparent:true,opacity:.51}));
  const control={c,h,ring,line,pinch:false,gripped:false};
+ control.handGrab=handGrab(board,easel,control,()=>sound.unlock());
  c.add(line);controllers.push(control);
  c.addEventListener('selectstart',e=>{if(!e.data?.hand)select(c,false)});
  c.addEventListener('squeezestart',()=>{
@@ -1019,7 +1022,7 @@ for(let i=0;i<2;i++){
    control.pinch=!busy&&!!h.joints['thumb-tip']?.visible&&!!h.joints['index-finger-tip']?.visible;
  });
  h.addEventListener('pinchend',()=>{control.pinch=false;easel.release(c,'pinch')});
- h.addEventListener('disconnected',()=>{control.pinch=false;easel.release(c)});
+ h.addEventListener('disconnected',()=>{control.pinch=false;control.handGrab.clear();easel.release(c)});
 }
 function pinches(){
  for(const control of controllers){
@@ -1031,14 +1034,23 @@ function pinches(){
 }
 let openTime=0,lastPet=-4,stickDown=false;
 function gestures(dt){
+ const head=immersive()?.position;
+ for(const control of controllers){
+   const {c,h,handGrab}=control;
+   if(!h.visible&&!handGrab.held()){handGrab.clear();continue}
+   if(c.visible)aimControl(c);
+   if(handGrab.update(dt,c.visible&&easel.hit(ray),head))control.pinch=false;
+ }
  pinches();
  const stick=Array.from(r.xr.getSession()?.inputSources||[]).some(s=>s.gamepad?.buttons[3]?.pressed);
  if(stick&&!stickDown)easel.reset();
  stickDown=stick;
  let open=false;
  easel.clearAim();
- for(const {c,h,line,ring} of controllers){
+ for(const {c,h,line,ring,handGrab} of controllers){
    ring.visible=false;
+   line.visible=!handGrab.held();
+   if(handGrab.held())continue;
    if(!c.visible){easel.release(c);continue}
    if(!h.visible||!h.joints['thumb-tip']?.visible||!h.joints['index-finger-tip']?.visible)easel.release(c,'pinch');
    aimControl(c);
@@ -1074,7 +1086,7 @@ function gestures(dt){
 }
 offerVR(r,$('#vr'),()=>{
  observer.position.set(0,0,0);observer.rotation.y=0;held.clear();board.visible=false;bookPage=false;
- for(const control of controllers){control.ring.visible=false;control.pinch=false}
+ for(const control of controllers){control.ring.visible=false;control.pinch=false;control.handGrab.clear()}
  buttons.length=0;openTime=0;stickDown=false;easel.reset();
  syncSound();
  r.shadowMap.enabled=!low;if(story)story.onXR();else center();resize();
@@ -1106,7 +1118,7 @@ const photos=photoCamera({renderer:r,scene,eye,low,
 canvas.addEventListener('webglcontextlost',event=>{
  event.preventDefault();
  restoring=true;photos.leave();easel.release();keys.clear();pointers.clear();held.clear();drag=null;openTime=0;
- for(const control of controllers){control.ring.visible=false;control.pinch=false}
+ for(const control of controllers){control.ring.visible=false;control.pinch=false;control.handGrab.clear()}
  sound.quiet(true);
  if(!graphics.open)graphics.showModal();
 });

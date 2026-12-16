@@ -4,17 +4,20 @@
 import * as T from 'three';
 import {lines} from './dialogue.js?v=lullaby22';
 import {V} from '../cretaceous/field.js';
-import {elevation,altitude,routeLength} from './horizon.js?v=vista25';
+import {elevation,altitude,routeLength} from './horizon.js?v=blossom35';
 
 const {smoothstep:s,clamp,lerp}=T.MathUtils;
 const {sin,cos,PI}=Math;
 export const dockOrigin=V(0,altitude,-routeLength);
 export const seatedEye=V(0,2.152,.167);
+export const watchingEye=V(7.26,1.51,-8.6);
+export const greetingLength=1.48;
+export const ascentStart=6.8;
 export const sections={
   welcome: {title:'Cloudberry Vale',line:lines.welcome,action:'Call the carriage',next:'entrance'},
   entrance:{title:'The royal carriage',line:lines.entrance,duration:7.8,next:'coach'},
   coach:   {title:'The royal carriage',line:lines.coach,action:'Climb aboard',next:'board'},
-  board:   {title:'The royal carriage',duration:5.2,next:'seated'},
+  board:   {title:'The royal carriage',duration:10.8,next:'seated'},
   seated:  {title:'The royal carriage',line:lines.seated,action:'Take off',next:'flight'},
   flight:  {title:'Rainbow crossing',duration:39,next:'arrived'},
   arrived: {title:'The sky dock',line:lines.arrived,action:'Step down',next:'step'},
@@ -58,10 +61,10 @@ export function coachAt(phase,t){
   const air=s(d,6,14)*(1-s(d,194,208));
   const speed=arriving?10.8*s(t,0,.76)*(1-s(t,duration-1.68,duration))/(duration-1.22)
     :flying?routeLength*s(t,0,6.5)*(1-s(t,duration-8.5,duration))/(duration-7.5):0;
-  const open=arriving?s(t,duration-.96,duration):phase==='board'?1-s(t,duration-1.26,duration):phase==='seated'?0:flying?s(t,duration-.94,duration):1;
+  const open=arriving?s(t,duration-.96,duration):phase==='board'?1-s(t,duration-1.15,duration):phase==='seated'?0:flying?s(t,duration-.94,duration):1;
   // The step comes down first. Leave the seal visible until boarding,
   // then keep the door out of the way until the guest is fully inside.
-  const ajar=phase==='board'?s(t,.31,1.9)*(1-s(t,4.31,5.2)):
+  const ajar=phase==='board'?s(t,3.71,5.88)*(1-s(t,duration-.92,duration)):
     phase==='step'?s(t,0,.84)*(1-s(t,2.28,3.64)):0;
   return {z:10.8*(1-approach)-d,y:elevation(d),distance:d+approach*10.8,speed,air,open,ajar,spread,formation,steer,d};
 }
@@ -69,7 +72,7 @@ export function coachAt(phase,t){
 // The hostess turns first, walks to her next mark and waits for the visitor.
 // Her step clock is driven by actual travelled metres in journey.js.
 const faces=[
-  [2.79,-3.68,1.425],[3.02,1.773,1.96],[2.71,-4.18,.61],
+  [2.79,-3.68,.253],[3.02,1.773,1.96],[2.71,-4.18,.61],
   [1.18,-14.9,.56],[1.09,-27.88,.52],[3.45,-47.12,.692]
 ];
 const route={
@@ -85,13 +88,18 @@ export function guideAt(phase,t){
   const yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);
   const swivel=h=>.24+Math.abs(Math.atan2(sin(yaw-h),cos(yaw-h)))/1.52;
   const from=swivel(a[2]),back=swivel(b[2]);
-  const delay=Math.max(phase==='enter'?1.63:.62,from-.39);
+  const delay=Math.max(phase==='enter'?1.63:phase==='entrance'?1.76:.62,from-.39);
   const end=duration-Math.max(.93,back-.44);
   const u=to?travel(t-delay,end-delay,.74,.94):0;
   const walk=to?s(t,delay,delay+.74)*(1-s(t,end-.94,end)):0;
   const heading=to?face(face(a[2],yaw,travel(t-delay-.41+from,from,.24,.24)),b[2],
     travel(t-end+.44,back,.24,.24)):a[2];
   const p=V(lerp(a[0],b[0],u),0,lerp(a[1],b[1],u));
+  if(phase==='welcome'){
+    const remaining=.81*(1-travel(t,greetingLength,.35,.5));
+    p.x-=sin(heading)*remaining;p.z-=cos(heading)*remaining;
+    return {p,heading,walk:s(t,0,.35)*(1-s(t,greetingLength-.5,greetingLength))};
+  }
   if(phase==='stroll'){
     // Wait until the archway is clear before stepping to the path's edge.
     p.x=lerp(a[0],b[0],s(u,.39,.933));
@@ -114,6 +122,24 @@ function turn(a,b,u){
   const pos=a.pos.lerp(b.pos,u);
   return {pos,aim:pos.clone().add(V(sin(h)*cos(v),sin(v),-cos(h)*cos(v))),fov:lerp(a.fov,b.fov,u)};
 }
+// Curve around the right wheel to the foot of the stairs. The last
+// metre follows the middle of the four velvet treads at z=0.
+export function boardWalk(t,from=watchingEye,screen=false){
+  const u=travel(t,ascentStart,.67,.91),v=1-u;
+  const climb=travel(t-ascentStart,3.35,.45,.52);
+  const x=from.x*v**3+(from.x*.74+1.2)*3*u*v*v+4.52*3*u*u*v+2.28*u**3-2.28*climb;
+  const z=from.z*(v**3+2.09*u*v*v)+seatedEye.z*s(climb,.68,1);
+  let y=lerp(from.y,1.51,s(u,0,.67));
+  // The headset glides up the stair pitch. Use a little weight transfer
+  // only on a flat screen so it never competes with tracked head motion.
+  const stairs=screen?[1.82,1.607,1.394,1.181]:null;
+  if(stairs){
+    for(const edge of stairs)y+=.15*(1-s(x,edge-.077,edge+.19));
+  }else y+=.6*(1-s(x,1.02,2.13));
+  y+=.042*s(climb,.67,1);
+  const step=u*14*PI,bob=screen?.021*sin(PI*u)*sin(step):0;
+  return V(x+bob,y+(screen?.026*sin(PI*u)*cos(2*step):0),z+.46*bob);
+}
 export function framing(phase,t,aspect,cart,outside){
   const narrow=clamp((1.54-aspect)/1.09,0,1);
   const portrait=s(narrow,.45,1);
@@ -133,7 +159,7 @@ export function framing(phase,t,aspect,cart,outside){
   const hall=()=>view(-.24,1.62,-22.22,.33+portrait*.5,1.49,-29.66,62+narrow*12);
   const garden=()=>view(3.29,1.73,-41.46+narrow*.92,1.98+.32*narrow,1.49,-50.29,clamp(2*Math.atan(.96/aspect)*180/PI,53,80));
   const seat=seated();
-  const cabinSide=()=>view(2.66,1.79,-.038,0,1.839,.267,61+portrait*15);
+  const cabinSide=()=>view(2.28,1.51,0,0,1.212,.056,66+portrait*15);
   let v;
   switch(phase){
     case 'welcome':return welcome();
@@ -149,13 +175,15 @@ export function framing(phase,t,aspect,cart,outside){
     }
     case 'coach':return coach();
     case 'board':{
-      if(t<3.12){
-        const u=travel(t,3.12,.78,1.03);
-        v=blend(coach(),cabinSide(),u);
-        v.pos.x+=1.17*sin(u*PI);
-        return v;
+      const start=coach(),at=boardWalk(t,start.pos,true);
+      if(t<ascentStart){
+        v=turn(start,cabinSide(),s(t,.08,ascentStart));
+      }else{
+        v=turn(cabinSide(),seat,s(t,8.52,10.78));
       }
-      return turn(cabinSide(),seat,s(t,3.12,5.2));
+      const look=v.aim.sub(v.pos);
+      look.y-=.31*s(t,4.33,6.61)*(1-s(t,6.61,8.55));
+      return {pos:at,aim:at.clone().add(look),fov:v.fov};
     }
     case 'seated':return seat;
     case 'flight':{

@@ -1,9 +1,23 @@
 import * as T from 'three';
-import {gripArt} from './sign.js?v=opal34';
+import {gripArt} from './sign.js?v=blossom35';
 
 // A movable easel in tracking space. Only a deliberate grab moves the sign.
 // The visitor can look away, teleport and change pages without losing it.
 export function signMount(board){
+ // A restrained diffraction glint follows the eye across the inlay.
+ board.material.onBeforeCompile=shader=>{
+   shader.vertexShader='varying float incidence;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+     #include <project_vertex>
+     incidence=dot(normalize(-mvPosition.xyz),normalize(normalMatrix*vec3(1.,0.,0.)));
+   `);
+   shader.fragmentShader='varying float incidence;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+     #include <map_fragment>
+     vec2 edge=min(vMapUv,1.-vMapUv)*vec2(1.,.5);
+     float rim=1.-smoothstep(.019,.031,min(edge.x,edge.y));
+     vec3 holo=.5+.5*cos(31.*incidence+vMapUv.y*6.+vec3(0.,2.09,4.18));
+     diffuseColor.rgb+=.25*rim*holo*diffuseColor.rgb;
+   `);
+ };
  const tab=new T.Mesh(new T.PlaneGeometry(.68,.10625),new T.MeshBasicMaterial({
    transparent:true,toneMapped:false,depthTest:false,depthWrite:false
  }));
@@ -45,7 +59,7 @@ export function signMount(board){
  function press(c,mode,target,choose){
    if(grab)return true;
    if(!target)return false;
-   if(mode!=='grip'){
+   if(mode!=='grip'&&mode!=='fist'){
      if(target.object===tab&&target.uv.x>=.63){
        folded=!folded;decorate();cursor.visible=false;return true;
      }
@@ -80,6 +94,9 @@ export function signMount(board){
    cursor.material.color.setHex(target.object===tab?0x72fffa:0x52dcff);
    cursor.visible=true;
  }
- return {position,reset,hit,press,move,release,aim,clearAim(){cursor.visible=false},
-   get grab(){return grab},get folded(){return folded},tab};
+ return {position,reset,hit,press,move,release,aim,refresh(){
+   for(const map of maps.values())map.dispose();
+   maps.clear();if(board.visible)decorate();
+ },clearAim(){cursor.visible=false},
+   get grab(){return grab},get folded(){return folded},show(){folded=false;decorate()},tab};
 }

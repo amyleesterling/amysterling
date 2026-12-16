@@ -42,19 +42,39 @@ function vault(root,assets){
     uniform sampler2D daylight,west,cloudsea,east,nadir;
     uniform float lift,time,dusk;
     float wrapAngle(float x){return atan(sin(x),cos(x));}
+    vec2 bend=vec2(0.);
+    vec3 reflection(sampler2D image,vec2 uv){
+      #ifdef RIVER
+        // Pick the mip from the unbroken panorama. Movement of a crest
+        // mustn't switch texture levels across the reflection every frame.
+        return textureGrad(image,uv+bend,dFdx(uv),dFdy(uv)).rgb;
+      #else
+        return texture2D(image,uv).rgb;
+      #endif
+    }
     vec3 horizon(sampler2D front,sampler2D back,float a,float v,float r){
       float opposite=wrapAngle(a+3.14159265),u=.5+.269*a+.038*sin(a*2.);
-      vec3 c=texture2D(front,vec2(u,clamp(v,.008,.99))).rgb;
-      vec3 d=texture2D(back,vec2(.5+.269*opposite,clamp(v+r,.008,.99))).rgb;
+      vec3 c=reflection(front,vec2(u,clamp(v,.008,.99)));
+      vec3 d=reflection(back,vec2(.5+.269*opposite,clamp(v+r,.008,.99)));
       return mix(c,d,smoothstep(1.38,1.75,abs(a)));
     }
     void main(){
       vec3 d=normalize(point-cameraPosition);
       float phi=asin(clamp(d.y,-1.,1.)),angle=atan(d.x,-d.z);
       #ifdef RIVER
-        float f=sin(point.z*5.+time*1.63+.36*sin(point.x*2.))+sin(point.z*9.-time*.91+point.x);
-        float lake=1.-smoothstep(.17,.8,lift);
-        phi+=.006*f*lake;angle+=.004*f*lake;
+        // These waves stay anchored to the world even when the sheet
+        // follows the carriage. Integrate their unwrapped phases over a
+        // pixel before shading, including for the two oblique window views.
+        vec2 p=point.xz;
+        vec3 phase=vec3(dot(p,vec2(.42,2.36))+.36*sin(.84*p.x),
+                        dot(p,vec2(-1.54,3.72))+.5*sin(.67*p.y),
+                        dot(p,vec2(.65,.97)))+vec3(.91,-1.12,.48)*time;
+        vec3 dx=dFdx(phase),dy=dFdy(phase);
+        vec3 waves=sin(phase)*exp2(-.33*(dx*dx+dy*dy));
+        float lake=(1.-smoothstep(.17,.8,lift))*(1.-smoothstep(84.,188.,length(p-cameraPosition.xz)));
+        float ripple=dot(waves,vec3(.67,.49,.57));
+        float shore=smoothstep(.029,.16,-d.y);
+        bend=vec2(.0014*(waves.x-waves.y),.0053*ripple)*lake*shore;
       #endif
       float v=.347+phi*1.14+.08*lift;
       vec3 day=horizon(daylight,west,wrapAngle(angle+1.02),v,.012);
@@ -70,6 +90,10 @@ function vault(root,assets){
         vec3 below=texture2D(nadir,vec2(.5)+d.xz*vec2(.498,-.498)/(1.-d.y)).rgb;
         sky=mix(sky,below,smoothstep(.146,.39,-d.y));
       }
+      // Below the painting, continue the water in both passes. A single
+      // clamped row of texels here used to trail down the whole lake.
+      float deep=1.-smoothstep(.017,.15,v);
+      day=mix(day,vec3(.039,.385,.494),deep);
       vec3 col=mix(day,sky,lift);
       if(dusk>.001){
         float glow=exp(-4.68*abs(phi-.046));
@@ -85,8 +109,11 @@ function vault(root,assets){
         col=mix(col,lavender,dusk);
       }
       #ifdef RIVER
-        col=mix(col,vec3(.026,.38,.515),lake*(.17+.54*smoothstep(.016,.41,-d.y)));
-        col+=vec3(1.,.92,.71)*smoothstep(1.77,2.,f)*.23*lake;
+        // Meet the distant shore without a hard edge at the far clip.
+        col=mix(col,vec3(.026,.38,.515),lake*smoothstep(.014,.36,-d.y)*.63);
+        col+=deep*lake*vec3(.005,.037,.028)*(waves.z+.42*ripple);
+        float gleam=smoothstep(.73,1.,waves.y)*smoothstep(.51,1.23,waves.x+.39*waves.z);
+        col+=vec3(1.,.93,.77)*gleam*.088*lake*shore;
       #endif
       gl_FragColor=vec4(col,1.);
       #include <colorspace_fragment>

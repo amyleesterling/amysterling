@@ -6,18 +6,18 @@ import {highView,highCamera,fogEnd} from './estate-skyline.js?v=silhouette28';
 import {airshow,showLength,showLens} from './lookout.js?v=silhouette28';
 import {gardenStory} from './garden-story.js?v=vista25';
 import {maribelSteps} from './garden-steps.js?v=silhouette28';
-import {royalSteps} from './royal-steps.js?v=nacre30';
+import {royalSteps} from './royal-steps.js?v=blossom35';
 import {spell} from './magic.js?v=pearl7';
-import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=vista25';
-import {procession} from './carriage.js?v=nacre30';
+import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=blossom35';
+import {procession} from './carriage.js?v=blossom35';
 import {lines} from './dialogue.js?v=lullaby22';
 import {sightlines} from './sightlines.js?v=optics27';
 import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=vista25';
 import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=vista25';
 import {swallowtail} from './swallowtail.js?v=vista25';
 import {orchard} from './gardens.js?v=vista25';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=lilybells32';
-import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye} from './processional.js?v=nacre30';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=blossom35';
+import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye,watchingEye,boardWalk,greetingLength} from './processional.js?v=blossom35';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 
@@ -60,21 +60,21 @@ export function hostess(parent,pony,sound,low){
     const yaw=Math.atan2(eye.x-p.x,eye.z-p.z)-heading;
     const watch=stroll?guide.watch:0;
     const glance=clamp(Math.atan2(sin(yaw),cos(yaw)),-.51,.51)*s(cos(yaw),-.98,-.64);
-    const target=glance*(1-walk)*(1-watch)-.41*watch;
+    const target=glance*(phase==='welcome'?1:1-walk)*(1-watch)-.41*watch;
     // Ease her gaze away from the viewer as she starts to turn. This
     // also avoids a sudden head flick when the viewer crosses behind her.
     const arc=Math.abs(Math.atan2(sin(heading-previous),cos(heading-previous)));
     const limit=Math.max(.26*dt,1.22*dt-.71*arc);
     turn=cut?target:turn+clamp((target-turn)*(1-Math.exp(-6*dt)),-limit,limit);
     const pat=s(t-cast,0,.42)*(1-s(t-cast,1.11,1.98));
-    const nod=Math.max(s(t-wave,0,.62)*(1-s(t-wave,.92,1.83)),phase==='welcome'?.74*s(age,0,.68)*(1-s(age,.84,1.5)):0);
+    const nod=Math.max(s(t-wave,0,.62)*(1-s(t-wave,.92,1.83)),phase==='welcome'?.61*s(age,1.25,1.82)*(1-s(age,1.97,2.65)):0);
     bow=cut?nod:bow+clamp(nod-bow,-2.43*dt,2.43*dt);
     settled=true;
     // Continue a listening gesture across the button press. Reset its
     // clock only between full strides or when cutting to a new location.
     rest=stroll?stroll.resting:cut?age:walk>=.99?0:rest+dt;
     pony.update(t,{...state,turn,rest,bow,pet:pat,
-      footprint:stroll?.moving&&dt?footprint:null});
+      footprint:(stroll?.moving||!stroll&&state.print)&&dt?footprint:null});
     const jaw=pony.meshes[0].morphTargetInfluences;
     jaw[0]=Math.max(jaw[0],sound.jaw());
     pony.mouth.getWorldPosition(mouth);magic(t-cast,mouth);
@@ -102,6 +102,12 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
   const hostessGroup=group(root),host=hostess(hostessGroup,pony,sound,low);
   const lawn=group(root),meadow=orchard(lawn,assets,low),sky=horizon(root,assets,low);
   const trimOrchard=sightlines(lawn);
+  // A short blink hides one change of bearing as the guest sits down.
+  // The headset keeps its own orientation for the whole walk.
+  const blink=new T.Mesh(new T.SphereGeometry(1.54,16,8),new T.MeshBasicMaterial({
+    color:0x211333,transparent:true,depthTest:false,depthWrite:false,side:T.BackSide,toneMapped:false
+  }));
+  blink.visible=false;blink.renderOrder=997;blink.frustumCulled=false;root.add(blink);
   const realm=group(root,0,altitude,-routeLength),car=group(root),islands=group(root);
   assets.sky.mapping=T.EquirectangularReflectionMapping;
   let running=true,phase='welcome',age=0,t=0,paused=false,outside=false,open=0,wish=-20,lastBell=-20;
@@ -262,9 +268,9 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
     }
     let next=sections[phase].next;
     if(phase==='doors'&&open>.9)next='castle';
-    // Never pan or walk the headset on the guest's behalf. The seated
-    // flight is opt-in even when other movement goes straight to its end.
-    if(reduced||xr()){
+    // Climbing aboard and flying are deliberate movement choices. Leave
+    // the longer guided palace walks as stationary stops in the headset.
+    if(reduced||xr()&&next!=='board'){
       if(next==='flight'&&reduced&&!xr())next='arrived';
       else if(next!=='flight'&&next!=='entrance'&&sections[next].duration)next=sections[next].next;
     }
@@ -573,7 +579,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
     else if(!atPalace(phase)){
       // Change the origin once on accepting the invitation, leaving the
       // head free to look from Maribel to the approaching team.
-      p.set(7.26,1.51,-8.6);observer.rotation.y=2.34;
+      p.copy(watchingEye);observer.rotation.y=2.34;
     }
     else{
       const ends={step:'dock',walk:'doors',enter:'castle',stroll:'garden'};
@@ -582,7 +588,15 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
   }
   function directCamera(dt){
     if(stroll)guidePose=stroll.pose(xr()?1.6:eye.aspect,reduced||!!xr(),moment);
+    blink.visible=false;
     if(xr()){
+      if(phase==='board'){
+        observer.position.copy(boardWalk(age));
+        observer.rotation.y=age<10.34?2.34:0;
+        blink.material.opacity=s(age,10.04,10.26)*(1-s(age,10.43,10.76));
+        blink.visible=blink.material.opacity>0;
+        if(blink.visible)xr().getWorldPosition(blink.position);
+      }
       if(phase==='flight')observer.position.copy(seatedEye).add(V(0,cart.y,cart.z));
       xr().getWorldPosition(visitor);return;
     }
@@ -705,7 +719,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
     }
     frameDetails(detailCamera());
     hostessGroup.visible=stroll?!stroll.bedtime:(phase!=='garden'||far<27)&&phase!=='flight'&&phase!=='seated'&&phase!=='arrived'&&(phase!=='step'||age>1.3);
-    if(hostessGroup.visible)host.update(t,dt,phase,age,visitor,stroll,guidePose);
+    if(hostessGroup.visible)host.update(t,dt,phase,reduced&&phase==='welcome'?greetingLength:age,visitor,stroll,guidePose);
     const pool=sites[8],twilight=stroll?.bedtime?1:garden?1-s(Math.hypot(visitor.x-pool.x,visitor.z+routeLength-pool.z),24,55):0;
     if(performing()){
       fog.near=43;fog.far=125;
@@ -718,7 +732,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
     }else fog.color.copy(day).lerp(evening,twilight);
     sky(t,visitor,d,outside&&!xr(),twilight,!!stroll?.bedtime);
     if(flight&&!reduced)sound.journey('butterfly',flight.time,dt>0?cart:null);
-    else sound.journey(phase,age,dt>0?cart:null);
+    else sound.journey(phase,age,dt>0?cart:null,t);
     if(!pending&&description().text!==lastLine)announce();
     if(preview&&phase==='welcome'&&age>3.26&&crew)start('entrance');
   }
@@ -739,6 +753,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
       yaw=h;pitch=clamp(v,-1.01,1.01);lens=clamp(k,.8,2.87);
     },
     onXR(){
+      if(phase==='welcome'&&xr())age=0;
       if(stroll){
         if(stroll.moving)stroll.arrive();
         if(!xr())observer.rotation.y=0;

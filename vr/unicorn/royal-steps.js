@@ -1,7 +1,7 @@
 // Maribel knows the whole path to the garden. Lay each diagonal pair of
 // hoofprints under the middle of its stance, including during a pivot.
 // For free motion and the uneven garden paths gait.js uses live tracking.
-import {sections,guideAt} from './processional.js?v=nacre30';
+import {sections,guideAt,greetingLength} from './processional.js?v=blossom35';
 
 const {atan2,sin,cos,hypot,max,min,abs,ceil,floor}=Math;
 const wrap=x=>atan2(sin(x),cos(x));
@@ -10,8 +10,8 @@ const mix=(a,b,f)=>a+(b-a)*f;
 const limit=x=>max(0,min(1,x));
 
 function plan(phase,height){
-  const duration=sections[phase].duration;
-  const quiet=phase==='entrance',contact=quiet?.59:.421;
+  const duration=phase==='welcome'?greetingLength:sections[phase].duration;
+  const quiet=phase==='welcome'||phase==='entrance',contact=quiet?.59:.421;
   const stride=(quiet?.32:.465)*height,arc=quiet?.813:.956;
   const frames=ceil(duration*90),rate=frames/duration;
   const path=[],distance=new Float64Array(frames+1);
@@ -66,11 +66,18 @@ function plan(phase,height){
 
 export function royalSteps(height,pivot){
   const plans=new Map();
+  let greeting=greetingLength;
   return (phase,time)=>{
+    // Accepting the invitation mid-stride still lets the current pair of
+    // feet land before she turns to introduce the team.
+    if(phase==='welcome')greeting=time;
+    else if(phase==='entrance'&&time+greeting<greetingLength){
+      phase='welcome';time+=greeting;
+    }else greeting=greetingLength;
     const {p,heading}=guideAt(phase,time);
     pivot.position.copy(p);
     pivot.rotation.set(0,heading,0,'YXZ');
-    if(!['entrance','walk','enter','stroll'].includes(phase))return {walk:0,cycle:0};
+    if(!['welcome','entrance','walk','enter','stroll'].includes(phase))return {walk:0,cycle:0};
     if(!plans.has(phase))plans.set(phase,plan(phase,height));
     return {...plans.get(phase)(time),track:pivot};
   };
