@@ -1,4 +1,3 @@
-export {flightFeathers} from './plumage.js?v=castle1';
 import * as T from 'three';
 import {wonder} from './wonders.js';
 import {V,TAU,texture} from '../cretaceous/field.js';

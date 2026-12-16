@@ -1,14 +1,14 @@
 import {lines} from './dialogue.js';
-import {journey} from './journey.js?v=castle1';
+import {journey} from './journey.js?v=ribbon2';
 import {journeyStart,shortcuts} from './processional.js';
 import {tours,routeFor,nextStop,album} from './tours.js?v=castle1';
-import {visitors} from './visitors.js?v=castle1';
-import {lawn,sightings} from './trails.js?v=castle1';
+import {visitors} from './visitors.js?v=ribbon2';
+import {lawn,sightings} from './trails.js?v=ribbon2';
 import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=castle1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=castle1';
-import {herd} from './herd.js?v=castle1';
+import {kingdom} from './kingdom.js?v=ribbon2';
+import {herd} from './herd.js?v=ribbon2';
 
 import {raspberry} from './raspberry.js?v=castle1';
 import {offerVR} from '../enter.js';
@@ -732,7 +732,7 @@ r.setAnimationLoop(()=>{
    flight.getPointAt(u,f.pivot.position);flight.getTangentAt(u,forward);
    f.yaw=Math.atan2(forward.x,forward.z);f.pivot.rotation.set(-forward.y*.43,f.yaw,0,'YXZ');
    const air=Math.min(1,u*14,(1-u)*14);
-   f.wings(t,air);f.shade.visible=false;
+   f.shade.visible=false;
    f.pony.update(t,{walk:0,cycle:0,tuck:air,air,graze:0,bow:0,turn:0});
    if(u>=1)center();
  }else if(place==='sky')current().shade.visible=true;

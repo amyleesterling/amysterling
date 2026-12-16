@@ -3,7 +3,7 @@ import {V,shadow,group} from '../cretaceous/field.js';
 import {raspberry} from './raspberry.js?v=castle1';
 import {stride} from './gait.js?v=castle1';
 import {Inlay,champagne,pearl} from './ornaments.js';
-import {spell} from './magic.js?v=castle1';
+import {spell} from './magic.js?v=ribbon2';
 import {friends} from './atlas.js?v=castle1';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js';
 import {procession} from './carriage.js';

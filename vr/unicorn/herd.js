@@ -1,4 +1,4 @@
-import {forager} from './trails.js?v=castle1';
+import {forager} from './trails.js?v=ribbon2';
 import {stride} from './gait.js?v=castle1';
 import {treat} from './treats.js';
 import {crown} from './crown.js?v=castle1';
@@ -22,7 +22,7 @@ const nuzzle={
 };
 const wrap=angle=>Math.atan2(sin(angle),cos(angle));
 import {friends as book} from './atlas.js?v=castle1';
-import {flightFeathers,spell} from './magic.js?v=castle1';
+import {spell} from './magic.js?v=ribbon2';
 
 export function herd(scene,ponies,ids,sound,found,props,visitor=null){
  const contacts=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({
@@ -47,7 +47,7 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
     spray:cloud(scene),landing:cloud(scene),from:V(),to:V(),snack,
     greeting:-30,flight:-30,eating:-30,pet:-30,cast:-30,cycle:0,walk:0,run:0,rest:0,pause:0,look:0,browse:0,
     route:forager(i,visitor?.spots),royal:id==='sprinkles'?crown(pony,props.duckling):null,hidden:id==='thistle'&&!found,fx:spell(scene,id,spec),
-    wings:id==='lark'?flightFeathers(pony.root):null,yaw:0,origin:V(),ahead:V()};
+    yaw:0,origin:V(),ahead:V()};
  });
  function action(kind,i,t){
    const f=friends[i];
@@ -107,7 +107,7 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
    }
    const age=t-social,meet=age<8;
    const approach=meet?Math.min(age,8-age):0;
-   const contact=s(approach,.43,3.38),cuddle=s(approach,1.42,2.86);
+   const contact=s(approach,.86,3.38),cuddle=s(approach,1.42,2.86);
    for(const f of friends){
      const {i,id,pivot,pony,shade,snack}=f;
      const j=t-f.flight,feed=t-f.eating,hello=t-f.greeting;
@@ -151,7 +151,7 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
        f.ahead.copy(middle).addScaledVector(heading,-reach-reserve);
        f.ahead.x-=lateral*heading.z;f.ahead.z+=lateral*heading.x;
        pivot.position.lerpVectors(f.origin,f.ahead,contact);
-       yaw+=wrap(Math.atan2(heading.x,heading.z)-yaw)*s(approach,0,1.36);
+       yaw+=wrap(Math.atan2(heading.x,heading.z)-yaw)*s(approach,0,2.57);
      }
      // A pivot moves all four feet even when the centre is stationary.
      // Measure the actual step after social movement and the foal reveal.
@@ -179,7 +179,6 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      pivot.rotation.set(-slope-.31*sin(phase*TAU),yaw,bank,'YXZ');
      pivot.position.y=floor+lift*(pony.height*.69);
      if(id==='nereid')pivot.position.y+=.38+.19*sin(t*1.8);
-     if(f.wings)f.wings(t,lift);
      shade.position.set(pivot.position.x,floor+.001,pivot.position.z);shade.rotation.z=yaw;
      if(visitor){shade.rotation.set(-slope,yaw,bank,'YXZ');shade.rotateX(-PI/2)}
      shade.material.opacity=.67-.51*lift;
