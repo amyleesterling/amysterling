@@ -1,9 +1,11 @@
-import {browse} from './browsing.js?v=browse1';
-import {lagoon} from './wetland.js?v=splash1';
-import {wade} from './lagoon.js?v=browse1';
-import {greeting,sparring} from './domes.js?v=browse1';
-import {hiding,hideaway} from './peek.js?v=browse1';
-import {trail,approach} from './trails.js?v=browse1';
+import {pondId,groundIn,playAtPond} from './marsh.js?v=atlas1';
+import {pond} from './pond.js?v=atlas1';
+import {browse} from './browsing.js?v=atlas1';
+import {lagoon} from './lagoon.js?v=atlas1';
+import {wade} from './lagoon.js?v=atlas1';
+import {greeting,sparring} from './domes.js?v=atlas1';
+import {hiding,hideaway} from './peek.js?v=atlas1';
+import {trail,approach} from './trails.js?v=atlas1';
 import {footwork} from './footwork.js?v=roar1';
 import {brace,timber} from './timber.js?v=scale1';
 import {streamGame} from './stream.js?v=roar1';
@@ -30,42 +32,6 @@ function copy(source){
 }
 function mesh(root,geometry,material,x,y,z){
  const m=new T.Mesh(geometry,material);root.add(m);m.position.set(x,y,z);return m;
-}
-function shallows(root,width,depth,z,level){
- const water=mesh(root,new T.CircleGeometry(1,72),new T.ShaderMaterial({
-   transparent:true,depthWrite:false,uniforms:{time:{value:0}},
-   vertexShader:`varying vec2 p;
-   void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-   fragmentShader:`varying vec2 p;uniform float time;
-   void main(){
-    float r=length(p)+.024*sin(p.x*21.+p.y*7.)+.012*cos(p.y*32.-p.x*22.);
-    float t=time*.8;
-    float w=sin(p.x*37.+t+sin(p.y*26.))*cos(54.*p.y+t)+.68*sin(p.y*96.-t+sin(p.x*18.+t)*3.);
-    vec3 c=mix(vec3(.035,.14,.13),vec3(.36,.61,.56),.5+.23*w);
-    c+=smoothstep(1.18,1.6,w)*vec3(.7,.61,.41);
-    gl_FragColor=vec4(c,.78*(1.-smoothstep(.76,1.,r)));
-    #include <colorspace_fragment>
-   }`
- }),0,level,z);
- water.rotation.x=-PI/2;water.scale.set(width,depth,1);
- return t=>water.material.uniforms.time.value=t;
-}
-function ripples(actor,h,level){
- const drop=new T.SphereGeometry(.013,5,4),glint=new T.MeshBasicMaterial({color:0xe3fff8});
- const drops=Array.from({length:10},()=>mesh(actor,drop,glint,0,0,0));
- const ring=mesh(actor,new T.RingGeometry(.94,1,32),new T.MeshBasicMaterial({color:0xd7f5eb,transparent:true,depthWrite:false}),0,level+.008,0);
- ring.rotation.x=-PI/2;ring.renderOrder=3;
- return (phase,weight)=>{
-   const u=(phase*2)%1;
-   ring.position.x=(phase%1<.5?-1:1)*h*.14;
-   ring.scale.setScalar(.04+.39*u);
-   ring.material.opacity=.57*(1-u)*weight;
-   drops.forEach((m,j)=>{
-     const dt=u*.52,vy=1.12+.52*sin(j*4.6);
-     m.position.set(ring.position.x+dt*cos(j*2.4),level+vy*dt-4.905*dt*dt,dt*sin(j*2.4));
-     m.visible=weight>.14&&m.position.y>level;
-   });
- };
 }
 function clutch(root,x,z){
  const bed=group(root,x,0,z);
@@ -101,9 +67,8 @@ export async function crossing(root,load,spec){
  const ticks=[],mixers=[];
  if(key==='psitta')await hideaway(root,load);
  const effect=key==='anky'?await timber(root,load):key==='pachy'?greeting(root):null;
- const wet=['stego','deino','spino','para'].includes(key);
- const level=key==='stego'?.075:key==='spino'?.245:.13;
- if(wet&&key!=='spino')ticks.push(shallows(root,spec.distance*.76,key==='stego'?1.62:4.85,key==='stego'?bz:.28,level));
+ const marsh=pondId(key),bed=marsh?groundIn(root):null;
+ let herd=0;
  let child=0;
  const fly=key==='micro',chase=key==='pachy';
  function animal(k,h,x,z,yaw,delay=0,steps=3,path=null,player=null){
@@ -111,7 +76,7 @@ export async function crossing(root,load,spec){
    actor.userData.young=!!k;
 
    actor.add(model);model.scale.setScalar(h);
-   const game=key==='brachio'?browse(actor,h,k):
+   const game=key==='para'?playAtPond(herd++,h):key==='brachio'?browse(actor,h,k):
      chase?sparring(actor,child++,h):player===null?null:streamGame(player,bz,h,model);
    const stride=(['anky','stego','brachio'].includes(key)?.34:.5)*h;
    const route=key==='spino'&&!k?wade(h):key==='psitta'?hiding(child++,h):game?game.position:k&&!path?trail(spec,child++,stride):null;
@@ -122,7 +87,7 @@ export async function crossing(root,load,spec){
    const pins=[];
    model.traverse(b=>{if(!walk&&b.isBone&&/^(Fore|Hind)/.test(b.name))pins.push([b,b.quaternion.clone()])});
    const shade=shadow(actor,0,.009,0,h*.99,h*1.72,.58);
-   const splash=wet&&key!=='spino'&&(k||key!=='stego')?ripples(actor,h,level):null;
+   if(marsh&&!k&&key!=='stego')shade.visible=false;
    ticks.push(t=>{
      actor.position.set(x,.003,z);
      actor.rotation.y=yaw;
@@ -133,10 +98,17 @@ export async function crossing(root,load,spec){
      // The Blender clip supplies head, arms and tail, with a continuous
      // clock so they don't snap when switching from walking to watching.
      mixer.setTime(clip.tracks[0].times[0]+(clipTime%1+1)%1*clip.duration);
+     if(key==='spino'){actor.position.y=-.419/root.scale.y;shade.visible=false}
+     if(bed){
+       const y=bed(actor.position.x,actor.position.z);
+       actor.position.y=y;
+       if(gait)gait.ground=bed;
+       shade.material.opacity=.52*(1-Math.min(1,(game?.hop?.()??0)*6));
+     }
      if(gait)plant(actor,gait,key==='anky'&&!k?brace(t):game?.drop?.()??0);
      else if(!fly)for(const [b,bind] of pins)b.quaternion.copy(bind);
      game?.pose?.(t);
-     if(splash&&gait)splash(gait.phase,gait.motion);
+     if(game?.hop){actor.position.y+=game.hop();shade.position.y=.01-game.hop()}
    });
  }
  if(fly){
@@ -168,7 +140,7 @@ export async function crossing(root,load,spec){
      const count=key==='psitta'?4:key==='para'?3:2;
      for(let j=1;j<count;j++)animal(1,baby*(1-.066*j),bx+(line?1:-1)*j*baby*2.04,bz-.19*j,line?-1.22:1.25,.22+j*.51,4);
    }
-   if(key==='para')animal(0,height*.79,-3.58,-2.5,-1.14,.74,2);
+   if(key==='para')animal(0,height*.88,0,0,0,.74,0);
    if(key==='maia'){
      for(let j=0;j<4;j++){
        const x=(j-1.5)*1.75,z=bz+.63*(j%2);
@@ -190,8 +162,8 @@ export async function crossing(root,load,spec){
      }
    }
  }
- const pool=key==='spino'?lagoon(root,level):null;
- if(pool)ticks.push(pool.step);
+ const pool=key==='spino'?lagoon(root):marsh?pond(root,marsh):null;
+ if(pool?.step)ticks.push(pool.step);
  let start;
  const reset=t=>{start=t};
  return {root,effect:pool?.sound??effect,reflect:pool?.reflect,arrive:reset,settle:reset,tick(t){for(const f of ticks)f(start==null?0:t-start)},

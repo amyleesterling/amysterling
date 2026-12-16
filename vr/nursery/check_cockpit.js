@@ -1,7 +1,8 @@
+import {stations} from './reserve.js?v=atlas1';
 // Exercise the real raycaster without requiring a headset or a WebGL context.
-// From the safari page console, run await import('./check_cockpit.js?v=ruler1').
+// From the safari page console, run await import('./check_cockpit.js?v=atlas1').
 import * as T from 'three';
-import {cockpit} from './cockpit.js?v=ruler1';
+import {cockpit} from './cockpit.js?v=atlas1';
 
 const V=(...v)=>new T.Vector3(...v);
 const equal=(actual,want)=>{
@@ -49,6 +50,19 @@ for(const keys of [main,extra]){
    trigger(h);equal(hits.length,1);equal(hits.pop(),keys[i]);
  }
 }
+// Station numbers on the actual park canvas share the ray space of
+// the dashboard, even while the Jeep is turned towards the animals.
+for(const [index,[x,y]] of stations.entries()){
+ const side=index%2,c=controller[side];
+ menu(['prevPin','nextPin','goPin','closeMap']);
+ dash.showMap(index,6);
+ const plane=consoleRoot.getObjectByName('Jeep route');
+ tick();
+ const pin=plane.localToWorld(V((x/100-.5)*1.75,(.5-y/100)*.875,0));
+ c.position.copy(pose.position).add(V(side?.19:-.18,-.31,-.18));
+ c.quaternion.setFromUnitVectors(V(0,0,-1),rig.worldToLocal(pin).sub(c.position).normalize());
+ tick();trigger(side);equal(hits.pop(),'station'+index);
+}
 menu(main);
 aim(.92,.75);
 hands[0].joints={'index-finger-tip':{visible:true},'thumb-tip':{visible:true}};
@@ -82,4 +96,4 @@ await new Promise(resolve=>setTimeout(resolve,1250));
 equal(exits,5);
 xr.isPresenting=false;xr.dispatchEvent({type:'sessionend'});tick();
 equal(panel.visible,false);equal(dash.reading,false);
-console.log('Passed both hands, both menus, pinch, tile borders, guide, loading, gaze, grips and exit.');
+console.log('Passed all station markers, both hands, both menus, pinch, tile borders, guide, loading, gaze, grips and exit.');

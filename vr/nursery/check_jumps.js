@@ -1,7 +1,7 @@
-// Run from the browser console on /vr/nursery/ with await import('./check_jumps.js?v=splash1').
+// Run from the browser console on /vr/nursery/ with await import('./check_jumps.js?v=atlas1').
 // Sample the actual GLB skeletons against the measured log and rock surfaces.
 import {Vector3} from 'three';
-import {build} from './families.js?v=splash1';
+import {build} from './families.js?v=atlas1';
 import {cycles,flights} from './leap.js';
 
 const scene=await build(3);

@@ -1,11 +1,12 @@
-import {standalone,modelPath} from './quality.js?v=quest1';
-import {largeGlade} from './clearing.js?v=browse1';
-import {route,roadZ,bearing} from './route.js?v=scale1';
-import {additions} from './floodplain.js?v=lagoon1';
+import {waterClear} from './basin.js?v=atlas1';
+import {standalone,modelPath} from './quality.js?v=atlas1';
+import {largeGlade} from './clearing.js?v=atlas1';
+import {route,stopZ,bearing} from './route.js?v=atlas1';
+import {additions} from './floodplain.js?v=atlas1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {C,V,TAU,group,rand,Garden,meshes,batch} from '../cretaceous/field.js';
-import {understory} from './understory.js?v=browse1';
+import {understory} from './understory.js?v=atlas1';
 import {crown} from '../cretaceous/botany.js?v=forest1';
 const {sin,cos,abs}=Math;
 
@@ -56,7 +57,16 @@ export function woodland(scene,floor,bank,tile,time){
  const needles=new T.MeshLambertMaterial({map:tile('assets/needles.webp'),alphaTest:.32,side:T.DoubleSide});
  const fronds=[crown(true,true),crown(false,true)];
  const green=breeze(new T.MeshStandardMaterial({vertexColors:true,roughness:.76,side:T.DoubleSide}),time);
- const plant=(name)=>loader.loadAsync(modelPath(name)+'.glb').then(m=>meshes(m.scene)).catch(e=>{console.warn(name,e);return []});
+ const plant=async name=>{
+   const path=modelPath(name);
+   try{
+     const model=await loader.loadAsync(path+'.glb').catch(error=>{
+       if(path===name)throw error;
+       return loader.loadAsync(name+'.glb');
+     });
+     return meshes(model.scene);
+   }catch(error){console.warn(name,error);return []}
+ };
  const rocks=plant('assets/rock_moss_set_01'),logs=plant('assets/dead_tree_trunk');
  const specimens=['buttress','magnolia','cycad'].map(name=>plant('assets/'+name).then(ms=>{
    for(const m of ms){
@@ -71,7 +81,7 @@ export function woodland(scene,floor,bank,tile,time){
  // Repeat the riverbank in short sections so distant plants can leave the draw list.
  for(let n=-1;n<=route.length;n++){
    const i=route[n]??n;
-   const z0=-26*n,far=group(scene),near=group(scene),close=group(scene);
+   const z0=stopZ(n),far=group(scene),near=group(scene),close=group(scene);
    zones.push({z:z0-5,far,near,close});
    const stems=[],canopy=[],trees=[],cycads=[],patches=[[],[],[],[]],stones=[],debris=[],roots=new Garden();
    const forest=(x,z,h,w)=>{
@@ -90,7 +100,7 @@ export function woodland(scene,floor,bank,tile,time){
      forest(x,z,rand(10,23),rand(.21,.72));
    }
    const fern=(x,z,s,j)=>!largeGlade(x,z,s*.45)&&patches[j%4].push([x,floor(x,z)-.022,z,s,rand(0,TAU),j%3?'#d5f59b':'#a5d689']);
-   const rock=(x,z,s)=>(s<.22||!largeGlade(x,z,s*.6))&&stones.push([x,floor(x,z)-.05*s,z,s,rand(0,TAU),'#b7be9a']);
+   const rock=(x,z,s)=>(s<.22&&!waterClear(x,z)||!largeGlade(x,z,s*.6))&&stones.push([x,floor(x,z)-.05*s,z,s,rand(0,TAU),'#b7be9a']);
    const palm=(x,z,s,tall)=>!largeGlade(x,z,s*1.75)&&(tall?trees:cycads).push([x,floor(x,z)-.035,z,[s,s*rand(.89,1.13),s],rand(0,TAU),rand()>.48?'#e3db9f':'#8ab899']);
    for(let j=0;j<6;j++){
      const z=z0+rand(-17,-13),x=rand(3.2,13.4);
@@ -128,7 +138,7 @@ export function woodland(scene,floor,bank,tile,time){
      if(x<2||x>14.2)continue;
      const y=floor(x,z);
      if(dry&&k%2===0)stones.push([x,y-.2,z,[rand(2,4),rand(1.4,5.6),2],rand(0,TAU),i===8?'#c57849':'#dbaf78']);
-     if(marsh)shoots(roots,x,y-.05,z,rand(.76,1.75));
+     if(marsh&&!waterClear(x,z,.3))shoots(roots,x,y-.05,z,rand(.76,1.75));
      if([11,13,17].includes(i)&&k%3===0)forest(x,z,rand(17,25),rand(.51,.77));
      if([6,12,16].includes(i)&&k%3===0)palm(x,z,rand(1.3,2.1),true);
    }
@@ -146,11 +156,12 @@ export function woodland(scene,floor,bank,tile,time){
    for(let j=0;j<76;j++){
      const z=z0+rand(-18,8),x=bank(z)-rand(.45,1.4);
      if(z<z0-2&&z>z0-14)continue;
-     if(j%7===0)shoots(roots,x,floor(x,z)-.05,z,rand(.37,1.15));
+     if(j%7===0&&!waterClear(x,z))shoots(roots,x,floor(x,z)-.05,z,rand(.37,1.15));
      if(j%5===0)rock(x,z,rand(.12,.6));
    }
    for(let j=0;j<98;j++){
      const x=rand(1.9,13),z=z0+rand(-18,8);
+     if(waterClear(x,z,.12))continue;
      if(j%8===0)rock(x,z,rand(.045,.19));
      for(let k=0;k<6;k++)roots.blade(V(x,-.006,z),rand(0,TAU),rand(.04,.15),rand(.02,.11),.035,.011,'#3a5122','#abc052',3);
    }
@@ -162,10 +173,36 @@ export function woodland(scene,floor,bank,tile,time){
        stones.push([x,-.21,z,[w,h,1.84],angle-bearing(i),'#d6ae81']);
      }
    }
+   if(i===7){
+     // Stagger trees on the spit, leaving a window for the morning sky.
+     // The water clearance is wide for randomly scattered trees above.
+     // Here every trunk is placed along the actual ridge of the bank.
+     for(const [x,h,w] of [[2.83,8,.24],[3.7,13,.37],[4.25,7,.27],[5.7,6,.19],[6.3,9,.28],[7.44,4.1,.19],
+       [10.81,4.3,.17],[11.8,6.5,.2],[12.7,12,.29],[13.3,8.85,.24],[14.5,15,.41],[15.15,7.6,.24]]){
+       const z=z0-18.61+.53*cos(x*.9)+.17*sin(x*7),y=floor(x,z);
+       stems.push([x,y+h*.5-.32,z,[w,h,w],x,'#867a65']);
+       canopy.push([x,y,z,[h*.25,h,h*.25],x,'#91a871']);
+     }
+     for(let j=0;j<42;j++){
+       const x=2.3+.32*j,z=z0-18.3+.69*sin(j*8.63)+.29*cos(x*.9);
+       const y=floor(x,z),s=1+.55*cos(j*1.8);
+       if(j%3===0)stones.push([x,y-.23,z+.46,[s*1.58,1.46*s,1.36],j,'#c6b891']);
+       if(j%4===0)trees.push([x,y-.32,z,1.1*s+.67,j,'#a4bb87']);
+       patches[j%4].push([x,y-.12,z+.19,2*s+.4,j,'#e7e393']);
+     }
+     // A rocky bar where the inlet meets the river.
+     for(let j=0;j<19;j++){
+       const z=z0-14.9+.67*j,x=14.92+.38*cos(j*3.59),y=floor(x,z);
+       const w=1.46+.67*cos(j*1.94);
+       stones.push([x,y-.21,z,[2*w,w*1.63,1.53*w],j,'#bcb399']);
+       if(j%3===1)cycads.push([x-.45,y-.1,z,w*.73,j,'#d4da9d']);
+     }
+   }
    // A belt of younger trees along the opposite shore breaks up the skyline.
    for(let j=0;j<11;j++){
      const z=z0-17+j*2.31;
      const x=bank(z)+15+1.1*cos(j*8),y=floor(x,z),h=7+3*sin(j*5);
+     if(waterClear(x,z,1.9))continue;
      stems.push([x,y+h*.5-.27,z,[.18,h,.18],j,'#857459']);
      canopy.push([x,y,z,[h*.29,h,h*.29],j,'#aec180']);
    }

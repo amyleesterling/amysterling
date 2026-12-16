@@ -1,21 +1,21 @@
-import {standalone,modelPath} from './quality.js?v=quest1';
+import {standalone,modelPath} from './quality.js?v=atlas1';
 import {wetEyes} from './eyes.js?v=scale1';
 import {footwork} from './footwork.js?v=roar1';
-import {familyLife} from './life.js?v=splash1';
-import {roadZ,bearing} from './route.js?v=scale1';
-import {additions} from './floodplain.js?v=lagoon1';
-import {crossing} from './crossing.js?v=splash1';
-import {raptors} from './raptors.js?v=browse1';
-import {duration,greeting} from './reunion.js?v=browse1';
+import {familyLife} from './life.js?v=atlas1';
+import {roadZ,bearing} from './route.js?v=atlas1';
+import {additions} from './floodplain.js?v=atlas1';
+import {crossing} from './crossing.js?v=atlas1';
+import {raptors} from './raptors.js?v=atlas1';
+import {duration,greeting} from './reunion.js?v=atlas1';
 import {gaitFor} from './legs.js?v=cobalt1';
-import {encounter,strides} from './arrival.js?v=browse1';
+import {encounter,strides} from './arrival.js?v=atlas1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=browse1';
+import {royal} from './royal.js?v=atlas1';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
-const load=async name=>{
+export const load=async name=>{
  const full=name+'.glb'+(name.endsWith('/brachio')?'?v=browse1':name.endsWith('/spino')?'?v=scale1':/(sorrel|pip|fern)$/.test(name)?'?v=fold2':/(amber|cobalt)$/.test(name)?'?v=roar1':/(dilo|theri)(kid)?$/.test(name)?'?v=wrist1':/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':'');
  const path=modelPath(name);
  const model=await (path===name?loader.loadAsync(full):loader.loadAsync(path+'.glb?v=quest1').catch(()=>loader.loadAsync(full)));

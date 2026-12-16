@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {steps} from './steps.js?v=browse1';
-import {remember} from './riverside.js?v=browse1';
+import {steps} from './steps.js?v=atlas1';
+import {remember} from './riverside.js?v=atlas1';
 
 // A speculative play bout. A smaller sibling watches from a separate
 // foreground lane. Only the two equally sized animals meet.

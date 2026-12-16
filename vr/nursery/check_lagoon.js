@@ -1,15 +1,17 @@
+import {lane} from './road.js?v=atlas1';
+import {floor} from './riverbed.js?v=atlas1';
 // Sample two circuits of the real family with the camera in the Jeep.
 // The adult should turn, pause and lean close without slipping or
 // swimming through the young. Ripples originate where each foot lands.
 import {Vector3} from 'three';
-import {build,stops} from './families.js?v=splash1';
-import {seatHeight} from './seating.js?v=lagoon1';
-import {roadZ} from './route.js?v=scale1';
-import {largeGlade} from './clearing.js?v=browse1';
+import {build,stops} from './families.js?v=atlas1';
+import {seatHeight} from './seating.js?v=atlas1';
+import {roadZ} from './route.js?v=atlas1';
+import {largeGlade} from './clearing.js?v=atlas1';
 
 const assert=(ok,s)=>{if(!ok)throw Error(s)};
 const scene=await build(15),{root}=scene,eye=new Vector3(0,seatHeight,roadZ(15));
-const pool=root.getObjectByName('Lagoon'),{wakes,reflecting}=pool.material.uniforms;
+const pool=root.getObjectByName('Lagoon'),{rings:wakes,reflecting}=pool.material.uniforms;
 const animals=root.children.filter(a=>a.getObjectByName('Skull'));
 const m=animals[0].getObjectByProperty('isSkinnedMesh',true),p=m.geometry.attributes.position;
 const hands=['LHand','RHand'].map(name=>animals[0].getObjectByName(name));
@@ -43,6 +45,8 @@ try{
    for(const [k,pad] of pads.entries()){
      const wave=wakes.value[k];
      pad.bone.getWorldPosition(v);
+     assert(v.x-lane(v.z)>3.9,'young swimmer in the Jeep lane at '+t);
+     assert(Math.abs(floor(v.x,v.z)-(-.424))<.018,'foot off the sandbar at '+t);
      if(!wave.z){
        pad.count++;
        assert(Math.hypot(v.x-wave.x,v.z-wave.y)<.001,'wake offset from foot');

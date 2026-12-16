@@ -1,7 +1,7 @@
 // Standalone displays supply their own lens and orientation. These helpers
 // frame the same world geometry for the desktop and phone cameras.
 import {MathUtils} from 'three';
-import {bearing} from './route.js?v=scale1';
+import {bearing} from './route.js?v=atlas1';
 export const seatHeight=1.93;
 export function lookHeight({key,adult}){
  return key==='micro'?1.8:key==='brachio'?5.03:key==='spino'?1.98:adult[0]*.43;

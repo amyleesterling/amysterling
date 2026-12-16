@@ -1,8 +1,8 @@
-// Run await import('./check_beach.js?v=splash1') from the safari console. Test the
+// Run await import('./check_beach.js?v=atlas1') from the safari console. Test the
 // lowest skinned vertices, including every turn, against the same sand
 // profile as the renderer. Tracking just the bone origins missed a dip
 // in the shelf under Amber's outside toe when she turned towards the sea.
-import {build} from './families.js?v=splash1';
+import {build} from './families.js?v=atlas1';
 import {sandHeight} from './coastground.js?v=roar1';
 import {Vector3} from 'three';
 

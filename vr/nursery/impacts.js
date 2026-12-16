@@ -1,5 +1,5 @@
 // Short, spatial sound effects for the tree, lagoon and dome greeting.
-// Reuse each buffer. Only the lagoon requires the water sounds.
+// Reuse each buffer. Water buffers are made lazily and shared by all the ponds.
 export function impacts(ctx){
  const sr=ctx.sampleRate;
  function make(length,parts){
@@ -49,6 +49,29 @@ export function impacts(ctx){
    }
    return buffer;
  }
+ // A bill comes through the surface, then a thinning stream falls
+ // back into the pool. Plan the secondary plips after the initial pour.
+ function pour(){
+   const buffer=ctx.createBuffer(1,Math.ceil(sr*2.04),sr);
+   const out=buffer.getChannelData(0);
+   let high=0,mid=0,low=0;
+   for(let j=0;j<out.length;j++){
+     const t=j/sr,noise=Math.random()*2-1;
+     high+=.46*(noise-high);mid+=.11*(high-mid);low+=.029*(mid-low);
+     const roll=(1-Math.exp(-t*38))*Math.exp(-t*3.35);
+     const fall=t<.18?0:Math.min(1,(t-.18)*6)*Math.exp(-(t-.29)*1.84);
+     out[j]=(.79*(mid-low)+.14*(high-mid))*roll+.22*(high-mid)*fall*(.8+.2*Math.sin(t*36));
+   }
+   for(let i=0;i<300;i++){
+     const t=.091+1.88*Math.random()**2.5;
+     const at=Math.floor(t*sr),hz=330*6**Math.random()*(1+.5*t);
+     for(let j=0;j<.03*sr;j++){
+       const u=j/sr;
+       out[at+j]+=.029*Math.sin(Math.PI*2*hz*u*(1+4*u))*Math.exp(-u*152-t*1.26);
+     }
+   }
+   return buffer;
+ }
  const sounds={
    // Initial thump, then fibres tearing at slightly different times.
    crack:make(.91,[
@@ -68,6 +91,7 @@ export function impacts(ctx){
  };
  return (kind,pan,rate=1)=>{
    if((kind==='patter'||kind==='wade')&&!sounds[kind])sounds[kind]=water(kind==='patter');
+   if(kind==='spill'&&!sounds[kind])sounds[kind]=pour();
    const source=ctx.createBufferSource();
    source.buffer=sounds[kind];source.playbackRate.value=rate;source.connect(pan);
    source.onended=()=>{source.disconnect();pan.disconnect()};

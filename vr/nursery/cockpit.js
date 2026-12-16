@@ -1,5 +1,6 @@
+import {drawPark,mapPick} from './reserve.js?v=atlas1';
 import * as T from 'three';
-import {drawRecord} from './fieldguide.js?v=ruler1';
+import {drawRecord} from './fieldguide.js?v=atlas1';
 
 // Coordinates shared by the printed labels, the raycaster and the dwell bar.
 // At 1.5 m each action is at least 23 x 17 cm. Even while loading the
@@ -26,7 +27,27 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
  bar.renderOrder=1012;bar.visible=false;stand.add(bar);bar.rotation.x=-tilt;
  const card=display(1100,1060,1.04);
  card.plane.position.set(-.36,.107,-1.49);card.plane.rotation.y=.21;
- const atlas=new Image();
+ const atlas=new Image(),parkImage=new Image();
+ let plan=null,station=-1,origin=-1;
+ function repaint(){
+   if(!plan||station<0)return;
+   drawPark(plan.ctx,parkImage,station,origin);
+   plan.tex.needsUpdate=true;
+ }
+ function showMap(index,here){
+   if(index>=0&&!plan){
+     plan=display(1600,800,1.75);
+     plan.plane.position.set(0,.012,-1.64);
+     plan.plane.name='Jeep route';
+     parkImage.onload=repaint;
+     parkImage.src='assets/park.webp';
+   }
+   if(!plan)return;
+   station=index;origin=here;
+   plan.plane.visible=index>=0;
+   card.plane.visible=!!info&&index<0;
+   repaint();
+ }
  let buttons=[],info=null,H=header,lights='',ending=false,exitFailed=false;
  let lookStart=null,gripTimer=0,previous=0,active=false;
  function guide(data){
@@ -35,7 +56,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
  function updateGuide(data){
    if(info?.id===data.id)return;
    info=data;
-   card.plane.visible=!!info;
+   card.plane.visible=!!info&&station<0;
    if(!info)return;
    if(!atlas.src)atlas.src='assets/profiles.webp?v=ruler1';
    drawRecord(card.ctx,info,atlas);card.tex.needsUpdate=true;
@@ -163,6 +184,12 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
    ray.ray.direction.copy(forward).transformDirection(c.matrixWorld);
    const hit=readPanel();
    if(hit)return hit;
+   if(station>=0){
+     const hit=ray.intersectObject(plan.plane,false)[0];
+     if(!hit)return {};
+     const index=mapPick(1000*hit.uv.x,500*(1-hit.uv.y));
+     return {key:index!=null?'station'+index:null,distance:hit.distance};
+   }
    if(info){
      const close=ray.intersectObject(card.plane,false)[0];
      return close?{key:'close',distance:close.distance}:{};
@@ -235,7 +262,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
      }
    });
    c.addEventListener('squeeze',()=>{
-     if(!pad.paired&&!ending){if(info)dismiss();else selectAction('cycle')}
+     if(!pad.paired&&!ending){if(station>=0)selectAction('closeMap');else if(info)dismiss();else selectAction('cycle')}
    });
    c.addEventListener('squeezeend',()=>{
      clearTimeout(gripTimer);pad.grip=pad.paired=false;
@@ -250,7 +277,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
  function resetConsole(){
    for(const pad of pads)reset(pad);
    active=turning=ending=exitFailed=panel.visible=bar.visible=false;
-   lights='';lookStart=null;dismiss();
+   lights='';lookStart=null;dismiss();showMap(-1);
  }
  xr.addEventListener('sessionend',resetConsole);
  xr.addEventListener('sessionstart',()=>{
@@ -261,7 +288,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
    });
  });
  return {
-   guide,dismiss,updateGuide,leave,get reading(){return !!info},
+   guide,dismiss,updateGuide,showMap,leave,get reading(){return !!info},
    set:layout,
    tick(now=performance.now()){
      panel.visible=xr.isPresenting;

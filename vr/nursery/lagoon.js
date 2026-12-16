@@ -1,5 +1,8 @@
+import * as T from 'three';
+import {water,metres} from './currents.js?v=atlas1';
+import {line} from './basin.js?v=atlas1';
 import {MathUtils} from 'three';
-import {steps} from './steps.js?v=browse1';
+import {steps} from './steps.js?v=atlas1';
 
 const ease=MathUtils.smoothstep;
 const shore=[.21,-1.65,-1.41],near=[-1.04,-.925,-.32];
@@ -48,4 +51,53 @@ export function investigate(t,actor,eye,point,turn){
   -.207*(ease(x,16.9,19.4)-ease(x,20.26,23.57));
  turn('Tail',0,sway(u),0);
  turn('TailTip',0,sway(u-.6),0);
+}
+
+export function lagoon(root){
+ const animals=root.children.filter(c=>c.getObjectByName('Skull'));
+ const world=metres(root),pool=water(root,world,15,animals);
+ pool.sheet.name='Lagoon';
+ const wakes=pool.sheet.material.uniforms.rings.value,pads=[],contacts=[],v=new T.Vector3();
+ for(const actor of animals){
+   const h=actor.children[0].scale.y*root.scale.y;
+   for(const side of ['L','R']){
+     const bone=actor.getObjectByName('Hind'+side+'Foot');
+     const center=bone.getWorldPosition(v).y-.419-.003*root.scale.y;
+     const wave=wakes[pads.length];
+     const voice={pos:new T.Vector3(),sound:actor.userData.young?'patter':'wade',rate:1};
+     pads.push({bone,h,center,wave,voice,peak:0});
+   }
+ }
+ let last=-1;
+ return {
+   reflect:pool.reflect,
+   sound(t,voices,atRiver){
+     if(!atRiver)for(const contact of contacts)voices.push(contact);
+   },
+   step(t){
+     const delta=t-last;
+     contacts.length=0;
+     pool.tick(t);
+     for(const pad of pads){
+       const {bone,h,center,wave}=pad;
+       if(delta<0||delta>.55){wave.z=5;pad.peak=0}
+       bone.getWorldPosition(v);
+       const rise=(v.y-center)/h;
+       pad.peak=Math.max(pad.peak,rise);
+       if(pad.peak>.007&&rise<.003){
+         const size=.042+.046*T.MathUtils.smoothstep(pad.peak,.007,.044);
+         wave.set(v.x,v.z,0,size*h);
+         // A footfall and its wave share one trigger. Anchor the sound
+         // at the surface, even when the ankle is below the water.
+         const {voice}=pad;
+         voice.pos.set(v.x,line,v.z);
+         voice.rate=1.09-size*1.35+.038*Math.sin(t*3.46);
+         contacts.push(voice);
+         pad.peak=0;
+       }
+     }
+     last=t;
+   },
+   dispose:pool.dispose
+ };
 }

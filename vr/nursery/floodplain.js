@@ -2,7 +2,7 @@
 const rows=[
  ['stego','Stegosaurus','United States',2.75,.89,9.6,97,'How many little plates can you see above the stream?','Stegosaurus had two staggered rows of plates. Blood vessels ran through the bone beneath their surface.'],
  ['anky','Ankylosaurus','North America',1.78,.69,8.8,84,'Find the tiny club at the end of the calf’s tail.','Bony plates called osteoderms grew in the skin. At the end of the tail, thick bones formed a heavy club.'],
- ['para','Parasaurolophus','North America',3.72,1.15,11.4,112,'Listen for a low call as the herd crosses.','Long hollow passages curved inside the crest. Air moving through them could have made a resonant sound.'],
+ ['para','Parasaurolophus','North America',3.72,1.15,11.4,112,'Watch the little ones splash at the edge of the pond. Listen as two adults lift their dripping bills and call to each other.','Long hollow passages curved inside the crest. Air moving through them could have made a resonant sound.'],
  ['dilo','Dilophosaurus','Arizona',2.13,.65,7.7,269,'Look for two thin crests just above the eyes.','Dilophosaurus lived early in the Jurassic. Its delicate crests may have helped other dinosaurs recognize it.'],
  ['psitta','Psittacosaurus','Asia',.83,.34,4.64,730,'See the youngsters slip behind a tree and peek out one at a time.','A fossil from China preserves a fan of long bristles along the top of the tail.'],
  ['pachy','Pachycephalosaurus','North America',1.13,.96,6.4,328,'A third dinosaur darts in. Can you see where the domes touch?','The dome of an adult skull could be more than 20 centimeters thick. Scientists still debate how it was used.'],

@@ -1,20 +1,25 @@
-import {lookHeight,seatHeight,seatYaw,fieldOfView} from './seating.js?v=lagoon1';
-import {standalone} from './quality.js?v=quest1';
-import {fieldGuide} from './fieldguide.js?v=ruler1';
+import {steer} from './road.js?v=atlas1';
+import {wayside} from './wayside.js?v=atlas1';
+import {locality} from './habitats.js?v=atlas1';
+import {atlas} from './atlas.js?v=atlas1';
+import {sailing,cruise,crossingTime} from './passage.js?v=atlas1';
+import {lookHeight,seatHeight,seatYaw,fieldOfView} from './seating.js?v=atlas1';
+import {standalone} from './quality.js?v=atlas1';
+import {fieldGuide} from './fieldguide.js?v=atlas1';
 import {record} from './records.js?v=ruler1';
-import {route,slot,roadZ} from './route.js?v=scale1';
+import {route,slot,roadZ,inletZ,seaward} from './route.js?v=atlas1';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=door1';
-import {valley,bank} from './valley.js?v=splash1';
-import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=browse1';
-import {chapters} from './tide.js?v=browse1';
-import {soundscape} from './sound.js?v=splash1';
+import {valley,bank} from './valley.js?v=atlas1';
+import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=atlas1';
+import {chapters} from './tide.js?v=atlas1';
+import {soundscape} from './sound.js?v=atlas1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=splash1';
-import {cockpit} from './cockpit.js?v=ruler1';
+import {build,stops,load} from './families.js?v=atlas1';
+import {cockpit} from './cockpit.js?v=atlas1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
@@ -26,7 +31,7 @@ catch(error){
  throw error;
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.12:1.5));
-const weather=valley(scene,renderer),car=createJeep(scene);
+const weather=valley(scene,renderer),car=createJeep(scene),markers=wayside(scene,stops);
 const ring=new T.Mesh(new T.RingGeometry(.17,.21,40),new T.MeshBasicMaterial({color:0xffdd84,side:T.DoubleSide}));
 ring.rotation.x=-Math.PI/2;scene.add(ring);
 const veil=new T.Mesh(new T.SphereGeometry(.23,16,10),new T.MeshBasicMaterial({color:0x071914,transparent:true,depthTest:false,side:T.BackSide,fog:false}));
@@ -54,7 +59,7 @@ const spec=()=>stops[i];
 // While driving, show the incoming record after passing the halfway point.
 // Failed loads and cancelled clicks never change the active field guide.
 function guideStop(){
- const id=trip?.approaching?trip.k:i;
+ const id=trip?.atSea?15:trip?.approaching?trip.k:i;
  return {id,spec:stops[id],approaching:id!==i};
 }
 const guide=fieldGuide($('header a'),guideStop);
@@ -62,7 +67,8 @@ function refreshGuide(){
  guide.refresh();
  if(dash.reading)dash.updateGuide(record(guideStop().id,guideStop().spec));
 }
-let invited=false;
+let invited=false,routePage=-1;
+const number=id=>String(slot(id)+1).padStart(2,'0');
 function get(k){
  return cache[k]??=build(k).then(obj=>{
    loaded[k]=obj;obj.root.visible=false;scene.add(obj.root);obj.root.updateMatrixWorld(true);return obj;
@@ -105,15 +111,37 @@ function sync(){
      if(!button.hidden)list.push([id,id==='jeep'&&coast?'Jeep':button.textContent]);
    }
    if(coast)list.push(['walk','Walk'],['call','Call'],['rest','Rest'],['swim','Swim'],['visit','Dad']);
-   list.push(['motion',instant?'Drive off':'Drive on'],['explore','Done']);
+   if(!coast)list.push(['motion',instant?'Drive off':'Drive on']);
+   list.push(['route','Map'],['explore','Done']);
  }else{
    list.push(['guide','Guide'],['sound',$('#sound').getAttribute('aria-pressed')==='true'?'Mute':'Sound'],['explore','Explore']);
    if(!$('#follow').hidden)list.push(['follow','Follow']);
    if(slot(i)>0)list.push(['back','Back']);
    list.push(['next',slot(i)===stops.length-1?'Restart':'Next']);
  }
- $('#next').disabled=busy;
- dash.set(busy?$('aside').textContent:title,busy?[]:list);
+ if(trip){
+   $('#next').textContent=trip.skipping?'Arriving…':'Skip drive →';
+   const shown=trip.approaching?trip.k:i;
+   $('small').textContent='Stop '+number(shown)+' / '+stops.length+'  ·  '+stops[shown].place;
+   $('h1').textContent=stops[shown].title;
+   $('#tip').textContent='Jeep route  ·  Destination '+number(trip.goal)+'  ·  '+stops[trip.goal].title;
+   if(trip.atSea){
+     $('small').textContent='Coastal drive  ·  North Africa';
+     $('h1').textContent='Spinosaurus';
+     $('#tip').textContent='Look for the smaller sail close to shore';
+     status();
+   }
+ }
+ $('#next').disabled=busy&&(!trip||trip.skipping);
+ if(!busy&&routePage>=0&&xr()){
+   const k=route[routePage];
+   dash.showMap(routePage,slot(i));
+   dash.set(number(k)+'  ·  '+stops[k].title+'  ·  '+locality(k).habitat,[
+     ['prevPin','←'],['nextPin','→'],['goPin',k===i?'Here':instant?'Visit':'Drive'],['closeMap','Done']]);
+   return;
+ }
+ dash.showMap(-1);
+ dash.set(trip?.atSea?'Spinosaurus   ·   Coastal drive':busy?$('aside').textContent:title,busy?(trip&&!trip.skipping?[['next','Skip drive']]:[]):list);
 }
 // Give the calf room on the left without pulling back from the adult.
 // For the very low chicks, use the passenger sightline over the open
@@ -154,7 +182,7 @@ function place(mode,point){
  const local=(x,y,z)=>root.localToWorld(V(x,y,z));
  const [h,x,z]=young;
  car.visible=mode==='jeep'||mode==='trail';
- car.position.set(cabinOffset(i),0,roadZ(i));car.rotation.y=0;
+ car.position.set(cabinOffset(i),0,roadZ(i));car.rotation.set(0,0,0);
  target=local(0,lookHeight(spec()),0);
  if(mode==='jeep')rig.position.set(0,seatHeight,car.position.z);
  if(mode==='baby'){
@@ -249,6 +277,9 @@ function jump(mode,p){
  }
 }
 function arrive(k){
+ const continuing=trip&&!trip.skipping&&trip.goal!==k;
+ const goal=trip?.goal,heading=rig.rotation.y;
+ trip?.bay?.dispose();
  invited=false;i=k;trip=null;busy=false;crack=Infinity;loaded[i].arrive(t);
  car.position.z=roadZ(i);
  loaded.forEach((o,j)=>o.root.visible=j===i);
@@ -272,30 +303,59 @@ function arrive(k){
    }
    delete loaded[j];delete cache[j];
  });
-
+ if(continuing){
+   if(xr())rig.rotation.y=heading;
+   travel(goal,true);
+ }
 }
-async function travel(k){
- if(!Number.isInteger(k)||k<0||busy||fade)return;
+// The map keeps a destination, not a teleport point. Only one pair of
+// families needs to be on screen at once, even on the full park drive.
+function nextLeg(from,to){
+ return route[slot(from)+Math.sign(slot(to)-slot(from))];
+}
+function roadMessage(){
+ return 'Driving to '+number(trip.goal)+' · '+stops[trip.goal].title;
+}
+async function travel(goal,rolling=false,restart=false){
+ if(!stops[goal]||i===goal||busy||fade)return;
  busy=true;window.speechSynthesis?.cancel();
+ const drive=!instant&&!restart,k=drive?nextLeg(i,goal):goal;
  status('Finding '+stops[k].title+'…');sync();
  try{
-   await get(k);
-   // Next and Back both follow the road. The stop picker can still
-   // take a visitor directly across several habitats in one fade.
-   const drive=!instant&&Math.abs(slot(k)-slot(i))===1;
+   // Fetch both families on the ocean stretch in parallel and clean up
+   // the swimmers if the destination itself failed to load.
+   const [atStop,water]=await Promise.allSettled([get(k),
+     drive&&seaward(i,k)?sailing(load,weather.ocean):null]);
+   const bay=water.value;
+   if(atStop.status==='rejected'){bay?.dispose();throw atStop.reason}
    function start(){
      if(!drive)return arrive(k);
-     status('Driving to '+stops[k].title+'…');
      if(view!=='jeep')place('jeep');else clearZoom();
      loaded[k].settle();loaded[k].root.visible=true;
-     sync();
+     if(bay)scene.add(bay.root);
      const {distance}=stops[k],scale=loaded[k].root.scale.y;
      const endPitch=Math.atan2(lookHeight(stops[k])*scale-seatHeight,distance)-.044;
-     trip={start:t,k,pitch,yaw:rig.rotation.y,endPitch};
+     const yaw=Math.atan2(Math.sin(rig.rotation.y),Math.cos(rig.rotation.y));
+     trip={start:t,k,goal,rolling,pitch,yaw,endPitch,bay,seconds:bay?crossingTime:5.6};
+     status(roadMessage());sync();
    }
    if(drive&&view==='jeep')start();else blink(start);
  }catch(e){
    console.error(e);busy=false;status('Connection lost. Try again.');sync();
+ }
+}
+async function skipDrive(){
+ if(!trip||trip.skipping||fade)return;
+ const {goal}=trip;
+ trip.skipping=true;
+ status('Finding '+stops[goal].title+'…');sync();
+ try{
+   await get(goal);
+   blink(()=>arrive(goal));
+ }catch(e){
+   console.error(e);
+   // The next visible stop is already available, even offline.
+   blink(()=>{arrive(trip.k);status('Connection lost. Stopped at '+spec().title+'.')});
  }
 }
 function landing(ray){
@@ -344,7 +404,13 @@ function firstSound(e){
 }
 for(const event of ['click','pointerup','keydown'])window.addEventListener(event,firstSound,true);
 const menu=$('#expedition');
-const actions={guide:()=>dash.guide(record(i,spec())),explore:()=>{
+const actions={
+ route:()=>{if(!busy){routePage=slot(i);sync()}},
+ closeMap:()=>{routePage=-1;sync()},
+ prevPin:()=>{routePage=(routePage+route.length-1)%route.length;sync()},
+ nextPin:()=>{routePage=(routePage+1)%route.length;sync()},
+ goPin:()=>{const k=route[routePage];actions.closeMap();travel(k)},
+ guide:()=>dash.guide(record(i,spec())),explore:()=>{
  if(xr()){exploring=!exploring;sync()}
  else menu.showModal();
 },follow:()=>jump(instant?'river':'trail'),chirp:()=>{if(!busy)loaded[i]?.chirp(t)},sound:()=>{
@@ -354,7 +420,11 @@ const actions={guide:()=>dash.guide(record(i,spec())),explore:()=>{
      $('#sound').setAttribute('aria-pressed',String(active));
      $('#sound').title=active?'Mute sound':'Turn on sound';sync();
    }catch{$('#sound').title='Audio unavailable'}
- },next:()=>travel(route[(slot(i)+1)%route.length]),back:()=>travel(route[slot(i)-1]),motion:switchDrive,
+ },next:()=>{
+   if(trip)return skipDrive();
+   if(slot(i)===route.length-1)return travel(route[0],false,true);
+   travel(route[slot(i)+1]);
+ },back:()=>travel(route[slot(i)-1]),motion:switchDrive,
  cycle:()=>jump(view==='jeep'?'baby':view==='baby'?'side':'jeep')};
 for(const id of ['jeep','baby','side','river','hatch','walk'])actions[id]=()=>jump(id);
 // Keep both pads in frame while Cobalt crosses the sand. The tripod stays
@@ -388,6 +458,9 @@ for(const key of Object.keys(chapters))actions[key]=()=>{
  if(!busy&&!fade&&coast){if(xr())blink(()=>replay(key));else replay(key)}
 };
 const dash=cockpit(renderer,rig,key=>{
+ if(key.startsWith('station')&&routePage>=0){
+   routePage=Number(key.slice(7));sync();return;
+ }
  if(exploring&&key!=='explore'&&key!=='motion'){exploring=false;sync()}
  actions[key]();
 },landing,p=>jump('ground',p));
@@ -452,7 +525,7 @@ renderer.xr.addEventListener('sessionstart',()=>{
  if(!busy&&view==='ground')rig.position.y=Math.max(1.1,rig.position.y);
  sync();
 });
-renderer.xr.addEventListener('sessionend',()=>{exploring=false;sync();audio.setVisible(onscreen)});
+renderer.xr.addEventListener('sessionend',()=>{routePage=-1;exploring=false;sync();audio.setVisible(onscreen)});
 headset(renderer,()=>{resize();if(!busy)place(view==='jeep'?'jeep':'side')},()=>slot(i)+1);
 let onscreen=true;
 new IntersectionObserver(([entry])=>{onscreen=entry.isIntersecting;audio.setVisible(onscreen||xr())}).observe(canvas);
@@ -479,16 +552,44 @@ renderer.setAnimationLoop(()=>{
    veil.material.opacity=Math.max(0,1-Math.abs(2*u-1));
  }
  veil.visible=!!fade;
- if(trip){
-   const u=Math.min(1,(t-trip.start)/5.6),f=smooth(u),bend=Math.sin(Math.PI*u)**2;
+ if(trip&&!trip.skipping){
+   const u=Math.min(1,(t-trip.start)/trip.seconds),bend=Math.sin(Math.PI*u)**2;
+   const bay=trip.bay;
+   // Match the end and start velocities at a through stop. The middle
+   // of the estuary stretch remains slow enough to see the smaller sail.
+   const p=smooth(u)+.28*u*(1-u)*((trip.rolling?1-u:0)-(trip.goal!==trip.k?u:0));
+   const f=bay?cruise(p):p;
+   if(!trip.fetched&&trip.goal!==trip.k&&!standalone&&!xr()&&u>.48){
+     trip.fetched=true;
+     get(nextLeg(trip.k,trip.goal)).catch(()=>{});
+   }
+   // Give the swimmers the middle of the drive while keeping both
+   // families out of the draw list when the headland hides them.
+   if(bay){
+     bay.tick(t-trip.start,i===7);
+     bay.root.visible=u>.09&&u<.91;
+     loaded[i].root.visible=u<.36;
+     loaded[trip.k].root.visible=u>.64;
+     const atSea=!!bay.swimmers&&u>.31&&u<.8;
+     if(atSea!==!!trip.atSea){
+       trip.atSea=atSea;
+       if(!atSea)status(roadMessage());
+       sync();refreshGuide();
+     }
+   }
    rig.position.z=car.position.z=mix(roadZ(i),roadZ(trip.k),f);
-   car.position.x=mix(cabinOffset(i),cabinOffset(trip.k),f);
+   const look=steer(rig,car,rig.position.z,mix(cabinOffset(i),cabinOffset(trip.k),f),bend);
    if(!xr()){
      // A small suspension movement is confined to the visible hood.
      // Keep the seat steady, particularly in a headset.
-     car.position.y=.021*bend*Math.sin(rig.position.z*2.27);
-     rig.rotation.y=mix(trip.yaw,jeepYaw(trip.k),f)*(1-bend);
+     rig.rotation.y=mix(mix(trip.yaw,jeepYaw(trip.k),f),look,bend);
      pitch=mix(mix(trip.pitch,trip.endPitch,f),-.12,bend);
+     if(bay){
+       const near=smooth(u,.22,.465)-smooth(u,.69,.925);
+       const aim=inletZ+(i===7?-1:1)*(.405*(t-trip.start-10)+1.15);
+       rig.rotation.y=mix(rig.rotation.y,-Math.atan2(11.7,rig.position.z-aim),near);
+       pitch=mix(pitch,-.073,near);
+     }
      // Ease into the higher view of the long neck as the Jeep turns.
      // Compute both limits with the current aspect if a phone rotates.
      const from=fieldOfView(spec().key,camera.aspect,true);
@@ -498,14 +599,15 @@ renderer.setAnimationLoop(()=>{
        camera.updateProjectionMatrix();
      }
    }
-   if(u>=.5&&u<1&&!trip.approaching){trip.approaching=true;refreshGuide()}
+   if(u>=(bay?.765:.5)&&u<1&&!trip.approaching){trip.approaching=true;sync();refreshGuide()}
    if(u===1)arrive(trip.k);
  }
  if(coast&&(view==='trail'||view==='walk'))rideAlong();
  onFoot(dt);
  if(!xr()){camera.position.set(0,0,0);camera.rotation.set(pitch,0,0)}
  veil.position.copy(camera.position);
- weather(t,rig.position.x,rig.position.z,view==='jeep'?null:target,trip?trip.k:i,view==='river'&&!coast);
+ markers(t,rig.position.x,rig.position.z);
+ weather(t,rig.position.x,rig.position.z,view==='jeep'?null:target,trip?.bay&&trip.bay.root.visible?18:trip?trip.k:i,view==='river'&&!coast);
  loaded.forEach(o=>{if(o.root.visible)o.tick(t,dt,t-crack,rig.position)});
  if(i===3&&!coast&&!busy&&!invited&&view!=='hatch'&&loaded[3]?.leaving){
    invited=true;sync();
@@ -550,23 +652,14 @@ renderer.setAnimationLoop(()=>{
  const p=dash.tick()??(!xr()&&hover);
  ring.visible=!!p&&!busy&&!fade;if(p)ring.position.copy(p);
  audio.tick(xr()?renderer.xr.getCamera():camera,i,bank,coast?loaded[3].sound:null,i===4?loaded[i]?.cycle:null,busy?null:loaded[i]?.voices,
-   trip?4*smooth((t-trip.start)/5.6)*(1-smooth((t-trip.start)/5.6)):
+   trip?4*smooth((t-trip.start)/trip.seconds)*(1-smooth((t-trip.start)/trip.seconds)):
    view==='trail'?.54*(smooth(t-began,.55,2.4)-smooth(t-began,15.8,trailSeconds)):0);
  loaded[i]?.reflect?.(renderer,camera,!busy&&!trip&&view!=='river');
+ if(trip?.bay?.root.visible)trip.bay.reflect(renderer,camera);
  renderer.render(scene,camera);
 });
-const picker=$('#stops');
-route.forEach((k,n)=>{
- const {title}=stops[k];
- const btn=document.createElement('button');
- btn.textContent=String(n+1).padStart(2,'0')+'   '+title;
- btn.onclick=()=>{picker.close();if(i!==k)travel(k)};
- $('#stops div').append(btn);
-});
-$('#choose').onclick=()=>{
- [...picker.querySelectorAll('div button')].forEach((btn,k)=>btn.setAttribute('aria-pressed',route[k]===i));
- picker.showModal();
-};
+const openMap=atlas($('#stops'),stops,id=>{if(i!==id)travel(id)},null,()=>!instant);
+$('#choose').onclick=()=>openMap(i,false,$('#explore'));
 sync();
 const requested=Number(query.get('stop'));
 const first=route[Number.isInteger(requested)&&requested>=1&&requested<=route.length?requested-1:0];
@@ -578,6 +671,7 @@ get(first).then(async o=>{
    await Promise.race([o.prepareCoast(),new Promise(resolve=>setTimeout(resolve,4200))]);
  }
  arrive(first);
+ if(query.has('map'))openMap(i,query.get('map')==='fossils',$('#explore'));
  if(view==='side')place('side');
  if(first!==3&&view==='river')place('river');
  if(first>=5&&query.get('view')==='baby')place('baby');

@@ -1,9 +1,12 @@
-import {roadZ} from './route.js?v=scale1';
+import {clearance} from './road.js?v=atlas1';
+import {waterClear} from './basin.js?v=atlas1';
+import {roadZ} from './route.js?v=atlas1';
 
 // Horizontal envelope of Amber's nose, hips and tail over the approach,
 // invitation and idle turns. Apply globally, including neighboring zones.
 // Heights below 20 cm are fine ground cover. Reserve extra width for fronds.
 export function largeGlade(x,z,margin=0){
+ if(waterClear(x,z,margin)||clearance(x,z,margin))return true;
  // Project the Brachiosaurus and calf onto the ground in metres.
  // Her tail passes over the bank and her head sweeps across the other
  // side of the clearing. Apply the clearance to neighbouring cells too.

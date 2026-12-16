@@ -6,6 +6,14 @@ Start in [the Jeep](https://amysterling.org/vr/nursery/) or [visit Cobalt on the
 
 Keep it gentle and close to the animals. The adults should tower above the Jeep. Babies have soft down, expressive faces, correct limbs and grounded feet. Give them things to do, like nuzzling, chasing a dragonfly, exploring shells or following their parent. No predation. Colors and family behavior are artistic interpretations. Keep fossil claims separate. Inspect the moving models from both sides and at phone size.
 
+## Park route and maps
+
+[Open the Jeep route](https://amysterling.org/vr/nursery/?map=1) or [show fossil sites](https://amysterling.org/vr/nursery/?map=fossils). In Explore choose Habitat map. Tap a marker and then the destination button. The park is an illustrated zoo layout. The second layer uses present-day geography and representative fossil finds. Separate Jurassic animals keep their actual periods. The maps share the same selection, habitat and period filters. In a headset choose Explore, Map, then point or use the arrow pads. Select Drive or Visit to confirm.
+
+[habitats.js](habitats.js) links [records.js](records.js) to the two layers in [atlas.js](atlas.js). Marker positions in [reserve.js](reserve.js) serve the kiosk and WebXR dashboard. The terrain layer uses public domain Natural Earth 1:50m land and shaded relief. The park background is original illustrated art. [plates.js](plates.js) renders profile views from the character models. [road.js](road.js) provides the signed road offset, clearance, heading and bridge elevation in metres. [wayside.js](wayside.js) builds the numbered signs, channel and bridge. Ride the full road by choosing a distant stop. Skip drive goes to the chosen destination. A quick link such as `?stop=12` opens that stop directly.
+
+Between 8 and 9, [passage.js](passage.js) inserts an 18.5 second tidal channel. The field guide follows the swimming pair in both directions. [basin.js](basin.js) defines the submerged ground and water clearance. [currents.js](currents.js) shares a baked wave spectrum from [currents.py](currents.py) between the stream, ponds and coast. [pond.js](pond.js) samples the final animated contact points after the neck gestures. [spill.js](spill.js) owns falling water and splashes. [marsh.js](marsh.js) times the family. The surface is an artistic real-time simulation with limited reflection passes. In a headset and on coarse pointer devices, the sky and wave shading run without an additional mirror camera.
+
 ## Where to look first
 
 | Stop | Encounter | Check |
@@ -17,6 +25,7 @@ Keep it gentle and close to the animals. The adults should tower above the Jeep.
 | [5](https://amysterling.org/vr/nursery/?stop=5&view=chicks) | Velociraptor | Watch Pip fold and stretch his wings. At about five seconds Sorrel bounds behind the chicks. |
 | [6](https://amysterling.org/vr/nursery/?stop=6&view=river) | Corythoraptor | Wait six seconds for the mother and chick at the water. Tap River to replay. |
 | [7](https://amysterling.org/vr/nursery/?stop=7) | Ankylosaurus | The tail meets a dead tree at 5.2 seconds. Listen for the crack, then the separate sound as the trunk lands. Both calves imitate the swing. |
+| [8](https://amysterling.org/vr/nursery/?stop=8) | Parasaurolophus | The three youngsters play at the waterline. At about four and six seconds, the two adults lift their bills with droplets, calls and ripples. Choose Next to follow two Spinosaurs along the coast before arriving at stop 9. |
 | [9](https://amysterling.org/vr/nursery/?stop=9) | Dilophosaurus | See the dragonfly land on the parent's hand. |
 | [10](https://amysterling.org/vr/nursery/?stop=10) | Psittacosaurus | From the Jeep, look for the first beak at about eight seconds. The others peer around the trunk in turn before the family regroups. |
 | [11](https://amysterling.org/vr/nursery/?stop=11) | Pachycephalosaurus | The visitor comes from the right. The adults bump domes at 6.4 seconds, spring back and part ways. The smaller youngster watches. |
@@ -39,7 +48,7 @@ Run these modules individually from the safari console after changing the scene.
 
 - `await import('./check_giants.js')` samples the skinned heads across ten screen shapes and checks calf clearance.
 - `await import('./check_browse.js')` follows the heads, tails, neck joints and planted feet through two 30-second visits.
-- `await import('./check_lagoon.js')` follows the feet and snout for 54 seconds. [wetland.js](wetland.js) triggers a ripple and sound at each landing. [impacts.js](impacts.js) supplies the adult’s deeper splash and the shorter patter of the young. Check the river detour for stray sounds. The lagoon shares the sky and riverbed maps. Only a desktop camera outside XR renders the three animal reflections.
+- `await import('./check_lagoon.js')` follows the feet and snout for 54 seconds. [lagoon.js](lagoon.js) triggers a ripple and sound at each landing. [impacts.js](impacts.js) supplies the adult’s deeper splash and the shorter patter of the young. Check the river detour for stray sounds. The lagoon shares the sky and riverbed maps. Only a desktop camera outside XR renders the three animal reflections.
 - `await import('./check_woods.js')` tests club contact, break and landing sounds, then sightlines from the Jeep past the hiding tree.
 - `await import('./check_domes.js')` checks both crowns, the visitor's footfalls and the smaller animal's distance. [domes.js](domes.js) stages an imagined interaction. Keep the uncertainty about fossil evidence in the field guide.
 

@@ -1,16 +1,17 @@
-import {investigate} from './lagoon.js?v=browse1';
-import {glance} from './browsing.js?v=browse1';
-import {curiosity} from './peek.js?v=browse1';
+import {drink} from './marsh.js?v=atlas1';
+import {investigate} from './lagoon.js?v=atlas1';
+import {glance} from './browsing.js?v=atlas1';
+import {curiosity} from './peek.js?v=atlas1';
 import {swing} from './timber.js?v=scale1';
 import {perch} from './perch.js';
-import {riverside} from './riverside.js?v=browse1';
+import {riverside} from './riverside.js?v=atlas1';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
 
 const {sin,cos,max}=Math;
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
 const pulse=(t,width=1)=>ease(t/(width*.28))*ease((width-t)/(width*.33));
-const periods=[9,8,14,12,8,20,16,17.5,9.5,24,24,15,13,12.5,12.5,13.5,7.5,10];
+const periods=[9,8,14,12,8,20,16,24,9.5,24,24,15,13,12.5,12.5,13.5,7.5,10];
 const cues=[
  'Watch the little crest bow and wait for a reply.',
  'Who spots the dragonfly first?',
@@ -19,7 +20,7 @@ const cues=[
  'Watch Pip fold his wings and Sorrel leap over the clearing.',
  'Watch the little swimmers trade splashes.',
  'Watch the tail club. Can the calves copy that swing?',
- 'Listen for a high call and a deep echo.',
+ 'Watch the little ones splash. Who lifts a dripping bill first?',
  'Watch for a dragonfly landing on those long fingers.',
  'Which little beak peeks around the tree first?',
  'Watch a visitor race in for a playful headbutt.',
@@ -81,7 +82,7 @@ export function familyLife(scene,i){
      const a=pulse(beat,1.35),b=pulse(beat-2.5,1.6);
      // Look across at a moving playmate, not a fixed point on the stage.
      // sin(bearing) lets a head return smoothly as the target passes behind.
-     if(j===0&&i>=5&&i!==10&&i!==11&&i!==15&&i!==17){
+     if(j===0&&i>=5&&i!==7&&i!==10&&i!==11&&i!==15&&i!==17){
        const partner=cast[2]?.userData.young&&i!==12?cast[2]:cast[1];
        cast[1].getWorldPosition(point);
        if(partner!==cast[1])point.lerp(partner.getWorldPosition(axis),.5+.5*sin(age*.88));
@@ -110,8 +111,10 @@ export function familyLife(scene,i){
            note+=4.96;break;
          }
          case 7:{
-           const song=pulse(beat-12.6,2.75);
-           pitch=-.34*song;roll=.08*song*sin(8*beat);note+=12.6;break;
+           if(!ford.active||actor!==ford.lead)drink(age,j,kid,turn);
+           note=kid?9.43+.375*j:j===0?11.06:13.11;
+           const song=pulse(cycle-note+.17,2.04);
+           pitch=-.29*song;roll=.08*song*sin(8*beat);break;
          }
          case 8:{
            const hold=ford.active?0:perchGame.reach(age,turn,kid);
@@ -156,7 +159,19 @@ export function familyLife(scene,i){
          }
          case 14:{
            const dip=cycle-(kid?8.75:7);
-           pitch=.53*pulse(dip,1.84);roll=.23*sin(19*dip)*pulse(dip-1.73,1.26);
+           const down=pulse(dip,2.11);
+           if(!ford.active){
+             // Hinge at the hip as well as curving the neck, so the
+             // tip of the bill can actually meet the surface.
+             const lean=(kid?.266:.464)*down;
+             turn('Pelvis',lean,0,0);
+             turn('Tail',-.81*lean,0,0);
+             for(const side of ['L','R']){
+               turn('Hind'+side+'Thigh',-lean,0,0);
+               turn(side+'Arm',-.83*lean,0,0);
+             }
+           }
+           pitch=(kid?.98:1.04)*down;roll=.23*sin(19*dip)*pulse(dip-1.73,1.26);
            note=kid?10.6:8.85;break;
          }
          case 15:

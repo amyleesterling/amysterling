@@ -14,10 +14,19 @@ const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);
 await simplify.ready;
 await mkdir(join(assets,'mobile'),{recursive:true});
 const budgets={amber:25700,cobalt:25600,pepper:12300,cinnamon:12300,honey:8450,
- dead_tree_trunk:2470,rock_moss_set_01:440};
+ dead_tree_trunk:2470,rock_moss_set_01:440,
+ buttress:3200,magnolia:4600,cycad:5300,field_fern:510,
+ maia:13600,maiakid:3490,therikid:8500,theri:14600,micro:11000,microkid:8200,
+ pachy:12900,pachykid:8400,runner:14500,stripe:9200,crest:14600,chick:8900,
+ sinokid:6200,sorrel:15400,fern:8400,pip:8300,psitta:12900,
+ para:14700,parakid:8200,spino:15800,spinokid:9100,deino:14700,deinokid:8200,
+ stego:14700,stegokid:8300,brachio:15900,brachiokid:8100,anky:15100,ankykid:8400,
+ frill:17100,calf:8800,sino:8600,psittakid:6400,dilo:14400,dilokid:7800};
 for(const [name,budget] of Object.entries(budgets)){
+ if(process.argv.length>3&&!process.argv.slice(3).includes(name))continue;
  const rig=!!irises[name],adult=name==='amber'||name==='cobalt';
- const doc=await io.read(join(assets,rig?'rigs':'',name+'.glb'));
+ const path=name==='field_fern'?join(assets,'../../cretaceous/assets/fern.glb'):join(assets,rig?'rigs':'',name+'.glb');
+ const doc=await io.read(path);
  const root=doc.getRoot(),bones=root.listSkins()[0]?.listJoints().map(n=>n.getName());
  const color=root.listMaterials().map(m=>m.getBaseColorTexture());
  for(const tex of root.listTextures()){
@@ -35,16 +44,21 @@ for(const [name,budget] of Object.entries(budgets)){
    const locks=new Uint8Array(count);
    // Surface normals, UVs and the actual influence of every moving joint.
    // Never interpolate joint indices or merge the two edges of a lip.
-   const features=5+(bones?.length??0);
+   // meshoptimizer accepts 32 attributes. For the long-necked
+   // adult, adjacent vertebrae share a cost channel only. All
+   // original joint IDs and weights survive on every chosen vertex.
+   const tags=(bones??[]).map(n=>bones.length>27&&/^Cervical/.test(n)?'cervical':n);
+   const jointIndex=tags.map(n=>[...new Set(tags)].indexOf(n));
+   const features=5+new Set(tags).size;
    const a=new Float32Array(features*count);
-   const weights=[.006,.006,.006,.135,.135,...(bones??[]).map(()=>.022)];
+   const weights=[.006,.006,.006,.135,.135,...Array(features-5).fill(.022)];
    const jaw=bones?.indexOf('Jaw'),edges=new Map();
    for(let i=0;i<count;i++){
      const off=i*features;
      for(let k=0;k<3;k++)a[off+k]=n[i*3+k];
      a[off+3]=uv[2*i];a[off+4]=uv[2*i+1];
      if(!bones)continue;
-     for(let k=4*i;k<4*i+4;k++)if(w[k])a[off+5+joints[k]]=w[k];
+     for(let k=4*i;k<4*i+4;k++)if(w[k])a[off+5+jointIndex[joints[k]]]+=w[k];
      const [x,y,z]=p.subarray(i*3,i*3+3);
      const eyes=irises[name];
      if([0,5].some(k=>Math.hypot(x-eyes[k],y-eyes[k+1],z-eyes[k+2])<.041))locks[i]=1;
@@ -58,6 +72,7 @@ for(const [name,budget] of Object.entries(budgets)){
    }
    const [next]=simplify.simplifyWithAttributes(indices,p,3,a,features,weights,locks,
      Math.min(indices.length,budget*3),rig?.032:.065,['Permissive','RegularizeLight']);
+   if(prim.listTargets().length)throw Error('Morph targets require separate remapping for '+name);
    const [remap,size]=simplify.compactMesh(next);
    if(!size)throw Error('Empty mesh '+name);
    initial+=indices.length/3;total+=next.length/3;
@@ -83,6 +98,6 @@ for(const [name,budget] of Object.entries(budgets)){
  console.log(name,initial,'→',total);
  await io.write(join(assets,'mobile',name+'.glb'),doc);
 }
-for(const id of ['coast_Diffuse','coast_nor_gl']){
+if(process.argv.length<=3)for(const id of ['coast_Diffuse','coast_nor_gl']){
  await sharp(join(assets,id+'.webp')).resize(1024).webp({quality:90}).toFile(join(assets,'mobile',id+'.webp'));
 }
