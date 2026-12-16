@@ -50,28 +50,33 @@ export function daylight(scene,garden=false){
    }`,fragmentShader:`varying vec3 ray;uniform sampler2D vista;uniform float enclosed;
    void main(){
      vec3 d=normalize(ray);
-     // The painting has daylight on its left edge and blue on the right.
-     // Give the rear half its own projection and crossfade at the shoulders.
-     // Both atan seams lie completely outside their visible sectors.
-     float latitude=asin(clamp(d.y,-1.,1.));
-     float v=clamp(.487+latitude*.635,.487,.99);
-     float side=smoothstep(-.67,-.356,d.z);
-     vec3 photo=vec3(0.);
-     if(side<1.){
-        float u=.516+.391*atan(d.x,-d.z);
-        photo=texture2D(vista,vec2(clamp(u,.018,.982),v)).rgb;
-     }
-     if(side>0.){
-        float rear=abs(d.x)+abs(d.z)<.0001?0.:atan(d.x,d.z);
-        float backU=.675+.128*rear;
-        float backV=clamp(.512+latitude*.413+.034*d.x,.484,.985);
-        photo=mix(photo,texture2D(vista,vec2(clamp(backU,.08,.978),backV)).rgb,side);
-     }
      vec3 top=mix(vec3(.46,.58,.81),vec3(.11,.29,.52),max(0.,d.y));
-     vec3 sky=mix(photo,top,smoothstep(.38,.55,d.y));
-     sky=mix(vec3(1.,.84,.61),sky,smoothstep(-.035,.14,d.y));
+     vec3 sky=top;
+     // Above the photographic band the gradient already has full weight.
+     // Avoid undefined polar texture derivatives when looking straight up.
+     if(d.y<.55){
+       // The painting has daylight on its left edge and blue on the right.
+       // Give the rear half its own projection and crossfade at the shoulders.
+       // Both atan seams lie completely outside their visible sectors.
+       float latitude=asin(clamp(d.y,-1.,1.));
+       float v=clamp(.487+latitude*.635,.487,.99);
+       float side=smoothstep(-.67,-.356,d.z);
+       vec3 photo=vec3(0.);
+       if(side<1.){
+          float u=.516+.391*atan(d.x,-d.z);
+          photo=texture2D(vista,vec2(clamp(u,.018,.982),v)).rgb;
+       }
+       if(side>0.){
+          float rear=abs(d.x)+abs(d.z)<.0001?0.:atan(d.x,d.z);
+          float backU=.675+.128*rear;
+          float backV=clamp(.512+latitude*.413+.034*d.x,.484,.985);
+          photo=mix(photo,texture2D(vista,vec2(clamp(backU,.08,.978),backV)).rgb,side);
+       }
+       sky=mix(photo,top,smoothstep(.38,.55,d.y));
+       sky=mix(vec3(1.,.84,.61),sky,smoothstep(-.035,.14,d.y));
+       sky=mix(sky,vec3(.96,.51,.31),.34*pow(max(0.,1.-smoothstep(.06,.44,d.y)),1.6));
+     }
      float sun=clamp(dot(d,normalize(vec3(-.53,.32,-1.))),0.,1.);
-     sky=mix(sky,vec3(.96,.51,.31),.34*pow(1.-smoothstep(.06,.44,d.y),1.6));
      sky+=vec3(1.,.53,.13)*(.56*pow(sun,82.)+.89*pow(sun,1150.)+3.5*pow(sun,7450.));
      sky=mix(sky,vec3(.57,.74,.56),enclosed*(1.-smoothstep(.09,.31,d.y)));
      gl_FragColor=vec4(sky,1.);
