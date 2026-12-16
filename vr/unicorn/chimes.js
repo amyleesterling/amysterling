@@ -16,7 +16,7 @@ export function chimes() {
  function unlock(){
    if(!enabled||!window.AudioContext)return;
    if(!ctx){
-     ctx=new AudioContext();out=ctx.createGain();out.gain.value=.36;out.connect(ctx.destination);
+     ctx=new AudioContext();out=ctx.createGain();out.gain.value=interrupted?0:.36;out.connect(ctx.destination);
      const b=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=b.getChannelData(0);
      for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
      if(ctx.createStereoPanner)music=score(ctx,out,b);
@@ -83,7 +83,10 @@ export function chimes() {
    water.gain.setTargetAtTime(amount,time,.16);
    stream.frequency.setTargetAtTime(dive?246+43*swell:shore?672+swell*846:1100,time,.27);
  }
- function toggle(){enabled=!enabled;unlock();if(out)out.gain.setTargetAtTime(enabled?.36:0,ctx.currentTime,.02);speak();return enabled}
+ function volume(){
+   if(out)out.gain.setTargetAtTime(enabled&&!interrupted?.36:0,ctx.currentTime,.02);
+ }
+ function toggle(){enabled=!enabled;unlock();volume();speak();return enabled}
  function journey(phase,age,cart){
    if(enabled&&cart)music?.update(phase,age,cart);else music?.mute();
  }
@@ -91,7 +94,7 @@ export function chimes() {
    get enabled(){return enabled},get reading(){return aloud},
    read(){aloud=!aloud;if(aloud&&!enabled)toggle();else unlock();speak();return aloud},
    caption(text){caption=text;speak()},
-   quiet(value){interrupted=value;speak()},
+   quiet(value){if(value===interrupted)return;interrupted=value;volume();speak()},
    jaw(){return enabled&&aloud&&!interrupted?voice?.jaw()||0:0}
  };
 }

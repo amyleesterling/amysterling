@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="700">
 <meta property="og:image:alt" content="Princess Maribel at the lakeshore under a cherry tree">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="vale.css?v=fish19">
+<link rel="stylesheet" href="vale.css?v=resume21">
 <link rel="modulepreload" href="../cretaceous/assets/three.module.js">
 <script>
 {
@@ -141,6 +141,31 @@
  <footer>Drag to turn and pinch or scroll to zoom. On foot, tap the ground or walk with WASD or the arrows. Hold Shift to go faster. Press M for a local map. The rose arch connects Cherryblossom Court and Aurora Fjord. In VR, use the sign and select the mint ring to teleport. Pinch to feed.</footer>
 </dialog>
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
-<script type="module" src="meadow.js?v=paths20"></script>
+<dialog id="graphics" aria-labelledby="graphics-title" aria-describedby="graphics-help">
+ <div id="graphics-picture" aria-hidden="true"></div>
+ <div id="graphics-text">
+  <small>Cloudberry Vale</small>
+  <h2 id="graphics-title">Restoring the view</h2>
+  <div id="graphics-help" role="status">Your visit is paused. It will continue when the picture comes back.</div>
+  <div class="actions"><button class="gold" id="reload">Reload</button><a href="../?world=unicorn" target="_top">VR worlds</a></div>
+ </div>
+</dialog>
+<noscript>Turn on JavaScript to visit Cloudberry Vale.</noscript>
+<script type="module">
+ const overlay=document.getElementById('graphics');
+ overlay.oncancel=event=>event.preventDefault();
+ document.getElementById('reload').onclick=()=>location.reload();
+ // Keep recovery available even if a module failed before the game started.
+ import('./meadow.js?v=resume21').catch(error=>{
+   const unsupported=error.name==='NotSupportedError';
+   document.getElementById('graphics-title').textContent=unsupported?'3D is unavailable':'The kingdom didn’t load';
+   document.getElementById('graphics-help').textContent=unsupported?
+     'This visit needs WebGL 2. Try turning on graphics acceleration or opening this link in another browser.':
+     'Check your connection, then try again. Your link still leads to the same place.';
+   document.getElementById('reload').textContent='Try again';
+   if(!overlay.open)overlay.showModal();
+   if(!unsupported)console.error(error);
+ });
+</script>
 </body>
 </html>

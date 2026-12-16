@@ -369,3 +369,13 @@ body.riding nav{display:flex;flex-wrap:nowrap}
 @media(min-width:401px) and (max-width:673px) and (max-height:455px) and (orientation:landscape){
  [data-mode=journey] header:not(:has(#vr:not([hidden]))) #garden-flight span{display:inline}
 }
+
+/* Keep the controls and the recovery message available without WebGL. */
+#graphics{width:min(510px,92vw);padding:0;overflow:auto;text-align:center}
+#graphics::backdrop{background:#1c1034bd}
+#graphics-picture{height:min(28vh,46vw,217px);background:linear-gradient(0deg,#32214f,transparent 33%),url(vale-preview.jpg) 50% 47%/cover}
+#graphics-text{padding:0 clamp(14px,4vw,32px) 24px}
+#graphics h2{font-size:clamp(26px,5vmin,36px);margin:7px 0 11px}
+#graphics-help{font-size:15px;color:#ffeffd}
+#graphics .actions{margin-top:18px}
+@media(max-height:440px){#graphics-picture{display:none}#graphics-text{padding-block:16px}}

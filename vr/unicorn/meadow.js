@@ -21,12 +21,19 @@ import {clearOrbit,familyView,familyWeight} from './lens.js?v=lily18';
 import {trackedHead} from './headset.js?v=stereo16';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=fish19";
+import {chimes} from "./chimes.js?v=resume21";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
 const $=s=>document.querySelector(s),canvas=$('canvas'),scene=new T.Scene();
-const r=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+// A browser may decline the preferred GPU or multisampling but still
+// provide a perfectly usable WebGL 2 context with its default options.
+const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'})
+  ||canvas.getContext('webgl2');
+if(!context)throw new DOMException('WebGL 2 unavailable','NotSupportedError');
+const r=new T.WebGLRenderer({canvas,context,antialias:context.getContextAttributes()?.antialias});
+const graphics=$('#graphics');
+let restoring=false;
 r.shadowMap.enabled=!low;r.shadowMap.type=T.PCFSoftShadowMap;
 r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.18;
 const eye=new T.PerspectiveCamera(55,1,.035,400),observer=new T.Group();
@@ -252,6 +259,9 @@ function dispose(group){
 // Retain the last successful world and its controls until all required
 // assets arrive. A failed request can be retried from the sign or the page.
 let travelText='',retryTravel=null;
+function syncSound(){
+ sound.quiet(restoring||document.hidden||busy||atlas.open||bookPage||!!travelText);
+}
 function travelNotice(text='',retry=null){
  travelText=text;retryTravel=retry;
  const box=$('#crossing');
@@ -264,7 +274,7 @@ function travelNotice(text='',retry=null){
  updateBoard();
 }
 function stay(){
- travelNotice();sound.quiet(document.hidden||atlas.open||bookPage);
+ travelNotice();syncSound();
 }
 $('#stay').onclick=stay;
 async function visit(key,friend,path=null,marker){
@@ -320,7 +330,7 @@ async function visit(key,friend,path=null,marker){
  }catch(e){
    console.error(e);dispose(next);
    travelNotice('We couldn’t reach '+data.name+'.',()=>visit(key,friend,path,marker));
- }finally{busy=false;sound.quiet(document.hidden||bookPage||atlas.open||!!travelText)}
+ }finally{busy=false;syncSound()}
 }
 // The itinerary has an optional activity at every stop. The same links
 // work in the garden, in Explore and on the headset sign.
@@ -367,7 +377,7 @@ async function visitStory(phase,stop=0){
    travelNotice();
    const journey=story;
    await journey.go(phase,stop);
-   if(story===journey&&!busy)sound.quiet(document.hidden||atlas.open||bookPage||!!travelText);
+   if(story===journey&&!busy)syncSound();
    return;
  }
  busy=true;sound.quiet(true);
@@ -393,7 +403,7 @@ async function visitStory(phase,stop=0){
  }catch(error){
    console.error(error);intro?.stop();dispose(next);
    travelNotice('The carriage couldn’t reach us.',()=>visitStory(phase,stop));
- }finally{busy=false;sound.quiet(document.hidden||bookPage||atlas.open||!!travelText)}
+ }finally{busy=false;syncSound()}
 }
 for(const b of $('#stations').children)b.onclick=()=>visitStory(b.dataset.station);
 function startTrail(index,destination,marker){
@@ -513,7 +523,7 @@ function jumpToLandmark(site){
    }
  }else homeXR();
  if(stopLine(place,site))showLandmark(site);
- updateBoard();sound.quiet(document.hidden);sound.sing(V(x,y,z),current().spec.pitch);
+ updateBoard();syncSound();sound.sing(V(x,y,z),current().spec.pitch);
  message(site.note||site.title,5);
  if(!preview)history.replaceState(null,'','?place='+place+'&spot='+site.id+(trail?'&trail='+trail.id:''));
 }
@@ -528,7 +538,7 @@ function showMap(local=false){
  $('#title').textContent=label;
  const plan=$('#garden-plan'),links=$('#garden-links'),owner=here||sites;
  plan.setAttribute('aria-label','Map of '+label);
- $('#garden-help span').textContent=here?'Pick a stop. Tap the ground to move, or use the arrow keys.':'Walk the paths or fly over all eleven stops. Tap the ground to move.';
+ $('#garden-help span').textContent=here?'Pick a stop. Tap the ground to move, or use the arrow keys.':'Tap the ground to walk or a sign to visit a stop.';
  if(mapOwner!==owner){
    plan.replaceChildren();links.replaceChildren();
    paintMap=here?chart(here,plan,links,jumpToLandmark):gardenMap(plan,links,i=>visitStory('garden',i));
@@ -606,7 +616,7 @@ function storyMap(){
  rows.push([.26,...tabs,['Close',closeStoryMap,'',34]]);
  pressBoard=sign(board,rows);
 }
-function closeStoryMap(){bookPage=false;sound.quiet(document.hidden||busy||!!travelText);updateBoard()}
+function closeStoryMap(){bookPage=false;syncSound();updateBoard()}
 
 for(const [key,data] of Object.entries(places)){
  const b=document.createElement('button');b.dataset.place=key;b.style.setProperty('--art','url(assets/'+art(key)+'.webp)');
@@ -626,8 +636,8 @@ function readAloud(){
 }
 $('#voice').onclick=readAloud;
 $('#audio').onclick=()=>$('#audio').setAttribute('aria-pressed',sound.toggle());
-atlas.addEventListener('close',()=>sound.quiet(document.hidden||busy||bookPage||!!travelText));
-document.addEventListener('visibilitychange',()=>sound.quiet(document.hidden||bookPage||atlas.open||busy||!!travelText));
+atlas.addEventListener('close',syncSound);
+document.addEventListener('visibilitychange',syncSound);
 addEventListener('pointerdown',sound.unlock);addEventListener('keydown',sound.unlock);
 $('#reset').onclick=center;
 $('#paint').onclick=()=>{
@@ -765,7 +775,7 @@ canvas.onwheel=e=>{e.preventDefault();
  if(story){const v=story.view;if(story.canTurn)story.look(v.yaw,v.pitch,v.lens*Math.exp(-e.deltaY*.001));return}
  lens=clamp(lens*Math.exp(-e.deltaY*.001),.54,3.5)};
 addEventListener('keydown',e=>{
- if(atlas.open||xr()||(!pair&&!story)||busy||travelText)return;
+ if(restoring||atlas.open||xr()||(!pair&&!story)||busy||travelText)return;
  if(story){
    const k=e.key.toLowerCase();
    if(k==='escape')story.command('reset');
@@ -958,7 +968,7 @@ offerVR(r,$('#vr'),()=>{
  observer.position.set(0,0,0);observer.rotation.y=0;held.clear();board.visible=false;bookPage=false;
  for(const control of controllers){control.ring.visible=false;control.pinch=false}
  buttons.length=0;openTime=0;
- sound.quiet(document.hidden||busy||atlas.open||!!travelText);
+ syncSound();
  r.shadowMap.enabled=!low;if(story)story.onXR();else center();resize();
 });
 r.xr.addEventListener('sessionstart',()=>{
@@ -966,6 +976,19 @@ r.xr.addEventListener('sessionstart',()=>{
  if(story)story.onXR();else center();updateBoard();
 });
 const clock=new T.Clock();
+// Three.js rebuilds its GPU resources. Hold the simulation clock and
+// release pressed keys so the visitor stays exactly where they stopped.
+canvas.addEventListener('webglcontextlost',event=>{
+ event.preventDefault();
+ restoring=true;keys.clear();pointers.clear();held.clear();drag=null;openTime=0;
+ for(const control of controllers){control.ring.visible=false;control.pinch=false}
+ sound.quiet(true);
+ if(!graphics.open)graphics.showModal();
+});
+canvas.addEventListener('webglcontextrestored',()=>{
+ restoring=false;resize();clock.getDelta();
+ graphics.close();syncSound();
+});
 let visible=true;
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting}).observe(canvas);
 function camera(dt,jump){
@@ -1014,7 +1037,7 @@ function camera(dt,jump){
 }
 r.setAnimationLoop(()=>{
  const dt=Math.min(.12,clock.getDelta());
- if(!visible&&!xr())return;
+ if(restoring||!visible&&!xr())return;
  if(!pair&&!story){if(xr())r.render(scene,eye);return}
  if(story){
    if(xr()&&!busy)gestures(dt);

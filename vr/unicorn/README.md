@@ -143,6 +143,8 @@ Drag to orbit, pinch or scroll to zoom. Tap the ground to stand there, then drag
 
 **Quest** uses the existing local reference space. Use the controller trigger on a unicorn to greet, grip to leap and A/X to change friends. Hold the trigger away from the landing area to paint. Point at the mint ring and select to teleport. Hold up an open hand to greet, bring fingertips near a head to pet or aim and pinch to feed. The sign on the left travels to the next habitat and offers pet, feed, leap, friend and lighting controls. The sign moves with the teleport origin. Ride and automatic camera motion are browser-only for comfort.
 
+If the browser interrupts 3D rendering, the game pauses until the picture returns. If no WebGL 2 context is available, the page offers a retry and a link to the VR gallery. The [graphics check](rig/check-graphics.cjs) forces a loss and restoration at the lake, verifies the player’s location and samples the rendered image before and after.
+
 ## Code map
 
 - [meadow.js](meadow.js) loads a destination into a new group while the old one stays available. It disposes old GPU resources after success. Keep the shared Three.js import map. Reuse [enter.js](../enter.js) for XR entry.
