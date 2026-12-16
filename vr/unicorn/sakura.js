@@ -131,8 +131,8 @@ function wood(arms,level){
   const g=surface(),white=new T.Color();
   for(const {line,w,end,order,phase} of arms){
     if(order>3-level)continue;
-    const n=[[27,14,5,2],[18,9,3],[8,4]][level][order];
-    const sides=[[17,9,5,3],[12,6,3],[7,4]][level][order];
+    const n=[[27,14,5,2],[18,9,3],[8,4],[4]][level][order];
+    const sides=[[17,9,5,3],[12,6,3],[7,4],[4]][level][order];
     const f=line.computeFrenetFrames(n,false),offset=g.p.length/3;
     const length=line.getLength();
     for(let j=0;j<=n;j++){
@@ -159,11 +159,11 @@ function wood(arms,level){
 function flowers(tips,level,variant){
   const g=surface(),r=seed(8520+variant);
   for(const {at,w,group} of tips){
-    if(level===2&&group>=6)continue;
-    const count=level===2?2:level===1?2:4;
+    if(level>=2&&group>=6||level===3&&(group===1||group===4))continue;
+    const count=level===3?1:level?2:4;
     for(let k=0;k<count;k++){
-      const slot=Math.floor(r()*4),a=r()*TAU,b=(k===0?.84:r()-.58)*1.6;
-      const width=w*(level===2?1.41:level===1?1.17:.94)*(.78+.46*r());
+      const slot=Math.floor(r()*4),a=r()*TAU,b=level===3?(group%2?.43:1.31):(k===0?.84:r()-.58)*1.6;
+      const width=w*(level===3?1.71:level===2?1.41:level===1?1.17:.94)*(.78+.46*r());
       const height=width*(.49+.38*r()),offset=g.p.length/3;
       const right=V(cos(a),0,-sin(a)),up=V(sin(a)*sin(b),cos(b),cos(a)*sin(b));
       const normal=V().crossVectors(right,up);
@@ -176,7 +176,9 @@ function flowers(tips,level,variant){
       const hue=.38+.51*(centre.y-.39)+.27*r()+.12*normal.y;
       const radial=V(centre.x,.39+centre.y*.23,centre.z).normalize();
       if(normal.y<0)normal.multiplyScalar(-1);
-      for(const [x,y,lift] of [[-.5,-.5,0],[.5,-.5,0],[.5,.5,-.017],[-.5,.5,0],[0,0,.17]]){
+      const spray=[[-.5,-.5,0],[.5,-.5,0],[.5,.5,-.017],[-.5,.5,0]];
+      if(level<3)spray.push([0,0,.17]);
+      for(const [x,y,lift] of spray){
         const p=centre.clone().addScaledVector(right,x*width).addScaledVector(up,y*height).addScaledVector(normal,lift*width);
         const n=normal.clone().multiplyScalar(.37).addScaledVector(radial,.65).addScaledVector(right,x*.41).normalize();
         g.p.push(...p.toArray());g.n.push(...n.toArray());
@@ -184,7 +186,8 @@ function flowers(tips,level,variant){
         const light=hue*(.98+.41*y+.13*lift);
         g.c.push(1.21*light,light*(.73+.2*slot/3),light*(.85+.19*slot/3));
       }
-      for(let k=0;k<4;k++)g.i.push(offset+k,offset+(k+1)%4,offset+4);
+      if(level===3)g.i.push(offset,offset+1,offset+2,offset,offset+2,offset+3);
+      else for(let k=0;k<4;k++)g.i.push(offset+k,offset+(k+1)%4,offset+4);
     }
   }
   return g.geometry();
@@ -237,7 +240,7 @@ function resources(bark){
     };
   }
   const variants=[shape(0),shape(1)];
-  const templates=variants.map(({arms,tips},variant)=>[0,1,2].map(level=>{
+  const templates=variants.map(({arms,tips},variant)=>[0,1,2,3].map(level=>{
     const set=[[wood(arms,level),woodMat],[flowers(tips,level,variant),petal]];
     if(!level)set.push([singles(tips),open]);
     return set;
@@ -245,9 +248,9 @@ function resources(bark){
   const store={templates,wind};cache.set(bark,store);return store;
 }
 const tints=[0xffdee4,0xfffafa,0xffecff];
-export function blossomTrees(parent,bark,poses,low=false){
+export function blossomTrees(parent,bark,poses,low=false,skyline=false){
   const {templates,wind}=resources(bark);
-  const variants=templates.map((levels,j)=>levels.map(tpl=>tpl.map(([geo,mat])=>{
+  const variants=templates.map((levels,j)=>levels.slice(0,skyline?4:3).map(tpl=>tpl.map(([geo,mat])=>{
     const o=new T.InstancedMesh(geo,mat,Math.ceil(poses.length/2));
     o.visible=false;o.frustumCulled=false;o.count=0;o.instanceMatrix.setUsage(T.DynamicDrawUsage);
     parent.add(o);return o;
@@ -258,7 +261,7 @@ export function blossomTrees(parent,bark,poses,low=false){
     return {x,z,h,m,bounds,id:i%2,tint:new T.Color(tints[tone??i%3]),lod:-1};
   });
   const frustum=new T.Frustum(),pv=new T.Matrix4();
-  return (time,eye,camera,rider)=>{
+  return (time,eye,camera,rider,reach=low?88:133)=>{
     wind.value=time;
     if(camera){
       parent.updateWorldMatrix(true,false);
@@ -270,14 +273,15 @@ export function blossomTrees(parent,bark,poses,low=false){
       const {x,z,h,m,bounds,id,tint}=tree;
       if(camera&&!frustum.intersectsSphere(bounds))continue;
       const d=eye?hypot(x-eye.x,z-eye.z):0;
-      if(d>(low?88:133))continue;
+      if(d>reach)continue;
       if(rider&&eye){
         const dx=rider.x-eye.x,dz=rider.z-eye.z;
         const f=min(1,max(0,((x-eye.x)*dx+(z-eye.z)*dz)/max(.001,dx*dx+dz*dz)));
         if(hypot(x-eye.x-f*dx,z-eye.z-f*dz)<h*.56)continue;
       }
       const range=d/h*(low?1.39:1);
-      const lod=range<(tree.lod===0?3.6:3.17)?0:range<(tree.lod===2?6.2:7.15)?1:2;
+      const skylineOnly=skyline&&(eye?.y>75||d>(low?89:134));
+      const lod=skylineOnly?3:range<(tree.lod===0?3.6:3.17)?0:range<(tree.lod===2?6.2:7.15)?1:2;
       tree.lod=lod;
       for(const obj of variants[id][lod]){
         obj.setMatrixAt(obj.count,m);

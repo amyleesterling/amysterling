@@ -138,10 +138,14 @@ function index(table,x,z,r,item){
   }
 }
 const pathsAt=new Map(),trunks=new Map();
-for(const path of paths)for(let j=1;j<path.length;j++){
-  const [x,z]=path[j-1],dx=path[j][0]-x,dz=path[j][1]-z;
-  index(pathsAt,x,z,9,[x,z,dx,dz,1/(dx*dx+dz*dz)]);
+function indexPaths(){
+  pathsAt.clear();
+  for(const path of paths)for(let j=1;j<path.length;j++){
+    const [x,z]=path[j-1],dx=path[j][0]-x,dz=path[j][1]-z;
+    index(pathsAt,x,z,9,[x,z,dx,dz,1/(dx*dx+dz*dz)]);
+  }
 }
+indexPaths();
 export function pathDistance(x,z){
   let best=64;
   const near=pathsAt.get(cell(x,z));if(!near)return 8;
@@ -198,6 +202,52 @@ for(const tree of plantings){
     if(d<3.7)tree[4]+=.491; // Open the bend at the end of Rose Walk.
   }
 }
+
+// The planting axes set the spacing and seeded order of the established
+// woodland. Fit the paving to that layout once, before laying the borders.
+// Reindexing the finished curves keeps the map, paving and flowers in sync.
+function bend(i,enter,leave,via){
+  const route=paths[i],start=route.findIndex(([x,z])=>enter(x,z));
+  const end=route.findIndex(([x,z],j)=>j>start&&leave(x,z));
+  const fitted=curve([route[start],...via,route[end]]);
+  route.splice(start+1,end-start-1,...fitted.slice(1,-1));
+}
+for(const side of [-1,1]){
+  // Leave the southern portals in the direction of their arches, then
+  // turn between the trees. Wrap the two northern forks around the cherries.
+  bend(side<0?0:1,()=>true,x=>abs(x)>=21,[[10.97*side,-58.26],[14.5*side,-60.1],[17.75*side,-60.26]]);
+  bend(side<0?17:18,()=>true,x=>abs(x)>=18,[[6.5*side,-280.1],[12*side,-276.2]]);
+}
+// Leave room for cherry trunks on the two bends out of the orchard.
+bend(1,(x,z)=>z<=-108,(x,z)=>z<=-116,[[59.15,-111.9],[60.9,-115.36],[62.39,-116.13]]);
+bend(3,()=>true,x=>x>=-52,[[-56.28,-97],[-53.39,-97.97]]);
+bend(3,x=>x>=49,x=>x>=59,[[54.99,-97.91],[57.47,-96.98]]);
+bend(3,x=>x>=-11,x=>x>=10, [[-6.6,-113.6],[0,-112.7],[6.6,-113.6]]);
+
+// Keep the bell rack on the inside of the east bend. Share its open
+// approach with the path to the family in Peacock Glade.
+bend(1,(x,z)=>z< -155,(x,z)=>z<= -177,[[88.26,-159.15],[91.65,-161.92],
+  [92.97,-162.9],[93.27,-164.19],[92.92,-166.68],[89.26,-169.8],[87.31,-172.44]]);
+bend(6,x=>x>=76,x=>x>=99,[[80.37,-161.84],[82.3,-161.3],[87,-161.9],[91.65,-161.92],[96.2,-162.4]]);
+paths[19][0]=[91.65,-161.92];
+bend(19,()=>true,x=>x>=99,[[94.4,-162.39],[97.48,-163.54]]);
+paths[6][0]=[-57.86,-163];
+
+// Follow the two exterior corners of the maze, clear of the lavender.
+bend(4,()=>true,(x,z)=>z<=-273,[[-86,-269]]);
+bend(7,()=>true,x=>x>=-61.5,[[-78.2,-229.23],[-71.38,-229.06],[-67.3,-229.37],
+  [-65.63,-231.54],[-62.46,-235.41]]);
+bend(8,(x,z)=>z<=-258,x=>x>=-94,[[-106,-263.1],[-104.9,-268.1],[-102.3,-269.7]]);
+
+// The rotunda's central harps stand on the axis of both avenues. Meet
+// between the columns and walk round the instruments on the marble disk.
+bend(2,(x,z)=>z< -231,(x,z)=>z< -245,[[.48,-233.23],[2.35,-234.04],
+  [3.86,-235.39],[4.42,-237.46],[4.37,-239.25],[3.52,-240.92],[2.08,-242.02],
+  [.51,-242.76],[0,-243.76]]);
+bend(7,x=>x>=-9,x=>x>=11,[[-6.31,-236.34],[-5.12,-236.31],[-4.08,-236.05],[-2.35,-234.04],
+  [0,-233.45],[2.35,-234.04],[4.08,-236.05],[5.12,-236.31],[6.31,-236.34],[8.72,-238.33]]);
+indexPaths();
+
 export const hedgerows=[];
 function hedge(x,z,w,d){hedgerows.push([x-86,z-249,w,d])}
 // Entrances face north and south. Incomplete concentric rooms connect

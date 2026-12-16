@@ -2,21 +2,22 @@ import * as T from 'three';
 import {V,shadow,group} from '../cretaceous/field.js';
 import {pegasus} from './pegasus.js?v=photo24';
 import {raspberry} from './raspberry.js?v=photo24';
+import {highView,highCamera,fogEnd} from './estate-skyline.js?v=vista25';
 import {airshow,showLength,showLens} from './lookout.js?v=duet23';
-import {gardenStory} from './garden-story.js?v=duet23';
-import {maribelSteps} from './garden-steps.js?v=photo24';
+import {gardenStory} from './garden-story.js?v=vista25';
+import {maribelSteps} from './garden-steps.js?v=vista25';
 import {stride} from './gait.js?v=photo24';
 import {spell} from './magic.js?v=pearl7';
-import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=lullaby22';
-import {procession} from './carriage.js?v=photo24';
+import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=vista25';
+import {procession} from './carriage.js?v=vista25';
 import {lines} from './dialogue.js?v=lullaby22';
 import {sightlines} from './sightlines.js';
-import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=paths20';
-import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=paths20';
-import {swallowtail} from './swallowtail.js?v=paths20';
-import {orchard} from './gardens.js?v=paths20';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=photo24';
-import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=lullaby22';
+import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=vista25';
+import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=vista25';
+import {swallowtail} from './swallowtail.js?v=vista25';
+import {orchard} from './gardens.js?v=vista25';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=vista25';
+import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=vista25';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 
@@ -610,11 +611,27 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   }
   // Flora uses per-camera visibility lists. A paused photo may face
   // away from the path. Refresh those lists without advancing any cues.
+  let lookingDown=false;
   function frameDetails(camera){
+    if(lookingDown)frame(0);
     if(lawn.visible){meadow(t,visitor,camera);trimOrchard(camera)}
     if(realm.visible&&castle)castle.update(t,open,s(t-wish,0,.8)*(1-s(t-wish,2.7,4.8)),lastEye,camera,moment);
   }
+  function overhead(view,turn,tilt){
+    if(phase!=='garden'||!castle)return;
+    const local=highCamera(view,dockOrigin,turn,tilt);
+    if(!lookingDown){
+      islands.visible=hostessGroup.visible=car.visible=false;
+      if(butterfly)butterfly.root.visible=false;
+      duet?.reset();
+      lookingDown=true;
+    }
+    fog.near=245;fog.far=817;fog.color.copy(day);
+    sky(t,view.position,routeLength,false,0,false,true);
+    castle.update(t,open,0,local,view,null);
+  }
   function frame(delta){
+    lookingDown=false;
     const dt=paused||pending||stroll&&moment?.hold?0:delta;
     t+=dt;age+=dt;
     if(stroll){
@@ -668,9 +685,9 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     const far=Math.hypot(visitor.x,visitor.z+routeLength+51);
     islands.visible=d>41&&visitor.z> -routeLength-64;
     const garden=visitor.z< -routeLength-22;
-    const lift=flight?s(visitor.y-altitude,3.5,14):0;
-    fog.near=garden?(low?28:39)+lift*9:520;
-    fog.far=garden?(low?83:116)+lift*(low?13:21):980;
+    const lift=garden?highView(visitor.y-altitude):0;
+    fog.near=garden?(low?28:39)-lift*6:520;
+    fog.far=garden?fogEnd(low,lift):980;
     if(islands.visible)islands.position.y=.56*sin(t*.51);
     realm.visible=!!castle&&d>66;
     if(realm.visible){
@@ -704,7 +721,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
       if(stroll?.leg)at.leg=stroll.leg;
       return at;
     },
-    frame,frameDetails,command,select,signTarget,ground,go,cancelTravel,
+    frame,frameDetails,overhead,command,select,signTarget,ground,go,cancelTravel,
     get phase(){return phase},
     get interactive(){return !flight&&!stroll&&stations.includes(phase)},
     get canTurn(){return !sections[phase].duration||phase==='flight'},

@@ -1,7 +1,7 @@
 // Aurora Fjord uses the original rose bridge, gate, grazing area and
 // orchard. Beyond them the snow opens into a much larger valley.
 import * as T from 'three';
-import {hill,landAt,orchards} from './ranges.js?v=paths20';
+import {hill,landAt,orchards} from './ranges.js?v=vista25';
 
 export const {PI,sin,cos,hypot,sqrt,atan2,abs,max,min,pow}=Math;
 export const {smoothstep:s,lerp,clamp}=T.MathUtils;

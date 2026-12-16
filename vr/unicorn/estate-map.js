@@ -1,4 +1,4 @@
-import {sites,promenade,lakes,paths,gardenWalks,plantings,hedgerows,gardenRandom,estate} from './estate-plan.js?v=paths20';
+import {sites,promenade,lakes,paths,gardenWalks,plantings,hedgerows,gardenRandom,estate} from './estate-plan.js?v=vista25';
 
 // A painter's view of the terrain, north up. One map unit is one metre.
 // Buttons are real DOM controls so the drawing has a keyboard equivalent.

@@ -400,7 +400,19 @@ body:has(#snapshot[open]) :is(header,section,main,aside){visibility:hidden}
 #photo-image{object-fit:contain;background:#170f2b;user-select:auto}
 .camera-top,.camera-actions{display:flex;position:absolute;align-items:center;justify-content:center;gap:10px;left:max(2.8vw,env(safe-area-inset-left));right:max(2.8vw,env(safe-area-inset-right));pointer-events:none}
 .camera-top{top:max(18px,env(safe-area-inset-top))}
+#photo-high[aria-pressed=true]{border-color:#ffe09c;color:#ffe09c}
+#photo-status:empty{display:none}
 #photo-done{margin-left:auto}
+@media(max-width:420px){
+ .camera-top{gap:6px}
+ .camera-top button{font-size:13px;padding:8px 11px}
+ .camera-top svg{display:none}
+ .camera-top #photo-status:not(:empty){font-size:12px;padding:8px}
+}
+@media(max-width:300px){
+ .camera-top{flex-wrap:wrap}
+ .camera-top button{font-size:12px;padding-inline:7px}
+}
 #photo-status:not(:empty){font-size:15px;background:var(--glass);border-radius:32px;padding:9px 16px}
 .camera-actions{bottom:max(22px,env(safe-area-inset-bottom))}
 #photo-adjust{position:relative}

@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="700">
 <meta property="og:image:alt" content="Princess Maribel at the lakeshore under a cherry tree">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="vale.css?v=photo24">
+<link rel="stylesheet" href="vale.css?v=vista25">
 <link rel="modulepreload" href="../cretaceous/assets/three.module.js">
 <script>
 {
@@ -151,6 +151,7 @@
   <button id="photo-reset" title="Restore the original framing">
    <svg viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 1 1 1 7M4 4v6h6"/></svg>Reset
   </button>
+  <button hidden id="photo-high" aria-pressed="false">Whole garden</button>
   <span id="photo-status" role="status"></span>
   <button id="photo-done">Done<svg viewBox="0 0 24 24"><path d="m6 6 12 12m-12 0L18 6"/></svg></button>
  </div>
@@ -187,8 +188,8 @@
  // The HTTPS release combines the scene modules, while local development
  // works directly from the same source with any ordinary static server.
  const params=new URLSearchParams(location.search);
- const source=()=>import('./meadow.js?v=photo24');
- const bundle='./cloudberry.min.js?v=cb6027b2547576';
+ const source=()=>import('./meadow.js?v=vista25');
+ const bundle='./cloudberry.min.js?v=1585578e350df4';
  async function start(){
    if(params.has('modules')||location.protocol!=='https:'&&!params.has('packed'))return source();
    try{return await import(bundle)}

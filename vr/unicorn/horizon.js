@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {cherryBark} from './sakura.js?v=paths20';
+import {cherryBark} from './sakura.js?v=vista25';
 import {V,TAU,group,add,texture,halo} from '../cretaceous/field.js';
 
 export const routeLength=222, altitude=34;
@@ -21,17 +21,17 @@ export async function colors(textures,name){
   return tex;
 }
 export async function loadScenery(loader,textures){
-  const [sky,back,day,reverse,grass,tree,clouds]=await Promise.all([
+  const [sky,back,day,reverse,grass,tree,clouds,nimbus]=await Promise.all([
     ...['sky','sky-back','highvale','kingdom','turf'].map(k=>colors(textures,k)),
-    cherryBark(textures),colors(textures,'billows')
+    cherryBark(textures),colors(textures,'billows'),colors(textures,'nimbus').catch(()=>null)
   ]);
-  return {sky,back,day,reverse,grass,tree,clouds};
+  return {sky,back,day,reverse,grass,tree,clouds,nimbus};
 }
 
 function vault(root,assets){
   const uniforms={
     daylight:{value:assets.day},west:{value:assets.reverse},cloudsea:{value:assets.back},east:{value:assets.sky},
-    dusk:{value:0},lift:{value:0},time:{value:0}
+    nadir:{value:assets.nimbus||assets.back},dusk:{value:0},lift:{value:0},time:{value:0}
   };
   const material=water=>new T.ShaderMaterial({
     side:water?T.FrontSide:T.BackSide,uniforms,depthWrite:water,
@@ -39,7 +39,7 @@ function vault(root,assets){
     vertexShader:`varying vec3 point;
     void main(){vec4 p=modelMatrix*vec4(position,1.);point=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
     fragmentShader:`varying vec3 point;
-    uniform sampler2D daylight,west,cloudsea,east;
+    uniform sampler2D daylight,west,cloudsea,east,nadir;
     uniform float lift,time,dusk;
     float wrapAngle(float x){return atan(sin(x),cos(x));}
     vec3 horizon(sampler2D front,sampler2D back,float a,float v,float r){
@@ -62,7 +62,14 @@ function vault(root,assets){
       float h=.45+phi*1.04;
       vec3 sky=horizon(cloudsea,east,wrapAngle(angle+.37),h,-.018);
       sky=mix(sky,vec3(.079,.33,.87),smoothstep(.79,1.,h));
-      sky=mix(sky,vec3(.91,.721,.94),1.-smoothstep(-.29,.19,h));
+      // Continue the two horizontal panoramas through the lower pole
+      // with a top-down view. At the nadir there's no longitude seam.
+      if(d.y<-.146){
+        // Stereographic projection keeps the clouds round near the
+        // horizon and evenly detailed as the eye passes the pole.
+        vec3 below=texture2D(nadir,vec2(.5)+d.xz*vec2(.498,-.498)/(1.-d.y)).rgb;
+        sky=mix(sky,below,smoothstep(.146,.39,-d.y));
+      }
       vec3 col=mix(day,sky,lift);
       if(dusk>.001){
         float glow=exp(-4.68*abs(phi-.046));
@@ -224,8 +231,9 @@ export function horizon(root,assets,low){
   });
   const silk=new T.Points(g,new T.PointsMaterial({size:.117,transparent:true,map:glint,color:0xffe591,depthWrite:false,blending:T.AdditiveBlending}));
   silk.frustumCulled=false;root.add(silk);
-  return (t,eye,distance,outside=false,twilight=0,bedtime=false)=>{
-    dome(t,eye,distance,twilight);clouds(t,eye,distance,outside);ribbons(t,eye.z< -routeLength-18?0:distance,outside);
+  return (t,eye,distance,outside=false,twilight=0,bedtime=false,aerial=false)=>{
+    dome(t,eye,distance,twilight);clouds(t,eye,aerial?0:distance,outside);
+    ribbons(t,aerial?301:eye.z< -routeLength-18?0:distance,outside);
     const y=elevation(distance),above=s(distance,9,32)*(1-s(distance,185,212));
     const z=distance>=routeLength?Math.min(eye.z-3,-routeLength):Math.min(-2,-distance);
     const hall=s(-z-routeLength,17,22)*(1-s(-z-routeLength,34,40));

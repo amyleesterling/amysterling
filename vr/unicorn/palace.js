@@ -1,18 +1,18 @@
 import * as T from 'three';
-import {estateGardens} from './estate.js?v=photo24';
-import {branchWalks} from './wayfinding.js?v=paths20';
-import {onGardenWalk,gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPortal} from './estate-plan.js?v=paths20';
+import {estateGardens} from './estate.js?v=vista25';
+import {branchWalks} from './wayfinding.js?v=vista25';
+import {onGardenWalk,gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPortal} from './estate-plan.js?v=vista25';
 export {palaceFloor,gardenPortal,arches};
 import {sightlines} from './sightlines.js';
-import {terraces} from './terraces.js?v=paths20';
+import {terraces} from './terraces.js?v=vista25';
 import {bells} from './palace-magic.js?v=opal5';
-import {gateGarden} from './palace-roses.js?v=paths20';
-import {fountain} from './fountain.js?v=photo24';
-import {courtLight,candlelight} from './sunlight.js?v=lullaby22';
+import {gateGarden} from './palace-roses.js?v=vista25';
+import {fountain} from './fountain.js?v=vista25';
+import {courtLight,candlelight} from './sunlight.js?v=vista25';
 import {tours} from './tours.js?v=peacock15';
 import {V,TAU,group,add,texture,batch,halo} from '../cretaceous/field.js';
 import {Inlay,bloom,pendant,gold,champagne,pearl,rose,teal,lake,repeat} from './ornaments.js?v=opal5';
-import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens.js?v=paths20';
+import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens.js?v=vista25';
 
 const {sin,cos,abs,hypot,sqrt,PI}=Math;
 const peach=0xf5c2bb,blush=0xe492a2,biscuit=0xfad5a5,shadow=0x9d5970,opal=0xf5f1ff,
@@ -483,9 +483,9 @@ export function palace(parent,assets,low){
   function update(t,open,wish,local,camera,moment){
     trim(camera);
     island?.(t,local);
-    const distance=hypot(local.x,local.z+40);
+    const high=local.y>75,distance=hypot(local.x,local.z+40,high?local.y:0);
     if(open>.015)estate.update(t,local,camera,moment);else estate.root.visible=false;
-    dock.visible=local.z> -38;
+    dock.visible=!high&&local.z> -38;
     court.visible=local.z< -10&&open>.015&&distance<110;
     // The tower crowns remain above the skyline throughout the approach.
     // The closed facade hides the arcade and chandeliers from the bridge.

@@ -22,6 +22,8 @@ Step down at the [sky dock](https://amysterling.org/vr/unicorn/?place=dock), fol
 
 ### A walk through the royal garden
 
+[See the whole garden from above](https://amysterling.org/vr/unicorn/?place=garden&garden=above). Drag to turn the island or look straight down. Find the glasshouse between the two lakes and trace the avenue from the castle to Cloud Lookout. **Done** brings you down to the fountain.
+
 Two little chicks can’t fall asleep. [Walk with Maribel](https://amysterling.org/vr/unicorn/?place=garden&garden=walk) to find their lullaby in the rustling cherry trees, the bluebells and the harps. Turn on **Read aloud** to hear her story. The loop covers 1.19 km in about ten minutes of walking. She waits at each of the eleven stops so you can play as long as you like.
 
 **Skip to stop** takes you straight to the next activity. **Walk on** continues the story. During the walk, use **Garden map** to join Maribel at any stop. In VR or with reduced motion enabled, she waits for a tap to take you between stops. You can also [go straight to bedtime](https://amysterling.org/vr/unicorn/?place=garden&garden=walk&at=bedtime). Press **Play lullaby** and watch how the mother uses her wing.
@@ -38,7 +40,7 @@ Farther north, follow the lights through the [Lavender Maze](https://amysterling
 
 At [Water Lily Lake](https://amysterling.org/vr/unicorn/?place=garden&garden=lilies), look over the bridge rail. **Call the koi** brings the fish closer. [Four coat patterns](koi.js) distinguish the schools as they follow the shifting current. Try to find the golden one before they swim away. Maribel has a different reply to each of the ten garden activities beyond the fountain.
 
-[The plan](estate-plan.js) sets the terrain, paths, landmarks, collision boundaries and map. Run `node rig/check-garden.mjs` to flood-fill the accessible area from the palace exit at 25 cm intervals. The castle hall, deep water and solid obstacles are excluded. The original court in `67569f5` had about 559 m². The expanded garden has about 73,600 m² of connected walking space, about 132 times the size of the original. Run `node rig/check-peafowl.mjs` to check the walking rigs, fan span and feet at both levels of detail. `node rig/check-peacock-border.mjs` samples moving stems alongside the path and checks that both adults and the chicks stay in view. [The cherry trees](sakura.js) use the Cretaceous garden’s bark texture. Curved petals, flower beds and butterfly wings are built here in 3D.
+[The plan](estate-plan.js) sets the terrain, paths, landmarks, collision boundaries and map. Run `node rig/check-garden.mjs` to flood-fill the accessible area from the palace exit at 25 cm intervals. The castle hall, deep water and solid obstacles are excluded. `node rig/check-paving.mjs` checks a clear 1.5 m walkway along the centre of all twenty avenues, including the two bends around the maze. The original court in `67569f5` had about 559 m². The expanded garden has about 73,600 m² of connected walking space, about 132 times the size of the original. Run `node rig/check-peafowl.mjs` to check the walking rigs, fan span and feet at both levels of detail. `node rig/check-peacock-border.mjs` samples moving stems alongside the path and checks that both adults and the chicks stay in view. [The cherry trees](sakura.js) use the Cretaceous garden’s bark texture. Curved petals, flower beds and butterfly wings are built here in 3D.
 
 ### The three guided trails
 
@@ -57,6 +59,8 @@ The [tracked listener](headset.js) averages the two local eye positions before a
 ## Take a picture
 
 Tap the camera or choose **Explore → Camera**. On a keyboard press **C**. Even in mid-flight, the world waits while you frame a shot. Drag to look around, pinch to zoom or use the slider. On a keyboard, use the arrows and + or −. **Reset** restores your original view.
+
+In the royal garden, choose **Whole garden** to lift the camera high above the palace. Drag to orbit at 1×. Zoom in and drag to move across the paths, waterfalls and flower beds. **My view** returns the camera to where you were standing or flying.
 
 **Take photo** gives you a preview. Tap **Save photo** for a PNG without the controls, or **Retake** to change the framing. Choose **Done** to return to the same moment. Photos stay on your device. The camera uses the 3D scene to render up to 3840 pixels on the long edge on desktop and 2560 on small or touch displays, within the device’s graphics budget. The camera is available outside VR.
 
@@ -205,6 +209,8 @@ With the local server running, `node rig/check-delivery.cjs` verifies the compac
 For the live rigs, start with `node rig/check-motion.mjs`, `node rig/check-pegasi.mjs` and `node rig/check-ondine.mjs` from this directory. `node rig/check-koi.mjs` checks both levels of detail, the swimming paths and clearances under the lily pads. `node rig/check-lens.mjs` covers slopes, the hive and the sightline when two friends nuzzle. `node rig/check-score.mjs` checks the waltz and celesta synthesis. The [recovery tests](rig/check-recovery.cjs) deliberately interrupt downloads and switch destinations to check the last map choice and the disposal of decoded artwork.
 
 The [walking route](garden-walk.js) and [story](walk-lines.js) share stop IDs with the map. `node rig/check-garden-walk.mjs` checks the sightlines and turns. `node rig/check-garden-steps.mjs` samples Maribel’s skinned hooves on the path, ramps and bridges. `node rig/check-peafowl-bedtime.mjs` checks the sleeping family’s clearance at both detail levels. With the local scene running, `node rig/check-stroll.cjs` exercises the phone controls, audio pause, replay and reduced motion. [The Garden’s Lullaby](assets/garden-lullaby.mp3) is an original arrangement of the royal waltz. [The synthesis script](tools/garden-lullaby.py) uses NumPy, SciPy and FFmpeg.
+
+Run `node rig/check-skyline.mjs` to test the overhead framing at 2,016 angles and viewport shapes. `node rig/check-estate-distance.mjs` checks the eight [distant landmarks](estate-distance.js) against the near views. With the server running, `node rig/check-panorama.cjs` checks the mobile PNG and returns to five different points of the garden, including the Butterfly tour and bedtime.
 
 With the server running, `node rig/check-camera.cjs` checks the [camera](camera.js) on a phone viewport and a desktop, including the saved PNG, animation clock and the original view after a retake. `node rig/check-herd-motion.mjs` checks interruptions during a nuzzle, Thistledown coming out of hiding and hoof positions as visitors switch between levels of detail.
 

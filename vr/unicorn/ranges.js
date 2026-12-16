@@ -1,4 +1,4 @@
-import {blossomTrees,cherryBark} from './sakura.js?v=paths20';
+import {blossomTrees,cherryBark} from './sakura.js?v=vista25';
 import {roseBridge} from './rosebridge.js?v=castle1';
 import * as T from 'three';
 import {V,batch,add,halo,TAU,rand} from '../cretaceous/field.js';

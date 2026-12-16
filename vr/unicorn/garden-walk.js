@@ -1,7 +1,7 @@
 // A guided walk in castle-local metres. One clock per leg, including the
 // turn to go and the turn to greet. Pausing or scrubbing never advances it.
 import {Vector3,MathUtils} from 'three';
-import {gardenHeight,paths} from './estate-plan.js?v=paths20';
+import {gardenHeight,paths} from './estate-plan.js?v=vista25';
 
 const {clamp,lerp,smoothstep:ease}=MathUtils;
 const {hypot,cos,sin,atan2,PI,abs,max,min,sqrt}=Math;

@@ -2,7 +2,7 @@
 // Detail is only built for visitors who approach the family.
 import * as T from 'three';
 import {V,Garden,group,TAU,halo} from '../cretaceous/field.js';
-import {gardenRandom} from './estate-plan.js?v=paths20';
+import {gardenRandom} from './estate-plan.js?v=vista25';
 
 const {sin,cos,hypot}=Math;
 function nursery(root,low){

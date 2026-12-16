@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,TAU,Garden} from '../cretaceous/field.js';
-import {gardenRandom} from './estate-plan.js?v=paths20';
+import {gardenRandom} from './estate-plan.js?v=vista25';
 
 const {sin,cos,pow,abs,PI}=Math;
 const zero=V(0,1,0);

@@ -5,10 +5,10 @@ import {jamJar} from './jam-jar.js?v=photo24';
 import {berryBower} from './berry-bower.js?v=photo24';
 import {cotton} from './cotton-hills.js?v=photo24';
 import {swans} from './swan-lake.js?v=swan13';
-import {cherryBark} from './sakura.js?v=paths20';
+import {cherryBark} from './sakura.js?v=vista25';
 import {prairie} from './cloudberry-plan.js?v=photo24';
-import {uplands} from './uplands.js?v=paths20';
-import {orchard} from './orchard.js?v=paths20';
+import {uplands} from './uplands.js?v=vista25';
+import {orchard} from './orchard.js?v=vista25';
 
 export async function prepareMeadow(loader,textures){
  const bark=await cherryBark(textures);

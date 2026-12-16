@@ -1,8 +1,8 @@
 // A walk is eleven independent journeys with a real pause for play at
 // every landmark. The map, the address bar and XR refer to the same stops.
 import {Vector3,MathUtils} from 'three';
-import {strolls,strollAt} from './garden-walk.js?v=duet23';
-import {sites} from './estate-plan.js?v=paths20';
+import {strolls,strollAt} from './garden-walk.js?v=vista25';
+import {sites} from './estate-plan.js?v=vista25';
 import {lines} from './dialogue.js?v=lullaby22';
 import {storyCue} from './walk-lines.js?v=lullaby22';
 

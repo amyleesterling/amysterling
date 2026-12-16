@@ -1,4 +1,4 @@
-import {herd} from './herd.js?v=photo24';
+import {herd} from './herd.js?v=vista25';
 import {raspberry} from './raspberry.js?v=photo24';
 import {sightings} from './trails.js?v=photo24';
 

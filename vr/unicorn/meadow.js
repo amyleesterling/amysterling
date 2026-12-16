@@ -1,24 +1,24 @@
 import {withRetry} from './asset-retry.js?v=duet23';
 import {lines} from './dialogue.js?v=lullaby22';
-import {sites,promenade} from './estate-plan.js?v=paths20';
-import {gardenMap} from './estate-map.js?v=lullaby22';
+import {sites,promenade} from './estate-plan.js?v=vista25';
+import {gardenMap} from './estate-map.js?v=vista25';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pearl7';
 import {routesFor,outing} from './outings.js?v=photo24';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=photo24';
-import {journeyStart,shortcuts} from './processional.js?v=lullaby22';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=vista25';
+import {journeyStart,shortcuts} from './processional.js?v=vista25';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
-import {visitors} from './visitors.js?v=photo24';
+import {visitors} from './visitors.js?v=vista25';
 import {sightings} from './trails.js?v=photo24';
-import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=paths20';
+import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=vista25';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=paths20';
-import {herd} from './herd.js?v=photo24';
+import {kingdom} from './kingdom.js?v=vista25';
+import {herd} from './herd.js?v=vista25';
 
 import {raspberry} from './raspberry.js?v=photo24';
 import {offerVR} from '../enter.js';
-import {photoCamera} from './camera.js?v=photo24';
+import {photoCamera} from './camera.js?v=vista25';
 import {clearOrbit,familyView,familyWeight} from './lens.js?v=lily18';
 import {trackedHead} from './headset.js?v=stereo16';
 
@@ -391,7 +391,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=photo24');
+   const {journey}=await import('./journey.js?v=vista25');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -999,8 +999,10 @@ r.xr.addEventListener('sessionstart',()=>{
 const clock=new T.Clock();
 const photos=photoCamera({renderer:r,scene,eye,low,
  allowed:()=>!preview&&!restoring&&!xr()&&!busy&&!travelText&&!!(story||pair),
- prepare(view){
-   if(story)story.frameDetails(view);
+ canRise:()=>story?.phase==='garden',
+ prepare(view,high,turn,tilt){
+   if(high)story.overhead(view,turn,tilt);
+   else if(story)story.frameDetails(view);
    else if(detail)detail(t,view.position,view);
  },
  freeze(){
@@ -1109,5 +1111,8 @@ else if(destination)visit(destination,friend,null,params.get('spot'));
 else{
  const area=params.get('garden');
  const stop=area==='walk'?{walk:params.get('at')||'start'}:area==='flight'?-2:sites.findIndex(s=>s.id===area);
- visitStory(journeyStart(start)?start:'welcome',stop);
+ const above=start==='garden'&&area==='above';
+ visitStory(journeyStart(start)?start:'welcome',above?0:stop).then(()=>{
+   if(above&&story?.phase==='garden')photos.open(true);
+ });
 }

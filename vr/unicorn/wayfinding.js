@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {V,group,add,texture} from '../cretaceous/field.js';
 import {Inlay,champagne,pearl,teal,gold,iris} from './ornaments.js?v=opal5';
-import {promenade,sites,wayposts,gardenWalks,gardenHeight} from './estate-plan.js?v=paths20';
+import {promenade,sites,wayposts,gardenWalks,gardenHeight} from './estate-plan.js?v=vista25';
 const {cos,sin,hypot,PI}=Math;
 const up=V(0,1,0);
 

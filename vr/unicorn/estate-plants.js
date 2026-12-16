@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {sprayBed,sprayTexture} from './garden-sprays.js?v=paths20';
+import {sprayBed,sprayTexture} from './garden-sprays.js?v=vista25';
 import {V,TAU,Garden,texture,group,batch} from '../cretaceous/field.js';
-import {onGardenWalk,byWaypost,gardenRandom,gardenHeight,waterline,sites,atSite,paths,pathDistance,inEstate} from './estate-plan.js?v=paths20';
+import {onGardenWalk,byWaypost,gardenRandom,gardenHeight,waterline,sites,atSite,paths,pathDistance,inEstate} from './estate-plan.js?v=vista25';
 
 const {cos,sin,PI,abs,sqrt,hypot,floor,pow,min,max}=Math;
 const sets=[
@@ -128,10 +128,11 @@ export function population(parent,models,poses,radii,low,pad,material){
     tiles.get(key).items.push({x,z,sets:sets.get(type),
       matrix:new T.Matrix4().makeRotationY(a).scale(V(h,h,h)).setPosition(x,y,z)});
   }
-  const far=radii[radii.length-1],pv=new T.Matrix4(),frustum=new T.Frustum();
+  const base=radii[radii.length-1],pv=new T.Matrix4(),frustum=new T.Frustum();
   const all=[...sets.values()].flat(),scale=low?1.39:1;
   const sphere=new T.Sphere(V(),pad+.66);
-  return (t,eye,camera)=>{
+  return (t,eye,camera,reach=0)=>{
+    const far=Number.isFinite(reach)?Math.max(base,reach*scale):base;
     if(camera){
       parent.updateWorldMatrix(true,false);
       frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(parent.matrixWorld));
@@ -140,7 +141,7 @@ export function population(parent,models,poses,radii,low,pad,material){
     for(const {items,bounds} of tiles.values()){
       if(eye&&eye.distanceTo(bounds.center)>far/scale+bounds.radius||camera&&!frustum.intersectsSphere(bounds))continue;
       for(const item of items){
-        const d=eye?hypot(eye.x-item.x,eye.z-item.z)*scale:0;
+        const d=eye?hypot(eye.x-item.x,eye.z-item.z,eye.y>75?eye.y:0)*scale:0;
         if(d>far)continue;
         if(camera){
           sphere.center.setFromMatrixPosition(item.matrix);
@@ -148,7 +149,7 @@ export function population(parent,models,poses,radii,low,pad,material){
           if(!frustum.intersectsSphere(sphere))continue;
         }
         let level=0;
-        while(level<radii.length&&d>radii[level])level++;
+        while(level<radii.length-1&&d>radii[level])level++;
         const o=item.sets[level];
         if(!o)continue;
         o.setMatrixAt(o.count++,item.matrix);

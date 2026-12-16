@@ -2,7 +2,7 @@
 // membranes use the same markings on both sides, with a delayed hind stroke.
 import * as T from 'three';
 import {V,C,TAU,Garden,add,group,texture} from '../cretaceous/field.js';
-import {gardenFlight,wingspan} from './butterfly-route.js?v=paths20';
+import {gardenFlight,wingspan} from './butterfly-route.js?v=vista25';
 const {PI,cos,sin,min,max}=Math;
 const {smoothstep:s}=T.MathUtils;
 

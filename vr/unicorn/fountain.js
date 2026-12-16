@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {V,group,add,TAU,halo} from '../cretaceous/field.js';
 import {Inlay,repeat,gold,champagne,pearl,rose,teal} from './ornaments.js?v=opal5';
-import {waterSurface} from './estate-water.js?v=photo24';
+import {waterSurface} from './estate-water.js?v=vista25';
 import {wishes} from './palace-magic.js?v=opal5';
-import {fountainZ} from './estate-plan.js?v=paths20';
+import {fountainZ} from './estate-plan.js?v=vista25';
 
 const {PI,sin,cos,pow}=Math;
 const point=(a,r,y)=>V(r*sin(a),y,r*cos(a));

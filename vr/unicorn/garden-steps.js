@@ -1,7 +1,7 @@
 // The gardener's stone thresholds and cedar ramps are small for a visitor,
 // but taller than the sole of a hoof. Sample them at all four feet.
 import {MathUtils} from 'three';
-import {gardenSurface} from './estate-plan.js?v=paths20';
+import {gardenSurface} from './estate-plan.js?v=vista25';
 import {stride} from './gait.js?v=photo24';
 
 const {sin,cos,hypot,atan2,abs,min,max,floor}=Math;

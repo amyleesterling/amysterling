@@ -1,17 +1,19 @@
 import * as T from 'three';
 import {V,add,group,texture,TAU} from '../cretaceous/field.js';
-import {subdivisions} from './garden-steps.js?v=photo24';
-import {directions} from './wayfinding.js?v=paths20';
+import {subdivisions} from './garden-steps.js?v=vista25';
+import {skyCrag} from './sky-crag.js?v=vista25';
+import {skyline} from './estate-skyline.js?v=vista25';
+import {directions} from './wayfinding.js?v=vista25';
 import {wayposts,estate,sites,paths,plantings,hedgerows,gardenRandom,pillars,
-  gardenSurface,waterline,inEstate} from './estate-plan.js?v=paths20';
-import {blossomTrees} from './sakura.js?v=paths20';
-import {groves,meadowBeds} from './estate-plants.js?v=paths20';
-import {waterGardens} from './estate-water.js?v=photo24';
-import {parterres,coverMap} from './parterres.js?v=paths20';
-import {fireflies} from './fireflies.js?v=lullaby22';
-import {peacockBorder} from './peacock-border.js?v=paths20';
+  gardenSurface,waterline,inEstate} from './estate-plan.js?v=vista25';
+import {blossomTrees} from './sakura.js?v=vista25';
+import {groves,meadowBeds} from './estate-plants.js?v=vista25';
+import {waterGardens} from './estate-water.js?v=vista25';
+import {parterres,coverMap} from './parterres.js?v=vista25';
+import {fireflies} from './fireflies.js?v=vista25';
+import {peacockBorder} from './peacock-border.js?v=vista25';
 import {peafowl} from './garden-peafowl.js?v=lullaby22';
-import {landmarks} from './estate-features.js?v=photo24';
+import {landmarks} from './estate-features.js?v=vista25';
 
 const {hypot,sin,cos,abs,PI,max}=Math;
 const {smoothstep:s}=T.MathUtils;
@@ -86,6 +88,9 @@ function ground(root,assets,low,plants){
     `);
     shader.fragmentShader='varying vec3 vSite; uniform sampler2D layoutMap,pavingMap,bedMap;\n'+shader.fragmentShader
       .replace('#include <map_fragment>',`
+      // In the overhead camera the much wider hanging cliff takes
+      // over from the lip, directly below the top of the lawn.
+      if(vSite.y< -7.&&cameraPosition.y>100.)discard;
       vec2 p=vSite.xz;
       vec2 mapCoord=vec2(p.x,-p.y-200.)/348.+.5;
       vec3 plan=texture2D(layoutMap,mapCoord).rgb;
@@ -116,6 +121,11 @@ function ground(root,assets,low,plants){
       float fade=smoothstep(19.,53.,length(vViewPosition));
       turf=mix(turf,bed.rgb*(.42+.78*fade),bed.a*(1.-plan.r)*(.41+.51*fade));
       float shade=1.-(.69+.123*dapple)*plan.g;
+      // A few broad breaks in the light across the canopy, visible
+      // from the swallowtail and when looking down from above.
+      float aerial=smoothstep(39.,126.,length(vViewPosition));
+      float fields=sin(.049*p.x+.7*cos(p.y*.064))+.69*sin(.097*p.y-.72*sin(p.x*.083));
+      turf*=mix(vec3(1.),vec3(.985+.095*fields,.938+.074*fields,1.05-.124*fields),aerial*(1.-plan.r));
       diffuseColor.rgb*=turf*cloud*shade;
     `);
   };
@@ -150,8 +160,9 @@ function ground(root,assets,low,plants){
     g.setIndex(live);
     g.computeBoundingSphere();sections.push(add(root,g,m,false,true));
   }
-  return eye=>{
-    for(const mesh of sections)mesh.visible=mesh.geometry.boundingSphere.center.distanceTo(eye)<(low?127:171);
+  return (eye,reach)=>{
+    const limit=max(low?127:171,reach+43);
+    for(const mesh of sections)mesh.visible=mesh.geometry.boundingSphere.center.distanceTo(eye)<limit;
   };
 }
 function valley(root,assets){
@@ -185,21 +196,24 @@ export function estateGardens(parent,assets,low){
   const root=group(parent);
   root.name='Royal estate';
   const beds=meadowBeds(root,low,parterres);
+  const underside=skyCrag(root,assets.stone,low);
   const terrain=ground(root,assets,low,beds.plants),cliffs=valley(root,assets);
-  const cherries=blossomTrees(root,assets.tree,plantings.filter(p=>p[5]==='cherry'),low);
+  const cherries=blossomTrees(root,assets.tree,plantings.filter(p=>p[5]==='cherry'),low,true);
   const cypresses=groves(root,plantings.filter(p=>p[5]==='cypress'),low);
   const water=waterGardens(root,assets,low);
   const stops=landmarks(root,assets,low);
   const birds=peafowl(root,low,10),border=peacockBorder(root,low);
   const glow=fireflies(root,low);
   const local=V();
-  const signs=directions(root,low);
+  const signs=directions(root,low),distance=skyline(root,assets.clouds,low);
   return {root,postHit:signs.hit,targets:[...stops.targets,...water.targets,...birds.targets],update(t,eye,camera,moment){
-    root.visible=eye.z < -24;
+    root.visible=eye.z < -24||eye.y>75;
     if(!root.visible)return;
-    local.copy(eye);terrain(eye);cliffs(eye);signs.update(local);
-    cherries(t,local,camera);
-    cypresses(t,local,camera);
+    local.copy(eye);
+    const reach=distance(t,local);
+    terrain(eye,reach);underside(eye);cliffs(eye);signs.update(local);
+    cherries(t,local,camera,null,reach||undefined);
+    cypresses(t,local,camera,reach);
     beds.draw(t,local,camera);
     water.update(t,local,moment);
     stops.update(t,local,moment,camera);
