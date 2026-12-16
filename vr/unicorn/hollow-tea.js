@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,C,TAU,PI,sin,cos,s,sqrt,abs,min,atan2,picnicStools,buttonCaps} from './hollow-plan.js?v=glade17';
-import {Bed} from './hollow-botany.js?v=nectar9';
+import {Bed} from './hollow-botany.js?v=charm40';
 
 const cap=C(0xd93821),edge=C(0xff7a31),white=C(0xfff6db),cream=C(0xffdda5),veil=C(0xe2a567);
 const gold=C(0xfba51e),pink=C(0xff8aa7),teal=C(0x3ebaa3),berry=C(0xc91d3c),green=C(0x639349);

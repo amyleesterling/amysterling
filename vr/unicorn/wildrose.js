@@ -4,12 +4,12 @@ import * as T from 'three';
 import {cherryBark} from './sakura.js?v=petals36';
 import {V,C,s,ground,floor,clear,routes,sites,cherries,firs} from './wildrose-plan.js?v=falls11';
 import {shores} from './wildrose-bank.js?v=falls11';
-import {arbor} from './wildrose-arbor.js?v=petals36';
-import {den} from './wildrose-den.js?v=falls11';
-import {mill} from './wildrose-mill.js?v=petals36';
-import {crossings} from './wildrose-crossings.js?v=falls11';
-import {woods} from './wildrose-woods.js?v=petals36';
-import {cascades} from './wildrose-waterfalls.js?v=canter14';
+import {arbor} from './wildrose-arbor.js?v=charm40';
+import {den} from './wildrose-den.js?v=charm40';
+import {mill} from './wildrose-mill.js?v=charm40';
+import {crossings} from './wildrose-crossings.js?v=charm40';
+import {woods} from './wildrose-woods.js?v=charm40';
+import {cascades} from './wildrose-waterfalls.js?v=charm40';
 
 export async function prepareFalls(loader,textures){
   const [fir,river,bark]=await Promise.all([

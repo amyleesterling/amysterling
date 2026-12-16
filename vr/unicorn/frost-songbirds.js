@@ -2,7 +2,7 @@
 // then settles onto a moving mitten or the pom-pom on the keeper's hat.
 import * as T from 'three';
 import {V,C,TAU} from '../cretaceous/field.js';
-import {rig,velvet,picked} from './little-friends.js?v=pipkin39';
+import {rig,velvet,picked} from './little-friends.js?v=charm40';
 
 const {PI,sin,cos,min,max,abs,atan2}=Math,{smoothstep:s,lerp}=T.MathUtils;
 const gold=C(0xffae1d),amber=C(0xd46b25),cream=C(0xffeadb),ink=C(0x20132d),white=C(0xfff9ee);

@@ -3,7 +3,7 @@ import {musicStage} from './lawn-instruments.js?v=octave38';
 import {songbook} from './garden-score.js?v=octave38';
 
 const instruments={harp:'Harp',bells:'Bells',drums:'Drums'};
-export function playMusic({scene,sound,head,low,xr,changed}){
+export function playMusic({scene,sound,head,low,xr,changed,notify}){
  const here=document.querySelector('#band');
  const message=here.querySelector('output');
  const stages={},active=new Map(),picker=new T.Raycaster();
@@ -33,7 +33,7 @@ export function playMusic({scene,sound,head,low,xr,changed}){
    group.updateMatrixWorld(true);
  }
  function hit(n,level){
-   stage.hit(n,t);sound.instrument(kind,n,level);
+   stage.hit(n,t);sound.instrument(kind,n,level);notify?.(n);
  }
  function tab(action){
    if(instruments[action])return instruments[action];

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {Inlay,gold,champagne,pearl,teal} from './ornaments.js?v=opal5';
 import {V,C,PI,TAU,sin,cos,s,bridges,deck} from './ribbon-layout.js?v=silk8';
-import {Fabric} from './ribbon-earth.js?v=silk8';
+import {Fabric} from './ribbon-earth.js?v=charm40';
 
 export const silk=[0xff578b,0xff954f,0xffdb66,0x58e29f,0x49cbef,0x768eff,0xce82f4];
 

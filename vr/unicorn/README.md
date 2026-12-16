@@ -56,6 +56,10 @@ At [Water Lily Lake](https://amysterling.org/vr/unicorn/?place=garden&garden=lil
 
 ### Make music
 
+Meet Bramble under the rose arches. Wait for a tiny nose to appear, offer water and try a tickle with a rose petal. At the Butterfly House, tap a hanging chrysalis to see a monarch, birdwing or blue morpho emerge. Invite the butterfly closer for a look at all four wings. Tap the pink flower for nectar.
+
+Meet [Dulcie](https://amysterling.org/vr/unicorn/?place=garden&garden=music) on her purple cushion on the Music Lawn. Ring the bell on her bow three times to see her conduct, tap her paws for a hop or scratch behind her floppy ear. She listens to your songs and dances to the notes you play.
+
 Choose **Make music** on the [Music Lawn](https://amysterling.org/vr/unicorn/?place=garden&garden=music) or in [Bluebell Wood](https://amysterling.org/vr/unicorn/?place=garden&garden=bells). Tap the strings, bells or drumheads, sweep across them, or press 1–8. In the headset, hold the trigger or pinch and sweep. Try playing two notes with both hands. The seven giant flowers in the wood can also be struck separately.
 
 **Record** saves up to 32 notes and their timing in this browser. Press **Finish** and change instruments before **Play back** to hear the tune with a new sound. You can play along. **Play echo** challenges you to repeat five short phrases. No microphone is used.
@@ -121,6 +125,9 @@ A small pink heart on a local map marks a place to play. Tap the gold game butto
 | Starlight Grotto | [Moonveil Falls](https://amysterling.org/vr/unicorn/?place=grotto&spot=falls) | Compose a three-move ballet for Lumina. Try three leaps in a row. |
 | Starlight Grotto | [Glowcap Grove](https://amysterling.org/vr/unicorn/?place=grotto&spot=grove) | Pair two lanterns to hatch a silk moth. Find all three species to start a wing dance. |
 | Starlight Grotto | [Singing Stones](https://amysterling.org/vr/unicorn/?place=grotto&spot=echo) | Play a phrase back on the crystals. Tap the little harp for another listen. |
+| Ribbon Isles | [Cloud Springs](https://amysterling.org/vr/unicorn/?place=sky&spot=springs) | Wash Puff in the hot spring, fluff up her fleece and pick something for her to wear. |
+| Ribbon Isles | [Carousel Court](https://amysterling.org/vr/unicorn/?place=sky&spot=carousel) | Build a balloon. Choose a shape, dye the silk and send a tiny passenger into the sky. |
+| Ribbon Isles | [Kite Festival](https://amysterling.org/vr/unicorn/?place=sky&spot=kites) | Fly a koi kite through a course of flower hoops. Make it dance across the sky or try another course. |
 
 ### The Pearl Ballet
 

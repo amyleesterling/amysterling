@@ -3,6 +3,11 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
 const visits={
+ sky:[
+  ['springs','Puff’s bath',[[0,1.05],[1,2.62],[2,1.88],[2,.57]],'crown'],
+  ['carousel','Balloon maker',[[2,.62],[0,.74],[1,.84],[0,1.36]],'Up and away'],
+  ['kites','Fly a koi',[[0,4.96],[2,4.93],[1,5.07],[0,.58]],'little kite dances']
+ ],
  grotto:[
   ['falls','Moon ballet',[[2,.12],[1,.18],[0,9.5],[1,.44]],'bow'],
   ['grove','Silk moths',[[0,.1],[1,2.25],[1,.1],[2,2.25],[2,.1],[0,2.12],[1,1.95]],''],
@@ -64,7 +69,7 @@ const visits={
     assert.equal((await p.evaluate(()=>window.date())).open,true);
     await snap(spot);await inside();
     for(const [i,[choice,delay]] of actions.entries()){
-      const button=p.locator('[data-choice="'+choice+'"]');
+      const button=p.locator('#local-game [data-choice="'+choice+'"]');
       const byTouch=i%3===2;
       const send=async()=>{
         if(i%3===0)await p.keyboard.press(String(choice+1));

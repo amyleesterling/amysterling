@@ -3,12 +3,18 @@
 export async function prepareRegion(place,loader,textures){
  switch(place){
   case 'meadow':return (await import('./cloudberry.js?v=petals36')).prepareMeadow(loader,textures);
-  case 'court':return (await import('./court.js?v=petals36')).court;
-  case 'frost':return (await import('./frost.js?v=pipkin39')).frost;
-  case 'grove':return (await import('./wildrose.js?v=petals36')).prepareFalls(loader,textures);
-  case 'hollow':return (await import('./hollow.js?v=glade17')).hollow;
-  case 'sky':return (await import('./skyways.js?v=stereo16')).skyways;
-  case 'grotto':return (await import('./constellations.js?v=pipkin39')).constellations;
+  case 'court':return (await import('./court.js?v=charm40')).court;
+  case 'frost':return (await import('./frost.js?v=charm40')).frost;
+  case 'grove':return (await import('./wildrose.js?v=charm40')).prepareFalls(loader,textures);
+  case 'hollow':return (await import('./hollow.js?v=charm40')).hollow;
+  case 'sky':{
+    const [scene,bark]=await Promise.all([
+      import('./skyways.js?v=charm40'),
+      import('./sakura.js?v=petals36').then(m=>m.cherryBark(textures)).catch(()=>null)
+    ]);
+    return (world,ctx)=>scene.skyways(world,{...ctx,bark});
+  }
+  case 'grotto':return (await import('./constellations.js?v=charm40')).constellations;
   case 'lagoon':return (await import('./lagoon.js?v=lilybells32')).lagoon;
   case 'shore':{
     const [scene,cliff,grass,normal,bark,botanical]=await Promise.all([

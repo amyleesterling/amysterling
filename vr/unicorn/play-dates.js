@@ -1,19 +1,23 @@
 // Keep the 3D toys, headset, keyboard and screen controls on the same
 // sequence. The region owns the state, even when we walk to another stop.
-export function playDates({time,onAction,caption,changed,voiceButton,showMap}){
+export function playDates({garden=false,time,onAction,caption,changed,voiceButton,showMap}){
  const el=id=>document.getElementById(id);
- const panel=el('sight'),normal=el('local-actions'),row=el('local-game');
- const invite=el('local-play'),back=el('game-back');
+ const panel=el(garden?'storybook':'sight');
+ const normal=el(garden?'journey-actions':'local-actions'),row=el(garden?'garden-game':'local-game');
+ const invite=el(garden?'garden-play':'local-play'),back=el(garden?'garden-back':'game-back');
+ const title=text=>{if(!garden)el('local-title').textContent=text};
  const choices=Array.from(row.querySelectorAll('[data-choice]'));
  let site,game,open=false,baseline='',answer='',heard='',until=0;
  function enter(stop,next,prose){
-   site=stop;game=next;baseline=prose;
+   site=stop;baseline=prose;
+   if(next&&next===game&&open){caption(heard);return}
+   game=next;
    open=false;heard='';answer='';until=0;
    normal.hidden=false;row.hidden=true;
    panel.classList.toggle('offering',!!game);panel.classList.remove('at-play');
    invite.hidden=!game;
    if(game)invite.textContent=game.title;
-   if(site)el('local-title').textContent=site.title;
+   if(site)title(site.title);
  }
  function sync(){
    const line=answer||game.prompt;
@@ -29,13 +33,13 @@ export function playDates({time,onAction,caption,changed,voiceButton,showMap}){
    if(!game)return;
    open=true;normal.hidden=true;row.hidden=false;
    panel.classList.add('at-play');
-   el('local-title').textContent=game.title;
+   title(game.title);
    answer=action?.text||'';until=time()+2.44;
    sync();
  }
  function close(){
    if(!open)return;
-   enter(site,game,baseline);caption(baseline);changed();
+   open=false;enter(site,game,baseline);caption(baseline);changed();
  }
  function press(i){
    if(!open||!game.choices[i])return;
@@ -56,7 +60,7 @@ export function playDates({time,onAction,caption,changed,voiceButton,showMap}){
      [.20,[game.title,null,'heading',43],voiceButton()],
      [.28,[heard,null,'',34]],
      [.25,...game.choices.map((label,i)=>[label,()=>press(i),i===0?'gold':'',33])],
-     [.27,['Back',close],['Local map',()=>showMap(true)]]
+     [.27,['Back',close],[garden?'Garden map':'Local map',()=>showMap(!garden)]]
    ];
  }
  function tick(){

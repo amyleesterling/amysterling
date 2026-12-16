@@ -1,7 +1,7 @@
 // The top, turf lip and broken cliff profile all use the same ring
 // coordinates. Small rocks reuse the Vale's existing scanned moss set.
 import * as T from 'three';
-import {V,C,sin,cos,PI,TAU,hypot,abs,max,min,s,sequence,isles,radius,lawn,footpath,pasture} from './ribbon-layout.js?v=silk8';
+import {V,C,sin,cos,PI,TAU,hypot,abs,max,min,s,sequence,isles,trees,radius,lawn,footpath,pasture} from './ribbon-layout.js?v=silk8';
 
 export class Fabric {
   p=[];uv=[];colors=[];indices=[];seams=[];
@@ -104,6 +104,17 @@ export function grasslands(parent,{grass,rocks,low},state){
       const path=(1-s(d,.45,1.58+.19*wave))*s(v,i===0?.52:.19,i===0?.86:.57);
       const age=s(v,.9,1);
       color.multiplyScalar(1.45+.46*wave-.28*age);
+      // Cool contact shade sits in the turf, with softer dappled
+      // edges beneath the sunward part of each crown.
+      let shade=0;
+      for(const [tx,tz,k] of trees){
+        const dx=a-tx,dz=b-tz;
+        if(abs(dx)>k||abs(dz)>k)continue;
+        const root=1-s(dx*dx+dz*dz,0,.09*k*k);
+        const crown=1-s((dx-.174*k)**2+(dz+.14*k)**2,.013*k*k,.318*k*k);
+        shade=max(shade,.47*root+crown*(.19+.042*sin(4.61*dx)*sin(5.24*dz)));
+      }
+      color.r*=1-shade;color.g*=1-.853*shade;color.b*=1-.614*shade;
       color.r+=path*1.37;
       return [p,color,a*.299,b*.299];
     },true,true);

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {texture} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=nectar1';
+import {Bed} from './hollow-botany.js?v=charm40';
 import {Inlay} from './ornaments.js?v=opal5';
 import {V,C,PI,TAU,sin,cos,max,s,sqrt,seed} from './court-plan.js?v=petals36';
 import {red,gold,teal,stone,cedar} from './court-roofs.js?v=petals36';

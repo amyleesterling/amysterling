@@ -2,9 +2,9 @@
 // the sightline to the reindeer and stays clear of the mounted trail.
 import * as T from 'three';
 import {V,TAU,group,shadow,halo} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=nectar1';
+import {Bed} from './hollow-botany.js?v=charm40';
 import {height} from './frost-plan.js?v=petals36';
-import {rig,velvet,picked,charm,C} from './little-friends.js?v=pipkin39';
+import {rig,velvet,picked,charm,C} from './little-friends.js?v=charm40';
 
 const {PI,sin,cos,abs,max,min}=Math,{smoothstep:s,lerp}=T.MathUtils;
 const ink=C(0x221629),night=C(0x302040),white=C(0xfff9f0),ice=C(0xdff5fb),blush=C(0xf58f94),

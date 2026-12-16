@@ -2,13 +2,13 @@
 // so continuing along a trail won't stop the show at the previous garden.
 import * as T from 'three';
 import {V,C,s,ground,floor,clear,ridePan,paths,sites,trees} from './hollow-plan.js?v=glade17';
-import {field} from './hollow-field.js?v=glade17';
-import {bees} from './hollow-bees.js?v=glade17';
-import {drift} from './hollow-drift.js?v=glade17';
-import {pond} from './hollow-pond.js?v=glade17';
-import {chimes} from './hollow-chimes.js?v=glade17';
-import {tea} from './hollow-tea.js?v=glade17';
-import {hive} from './hollow-hive.js?v=glade17';
+import {field} from './hollow-field.js?v=charm40';
+import {bees} from './hollow-bees.js?v=charm40';
+import {drift} from './hollow-drift.js?v=charm40';
+import {pond} from './hollow-pond.js?v=charm40';
+import {chimes} from './hollow-chimes.js?v=charm40';
+import {tea} from './hollow-tea.js?v=charm40';
+import {hive} from './hollow-hive.js?v=charm40';
 
 const tunes=[
   [493.9,[1,1.25,1.5,1.25,1,1.25,1.5,2]],

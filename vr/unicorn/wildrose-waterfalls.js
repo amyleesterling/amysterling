@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,C,sin,cos,PI,TAU,min,max,abs,sqrt,lerp,seed,waterline,course,ground,boulders} from './wildrose-plan.js?v=falls11';
-import {Bed,plots} from './hollow-botany.js?v=nectar1';
+import {Bed,plots} from './hollow-botany.js?v=charm40';
 
 const spring=course(-57),aqua=C(0x87e5eb),white=C(0xe8fdff);
 const falls=[

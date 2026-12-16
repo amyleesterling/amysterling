@@ -725,3 +725,21 @@ body #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){point
  #sight #local-play:before{display:none}
 }
 #sight.tucked #sight-bow{top:0;right:4px}
+
+/* Play with a friend on the garden path, then return to the walk. */
+#storybook #garden-play:before{
+ content:"";width:28px;height:24px;background:url(assets/charms/heart.webp) center / contain no-repeat;
+}
+#storybook.offering #journey-actions button{min-height:43px;padding:9px 14px;font-size:14px}
+#garden-game button{min-height:42px;font-size:14px}
+@media(max-width:720px){
+ #storybook.offering #journey-actions button{padding:7px 10px;min-height:39px;font-size:13px}
+ #storybook.offering:not(.tucked) #journey-actions #forward{flex-basis:auto;margin:0}
+ #storybook #garden-play:before{display:none}
+ #garden-game{display:grid;grid-template-columns:repeat(2,minmax(0,164px));gap:6px}
+ #garden-game button{font-size:13px;padding:7px;min-height:39px;line-height:1.12}
+}
+@media(max-height:475px) and (min-width:515px){
+ #storybook.offering #journey-actions button,#garden-game button{font-size:12px;min-height:33px;padding:5px 8px}
+ #garden-game{display:flex}
+}

@@ -4,21 +4,21 @@ import {pegasus} from './pegasus.js?v=silhouette28';
 import {raspberry} from './raspberry.js?v=canter33';
 import {highView,highCamera,fogEnd} from './estate-skyline.js?v=silhouette28';
 import {airshow,showLength,showLens} from './lookout.js?v=silhouette28';
-import {gardenStory} from './garden-story.js?v=pipkin39';
+import {gardenStory} from './garden-story.js?v=charm40';
 import {maribelSteps} from './garden-steps.js?v=silhouette28';
-import {royalSteps} from './royal-steps.js?v=pipkin39';
+import {royalSteps} from './royal-steps.js?v=charm40';
 import {spell} from './magic.js?v=pearl7';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=petals36';
 import {procession} from './carriage.js?v=blossom35';
-import {lines} from './dialogue.js?v=pipkin39';
+import {lines} from './dialogue.js?v=charm40';
 import {sightlines} from './sightlines.js?v=optics27';
 import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=vista25';
 import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=vista25';
 import {swallowtail} from './swallowtail.js?v=vista25';
 import {orchard} from './gardens.js?v=petals36';
 import {satellitePalaces} from './satellite-palaces.js?v=petals36';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=pipkin39';
-import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye,watchingEye,boardWalk,greetingLength} from './processional.js?v=pipkin39';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=charm40';
+import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye,watchingEye,boardWalk,greetingLength} from './processional.js?v=charm40';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 
@@ -96,7 +96,7 @@ export function hostess(parent,pony,sound,low){
 // Two asynchronous loads after the invitation. A failed later load is
 // retryable without replacing the stage in which the guest is standing.
 export async function journey(root,{loader,textures,sound,eye,observer,xr,detailCamera=()=>xr()?null:eye,low,reduced,keys,dispose,
-    present,choose,guide,showMap,progress,preview,paintSky,makeMusic,prizes=[],reward=-1}){
+    present,choose,guide,showMap,progress,preview,paintSky,makeMusic,onToy,prizes=[],reward=-1}){
   const [pony,assets]=await Promise.all([
     raspberry(loader,'maribel'),loadScenery(loader,textures)
   ]);
@@ -184,7 +184,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
   }
   function announce(){
     const page=description();lastLine=page.text;
-    if(running)present(page);
+    if(running)present(page,phase==='garden'&&!flight&&!stroll?.moving&&!pending&&!page.pause?castle?.activities?.[where]:null);
   }
   function reset(){
     if(stroll){
@@ -436,7 +436,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
     if(xr())observer.rotation.y=face;
     if(!moveTo(x,z-routeLength))return false;
     yaw=face;
-    pitch=[0,.076,.104,-.398,.062,.012,.051,.092,-.081,.133,-.088][index];
+    pitch=[0,.076,.104,-.398,.062,.012,.051,.005,-.081,.133,-.088][index];
     frameFamily=index===10;
     return true;
   }
@@ -559,6 +559,10 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
       const hit=gardenTarget(ray);
       if(hit){
         if(hit.stop!==undefined){jumpTo(hit.stop);return}
+        if(hit.object.userData.playToy&&onToy){
+          const event=hit.object.userData.playToy(t,hit,ray);
+          if(event)onToy(event);return;
+        }
         if(where===5&&hit.object.userData.ringBell){
           sound.instrument('bells',hit.object.userData.ringBell(t));return;
         }
@@ -620,6 +624,12 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
       eye.rotation.reorder('YXZ');eye.rotation.y+=yaw;eye.rotation.x+=pitch;
     }
     let fov=free?64:shot.fov;
+    if(free&&where===7){
+      const [x,z]=sites[7].entry,d=Math.hypot(spot.x-x,spot.z+routeLength-z);
+      const narrow=(1-s(eye.aspect,.47,1))*(1-s(d,.11,3.32));
+      eye.rotation.y+=.153*narrow;
+      fov+=6*narrow;
+    }
     if(free&&frameFamily){
       // On narrow displays frame the hen as well as the open train. As
       // the visitor sets off again, ease back to their walking lens.
@@ -747,6 +757,11 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
     },
     frame,frameDetails,overhead,command,select,signTarget,ground,go,cancelTravel,
     get phase(){return phase},
+    get time(){return t},
+    playNote(n){castle?.activities?.[where]?.playNote?.(t,n)},
+    playToy(action){
+      if(action?.hz)sound.sing(visitor,action.hz,action.notes,.187);
+    },
     get interactive(){return !flight&&!stroll&&stations.includes(phase)},
     get canTurn(){return !sections[phase].duration||phase==='flight'},
     get view(){return {yaw,pitch,lens}},

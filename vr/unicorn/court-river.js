@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {Bed,plots} from './hollow-botany.js?v=nectar1';
+import {Bed,plots} from './hollow-botany.js?v=charm40';
 import {Inlay} from './ornaments.js?v=opal5';
 import {V,C,TAU,PI,sin,cos,abs,hypot,max,min,s,seed,level,shore,deck,bridges} from './court-plan.js?v=petals36';
 import {lantern,gold,red,teal,stone,linen,wine} from './court-roofs.js?v=petals36';

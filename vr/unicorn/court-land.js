@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {Bed,plots,softPetals} from './hollow-botany.js?v=nectar1';
+import {Bed,plots,softPetals} from './hollow-botany.js?v=charm40';
 import {blossomTrees} from './sakura.js?v=petals36';
 import {trail,canopyLight} from './ranges.js?v=petals36';
 import {V,C,PI,TAU,sin,cos,max,min,s,abs,hypot,seed,height,shore,pathGap,orchard,bamboo,karst} from './court-plan.js?v=petals36';

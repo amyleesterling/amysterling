@@ -1,6 +1,6 @@
-import {nursery,openGarden} from './starcave-garden.js?v=pipkin39';
-import {echoes} from './starcave-echo.js?v=pipkin39';
-import {ballet} from './starcave-ballet.js?v=pipkin39';
+import {nursery,openGarden} from './starcave-garden.js?v=charm40';
+import {echoes} from './starcave-echo.js?v=charm40';
+import {ballet} from './starcave-ballet.js?v=charm40';
 import * as T from 'three';
 import {starcave,starSites,starFloor,starClear,starChimes} from './starcave.js?v=pearl7';
 import {cavernY} from './starcave-layout.js?v=pearl7';

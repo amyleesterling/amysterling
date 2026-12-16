@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {Inlay,gold,champagne,teal,pearl} from './ornaments.js?v=opal5';
 import {V,C,PI,TAU,sin,cos,abs,max,min,hypot,isles,islandGap,sequence} from './ribbon-layout.js?v=silk8';
-import {Fabric} from './ribbon-earth.js?v=silk8';
-import {silk} from './ribbon-bridges.js?v=stereo16';
+import {Fabric} from './ribbon-earth.js?v=charm40';
+import {silk} from './ribbon-bridges.js?v=charm40';
 
 const pink=0xff9dc8,ivory=0xffeedb,blue=0x418cca,flat=[PI/2,0,0];
 

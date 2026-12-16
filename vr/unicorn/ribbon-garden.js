@@ -1,6 +1,9 @@
 import * as T from 'three';
 import {V,C,sin,cos,PI,TAU,max,min,hypot,abs,isles,radius,islandGap,lawn,footpath,pasture,islesFloor,islandAt,trees,sequence} from './ribbon-layout.js?v=silk8';
-import {Fabric} from './ribbon-earth.js?v=silk8';
+import {blossomTrees} from './sakura.js?v=petals36';
+import {plots,magnolias} from './hollow-botany.js?v=charm40';
+import {borders} from './ribbon-borders.js?v=charm40';
+import {Fabric} from './ribbon-earth.js?v=charm40';
 
 const petals=[0xffe58c,0xff95bf,0xffeee5,0xc3b3ff,0xffb078];
 const leafTones=[0x93c844,0x75b639,0x5dac53,0xd1d249,0x82c96b];
@@ -21,83 +24,25 @@ function touch(mat,state,amount){
   return mat;
 }
 
-// Instancing splits the near, individually cut leaves from broad groups
-// of distant blossoms. The tree canopies are visible from the flight path.
-export function meadows(parent,{low},state){
+// Cloud Springs has mint-tinted leaves. The pink sprays at Petal
+// Point and the Rose Pavilion use the palace's live cherry branches.
+export function meadows(parent,{low,tree,bark},state){
   const rand=sequence(2905),batches=[],turn=new T.Quaternion();
-  const crowns=[],boughs=[],grasses=[],daisies=[],vines=[];
-  const wood=new Fabric(),canopy=new Fabric(),leaves=new Fabric();
-  const bark=C(0x65402f),sun=C(0xb27845),fine=C(0xffe4c2),white=C(0xfff6ee);
+  const orchard=plots(parent),greenery=[],cherries=[];
+  const grasses=[],daisies=[],vines=[];
+  const fine=C(0xffe4c2),white=C(0xfff6ee),green=C(0x6d6255);
+  for(const [x,z,h,kind] of trees){
+    const pose=[x,islesFloor(x,z)-.127,z,h*1.16,rand(0,TAU)];
+    if(kind===1&&bark)cherries.push(pose);
+    else greenery.push([...pose,kind===2?0xcefffa:0xfff3dc]);
+  }
+  magnolias(orchard,tree,greenery,low?22:36,193,sequence(1613));
+  const blooms=borders(parent,orchard,low,state.clock);
+  const blossom=bark&&blossomTrees(parent,bark,cherries,low,true);
   function plant(list,p,scale,angle,tone,lean=0){
     turn.setFromEuler(new T.Euler(0,angle,lean,'YXZ'));
     const size=typeof scale==='number'?V(scale,scale,scale):scale;
     list.push({p,m:new T.Matrix4().compose(p,turn,size),color:C(tone),r:size.length()});
-  }
-  function rod(a,b,thick,thin){
-    const v=b.clone().sub(a).normalize(),right=V(v.y,-v.x,0).normalize();
-    const back=v.clone().cross(right).normalize();
-    wood.patch(low?5:8,2,(u,j)=>{
-      const w=(thick+(thin-thick)*j)*(.941+.097*cos(u*TAU*4));
-      const p=a.clone().lerp(b,j).addScaledVector(right,w*cos(u*TAU)).addScaledVector(back,w*sin(u*TAU));
-      return [p,bark.clone().lerp(sun,.31+.128*sin(u*TAU*4)+j*.23)];
-    },true);
-  }
-  const oasis=[[0x75c751,0xacdb58,0x62b560],[0xf594ae,0xffccd8,0xffa5c1],[0x68c291,0x94dd9e,0x3ba990]];
-  for(const [x,z,h,kind] of trees){
-    const base=V(x,islesFloor(x,z)-.21,z),a=rand(0,TAU);
-    const drift=V(cos(a),0,sin(a));
-    const knee=base.clone().addScaledVector(drift,.068*h).add(V(0,.29*h,0));
-    const fork=knee.clone().addScaledVector(drift,-.053*h).add(V(0,.199*h,0));
-    rod(base,knee,h*.102,h*.066);
-    rod(knee.clone().add(V(0,-.29,0)),fork,h*.079,h*.057);
-    for(let i=0;i<6;i++){
-      const rad=TAU*i/6;
-      const toe=V(x+.23*h*cos(rad),base.y+.119,z+.23*h*sin(rad));
-      rod(base.clone().add(V(.024*h,.18*h,0)),toe,.082*h,.013*h);
-    }
-    const count=low?6:9;
-    for(let i=0;i<count;i++){
-      const theta=a+2.4*i,d=i===0?0:rand(.19,.38)*h;
-      const tip=V(x+d*cos(theta),base.y+(i?rand(.58,.87):.968)*h,z+d*sin(theta));
-      const joint=fork.clone().lerp(tip,.62).add(V(.079*h*cos(theta),-.051*h,.041*h*sin(theta)));
-      rod(fork.clone().add(V(0,-.173,0)),joint,h*.044,h*.026);rod(joint,tip,h*.027,h*.009);
-      const shade=oasis[kind][i%3],r=rand(.213,.329)*h;
-      const k=V(r,r*rand(.64,.96),r*rand(.79,1.14));
-      plant(crowns,tip,k,theta,shade,.17*sin(i*2.39));
-      plant(boughs,tip,k,theta,kind===1?0xffd5d8:shade,.17*sin(i*2.39));
-    }
-  }
-  const timber=new T.MeshStandardMaterial({vertexColors:true,roughness:.819,side:T.DoubleSide});
-  timber.onBeforeCompile=shader=>{
-    shader.vertexShader='varying vec3 stem;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nstem=position;');
-    shader.fragmentShader='varying vec3 stem;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-      vec2 grain=stem.xz*31.+.42*sin(stem.xz*11.+stem.y*7.)+.16*sin(stem.y*17.);
-      float ridge=sin(grain.x+grain.y);
-      outgoingLight*=.71+.16*ridge+.11*cos(grain.x*3.92+grain.y*5.9);
-      #include <opaque_fragment>`);
-  };
-  wood.finish(parent,timber,'Orchard branches');
-  const green=C(0x6d6255),frost=C(0xfaf8e4);
-  function tuft(u,v){
-    const a=TAU*u,t=PI*(v-.5);
-    const r=(.861+.075*sin(a*5+v*8)+.054*cos(a*9+v*5)+.061*sin(t*6))*cos(t);
-    return V(r*cos(a),.856*sin(t)+r*.071*sin(a*7),r*sin(a));
-  }
-  canopy.patch(low?10:16,low?6:10,(u,v)=>{
-    const c=green.clone().lerp(frost,.21+.72*v).multiplyScalar(.94+.17*cos(u*TAU*5-v*17));
-    return [tuft(u,v),c];
-  },true);
-  for(let i=0;i<(low?46:111);i++){
-    const v=rand(.076,.94),u=rand(),p=tuft(u,v),axis=p.clone().normalize();
-    const side=V(axis.z,0,-axis.x).normalize(),upright=axis.clone().cross(side);
-    const w=rand(.088,.163);
-    leaves.patch(2,2,(j,k)=>{
-      const a=w*(j*2-1),b=w*(k*2-1);
-      const q=p.clone().addScaledVector(side,a*(.34+.65*sin(k*PI))).addScaledVector(upright,b);
-      q.addScaledVector(axis,-.041+w*(.59+.62*sin(PI*k))*sin(PI*j));
-      const c=green.clone().lerp(frost,.28+.41*v+.22*sin(i));
-      return [q,c];
-    });
   }
   const field=new Fabric(),daisy=new Fabric(),lace=new Fabric();
   for(let i=0;i<(low?9:19);i++){
@@ -171,8 +116,6 @@ export function meadows(parent,{low},state){
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;mesh.name=name;
     parent.add(mesh);batches.push({poses,mesh,range});
   }
-  draw('Fruit trees',canopy,crowns,220,'.029');
-  draw('Sunlit orchard foliage',leaves,boughs,low?33:48,'.041');
   draw('Wind in the grass',field,grasses,low?12:18,'.113');
   draw('Island daisies',daisy,daisies,low?14:24,'.13');
   draw('Hanging gardens',lace,vines,low?49:75,'.061');
@@ -183,6 +126,9 @@ export function meadows(parent,{low},state){
       camera.updateMatrixWorld();
       frustum.setFromProjectionMatrix(m.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     }
+    orchard.update(eye,camera);
+    blooms(cull?frustum:null,eye);
+    if(blossom)blossom(state.clock.value,eye,cull?camera:null,null,193);
     for(const {poses,mesh,range} of batches){
       mesh.count=0;
       for(const v of poses){

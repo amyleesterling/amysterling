@@ -1,7 +1,10 @@
 // Lark is a unicorn who makes her own road of light. The strip under
 // her hooves travels along the 3D circuit and dissolves a few strides back.
+import {atelier,dock} from './ribbon-balloon.js?v=charm40';
+import {regatta} from './ribbon-rings.js?v=charm40';
+import {soapCloud,shell} from './ribbon-spa.js?v=charm40';
 import * as T from 'three';
-import {ribbon} from './ribbon.js?v=stereo16';
+import {ribbon} from './ribbon.js?v=charm40';
 import {islesFloor,islesClear,islesSites,islesFlight,trees,bridges,deck,V} from './ribbon-layout.js?v=silk8';
 const {sin,cos,atan2,PI,min,max}=Math,{smoothstep:s,clamp,lerp}=T.MathUtils;
 const wrap=a=>atan2(sin(a),cos(a));
@@ -10,7 +13,7 @@ const accelerate=4,cruise=length/speed,duration=cruise+accelerate;
 const seconds=t=>t<accelerate?.5*t*t/accelerate:t-accelerate*.5;
 const along=distance=>islesFlight.getPointAt(clamp(distance/length,0,1));
 
-export function soar(friend,light){
+export function soar(friend,light,sites=islesSites){
  const home=friend.pivot.position.clone().setY(0),heading=friend.yaw;
  const offset=home.clone().sub(along(0));
  const from=wrap(PI-heading);
@@ -42,7 +45,7 @@ export function soar(friend,light){
  // Show each once, at a bend where the island faces both camera sizes.
  ride.stops=[['mill',11.1],['springs',29],['carousel',40.6],['rose',59.1],
    ['kites',77.5],['petal',93.8],['berry',114.27]].map(([id,at])=>({
-   site:islesSites.find(site=>site.id===id),at
+   site:sites.find(site=>site.id===id),at
  }));
  ride.follow=(camera,angle,pitch,radius,aim)=>{
    // Swing out for a profile view on the long bends. Leave headroom to
@@ -153,17 +156,39 @@ const songs={
  carousel:[523,1,1.25,1.5,1.25,1.125,1],rose:[349,1,1.5,1.88,2],kites:[440,1,1.5,2,2.5,1.5]
 };
 export function skyways(parent,options){
- const tick=ribbon(parent,options),light=road(parent,options.low);
+ const wind=ribbon(parent,options),light=road(parent,options.low);
+ const games={carousel:atelier(parent,options),kites:regatta(parent,options),springs:soapCloud(parent,options)};
+ const activities=Object.fromEntries(Object.entries(games).map(([id,m])=>[id,m.gamePlay]));
+ const scenes=Object.values(games);
+ function tick(t,eye,camera,night){
+   wind(t,eye,camera,night);
+   for(const scene of scenes)scene.tick(t,eye);
+ }
+ function touch(ray,t){
+   for(const scene of scenes){
+     const event=scene.touch(ray,t);
+     if(event)return {...event,game:true};
+   }
+ }
+ function clear(x,z,r=.38){
+   return islesClear(x,z,r)&&(x-dock.x)**2+(z-dock.z)**2>(r+1.41)**2&&(x-shell.x)**2+(z-shell.z)**2>(r+1.61)**2;
+ }
+ const views={
+   carousel:{aim:[.616,42.312],pitch:-.136,lens:.584,portraitLens:.413},
+   kites:{aim:[57.239,-36.896],pitch:-.434,lens:.721,portraitLens:.483},
+   springs:{aim:[-48.51,12.432],pitch:-.076,lens:.783,portraitLens:.576}
+ };
+ const sites=islesSites.map(q=>views[q.id]?{...q,...views[q.id]}:q);
  function perform(id,t){
-   tick.play(id,t);
+   wind.play(id,t);
    const [x,z]=islesSites.find(site=>site.id===id).aim,[hz,...notes]=songs[id];
    return {at:V(x,(islesFloor(x,z)??0)+2,z),hz,notes};
  }
  function ride(f,t){
-   tick.play('lark',t);
-   return soar(f,light);
+   wind.play('lark',t);
+   return soar(f,light,sites);
  }
- return {tick,perform,ride,floor:islesFloor,clear:islesClear,sites:islesSites,
+ return {tick,touch,perform,ride,activities,floor:islesFloor,clear,sites,
    bounds:[-78,-62,89,74],colors:['#664693','#f6cbde','#a9edab'],
    trees:trees.map(([x,z,h,k])=>[x,z,h*1.28,['#76ae53','#ff85aa','#dab6f6'][k]]),
    routes:bridges.map(q=>Array.from({length:37},(_,i)=>{

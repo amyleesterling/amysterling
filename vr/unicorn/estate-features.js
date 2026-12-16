@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {gardenFriends} from './garden-friends.js?v=charm40';
+import {bellBunny} from './bell-bunny.js?v=charm40';
 import {plinth} from './garden-steps.js?v=silhouette28';
 import {V,TAU,group,add,texture,halo,batch} from '../cretaceous/field.js';
 import {Inlay,pendant,repeat,gold,champagne,pearl,teal,lake,rose,iris} from './ornaments.js?v=opal5';
@@ -344,18 +346,24 @@ function lookout(root,low){
 }
 
 export function landmarks(parent,assets,low){
-  const targets=[],states=[];
+  const targets=[],states=[],activities={};
   const local=V();
   for(const [id,make] of [[1,roseArc],[2,orchard],[4,conservatory],[5,bellGlade],[6,maze],[7,bandstand],[9,lookout]]){
     const {x,z}=sites[id],anchor=group(parent,x,0,z);
     const tick=make(anchor,low);
+    const friend=id===7?bellBunny(anchor,low):gardenFriends(id,anchor,low);
+    if(friend)activities[id]=friend.gamePlay;
     fit(anchor,x,0,z,id,targets);
     states.push((t,eye,camera,moment)=>{
       local.set(eye.x-x,eye.y,eye.z-z);
       const d=local.length();
       anchor.visible=d<(low?72:105)&&(id!==1||d<(low?52:70));
-      if(anchor.visible)tick(t,moment?.site===id?moment.age:-1,local,camera,moment);
+      if(anchor.visible){
+        const age=moment?.site===id?moment.age:-1;
+        tick(t,age,local,camera,moment);
+        friend?.tick(t,local,age,camera);
+      }
     });
   }
-  return {targets,update(t,eye,moment,camera){for(const state of states)state(t,eye,camera,moment)}};
+  return {targets,activities,update(t,eye,moment,camera){for(const state of states)state(t,eye,camera,moment)}};
 }

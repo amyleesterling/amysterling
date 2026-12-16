@@ -2,8 +2,8 @@
 // end of each throw is the mouth on that seal's actual animated head.
 import * as T from 'three';
 import {V,C,group,TAU} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=nectar1';
-import {picked} from './little-friends.js?v=pipkin39';
+import {Bed} from './hollow-botany.js?v=charm40';
+import {picked} from './little-friends.js?v=charm40';
 
 const {sin,cos,PI,max,min}=Math,{smoothstep:s}=T.MathUtils;
 const gold=C(0xffb047),cream=C(0xffefd6),pearl=C(0xfffefa),ink=C(0x101537),pink=C(0xff5163);

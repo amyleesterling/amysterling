@@ -1,12 +1,12 @@
 import {withRetry} from './asset-retry.js?v=duet23';
-import {lines} from './dialogue.js?v=pipkin39';
+import {lines} from './dialogue.js?v=charm40';
 import {sites,promenade} from './estate-plan.js?v=vista25';
 import {gardenMap} from './estate-map.js?v=vista25';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pipkin39';
 import {routesFor,outing} from './outings.js?v=silhouette28';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=pipkin39';
-import {journeyStart,shortcuts} from './processional.js?v=pipkin39';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=charm40';
+import {journeyStart,shortcuts} from './processional.js?v=charm40';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=petals36';
 import {sightings} from './trails.js?v=photo24';
@@ -24,10 +24,10 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=pipkin39";
+import {chimes} from "./chimes.js?v=charm40";
 import {sign,loadCharms} from './sign.js?v=pipkin39';
-import {playDates} from './play-dates.js?v=pipkin39';
-import {playMusic} from './play-music.js?v=octave38';
+import {playDates} from './play-dates.js?v=charm40';
+import {playMusic} from './play-music.js?v=charm40';
 import {prismControls} from './prism-controls.js?v=prism37';
 import {storyRibbon} from './story-ribbon.js?v=petals36';
 import {handGrab} from './hand-grab.js?v=blossom35';
@@ -309,8 +309,8 @@ async function visit(key,friend,path=null,marker){
      Promise.all(ids.map(id=>id==='ondine'?import('./ondine.js?v=nacre30').then(m=>m.ondine(loader)):raspberry(loader,id==='coco'?'cococurl':id==='raspberry'?'sunberry':id))),
      textures.loadAsync('assets/'+art(key)+'.webp'),
      ['meadow','shore','sky'].includes(key)?textures.loadAsync('../cretaceous/assets/moonrise.png'):null,
-     textures.loadAsync(key==='frost'?'assets/snow.webp':['court','meadow','hollow'].includes(key)?'assets/turf.webp':key==='shore'?'../egypt/sand_01_diff.jpg':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
-     ['grove','hollow'].includes(key)?loader.loadAsync('../nursery/assets/magnolia.glb'):null,
+     textures.loadAsync(key==='frost'?'assets/snow.webp':['court','meadow','hollow','sky'].includes(key)?'assets/turf.webp':key==='shore'?'../egypt/sand_01_diff.jpg':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
+     ['grove','hollow','sky'].includes(key)?loader.loadAsync('../nursery/assets/magnolia.glb'):null,
      ['grove','hollow','sky'].includes(key)?loader.loadAsync('../nursery/assets/rock_moss_set_01.glb'):null,
      ['grotto','sky'].includes(key)?textures.loadAsync('assets/gem.webp'):null,loadRange(loader,key),
      textures.loadAsync('assets/'+reverseArt(key)+'.webp'),prepareRegion(key,loader,textures)
@@ -322,7 +322,7 @@ async function visit(key,friend,path=null,marker){
    const weather=props?range(next,key,props,low||xr(),biome?.height):null;
    if(biome)routesFor(biome,key);
    const residents=herd(next,ponies,ids,sound,found,props);
-   story?.stop();story=null;storyPanel=null;trail=path;encountered=false;
+   story?.stop();gardenGames.enter();story=null;storyPanel=null;trail=path;encountered=false;
    document.body.dataset.mode='friends';delete document.body.dataset.stage;
    document.body.classList.remove('roaming','playing','at-stop');$('#activities').setAttribute('aria-expanded','false');
    observer.rotation.y=0;
@@ -375,7 +375,15 @@ const prism=prismControls({scene,sound,head:()=>immersive()||eye,reduced,changed
  if(id==='clouds')story?.command('show');
  else if(attraction)localSound(region.perform(attraction.id,t));
 }});
-const concert=playMusic({scene,sound,head:()=>immersive()||eye,low,xr,changed:updateBoard});
+function gardenCaption(text){
+ $('#line').textContent=text;syncReading(text);
+}
+function gardenAction(event){
+ story?.playToy(event);gardenGames.launch(event);
+}
+const gardenGames=playDates({garden:true,time:()=>story?.time||0,onAction:gardenAction,caption:gardenCaption,
+ changed:updateBoard,voiceButton:()=>voiceButton(),showMap});
+const concert=playMusic({scene,sound,head:()=>immersive()||eye,low,xr,changed:updateBoard,notify:n=>story?.playNote(n)});
 const studio=()=>concert.active?concert:prism;
 function musicSpot(panel=storyPanel){
  return !panel?.tour&&!panel?.pause&&[5,7].includes(panel?.site)?panel.site:null;
@@ -391,7 +399,7 @@ function paintSky(){
  keys.clear();pointers.clear();held.clear();drag=null;
  prism.open(at);
 }
-function showStory(panel){
+function showStory(panel,game){
  attraction=null;games.enter();$('#sight').hidden=true;
  const {phase,text,title,primary,extra,skip,pause,paused,free,site}=panel;
  const atStop=site>0&&!panel.tour;
@@ -413,6 +421,7 @@ function showStory(panel){
  $('#progress').hidden=!pause;
  textButton('#forward',primary);textButton('#extra',extra);textButton('#skip',skip);
  textButton('#pause',pause?(paused?'Resume':'Pause'):'');
+ gardenGames.enter(sites[site],game,text);
  $('#return').hidden=!free||phase==='garden'&&site!==0;
  if(shortcuts.includes(phase)&&!preview){
    const walkLink=panel.stroll?'&garden=walk'+(panel.marker?'&at='+panel.marker:''):'';
@@ -439,9 +448,9 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=pipkin39');
+   const {journey}=await import('./journey.js?v=charm40');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
-     present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,reward,
+     present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,onToy:gardenAction,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
      progress:u=>{$('#progress div').style.transform='scaleX('+u+')'}});
    await intro.launch(phase);reward=-1;
@@ -700,12 +709,14 @@ function openBook(paths=false){
 const voiceButton=()=>[sound.reading?'Voice off':'Read aloud',readAloud];
 function storyBoard(){
  const p=storyPanel;
+ if(gardenGames.active){pressBoard=sign(board,gardenGames.sign());return}
  const action=p.pause?(p.paused?'Resume':'Pause'):p.primary;
  const main=action?[action,()=>story.command(p.pause?'pause':'primary'),'gold',48]:['Travelling…'];
  pressBoard=sign(board,[
    [.16,[p.title,null,'heading',43]],
    [.26,[p.text,null,'',36]],
-   [.30,main,...(musicSpot(p)?[['Make music',makeMusic,'gold',44]]:[])],
+   [.30,main,...(gardenGames.title?[[gardenGames.title,()=>gardenGames.launch(),'gold',37]]:[]),
+       ...(musicSpot(p)?[['Make music',makeMusic,'gold',39]]:[])],
    [.28,p.extra?[p.extra,()=>story.command('extra')]:voiceButton(),
      p.skip?[p.skip,()=>story.command('skip')]:['Recenter',()=>story.command('reset')],['Explore',()=>openBook()]]
  ]);
@@ -907,11 +918,15 @@ canvas.onwheel=e=>{e.preventDefault();if(studio().active)return;
  lens=clamp(lens*Math.exp(-e.deltaY*.001),.54,3.5)};
 addEventListener('keydown',e=>{
  if(e.defaultPrevented||photos.active||restoring||atlas.open||xr()||(!pair&&!story)||busy||travelText)return;
+ if(studio().active&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='m'){
+   e.preventDefault();studio().stop();showMap(!story);return;
+ }
  if(studio().keys(e))return;
  if(e.key.toLowerCase()==='c'&&!e.repeat&&!e.metaKey&&!e.altKey&&!e.ctrlKey){
    e.preventDefault();photos.open();return;
  }
  if(story){
+   if(gardenGames.key(e))return;
    const k=e.key.toLowerCase();
    if(k==='escape')story.command('reset');
    if(k==='m'&&story.phase==='garden'){showMap();return}
@@ -1235,6 +1250,7 @@ r.setAnimationLoop(()=>{
  if(story){
    if(xr()&&!busy)gestures(dt);
    story.frame(travelText||bookPage||atlas.open?0:dt);
+   if(!busy&&!bookPage&&!atlas.open)gardenGames.tick();
    sound.listen(immersive()||eye,'journey');r.render(scene,eye);return;
  }
  const rate=(tour||recital)&&(tour?.held||recital?.held||busy||travelText||bookPage||atlas.open)?0:dt;

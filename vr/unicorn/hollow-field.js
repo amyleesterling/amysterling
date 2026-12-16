@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,C,sin,cos,PI,TAU,hypot,max,min,abs,s,sequence,ground,pathGap,solids,seedHeads,sunflowers,bells,trees,crags,daisies} from './hollow-plan.js?v=glade17';
-import {Bed,plots,softPetals} from './hollow-botany.js?v=nectar9';
+import {Bed,plots,softPetals,magnolias} from './hollow-botany.js?v=charm40';
 
 const blade=C(0x90b94c),root=C(0x296030),tip=C(0xcfef87),amber=C(0xffb236),seed=C(0x884113);
 const hues=[0xffe9be,0xffbe35,0xff759b,0xffbd8b,0xd581ed];
@@ -66,33 +66,6 @@ function turf(parent,{grass,low},bark){
   const earth=new T.Mesh(field,mat);earth.name='Honey-gold paths';earth.receiveShadow=true;parent.add(earth);
 }
 
-function farMagnolia(){
-  const b=new Bed(),rand=sequence(1613),wood=C(0x664033),light=C(0x966747);
-  const green=C(0x316125),sun=C(0xb4bb5b),white=C(0xffe7cb);
-  b.tube(v=>V(.021*sin(v*PI),.82*v,0),v=>.038-.031*v,wood,light,7,5);
-  for(let i=0;i<10;i++){
-    const a=i*2.4,d=i?.26+.057*cos(a*3):.027,h=i?.54+.173*cos(a*2.11)+d*.21:.814;
-    const p=V(d*cos(a),h,d*sin(a));
-    b.tube(t=>V(0,.19,0).lerp(p,t).add(V(0,.025*sin(t*TAU),0)),v=>.019-.015*v,wood,light,5,4);
-    for(let j=0;j<6;j++){
-      const theta=j*2.4+i;
-      const branch=p.clone().add(V(.123*cos(theta),rand(-.041,.14),.119*sin(theta)));
-      b.tube(t=>p.clone().lerp(branch,t),v=>.008-.005*v,light,green,3,1);
-      const flowers=rand()<.17;
-      for(let k=0;k<6;k++){
-        const beta=theta+TAU*k/6,dx=cos(beta),dz=sin(beta),height=rand(-.09,.135);
-        const bloom=flowers&&k>2;
-        const tint=bloom?white:sun.clone().lerp(green,rand(.08,.44));
-        b.sheet(1,2,(u,v)=>{
-          const w=(u-.5)*(.005+.072*sin(PI*v)),r=(bloom?.078:.151)*v;
-          return [branch.clone().add(V(r*dx-w*dz,bloom?.079*v:height*v+.042*sin(PI*v),r*dz+w*dx)),
-            green.clone().lerp(tint,.041+.91*v)];
-        });
-      }
-    }
-  }
-  return b.geometry();
-}
 function clump(low){
   const b=new Bed(),rand=sequence(639);
   for(let i=0;i<(low?8:15);i++){
@@ -143,15 +116,9 @@ function flower(low,small=false){
 
 export function field(parent,{tree,rocks,grass,low},state){
   const rnd=sequence(72814),batches=plots(parent);
-  const row=tree.scene.getObjectByProperty('isMesh',true),shape=row.geometry.clone();
-  shape.computeBoundingBox();
-  const box=shape.boundingBox,center=box.getCenter(V()),k=1/(box.max.y-box.min.y);
-  shape.translate(-center.x,-box.min.y,-center.z);shape.scale(k,k,k);
   const poses=trees.map(([x,z,h])=>[x,ground(x,z)-.21,z,h,Math.atan2(-x,-z-5)+rnd(-.47,.47),0xffefdc]);
   const near=low?13:19;
-  batches.add('Magnolias',shape,row.material,poses,near);
-  const rough=new T.MeshStandardMaterial({vertexColors:true,roughness:.84,side:T.DoubleSide});
-  batches.add('Distant canopies',farMagnolia(),rough,poses,low?44:61,near);
+  magnolias(batches,tree,poses,near,low?44:61,sequence(1613));
   const pieces=[];rocks.scene.traverse(m=>{if(m.isMesh)pieces.push(m)});
   const rock=pieces[2]||pieces[0],geo=rock.geometry.clone();
   geo.computeBoundingBox();

@@ -54,7 +54,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        };
        window.signState=()=>({mode:story?.phase||place,trail:trail?.id,page:bookPage?tab:'',busy,
          paused:storyPanel?.paused,reading:sound.reading,night:dark,friend:pair&&current().id,
-         playing:games.active,game:games.title,playHint:$('#local-hint').textContent,music:concert.active,site:storyPanel?.site,landmark:attraction?.id,ready:!!board.material.map,done:encountered,
+         gardenPlay:gardenGames.active,playing:games.active,game:games.title,playHint:$('#local-hint').textContent,music:concert.active,site:storyPanel?.site,landmark:attraction?.id,ready:!!board.material.map,done:encountered,
          ballet:recital?recital.held?'held':'playing':'off'});
        window.dragSign=()=>{
          const {c,h}=controllers[0],tab=easel.tab;
@@ -244,7 +244,10 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await point(.5,.87,{mode:'arrived',paused:false});
    for(const mode of ['dock','doors','castle','garden'])await point(.55,.56,{mode});
    await p.evaluate(()=>window.band());
-   await point(.76,.566,{site:7,music:true});
+   await point(.50,.566,{site:7,gardenPlay:true});
+   await point(.49,.61,{site:7,gardenPlay:true},true);
+   await point(.22,.86,{site:7,gardenPlay:false});
+   await point(.86,.566,{site:7,music:true});
    await p.evaluate(()=>window.playDuo());
    await point(.833,.1,{site:7,music:false},true);
    await p.evaluate(()=>window.lookout());
