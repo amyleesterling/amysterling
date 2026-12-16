@@ -36,7 +36,19 @@ Every stop has an optional encounter. Try all three on a trail to earn a keepsak
 
 On a headset the sign to your left has flight controls, story stops, guided trails, individual places and narration. **Go to castle** avoids the flight. The seated flight moves the origin and leaves the headset in charge of gaze. The guided walks become stationary stops. The browser follows the reduced-motion preference and offers **Arrive instantly** or **Play flight**. Physical headset comfort and performance still need testing.
 
-## Exploring for unicorns · December 15, 2026
+## Local maps
+
+Open **Explore** and choose the map of the current realm, or press **M**. Each map uses the same height and obstacle data as walking and teleportation. Select a number or a name, walk to the next stop, or choose **Next stop**. The headset sign has a **Local map** under **Explore → Places**. Hold **Shift** to walk faster on a keyboard.
+
+- On [Rainbow Shore](https://amysterling.org/vr/unicorn/?place=shore), follow a line of scallop shells to [Nereid’s Inlet](https://amysterling.org/vr/unicorn/?place=shore&spot=inlet). Visit Pepper at the [Starfish Pools](https://amysterling.org/vr/unicorn/?place=shore&spot=pools), light the beacon, wave to the skippers, make a rainbow at the spring and spin the windmill. All seven stops connect by land.
+- From Nereid, choose **Dive to Pearl Lagoon** to meet [Ondine](https://amysterling.org/vr/unicorn/?place=lagoon). Choose **Swim along** for a two-minute ride past [Nacre Hall](https://amysterling.org/vr/unicorn/?place=lagoon&spot=hall), a giant pearl, two coral gates, the rays and [Moonbell Grotto](https://amysterling.org/vr/unicorn/?place=lagoon&spot=grotto). **To the shore** returns to Nereid. The older link `?place=lagoon&friend=nereid` now opens her inlet.
+- From [Starlight Grotto](https://amysterling.org/vr/unicorn/?place=grotto), visit the [Singing Stones](https://amysterling.org/vr/unicorn/?place=grotto&spot=echo). Tap a crystal, use keys 1–7 or let Prism play a tune. Walk over Starfall Bridge and visit the waterfall, the orrery and Glowcap Grove.
+
+The three maps sample about 23,450 m², 13,755 m² and 13,305 m² of connected walkable area respectively at one-metre intervals. The measurements count accessible floor and exclude walls, deep water and scenery beyond the walking limits. Run `node rig/check-coast.mjs`, `node rig/check-reef.mjs`, `node rig/check-starcave.mjs` and `node rig/check-swim.mjs`. With the site running, `node rig/check-regions.cjs` visits each location and uses its activity. The shore uses the shared Poly Haven CC0 Sand 01 texture and normals, palm bark and botanical atlas from the Egypt project, and the nursery’s Coastal Cliff 02.
+
+[Ondine’s skin](rig/build-ondine.py) joins the forequarters of Nereid’s sculpt to a new tail with a continuous row of 77 seam vertices. Her 42 joints include twelve along the tail, independent flukes, pectoral fins and two forelegs. [Swim and Dive](rig/animate-ondine.mjs) use the same joint motion as the game. Run `node rig/check-ondine.mjs` to check the seam and the fin and hoof clearances.
+
+## Exploring for unicorns
 
 [![The rose bridge at Aurora Fjord](rose-bridge.jpg)](https://amysterling.org/vr/unicorn/?place=frost)
 
@@ -58,7 +70,7 @@ Use [the Drive reference folder](https://drive.google.com/drive/folders/1HnFQn34
 
 [![Cherry Blossom and Honeybee](honeybee-hollow.jpg)](https://amysterling.org/vr/unicorn/?place=hollow)
 
-Rainbow Shore and Honeybee Hollow are new visits within the existing meadow and woodland habitats. They reuse the scenery with different views and flowers, loading the resident pair first. The Meadow welcome and prior links remain available. A direct friend link puts that friend closest to the visitor, except for hidden foals. Keep the resident order stable for saved bonds. In herd.js, nuzzle offsets use the muzzle in each facing frame. Check a touch from both sides before adjusting.
+The meadow and earlier links remain available. A direct friend link puts that friend closest to the visitor, except for hidden foals. Keep the resident order stable for saved bonds. In herd.js, nuzzle offsets use the muzzle in each facing frame. Check a touch from both sides before adjusting.
 
 [Meshy job and original GLBs](https://github.com/amyleesterling/the-animal-game/actions/runs/49585485937) · [Reference images](https://github.com/amyleesterling/the-animal-game/tree/0779c7c4888e80e86c8e1514ffc599f2abb28e18/references). All five jobs consumed 30 credits each, bringing the expansion total to 690. The current source archive for these five is Cloudberry-Soft-Rigs.zip. For a rebuild, follow [rig preparation](rig/README.md).
 
@@ -68,7 +80,7 @@ To check the loading screen, pause GLB requests and rotate the phone. The castle
 
 Raspberry Mango and Coco now use companion sculpts in the style of Princess Sprinkles. Their public friend IDs, treats and saved friendship stay the same. The new files are `sunberry.glb` and `cococurl.glb`. The earlier models remain in the repository. Each habitat now wraps separate front and rear views with an overlap at the sides. The lake shares the sky’s sight lines and the waves fade toward the horizon. Test by dragging a complete circle in either direction. Distant scenery is panoramic and the foreground is 3D.
 
-All 16 active unicorn GLBs contain skinned meshes and looping Walk and Gallop clips. Each rig has 28 joints. The front leg chain runs from shoulder through elbow, carpus and fetlock to hoof. The hind chain runs from hip through stifle, hock and fetlock to hoof. The game solves those same chains live for variable speed, turns and jumps. Hoof shadows share one instanced draw. On the home circuit each foot keeps a world contact during steady stance. Turns, slopes, landings and abrupt speed changes still merit visual checks.
+The sixteen land unicorns and Princess Maribel have skinned bodies, 28 joints each and looping Walk and Gallop clips. The front leg chain runs from shoulder through elbow, carpus and fetlock to hoof. The hind chain runs from hip through stifle, hock and fetlock to hoof. The game solves those same chains live for variable speed, turns and jumps. Hoof shadows share one instanced draw. On the home circuit each foot keeps a world contact during steady stance. Turns, slopes, landings and abrupt speed changes still merit visual checks.
 
 See [rig preparation and regression tests](rig/README.md). Match the model revision and its script imports together. The renderer expects an embedded skin. A raw unrigged Meshy file cannot go directly into the active assets directory.
 
@@ -88,13 +100,13 @@ Select **Trail ride** with Sprinkles or Solstice to gallop a roughly 110 m loop.
 | Destination | Residents | Try this |
 | --- | --- | --- |
 | [Cloudberry Meadow](https://amysterling.org/vr/unicorn/?place=meadow) | Raspberry Mango and Coco | Pet both to compare their magic. Turn on Moonlight and Paint light. |
-| [Rainbow Shore](https://amysterling.org/vr/unicorn/?place=shore) | Rainbow Sprout and Cloudberry | Pet Sprout for a double rainbow or Cloudberry for stars. |
+| [Rainbow Shore](https://amysterling.org/vr/unicorn/?place=shore) | Rainbow Sprout, Cloudberry and Nereid | Pet Sprout for a double rainbow, Cloudberry for stars or Nereid for bubbles. |
 | [Honeybee Hollow](https://amysterling.org/vr/unicorn/?place=hollow) | Cherry Blossom and Honeybee | Watch blossoms fall and feed Honeybee a peach. |
 | [Cherryblossom Court](https://amysterling.org/vr/unicorn/?place=court) | Princess Sprinkles and Mallow | Feed a doughnut, pet Mallow and watch the petals spiral. |
 | [Aurora Fjord](https://amysterling.org/vr/unicorn/?place=frost) | Solstice and Pip | Try Explore → Nuzzle. Give Pip a blueberry and pet Solstice beneath the aurora. |
 | [Wildrose Falls](https://amysterling.org/vr/unicorn/?place=grove) | Briar and Thistledown | Look behind pink flowers on the right, tap the foal or choose Find foal. Open Explore and choose Nuzzle. |
 | [Starlight Grotto](https://amysterling.org/vr/unicorn/?place=grotto) | Vesper and Prism | Pet Vesper for falling stars, then listen to Prism’s chord. |
-| [Pearl Lagoon](https://amysterling.org/vr/unicorn/?place=lagoon) | Nereid | Swim along, offer a sea grape and watch the bubbles. |
+| [Pearl Lagoon](https://amysterling.org/vr/unicorn/?place=lagoon) | Ondine | Swim along, offer a sea grape and watch the bubbles. |
 | [Ribbon Isles](https://amysterling.org/vr/unicorn/?place=sky) | Lark | Walk or teleport across two rainbow bridges. Fly with Lark follows a 22-second loop in the browser. |
 
 **Explore** changes habitats and shows the selected friend’s story. Walking, jumping, food breaks, play and meetings also happen on their own. Pair friendships grow through tag and nuzzles. Watch for the second friend to respond to a pat once they have bonded. The foal discovery and pair progress live in local storage under `vale.daisy` and `vale.bond.*`. Storage is optional. The URL accepts a place or a friend ID such as `?friend=prism`.
@@ -107,6 +119,7 @@ Drag to orbit, pinch or scroll to zoom. Tap the ground to stand there, then drag
 
 - [meadow.js](meadow.js) loads a destination into a new group while the old one stays available. It disposes old GPU resources after success. Keep the shared Three.js import map. Reuse [enter.js](../enter.js) for XR entry.
 - [atlas.js](atlas.js) owns character and habitat data. [herd.js](herd.js) handles spacing, independent pace, animation phases, delayed bites, play and the family encounter. [magic.js](magic.js) builds the spell particles. [chimes.js](chimes.js) uses positional Web Audio sources.
+- [realms.js](realms.js) loads only the selected landscape. [chart.js](chart.js) draws the relief map. [landmarks.js](landmarks.js) supplies the spoken lines for optional activities.
 - [kingdom.js](kingdom.js) handles the panorama, animated lake, flower beds and time of day. [habitats.js](habitats.js) defines geometry, landing limits and the flight spline. The sky islands, bridges, nearby waterfall, crystals and kelp have geometry. Distant palaces and the forest canopy are generated panoramas. Destinations load separately. [Poly Haven grass](https://polyhaven.com/a/grass_ground) and [moss rocks](https://polyhaven.com/a/rock_moss_set_01) are CC0. The magnolia is a shared [Little Giants model](https://github.com/amyleesterling/the-animal-game/tree/little-giants-forest-v1).
 - [raspberry.js](raspberry.js) binds facial animation and accessories to the GLB armature. [gait.js](gait.js) solves all four limbs using their bind lengths and the gait phase. [rig/check.mjs](rig/check.mjs) validates the deployed meshes and motion. The original Coco-only [runtime](meshy-unicorn.js) is preserved for reference.
 

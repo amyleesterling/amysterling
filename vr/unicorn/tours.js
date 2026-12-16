@@ -13,7 +13,7 @@ export const tours=[
   ]},
   {id:'stars',name:'Starlight trail',gift:'Star',color:'#fbd38a',stops:[
     {place:'grotto',friend:'prism',kind:'pet',action:'Hear Prism sing',hint:'A gentle pat makes Prism sing with the crystals.',after:'Hear the last note echo over the water?'},
-    {place:'lagoon',friend:'nereid',kind:'eat',action:'Share a sea grape',hint:'Nereid has been searching for a sea grape.',after:'Up through the bubbles and into the clouds!'},
+    {place:'lagoon',friend:'ondine',kind:'eat',action:'Share a sea grape',hint:'Ondine has been searching for a sea grape.',after:'Up through the bubbles and into the clouds!'},
     {place:'sky',friend:'lark',kind:'pet',action:'Make a ribbon',hint:'Lark can weave a ribbon of color across the islands.',after:'A ribbon in the sky marks the way home.'}
   ]}
 ];

@@ -81,24 +81,6 @@ function gems(group,sky,gem){
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(glow,3));
  group.add(new T.Points(geo,new T.PointsMaterial({map:halo([[0,.95],[.16,.4],[1,0]]),transparent:true,depthWrite:false,size:.98,color:0x82eaff,blending:T.AdditiveBlending})));
 }
-function underwater(group){
- const weed=new Garden(),bubbles=[];
- for(let i=0;i<97;i++){
-   const a=rand(0,TAU),r=rand(4,6.2),p=V(sin(a)*r,-.095,-5+cos(a)*r*.8);
-   const h=rand(.37,cos(a)>.51?.65:1.75);
-   for(let j=0;j<7;j++)weed.blade(p,a+j*.91,h*rand(.08,.45),rand(.45,1.08)*h,.18*h,.052*h,
-    '#104672',['#47e9ae','#ff9faf','#35fbee','#ae7bff'][i%4],6);
-   bubbles.push(p.x,rand(0,6),p.z);
- }
- weed.build(group);
- const tex=texture(64,64,c=>{
-   c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.arc(32,32,28,0,TAU);c.stroke();
-   c.fillStyle='white';c.beginPath();c.arc(21,16,5,0,TAU);c.fill();
- });
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(bubbles,3));
- const points=new T.Points(g,new T.PointsMaterial({map:tex,size:.094,color:0xbdffff,transparent:true,opacity:.65,depthWrite:false}));group.add(points);
- return t=>{const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,bubbles[i*3]+.1*sin(i+t),(.37*t+bubbles[i*3+1])%6,bubbles[i*3+2]);p.needsUpdate=true};
-}
 function falls(group,tree,rocks){
  const m=tree.scene.getObjectByProperty('isMesh',true),g=m.geometry;
  g.computeBoundingBox();const box=g.boundingBox;g.translate(-box.getCenter(V()).x,-box.min.y,-box.getCenter(V()).z);
@@ -140,7 +122,6 @@ function falls(group,tree,rocks){
 export function habitat(group,place,tree,rocks,gem,grass){
  if(place==='sky')bridges(group,rocks,grass);
  if(place==='sky'||place==='grotto')gems(group,place==='sky',gem);
- if(place==='lagoon')return underwater(group);
  if(place==='grove')return falls(group,tree,rocks);
  return ()=>{};
 }

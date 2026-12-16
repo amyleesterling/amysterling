@@ -1,10 +1,10 @@
-import {forager} from './trails.js?v=ribbon2';
+import {forager} from './trails.js?v=pearl7';
 import {stride} from './gait.js?v=castle1';
 import {treat} from './treats.js?v=opal5';
 import {crown} from './crown.js?v=castle1';
 import * as T from 'three';
 import {V,shadow,TAU,halo} from '../cretaceous/field.js';
-import {cloud} from './kingdom.js?v=garden4';
+import {cloud} from './kingdom.js?v=pearl7';
 
 const {sin,cos,PI}=Math,{smoothstep:s,clamp,damp}=T.MathUtils;
 const pulse=(x,a,b,c,d)=>s(x,a,b)-s(x,c,d);
@@ -21,10 +21,28 @@ const nuzzle={
  vesper:[1.197,.145],prism:[1.012,.159]
 };
 const wrap=angle=>Math.atan2(sin(angle),cos(angle));
-import {friends as book} from './atlas.js?v=castle1';
-import {spell} from './magic.js?v=opal5';
+import {friends as book} from './atlas.js?v=pearl7';
+import {spell} from './magic.js?v=pearl7';
 
 export function herd(scene,ponies,ids,sound,found,props,visitor=null){
+ // The shoreline has a bonded pair and a second foraging ground. Their
+ // clocks and movement stay independent even when the visitor moves between them.
+ if(ids[2]==='nereid'){
+   const pair=herd(scene,ponies.slice(0,2),ids.slice(0,2),sound,found,props);
+   const inlet=herd(scene,[ponies[2]],['nereid'],sound,true,props);
+   const mare=inlet.friends[0];
+   mare.route=forager(0,[[26,-9],[24,-10.6],[28.5,-8.3],[25.2,-7.2],[27.8,-10.3]]);
+   mare.home=[26,-9];
+   return {
+     friends:pair.friends.concat(mare),get bond(){return pair.bond},
+     action(kind,i,t){if(i===2)inlet.action(kind,0,t);else pair.action(kind,i,t)},
+     flight:(t,index)=>index===2?inlet.flight(t):pair.flight(t),
+     tick(t,dt,target,night,rider=-1){
+       pair.tick(t,dt,target,night,rider<2?rider:-1);
+       inlet.tick(t,dt,target,night,rider===2?0:-1);
+     }
+   };
+ }
  const contacts=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({
    color:0x241731,transparent:true,depthWrite:false,opacity:.68,map:halo([[0,1],[.42,.67],[1,0]])
  }),ponies.length*4);
@@ -46,7 +64,7 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
    return {id,spec,pony,pivot,i,feet:pony.meshes[0].skeleton.bones.filter(b=>b.name.endsWith('_Hoof')),shade:shadow(scene,0,.004,0,small?1.15:1.56,small?1.64:3.12,.72),
     spray:cloud(scene),landing:cloud(scene),from:V(),to:V(),snack,
     greeting:-30,flight:-30,eating:-30,pet:-30,cast:-30,cycle:0,walk:0,run:0,rest:0,pause:0,look:0,browse:0,
-    route:forager(i,visitor?.spots),royal:id==='sprinkles'?crown(pony,props.duckling):null,hidden:id==='thistle'&&!found,fx:spell(scene,id,spec),
+    route:forager(i,id==='ondine'?[[0,-5],[1.5,-5.8],[.3,-3.8],[-1.58,-4.64],[-.5,-6.2]]:visitor?.spots),royal:id==='sprinkles'?crown(pony,props.duckling):null,hidden:id==='thistle'&&!found,fx:spell(scene,id,spec),
     yaw:0,origin:V(),ahead:V()};
  });
  function action(kind,i,t){
@@ -77,7 +95,7 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      f.eating=-30;f.flight=t;f.from.copy(f.pivot.position);if(!visitor)f.from.y=0;
    }else if(kind==='eat'){
      f.eating=Math.max(t,f.flight+2.38);f.greeting=-30;
-     if(f.id==='honeybee'||f.id==='nereid')f.cast=f.eating;
+     if(['honeybee','nereid','ondine'].includes(f.id))f.cast=f.eating;
    }else if(kind==='pet'){
      f.pet=f.cast=t;
      if(f.royal)sound.quack(f.pivot.position);f.greeting=t;
@@ -121,7 +139,7 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      const here=f.route.pos;
      const near=visitor&&race<.1&&Math.hypot(target.x-here.x,target.z-here.z)<5.25;
      const speed=still||near?0:moving?1.34:j<2.55?1.14:pony.pace*(.51+.086*sin(t*.73+i*3.4)+race*1.49);
-     const scripted=moving&&['sprinkles','solstice','lark'].includes(id);
+     const scripted=moving&&['sprinkles','solstice','lark','ondine'].includes(id);
      prev.copy(pivot.position);
      const buddy=friends[1-i];
      if(!meet&&!f.hidden&&!(t-f.reveal<2.8)&&!scripted){
@@ -162,7 +180,7 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      f.run=damp(f.run,s(dt>0?distance/dt:0,.83,1.93),7,dt);
      f.walk=damp(f.walk,Math.min(1,pace/.34),14,dt);
      f.cycle+=travel/(pony.height*stride(f.run));
-     const walk=id==='nereid'?0:f.walk*(1-pulse(j,.37,.68,2.04,2.41));
+     const walk=id==='ondine'?0:f.walk*(1-pulse(j,.37,.68,2.04,2.41));
      f.yaw=yaw;heading.set(sin(yaw),0,cos(yaw));
 
      const floor=visitor?(visitor.height(here.x,here.z)??0):0;
@@ -178,10 +196,11 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      }
      pivot.rotation.set(-slope-.31*sin(phase*TAU),yaw,bank,'YXZ');
      pivot.position.y=floor+lift*(pony.height*.69);
-     if(id==='nereid')pivot.position.y+=.38+.19*sin(t*1.8);
+     if(id==='ondine')pivot.position.y+=.38+.19*sin(t*1.8);
      shade.position.set(pivot.position.x,floor+.001,pivot.position.z);shade.rotation.z=yaw;
      if(visitor){shade.rotation.set(-slope,yaw,bank,'YXZ');shade.rotateX(-PI/2)}
-     shade.material.opacity=.67-.51*lift;
+     shade.material.opacity=id==='ondine'?.28-.21*lift:.67-.51*lift;
+     if(id==='ondine')shade.position.y=-.045;
      if(j<2.2)f.to.copy(pivot.position);
      f.spray(id==='coco'&&t-f.pet<2.15?pivot.position:f.from,id==='coco'?Math.min(j,t-f.pet):j,night);
      f.landing(f.to,j-2.12,night);
@@ -191,15 +210,15 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      const quiet=!meet&&!moving&&!still&&race<.1&&!f.hidden&&j>2.7&&pace<.06;
      f.pause=damp(f.pause,quiet?1:0,8,dt);
      f.rest=f.pause>.005?f.rest+dt:0;
-     const forage=quiet&&!near&&id!=='nereid'&&f.route.resting>.61&&f.rest>2.55;
+     const forage=quiet&&!near&&id!=='ondine'&&f.route.resting>.61&&f.rest>2.55;
      f.browse=damp(f.browse,forage?.82:0,3,dt);
      const look=clamp(wrap(turn),-.49,.49)*(.22+.74*bow+.21*(near?1:0))*(1-contact);
      f.look=damp(f.look,look,6,dt);
      pony.update(t,{walk,cycle:f.cycle,tuck,compress,rest:f.rest,pause:f.pause,nuzzle:cuddle,brush,nestle,
-       track:scripted||id==='nereid'?null:pivot,terrain:visitor?.height,
-       swim:id==='nereid'?1-tuck:0,air:id==='lark'?tuck:0,
+       track:scripted||id==='ondine'?null:pivot,terrain:visitor?.height,
+       swim:id==='ondine'?1-tuck:0,air:id==='lark'?tuck:0,
        graze:Math.max(graze,f.browse),savor:pulse(feed,2.12,2.32,2.49,2.94),bow,run:f.run,pet,turn:f.look});
-     if(id!=='nereid'&&!scripted){
+     if(id!=='ondine'&&!scripted){
        spot.rotation.set(-slope,yaw,bank,'YXZ');spot.rotateX(-PI/2);
        for(const bone of f.feet){
          bone.getWorldPosition(spot.position);

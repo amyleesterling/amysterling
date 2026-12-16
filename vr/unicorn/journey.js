@@ -1,17 +1,17 @@
 import * as T from 'three';
 import {V,shadow,group} from '../cretaceous/field.js';
-import {pegasus} from './pegasus.js?v=team6';
-import {raspberry} from './raspberry.js?v=blossom3';
+import {pegasus} from './pegasus.js?v=pearl7';
+import {raspberry} from './raspberry.js?v=pearl7';
 import {stride} from './gait.js?v=castle1';
-import {spell} from './magic.js?v=opal5';
+import {spell} from './magic.js?v=pearl7';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=garden4';
-import {procession} from './carriage.js?v=team6';
-import {lines} from './dialogue.js?v=team6';
+import {procession} from './carriage.js?v=pearl7';
+import {lines} from './dialogue.js?v=pearl7';
 import {sightlines} from './sightlines.js';
 import {sites,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=opal5';
-import {orchard} from './gardens.js?v=opal5';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=opal5';
-import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=team6';
+import {orchard} from './gardens.js?v=pearl7';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=pearl7';
+import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=pearl7';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 

@@ -1,23 +1,26 @@
-import {lines} from './dialogue.js?v=team6';
+import {lines} from './dialogue.js?v=pearl7';
 import {sites} from './estate-plan.js?v=opal5';
 import {gardenMap} from './estate-map.js?v=opal5';
-import {journey} from './journey.js?v=team6';
-import {journeyStart,shortcuts} from './processional.js?v=team6';
-import {tours,routeFor,nextStop,album} from './tours.js?v=castle1';
-import {visitors} from './visitors.js?v=opal5';
-import {lawn,sightings} from './trails.js?v=ribbon2';
+import {stopLine} from './landmarks.js?v=pearl7';
+import {chart} from './chart.js?v=pearl7';
+import {prepareRegion,safeFloor} from './realms.js?v=pearl7';
+import {journey} from './journey.js?v=pearl7';
+import {journeyStart,shortcuts} from './processional.js?v=pearl7';
+import {tours,routeFor,nextStop,album} from './tours.js?v=pearl7';
+import {visitors} from './visitors.js?v=pearl7';
+import {lawn,sightings} from './trails.js?v=pearl7';
 import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=garden4';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=garden4';
-import {herd} from './herd.js?v=opal5';
+import {kingdom} from './kingdom.js?v=pearl7';
+import {herd} from './herd.js?v=pearl7';
 
-import {raspberry} from './raspberry.js?v=blossom3';
+import {raspberry} from './raspberry.js?v=pearl7';
 import {offerVR} from '../enter.js';
 
-import {places,friends} from "./atlas.js?v=castle1";
-import {chimes} from "./chimes.js?v=team6";
-import {habitat,flight,landing} from "./habitats.js";
+import {places,friends} from "./atlas.js?v=pearl7";
+import {chimes} from "./chimes.js?v=pearl7";
+import {habitat,flight,landing} from "./habitats.js?v=pearl7";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
@@ -69,7 +72,7 @@ const target=V(),look=V(),spot=V(),step=V(),forward=V(),head=V(),aimPoint=V(),fo
 const params=new URLSearchParams(location.search);
 const preview=params.get('preview')==='1';
 if(preview)document.head.insertAdjacentHTML('beforeend','<style>header,section,main,aside,#crossing{visibility:hidden!important}</style>');
-let tour=null,selected=0,place,pair,world,animate,detail,busy=false,zoom=0,lens=1,walk=false,ride=false,fly=-40,found=false;
+let attraction=null,region=null,tour=null,selected=0,place,pair,world,animate,detail,busy=false,zoom=0,lens=1,walk=false,ride=false,fly=-40,found=false;
 try{found=localStorage.getItem('vale.daisy')==='yes'}catch{}
 let guests=[],guest=null,story=null,storyPanel=null,trail=null,encountered=false;
 const keepsakes=album();
@@ -78,12 +81,12 @@ const area=()=>trail?.stops.find(stop=>stop.place===place);
 const immersive=()=>xr()?r.xr.getCamera():null;
 const current=()=>guest?.f||pair.friends[selected];
 const roster=()=>pair.friends.concat(guests.map(g=>g.f));
-const companion=()=>guest?selected:1-selected;
+const companion=()=>guest?selected:pair.friends.length>1?(selected+1)%pair.friends.length:-1;
 const interact=kind=>guest?guest.act(kind,t):pair.action(kind,selected,t);
 const discoveries=new Set();
 try{for(const id of JSON.parse(localStorage.getItem('vale.sightings')||'[]'))discoveries.add(id)}catch{}
 function discover(g){
- guest=g;g.met=true;
+ showLandmark(null);guest=g;g.met=true;
  const {id,spec}=g.f;
  if(!discoveries.has(id)){
    discoveries.add(id);
@@ -121,6 +124,11 @@ function idle(){
  if(story||!pair||busy||paint)return;
  const f=current();
  if(guest){message(guest.f.spec.name+' · '+guest.f.spec.trait+'.',Infinity);return}
+ if(region&&!ride){
+   const detail=region.sites.find(site=>Math.hypot(site.entry[0]-spot.x,site.entry[1]-spot.z)<4);
+   const prompt=place==='shore'&&f.id==='nereid'?'Dive to meet Ondine.':place==='lagoon'?'Try Swim along to explore the reef.':'Choose a stop on the map in Explore.';
+   message(walk?(detail?detail.title+'  ·  ':'')+'Tap the ground to move. Open Explore for the map.':f.spec.name+'  ·  '+prompt,Infinity);return;
+ }
  if(sightings[place]&&!ride){
    message((walk?'':f.spec.name+' · ')+(wide(place)?'Look beyond the bridge for a visiting unicorn.':place==='sky'?'Look for friends on the floating islands.':'Look for visitors on the hills. Tap a unicorn to get closer.'),Infinity);return
  }
@@ -128,37 +136,50 @@ function idle(){
 }
 function labels(){
  if(story||!pair)return;
- const f=current(),other=pair.friends[companion()];
+ const f=current(),other=pair.friends[companion()],mate=guest?null:pair.friends[1-selected];
+ $('#landmarks').hidden=!region;
+ if(region)$('#landmarks span').textContent=places[place].name+' map';
+ $('#dive').hidden=ride||!!guest||!!trail||!(place==='lagoon'||place==='shore'&&f.id==='nereid');
+ $('#dive').textContent=place==='lagoon'?'To the shore':'Dive to Pearl Lagoon';
  $('#switch').hidden=!other;
  $('#switch').textContent=other?.hidden?'Find foal':'Pick '+(other?.id==='sprinkles'?'Sprinkles':other?.id==='raspberry'?'Raspberry':other?.id==='sprout'?'Sprout':other?.id==='sakurabloom'?'Cherry':other?.spec.name||'');
  $('#eat').textContent='Feed '+f.spec.food;
  $('#jump').textContent=place==='lagoon'?'Dolphin leap':'Cloud leap';
  $('#ride').hidden=!!guest||!!f.spec.baby||f.id==='coco'||!!f.spec.mini;
- for(const id of ['call','pet','eat','jump'])$('#'+id).hidden=ride&&(place==='sky'||wide(place));
+ for(const id of ['call','pet','eat','jump'])$('#'+id).hidden=ride&&(place==='sky'||wide(place)||!!region?.ride);
  $('#ride').textContent=ride?'Dismount':wide(place)?'Trail ride':place==='sky'?'Fly with Lark':place==='lagoon'?'Swim along':'Ride';
  $('#ride').setAttribute('aria-pressed',ride);
  $('#name').textContent=f.spec.name+'  ·  '+f.spec.breed;
  $('#about').textContent=f.spec.trait+'. Loves '+(({berry:'berries',peach:'peaches',mango:'mangoes',cherry:'cherries',blueberry:'blueberries',cloudberry:'cloudberries'})[f.spec.food]||f.spec.food+'s')+'. A gentle pat '+f.spec.spell+'.';
- if(!guest&&other&&!other.hidden&&pair.bond>0)$('#about').textContent+=' '+(pair.bond>=2?'Best friends with ':'Getting to know ')+other.spec.name+'.';
- $('#meet').hidden=!!guest||!other||other.hidden;$('#play').textContent=!guest&&other&&!other.hidden?'Play tag':'Gallop';
+ if(mate&&!mate.hidden&&pair.bond>0)$('#about').textContent+=' '+(pair.bond>=2?'Best friends with ':'Getting to know ')+mate.spec.name+'.';
+ $('#meet').hidden=!mate||mate.hidden;$('#play').textContent=mate&&!mate.hidden?'Play tag':place==='lagoon'?'Chase bubbles':'Gallop';
  $('#light').classList.toggle('night',dark);
  $('#light').title=$('#light span').textContent=place==='frost'?(dark?'Brighten':'Starlight'):dark?'Daylight':'Moonlight';
  $('#seen').textContent=discoveries.size?'Met on the trail · '+[...discoveries].map(id=>friends[id]?.name).filter(Boolean).join(', '):'Look for distant unicorns and walk up to meet them.';
  $('h1').textContent=places[place].name;
  for(const b of $('#routes').children)b.setAttribute('aria-current',b.dataset.place===place);
 }
-function center(){
+function homeXR(){
+ if(!xr()||!pair)return;
+ const [x,z]=current().home||[0,-5];
+ observer.position.set(x,1.45,z+5);
+}
+function center(keepPosition=false){
  if(story){story.command('reset');return}
- guest=null;
+ showLandmark(null);guest=null;
  if(tour){current().shade.visible=true;tour=null}
  yaw=0;pitch=.07;focus=-30;notice=0;paint=walk=ride=false;fly=-40;zoom=0;lens=1;
- $('#paint').setAttribute('aria-pressed',false);labels();
+ $('#paint').setAttribute('aria-pressed',false);labels();if(keepPosition!==true)homeXR();
+ if(!busy&&!preview&&location.search.includes('spot='))history.replaceState(null,'','?place='+place+(selected===2?'&friend=nereid':'')+(trail?'&trail='+trail.id:''));
 }
 function pick(i){
  if(ride)center();
  if(i>=pair.friends.length){approach(guests[i-pair.friends.length]);return}
- if(guest&&!xr())center();
+ const previous=guest||pair.friends[selected]?.home;
+ const recenter=!xr()&&(previous!==pair.friends[i].home||walk&&target.distanceTo(pair.friends[i].pivot.position)>7.5);
  selected=i;guest=null;
+ if(recenter){center();focusPoint.copy(current().pivot.position)}
+ if(xr()&&previous!==current().home)homeXR();
  if(current().hidden){
    found=true;try{localStorage.setItem('vale.daisy','yes')}catch{}
    pair.action('find',i,t);guided();updateBoard();message('You found Thistledown! Briar is her mum.');focus=t;
@@ -167,7 +188,7 @@ function pick(i){
 }
 function act(kind){
  if(!pair||busy||story)return;
- if(ride&&(place==='sky'||wide(place)))center();
+ if(ride&&(place==='sky'||wide(place)||region?.ride))center();
  if(!guest&&(kind==='meet'||kind==='play'))center();
  interact(kind);
  if(!guest&&area()?.kind===kind&&(kind==='meet'?!pair.friends[1]?.hidden:current().id===area().friend)){
@@ -194,6 +215,9 @@ function dispose(group){
  });
  for(const resource of unique)resource?.dispose?.();
  group.removeFromParent();
+ if(group===world&&mapOwner&&mapOwner!==sites){
+   paintMap=mapOwner=null;$('#garden-plan').replaceChildren();$('#garden-links').replaceChildren();
+ }
 }
 // Retain the last successful world and its controls until all required
 // assets arrive. A failed request can be retried from the sign or the page.
@@ -213,26 +237,27 @@ function stay(){
  travelNotice();sound.quiet(document.hidden||atlas.open||bookPage);
 }
 $('#stay').onclick=stay;
-async function visit(key,friend,path=null){
+async function visit(key,friend,path=null,marker){
  if(busy||!Object.hasOwn(places,key))return;
  if(!story&&place===key&&path===trail&&(!friend||current().id===friend)){center();atlas.close();bookPage=false;stay();return}
  busy=true;sound.quiet(true);atlas.close();keys.clear();pointers.clear();drag=null;
  const next=new T.Group(),data=places[key],ids=data.residents;
  travelNotice('Travelling to '+data.name+'…');
  try{
-   const [ponies,day,moon,grass,tree,rocks,gem,props,reverse]=await Promise.all([
-     Promise.all(ids.map(id=>raspberry(loader,id==='coco'?'cococurl':id==='raspberry'?'sunberry':id))),
+   const [ponies,day,moon,grass,tree,rocks,gem,props,reverse,buildRegion]=await Promise.all([
+     Promise.all(ids.map(id=>id==='ondine'?import('./ondine.js?v=pearl7').then(m=>m.ondine(loader)):raspberry(loader,id==='coco'?'cococurl':id==='raspberry'?'sunberry':id))),
      textures.loadAsync('assets/'+art(key)+'.webp'),
      ['meadow','shore','sky'].includes(key)?textures.loadAsync('../cretaceous/assets/moonrise.png'):null,
-     textures.loadAsync(key==='frost'?'assets/snow.webp':['court','meadow','shore','hollow'].includes(key)?'assets/turf.webp':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
+     textures.loadAsync(key==='frost'?'assets/snow.webp':['court','meadow','hollow'].includes(key)?'assets/turf.webp':key==='shore'?'../egypt/sand_01_diff.jpg':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
      ['grove','hollow'].includes(key)?loader.loadAsync('../nursery/assets/magnolia.glb'):null,
      ['grove','hollow','sky'].includes(key)?loader.loadAsync('../nursery/assets/rock_moss_set_01.glb'):null,
      ['grotto','sky'].includes(key)?textures.loadAsync('assets/gem.webp'):null,loadRange(loader,key),
-     textures.loadAsync('assets/'+reverseArt(key)+'.webp')
+     textures.loadAsync('assets/'+reverseArt(key)+'.webp'),prepareRegion(key,loader,textures)
    ]);
    for(const tex of [day,moon,grass,reverse])if(tex)tex.colorSpace=T.SRGBColorSpace;
-   const land=kingdom(next,day,moon||day,grass,key,low||xr(),reverse);
-   const extras=habitat(next,key==='hollow'?'grove':key,tree,rocks,gem,grass);
+   const land=kingdom(next,day,moon||day,grass,key,low||xr(),reverse,!!buildRegion);
+   const biome=buildRegion?.(next,{grass,low:low||xr(),sky:day,gem,tree,rocks,sound});
+   const extras=biome?.tick||habitat(next,key==='hollow'?'grove':key,tree,rocks,gem,grass);
    const weather=props?range(next,key,props,low||xr()):null;
    const residents=herd(next,ponies,ids,sound,found,props);
    story?.stop();story=null;storyPanel=null;trail=path;encountered=false;
@@ -244,7 +269,7 @@ async function visit(key,friend,path=null){
    scene.environment=null;scene.environmentIntensity=1;r.toneMappingExposure=1.18;resize();
    eye.zoom=1;eye.rotation.order='XYZ';eye.updateProjectionMatrix();
    dispose(world);scene.add(next);scene.fog=next.fog||null;
-   world=next;place=key;pair=residents;animate=land;detail=(time,pos)=>{extras(time);weather?.(time,pos,tour?current().pivot.position:null,xr()?null:eye)};
+   world=next;place=key;pair=residents;region=biome;guest=null;tour=null;animate=land;detail=(time,pos)=>{extras(time,pos,xr()?null:eye,night);weather?.(time,pos,tour?current().pivot.position:null,xr()?null:eye)};
    guests=visitors(next,key,loader,sound,surface,dispose,()=>world===next);
    selected=Math.max(0,ids.indexOf(friend));if(current().hidden)selected=0;
    // Put the requested friend near the visitor, keeping the friendship key
@@ -255,13 +280,14 @@ async function visit(key,friend,path=null){
    }
    t=0;birth.fill(-20);center();dark=!!data.night;night=Number(dark);labels();
    pair.tick(0,0,V(0,1.5,2),night);focusPoint.copy(current().pivot.position);
-   if(xr())observer.position.set(0,1.45,0);lastPet=-4;
+   homeXR();lastPet=-4;
    $('nav').hidden=$('p').hidden=false;message(data.note);guided();
    if(!preview)history.replaceState(null,'','?place='+key+(friend?'&friend='+encodeURIComponent(friend):'')+(trail?'&trail='+trail.id:''));
    travelNotice();sound.sing(current().pivot.position,current().spec.pitch);
+   const chosen=region?.sites.find(site=>site.id===marker);if(chosen)jumpToLandmark(chosen);
  }catch(e){
    console.error(e);dispose(next);
-   travelNotice('We couldn’t reach '+data.name+'.',()=>visit(key,friend,path));
+   travelNotice('We couldn’t reach '+data.name+'.',()=>visit(key,friend,path,marker));
  }finally{busy=false;sound.quiet(document.hidden||bookPage||atlas.open||!!travelText)}
 }
 // The itinerary has an optional activity at every stop. The same links
@@ -272,6 +298,7 @@ const textButton=(id,label)=>{
  if(label)(b.querySelector('span')||b).textContent=label;
 };
 function showStory(panel){
+ attraction=null;$('#sight').hidden=true;
  const {phase,text,title,primary,extra,skip,pause,paused,free,site}=panel;
  const atStop=site>0;
  storyPanel=panel;
@@ -280,7 +307,7 @@ function showStory(panel){
  document.body.classList.remove('guided','playing');
  document.body.classList.toggle('roaming',free);
  document.body.classList.toggle('at-stop',atStop);
- $('#map').disabled=false;$('#light').hidden=true;$('nav').hidden=true;$('article').hidden=true;
+ $('#landmarks').hidden=true;$('#map').disabled=false;$('#light').hidden=true;$('nav').hidden=true;$('article').hidden=true;
  $('#trail').hidden=$('p').hidden=true;$('#storybook').hidden=false;
  $('#chapter').textContent='Cloudberry Vale';$('#chapter').hidden=phase==='welcome';
  $('h1').textContent=title;
@@ -324,7 +351,7 @@ async function visitStory(phase,stop=0){
    if(phase==='garden'&&stop>0)intro.jumpTo(stop);
    dispose(world);world=next;story=intro;scene.add(next);
    scene.fog=story.fog;scene.environment=story.environment;scene.environmentIntensity=.41;r.toneMappingExposure=1.06;
-   pair=place=guest=tour=trail=undefined;guests=[];paint=ride=walk=false;
+   pair=place=guest=tour=trail=region=undefined;guests=[];paint=ride=walk=false;
    birth.fill(-20);brush.visible=false;story.frame(0);travelNotice();
  }catch(error){
    console.error(error);intro?.stop();dispose(next);
@@ -360,7 +387,7 @@ function performMoment(){
  center();
  if(place==='grove'&&!found){pick(1);return}
  const encounter=area();
- selected=places[place].residents.indexOf(encounter.friend);labels();act(encounter.kind);
+ selected=places[place].residents.indexOf(encounter.friend);focusPoint.copy(current().pivot.position);homeXR();labels();act(encounter.kind);
 }
 function continueTrail(){
  if(!area())return;
@@ -384,20 +411,89 @@ for(const [i,path] of tours.entries()){
  b.innerHTML='<b>'+path.name+'</b><em>'+path.stops.map(stop=>places[stop.place].name).join('  ·  ')+'</em><span></span>';
  b.onclick=()=>startTrail(i);$('#paths').append(b);
 }
-const mapGarden=gardenMap($('#garden-plan'),$('#garden-links'),i=>visitStory('garden',i));
-function showMap(){
+let paintMap,mapOwner;
+function localCaption(text){
+ $('#local-hint').textContent=text;
+ syncReading(text);
+}
+function showLandmark(site){
+ if(attraction===site)return;
+ attraction=site;$('#sight').hidden=!site;
+ if(site){
+   const [action,prose]=stopLine(place,site);
+   $('#local-title').textContent=site.title;$('#magic').textContent=action;
+   localCaption(prose);
+ }else if(!story)guided();
+ updateBoard();
+}
+function checkLandmark(){
+ if(!region||ride||guest||(!walk&&!xr()))return;
+ if(attraction&&Math.hypot(target.x-attraction.entry[0],target.z-attraction.entry[1])<8.72)return;
+ showLandmark(region.sites.find(s=>stopLine(place,s)&&Math.hypot(target.x-s.entry[0],target.z-s.entry[1])<5.3)||null);
+}
+function localSound(action){
+ if(!action)return;
+ if(action.text){
+   if(attraction)$('#local-hint').textContent=action.text;
+   else message(action.text);
+ }
+ if(action.hz)sound.sing(action.at.clone().lerp(target,.73),action.hz,action.notes,.216);
+}
+function doLandmark(){
+ if(attraction&&!busy)localSound(region.perform(attraction.id,t));
+}
+function nextLandmark(){
+ if(attraction)jumpToLandmark(region.sites[(region.sites.indexOf(attraction)+1)%region.sites.length]);
+}
+$('#magic').onclick=doLandmark;
+$('#go-back').onclick=center;
+$('#wander').onclick=nextLandmark;
+$('#local-chart').onclick=()=>showMap(true);
+function jumpToLandmark(site){
+ if(story||!region)return;
+ const [x,z]=site.entry,[a,b]=site.aim,y=surface(x,z);
+ if(y===null)return;
+ atlas.close();bookPage=false;keys.clear();drag=null;pointers.clear();
+ center(true);
+ const subject=places[place].residents.indexOf(site.friend);
+ selected=Math.max(0,subject);
+ labels();focusPoint.copy(current().pivot.position);
+ if(site!==region.sites[0]&&subject<0){
+   go(V(x,y,z));
+   if(!xr()){
+     yaw=Math.atan2(a-x,z-b);pitch=site.pitch??(place==='lagoon'?-.14:.019);
+     lens=site.lens??(eye.aspect<.82?.77:.79);
+   }
+ }else homeXR();
+ if(stopLine(place,site))showLandmark(site);
+ updateBoard();sound.quiet(document.hidden);sound.sing(V(x,y,z),current().spec.pitch);
+ message(site.note||site.title,5);
+ if(!preview)history.replaceState(null,'','?place='+place+'&spot='+site.id+(trail?'&trail='+trail.id:''));
+}
+function showMap(local=false){
+ const here=local===true&&region;
  if(busy)return;
  keys.clear();pointers.clear();drag=null;
  sound.quiet(true);
- if(xr()){bookPage=true;tab='Garden';storyMap();return}
+ if(xr()){bookPage=true;tab=here?'Map':'Garden';storyMap();return}
  atlas.dataset.garden='open';$('#garden-view').hidden=false;
- $('#title').textContent='The royal garden';
- mapGarden(story?.location);
+ const label=here?places[place].name:'The royal garden';
+ $('#title').textContent=label;
+ const plan=$('#garden-plan'),links=$('#garden-links'),owner=here||sites;
+ plan.setAttribute('aria-label','Map of '+label);
+ $('#garden-help span').textContent=here?'Pick a stop. Tap the ground to move, or use the arrow keys.':'Choose a stop or walk the paths. Tap the ground to move.';
+ if(mapOwner!==owner){
+   plan.replaceChildren();links.replaceChildren();
+   paintMap=here?chart(here,plan,links,jumpToLandmark):gardenMap(plan,links,i=>visitStory('garden',i));
+   mapOwner=owner;
+ }
+ paintMap(here?(walk?spot:current().pivot.position):story?.location);
  if(!atlas.open)atlas.showModal();
  atlas.scrollTop=0;
  ($('#garden-links [aria-current=location]')||$('#garden-links button'))?.focus({preventScroll:true});
 }
-$('#garden-map').onclick=showMap;
+$('#garden-map').onclick=()=>showMap();
+$('#landmarks').onclick=()=>showMap(true);
 $('#explore-all').onclick=()=>openBook();
 function openBook(paths=false){
  if(busy)return;
@@ -440,6 +536,13 @@ function storyMap(){
  }else if(tab==='Places'){
    const tiles=names.map(key=>[places[key].name,()=>{bookPage=false;visit(key)},'',34]);
    while(tiles.length)rows.push([.18,...tiles.splice(0,3)]);
+ }else if(tab==='Map'&&region){
+   rows[0]=[.2,[places[place].name,null,'heading',40],['All places',()=>{tab='Places';storyMap()}]];
+   const stops=region.sites.map(site=>[site.title,()=>jumpToLandmark(site),'',32]);
+   if(['lagoon','shore'].includes(place))stops.push([place==='shore'?'Dive to lagoon':'To the shore',()=>{bookPage=false;crossSea()},'gold',35]);
+   const span=stops.length>6?3:2;
+   while(stops.length)rows.push([.18,...stops.splice(0,span)]);
+   while(rows.length<4)rows.push([.18,['']]);
  }else if(tab==='Garden'){
    rows[0]=[.2,['Garden map',null,'heading',41],['Fountain',()=>visitStory('garden')]];
    const stops=sites.map(({title},i)=>[title,()=>visitStory('garden',i),story?.location?.where===i?'gold':'',34]);
@@ -451,6 +554,7 @@ function storyMap(){
      [.18,route('Take a seat','seated'),route('Sky dock','dock')],
      [.18,route('Castle hall','castle'),route('Royal garden','garden')]);
  }
+ if(tab==='Places'&&region)rows[0][2]=['Local map',()=>showMap(true),'gold'];
  const tabs=['Guides','Places','Castle','Garden'].map(name=>[name,()=>{tab=name;storyMap()},name===tab?'gold':'',34]);
  rows.push([.26,...tabs,['Close',closeStoryMap,'',34]]);
  pressBoard=sign(board,rows);
@@ -465,7 +569,7 @@ for(const [key,data] of Object.entries(places)){
 $('#map').onclick=()=>openBook();
 $('#light').onclick=()=>{dark=!dark;labels()};
 function syncReading(text){
- $('#voice').hidden=!window.AudioContext||(!storyPanel&&!area());
+ $('#voice').hidden=!window.AudioContext||(!storyPanel&&!area()&&!attraction);
  sound.caption(text);
 }
 function readAloud(){
@@ -487,16 +591,21 @@ $('#switch').onclick=()=>{const reveal=pair.friends[companion()].hidden;pick(com
 for(const [button,kind] of Object.entries({call:'greet',eat:'eat',pet:'pet',jump:'jump',play:'play',meet:'meet'})){
  $('#'+button).onclick=()=>{atlas.close();act(kind)};
 }
+function crossSea(){
+ if(place==='lagoon')visit('shore','nereid');
+ else visit('lagoon','ondine');
+}
+$('#dive').onclick=crossSea;
 $('#ride').onclick=()=>{
  if(ride){center();return}
  center();ride=true;pitch=.13;labels();idle();
  if(place==='sky')fly=t;
- if(wide(place)){
-   fly=t;tour=excursion(current());
+ if(wide(place)||region?.ride){
+   fly=t;tour=region?.ride?region.ride(current()):excursion(current());
    current().flight=current().eating=current().cast=-40;
  }
 };
-const surface=(x,z)=>wide(place)?landAt(x,z):place==='meadow'||place==='shore'?lawn(x,z):landing(x,z,place==='sky');
+const surface=(x,z)=>region?safeFloor(region,x,z):wide(place)?landAt(x,z):place==='meadow'?lawn(x,z):landing(x,z,place==='sky');
 function go(p){
  if(story)return;
  if(wide(place)&&inGate(p)){visit(otherSide(place));return}
@@ -531,13 +640,18 @@ function hitFriend(){
  const hit=ray.intersectObjects(visible.flatMap(f=>f.pony.meshes),false)[0];
  return hit?visible.findIndex(f=>f.pony.meshes.includes(hit.object)):-1;
 }
+function touchRegion(){
+ const action=region?.touch?.(ray,t);
+ if(!action)return false;
+ localSound(action);return true;
+}
 function tap(e){
  aim(e);
  if(story){story.select(ray);return}
  const i=hitFriend();
  if(i>=pair.friends.length){pick(i);return}
  if(i>=0){const hidden=pair.friends[i].hidden;pick(i);if(!hidden)act('greet');return}
- if(hitGate())return;
+ if(hitGate()||touchRegion())return;
  const p=ground(ray.ray);if(p)go(p);
 }
 function span(){const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -585,16 +699,34 @@ addEventListener('keydown',e=>{
    return;
  }
  if(e.key==='Escape')center();
+ if(attraction?.id==='echo'&&region?.note&&/^[1-7]$/.test(e.key)&&!e.repeat){
+   localSound(region.note(Number(e.key)-1,t));return;
+ }
+ if(e.key.toLowerCase()==='m'&&region){showMap(true);return}
+ if(e.key==='Shift')keys.add('shift');
  if(!/^(w|a|s|d|arrowup|arrowdown|arrowright|arrowleft)$/i.test(e.key))return;
- e.preventDefault();if(!walk)go(V(0,0,-1.63));keys.add(e.key.toLowerCase());
+ e.preventDefault();
+ if(!walk){
+   const [x,z]=current().home||[0,-5],holding=keys.has('shift');
+   const a=region&&surface(eye.position.x,eye.position.z);
+   if(a!=null&&!ride)go(V(eye.position.x,a,eye.position.z));
+   else go(V(x,surface(x,z+3.37)??0,z+3.37));
+   if(holding)keys.add('shift');
+ }
+ keys.add(e.key.toLowerCase());
 });
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>keys.clear());
 function explore(dt){
  const key=(a,b)=>Number(keys.has(a)||keys.has(b));
  const x=key('d','arrowright')-key('a','arrowleft'),z=key('w','arrowup')-key('s','arrowdown');
- step.set(x*Math.cos(yaw)+z*Math.sin(yaw),0,x*Math.sin(yaw)-z*Math.cos(yaw)).normalize().multiplyScalar(dt*2.44).add(spot);
- const y=surface(step.x,step.z);if(y!==null){step.y=y;spot.copy(step)}
+ step.set(x*Math.cos(yaw)+z*Math.sin(yaw),0,x*Math.sin(yaw)-z*Math.cos(yaw)).normalize().multiplyScalar(dt*(keys.has('shift')?5.98:2.44)).add(spot);
+ if(x||z){
+   for(const [tx,tz] of [[step.x,step.z],[step.x,spot.z],[spot.x,step.z]]){
+     const y=surface(tx,tz);
+     if(y!==null&&Math.abs(y-spot.y)<1.17&&(tx!==spot.x||tz!==spot.z)){spot.set(tx,y,tz);break}
+   }
+ }
  if(!busy&&wide(place)&&inGate(spot)&&keys.size)visit(otherSide(place));
  eye.position.copy(spot);eye.position.y+=1.53;
  eye.rotation.set(-pitch,-yaw,0,'YXZ');
@@ -624,6 +756,15 @@ function updateBoard(){
  }
  if(storyPanel){storyBoard();return}
  if(!pair)return;
+ if(attraction){
+   const [verb,prose]=stopLine(place,attraction);
+   pressBoard=sign(board,[
+     [.19,[attraction.title,null,'heading',43],voiceButton()],
+     [.29,[prose,null,'',34]],
+     [.25,[verb,doLandmark,'gold',40],['Next stop',nextLandmark]],
+     [.27,['Local map',()=>showMap(true)],['Recenter',center],['Explore',()=>openBook()]]
+   ]);return;
+ }
  const next=places[nextPlace()]?.name||'Royal garden';
  const onward=[next+'  →',()=>trail?continueTrail():visit(nextPlace()),'gold',40];
  const toggle=()=>{dark=!dark;labels();updateBoard()};
@@ -661,7 +802,7 @@ function select(c,pinch){
  if(i>=0){
    const hidden=pair.friends[i].hidden;pick(i);if(!hidden)act(pinch?'eat':'greet');
  }else{
-   if(hitGate())return;
+   if(hitGate()||touchRegion())return;
    const p=ground(ray.ray);if(p){go(p);return}
    act(pinch?'eat':'greet');
  }
@@ -738,17 +879,22 @@ function camera(dt,jump){
    aimPoint.copy(p);aimPoint.y+=.64*h;
    const d=(eye.aspect<.85?5.4:4.24)+(place==='sky'?1.32:0);
    eye.position.set(-Math.sin(a)*d,.68+pitch*d,-Math.cos(a)*d).add(aimPoint);
-   if(tour)eye.position.y=Math.max(eye.position.y,(landAt(eye.position.x,eye.position.z)??0)+1.35);
+   if(tour?.follow)tour.follow(eye,a,pitch,d+1.41,aimPoint);
+   else if(tour)eye.position.y=Math.max(eye.position.y,(surface(eye.position.x,eye.position.z)??0)+1.35);
    look.set(Math.sin(a)*.57,.02,Math.cos(a)*.57).add(aimPoint);
    eye.lookAt(look);return;
  }
- const height=reduced?1.83:1.28+.68*jump;
+ const aquatic=f.id==='ondine';
+ const height=reduced?1.83:(aquatic?1.53:1.28)+.68*jump;
  focusPoint.lerp(p,1-Math.exp(-dt*6));
  const half=eye.aspect*Math.tan(eye.fov*Math.PI/360);
- const alone=pair.friends.length===1;
+ const alone=pair.friends.length===1||f.home;
  const radius=Math.max(alone?6.5:7.3,(alone?3.18:wide(place)&&eye.aspect<.82?3.19:3.67)/half)+(reduced?1.85:1.84*jump);
  const dist=T.MathUtils.lerp(radius,Math.max(3.2,f.pony.height*2.34,f.pony.height/half),zoom);
- aimPoint.set(focusPoint.x*zoom,T.MathUtils.lerp(height,f.pony.height*(f.id==="sprinkles"?.64:.51)+focusPoint.y,zoom),-5+(focusPoint.z+5)*zoom);
+ const [cx,cz]=f.home||[0,-5];
+ const x=aquatic?focusPoint.x-.78*Math.sin(f.yaw):cx;
+ const z=aquatic?focusPoint.z-.78*Math.cos(f.yaw):cz;
+ aimPoint.set(T.MathUtils.lerp(x,focusPoint.x,zoom),T.MathUtils.lerp(height,f.pony.height*(f.id==="sprinkles"?.64:.51)+focusPoint.y,zoom),T.MathUtils.lerp(z,focusPoint.z,zoom));
  eye.position.set(-Math.sin(yaw)*dist*Math.cos(pitch),.08+dist*Math.sin(pitch),Math.cos(yaw)*dist*Math.cos(pitch)).add(aimPoint);
  eye.lookAt(aimPoint);
 }
@@ -776,7 +922,7 @@ r.setAnimationLoop(()=>{
    f.pony.update(t,{walk:0,cycle:0,tuck:air,air,graze:0,bow:0,turn:0});
    if(u>=1)center();
  }else if(place==='sky')current().shade.visible=true;
- if(!xr()){camera(dt,pair.flight(t));eye.getWorldPosition(target)}
+ if(!xr()){camera(dt,pair.flight(t,selected));eye.getWorldPosition(target)}
  for(const g of guests){
    g.update(t,dt,target,night);
    if((walk||xr())&&!busy&&!ride){
@@ -786,11 +932,13 @@ r.setAnimationLoop(()=>{
      if(d>6.1)g.met=false;
    }
  }
+ if(!busy)checkLandmark();
+ if(region&&!xr())eye.updateMatrixWorld();
  animate(t,night,target);detail(t,target);fade(dt);
  sound.listen(xr()?r.xr.getCamera():eye,place);r.render(scene,eye);
 });
 const start=params.get('place'),friend=params.get('friend'),path=routeFor(params.get('trail'));
-const destination=Object.hasOwn(places,start)?start:names.find(k=>places[k].residents.includes(friend));
+const destination=friend==='nereid'&&start==='lagoon'?'shore':Object.hasOwn(places,start)?start:names.find(k=>places[k].residents.includes(friend));
 if(path&&(!destination||path.stops.some(stop=>stop.place===destination)))startTrail(tours.indexOf(path),destination);
-else if(destination)visit(destination,friend);
+else if(destination)visit(destination,friend,null,params.get('spot'));
 else visitStory(journeyStart(start)?start:'welcome',sites.findIndex(s=>s.id===params.get('garden')));

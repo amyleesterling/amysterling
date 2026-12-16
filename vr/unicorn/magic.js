@@ -4,7 +4,7 @@ import {V,TAU,texture} from '../cretaceous/field.js';
 const {sin,cos}=Math;
 export function spell(group,id,spec){
  const casting=wonder(group,id);
- const rainbow=id==='maribel'||id==='sprout'||id==='lark'||id==='raspberry'||id==='sprinkles',stars=id==='vesper',bubbles=id==='nereid';
+ const rainbow=id==='maribel'||id==='sprout'||id==='lark'||id==='raspberry'||id==='sprinkles',stars=id==='vesper',bubbles=id==='ondine'||id==='nereid';
  const sprite=texture(64,64,c=>{
    c.fillStyle='white';c.strokeStyle='white';c.lineWidth=3;
    c.translate(32,32);c.beginPath();

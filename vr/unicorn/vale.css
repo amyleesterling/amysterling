@@ -199,9 +199,17 @@ footer{color:#dfd4f4;font-size:13px;margin-top:14px}
 #crossing .actions{margin-top:15px}
 
 .at-stop #line{display:block}
-#garden-map{color:var(--gold);margin-top:8px;min-height:39px;font-size:14px}
+#garden-map,#landmarks{color:var(--gold);margin-top:8px;min-height:39px;font-size:14px}
+#landmarks{background:#224677d9}
+#dive{background:linear-gradient(#136080,#314579)}
+@media(max-width:800px){
+ nav:has(#dive:not([hidden])) #dive{grid-column:span 2}
+ nav:has(#dive:not([hidden])):has(#switch[hidden]) #ride{grid-column:span 2}
+ nav:has(#dive:not([hidden])) #paint{grid-column:span 2}
+ nav:has(#dive:not([hidden])) #reset{grid-column:span 2}
+}
 #atlas[data-garden]{width:min(810px,95vw);background:radial-gradient(ellipse at 35% 32%,#624582,#2d1f4a 53%,#21152e)}
-#atlas[data-garden]>:is(#stations,#garden-map,article,h3,#routes,#paths,#seen,footer){display:none}
+#atlas[data-garden]>:is(#stations,#garden-map,#landmarks,article,h3,#routes,#paths,#seen,footer){display:none}
 #garden-view{clear:both;display:grid;grid-template-columns:minmax(0,1fr) minmax(182px,29%);align-items:center;column-gap:21px;row-gap:15px}
 #garden-plan{position:relative;aspect-ratio:1;width:100%;align-self:center;justify-self:center;max-width:526px}
 #garden-plan canvas{position:absolute;width:100%;height:100%;touch-action:pan-y}
@@ -236,4 +244,22 @@ footer{color:#dfd4f4;font-size:13px;margin-top:14px}
  .at-stop #line{max-width:17em;font-size:18px;margin-bottom:9px}
  [data-stage=garden] #journey-actions{gap:7px}
  [data-stage=garden]:not(.at-stop) #journey-actions #forward{order:-1;flex-basis:58%;margin-inline:20%}
+}
+/* When the visitor leaves the herd, keep the local activity in easy reach. */
+#sight small{margin-bottom:6px;text-shadow:0 2px 5px #120725,0 1px 12px #14062f;letter-spacing:.19em}
+#local-hint{font:normal clamp(20px,2vw,29px)/1.22 var(--serif);text-wrap:balance;letter-spacing:-.02em;text-shadow:0 2px 8px #0a011a,0 1px 5px #201338;margin:0 auto 14px}
+#sight .actions button{font-size:15px;min-height:45px}
+main:has(#sight:not([hidden])) :is(nav,#trail,p){display:none}
+@media(max-width:660px){
+ #sight .actions button{font-size:13px;min-height:42px;padding-inline:10px}
+ #sight .actions{gap:5px}
+ #wander svg{display:none}
+}
+@media(max-width:414px){
+ #sight .actions{display:grid;grid-template-columns:repeat(2,minmax(0,147px))}
+}
+@media(max-height:505px){
+ #sight small{margin-bottom:2px;font-size:10px}
+ #local-hint{font-size:17px;margin-bottom:5px}
+ #sight .actions button{font-size:13px;min-height:34px;padding:6px 12px}
 }

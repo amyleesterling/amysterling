@@ -2,6 +2,7 @@
 // hoof clearance and breathing rate. The last column staggers gestures,
 // including between visiting and resident pairs.
 const profiles={
+ ondine:      [1,1,1.52,1.72],
  maribel:     [1.02,1.06,1.67,3.75],
  sprinkles:   [.93,1.10,1.77,1.25], mallow:    [1.05,1.05,2.21,3.13],
  solstice:    [.82,.91,1.38,3.48],  pip:       [1.11,1.14,2.15,.49],
@@ -49,7 +50,9 @@ function idle(id,t){
      tilt=.19*first-.16*second;look=.13*first-.17*second;break;
    case 'lark': // Check her shadow before the next takeoff.
      nod=.19*first-.16*second;look=-.22*first;swish=second;break;
-   case 'nereid': // Trace a rising bubble.
+   case 'nereid': // Rake the sand to uncover a shell and turn an ear to the sea.
+     paw=-.91*pulse(x,.44,1.06,1.31,2);nod=.29*first;tilt=-.23*second;look=.23*slow;break;
+   case 'ondine': // Trace a rising bubble.
      look=.2*slow*sin(2.2*x);nod=slow*(.12-.13*x);tilt=.09*second;break;
    case 'sunberry': // Paw once before dashing off.
      paw=pulse(x,.31,.7,.87,1.31);nod=-.14*first;swish=first;break;

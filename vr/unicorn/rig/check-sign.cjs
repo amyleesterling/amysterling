@@ -18,7 +18,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        +`
        window.signState=()=>({mode:story?.phase||place,trail:trail?.id,page:bookPage?tab:'',busy,
          paused:storyPanel?.paused,reading:sound.reading,night:dark,friend:pair&&current().id,
-         site:storyPanel?.site,ready:!!board.material.map,done:encountered});
+         site:storyPanel?.site,landmark:attraction?.id,ready:!!board.material.map,done:encountered});
        window.pointSign=([x,y,pinch])=>{
          if(story)story.frame(.01);
          scene.updateMatrixWorld(true);
@@ -69,6 +69,13 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await point(.3,.89,{page:'Places'});
    await point(.54,.64,{mode:'lagoon',page:''});
    await point(.78,.85,{night:true},true);
+   await point(.74,.12,{page:'Guides'});
+   await point(.28,.89,{page:'Places'});
+   await point(.79,.1,{page:'Map'});
+   await point(.53,.29,{page:'',landmark:'hall'});
+   await point(.21,.57,{landmark:'hall'},true);
+   await point(.76,.57,{landmark:'crown'});
+   await point(.48,.89,{page:''});
    await point(.74,.12,{page:'Guides'});
    await point(.43,.46,{mode:'court',trail:'snow',page:''});
    await point(.14,.9,{page:'Guides'});

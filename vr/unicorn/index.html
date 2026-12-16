@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#352457">
 <title>Cloudberry Vale · The unicorn kingdoms</title>
-<meta name="description" content="Fly with Princess Maribel to a castle in the clouds. Explore the royal garden and meet sixteen unicorn friends in this 3D and WebXR story.">
-<link rel="stylesheet" href="vale.css?v=garden4">
+<meta name="description" content="Fly with Princess Maribel to a castle in the clouds. Explore the royal garden and meet unicorns, Pegasi and a mer-horse in this 3D and WebXR story.">
+<link rel="stylesheet" href="vale.css?v=pearl7">
 <link rel="preload" as="font" type="font/woff2" href="../nursery/assets/brand/regular.woff2" crossorigin>
 </head>
 <body data-mode="loading">
@@ -61,10 +61,21 @@
      <button id="leave">End tour</button>
    </div>
  </div>
+ <div id="sight" hidden>
+   <small id="local-title"></small>
+   <div id="local-hint" role="status"></div>
+   <div class="actions">
+     <button id="magic" class="gold"></button>
+     <button id="wander">Next stop <svg><use href="#right"/></svg></button>
+     <button id="local-chart">Map</button>
+     <button id="go-back">Recenter</button>
+   </div>
+ </div>
  <p role="status">Finding the herd…</p>
  <nav hidden id="playbar" aria-label="Unicorn activities">
   <button id="switch">Pick Coco</button><button id="call">Greet</button><button id="pet">Pet</button>
   <button id="eat">Feed</button><button id="jump">Cloud leap</button>
+  <button id="dive" hidden>Dive to Pearl Lagoon</button>
   <button id="ride">Ride</button><button id="paint" aria-pressed="false">Paint light</button><button id="reset">Recenter</button>
  </nav>
 </main>
@@ -84,6 +95,7 @@
   <button data-station="welcome">Invitation</button><button data-station="coach">Carriage</button>
   <button data-station="dock">Sky dock</button><button data-station="castle">Castle</button><button data-station="garden">Garden</button>
  </div>
+ <button id="landmarks" hidden><svg><use href="#compass"/></svg><span>Local map</span></button>
  <button id="garden-map"><svg><use href="#compass"/></svg>Garden map</button>
  <article hidden><strong id="name"></strong><div id="about"></div><button id="play">Play tag</button> <button id="meet">Nuzzle</button></article>
  <h3>Guided trails</h3>
@@ -91,9 +103,9 @@
  <h3>Visit a friend</h3>
  <div id="routes"></div>
  <div id="seen"></div>
- <footer>Drag to turn and pinch or scroll to zoom. On foot, tap the ground or walk with WASD or the arrows. The rose arch connects Cherryblossom Court and Aurora Fjord. In VR, use the sign and select the mint ring to teleport. Pinch to feed.</footer>
+ <footer>Drag to turn and pinch or scroll to zoom. On foot, tap the ground or walk with WASD or the arrows. Hold Shift to go faster. Press M for a local map. The rose arch connects Cherryblossom Court and Aurora Fjord. In VR, use the sign and select the mint ring to teleport. Pinch to feed.</footer>
 </dialog>
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
-<script type="module" src="meadow.js?v=team6"></script>
+<script type="module" src="meadow.js?v=pearl7"></script>
 </body>
 </html>

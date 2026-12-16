@@ -2,7 +2,7 @@ import * as T from 'three';
 import {locomotion,stride} from './gait.js?v=castle1';
 import {eyelids} from './rig/lids.js?v=blossom3';
 import {refineSkin} from './rig/skin.js?v=castle1';
-import {manner,paceOf} from './rig/manners.js?v=blossom3';
+import {manner,paceOf} from './rig/manners.js?v=pearl7';
 const {sin,cos}=Math,{smoothstep:s}=T.MathUtils;
 // Height and facial landmarks measured in the original normalized sculpt.
 const fits={
@@ -53,7 +53,10 @@ export async function raspberry(loader,id='sunberry',far=false,folder=far?'asset
  geo.morphTargetsRelative=true;
  geo.morphAttributes.position=[new T.Float32BufferAttribute(jaw,3)];
  mesh.updateMorphTargets();
- mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;
+ // A conservative bind-space bound also covers the spread tail and
+ // raised forefeet. Three's per-frame skinned bounds sample every vertex.
+ mesh.boundingSphere=new T.Sphere(new T.Vector3(0,.46,0),1.58);
+ mesh.frustumCulled=true;mesh.castShadow=true;mesh.receiveShadow=true;
  root.scale.setScalar(height);
  // Present the open side of the forelock on the first pass.
  if(id==='sunberry')root.scale.x=-height;

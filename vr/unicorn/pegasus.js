@@ -2,7 +2,7 @@ import * as T from 'three';
 import {wingPlan,rigWing} from './rig/pegasus-flight.js?v=team6';
 import {locomotion,stride} from './gait.js?v=castle1';
 import {eyelids} from './rig/lids.js?v=blossom3';
-import {manner,paceOf} from './rig/manners.js?v=blossom3';
+import {manner,paceOf} from './rig/manners.js?v=pearl7';
 
 const {sin,cos,PI}=Math;
 const cast={

@@ -17,6 +17,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      const T=await import('three');
      const {GLTFLoader}=await import('../cretaceous/assets/GLTFLoader.js');
      const {herd}=await import('./herd.js');
+     const {ondine}=await import('./ondine.js');
      const {raspberry}=await import('./raspberry.js');
      const {places}=await import('./atlas.js');
      const {loadRange,landAt,wide}=await import('./ranges.js');
@@ -49,7 +50,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        return closest;
      }
      for(const [key,{residents:ids}] of Object.entries(places)){
-       const scene=new T.Scene(),models=await Promise.all(ids.map(id=>raspberry(loader,
+       const scene=new T.Scene(),models=await Promise.all(ids.map(id=>id==='ondine'?ondine(loader):raspberry(loader,
           id==='coco'?'cococurl':id==='raspberry'?'sunberry':id)));
        const props=key==='court'?await loadRange(loader,key):null;
        const group=herd(scene,models,ids,sound,true,props);
@@ -58,13 +59,13 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
          scene.updateMatrixWorld(true);
        };
        tick(0,0);
-       if(ids.length===2){
+       if(ids.length>1){
          group.action('meet',0,0);
          let from=1;
          const gaps=[];
          for(const frame of [212,240,268]){
            tick(from,frame);from=frame+1;
-           const gap=separation(group.friends);
+           const gap=separation(group.friends.slice(0,2));
            check(Math.abs(gap)<.04,key+' nuzzle gap '+gap+' at frame '+frame);
            gaps.push(Math.round(gap*1000));
          }

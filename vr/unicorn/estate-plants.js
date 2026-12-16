@@ -120,7 +120,7 @@ function cloudBed(type){
 
 // Distant flower beds and their near, individually modelled counterparts use
 // one transformation. Repack only the instances needed for this view.
-function population(parent,models,poses,radii,low,pad,material){
+export function population(parent,models,poses,radii,low,pad,material){
   const types=Array.from(new Set(poses.map(a=>a[5]))).sort();
   const sets=new Map(types.map(type=>{
     const n=poses.filter(p=>p[5]===type).length;

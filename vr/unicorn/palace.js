@@ -1,17 +1,17 @@
 import * as T from 'three';
-import {estateGardens} from './estate.js?v=opal5';
+import {estateGardens} from './estate.js?v=pearl7';
 import {gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPortal} from './estate-plan.js?v=opal5';
 export {palaceFloor,gardenPortal,arches};
 import {sightlines} from './sightlines.js';
-import {terraces} from './terraces.js?v=opal5';
+import {terraces} from './terraces.js?v=pearl7';
 import {bells} from './palace-magic.js?v=opal5';
 import {gateGarden} from './palace-roses.js?v=opal5';
 import {fountain} from './fountain.js?v=opal5';
 import {courtLight,candlelight} from './sunlight.js?v=opal5';
-import {tours} from './tours.js?v=castle1';
+import {tours} from './tours.js?v=pearl7';
 import {V,TAU,group,add,texture,batch,halo} from '../cretaceous/field.js';
 import {Inlay,bloom,pendant,gold,champagne,pearl,rose,teal,lake,repeat} from './ornaments.js?v=opal5';
-import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens.js?v=opal5';
+import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens.js?v=pearl7';
 
 const {sin,cos,abs,hypot,sqrt,PI}=Math;
 const peach=0xf5c2bb,blush=0xe492a2,biscuit=0xfad5a5,shadow=0x9d5970,opal=0xf5f1ff,

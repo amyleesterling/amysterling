@@ -1,11 +1,11 @@
 import {softGrass} from './boughs.js?v=garden4';
-import {meadowHeight} from './trails.js?v=ribbon2';
+import {meadowHeight} from './trails.js?v=pearl7';
 import {wide,hill,trail,canopyLight} from './ranges.js?v=garden4';
 import * as T from 'three';
 import {V,Garden,rand,halo,TAU,texture,add,batch,C} from '../cretaceous/field.js';
 
 const {sin,cos}=Math;
-export function kingdom(scene,day,night,grass,place,low,reverse){
+export function kingdom(scene,day,night,grass,place,low,reverse,custom=false){
  const shore=place==='shore',meadow=place==='meadow'||shore;
  const broad=wide(place),frost=place==='frost';
  const sea=place==='lagoon',cave=place==='grotto',skyland=place==='sky';
@@ -29,8 +29,8 @@ export function kingdom(scene,day,night,grass,place,low,reverse){
        vec3 d=normalize(point-cameraPosition);
        float a=atan(d.x,-d.z);
        float pitch=asin(clamp(d.y,-1.,1.));
-       float horizon=${shore?'.305':meadow?'.338':sea?'.43':skyland?'.4':'.345'};
-       float v=horizon+pitch*${meadow?'1.38':broad?'1.17':'.92'};
+       float horizon=${shore?'.255':meadow?'.338':sea?'.43':skyland?'.4':'.345'};
+       float v=horizon+pitch*${shore?'1.38':meadow?'1.38':broad?'1.17':'.92'};
        #ifdef LAKE
        vec2 p=point.xz;
        float farFade=smoothstep(.022,.16,-d.y);
@@ -47,7 +47,7 @@ export function kingdom(scene,day,night,grass,place,low,reverse){
        float spread=${meadow?'.054':'.082'};
        vec3 daylight=side>1.73?vec3(0.):texture2D(day,vec2(.5+a*.288+spread*sin(2.*a),h)).rgb;
        if(side>1.42){
-         vec3 behind=texture2D(reverseView,vec2(.5+opposite*.288+.054*sin(2.*opposite),h-${shore?'(-.033)':meadow?'.033':'.0'})).rgb;
+         vec3 behind=texture2D(reverseView,vec2(.5+opposite*.288+.054*sin(2.*opposite),h-${shore?'(-.009)':meadow?'.033':'.0'})).rgb;
          daylight=mix(daylight,behind,smoothstep(1.42,1.73,side));
        }
        ${frost?'daylight.g+=skyBand*.16*(.55+.45*sin(time*.87+a*16.));':''}
@@ -62,16 +62,19 @@ export function kingdom(scene,day,night,grass,place,low,reverse){
      }`});
  }
  const dome=add(scene,new T.SphereGeometry(110,48,24),sky(false),false,false);
- const water=add(scene,new T.PlaneGeometry(260,260),sky(true),false,false);
- water.rotation.x=-Math.PI/2;water.position.y=skyland?-24:-.13;water.visible=!sea&&!skyland;
- if(sea)scene.fog=new T.FogExp2(0x18b3c5,.054);
+ dome.renderOrder=-1000;
+ const water=add(scene,new T.PlaneGeometry(680,680),sky(true),false,false);
+ water.rotation.x=-Math.PI/2;water.position.y=skyland?-24:-.13;water.visible=!sea&&!shore&&!skyland&&!cave;
+ if(sea)scene.fog=new T.FogExp2(0x159db7,.033);
  const sun=new T.DirectionalLight(0xffedce,2.7);
  sun.position.set(-7,10,1);sun.target.position.set(0,0,-5);
- sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.006;sun.shadow.bias=-.00025;
- Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:.2,far:32});
+ sun.castShadow=true;sun.shadow.mapSize.set(low?1024:2048,low?1024:2048);sun.shadow.normalBias=.006;sun.shadow.bias=-.00025;
+ Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:.3,far:68});
  const ambient=new T.HemisphereLight(0xfffaff,0xffceb0,1.72);
  const rim=new T.DirectionalLight(0xffc6ee,2.1);rim.position.set(3,5,-12);
  scene.add(sun,sun.target,ambient,rim);
+ const animateField=custom?null:lawnFlowers();
+ function lawnFlowers(){
  // A turf island with a level central lawn for planted hooves.
  const height=broad?hill:(x,z)=>{
    const r=Math.hypot(x,(z+5)*1.22)+.54*sin(1.7*x+.54*z)+.36*sin(2*z);
@@ -79,11 +82,11 @@ export function kingdom(scene,day,night,grass,place,low,reverse){
    if(skyland&&r>6.35)return -.012-Math.pow(r-6.35,1.2)*1.65;
    return -.012+T.MathUtils.smoothstep(r,4.2,6.1)*(.25+.15*cos(3*x+z))-.95*T.MathUtils.smoothstep(r,6.25,8.2);
  };
- const land=broad?new T.PlaneGeometry(72,72,low?132:182,low?132:182):new T.PlaneGeometry(meadow?44:sea?54:21,meadow?44:sea?48:18,low?64:100,low?58:86);land.rotateX(-Math.PI/2);land.translate(0,0,-5);
+ const land=broad?new T.PlaneGeometry(72,72,low?132:182,low?132:182):new T.PlaneGeometry(meadow?44:21,meadow?44:18,low?64:100,low?58:86);land.rotateX(-Math.PI/2);land.translate(0,0,-5);
  const p=land.attributes.position,colors=[];
  for(let j=0;j<p.count;j++){
-   const x=p.getX(j),z=p.getZ(j);p.setY(j,sea?-.06+.045*sin(.6*x+z):height(x,z));
-   const light=sea?.73:.92+.26*sin(x+cos(3*z))+.14*cos(4*x+2*z);
+   const x=p.getX(j),z=p.getZ(j);p.setY(j,height(x,z));
+   const light=.92+.26*sin(x+cos(3*z))+.14*cos(4*x+2*z);
    if(broad){
      const path=trail(x,z),v=canopyLight(x,z,frost)*(.88+.12*sin(x*.8+cos(z))+.08*cos(x+.8*z));
      if(frost)colors.push(v-.26*path,v-.19*path,1);
@@ -91,10 +94,10 @@ export function kingdom(scene,day,night,grass,place,low,reverse){
    }else colors.push(.83*light,1.15*light,.93*light);
  }
  land.setAttribute('color',new T.Float32BufferAttribute(colors,3));land.computeVertexNormals();
- grass.wrapS=grass.wrapT=T.RepeatWrapping;grass.repeat.set(broad?23:meadow?16:sea?17:7,broad?23:meadow?16:sea?15:6);grass.anisotropy=4;
- add(scene,land,new T.MeshStandardMaterial({color:sea?0x77dbe8:cave?0x706ad9:skyland?0xb6f4ac:0xffffff,map:grass,vertexColors:true,bumpMap:grass,bumpScale:.035}));
- const flowers=new Garden(),leaves=new Garden(),dust=[],patches=[],hues=place==='hollow'?['#fff099','#ffc342','#ff8aa3','#fff9d9','#ffb941']:shore?['#85dbff','#b791ff','#ffaadd','#fff1fc','#87acff']:['#ff9dba','#fff4de','#f6bfff','#9c88ff','#ffcd59'];
- for(let i=0;!sea&&i<(broad?(low?440:900):low?740:1450);i++){
+ grass.wrapS=grass.wrapT=T.RepeatWrapping;grass.repeat.set(broad?23:meadow?16:7,broad?23:meadow?16:6);grass.anisotropy=4;
+ add(scene,land,new T.MeshStandardMaterial({color:cave?0x706ad9:skyland?0xb6f4ac:0xffffff,map:grass,vertexColors:true,bumpMap:grass,bumpScale:.035}));
+ const flowers=new Garden(),leaves=new Garden(),dust=[],patches=[],hues=place==='hollow'?['#fff099','#ffc342','#ff8aa3','#fff9d9','#ffb941']:['#ff9dba','#fff4de','#f6bfff','#9c88ff','#ffcd59'];
+ for(let i=0;i<(broad?(low?440:900):low?740:1450);i++){
    const near=!broad||i%3,rad=meadow?(i%3?8:15):near?7:24;
    const x=rand(-rad,rad),z=rand(-rad,rad)-5,y=height(x,z);
    if(broad&&trail(x,z)>.6)continue;
@@ -111,7 +114,7 @@ export function kingdom(scene,day,night,grass,place,low,reverse){
    if(i%4===0)dust.push(x,y+h+.03,z);
  }
  const breeze=patches.length?softGrass(scene,patches,low):null;
- if(!frost&&!sea){
+ if(!frost){
    leaves.build(scene);
    flowers.build(scene,false,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,emissive:cave?0x984ebb:0x38152e}));
  }
@@ -121,21 +124,31 @@ export function kingdom(scene,day,night,grass,place,low,reverse){
  const motes=new T.Points(points.clone(),new T.PointsMaterial({map:halo([[0,1],[.32,.87],[1,0]]),size:.053,transparent:true,depthWrite:false,color:0xffefaf}));
  scene.add(motes);
  const coords=motes.geometry.attributes.position;
+ return (t,blend)=>{
+   breeze?.(t);
+   glow.material.opacity=.14+blend*.8;
+   for(let j=0;j<coords.count;j++){
+     const f=j*3;
+     coords.setXYZ(j,dust[f]+.33*sin(t*.5+j),dust[f+1]+.24+.96*(1+sin(j*7+t*.63)),dust[f+2]+.24*cos(t*.48+j));
+   }
+   coords.needsUpdate=true;
+ };
+ }
+
  const color=new T.Color(),mix=(obj,a,b,u)=>obj.color.set(a).lerp(color.set(b),u);
  return (t,blend,eye)=>{
-   breeze?.(t);
    dome.position.copy(eye);water.position.x=eye.x;water.position.z=eye.z;uniforms.time.value=t;uniforms.blend.value=blend;
    if(frost)uniforms.blend.value=0;
    mix(sun,0xffeaca,0xa2bdff,blend);mix(ambient,0xe9faff,0x859bec,blend);
    ambient.groundColor.set(0xffdbbf).lerp(color.set(0x8055b0),blend);
    sun.intensity=2.7-1.5*blend;ambient.intensity=1.56-.3*blend;rim.intensity=1.84+.57*blend;
    if(frost){ambient.intensity=1.72;rim.color.set(0x82e8ff)}
-   glow.material.opacity=sea?0:.14+blend*.8;
-   for(let j=0;j<coords.count;j++){
-     const f=j*3;
-     coords.setXYZ(j,dust[f]+.33*sin(t*.5+j),dust[f+1]+.24+.96*(1+sin(j*7+t*.63)),dust[f+2]+.24*cos(t*.48+j));
-   }
-   coords.needsUpdate=true;
+   // Snap the directional light to texels to keep penumbrae steady on long walks.
+   const snap=v=>Math.round(v*sun.shadow.mapSize.x/24)*24/sun.shadow.mapSize.x;
+   sun.target.position.set(snap(eye.x),snap(eye.y-1.6),snap(eye.z));
+   sun.position.copy(sun.target.position);sun.position.x-=14;sun.position.y+=20;sun.position.z+=12;
+   if(shore){rim.color.set(0x9ff6ff);ambient.groundColor.lerp(color.set(0xa4e6f9),.34)}
+   animateField?.(t,blend);
  };
 }
 

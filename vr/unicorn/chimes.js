@@ -1,8 +1,8 @@
-import {narrator} from './narrator.js?v=team6';
+import {narrator} from './narrator.js?v=pearl7';
 import {score} from './procession-music.js?v=castle1';
 // One listener, a softly filtered water loop, and short-lived positional voices.
 export function chimes() {
- let ctx,out,water,stream,music,voice,enabled=true,aloud=false,interrupted=false,caption='';
+ let ctx,out,water,stream,shoreline,music,voice,enabled=true,aloud=false,interrupted=false,caption='';
  function speak(){
    if(!ctx)return;
    if(!voice&&aloud)voice=narrator(ctx,out);
@@ -22,7 +22,8 @@ export function chimes() {
      if(ctx.createStereoPanner)music=score(ctx,out,b);
      const n=ctx.createBufferSource(),f=ctx.createBiquadFilter();
      water=ctx.createGain();water.gain.value=0;stream=f;f.frequency.value=900;
-     n.buffer=b;n.loop=true;n.connect(f).connect(water).connect(source({x:-4,y:1,z:-9}));n.start();
+     shoreline=source({x:-4,y:1,z:-9});
+     n.buffer=b;n.loop=true;n.connect(f).connect(water).connect(shoreline);n.start();
    }
    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
    speak();
@@ -52,9 +53,15 @@ export function chimes() {
    if(place!=='journey')music?.mute();
    const m=camera.matrixWorld.elements,l=ctx.listener;
    l.setPosition(m[12],m[13],m[14]);l.setOrientation(-m[8],-m[9],-m[10],m[4],m[5],m[6]);
-   const amount=place==='grove'?.45:place==='lagoon'?.3:.08;
-   if(water.gain.value!==amount)water.gain.value=amount;
-   stream.frequency.value=place==='lagoon'?310:1100;
+   const shore=place==='shore',dive=place==='lagoon',time=ctx.currentTime;
+   // Let the wash rise over a broad arc in front of the listener.
+   const swell=.5-.5*Math.cos(time*1.32+.63*Math.sin(time*.41));
+   if(shore)shoreline.setPosition(m[12]+2.7*Math.sin(time*.56),-.18,Math.min(-11,m[14]-1));
+   else if(dive)shoreline.setPosition(m[12]+1,m[13]+1.6,m[14]-2);
+   else shoreline.setPosition(-4,1,-9);
+   const amount=shore?.34+.33*swell:place==='grove'?.45:dive?.22:.08;
+   water.gain.setTargetAtTime(amount,time,.16);
+   stream.frequency.setTargetAtTime(dive?246+43*swell:shore?672+swell*846:1100,time,.27);
  }
  function toggle(){enabled=!enabled;unlock();if(out)out.gain.setTargetAtTime(enabled?.36:0,ctx.currentTime,.02);speak();return enabled}
  function journey(phase,age,cart){
