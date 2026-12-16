@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {course,passage} from './footwork.js?v=roar1';
+import {course,passage} from './footwork.js?v=herd1';
 
 const {sin,cos,atan2,PI}=Math;
 const tau=2*PI;

@@ -1,12 +1,12 @@
 import {scoop} from './bill.js?v=tidal1';
-import {clawDisplay} from './fan.js?v=tidal1';
+import {clawDisplay} from './fan.js?v=herd1';
 import {bugle} from './bugle.js?v=zoo3';
-import {drink} from './marsh.js?v=tidal1';
-import {glance} from './browsing.js?v=tidal1';
-import {curiosity} from './peek.js?v=tidal1';
+import {drink} from './marsh.js?v=herd1';
+import {glance} from './browsing.js?v=herd1';
+import {curiosity} from './peek.js?v=herd1';
 import {swing} from './timber.js?v=scale1';
 import {perch} from './perch.js';
-import {riverside} from './riverside.js?v=tidal1';
+import {riverside} from './riverside.js?v=herd1';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
 

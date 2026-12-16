@@ -2,9 +2,9 @@
 // return stop and their chosen sound, map and field guide settings.
 export const outings={
  submarine:{name:'Submarine',button:'Submarine',home:18,area:'submarine',
-   open:()=>import('./submarine.js?v=deep1')},
+   open:()=>import('./submarine.js?v=herd1')},
  finale:{name:'Giants’ Meadow',button:'Finale',home:17,area:'meadow',
-   open:()=>import('./finale.js?v=meadow1')}
+   open:()=>import('./finale.js?v=herd1')}
 };
 export const enabled=Object.fromEntries(Object.keys(outings).map(k=>[k,true]));
 export const isOuting=k=>Object.hasOwn(outings,k);
@@ -15,10 +15,10 @@ export async function excursion(key,load,chapter){
  const {cues,chapters,duration}=stage;
  const start=Math.max(0,chapters.indexOf(chapter));
  let elapsed=cues[start],index=start,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,ended=false,frame;
- let jump=true;
+ let jump=true,idle=0;
  function seek(n){
    index=n<0?0:n>=cues.length?0:n;
-   elapsed=cues[index];jump=true;
+   elapsed=cues[index];jump=true;idle=0;
    paused=false;ended=false;
  }
  return {
@@ -41,7 +41,8 @@ export async function excursion(key,load,chapter){
      const old=index,wasOver=ended;
      while(index+1<cues.length&&elapsed>=cues[index+1])index++;
      ended=elapsed>=duration;
-     frame=stage.tick(elapsed,delta,opts);
+     if(ended&&!paused&&!opts.reduced)idle+=Math.min(.12,dt);
+     frame=stage.tick(elapsed,delta,opts,idle);
      const changed=jump||old!==index||ended!==wasOver;
      jump=false;
      return changed;

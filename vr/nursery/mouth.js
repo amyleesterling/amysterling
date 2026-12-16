@@ -216,10 +216,12 @@ export function mouth(skin,map,relief){
  },flex);
  let last=-1;
  return open=>{
-   if(last===open)return;
-   last=open;
+   // A gait update can restore the skeleton between two identical gape
+   // values. Reapply the hinge every frame, even on a sustained note.
    const angle=open*(male?.607:.398);
    jaw.quaternion.setFromAxisAngle(axis,angle);
+   if(last===open)return;
+   last=open;
    lower.visible=upper.visible=open>.002;
    if(!upper.visible)return;
    // Light falls away behind the outer lip as the aperture narrows.

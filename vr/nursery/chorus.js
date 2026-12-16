@@ -2,7 +2,11 @@ import {smooth,V} from '../cretaceous/field.js';
 
 // All entries report their current pose time, not a one-frame trigger.
 // Someone turning on sound halfway through a bellow hears the right part.
-export const duration={amber:2.32,greet:1.73,croon:1.49,cobalt:4.2,cinnamon:.64,pepper:.56,honey:.6};
+export const familyDuration={amber:2.32,greet:1.73,croon:1.49,cobalt:4.2,cinnamon:.64,pepper:.56,honey:.6};
+export const duration={
+ ...familyDuration,patago:3.26,delta:2.86,dread:2.53,wings:2.45,sky:1.28,
+ flock:.79,trill:.62,frill:1.37,rumble:1.11,stego:1.87,pip:.58,squeak:.43,coo:.82
+};
 export function cue(list,head,clip,t,rate=1,gain=1,key=head){
  const age=t*rate;
  if(!(age>=0&&age<duration[clip]))return 0;

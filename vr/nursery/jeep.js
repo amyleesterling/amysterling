@@ -108,6 +108,52 @@ export function createJeep(scene) {
   const ring = (m,x,y,z,r,t,q) => add(m,new T.TorusGeometry(r,t,8,40),x,y,z,q);
   const plate = (m,x,y,z,w,h,q) => add(m,new T.PlaneGeometry(w,h),x,y,z,q);
   const dialMat = (w,h,draw)=>new T.MeshBasicMaterial({map:texture(w,h,draw)});
+  // From the meadow we can look back at the parked vehicle. Give the
+  // existing cabin a complete undercarriage in the same material batches.
+  box(dark,.37,.485,.05,1.18,.26,2.82,.025);
+  box(olive,.37,.658,1.451,1.69,.62,.102,.027);
+  box(olive,.37,.719,-1.568,1.37,.452,.105,.034);
+  box(steel,.37,.45,-1.602,1.77,.16,.158,.021);
+  box(steel,.37,.446,1.519,1.72,.144,.164,.022);
+  for(let i=-3;i<=3;i++)box(dark,.37+i*.103,.747,-1.626,.049,.276,.033,.015);
+  const badge=new T.TextureLoader().load('assets/brand/touch.png?v=steg1');
+  badge.colorSpace=T.SRGBColorSpace;
+  const graphic=new T.MeshBasicMaterial({map:badge,alphaTest:.4,color:0xe0d8bb});
+  for(const side of [-1,1]){
+    const x=.37+side*.816;
+    rod(steel,[.37+side*.522,.756,-1.591],[.37+side*.522,.756,-1.649],.11,16);
+    rod(chrome,[.37+side*.522,.756,-1.649],[.37+side*.522,.756,-1.655],.086,16);
+    box(olive,x,.551,.02,.122,.259,1.41,.019);
+    box(steel,x,.39,.029,.298,.07,1.257,.013);
+    // Enamel badge and painted waist line, visible from the meadow.
+    const panel=x+side*.055;
+    box(body,panel,.95,.31,.022,.534,1.919,.022);
+    box(canvas,panel+side*.018,1.164,.31,.01,.038,1.914);
+    for(const z of [-.595,.35,1.21]){
+      box(dark,panel+side*.017,.94,z,.008,.495,.018);
+      for(const h of [.766,1.058])box(steel,panel+side*.03,h,z,.044,.061,.074,.015);
+    }
+    for(const z of [.219,1.01])box(chrome,panel+side*.029,1.097,z,.038,.047,.158,.01);
+    plate(graphic,panel+side*.024,.915,-.167,.397,.397,rot(0,side*pi/2));
+    box(red,.37+side*.646,.826,1.509,.246,.107,.045,.016);
+    for(const z of [-1.106,1.075]){
+      const axle=(r,from,to,m,n=24)=>rod(m,[x+side*from,.405,z],[x+side*to,.405,z],r,n);
+      axle(.396,-.149,.124,rubber);
+      axle(.24,.119,.152,body);
+      axle(.178,.153,.157,steel,16);
+      axle(.073,.157,.183,dark,8);
+      for(let j=0;j<6;j++){
+        const a=j*pi/3;
+        box(olive,x+side*.16,.405+.136*Math.cos(a),z+.136*Math.sin(a),.017,.044,.055,0,rot(a));
+      }
+      add(rubber,new T.TorusGeometry(.306,.091,8,24),x+side*.087,.405,z,rot(0,pi/2));
+      for(let j=0;j<20;j++){
+        const a=j*pi/10;
+        box(rubber,x,.405+.395*Math.cos(a),z+.395*Math.sin(a),.26,.024,.049,0,rot(a));
+      }
+      box(olive,x,.87,z,.377,.081,.914,.024);
+    }
+  }
   // Folded windscreen channel, louvered engine cover, fender tops.
   box(dark,.37,.63,.16,1.73,.11,2.57,.03);
   box(olive,.37,.801,-1.1,1.45,.43,1.03,.055,rot(-.108));

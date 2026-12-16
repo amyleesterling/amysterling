@@ -2,7 +2,7 @@
 // A flash of the sound or the same distance between the hips can be
 // misleading if the two skulls pass in front of one another.
 import {Vector3} from 'three';
-import {build} from './families.js?v=deep1';
+import {build} from './families.js?v=herd1';
 import {seatHeight} from './seating.js?v=tidal1';
 import {roadZ} from './route.js';
 

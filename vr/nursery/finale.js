@@ -1,13 +1,17 @@
 // The last turnout. Jeep +x, the visitors' view down -z. West of the
 // creek is an open giant paddock. East of it the two arms of the stream
 // put the Rex family in a separate run, between two grazing meadows.
+import {across,runningPose,familyLane,chickFeet} from './meadow-stride.js?v=herd1';
+import {mouth} from './mouth.js?v=herd1';
+import {cue} from './chorus.js?v=herd1';
+import {circle,visitors} from './goodbye.js?v=herd1';
 import * as T from 'three';
-import {V,C,smooth,halo} from '../cretaceous/field.js';
-import {steps} from './steps.js?v=tidal1';
-import {body,duplicate} from './wildlife.js?v=zoo1';
-import {pterosaur} from './soaring.js?v=tidal1';
+import {V,C,smooth,halo,shadow} from '../cretaceous/field.js';
+import {steps} from './steps.js?v=herd1';
+import {body,duplicate} from './wildlife.js?v=herd1';
+import {pterosaur} from './soaring.js?v=herd1';
 import {wetEyes} from './eyes.js?v=zoo1';
-import {meadow} from './meadow.js?v=meadow1';
+import {meadow,meadowRoad} from './meadow.js?v=herd1';
 import {ready,disposeScene,economical,seed} from './landscape.js?v=meadow1';
 
 const {PI,sin,cos,min,max,abs,atan2}=Math;
@@ -19,16 +23,16 @@ const days=[
  [10.62,'dread','Dreadnoughtus','Watch for the shadow crossing the meadow.'],
  [14.7,15,'Quetzalcoatlus','A last sweep over the wildflowers.'],
  [19.1,1,'Ornithomimus','Look left. The runners are coming.'],
- [25.9,3,'Tyrannosaurus rex','Across the creek, Amber is running.'],
+ [25.9,3,'Tyrannosaurus rex','Amber and Cobalt call across the creek.'],
  [32.88,3,'The little stragglers','Can you spot both youngsters following Amber?'],
  [38.2,2,'Triceratops','The meadow families are coming past the Jeep.'],
  [45.08,6,'Ankylosaurus','Follow the swing of the tail club.'],
- [51.2,5,'Stegosaurus','One last little visitor.'],
- [58,5,'A little look back','']
+ [51.2,5,'Stegosaurus','See who stops to say goodbye.'],
+ [58,5,'A circle of friends','Look all around you. Can you find all nine babies?']
 ];
 const chapters=['patagotitan','argentinosaurus','dreadnoughtus','swoop','stampede','amber','chicks','triceratops','ankylosaurus','stegosaurus','goodbye'];
 const frameAt=t=>days.findLast(([when])=>when<=t);
-const names=['patago','argentino','dread','runner','stripe','amber','pepper','cinnamon','frill','calf','anky','stego','stegokid'];
+const names=['patago','argentino','dread','runner','stripe','amber','cobalt','pepper','cinnamon','frill','anky','stego',...visitors.filter(n=>n!=='stripe')];
 const titans=names.slice(0,3);
 
 function dust(scene){
@@ -66,15 +70,24 @@ export async function create({load}){
  const worker=async()=>{
    while(next<tasks.length){
      const name=tasks[next++];
-     const hires=name==='quetzal'||(!economical&&['stegokid','stego','frill','anky','patago'].includes(name));
+     const hires=name==='quetzal'||(!economical&&['stegokid','calf','ankykid','stego','frill','anky','patago'].includes(name));
      const src=await load((hires?'assets/rigs/':'assets/mobile/')+name);
      if(!hires&&name!=='rock_moss_set_01')wetEyes(src.scene,name);
-     if(name==='amber')src.scene.getObjectByName('Pelvis').userData.tyrannosaur=true;
+     if(name==='pepper'||name==='cinnamon')chickFeet(src.scene);
+     if(name==='amber'||name==='cobalt')src.scene.getObjectByName('Pelvis').userData.tyrannosaur=true;
      sources[name]=src;
    }
  };
- await Promise.all(Array.from({length:economical?2:4},worker));
+ const [lining,relief]=await Promise.all([
+   ...['lining','papillae'].map(k=>new T.TextureLoader().loadAsync('assets/'+k+'.webp')),
+   ...Array.from({length:economical?2:4},worker)
+ ]);
  const light=meadow(scene,time,sources.rock_moss_set_01),drift=dust(scene);
+ const groundShadow=new T.Group();
+ scene.add(groundShadow);
+ shadow(groundShadow,.37,.016,0,3.28,5.72,.68);
+ for(const x of [-.446,1.186])for(const z of [-1.106,1.075])
+   shadow(groundShadow,x,.018,z,.93,1.19,.76);
  const lastPhase=new Map();
  function animal(name,height,marks,stride,begin=0,end=100,copy=false){
    const source=sources[name];
@@ -87,14 +100,15 @@ export async function create({load}){
      m.boundingSphere.radius*=1.37;
      m.frustumCulled=true;
    });
-   const follow=steps(marks,height,stride);
-   a.visit=(t,dt,dip=0,turn=0,roll=0)=>{
+   const follow=typeof marks==='function'?marks(height,stride):steps(marks,height,stride);
+   a.visit=(t,dt,dip=0,turn=0,roll=0,clock=t)=>{
      a.actor.visible=t>=begin&&t<=end;
      if(!a.actor.visible)return;
      const motion=follow(a.actor,t);
-     a.gait(t,motion,dip,turn,roll);
-     const beat=Math.floor(2*motion.phase);
-     if(dt>0&&dt<.3&&motion.motion>.52&&lastPhase.get(a)!==beat){
+     a.gait(clock,motion,dip,turn,roll);
+     if(motion.run)runningPose(a,motion);
+     const beat=Math.floor(2*(motion.phase-(motion.swingHalf??.25)+.25));
+     if(dt>0&&dt<.3&&motion.motion>.52&&lastPhase.has(a)&&lastPhase.get(a)!==beat){
        voices.push({sound:'step',pos:a.actor.position.clone(),mass:height});
      }
      lastPhase.set(a,beat);
@@ -114,96 +128,138 @@ export async function create({load}){
  const wingShadow=wing.shade;
  function swoop(t){
    const u=t-16.95;
-   wing.actor.visible=abs(u)<6.4;
+   wing.actor.visible=abs(u)<14.25;
    if(!wing.actor.visible)return;
-   const x=-7.25*u+.44*sin(u*1.13),z=-11.65-1.74*u*u;
+   const x=-7.25*u+.44*sin(u*1.13),z=-9.81-1.74*u*u;
    const lift=3.1+.83*(u-.16)**2;
    wing.actor.position.set(x,0,z);
    wing.actor.rotation.y=atan2(-7.25+.497*cos(u*1.13),-3.48*u);
    const flap=.74*fade(u,-3.4,-2,-1.2,-.52)+.84*fade(u,.48,1.27,2.9,4.74);
-   wing.pose(t,{lift,bank:.44*cos(u*.86),flare:.42*smooth(u,-.61,1.6),beat:flap,look:.1});
+   const cry=fade(t,15.74,15.99,16.51,16.98);
+   wing.pose(t,{lift,gape:cry,bank:.44*cos(u*.86),flare:.42*smooth(u,-.61,1.6),beat:flap,look:.1});
+   cue(voices,wing.bones.Skull,'sky',t-15.7,1,.39);
+   cue(voices,wing.model,'wings',t-15.93,1,.63);
    wingShadow.visible=true;
    wingShadow.scale.set(10.3,3.15,1);
    wingShadow.material.opacity=.43/(1+.21*lift);
  }
+ const moans=[[1.17,'patago',1,.86],[6.93,'delta',1,1.3],[10.96,'dread',1,1.5]];
  const runners=[];
- // Staggered family groups at different speeds have separate lanes.
+ // Start on the far side of the western rise. Every row keeps its own
+ // starting and resting marks, including after the last runner has left.
  for(let j=0;j<(economical?8:12);j++){
    const lane=j%4,row=Math.floor(j/4);
-   const mid=21.89+row*1.32+lane*.52+.18*cos(j*2.19),h=lane===2||lane===0?1.66+.18*cos(j):1.12+.16*sin(j);
-   const z=-7.26-1.97*lane;
-   const speed=h>1.4?6.4:5.12;
-   const span=28/speed/.84;
-   const a=animal(h>1.4?'runner':'stripe',h,
-     [[mid-span,-28,z-.72,1.43],[mid+span,28,z+.54,1.62]],.852,18.1,30.5,true);
-   runners.push(a);
+   const mid=21.86+row*1.27+lane*.49+.12*cos(j*2.19);
+   const large=lane%2===0;
+   const h=large?1.73+.12*cos(j):1.19+.125*sin(j);
+   const z=-7.12-1.89*lane;
+   const route=across(-86-row*5.37,73.5-row*5.78,
+     x=>z+.29*sin(.146*x+lane)+.082*sin(x*.34+j),mid,large?6.38:5.46,'swift');
+   runners.push(animal(large?'runner':'stripe',h,route,large?1.224:1.159,0,Infinity,true));
  }
- const amber=animal('amber',5.35,[[24,-34,-24.15,1.54],[35.54,27.8,-43.3,2.75]],.511,23.92);
+ const amber=animal('amber',5.35,across(-103,43.7,familyLane(true),28.87,5.49,'heavy'),.826);
+ const cobalt=animal('cobalt',5.28,across(-101,37.23,familyLane(false),31.49,5.48,'heavy'),.871);
+ const speak=mouth(amber.model,lining,relief),roar=mouth(cobalt.model,lining,relief);
+ speak(0);roar(0);
  const chicks=[
-   animal('pepper',1.33,[[28.4,-31,-26.44,1.48],[40.87,22.7,-39.9,2.59]],.664,28.3),
-   animal('cinnamon',1.51,[[29.22,-32,-23.68,1.5],[41.49,25.38,-37,2.48]],.653,29.1)
+   animal('pepper',1.33,across(-115,21.7,familyLane(true,true),34.72,5.23,'chick'),.817),
+   animal('cinnamon',1.51,across(-116,24.17,familyLane(false,true),35.63,5.09,'chick'),.816)
  ];
+ const pass=(start,end,z,mid,speed)=>across(start,end,
+   x=>z+(-4.08-z)*smooth(x,16.81,Math.min(27.5,start))+.17*sin(.16*x),mid,speed);
  const parade=[
-   animal('frill',3.79,[[34,26,-10.6,-1.58],[50.95,-28,-10.2,-1.63]],.352,34,51.3),
-   animal('calf',1.29,[[35,26,-7.53,-1.57],[52.02,-28,-7.8,-1.56]],.46,35,52.1),
-   animal('anky',2.61,[[39.2,26,-9.58,-1.53],[57.59,-28,-9.73,-1.61]],.356,39,58),
-   animal('stego',4.23,[[44.7,25,-10.15,-1.51],[60.28,-6.36,-9.03,-1.53]],.34,44.5)
+   animal('frill',3.79,pass(23.2,-48,-11.41,42.04,3.17),.415),
+   animal('anky',2.61,pass(34.71,-36.3,-11.19,48.38,3.02),.423),
+   animal('stego',4.23,pass(46.51,-24.1,-11.26,55.27,2.82),.371)
  ];
- const calf=animal('stegokid',1.4,[
-   [45.4,26,-7.62,-1.64],[57.74,1.66,-6.43,-1.16],[60.83,.047,-4.66,-.46]
- ],.42,45.21);
+ const gather=circle(animal,voices);
  const camera=V();
  let prior=-1;
- function tick(t,dt,{aspect,renderer,car,xr,reduced}){
-   time.value=t;voices.length=0;
+ function tick(t,dt,{aspect,renderer,car,xr,reduced},idle=0){
+   time.value=t+idle;voices.length=0;
    const change=t-prior;
    if(change<0||change>.46)lastPhase.clear();
    const road=smooth(t,-.44,14.85);
-   const final=fade(t,54,60.73,80,81);
+   const final=smooth(t,54,61.96);
    const x=-61.87*(1-road);
-   const y=1.91-.48*final;
-   camera.set(x,y,0);
-   car.position.set(x,0,.52);car.rotation.set(0,-PI/2,0);
+   // Park above the clearing and step out on the open side. The camera
+   // stays level and the Jeep remains where it stopped, visible behind us.
+   const z=meadowRoad(x);
+   const angle=atan2(meadowRoad(x+.05)-meadowRoad(x-.05),.1);
+   const path=smooth(t,14.05,22.12);
+   const eye=1.91+.13*fade(t,14.1,15,15.39,16.48)-.21*smooth(t,15.28,16.51);
+   const y=eye-.34*final-.485*fade(t,25.4,27.1,31.45,33.5)+.21*fade(t,20.3,21.7,24.6,25.4);
+   const narrow=clamp((.75-aspect)/.29);
+   camera.set(x,y,z*(1-path)+.71*narrow*final);
+   car.position.set(x-.43*sin(angle),0,z+.43*cos(angle));
+   car.rotation.set(0,-PI/2-angle,0);
    car.visible=true;
+   groundShadow.position.copy(car.position);groundShadow.rotation.copy(car.rotation);
    light(camera,xr,renderer);
    for(const [j,a] of giants.entries()){
-     const browse=sin(t*.38-j);
+     const browse=sin((t+idle)*.38-j);
      const look=[.16,-.29,.19][j]*cos(t*.22);
-     a.visit(t,change,browse*.24-.08,look,.09*cos(t*.7+j));
+     const [at,clip,rate,gain]=moans[j];
+     const swell=fade(t,at-.31,at+.68,at+1.58,at+2.98);
+     a.visit(t,change,browse*.24-.08-swell*.121,look,.09*cos(t*.7+j),t+idle);
+     cue(voices,a.bones.Skull,clip,t-at,rate,gain);
+     if(j===1)cue(voices,a.bones.Skull,'patago',t-49.18,.88,.8);
+     if(j===2)cue(voices,a.bones.Skull,'dread',t-38.16,.93,.8);
    }
    swoop(t);
    for(const [j,a] of runners.entries()){
-     a.visit(t,change,.23+.12*sin(2*t+j),.14*sin(j+3*t));
+     a.visit(t,change,.168+.079*sin(2*t+j),.072*sin(j+3*t));
    }
-   const search=smooth(t,35,38);
-   amber.visit(t,change,.196-.28*search+.067*sin(t*3),-.24*search,.058*sin(t*2.42));
-   for(const [k,c] of chicks.entries())c.visit(t,change,-.082+.112*sin(t*3.3+k),k?-.16:.11);
-   for(const [j,a] of parade.entries())a.visit(t,change,.094*sin(1.5*t+j),.165*sin(1.31*t+j),.035*cos(.9*t+j));
-   const meet=smooth(t,58.17,61.55);
-   const glance=fade(t,55.5,56.6,57.7,58.8);
-   calf.visit(t,change,-.34*meet+.119*sin(t*2.48),.435*meet+.38*glance,.2*sin((t-60.2)*1.44)*meet);
-   if(t>=61.8&&prior<61.8&&change<.5)voices.push({sound:'farewell',pos:calf.actor.position.clone()});
+   // Short contact calls weave between the light footfalls.
+   for(const [n,at,rate] of [[0,20.91,.81],[1,21.68,1.17],[4,22.54,1.04],[6,23.14,.79],[3,23.43,1.14],[7,24.62,1]]){
+     const a=runners[n];
+     const cry=cue(voices,a.bones.Skull,n%2?'flock':'trill',t-at,rate,.86);
+     a.tilt('Skull',-.139*sin(PI*cry));
+   }
+   const search=smooth(t,34.32,38.26);
+   const call=fade(t,26.7,27.36,28,28.86);
+   const answer=fade(t,29,29.9,31.53,32.8);
+   amber.visit(t,change,-.023-.131*search+.031*sin(t*2.3)-.255*call,-.29*search-.13*call,.048*sin(t*2.42));
+   cobalt.visit(t,change,.009-.135*search+.035*cos(t*2.08)-.665*answer,-.288*answer-.143*search,.057*sin(t*2.39));
+   cobalt.tilt('Skull',-.033*answer,-.042*answer,.044*answer);
+   speak(call*.962);
+   roar(answer*(.941+.042*sin(15.7*t)));
+   cue(voices,amber.bones.Skull,'amber',t-26.6,1,1.14);
+   cue(voices,cobalt.bones.Skull,'cobalt',t-28.84,1,1.22);
+   for(const [k,c] of chicks.entries()){
+     c.visit(t,change,.061+.094*sin(t*3.3+k),k?-.16:.11);
+     cue(voices,c.bones.Skull,k?'cinnamon':'pepper',t-32.82-k*.83,1,1.73);
+     cue(voices,c.bones.Skull,k?'cinnamon':'pepper',t-35.74-k*.79,1.11,1.63);
+   }
+   for(const [j,a] of parade.entries()){
+     const at=[40.76,47.22,54.23][j];
+     const lift=fade(t,at-.15,at+.37,at+.77,at+1.45);
+     a.visit(t,change,.094*sin(1.5*t+j)-.15*lift,.165*sin(1.31*t+j),.035*cos(.9*t+j));
+     cue(voices,a.bones.Skull,['frill','rumble','stego'][j],t-at,1,.44);
+   }
+   gather(t,change,idle);
+   if(t>=65.42&&prior<65.42&&change<.5)voices.push({sound:'farewell',pos:scene.getObjectByName('stegokid').position.clone()});
    drift(t);
    prior=t;
    const [when,id,title,hint]=frameAt(t);
    const glide=fade(t,13.7,16.14,17.68,19.6);
-   const run=fade(t,25.4,27.7,31.22,33.52);
+   const run=fade(t,25.4,27.7,31.29,33.03);
    const young=fade(t,31.45,33.63,36.49,39.77);
    const paradeShot=fade(t,38.3,40.1,51.4,54.2);
    const first=fade(t,-3,-2,4.8,9.6);
    const wide=clamp(1-(aspect-.56)/1.11);
    const pitch=.117*first+.063*fade(t,6,7.42,11.8,14.4)+.198*glide
-     -.098*fade(t,18.1,19.2,25.4,27)-.035*young-.043*paradeShot-.082*final;
+     +.042*run-.098*fade(t,18.1,19.2,25.4,27)-.034*young-.043*paradeShot-.082*final;
    const [a,b]=chicks.map(c=>c.actor.position);
    const pan=atan2(-a.x-b.x,-a.z-b.z);
    const yaw=-.008-.23*first+.24*glide*Math.tanh((t-17)*1.82)
-     -.32*run*Math.tanh((t-29.46)*.83)-.21*wide*fade(t,4.1,5.85,6.19,8.21)
-     +young*clamp(.78+.25*wide)*Math.max(-.47,Math.min(.47,pan));
-   const fov=48+10*glide-12*run-21.4*young-9*fade(t,6.1,8.6,13.4,14.8)
-     +wide*(27-15*young)-8*final;
-   return {id,title,hint,voices,position:camera,pitch,yaw,fov,drive:1.81*road*(1-road),fin:smooth(t,62.5,64.86)};
+     -.273*run*Math.tanh((t-29.43)*.54)-.21*wide*fade(t,4.1,5.85,6.19,8.21)
+     +young*clamp(.84+.16*wide)*Math.max(-.47,Math.min(.47,pan));
+   const fov=48+4*glide-6*fade(t,5,10,13,14.7)-12*run-24*young-9*fade(t,6.1,8.6,13.4,14.8)
+     +wide*(27-15*young)+(-4+14*wide+13*narrow)*final;
+   return {id,title,hint,voices,position:camera,pitch,yaw,fov,drive:1.81*road*(1-road),fin:smooth(t,66.72,68.98)};
  }
  await ready(scene);
- return {scene,tick,chapters,duration:65.1,cues:days.map(d=>d[0]),dispose:()=>disposeScene(scene)};
+ return {scene,tick,chapters,duration:69.3,cues:days.map(d=>d[0]),dispose:()=>disposeScene(scene)};
 }
 const clamp=v=>Math.max(0,Math.min(1,v));

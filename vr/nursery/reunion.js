@@ -1,6 +1,6 @@
 import {smooth} from '../cretaceous/field.js';
-import {course} from './footwork.js?v=roar1';
-import {track} from './arrival.js?v=tidal1';
+import {course} from './footwork.js?v=herd1';
+import {track} from './arrival.js?v=herd1';
 
 // Local metres in the third clearing. +Z points to the parked Jeep.
 // A short approach, held greeting and a trot to the family trail.

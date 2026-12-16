@@ -1,7 +1,7 @@
 // The cove belongs to the valley. Its swimmers belong to one stop.
 import * as T from 'three';
 import {group,meshes,V,smooth} from '../cretaceous/field.js';
-import {remember} from './riverside.js?v=tidal1';
+import {remember} from './riverside.js?v=herd1';
 import {water,metres} from './currents.js?v=tidal1';
 import {inletZ} from './route.js?v=tidal1';
 import {standalone} from './quality.js?v=zoo1';

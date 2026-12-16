@@ -1,8 +1,8 @@
 // Sample the actual bent leading edges, heads and tail tips against the
 // moving observation bubble, water surface and instanced outcrops.
 import * as T from 'three';
-import {load} from './families.js?v=deep1';
-import {create} from './submarine.js?v=deep1';
+import {load} from './families.js?v=herd1';
+import {create} from './submarine.js?v=herd1';
 import {bed} from './pelagic.js?v=deep1';
 const stage=await create({load});
 const opts={car:{},aspect:16/9,xr:false};

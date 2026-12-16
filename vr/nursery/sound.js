@@ -1,5 +1,5 @@
 import {submerged} from './sub-audio.js?v=deep1';
-import {animalAudio} from './animal-audio.js?v=deep1';
+import {animalAudio} from './animal-audio.js?v=herd1';
 import {reedCalls} from './crestsound.js?v=zoo3';
 import {impacts} from './impacts.js?v=meadow1';
 import {canopyCalls} from './canopy.js';
@@ -161,7 +161,7 @@ export function soundscape(){
      sub?.(dive,position.y);
      const away=dive||!!beach;
      crests.background(index,away);
-     animals(index===3||outing==='finale',voices);
+     animals(outing==='finale'?outing:index===3&&!dive,voices);
      if(voices)for(const voice of voices)if(!voice.clip)call(z,index,voice);
      prev=cycle;
      coast(beach);

@@ -3,23 +3,26 @@ import {add,batch,texture,V,C,TAU,smooth,mix} from '../cretaceous/field.js';
 import {terrain,tile,seed,bloom,fernBank,treeLine,evergreen,economical,daylight} from './landscape.js?v=meadow1';
 
 const {abs,sin,cos,sqrt,pow,min,max}=Math;
-const river=(x,back)=>back?-36-.52*max(x,0)-1.54*sin(.16*x+2)
-  :-18.1-.93*sin(.31*x-.62)-.4*cos(.53*x);
+const river=(x,back)=>-6.92*(1-smooth(x,-48,-26))+(back?-37.19-.52*max(x,0)-5.28*smooth(x,3,18)-1.54*sin(.16*x+2)
+  :-18.1+1.83*(1-smooth(abs(x+36),5,14))-.72*sin(.31*x-.62)-.4*cos(.53*x));
 const width=(x,back)=>back?2.6+.53*sin(.55*x+3):2.18+.33*sin(.51*x+.4);
 const edge=(x,z,back)=>abs(z-river(x,back))-width(x,back);
 // Signed distance to the nearer water edge within the central run.
 export const streamMargin=(x,z)=>min(z-river(x,true)-width(x,true),river(x,false)-width(x,false)-z);
-const leftShelf=x=>smooth(x,-39,-32);
+const leftShelf=x=>smooth(x,-130,-123);
 const hill=x=>.5+.24*cos(.45*x)+.26*cos(.81*x-.7);
+// A gentle bend brings the Jeep to the pullout behind the clearing.
+export const meadowRoad=x=>9.4*smooth(x,-48,-6);
 function level(x,z){
  const d=min(edge(x,z,true),edge(x,z,false));
  const distance=sqrt((x+18)**2+z*z);
  const bank=leftShelf(x)*(1-smooth(d,-.2,1.12));
- const apron=smooth(abs(z),1.2,2.3);
+ const apron=smooth(abs(z-meadowRoad(x)),1.2,2.3);
  const noise=.0065*sin(x*2.62+sin(z*2.46))+.006*sin(z*1.87);
  const knoll=sin(.123*x-.14*z)+.44*cos(.22*z+.08*x);
- const hill=smooth(distance,75,105)*(.05*distance+knoll*2.53+2.7*cos(.125*x+2));
- const banks=(smooth(z,2.27,9)+smooth(-z,69,88))*(3.83+knoll*2.16);
+ const bypass=smooth(-z,1,6)*(1-smooth(-z,45,53));
+ const hill=smooth(distance,75+bypass*34,105+bypass*26)*(.05*distance+knoll*2.53+2.7*cos(.125*x+2));
+ const banks=(smooth(z,12.6,21)+smooth(-z,69,88))*(3.83+knoll*2.16);
  return (noise-.005)*apron+max(0,hill)+banks-.82*bank;
 }
 function surface(x,z,h){
@@ -28,14 +31,14 @@ function surface(x,z,h){
  spring.multiplyScalar(1.26+.32*cos(x*.2+z*.3)+.26*cos(z*.881+.35*x));
  spring.lerp(C(0x869b7b),.73*smooth(h,3,20));
  spring.lerp(sand,leftShelf(x)*(1-smooth(min(edge(x,z,false),edge(x,z,true)),-.5,.4))*.85);
- spring.lerp(sand,1-smooth(abs(z+.14*cos(.83*x)),1.39,2.34));
+ spring.lerp(sand,1-smooth(abs(z-meadowRoad(x)-.71+.14*cos(.83*x)),1.39,2.34));
  return spring;
 }
 
 function channel(scene,back,time){
  const geo=new T.PlaneGeometry(1,1,193,2),pos=geo.attributes.position;
  for(let i=0;i<pos.count;i++){
-   const x=pos.getX(i)*104+15;
+   const x=pos.getX(i)*198-31;
    const z=river(x,back)+pos.getY(i)*(2*width(x,back)+2.9);
    pos.setXYZ(i,x,-.156,z);
  }
@@ -113,15 +116,15 @@ export function meadow(scene,time,rocks){
  const ferns=[],bushes=[],palms=[],petals=[],woods=[],horizon=[],stones=[];
  for(let k=0;k<(economical?416:640);k++){
    const a=r(0,TAU),radius=r(79,112),x=radius*sin(a)-19,z=radius*cos(a);
-   if(z<0&&z>-77&&x>-76&&x<35)continue;
+   if(z<0&&z>-77&&(x>-76&&x<35||z>-43))continue;
    horizon.push([x,level(x,z)-.55,z,r(4,17),Math.atan2(-x,-z),rand()<.5?'#dde4cc':'#9cab9c']);
  }
  treeLine(scene,horizon);
  for(let k=0;k<(economical?51:88);k++){
-   const x=r(-88,54),z=k<10?r(8,21):r(-90,-70);
+   const x=r(-88,54),z=k<10?r(14,27):r(-90,-70);
    woods.push([x,level(x,z),z,r(7,25),r(0,TAU),k%2?'#70947b':'#9bbc87']);
  }
- for(const [x,z,h] of [[-80,-17,21],[-76,-36,16],[-35,-51,17],[-37,-55,22],[29,-17,11],[25,-17,12],[30,-18,15],[36,-15,24],[-39,-12,10],[-37,-12.4,12],[8,5,12]]){
+ for(const [x,z,h] of [[-80,-16,21],[-76,-43,16],[-35,-54,17],[-37,-57,22],[29,-17,11],[25,-17,12],[30,-18,15],[36,-15,24],[-39,-16.6,10],[-37,-16.3,12],[8,15.8,12]]){
    woods.push([x,level(x,z)-.4,z,h,x,'#aeae79']);
  }
  evergreen(scene,woods);
@@ -148,7 +151,7 @@ export function meadow(scene,time,rocks){
    if(x>-4&&x<4.5)continue;
    ferns.push([x,z,r(.12,.44),rand()*TAU,j%4?'#677d38':'#ae8b35']);
  }
- for(const [x,z,s] of [[3.14,-3.8,.94],[-3.8,-3.21,1.03],[-18,-2.8,.68],[-47,-5,.9],[-64,-2.6,.74],[11,-4,.97]]){
+ for(const [x,z,s] of [[4.03,-4.96,.82],[-4.1,-4.75,.91],[3.58,4.17,.76],[-3.87,4.96,.75],[-18,-2.8,.68],[-47,-5,.9],[-64,-2.6,.74],[11,-4,.97]]){
    bushes.push([x,z,s,x,'#9fa355']);
    for(let j=0;j<36;j++){
      const px=x+r(-1.42,1.42),pz=z+r(-.68,.68);
@@ -156,7 +159,7 @@ export function meadow(scene,time,rocks){
      petals.push([px,pz,r(.29,.49),rand()*TAU,j%4?'#ffc858':'#d6b5ef']);
    }
  }
- for(const x of [-34,-30,18,26,31])palms.push([x,-17.6,1.64,x,'#bfbd85']);
+ for(const x of [-34,-30,18,26,31])palms.push([x,-16.8,1.64,x,'#bfbd85']);
  // Drifts of small flowers fill the edges of the open run. The track
  // in the middle remains short so the hatchlings' feet stay visible.
  const groups=[[.1,-6.17,6,.5],[-4.55,-5.86,3,1.2],[4.7,-6.1,3,1.2]];
@@ -165,10 +168,23 @@ export function meadow(scene,time,rocks){
    const col=rand()<.41?'#c09af1':rand()<.4?'#ffdf69':'#ffe4b6';
    for(let k=0;k<(economical?26:54);k++){
      const X=x+a*(rand()+rand()-1),Z=z+b*(rand()+rand()-1),Y=level(X,Z);
-     if(Y<-.04||Z>-4.94&&abs(X)<2.3)continue;
-     const h=r(.102,.314)*(Z<-15?2.35:1);
+     if(Y<-.04||Z>-4.94&&abs(X)<2.95)continue;
+     const h=r(.102,.314)*(Z<-15?.65+1.7*max(smooth(abs(X),11,18),smooth(-Z,38,45)):1);
      if(k%3===0)ferns.push([X,Z,h*1.61,rand()*TAU,k%2?'#7d963b':'#9f9f33']);
      else petals.push([X,Z,h*1.74,rand()*TAU,col]);
+   }
+ }
+ // Loop behind the departing families, with a clear footpath from
+ // the passenger side to the center. Leave a pocket for each youngster.
+ for(let j=0;j<(economical?53:113);j++){
+   const x=r(-66,44),z=meadowRoad(x)+(j%3?r(3.35,16):-r(2.26,7.35));
+   if(z<-2.45||(abs(x)<4&&z<11.8)||(abs(x)<10&&z<5.76))continue;
+   const col=j%3?'#fed98d':'#efb9fe';
+   for(let k=0;k<17;k++){
+     const px=x+r(-1.26,1.26),pz=z+r(-.69,.69);
+     const h=r(.168,.562);
+     if(k<5)ferns.push([px,pz,h,rand()*TAU,k%2?'#9fa341':'#7f9a42']);
+     else petals.push([px,pz,h,rand()*TAU,col]);
    }
  }
  fernBank(scene,time,level,ferns,economical?bushes.slice(0,2):bushes,economical?[]:palms);

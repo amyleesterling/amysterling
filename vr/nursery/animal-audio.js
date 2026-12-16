@@ -1,4 +1,4 @@
-import {duration} from './chorus.js?v=deep1';
+import {duration,familyDuration} from './chorus.js?v=herd1';
 
 // One spatial source per speaking head. A shared buffer cache serves the
 // forest, beach and final drive. Seek on a jump, fade on a cut or pause.
@@ -20,7 +20,7 @@ export function animalAudio(ctx,master){
    if(fallbacks.has(key))return fallbacks.get(key);
    const n=duration[key],buffer=ctx.createBuffer(1,Math.ceil(22050*n),22050);
    const samples=buffer.getChannelData(0);
-   const high=n<1,base=({cinnamon:715,honey:932,pepper:589,cobalt:46,croon:58})[key]??72;
+   const high=n<1,base=({cinnamon:715,honey:932,pepper:589,cobalt:46,croon:58,sky:360,flock:510,trill:288,coo:371,pip:502,squeak:643})[key]??72;
    let phase=0;
    for(let j=0;j<samples.length;j++){
      const x=j/samples.length,u=high?x*2%1:x,t=j/22050;
@@ -28,7 +28,7 @@ export function animalAudio(ctx,master){
      phase+=base*(.79+.41*arch+.08*Math.sin(121*t)+.08*air)*Math.PI*2/22050;
      let a=Math.sin(phase)+.44*Math.sin(2*phase)+.14*Math.sin(3*phase);
      if(!high)a+=.61*Math.sin(phase*3.97)+.326*Math.sin(phase*7)+.19*air;
-     samples[j]=.57*arch*Math.tanh(a);
+     samples[j]=key==='wings'?.14*arch*air:.57*arch*Math.tanh(a);
    }
    fallbacks.set(key,buffer);return buffer;
  }
@@ -62,7 +62,7 @@ export function animalAudio(ctx,master){
    return s;
  }
  return (family,voices)=>{
-   if(family)for(const key of Object.keys(duration))warm(key);
+   if(family)for(const key of Object.keys(family==='finale'?duration:familyDuration))warm(key);
    ++serial;
    if(voices)for(const v of voices){
      if(!v.clip)continue;

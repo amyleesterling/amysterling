@@ -1,6 +1,6 @@
 // Verify the live rigs, the greeting and all three answering chicks.
 // Browser console, from the safari, await import('./check_voice.js')
-import {build} from './families.js?v=deep1';
+import {build} from './families.js?v=herd1';
 import {Vector3} from 'three';
 const scene=await build(3),members=['Amber','Cinnamon','Pepper','Honey','Cobalt'];
 const heads=members.map(n=>scene.root.getObjectByName(n).getObjectByName('Skull'));

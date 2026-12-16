@@ -96,7 +96,10 @@ export function footwork(model){
    // compact stance on the first and last print to avoid a lurch at rest.
    const planted=state.loop?1:T.MathUtils.smoothstep(min(phase,state.count-phase),0,.73);
    const rest=state.bindStance?pad.z-hip.z:clamp(pad.z-hip.z,-.085,.085);
-   const z=hip.z+rest+planted*(clamp(rest,-.026,.026)-rest);
+   // Centre alternating prints on the common hip axis for a run.
+   // Scans taken mid-stride otherwise bias one track forwards.
+   const standing=hip.z+rest+planted*(clamp(rest,-.026,.026)-rest);
+   const z=state.run?standing*(1-planted):standing;
    out.x+=(c*pad.x+s*z)*height;
    out.z+=(c*z-s*pad.x)*height;
  }
@@ -110,6 +113,12 @@ export function footwork(model){
    const shift=rex?.014*motion*sin(phase*tau):0;
    if(rex)pelvis.position.x=shift;
    let drop=compression+motion*(rex?.012:quad?.016:.017)*(1+(rex?.55:.21)*cos(phase*2*tau));
+   if(state.run){
+     // A sprinting small theropod loads the bent leg at midstance.
+     // The adult rex keeps a longer support phase and a lower excursion.
+     const heavy=state.run==='heavy',young=state.run==='chick';
+     drop+=state.effort*((heavy?.021:young?.017:.053)-(heavy?.012:.009)*cos(phase*2*tau));
+   }
    for(const l of legs){
      const {offset,hip}=l;
      const start=Math.floor(phase-offset)+offset;
@@ -143,6 +152,15 @@ export function footwork(model){
        l.lift+=l.down*extension*(.158*arc-.125*lift);
        l.pitch=arc*extension*(.19+.34*cos(PI*swing));
        l.curl=arc*extension*(-.25+.14*sin(PI*swing));
+     }
+     if(state.run){
+       const arc=sin(PI*swing)**1.45,heavy=state.run==='heavy';
+       const weight=state.effort*min(1,reach/.41);
+       // Lift the hock before the toes follow. The short flight phase
+       // belongs only to the light runners. The next pad is flat at contact.
+       l.lift+=l.down*weight*(heavy?.051:state.run==='chick'?.074:.116)*arc;
+       l.pitch+=weight*arc*(heavy?.062:state.run==='chick'?.03:.22+.156*cos(PI*swing));
+       l.curl-=weight*arc*(heavy?.053:.29);
      }
      const radius=l.a+l.b+l.c-(l.short?.007:.0035)*motion;
      const down=Math.sqrt(max(0,radius*radius-l.dx*l.dx-l.dz*l.dz));

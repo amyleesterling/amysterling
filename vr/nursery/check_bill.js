@@ -1,6 +1,6 @@
 // Run one complete wet and dry circuit, including calls during both dips.
 // The lower edge is a measured vertex in Jaw’s local frame on each LOD.
-import {build} from './families.js?v=deep1';
+import {build} from './families.js?v=herd1';
 import {roadZ,shoulder} from './route.js?v=tidal1';
 import {line} from './basin.js?v=tidal1';
 import {floor} from './riverbed.js?v=tidal1';
