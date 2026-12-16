@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 124" width="124" height="124" role="img" aria-label="Baby Dinosaur Zoo"><title>Baby Dinosaur Zoo</title><g stroke="#103d36" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round">
+ <path fill="#ffba47" d="M58 34 Q44 17 60 6 Q65 2 69 8 L77 28 M25 78 Q10 79 6 68 T13 55 L31 58"/>
+ <path fill="#fa703b" d="M38 39 Q24 37 21 15 Q25 7 42 10 Q58 12 56 36 M30 59 Q9 59 4 40 Q3 35 7 33 Q21 26 38 40"/>
+ <path fill="#57c897" d="M18 89 Q21 53 36 36 C47 23 66 14 84 24 Q95 29 99 44 C130 46 123 75 101 77 Q87 80 74 78 L74 93Z"/>
+ <path fill="#168268" stroke="none" d="M21 81 Q22 49 43 32 Q28 55 41 86Z"/>
+ <path fill="#ffefb4" stroke="none" d="M47 85 Q46 60 69 64 Q88 69 101 62 Q112 58 116 60 Q112 78 72 75 L69 90Z"/>
+ <path fill="#fff7df" d="M9 72 L32 83 45 71 57 86 79 74 83 87 99 83 C95 134 15 133 9 72Z"/>
+ <path fill="none" stroke-width="3.8" d="M72 61 Q85 66 102 60 Q110 56 117 57"/>
+ <g fill="#103d36" stroke="none">
+ <ellipse cx="67" cy="44" rx="8" ry="9"/><circle cx="104.5" cy="51" r="2.7"/>
+ <circle cx="69.4" cy="41.3" r="2.8" fill="white"/>
+ <ellipse fill="#ff9866" cx="52.5" cy="56.5" rx="7" ry="4.8"/>
+ <g fill="#edac42"><circle cx="29" cy="92" r="3.7"/><circle cx="38" cy="100" r="2.4"/><ellipse cx="77" cy="97" rx="6" ry="4.3" transform="rotate(-24 77 97)"/></g>
+ </g>
+</g>
+</svg>

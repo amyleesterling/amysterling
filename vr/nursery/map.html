@@ -2,12 +2,12 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Explore the Baby Dinosaurs zoo map. Choose a habitat, meet its residents and ride the Jeep through the park.">
-<link rel="icon" type="image/svg+xml" href="assets/rex.svg">
-<title>Zoo map · Baby Dinosaurs</title>
+<meta name="description" content="Explore the Baby Dinosaur Zoo map. Choose a habitat, meet its residents and ride the Jeep through the park.">
+<link rel="icon" type="image/svg+xml" href="assets/brand/hatch.svg">
+<title>Zoo map · Baby Dinosaur Zoo</title>
 <link rel="stylesheet" href="ride.css?v=zoo1">
-<link rel="stylesheet" href="atlas.css?v=zoo1">
-<link rel="preload" href="assets/property.webp" as="image">
+<link rel="stylesheet" href="atlas.css?v=families1">
+
 <style>
  body{min-height:100dvh;background:radial-gradient(ellipse at 53% 33%,#497057,#0d2a28)}
  #stops::backdrop{background:transparent}
@@ -16,9 +16,9 @@
 <noscript><a style="color:ivory" href="guide.html">Illustrated field guide</a></noscript>
 <dialog id="stops"></dialog>
 <script type="module">
- import {atlas} from './atlas.js?v=zoo1';
+ import {atlas} from './atlas.js?v=families1';
  import {stops} from './directory.js?v=zoo1';
- import {slot} from './route.js?v=atlas1';
+ import {slot} from './itinerary.js?v=families1';
  const dialog=document.querySelector('dialog');
  const query=new URLSearchParams(location.search);
  let active=true;
