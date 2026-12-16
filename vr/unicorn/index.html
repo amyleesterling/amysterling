@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="700">
 <meta property="og:image:alt" content="Princess Maribel at the lakeshore under a cherry tree">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="vale.css?v=lullaby22">
+<link rel="stylesheet" href="vale.css?v=photo24">
 <link rel="modulepreload" href="../cretaceous/assets/three.module.js">
 <script>
 {
@@ -33,6 +33,7 @@
 <body data-mode="loading">
 <svg id="art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
  <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="m16.4 7.6-2.9 5.9-5.9 2.9 2.9-5.9Z"/><circle cx="12" cy="12" r=".66"/></symbol>
+ <symbol id="lens" viewBox="0 0 24 24"><path d="M5 6h2.4L9 3.5h6L16.6 6H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4.3"/><path d="M18.5 9h.1"/></symbol>
  <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
  <symbol id="stars" viewBox="0 0 28 28"><path d="M11 3c.6 7.9 1.5 10.4 9.5 11C12.6 14.6 11.7 17 11 25 10.4 17 9.5 14.7 1.5 14 9.5 13.4 10.4 10.8 11 3Z" fill="currentColor" stroke="none"/><path d="M22 2v8m-4-4h8M21 20v5m-2.5-2.5h5"/></symbol>
  <symbol id="crown" viewBox="0 0 78 34">
@@ -54,6 +55,7 @@
   <svg viewBox="0 0 24 24"><path d="M12 13C9 5 1 1 1.6 5.4c.5 4 .8 6.9 4.7 7.3C2.5 14 4 20 7 20s4-2.6 5-7Zm0 0c3-8 11-12 10.4-7.6-.5 4-.8 6.9-4.7 7.3C21.5 14 20 20 17 20s-4-2.6-5-7ZM12 14V8l-2-3m2 3 2-3"/></svg>
   <span>Butterfly tour</span>
  </button>
+ <button id="camera" aria-label="Camera" title="Camera (C)" aria-keyshortcuts="C" aria-haspopup="dialog"><svg><use href="#lens"/></svg></button>
  <button hidden id="voice" aria-label="Read aloud" title="Have Princess Maribel read the captions aloud" aria-pressed="false">
   <svg viewBox="0 0 24 24"><path d="M4 5.5A16 16 0 0 1 12 7a16 16 0 0 1 8-1.5v13c-3-.1-5.3.4-8 1.5-2.7-1.1-5-1.6-8-1.5ZM12 7v13M7 10l2 .4m-2 3 2 .4m6-3.4 2-.4m-2 3.8 2-.4"/></svg>
   <span>Read aloud</span>
@@ -132,15 +134,42 @@
  </div>
  <button id="landmarks" hidden><svg><use href="#compass"/></svg><span>Local map</span></button>
  <button id="garden-map"><svg><use href="#compass"/></svg>Garden map</button>
+ <button id="camera-map" aria-haspopup="dialog" aria-keyshortcuts="C"><svg><use href="#lens"/></svg>Camera</button>
  <article hidden><strong id="name"></strong><div id="about"></div><button id="play">Play tag</button> <button id="meet">Nuzzle</button></article>
  <h3>Guided trails</h3>
  <div id="paths"></div>
  <h3>Visit a friend</h3>
  <div id="routes"></div>
  <div id="seen"></div>
- <footer>Drag to turn and pinch or scroll to zoom. On foot, tap the ground or walk with WASD or the arrows. Hold Shift to go faster. Press M for a local map. The rose arch connects Cherryblossom Court and Aurora Fjord. In VR, use the sign and select the mint ring to teleport. Pinch to feed.</footer>
+ <footer>Drag to turn and pinch or scroll to zoom. On foot, tap the ground or walk with WASD or the arrows. Hold Shift to go faster. Press M for a local map or C for the camera. The rose arch connects Cherryblossom Court and Aurora Fjord. In VR, use the sign and select the mint ring to teleport. Pinch to feed.</footer>
 </dialog>
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
+<dialog id="snapshot" aria-label="Camera" aria-describedby="photo-help">
+ <div id="photo-surface" aria-hidden="true"></div>
+ <img hidden id="photo-image" alt="Your photograph of Cloudberry Vale">
+ <div class="camera-top">
+  <button id="photo-reset" title="Restore the original framing">
+   <svg viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 1 1 1 7M4 4v6h6"/></svg>Reset
+  </button>
+  <span id="photo-status" role="status"></span>
+  <button id="photo-done">Done<svg viewBox="0 0 24 24"><path d="m6 6 12 12m-12 0L18 6"/></svg></button>
+ </div>
+ <div class="camera-actions">
+  <div id="photo-adjust">
+   <div id="photo-help">Drag to frame your photo</div>
+   <label>
+    <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>
+    <input id="photo-zoom" aria-label="Zoom" type="range" min="1" max="4" step=".02" value="1">
+    <span id="photo-power">1×</span>
+   </label>
+  </div>
+  <button id="photo-take" class="gold"><svg><use href="#lens"/></svg>Take photo</button>
+  <button hidden id="photo-retake">Retake</button>
+  <a hidden id="photo-save" class="gold" download>
+   <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Save photo
+  </a>
+ </div>
+</dialog>
 <dialog id="graphics" aria-labelledby="graphics-title" aria-describedby="graphics-help">
  <div id="graphics-picture" aria-hidden="true"></div>
  <div id="graphics-text">
@@ -158,8 +187,8 @@
  // The HTTPS release combines the scene modules, while local development
  // works directly from the same source with any ordinary static server.
  const params=new URLSearchParams(location.search);
- const source=()=>import('./meadow.js?v=duet23');
- const bundle='./cloudberry.min.js?v=eee75653a2514f';
+ const source=()=>import('./meadow.js?v=photo24');
+ const bundle='./cloudberry.min.js?v=cb6027b2547576';
  async function start(){
    if(params.has('modules')||location.protocol!=='https:'&&!params.has('packed'))return source();
    try{return await import(bundle)}

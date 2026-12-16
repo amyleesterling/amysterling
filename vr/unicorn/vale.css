@@ -43,7 +43,7 @@ nav,.actions,#journey-actions{display:flex;gap:7px;justify-content:center;align-
 #line{font:normal clamp(20px,2.12vw,35px)/1.23 var(--serif);letter-spacing:-.025em;max-width:33em;text-wrap:balance;color:#fffaf5;text-shadow:0 1px 5px #210a2e,0 2px 14px #210a2e;margin-bottom:18px}
 #journey-actions{gap:10px}
 #journey-actions button{min-height:49px;padding-inline:22px}
-button.gold,#forward{color:#492434;border:1px solid #fff3b0;background:linear-gradient(#ffedaf,#ffcf7b);box-shadow:inset 0 0 0 2px #ffffff44,0 3px 0 #9d5e44,0 6px 23px #26093650}
+:is(button,a).gold,#forward{color:#492434;border:1px solid #fff3b0;background:linear-gradient(#ffedaf,#ffcf7b);box-shadow:inset 0 0 0 2px #ffffff44,0 3px 0 #9d5e44,0 6px 23px #26093650}
 #forward{gap:13px;font-size:18px;min-height:55px;padding-inline:24px}
 #forward .stars{width:23px;height:23px;color:#8e4929}
 #forward svg:last-child{margin-left:3px}
@@ -89,7 +89,7 @@ article strong{color:var(--gold)}
 footer{color:#dfd4f4;font-size:13px;margin-top:14px}
 @media(hover:hover){
  button:hover,a:hover,#map:hover,#skip:hover,#leave:hover{background:#664175;color:#fff;border-color:#ffdfac}
- #forward:hover,button.gold:hover{background:linear-gradient(#fff5cb,#ffdf98);color:#431830}
+ #forward:hover,:is(button,a).gold:hover{background:linear-gradient(#fff5cb,#ffdf98);color:#431830}
  #routes button:hover,#paths button:hover{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 }
 @media(max-width:1030px){
@@ -209,7 +209,7 @@ footer{color:#dfd4f4;font-size:13px;margin-top:14px}
  nav:has(#dive:not([hidden])) #reset{grid-column:span 2}
 }
 #atlas[data-garden]{width:min(810px,95vw);background:radial-gradient(ellipse at 35% 32%,#624582,#2d1f4a 53%,#21152e)}
-#atlas[data-garden]>:is(#stations,#garden-map,#landmarks,article,h3,#routes,#paths,#seen,footer){display:none}
+#atlas[data-garden]>:is(#stations,#garden-map,#camera-map,#landmarks,article,h3,#routes,#paths,#seen,footer){display:none}
 #garden-view{clear:both;display:grid;grid-template-columns:minmax(0,1fr) minmax(182px,29%);align-items:center;column-gap:21px;row-gap:15px}
 #garden-plan{position:relative;aspect-ratio:1;width:100%;align-self:center;justify-self:center;max-width:526px}
 #garden-plan canvas{position:absolute;width:100%;height:100%;touch-action:pan-y}
@@ -387,3 +387,60 @@ body.riding nav{display:flex;flex-wrap:nowrap}
  border-color:#ffeac3;color:#472537
 }
 #garden-links #garden-stroll:hover{background:#fff3c4}
+
+/* Capture directly from the scene. The controls live outside the WebGL canvas. */
+#camera{padding:0;width:43px;color:#ffe4a4}
+#camera-map{color:#ffe4a4;margin-top:8px;min-height:39px;font-size:14px}
+#snapshot{inset:0;margin:0;border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;background:transparent;border-radius:0;box-shadow:none;user-select:none}
+#snapshot::backdrop{background:transparent;backdrop-filter:none}
+body:has(#snapshot[open]) :is(header,section,main,aside){visibility:hidden}
+#photo-surface,#photo-image{position:absolute;inset:0;width:100%;height:100%}
+#photo-surface{touch-action:none;cursor:grab}
+#photo-surface:active{cursor:grabbing}
+#photo-image{object-fit:contain;background:#170f2b;user-select:auto}
+.camera-top,.camera-actions{display:flex;position:absolute;align-items:center;justify-content:center;gap:10px;left:max(2.8vw,env(safe-area-inset-left));right:max(2.8vw,env(safe-area-inset-right));pointer-events:none}
+.camera-top{top:max(18px,env(safe-area-inset-top))}
+#photo-done{margin-left:auto}
+#photo-status:not(:empty){font-size:15px;background:var(--glass);border-radius:32px;padding:9px 16px}
+.camera-actions{bottom:max(22px,env(safe-area-inset-bottom))}
+#photo-adjust{position:relative}
+#photo-help{position:absolute;bottom:calc(100% + 9px);width:100%;text-align:center;text-shadow:0 1px 4px #140c28,0 1px 12px #140c28;font-size:15px}
+#photo-adjust label{display:flex;pointer-events:auto;align-items:center;gap:9px;padding:1px 13px;border:1px solid #ffedf383;background:var(--glass);border-radius:40px;backdrop-filter:blur(12px)}
+#photo-power{width:37px;text-align:center;font-variant-numeric:tabular-nums}
+#photo-zoom{width:clamp(96px,18vw,226px);height:43px;margin:0;cursor:pointer;accent-color:var(--gold)}
+#photo-zoom:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#snapshot .gold{height:48px;font-size:16px}
+@media(max-width:1030px){
+ #camera{width:40px}
+}
+@media(max-width:373px),(min-width:1031px) and (max-width:1359px){
+ #camera{display:none}
+}
+@media(max-width:1530px){
+ header:has(#vr:not([hidden])) #camera{display:none}
+}
+@media(min-width:374px) and (max-width:474px){
+ header #camera{width:38px}
+ header:not(:has(#vr:not([hidden]))) #light span{display:none}
+ header:not(:has(#vr:not([hidden]))) #light:not(.night) .moon,
+ header:not(:has(#vr:not([hidden]))) #light.night .sun{display:block}
+}
+@media(max-width:619px){
+ #camera-map{padding-inline:12px}
+ .camera-actions{flex-wrap:wrap;row-gap:13px}
+ #photo-adjust{flex:1 0 100%;display:flex;justify-content:center}
+ #photo-zoom{width:clamp(130px,42vw,210px)}
+ .camera-top{top:max(10px,env(safe-area-inset-top))}
+ .camera-actions{bottom:max(14px,env(safe-area-inset-bottom))}
+}
+@media(max-height:455px) and (orientation:landscape){
+ .camera-top{top:max(7px,env(safe-area-inset-top))}
+ .camera-actions{bottom:max(8px,env(safe-area-inset-bottom))}
+ #photo-adjust{flex:0 1 auto}
+ #photo-zoom{width:clamp(85px,21vw,160px);height:36px}
+ #photo-help{font-size:13px;bottom:calc(100% + 4px)}
+ #snapshot .gold{height:40px;font-size:14px}
+}
+
+
+[data-mode=loading] #camera{display:none}

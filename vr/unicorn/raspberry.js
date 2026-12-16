@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {locomotion,stride} from './gait.js?v=swan13';
+import {locomotion,stride} from './gait.js?v=photo24';
 import {eyelids} from './rig/lids.js?v=blossom3';
 import {refineSkin} from './rig/skin.js?v=castle1';
 import {manner,paceOf} from './rig/manners.js?v=pearl7';
@@ -80,5 +80,5 @@ export async function raspberry(loader,id='sunberry',far=false,folder=far?'asset
    tip.rotation.y=.093*sin(1.63*time-.68)+.069*swim*sin(time*2.1-.41);
    tip.rotation.x=.035*cos(2*Math.PI*cycle-.8)*walk+.046*air*sin(time*2.7-.5);
  }
- return {root,meshes:[mesh],mouth,update,head,height,stride:height*stride(0),pace:paceOf(id)};
+ return {root,meshes:[mesh],mouth,update,footing:pose.footing,resume:pose.resume,head,height,stride:height*stride(0),pace:paceOf(id)};
 }

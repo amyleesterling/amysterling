@@ -1,5 +1,5 @@
-import {forager} from './trails.js?v=canter14';
-import {stride} from './gait.js?v=swan13';
+import {forager} from './trails.js?v=photo24';
+import {stride} from './gait.js?v=photo24';
 import {treat} from './treats.js?v=opal5';
 import {crown} from './crown.js?v=castle1';
 import * as T from 'three';
@@ -78,7 +78,7 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      befriend();social=t;next=t+11;
      for(const a of friends){
        a.origin.copy(a.pivot.position);a.origin.y=0;
-       if(t-a.reveal<2.8)a.route.pos.copy(a.origin);
+       if(t-a.reveal<2.8){a.route.pos.copy(a.origin);a.route.rebase(a.yaw)}
        a.reveal=-30;
        a.eating=a.greeting=-30;
      }
@@ -87,7 +87,7 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      return;
    }
    if(kind==='find'){
-     f.hidden=false;f.cast=t;f.greeting=t;f.reveal=t;
+     f.hidden=false;f.cast=t;f.greeting=t;f.reveal=t;f.revealYaw=f.yaw;
      sound.sing(f.pivot.position,660);return;
    }
    if(kind==='jump'){
@@ -120,7 +120,7 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      social=-40;
      for(const f of friends){
        f.route.pos.copy(f.pivot.position);f.route.pos.y=0;
-       f.release=wrap(f.yaw-f.route.yaw);
+       f.route.rebase(f.yaw);
      }
    }
    const age=t-social,meet=age<8;
@@ -154,10 +154,6 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      }
      pivot.position.copy(here);
      let yaw=f.route.yaw;
-     if(f.release){
-       f.release=damp(f.release,0,2.1,dt);
-       yaw+=f.release;
-     }
      if(f.hidden){
        pivot.position.set(2.68,0,-7.09);yaw=-.5;
      }
@@ -166,7 +162,9 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
        delta.copy(pivot.position).sub(f.origin.set(2.68,0,-7.09));
        const face=Math.atan2(delta.x,delta.z);
        pivot.position.lerp(f.origin,1-w);
-       yaw+=Math.atan2(sin(face-yaw),cos(face-yaw))*(1-s(w,.7,1));
+       yaw+=wrap(face-yaw)*(1-s(w,.7,1));
+       // The foal peeks out at a different angle from her first step.
+       yaw=f.revealYaw+wrap(yaw-f.revealYaw)*s(t-f.reveal,0,.96);
      }
      if(meet){
        const [reach,lateral]=nuzzle[id];

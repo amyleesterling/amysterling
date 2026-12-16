@@ -4,7 +4,7 @@ import {V,C,group,shadow,TAU} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl} from './ornaments.js?v=opal5';
 import {Creature,between} from './menagerie.js?v=swan13';
 import {rng,s,lerp} from './upland-plan.js?v=swan13';
-import {height} from './cloudberry-plan.js?v=canter14';
+import {height} from './cloudberry-plan.js?v=photo24';
 const {sin,cos,sqrt,hypot,PI,max,min}=Math;
 const colors=[0xf45088,0x209fd3,0xffad27];
 export function lamb(index,low){

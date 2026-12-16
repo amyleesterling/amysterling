@@ -43,6 +43,9 @@ export function forager(slot,spots=patches[slot]){
  let aim=0,rest=1.2+slot*1.9,yaw=slot?-1.13:.89,pace=0,turn=0;
  if(spots!==patches[slot]){yaw=spots[0][2]??(x>0?-1.1:1.1);rest+=2}
  return {pos,get yaw(){return yaw},get resting(){return rest},
+   // A social pose can end between patches, facing the other animal.
+   // Resume from that stance, without carrying the old turn velocity.
+   rebase(heading){yaw=heading;turn=pace=0},
    watch(dt,eye){
      // Turn partway to meet a visitor. Let the neck finish the gesture.
      const delta=wrap(Math.atan2(eye.x-pos.x,eye.z-pos.z)-yaw);

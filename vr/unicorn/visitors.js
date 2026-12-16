@@ -1,6 +1,6 @@
-import {herd} from './herd.js?v=paths20';
-import {raspberry} from './raspberry.js?v=swan13';
-import {sightings} from './trails.js?v=canter14';
+import {herd} from './herd.js?v=photo24';
+import {raspberry} from './raspberry.js?v=photo24';
+import {sightings} from './trails.js?v=photo24';
 
 // A visitor has one position, stride clock, snack and personality. Only the
 // skinned mesh changes. Keep the low model attached for the return journey.
@@ -16,6 +16,7 @@ export function visitors(group,key,loader,sound,height,dispose,alive){
      let large=null,pending=false,retry=0;
      function wear(pony){
        if(f.pony===pony)return;
+       pony.resume(f.pony.footing());
        f.pony.root.visible=false;
        f.pony=pony;pony.root.visible=true;
        f.feet=pony.meshes[0].skeleton.bones.filter(b=>b.name.endsWith('_Hoof'));

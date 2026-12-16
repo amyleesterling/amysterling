@@ -1,17 +1,17 @@
 import * as T from 'three';
 import {V,add,group,texture,TAU} from '../cretaceous/field.js';
-import {subdivisions} from './garden-steps.js?v=lullaby22';
+import {subdivisions} from './garden-steps.js?v=photo24';
 import {directions} from './wayfinding.js?v=paths20';
 import {wayposts,estate,sites,paths,plantings,hedgerows,gardenRandom,pillars,
   gardenSurface,waterline,inEstate} from './estate-plan.js?v=paths20';
 import {blossomTrees} from './sakura.js?v=paths20';
 import {groves,meadowBeds} from './estate-plants.js?v=paths20';
-import {waterGardens} from './estate-water.js?v=lullaby22';
+import {waterGardens} from './estate-water.js?v=photo24';
 import {parterres,coverMap} from './parterres.js?v=paths20';
 import {fireflies} from './fireflies.js?v=lullaby22';
 import {peacockBorder} from './peacock-border.js?v=paths20';
 import {peafowl} from './garden-peafowl.js?v=lullaby22';
-import {landmarks} from './estate-features.js?v=duet23';
+import {landmarks} from './estate-features.js?v=photo24';
 
 const {hypot,sin,cos,abs,PI,max}=Math;
 const {smoothstep:s}=T.MathUtils;

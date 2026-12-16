@@ -1,7 +1,7 @@
 // Routes are in world metres. Stops use the same entry points and
 // activities as walking, the local maps and the headset sign.
 import {ways,views} from './scenic-ways.js?v=canter14';
-import {trailRide} from './gallop.js?v=glade17';
+import {trailRide} from './gallop.js?v=photo24';
 
 const {sin,cos,PI,hypot,min,max}=Math;
 export function routesFor(region,key){

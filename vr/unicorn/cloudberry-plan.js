@@ -1,4 +1,4 @@
-import {meadowHeight} from './trails.js?v=canter14';
+import {meadowHeight} from './trails.js?v=photo24';
 import {buildPlan,s,radial,lerp} from './upland-plan.js?v=swan13';
 const {sin,cos,hypot,abs,max}=Math;
 const sites=[

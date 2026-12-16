@@ -54,6 +54,12 @@ On a headset the sign to your left has flight controls, story stops, guided trai
 
 The [tracked listener](headset.js) averages the two local eye positions before applying the current observer transform. Run `node rig/check-headset.mjs` for the head movement tests. [The sign check](rig/check-sign.cjs) also verifies the destination seen after a controller selection or pinch using an unparented stereo camera. These simulations do not measure physical comfort or frame rate inside a headset.
 
+## Take a picture
+
+Tap the camera or choose **Explore → Camera**. On a keyboard press **C**. Even in mid-flight, the world waits while you frame a shot. Drag to look around, pinch to zoom or use the slider. On a keyboard, use the arrows and + or −. **Reset** restores your original view.
+
+**Take photo** gives you a preview. Tap **Save photo** for a PNG without the controls, or **Retake** to change the framing. Choose **Done** to return to the same moment. Photos stay on your device. The camera uses the 3D scene to render up to 3840 pixels on the long edge on desktop and 2560 on small or touch displays, within the device’s graphics budget. The camera is available outside VR.
+
 ## Local maps
 
 Open **Map** beside **Explore** or press **M**. You can also find the map inside **Explore**. Each map uses the same height and obstacle data as walking and teleportation. Select a number or a name, walk to the next stop, or choose **Next stop**. The headset sign has a **Local map** under **Explore → Places**. Hold **Shift** to walk faster on a keyboard.
@@ -199,6 +205,8 @@ With the local server running, `node rig/check-delivery.cjs` verifies the compac
 For the live rigs, start with `node rig/check-motion.mjs`, `node rig/check-pegasi.mjs` and `node rig/check-ondine.mjs` from this directory. `node rig/check-koi.mjs` checks both levels of detail, the swimming paths and clearances under the lily pads. `node rig/check-lens.mjs` covers slopes, the hive and the sightline when two friends nuzzle. `node rig/check-score.mjs` checks the waltz and celesta synthesis. The [recovery tests](rig/check-recovery.cjs) deliberately interrupt downloads and switch destinations to check the last map choice and the disposal of decoded artwork.
 
 The [walking route](garden-walk.js) and [story](walk-lines.js) share stop IDs with the map. `node rig/check-garden-walk.mjs` checks the sightlines and turns. `node rig/check-garden-steps.mjs` samples Maribel’s skinned hooves on the path, ramps and bridges. `node rig/check-peafowl-bedtime.mjs` checks the sleeping family’s clearance at both detail levels. With the local scene running, `node rig/check-stroll.cjs` exercises the phone controls, audio pause, replay and reduced motion. [The Garden’s Lullaby](assets/garden-lullaby.mp3) is an original arrangement of the royal waltz. [The synthesis script](tools/garden-lullaby.py) uses NumPy, SciPy and FFmpeg.
+
+With the server running, `node rig/check-camera.cjs` checks the [camera](camera.js) on a phone viewport and a desktop, including the saved PNG, animation clock and the original view after a retake. `node rig/check-herd-motion.mjs` checks interruptions during a nuzzle, Thistledown coming out of hiding and hoof positions as visitors switch between levels of detail.
 
 [Dawn and Dusk](assets/rainbow-duet.mp3) pairs the flute and horn in [an original score](tools/rainbow-duet.py). Run `node rig/check-lookout-flight.mjs` to measure the skinned wings against each other, the rail and the rainbow. `node rig/check-lookout-lens.mjs` checks the featured horse across ten screen proportions. `node rig/check-duet.cjs` verifies the sound cues, pauses, replay, early exit and reuse of the same rigs back at the carriage.
 

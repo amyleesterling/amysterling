@@ -4,20 +4,21 @@ import {sites,promenade} from './estate-plan.js?v=paths20';
 import {gardenMap} from './estate-map.js?v=lullaby22';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pearl7';
-import {routesFor,outing} from './outings.js?v=glade17';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=paths20';
+import {routesFor,outing} from './outings.js?v=photo24';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=photo24';
 import {journeyStart,shortcuts} from './processional.js?v=lullaby22';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
-import {visitors} from './visitors.js?v=paths20';
-import {sightings} from './trails.js?v=canter14';
+import {visitors} from './visitors.js?v=photo24';
+import {sightings} from './trails.js?v=photo24';
 import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=paths20';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {kingdom} from './kingdom.js?v=paths20';
-import {herd} from './herd.js?v=paths20';
+import {herd} from './herd.js?v=photo24';
 
-import {raspberry} from './raspberry.js?v=swan13';
+import {raspberry} from './raspberry.js?v=photo24';
 import {offerVR} from '../enter.js';
+import {photoCamera} from './camera.js?v=photo24';
 import {clearOrbit,familyView,familyWeight} from './lens.js?v=lily18';
 import {trackedHead} from './headset.js?v=stereo16';
 
@@ -262,7 +263,7 @@ function dispose(group){
 // assets arrive. A failed request can be retried from the sign or the page.
 let travelText='',retryTravel=null;
 function syncSound(){
- sound.quiet(restoring||document.hidden||busy||atlas.open||bookPage||!!travelText);
+ sound.quiet(restoring||document.hidden||busy||atlas.open||photos.active||bookPage||!!travelText);
 }
 function travelNotice(text='',retry=null){
  travelText=text;retryTravel=retry;
@@ -313,7 +314,9 @@ async function visit(key,friend,path=null,marker){
    scene.environment=null;scene.environmentIntensity=1;r.toneMappingExposure=1.18;resize();
    eye.zoom=1;eye.rotation.order='XYZ';eye.updateProjectionMatrix();
    dispose(world);scene.add(next);scene.fog=next.fog||null;
-   world=next;place=key;pair=residents;region=biome;guest=null;tour=null;animate=land;detail=(time,pos)=>{extras(time,pos,xr()?null:eye,night);weather?.(time,pos,tour?current().pivot.position:null,xr()?null:eye)};
+   world=next;place=key;pair=residents;region=biome;guest=null;tour=null;animate=land;detail=(time,pos,view=xr()?null:eye)=>{
+     extras(time,pos,view,night);weather?.(time,pos,tour?current().pivot.position:null,view);
+   };
    guests=visitors(next,key,loader,sound,surface,dispose,()=>world===next);
    selected=Math.max(0,ids.indexOf(friend));if(current().hidden)selected=0;
    // Put the requested friend near the visitor, keeping the friendship key
@@ -388,7 +391,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=duet23');
+   const {journey}=await import('./journey.js?v=photo24');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -789,7 +792,10 @@ canvas.onwheel=e=>{e.preventDefault();
  if(story){const v=story.view;if(story.canTurn)story.look(v.yaw,v.pitch,v.lens*Math.exp(-e.deltaY*.001));return}
  lens=clamp(lens*Math.exp(-e.deltaY*.001),.54,3.5)};
 addEventListener('keydown',e=>{
- if(restoring||atlas.open||xr()||(!pair&&!story)||busy||travelText)return;
+ if(e.defaultPrevented||photos.active||restoring||atlas.open||xr()||(!pair&&!story)||busy||travelText)return;
+ if(e.key.toLowerCase()==='c'&&!e.repeat&&!e.metaKey&&!e.altKey&&!e.ctrlKey){
+   e.preventDefault();photos.open();return;
+ }
  if(story){
    const k=e.key.toLowerCase();
    if(k==='escape')story.command('reset');
@@ -986,15 +992,27 @@ offerVR(r,$('#vr'),()=>{
  r.shadowMap.enabled=!low;if(story)story.onXR();else center();resize();
 });
 r.xr.addEventListener('sessionstart',()=>{
+ photos.leave();
  observer.position.set(0,1.45,0);board.visible=true;r.shadowMap.enabled=false;
  if(story)story.onXR();else center();updateBoard();
 });
 const clock=new T.Clock();
+const photos=photoCamera({renderer:r,scene,eye,low,
+ allowed:()=>!preview&&!restoring&&!xr()&&!busy&&!travelText&&!!(story||pair),
+ prepare(view){
+   if(story)story.frameDetails(view);
+   else if(detail)detail(t,view.position,view);
+ },
+ freeze(){
+   atlas.close();keys.clear();pointers.clear();drag=null;sound.quiet(true);
+ },
+ resume(){clock.getDelta();syncSound()}
+});
 // Three.js rebuilds its GPU resources. Hold the simulation clock and
 // release pressed keys so the visitor stays exactly where they stopped.
 canvas.addEventListener('webglcontextlost',event=>{
  event.preventDefault();
- restoring=true;keys.clear();pointers.clear();held.clear();drag=null;openTime=0;
+ restoring=true;photos.leave();keys.clear();pointers.clear();held.clear();drag=null;openTime=0;
  for(const control of controllers){control.ring.visible=false;control.pinch=false}
  sound.quiet(true);
  if(!graphics.open)graphics.showModal();
@@ -1052,6 +1070,7 @@ function camera(dt,jump){
 r.setAnimationLoop(()=>{
  const dt=Math.min(.12,clock.getDelta());
  if(restoring||!visible&&!xr())return;
+ if(photos.active){photos.draw();return}
  if(!pair&&!story){if(xr())r.render(scene,eye);return}
  if(story){
    if(xr()&&!busy)gestures(dt);

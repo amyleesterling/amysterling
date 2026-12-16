@@ -1,7 +1,7 @@
 // A metric trail for the land-bound mounts. Distances follow the
 // hillside, so climbing a slope does not speed up the leg cycle.
 import * as T from 'three';
-import {stride} from './gait.js?v=swan13';
+import {stride} from './gait.js?v=photo24';
 
 const {atan2,PI,hypot,min,max,sin,cos,abs,sqrt,ceil,floor}=Math;
 const {lerp,smoothstep:s,clamp}=T.MathUtils;

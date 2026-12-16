@@ -24,7 +24,19 @@ export function locomotion(bones,height=1){
  // entire swing, even if a scene load briefly stalls the renderer.
  const sample={position:{},rotation:{}};
  const jointAngles=spine.rotation.clone(),hip=spine.quaternion.clone(),shoe=hip.clone();
- return function pose(state){
+ // Nearby and distant models have separate skeletons. Pass the live
+ // prints and predicted stride across a swap, never the old bones.
+ pose.footing=()=>({
+   tracking,lastX,lastZ,lastYaw,lastCycle,gait,support,
+   prints:legs.map(({phase,x,z,yaw,vx,vz,spin,tipX,tipZ,tipYaw})=>
+     ({phase,x,z,yaw,vx,vz,spin,tipX,tipZ,tipYaw}))
+ });
+ pose.resume=state=>{
+   ({tracking,lastX,lastZ,lastYaw,lastCycle,gait,support}=state);
+   for(let i=0;i<4;i++)Object.assign(legs[i],state.prints[i]);
+ };
+ return pose;
+ function pose(state){
    const {track,cycle=0,tuck,swim}=state;
    const delta=cycle-lastCycle;
    if(tracking&&track&&!tuck&&!swim&&delta>.071&&delta<.72){
@@ -42,7 +54,7 @@ export function locomotion(bones,height=1){
      }
    }
    solve(state);
- };
+ }
  function solve({walk=0,cycle=0,tuck=0,run=0,graze=0,bank=0,slope=0,ground=0,track=null,mirror=1,terrain=null,trail=false,footprint,
                        air=0,swim=0,time=0,compress=0,paw=0,stepHeight=1},partial=false){
    const beat=cycle*2*PI;

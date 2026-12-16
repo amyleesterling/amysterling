@@ -1,21 +1,21 @@
 import * as T from 'three';
 import {V,shadow,group} from '../cretaceous/field.js';
-import {pegasus} from './pegasus.js?v=duet23';
-import {raspberry} from './raspberry.js?v=swan13';
+import {pegasus} from './pegasus.js?v=photo24';
+import {raspberry} from './raspberry.js?v=photo24';
 import {airshow,showLength,showLens} from './lookout.js?v=duet23';
 import {gardenStory} from './garden-story.js?v=duet23';
-import {maribelSteps} from './garden-steps.js?v=lullaby22';
-import {stride} from './gait.js?v=swan13';
+import {maribelSteps} from './garden-steps.js?v=photo24';
+import {stride} from './gait.js?v=photo24';
 import {spell} from './magic.js?v=pearl7';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=lullaby22';
-import {procession} from './carriage.js?v=duet23';
+import {procession} from './carriage.js?v=photo24';
 import {lines} from './dialogue.js?v=lullaby22';
 import {sightlines} from './sightlines.js';
 import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=paths20';
 import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=paths20';
 import {swallowtail} from './swallowtail.js?v=paths20';
 import {orchard} from './gardens.js?v=paths20';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=duet23';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=photo24';
 import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=lullaby22';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
@@ -608,6 +608,12 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     eye.updateWorldMatrix(true,false);
     visitor.copy(eye.position);
   }
+  // Flora uses per-camera visibility lists. A paused photo may face
+  // away from the path. Refresh those lists without advancing any cues.
+  function frameDetails(camera){
+    if(lawn.visible){meadow(t,visitor,camera);trimOrchard(camera)}
+    if(realm.visible&&castle)castle.update(t,open,s(t-wish,0,.8)*(1-s(t-wish,2.7,4.8)),lastEye,camera,moment);
+  }
   function frame(delta){
     const dt=paused||pending||stroll&&moment?.hold?0:delta;
     t+=dt;age+=dt;
@@ -646,7 +652,6 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     directCamera(dt);
     const d=cart.d;
     lawn.visible=d<61;
-    if(lawn.visible){meadow(t,visitor,xr()?null:eye);trimOrchard(xr()?null:eye)}
     if(performing()){
       const at=moment.age-3.6;
       sound.rainbow?.(at>=0?at:'prepare',dt>0&&!moment.hold&&at>=0);
@@ -671,8 +676,8 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(realm.visible){
       lastEye.copy(visitor).sub(dockOrigin);
       gardenMusic();
-      castle.update(t,open,s(t-wish,0,.8)*(1-s(t-wish,2.7,4.8)),lastEye,xr()?null:eye,moment);
     }
+    frameDetails(xr()?null:eye);
     hostessGroup.visible=stroll?!stroll.bedtime:(phase!=='garden'||far<27)&&phase!=='flight'&&phase!=='seated'&&phase!=='arrived'&&(phase!=='step'||age>1.3);
     if(hostessGroup.visible)host.update(t,dt,phase,age,visitor,stroll,guidePose);
     const pool=sites[8],twilight=stroll?.bedtime?1:garden?1-s(Math.hypot(visitor.x-pool.x,visitor.z+routeLength-pool.z),24,55):0;
@@ -699,7 +704,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
       if(stroll?.leg)at.leg=stroll.leg;
       return at;
     },
-    frame,command,select,signTarget,ground,go,cancelTravel,
+    frame,frameDetails,command,select,signTarget,ground,go,cancelTravel,
     get phase(){return phase},
     get interactive(){return !flight&&!stroll&&stations.includes(phase)},
     get canTurn(){return !sections[phase].duration||phase==='flight'},
