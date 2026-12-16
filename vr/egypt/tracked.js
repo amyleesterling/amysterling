@@ -83,7 +83,7 @@ export function updatePose(s){
 export function trackedInput(renderer,rig,controllers,carrying,tools){
  const xr=renderer.xr,ray=new T.Raycaster(),slots=[]
  const cancel=s=>{
-  if(carrying.hand===s)carrying.release()
+  carrying.releaseHand(s);s.lock=false
   s.pinched=false;s.pressed=null;s.suppress=0;s.wave.reset()
   s.dot.visible=s.beam.visible=false
  }
@@ -94,15 +94,25 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
   return ray
  }
  function grab(s,kind){
-  if(!xr.isPresenting||!tools.enabled()||!updatePose(s)||carrying.holding||tools.busy())return false
+  if(!xr.isPresenting||!tools.enabled()||!updatePose(s)||carrying.isHolding(s)||tools.busy())return false
   const r=pointRay(s)
   rig.updateWorldMatrix(true,false)
-  const close=carrying.closest(pinchWorld.copy(s.position).applyMatrix4(rig.matrixWorld))
-  if(!close&&r&&tools.button(r))return false
-  const target=close||(r&&tools.nearest(r))
-  const hit=target?.object||target
-  if(!hit?.userData.goods||(!close&&target.distance>5))return false
-  if(!carrying.grab(hit,s))return false
+  if(carrying.holding){
+   // A free hand can deliberately step back with a jar. Suppress other
+   // menu actions while trying for the second grip.
+   const control=kind==='squeeze'||!r?null:tools.button(r)?.object
+   if(control?.userData.stepBack)control.userData.click()
+   else if(!carrying.join(s,r))return false
+  }else{
+   const close=carrying.closest(pinchWorld.copy(s.position).applyMatrix4(rig.matrixWorld))
+   // With a controller, grab the highlighted object even when the grip
+   // brushes a different basket. With tracked fingers, direct touch wins.
+   if(r&&(!close||!s.source.hand)&&tools.button(r))return false
+   const aim=r&&tools.nearest(r)
+   const pointed=aim?.object.userData.goods&&aim.distance<=carrying.reach(aim.object)?aim.object:null
+   const hit=s.source.hand?close||pointed:pointed||close
+   if(!hit||!carrying.grab(hit,s))return false
+  }
   s.pressed=kind;s.suppress=performance.now()+550;s.wave.reset()
   s.source?.gamepad?.hapticActuators?.[0]?.pulse?.(.28,48)?.catch?.(()=>{})
   return true
@@ -110,7 +120,7 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
  function letGo(s,kind){
   if(s.pressed!==kind)return
   s.pressed=null;s.suppress=performance.now()+375
-  if(carrying.hand===s)carrying.release()
+  carrying.releaseHand(s)
  }
  for(let i=0;i<2;i++){
   const controller=xr.getController(i),grip=xr.getControllerGrip(i),hand=xr.getHand(i)
@@ -141,7 +151,7 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
    controller.addEventListener(kind+'end',()=>letGo(s,kind))
   }
   controller.addEventListener('select',()=>{
-   if(!xr.isPresenting||s.pinched||s.pressed||carrying.hand===s||performance.now()<s.suppress)return
+   if(!xr.isPresenting||s.pinched||s.pressed||carrying.holding||performance.now()<s.suppress)return
    if(pointRay(s))tools.choose(ray)
   })
   controller.addEventListener('squeeze',()=>{
@@ -149,18 +159,62 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
    tools.squeeze()
   })
  }
+ // Bare hands can also bracket a big pot and lift it. A deliberate rise
+ // of BOTH open hands is required, so simply reaching past a stall is safe.
+ const aWorld=V(),bWorld=V()
+ let cradle=null
+ function cradleLift(){
+  const [a,b]=slots
+  const ready=a.tracked&&b.tracked&&a.source?.hand&&b.source?.hand
+  if(cradle?.held){
+   if(carrying.isHolding(a)&&carrying.isHolding(b)){
+    if(!ready)return // allow normal tracking grace before letting go
+    const separated=a.position.distanceTo(b.position)>cradle.gap+.13
+    if(!separated)return
+   }
+   for(const s of slots){
+    if(s.pressed==='cradle'){s.pressed=null;s.suppress=performance.now()+410}
+   }
+   if(carrying.active===cradle.hit)carrying.release()
+   cradle=null;return
+  }
+  if(!ready||carrying.holding||!tools.market()||tools.busy()||!tools.enabled()||
+     a.pinched||b.pinched||a.span<.034||b.span<.034){cradle=null;return}
+  const gap=a.position.distanceTo(b.position)
+  if(gap<.18||gap>1.16||Math.abs(a.position.y-b.position.y)>.23){cradle=null;return}
+  rig.updateWorldMatrix(true,false)
+  aWorld.copy(a.position).applyMatrix4(rig.matrixWorld)
+  bWorld.copy(b.position).applyMatrix4(rig.matrixWorld)
+  const hit=carrying.closest(aWorld)
+  if(!hit?.userData.goods.large||carrying.closest(bWorld)!==hit){cradle=null;return}
+  // Require hands on opposite sides in the horizontal plane, regardless
+  // of which way the visitor is facing in the actual room.
+  const c=hit.position
+  if((aWorld.x-c.x)*(bWorld.x-c.x)+(aWorld.z-c.z)*(bWorld.z-c.z)>-.006){cradle=null;return}
+  if(cradle?.hit!==hit){
+   cradle={hit,ay:a.position.y,by:b.position.y}
+   tools.tip('Lift both hands together')
+   return
+  }
+  if(Math.min(a.position.y-cradle.ay,b.position.y-cradle.by)<.054)return
+  if(!carrying.grab(hit,a))return
+  if(!carrying.join(b,null,true)){carrying.release(true);cradle=null;return}
+  cradle.held=true;cradle.gap=gap
+  for(const s of slots){s.pressed='cradle';s.wave.reset();s.beam.visible=s.dot.visible=false}
+ }
  const side=V(),heading=V()
  function frame(t,dt,camera){
   let previewed=false
   for(const s of slots){
-   if(!updatePose(s)){
+   s.tracked=updatePose(s)
+   if(!s.tracked){
     s.beam.visible=s.dot.visible=false
     s.wave.reset();carrying.lost(s,dt)
-    if(!carrying.hand){s.pinched=false;s.pressed=null}
+    if(!carrying.isHolding(s)){s.pinched=false;s.pressed=null;s.lock=false}
     continue
    }
    const isHand=!!s.source.hand
-   if(isHand){
+   if(isHand&&s.pressed!=='cradle'){
     if(!s.pinched&&s.span<.021){
      s.pinched=true
      if(!grab(s,'pinch')&&pointRay(s)&&!carrying.holding){
@@ -174,7 +228,7 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
      s.suppress=performance.now()+220
     }
    }
-   if(carrying.hand===s)carrying.updateGrip(s)
+   if(carrying.isHolding(s))carrying.updateGrip(s)
    if(tools.onBoat()){
     const raised=!s.pressed&&!s.pinched&&!s.source.gamepad?.buttons?.some(b=>b.pressed)
     if(s.wave.update(t*.001,wavePoint,camera.position,camera.quaternion,raised))tools.wave()
@@ -182,9 +236,12 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
    const axes=s.source.gamepad?.axes
    if(axes?.length>=2&&!tools.busy()&&tools.enabled()){
     const x=axes[axes.length-2],y=axes[axes.length-1]
-    if(Math.hypot(x,y)<.34)s.lock=false
-    if(!s.lock&&Math.hypot(x,y)>.73){
-     s.lock=true
+    // A fast reversal may cross the dead zone between rendered frames.
+    // Count it once, just as if the stick had first returned to center.
+    const mag=Math.hypot(x,y)
+    if(mag<.34)s.lock=false
+    if(mag>.73&&(!s.lock||(x*s.lastX+y*s.lastY)<-.5*mag)){
+     s.lock=true;s.lastX=x/mag;s.lastY=y/mag
      heading.copy(zAxis).applyQuaternion(camera.quaternion);heading.y=0;heading.normalize()
      side.set(-heading.z,0,heading.x)
      tmp.copy(heading).multiplyScalar(-y).addScaledVector(side,x).applyQuaternion(rig.quaternion)
@@ -192,13 +249,13 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
     }
    }
    const r=pointRay(s)
-   s.beam.visible=!!r&&carrying.hand!==s&&!s.pinched
+   s.beam.visible=!!r&&!carrying.isHolding(s)&&!s.pinched
    s.dot.visible=false
    if(!s.beam.visible)continue
    const menu=tools.button(r),hit=!menu&&tools.nearest(r)
-   const onItem=hit?.distance<5&&hit.object.userData.goods
+   const onItem=hit?.object.userData.goods&&hit.distance<=carrying.reach(hit.object)
    const length=menu?.distance??hit?.distance??2.6
-   s.beam.scale.z=Math.min(length,5.5)
+   s.beam.scale.z=Math.min(length,onItem?8:5.5)
    s.beam.material.opacity=isHand?.29:.53
    if(onItem||menu){
     s.dot.visible=true
@@ -207,7 +264,8 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
    }
    if(!menu&&!hit&&!previewed&&!carrying.holding)previewed=tools.floor(r.ray)
   }
-  if(!previewed)tools.floor(null)
+  cradleLift()
+  if(!previewed||carrying.holding)tools.floor(null)
  }
- return {slots,frame,reset(){for(const s of slots)cancel(s)}}
+ return {slots,frame,reset(){cradle=null;for(const s of slots)cancel(s)}}
 }

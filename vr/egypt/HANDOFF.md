@@ -14,6 +14,17 @@ The tour now includes 18 rigged people, a 56-second animated Nile voyage, an esc
 
 The grain seller, dockworker, harpist, flute player and eight motion clips are already in the build. The last asset batch used 164 Meshy credits. Reuse these files. Check motion and grip in a physical headset before declaring the experience headset-tested.
 
+### Market walking and two-handed pickup
+
+[Start at the big jar](https://amysterling.org/vr/egypt/?stop=market&view=jar) or use **Explore → Big jar**. The two calcite jars by the river gate have sculpted loop handles. Their shapes and the way visitors can lift such heavy objects are playful interpretations.
+
+- **Walk and return.** Tap the ground, then tap **Step back** to retrace that move even after turning. A short arrow tap takes one step. Hold an arrow to keep walking. **Previous** leaves the market. **Explore → Hide arrows** clears more of the view.
+- **Phone and mouse.** Tap a vessel to inspect it. Drag to turn it. Pinch or scroll to zoom. Two fingertips can also start on opposite sides of a large item. Choose **Carry** to keep the object with you as you walk.
+- **Tracked hands.** Put both open hands on opposite sides of a large piece, lift together and spread your hands apart to put it back. Alternatively, pinch with one or both hands. With pinches, opening one hand leaves the object in the other.
+- **Controllers.** Aim and hold a trigger or grip. Use the other controller on the same item, then lift or twist. A free controller can select **Step back** with the trigger. Reverse a thumbstick flick directly without having to pause in the middle. The two menu groups leave a gap for aiming at the jar.
+
+[First Light at the Market](https://amysterling.org/vr/egypt/soundtrack/first-light/) is a 20-bar, 82 BPM guide for Suno. The page has an MP3 download and a copyable style prompt. [Preview it in the market](https://amysterling.org/vr/egypt/?stop=market&score=first-light) by tapping the speaker. **Follow the journey** restores the regular scene music. The guide uses acoustic instrument samples from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e), released under [CC0](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE). The regular seven tracks remain unchanged.
+
 ### Maker Station and music update
 
 [Play all seven tracks on a phone](https://amysterling.org/vr/egypt/soundtrack/). The listening page has its own single audio element, transport controls, repeat, per-track MP3 download and scene links. It can run without loading Three.js. A hash selects a track without playing it automatically. Try [the garden](https://amysterling.org/vr/egypt/soundtrack/#garden) or [the bakery](https://amysterling.org/vr/egypt/soundtrack/#bakery).
@@ -79,6 +90,8 @@ Set the story around Giza during the Fourth Dynasty. A working Nile branch and a
 ## Release checklist
 
 Run `node --no-warnings tests/gestures.mjs` in this folder. With Playwright and Chromium installed, run `node tests/visit.cjs` against the local server above. Set `CHROMIUM` for a system executable or `EGYPT_URL` to check a staged or live tour. The tour test uses a 375-pixel touch viewport and reduced motion. Separately check animated movement and the headset.
+
+Run `node tests/market.cjs` with the local server and Playwright. The test instruments the loaded module inside the browser only. It checks walking, reversing, carrying, all 44 pieces, two-hand pickup, grip transfer, lost tracking and the headset menu at four eye heights. Set `WEBKIT=1` for WebKit or `NORMAL=1` to check animated walking. For physical testing, try both hands and both controllers near each jar and verify the return path after moving and turning.
 
 Use `node tests/music.cjs` with Playwright and a server that supports byte ranges for MP3s. Set `EGYPT_URL=https://amysterling.org/vr/egypt/` for the public build or `WEBKIT=1` for Playwright WebKit. The test simulates two failed module requests within the browser, checks the retry button, then measures audio from all seven tracks, the garden transition, quieter playback during narration, volume and mute. It does not change the server.
 

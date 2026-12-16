@@ -54,9 +54,20 @@ h1{font-size:min(11.3vw,17.4vh);line-height:.8;margin:3.1vh 0 5.8vh -.035em;text
  .glass:hover,#pad button:hover,.sheet button:hover{background:#645338}
 }
 #pad{position:fixed;right:var(--right);top:50%;transform:translateY(-50%);display:none;gap:8px;flex-direction:column;user-select:none}
-.walk.walking #pad{display:flex}
+.walk.walking #pad,.walk.market:not(.noPad) #pad{display:flex}
+#pad span,.market #pad #stopWalk{display:none}
+.market #pad span{display:block;line-height:1.1;pointer-events:none}
+.market #pad button{flex-direction:column;gap:1px;font-size:12px;white-space:nowrap;width:74px;height:56px;padding:0 4px 4px;background:#191510bd;border-color:#f8dba299;touch-action:none;-webkit-touch-callout:none}
+.market #pad svg{color:var(--gold)}
+.market #pad button:active{background:#443420de;border-color:var(--gold)}
+@media(max-width:500px){.market #pad{right:max(9px,env(safe-area-inset-right))}.market #pad button{width:69px;height:53px}}
 #pad button{touch-action:none;width:56px;height:56px}
+@media(max-width:500px) and (min-height:570px){.market #pad{top:63%}}
 #pad #stopWalk{font-size:12px;height:44px;min-height:44px}
+@media(max-height:520px) and (min-width:540px){
+ .market #pad{top:auto;bottom:calc(var(--bottom) + 60px);flex-direction:row-reverse;gap:5px;transform:none}
+ .market #pad button{width:69px;height:50px}
+}
 .pin{position:absolute;width:44px;height:44px;border-radius:50%;border:1px solid #fffa;background:#20160b70;box-shadow:0 0 0 6px #fff2,0 0 16px #0005;transform:translate(-50%,-50%);font:24px Sans}
 .pin:hover{background:#815829}.pin:before{content:'+'}
 #veil{background:#120e09;pointer-events:none;opacity:0;transition:opacity .2s;z-index:10}.changing #veil{opacity:1;pointer-events:auto}

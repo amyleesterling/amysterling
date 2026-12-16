@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="theme-color" content="#102425">
+ <meta name="description" content="An original harp and flute theme for Sophie’s Time Machine. Listen, take the guide into Suno or try it in the village market.">
+ <title>First Light at the Market · Sophie’s Time Machine</title>
+ <link rel="icon" href="data:,">
+ <link rel="preload" as="font" href="../../title.woff2" type="font/woff2" crossorigin>
+ <style>
+ @font-face{font-family:Book;src:url(../../title.woff2);font-display:swap}
+ @font-face{font-family:Sans;src:url(../../ui.woff2);font-display:swap}
+ *{box-sizing:border-box}
+ body{--sand:#ffda9a;--ink:#102425;--page:clamp(20px,4vw,82px);margin:0;color:#fff8eb;background:var(--ink);font:16px/1.55 Sans,Arial,sans-serif}
+ main{min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(398px,.85fr)}
+ .cover{background:linear-gradient(180deg,#0e161865 0%,transparent 14%,transparent 31%,#0a1719c9 65%,#0a1719 100%),url(../../market.webp) 64% 50%/cover;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(186px,28svh,340px);padding:max(22px,env(safe-area-inset-top)) var(--page) clamp(36px,7vh,84px)}
+ .back{font-weight:650;align-self:flex-start;padding:9px 16px;background:#102425bb;border:1px solid #fff9;border-radius:40px;text-decoration:none;font-size:14px}
+ a{color:inherit;text-underline-offset:4px}
+ h1,h2,p{margin:0}
+ h1,h2{font:400 clamp(49px,5.6vw,102px)/.99 Book,Georgia,serif;text-wrap:balance;letter-spacing:-.035em}
+ h1{max-width:10.5em;margin:.22em 0 .18em -.02em;text-shadow:0 2px 18px #0006}
+ h2{font-size:clamp(37px,3.55vw,68px);margin:12px 0 16px}
+ .label{font-size:12px;line-height:1.45;letter-spacing:.17em;text-transform:uppercase;color:var(--sand);font-weight:770}
+ .details{font-size:14px;color:#f4eada}
+ audio{display:block;width:100%;margin:24px 0 20px;accent-color:var(--sand);color-scheme:dark}
+ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+ .button,button,nav a{font:700 15px/1.25 Sans,Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px}
+ .button,button{cursor:pointer;text-decoration:none;padding:0 20px;border:1px solid transparent;border-radius:40px;background:var(--sand);color:#2e1e0c}
+ :focus-visible{outline:3px solid var(--sand);outline-offset:4px}
+ button:hover,.button:hover{filter:brightness(1.08)}
+ .studio{padding:clamp(40px,8vh,90px) var(--page) max(36px,env(safe-area-inset-bottom));align-self:center}
+ .studio>div{max-width:36rem;margin:auto}
+ .instructions{color:#e9e5d8}
+ #style{font:400 clamp(20px,1.63vw,30px)/1.4 Book,Georgia,serif;letter-spacing:.004em;padding:0 0 0 20px;border-left:2px solid #eacb90bd;margin:28px 0 24px;user-select:all}
+ button{background:none;color:var(--sand);border-color:#ffda9aad}
+ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+ small{display:block;color:#c1cfcc;font-size:13px;margin-top:40px;line-height:1.5}
+ small a{white-space:nowrap}
+ [hidden]{display:none}
+ @media(max-width:830px){
+  main{display:block}.cover{padding:18px var(--page) 25px;gap:clamp(150px,31svh,243px);background-position:72% 20%;background-image:linear-gradient(180deg,#0002 0%,transparent 25%,#0c15177a 48%,#0f2224f5 82%,var(--ink)),url(../../market.webp)}
+  h1{font-size:clamp(46px,11vw,68px);max-width:9em}
+  .studio{border-top:1px solid #efdcaa40;margin:6px var(--page) 0;padding:32px 0 max(40px,env(safe-area-inset-bottom))}
+  .studio>div{max-width:none}audio{margin:17px 0 12px}
+  .button,button,nav a{font-size:14px}nav{gap:6px 17px}.button{padding:0 15px}
+  .label{font-size:11px}.details{font-size:13px}small{margin-top:28px}
+ }
+ @media(max-width:375px){nav{gap:4px 12px}.button,nav a{font-size:13px}.button{padding-inline:11px}}
+ </style>
+</head>
+<body>
+<main>
+ <section class="cover" aria-labelledby="title">
+  <a class="back" href="../">← Soundtrack</a>
+  <div>
+   <div class="label">Sophie’s Time Machine · Egypt</div>
+   <h1 id="title">First Light<br> at the Market</h1>
+   <p class="details">20 bars &nbsp;·&nbsp; 82 BPM &nbsp;·&nbsp; D minor</p>
+   <audio aria-label="First Light at the Market" controls playsinline preload="metadata" src="../../estate/first-light.mp3"></audio>
+   <nav aria-label="Try the track">
+    <a class="button" href="../../estate/first-light.mp3" download="First Light at the Market.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5"/></svg> Download MP3</a>
+    <a href="../../?stop=market&amp;score=first-light">Try in the market →</a>
+   </nav>
+  </div>
+ </section>
+ <section class="studio" aria-labelledby="studio">
+  <div>
+   <div class="label">Music workshop</div>
+   <h2 id="studio">Take it into Suno</h2>
+   <p class="instructions">Upload the MP3 to <a href="https://suno.com/create">Suno</a>. Turn on <strong>Instrumental</strong> and paste this into <strong>Style</strong>.</p>
+   <p id="style">Keep the opening harp motif and the five-note flute answer. Expand into a warm, intimate Nile market score at 82 BPM. Breathy Egyptian ney, plucked harp, soft frame drum and seed rattle. Leave space for voices and footsteps. Open out toward the river, then return to the harp for a seamless loop. No vocals, synths or cinematic booms.</p>
+   <button id="copy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4V3h11v2"/></svg><span aria-live="polite">Copy style</span></button>
+   <small>Original guide for Sophie’s journey, composed with individual acoustic samples from <a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a> (CC0). A modern interpretation of a morning on the Nile.</small>
+  </div>
+ </section>
+</main>
+<script>
+ const copy=document.getElementById('copy'),styleText=document.getElementById('style'),label=copy.querySelector('span')
+ copy.hidden=false
+ let reset
+ copy.onclick=async()=>{
+  clearTimeout(reset)
+  try{
+   await navigator.clipboard.writeText(styleText.textContent)
+   label.textContent='Style copied ✓'
+  }catch{
+   const range=document.createRange()
+   range.selectNodeContents(styleText)
+   const selection=window.getSelection()
+   selection.removeAllRanges();selection.addRange(range)
+   label.textContent='Text selected · choose Copy'
+  }
+  reset=setTimeout(()=>label.textContent='Copy style',3500)
+ }
+</script>
+</body>
+</html>

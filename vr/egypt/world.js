@@ -9,7 +9,7 @@ import {bakery} from './bakery.js?v=14'
 import {masonry} from './masonry.js?v=14'
 import {orchard} from './orchard.js?v=14'
 import {palace,palaceFloor} from './palace.js?v=14'
-import {createNavigation} from './xr-navigation.js?v=14'
+import {createNavigation} from './xr-navigation.js?v=15'
 import {objects,calcite} from './treasures.js?v=14'
 import {HDRLoader} from './HDRLoader.js'
 import {collect,found,medallion} from './seal.js?v=14'
@@ -23,7 +23,7 @@ import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
 let masonryBatches=[],scenery=[],courtMotion,courtTime=0,lastShadow=0
 import {necklace,pendant,souvenirs} from './jewels.js?v=14'
-import {createHandling,stock} from './handling.js?v=14'
+import {createHandling,stock} from './handling.js?v=15'
 import {biography,jobRing} from './roles.js?v=14'
 let hologram=null,selectedActor=null
 const who=id=>document.getElementById('who'+id)
@@ -58,7 +58,7 @@ function profile(actor){
  el.classList.toggle('left',screen.x>.035)
  el.hidden=false
 }
-import {trackedInput} from './tracked.js?v=14'
+import {trackedInput} from './tracked.js?v=15'
 let hands=null,makingLot=false,tracking=null
 import {footsteps} from './footpaths.js?v=14'
 import {soundEffect,musician,gardenMusic} from './music.js?v=14'
@@ -267,7 +267,7 @@ function lot(build,options){
  const planes=floors.splice(shadows)
  const shadow=planes.length?new T.Mesh(mergeGeometries(planes),cache.ao):null
  if(shadow)scene.add(shadow)
- stock(hit,goods,shadow,options)
+ stock(hit,goods,shadow,stop===8?{...options,market:true}:options)
  return result
 }
 function bake(){
@@ -290,11 +290,36 @@ function sunny(){
  const bounce=new T.DirectionalLight(0xfff1d9,.97);bounce.position.set(-5,4,6);scene.add(bounce)
  scene.add(new T.HemisphereLight(0xfff9ec,0xffcda0,1.83))
 }
+// The two large jars by the river have a rounded rim and a pair of
+// pierced grips. The stone bands follow the height of the carved piece.
+function gateJar(r,h,sign){
+ const profile=[[0,0],[.48,0],[.54,.009],[.57,.027],[.55,.05],[.60,.08],
+  [.74,.164],[.852,.248],[.918,.321],[.98,.43],[1,.513],[.992,.573],
+  [.968,.631],[.918,.687],[.844,.733],[.753,.776],[.639,.816],
+  [.568,.842],[.521,.868],[.507,.902],[.516,.927],[.545,.939],
+  [.621,.945],[.652,.957],[.657,.975],[.642,.989],[.61,.997],[.51,1],
+  [.47,.994],[.445,.982],[.436,.951],[.42,.9],[.427,.856],[.516,.815],
+  [.714,.732],[.823,.67],[.886,.576],[.894,.481],[.835,.342],[.674,.205],[.432,.095],[0,.082]]
+ const pieces=[new T.LatheGeometry(profile.map(([a,b])=>new T.Vector2(a*r,b*h)),68)]
+ for(const side of [-1,1]){
+  const loop=[[.601,.806],[.847,.825],[1.065,.81],[1.199,.765],[1.22,.708],[1.16,.657],[.952,.61]]
+  const path=loop.map(([u,v])=>new T.Vector3(.48*side*r*u,h*v,.877*side*sign*r*u))
+  pieces.push(new T.TubeGeometry(new T.CatmullRomCurve3(path),20,.034*h,12))
+ }
+ const g=mergeGeometries(pieces),p=g.attributes.position,uv=g.attributes.uv
+ for(let i=0;i<p.count;i++){
+  const a=Math.atan2(p.getX(i),p.getZ(i))/(2*PI)
+  uv.setXY(i,a<0?1+a:a,.015+.97*p.getY(i)/h)
+ }
+ return g
+}
 function pot(x,y,z,h,type=0){
  if(stop===8&&!makingLot)return lot(()=>pot(x,y,z,h,type))
  const k=['clay','honey','glaze','red','cedar','electrum'][type],r=h*(type===4?.67:.34)
  const pts=type===4?[[0,0],[.74,0],[1,.93],[1,1],[.91,1],[.71,.08],[0,.08]]:[[0,0],[.46,0],[.63,.06],[.89,.27],[1,.51],[.98,.64],[.87,.73],[.52,.85],[.48,.93],[.61,.95],[.61,1],[.44,1],[.39,.84],[.8,.68],[.88,.49],[.42,.09],[0,.09]]
- shape(new T.LatheGeometry(pts.map(([a,b])=>new T.Vector2(a*r,b*h)),32),k,x,y,z)
+ const large=stop===8&&type===1&&h>1
+ const vessel=large?gateJar(r,h,Math.sign(x)):new T.LatheGeometry(pts.map(([a,b])=>new T.Vector2(a*r,b*h)),32)
+ shape(vessel,k,x,y,z)
  if(type===4){
   for(let i=0;i<14;i++)rod(i%4?'reed':'straw',x,y+h*(.033+i*.072),z,r*(.781+i*.019),h*.056)
   for(let i=0;i<32;i++){
@@ -304,7 +329,7 @@ function pot(x,y,z,h,type=0){
   ring('straw',x,y+h,z,r,h*.036)
  }
  else{
- ring(k,x,y+h*.99,z,r*.092+r*.49,h*.026)
+ if(!large)ring(k,x,y+h*.99,z,r*.092+r*.49,h*.026)
  if(type!==1)for(let i of [.52,.57,.62])ring(i===.57?'black':type?'gold':'linen',x,y+h*i,z,r*(i===.62?.983:1),h*.014)
  rod('black',x,y+h*.82,z,r*.49,.01)
  }
@@ -661,7 +686,8 @@ function riverGate(m,plants){
    box('wood',sign*1.54,1.84,z,.24,3.68,1.32)
    box('blue',sign*1.8,2.89,z+.77,.49,2.35,.06)
    for(let y of [1.78,1.9,3.94])box('gold',sign*1.8,y,z+.81,.5,.055,.015)
-   pot(sign*2.14,0,z+1.25,1.18,1)
+   // Leave room for hands between the jar and the last awning post.
+   pot(sign*2.38,0,z+1.62,1.18,1)
  }
  box('wood',0,3.92,z,3.13,.76,1.14)
  box('plaster',0,4.36,z,8.5,.28,1.52)
@@ -696,7 +722,9 @@ function riverGate(m,plants){
  for(let j=-7;j<=7;j++)if(Math.abs(j)>1)plants.bush(1.588*j,.012,-28.84,.612+.517*rand())
 
  pick(0,2,z+.69,3,4.5,.24,'River gate','',advance)
- exitZone=({x,z})=>Math.abs(x)<1.5&&z<-22.2
+ // Pass all the way through the gate before leaving. Backing up while
+ // examining the jars beside it should keep the visitor in the market.
+ exitZone=({x,z})=>Math.abs(x)<1.2&&z<-22.86
  return {pool,ferry}
 }
 function canopy(s,i,z){
@@ -812,7 +840,7 @@ function market(){
   [1.18,-14.93,-.56,.94,'helper',1],[1.13,-18.03,-2.3,1.02,'dockworker',0],
   [-.92,-19.72,.8,1.01,'woman',2,0,'lady']
  ],ao,block,pick)
- limits=[-3.55,3.55,-23,-.86]
+ limits=[-3.55,3.55,-23,1.24]
  const m=masonry(scene,texture)
  const plants=orchard(scene,{texture,block,ao},67)
  const {pool,ferry}=riverGate(m,plants)
@@ -991,7 +1019,7 @@ const angles={
  2:pyramidViews,
  7:[[0,2.42,0,-.116],[0,2.42,0,-.254],[0,2.42,0,-.159],[.01,3.932,-.525,-.337],[-2.061,2.636,2.154,-.195],[7.27,4.96,.42,-.177]],
  9:[[0,-1.28,0,-.105],[.806,-2.256,-.378,-.324],[-3.32,-2.695,.178,-.307],[2.02,-3.17,-.691,-.329]],
- 8:[[0,-1.25,0,-.066],[.21,-3.72,-.675,-.695],[-1.63,-2.88,.62,-.458],[0,-15.78,0,.204]],
+ 8:[[0,-1.25,0,-.066],[.21,-3.72,-.675,-.695],[-1.63,-2.88,.62,-.458],[0,-15.78,0,.204],[.205,-20.02,-1.12,-.386]],
  6:[[0,-7,0,.13],[-5.01,-11.82,0,-.57],[4.08,-11.59,-.49,-.385],[0,2.14,PI,-.112],[-2.51,22.14,PI-1.109,.009],[-5.02,-19.22,0,-.486],[-4.25,-30.42,.054,-.194],[-.13,89.33,PI,.056],null,...natureViews],
  5:[[0,-39.38,0,.039],[.136,-44.02,.079,.035],[2.76,-42.32,.678,.022],[0,-39.38,0,.039],[1.428,-43.385,.085,.037],[-2.392,-41.571,.296,.008],[2.392,-41.571,-.296,.008]],
  3:chamberViews
@@ -1000,12 +1028,13 @@ let stop=0
 export function lookAtStop(n,i){
  if(n!==stop)return
  if(stop===5||stop===6)courtMotion?.royalGift?.reset()
- closeRole();hands?.release(true);navigator3D?.cancel()
+ closeRole();hands?.release(true);navigator3D?.cancel();marketTrail.length=0
  if(!angles[n]?.[i])return
  if(stop===9)courtMotion?.demo?.stop()
  if(n===3){courtMotion.show(i!==5);renderer.shadowMap.needsUpdate=true}
  const portrait=cam.aspect<.85
  const portraitSpots={
+  8:{4:[.205,-20.02,-1.151,-.386]},
   3:{0:[-.406,.876,1.343,-.186],2:[-1.874,.661,0,-.127]},
   5:{0:[0,-34.864,0,.097],4:[1.356,-43.631,.144,.04]}
  }
@@ -1075,6 +1104,45 @@ function takingStep(){
 function canWalk(){
  return navigator3D&&!(stop===7&&(viewIndex===1||viewIndex===2))&&!(stop===4&&viewIndex===0)
 }
+// Keep ground hops separate from moving on to the previous scene. Retrace
+// the actual route after a tap or pinch, even if the visitor has turned.
+const marketTrail=[],betweenFrames=new Map()
+function walkTo(dest){
+ const start=stop===8?rig.position.clone():null
+ if(!navigator3D.go(dest,inVR()||reduced()))return false
+ if(start&&start.distanceToSquared(dest)>.01){
+  if(marketTrail.length===24)marketTrail.shift()
+  marketTrail.push(start)
+ }
+ dirty=true
+ return true
+}
+function marketStep(sign){
+ if(stop!==8||!canWalk()||hands.inspecting||document.body.classList.contains('changing'))return
+ navigator3D.cancel()
+ const here=rig.position,map=navigator3D.map
+ if(sign<0)while(marketTrail.length){
+  const prev=marketTrail.pop()
+  if(here.distanceToSquared(prev)<=.001){dirty=true;return}
+  if(navigator3D.go(prev,inVR()||reduced())){dirty=true;return}
+ }
+ const dir=new T.Vector3(0,0,-1)
+ if(inVR()){
+  dir.applyQuaternion(renderer.xr.getCamera().quaternion).applyQuaternion(rig.quaternion)
+  dir.y=0;dir.normalize()
+ }else dir.set(-Math.sin(yaw),0,-Math.cos(yaw))
+ // Short steps stop at the edge of the nearest stall. A tap must never
+ // plan a detour through the opposite side of a table.
+ const dest=here.clone()
+ for(let i=10;i>0;i--){
+  dest.copy(here).addScaledVector(dir,sign*i*.099)
+  if(!map.clear(here,dest))continue
+  if(sign>0)walkTo(dest)
+  else navigator3D.go(dest,inVR()||reduced())
+  dirty=true;return
+ }
+ if(inVR())xrMenu?.message('Try a clear spot on the ground')
+}
 function previewStep(x,y){
  if(!canWalk()||inVR()||document.querySelector('dialog[open]'))return
  hoverRay.setFromCamera({x:x*2/innerWidth-1,y:1-y*2/innerHeight},cam)
@@ -1104,7 +1172,7 @@ function choose(){
  const dest=canWalk()&&navigator3D.map.aim(ray.ray,stop===2?44:35)
  if(dest&&(!hit||ray.ray.origin.distanceTo(dest)<hit.distance-.05)){
   if(stop===2&&!inVR()&&Math.cos(yaw)>.948&&!reduced())leading=true
-  if(navigator3D.go(dest,inVR()||reduced())){dirty=true;return}
+  if(walkTo(dest))return
   if(stop===2)passageStatus()
  }
  if(hit){
@@ -1152,7 +1220,7 @@ function clearXR(){
 }
 function setupXR(n,options){
  const views={7:['Bank','Crocodile','Sail','Reeds','Flute player','Quiet shore'],3:['Coffer','Gifts','Mummies','Door','Jewels','Plain room'],4:viewpoints.map(v=>v[0]),
-  5:['Court','King','Throne','Queen','Guards','Red guard'],6:['Courtyard','Treasures','Scribe','Garden','Fountains','Senet','Harp','River view','150 treasures','Grape arbor','Animals'],8:['Street','Bread','Pottery','Gate'],9:['Baker','Wheat','Grinding','Ovens']}
+  5:['Court','King','Throne','Queen','Guards','Red guard'],6:['Courtyard','Treasures','Scribe','Garden','Fountains','Senet','Harp','River view','150 treasures','Grape arbor','Animals'],8:['Street','Bread','Pottery','Gate','Big jar'],9:['Baker','Wheat','Grinding','Ovens']}
  const changeView=views[n]&&(()=>{
   if(n===9&&courtMotion?.demo?.active&&!courtMotion.demo.finished){bakeAction('next');return}
   const ordered=n===5?[0,1,2,4,5,6]:n===7?[0,3,4,5]:views[n].map((_,i)=>i)
@@ -1162,7 +1230,7 @@ function setupXR(n,options){
   else lookAtStop(n,ordered[i])
   xrMenu.message(views[n][n===7?ordered[i]:i])
  })
- xrMenu=createNavigation(rig,{...options,next:advance,changeView:n===2?walkPyramid:n===12?options.ride.toggle:n===10?options.replay:n===1?options.worlds:changeView,viewLabel:n===2?'Walk':n===10?'Play again':n===1?'More VR':'View'})
+ xrMenu=createNavigation(rig,{...options,next:advance,stepBack:n===8?()=>marketStep(-1):null,changeView:n===2?walkPyramid:n===12?options.ride.toggle:n===10?options.replay:n===1?options.worlds:changeView,viewLabel:n===2?'Walk':n===10?'Play again':n===1?'More VR':'View'})
 }
 function init(){
  renderer=new T.WebGLRenderer({antialias:true,alpha:false})
@@ -1174,10 +1242,36 @@ function init(){
  let tap=null
  hands=createHandling({rig,cam,texture,dirty:()=>{dirty=true;renderer.shadowMap.needsUpdate=true},showInfo:(a,b,c)=>inspect(a,b,c),cancelWalk:()=>{walk=0;keys.clear();navigator3D?.cancel()},inVR,items:()=>items,notify:t=>xrMenu?.message(t)})
  canvas.onwheel=e=>hands.wheel(e)
- canvas.onpointerdown=e=>{tap=null;canvas.setPointerCapture(e.pointerId);if(hands.pointerDown(e))return;navigator3D?.cancel();if(stop===2)passageStatus();drag=[e.clientX,e.clientY,yaw,pitch];previewStep(e.clientX,e.clientY)}
+ const touches=new Map()
+ canvas.onpointerdown=e=>{
+  tap=null;canvas.setPointerCapture(e.pointerId)
+  if(hands.pointerDown(e))return
+  navigator3D?.cancel()
+  if(stop===2)passageStatus()
+  if(stop===8&&e.pointerType==='touch'&&!hands.holding){
+   touches.set(e.pointerId,{pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY})
+   if(touches.size===2){
+    const [a,b]=touches.values()
+    // Two fingers can land on either side of a large jar. Only pick up
+    // the visible item between them, never trigger the gate or a floor hop.
+    ray.setFromCamera({x:(a.clientX+b.clientX)/innerWidth-1,y:1-(a.clientY+b.clientY)/innerHeight},cam)
+    const hit=nearest(ray)?.object
+    drag=null
+    if(hit?.userData.goods?.large&&hands.grab(hit)){
+     hands.pointerDown(a);hands.pointerDown(b)
+    }
+    return
+   }
+  }
+  drag=[e.clientX,e.clientY,yaw,pitch];previewStep(e.clientX,e.clientY)
+ }
  canvas.onpointerleave=()=>{if(navigator3D?.preview(null))dirty=true}
  canvas.onpointermove=e=>{
  if(hands.pointerMove(e))return
+ if(touches.has(e.pointerId)){
+  const pt=touches.get(e.pointerId)
+  pt.clientX=e.clientX;pt.clientY=e.clientY
+ }
  if(!drag){
   if(e.timeStamp-hoveringAt>26){hoveringAt=e.timeStamp;previewStep(e.clientX,e.clientY)}
   return
@@ -1192,6 +1286,7 @@ function init(){
  // A touch can synthesize a second click over a newly opened dialog.
  // Select on click, once all pointer events for this tap have finished.
  canvas.onpointerup=e=>{
+  touches.delete(e.pointerId)
   if(hands.pointerEnd(e))return
   if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<7){
    tap={x:2*e.clientX/innerWidth-1,y:1-e.clientY/innerHeight*2}
@@ -1202,17 +1297,29 @@ function init(){
   if(!tap||inVR())return
   ray.setFromCamera(tap,cam);tap=null;choose()
  }
- canvas.onlostpointercapture=e=>{drag=null;hands.pointerEnd(e)}
+ canvas.onlostpointercapture=canvas.onpointercancel=e=>{touches.delete(e.pointerId);drag=null;hands.pointerEnd(e)}
  window.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]'))return
   if(selectedActor&&e.key==='Escape'){e.stopImmediatePropagation();closeRole();return}
   if(hands.key(e)){e.stopImmediatePropagation();e.preventDefault();return}
-  if(!hands.inspecting)keys.add(e.code)
- },true);window.addEventListener('keyup',e=>keys.delete(e.code))
- window.addEventListener('blur',()=>{keys.clear();walk=0})
+  if(hands.inspecting)return
+  const sign={KeyW:1,KeyS:-1,ArrowUp:1,ArrowDown:-1}[e.code]
+  if(stop===8&&sign&&!inVR()&&!e.repeat){
+   navigator3D?.cancel()
+   betweenFrames.set(e.code,sign)
+  }
+  keys.add(e.code)
+ },true)
+ window.addEventListener('keyup',e=>{
+  const sign=betweenFrames.get(e.code)
+  betweenFrames.delete(e.code)
+  if(keys.delete(e.code)&&sign&&stop===8&&!inVR()&&!document.querySelector('dialog[open]'))marketStep(sign)
+ })
+ window.addEventListener('blur',()=>{keys.clear();walk=0;touches.clear();drag=null;tap=null})
  tracking=trackedInput(renderer,rig,controllers,hands,{
   enabled:()=>!!xrMenu&&!document.body.classList.contains('changing'),
   busy:()=>!!xrMenu?.inspecting,
+  market:()=>stop===8,tip:text=>xrMenu?.message(text),
   button:r=>xrMenu?.hover(r),nearest,
   choose:r=>{if(xrMenu){ray.ray.copy(r.ray);choose()}},
   squeeze:()=>{if(selectedActor)closeRole();else if(xrMenu?.inspecting)xrMenu.closeStudy();else if(xrMenu&&![3,5,6,8,9].includes(stop))advance()},
@@ -1234,6 +1341,7 @@ function travel(dx,dz){
  const x=p.x,z=p.z
  for(let i=0;i<n;i++){if(valid(p.x+dx/n,p.z))p.x+=dx/n;if(valid(p.x,p.z+dz/n))p.z+=dz/n}
  p.y=floorY(p.z);dirty=true
+ if(stop===8&&(x!==p.x||z!==p.z))marketTrail.length=0
  if(stop===2){
   if(!inVR()&&!reduced()&&Math.abs(Math.cos(yaw))>.973&&z!==p.z){
    const tilt=Math.sign(Math.cos(yaw))*tiltOnPath(p.z)
@@ -1268,9 +1376,11 @@ function frame(t){
   river.step(riverTime,actorTime,moving?Math.min(.32,(t-lastDraw)*.001):0,rig.position);lastDraw=t
  }
  if(!inVR()&&!document.querySelector('dialog[open]')){
+ betweenFrames.clear()
  const key=k=>Number(keys.has(k)),turn=key('ArrowLeft')-key('ArrowRight')
  if(turn){yaw+=turn*dt*1.8;dirty=true}
  let f=walk+key('KeyW')-key('KeyS')+key('ArrowUp')-key('ArrowDown'),s=key('KeyD')-key('KeyA')
+ if(walk)padStepped=true
  if(f||s)travel((s*Math.cos(yaw)-f*Math.sin(yaw))*dt*2.6,(-s*Math.sin(yaw)-f*Math.cos(yaw))*dt*2.6)
  const track=river&&!manualLook?river.follow(viewIndex,rig):0
  cam.rotation.set(pitch+(river&&!manualLook&&river.dip?river.dip():0),yaw+track,0,'YXZ')
@@ -1293,7 +1403,14 @@ function frame(t){
  }
  if(dirty||inVR()){renderer.render(scene,cam);dirty=false}
 }
-export function move(d){walk=d}
+let padStepped=false
+export function move(d,action='walk'){
+ if(action==='step')return marketStep(d)
+ if(action==='press'){navigator3D?.cancel();padStepped=false}
+ if(action==='end'&&!padStepped)marketStep(d)
+ if(action==='end')d=0
+ walk=d
+}
 export function inVR(){return !!renderer?.xr.isPresenting}
 window.addEventListener('necklace',()=>{if(inVR())xrMenu?.beads()})
 export function exitVR(){return renderer?.xr.getSession()?.end()}
@@ -1305,6 +1422,13 @@ export async function enterVR(){
 }
 export async function show(n,img,next,note,options){
  closeRole();hands?.release(true);tracking?.reset();clearXR();timer.reset();navigator3D?.cancel()
+ // Entering VR from a market link should leave the chosen jar in front
+ // of the visitor. Keep the same room, orientation and route history.
+ if(n===8&&stop===8&&inVR()&&scene&&navigator3D){
+  walk=0;keys.clear();drag=null;rig.rotation.y=yaw
+  setupXR(n,options);dirty=true;return
+ }
+ marketTrail.length=0
  if(!renderer&&img)return
  if(!renderer)init()
  if(n===3)await document.fonts.load('125px Glyph')

@@ -4,7 +4,7 @@ import * as T from './three.module.min.js'
 
 import {design,freeJewel,necklace,palette} from './jewels.js?v=14'
 
-export function createNavigation(rig,{toggleSound,soundOn,action,destination,previous,next,exit,changeView,ride,viewLabel='View'}){
+export function createNavigation(rig,{toggleSound,soundOn,action,destination,previous,next,exit,stepBack,changeView,ride,viewLabel='View'}){
  const root=new T.Group(),bar=new T.Group()
  rig.add(root);root.add(bar)
  bar.position.set(0,-.57,-1.48)
@@ -28,11 +28,14 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
  }
  function add(text,sub,width,fn,gold=false){
   const mesh=tile(text,sub,width,.146,gold)
-  mesh.userData.click=fn
+  mesh.name=text;mesh.userData.click=fn
+  if(stepBack&&fn===stepBack)mesh.userData.stepBack=true
   buttons.push(mesh)
  }
- add(exit?'Exit VR':'← Back','',.244,previous)
+ add(exit?'Exit VR':stepBack?'Previous':'← Back','',.244,previous)
  if(changeView)add(ride?.label||viewLabel,'',ride||viewLabel.length>5 ? .278 : .22,changeView)
+ if(stepBack)add('Step back','',.302,stepBack)
+ const split=buttons.length
  add(action+(action==='Next'?' →':''),action==='Play again'?'':destination,.322,next,true)
  if(toggleSound){
   const title=()=>soundOn()?'Mute':'Music'
@@ -45,8 +48,12 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
   })
   const sound=buttons.at(-1)
  }
- let x=-buttons.reduce((v,b)=>v+b.geometry.parameters.width+.028,-.028)/2
- for(const b of buttons){
+ // Keep the central line of sight clear for low market jars and ground
+ // targets. A pinch at a jar must not hit Next at the same depression angle.
+ const widthOf=group=>group.reduce((v,b)=>v+b.geometry.parameters.width+.028,-.028)
+ let x=stepBack?-.29-widthOf(buttons.slice(0,split)):-widthOf(buttons)/2
+ for(const [i,b] of buttons.entries()){
+  if(stepBack&&i===split)x=.29
   const w=b.geometry.parameters.width
   b.position.x=x+w/2;x+=w+.028
  }
@@ -238,7 +245,7 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
    if(inspection)return
    if(tag)remove(tag)
    tag=tile(text,'',.76,.115,false)
-   tag.position.y=.155
+   tag.position.y=stepBack?-.172:.155
    expires=performance.now()+2800
   },
   dispose(){

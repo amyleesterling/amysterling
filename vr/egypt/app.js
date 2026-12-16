@@ -1,7 +1,7 @@
 import {souvenirs} from './jewels.js?v=14'
 import {music,room,duck,soundEffect,songs,chooseMusic,scoreVolume} from './music.js?v=14'
 import {collect,found,finds,medallion} from './seal.js?v=14'
-import {show,walkPyramid,bakeAction,closeRole,summon,acceptPendant,move,visitTreasure,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=14.1';
+import {show,walkPyramid,bakeAction,closeRole,summon,acceptPendant,move,visitTreasure,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=15';
 import {charactersOn,setCharacters,reduced} from './motion.js?v=14'
 const $=id=>document.getElementById(id), body=document.body
 const icon=(path,size=22,view=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 '+view+' '+view+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
@@ -10,8 +10,8 @@ $('begin').innerHTML='Start journey'+arrow;$('begin').disabled=false
 $('back').innerHTML=icon('M21 12H3M10 5L3 12L10 19')+'Back'
 $('vr').innerHTML=icon('M4 5H20Q22 5 22 8V16Q22 19 19 19H16L13 15Q12 14 11 15L8 19H5Q2 19 2 16V8Q2 5 4 5ZM6 11h2M16 11h2')+'Enter VR'
 $('full').innerHTML=icon('M9 4H4V9M15 4H20V9M9 20H4V15M15 20H20V15')
-$('forward').innerHTML=icon('M5 15L12 8L19 15')
-$('reverse').innerHTML=icon('M5 9L12 16L19 9')
+$('forward').innerHTML=icon('M5 15L12 8L19 15')+'<span>Walk</span>'
+$('reverse').innerHTML=icon('M5 9L12 16L19 9')+'<span>Step back</span>'
 function motionButtons(){
  const on=charactersOn(),word=on?'Pause':'Play'
  const mark=icon(on?'M8 5V19M16 5V19':'M7 4L20 12L7 20Z',18)
@@ -124,6 +124,7 @@ function toggleSound(){
  let src=audio.createBufferSource();src.loop=true;src.buffer=b;ambience=audio.createGain();src.connect(ambience).connect(audio.destination);src.start()}
  if(sound)audio.resume()
  music(audio,sound,index);mixWorld()
+ if(sound&&index===8&&$('tip').textContent===previewHint)setHint(prompts[index])
  return sound
 }
 audioIcon()
@@ -216,7 +217,7 @@ const mapStops=trip.slice(1)
 const trail=[]
 const labels=['Start','Maker Station','Pyramid','Chamber','Sphinx','King','Palace','Nile','Market','Baker','Home','Portrait','Boat ride']
 const names=['','Maker Station','Great Pyramid','King’s Chamber','Great Sphinx','King Menkaure','Royal palace','The Nile','Village market','The baker','Welcome home!','Royal portrait','Nile voyage']
-const prompts=['','Tap the glowing dial or choose Next.','Tap a step or choose Climb the steps.','Tap the granite chest. Explore to find 24 model gifts.','Explore between the paws.','Tap the king or a member of his court.','Tap the floor to walk. Pick up a treasure or turn for the garden.','Explore to find the crocodile!','Tap the ground to walk. Tap a stall item to pick it up.','Tap the bread to go home.','Tap the portal for more VR experiences.','Can you spot the scribe?','Wave in VR or tap a passing boat!']
+const prompts=['','Tap the glowing dial or choose Next.','Tap a step or choose Climb the steps.','Tap the granite chest. Explore to find 24 model gifts.','Explore between the paws.','Tap the king or a member of his court.','Tap the floor to walk. Pick up a treasure or turn for the garden.','Explore to find the crocodile!','Tap the ground to walk. Tap a jar to pick it up.','Tap the bread to go home.','Tap the portal for more VR experiences.','Can you spot the scribe?','Wave in VR or tap a passing boat!']
 const symbols={
  12:'M2 18Q16 24 30 18L26 25H6ZM8 19V11H24V19M5 11H27L23 7H9ZM2 29Q6 26 10 29T18 29T26 29',
  5:'M4 24H28L29 8L22 14L16 5L10 14L3 8ZM5 28H27',
@@ -343,9 +344,13 @@ function previous(){
  if(!n&&inVR())return exitVR()
  return go(n??0,'back')
 }
-function setWalking(on){
+function setWalking(on,n=index){
  body.classList.toggle('walking',on)
  if(!on)move(0)
+ if(n===8){
+  $('walkToggle').textContent=body.classList.contains('noPad')?'Show arrows':'Hide arrows'
+  return
+ }
  $('walkToggle').innerHTML=icon('M13 3a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M5 13l2-5 6-2 3 5 4 1M13 6l-2 7 4 3 1 6M11 13l-2 5-5 3')+(on?'Stop walking':'Walk')
 }
 const help=[
@@ -353,7 +358,7 @@ const help=[
  'Pick up gifts on both tables. Plain room hides the models. Door leads back to the gallery.', 'Pick a place to stand by the Sphinx.',
  'Meet the king, queen and palace guards.', 'Walk, visit the garden or pick a treasure to turn in 3D.',
  'Tap the crocodile, boat and reeds to earn a medal.',
- 'Visit a stall or find the river gate.', 'Find the bread basket on the table. Tap it to return to Maker Station.',
+ 'Tap Step back to retrace a walk. Hold an arrow to keep moving. In VR, pinch or squeeze to pick up a jar. You can also lift it with both open hands and spread them to put it back.', 'Find the bread basket on the table. Tap it to return to Maker Station.',
  'You’re back at Maker Station!', 'Swipe to find the people in the portrait.', 'Tap a passing boat to wave. Next takes you straight to the dock.'
 ]
 function setHint(text){
@@ -399,6 +404,12 @@ $('resetView').insertAdjacentHTML('afterbegin',icon('M3 5V11H9M3 11A9 9 0 1 1 6 
 $('resetView').onclick=()=>{$('places').close();if(index===12)sailCommand('forward');else go(index,'reset')}
 $('walkToggle').onclick=()=>{
  $('places').close()
+ if(index===8){
+  const hide=body.classList.toggle('noPad')
+  $('walkToggle').textContent=hide?'Show arrows':'Hide arrows'
+  setHint(hide?prompts[index]:'Tap to step. Hold an arrow to keep walking.')
+  return
+ }
  if(body.classList.contains('tracking'))$('angles').firstChild.click()
  setWalking(!body.classList.contains('walking'))
  setHint(body.classList.contains('walking')?'Hold an arrow to walk. Drag to turn.':prompts[index])
@@ -438,7 +449,7 @@ window.addEventListener('egypt-path',({detail})=>{
 const shortcuts={
  2:['Steps','Doorway','Junction','Gallery','Top','Look back'],
  7:['Bank','Crocodile','Sail','Reeds','Music','Shore'],
- 8:['Street','Bread','Pottery','Gate'],
+ 8:['Street','Bread','Pottery','Gate','Big jar'],
  9:['Baker','Wheat','Grinding','Ovens'],
  6:['Courtyard','Treasures','Scribe','Garden','Fountains','Senet','Harp','River view','Throne','Vines','Animals'],
  5:['Court','King','Throne','Art study','Queen','Guards','Red guard'],
@@ -448,7 +459,7 @@ const hints={
  2:[null,'Look up at the great stones above the door.','The rising passage was sealed with granite plugs.','See how each layer of stone steps inward.','Look down the gallery or walk on to the chamber.','Look through the open door to the daylight.'],
  7:[null,'Tap the crocodile’s eyes.','Drag to look around the deck. Tap the sail or cargo.','Tap a papyrus stalk or a blue water lily.','Turn on music. Tap the musician to learn about the flute.','Take a break by the river. Tap the ground to stroll.'],
  9:[null,'Spot the grains inside the sack.','Tap the flat stone. How would you make flour?','Count the clay bread molds.'],
- 8:[null,'Tap the loaves to learn how bakers made bread.','Tap a vessel to pick it up. Drag to turn it.','Tap the gate to board your boat.'],
+ 8:[null,'Tap the loaves to learn how bakers made bread.','Tap a vessel to pick it up. Drag to turn it.','Tap the gate to board your boat.','Tap the big jar. Use two fingers to turn it and zoom.'],
  6:[null,'Pick up the collar to make your own necklace.','Tap the scribe or find his two ink wells.','Tap any open path to walk. Drag to look around.','Tap a fountain to learn about the garden.','Count the squares on the game board.','Tap the harp. Can you spot all nine strings?','Look across the Nile for the square sail.',null,'Walk into the shade. Can you pick up the grapes?','Find eight different animals by the pools. Pick one up!'],
  5:[null,'Tap the rows of beads beneath the ceremonial beard.','Tap the throne. Can you find the lions?',null,'Tap the queen or one of her companions.','Find the golden falcon on the guard’s belt.','Compare the guards’ beaded collars.'],
  3:[null,'Pick up a gift. These models show what might have been here.','Tap the linen models or the projected signs above them.','Tap the passage or walk through the door to return to the gallery.','Pick up the bead collar, jewelry or mirror.','Khufu’s room has plain granite walls. Choose Explore to bring back our models.']
@@ -500,7 +511,7 @@ photo.onlostpointercapture=()=>start=null
 window.addEventListener('resize',fit)
 async function go(n,reason='visit'){
  if(busy||n<0||names[n]===undefined)return
- stopReading();busy=true;body.classList.add('changing');chime()
+ stopPress();stopReading();busy=true;body.classList.add('changing');chime()
  try{
  const [img,pins]=pictures[n]||[]
  let ready=Promise.resolve()
@@ -508,7 +519,7 @@ async function go(n,reason='visit'){
  await Promise.all([ready,new Promise(r=>setTimeout(r,270))])
  if(reason==='back')trail.pop()
  else if(reason==='visit'&&index!==n)trail.push(index)
- clearView(false);setWalking(false)
+ clearView(false);body.classList.remove('noPad');setWalking(false,n)
  $('dusk').setAttribute('aria-pressed','false');$('dusk').textContent='Dusk'
  $('views').querySelector('[aria-current]')?.removeAttribute('aria-current')
  const wasPalace=index===6
@@ -517,6 +528,9 @@ async function go(n,reason='visit'){
  $('walkPath').hidden=n!==2
  $('wake').style.transform='scaleX(0)'
  $('views').hidden=n!==4;viewButtons(n);index=n;motionButtons();rewardButtons();body.classList.toggle('home',n===0);body.classList.toggle('walk',!img)
+ body.classList.toggle('market',n===8)
+ $('back').innerHTML=icon('M21 12H3M10 5L3 12L10 19')+(n===8?'Previous':'Back')
+ $('back').title=n===8?'Go to the previous stop':''
  $('walkToggle').hidden=!!img||n===12
  nav.forEach((b,i)=>{
   const here=mapStops[i]===(n===11?5:n)
@@ -549,9 +563,36 @@ async function go(n,reason='visit'){
  }catch(e){console.error(e);note('Unable to load this stop','Check your connection and try again. The 3D rooms need WebGL 2.')}
  finally{body.classList.remove('changing');busy=false}
 }
-for(const [id,d] of [['forward',1],['reverse',-1]]){
- let b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);move(d)};b.onlostpointercapture=()=>move(0)
+// A tap can begin and end between two animation frames. Give it a
+// complete step. Only a held press should keep walking.
+let padPress
+function stopPress(e,tapped=false){
+ const press=padPress
+ if(!press||(e&&e.pointerId!==press.id))return
+ padPress=null;clearTimeout(press.timer)
+ if(tapped&&press.market&&index===8&&!busy)move(press.d,'end')
+ else move(0)
 }
+for(const [id,d] of [['forward',1],['reverse',-1]]){
+ const b=$(id)
+ b.onpointerdown=e=>{
+  if(e.button!==0||busy)return
+  stopPress()
+  b.setPointerCapture(e.pointerId)
+  const press=padPress={id:e.pointerId,d,market:index===8}
+  if(!press.market){move(d);return}
+  move(0,'press')
+  press.timer=setTimeout(()=>{
+   if(padPress===press&&index===8&&!busy)move(d)
+  },180)
+ }
+ b.onpointerup=e=>stopPress(e,true)
+ b.onpointercancel=b.onlostpointercapture=e=>stopPress(e)
+ b.onclick=e=>{if(!e.detail&&index===8&&!busy)move(d,'step')}
+ b.oncontextmenu=e=>e.preventDefault()
+}
+window.addEventListener('blur',()=>stopPress())
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPress()})
 // Comparisons lead to real objects. Related finds may date to a later dynasty.
 const comparisons={
  'King Menkaure':543935,'The royal headcloth':543935,'A royal woman':543899,
@@ -652,17 +693,28 @@ window.addEventListener('necklace',()=>beads())
 window.addEventListener('egypt-keepsake',rewardButtons)
 rewardButtons()
 const params=new URLSearchParams(location.search)
+const previewHint='Tap the speaker to hear First Light at the Market.'
+// The guide recording is opt-in. Normal visits keep the seven-track score.
+// The short link never enables audio without a visitor's gesture.
+if(params.get('score')==='first-light'){
+ const key='first-light'
+ songs[key]='First Light at the Market'
+ $('musicChoice').add(new Option(songs[key],key))
+ $('musicChoice').value=key
+ chooseMusic(key)
+}
 if(params.get('stop')==='beads')beads()
 if(params.get('stop')==='treasures'||params.has('treasure')&&!params.has('stop'))inspectTreasure(params.get('treasure'))
 else if(params.get('stop')==='workshop')museum(null,true)
 else if(params.get('stop')==='artifacts'||params.has('artifact'))museum(Number(params.get('artifact')))
-const landing={station:1,home:10,pyramid:2,boat:12,chamber:3,sphinx:4,market:8,baker:9,palace:6,king:5,nile:7}[new URLSearchParams(location.search).get('stop')]
+const landing={station:1,home:10,pyramid:2,boat:12,chamber:3,sphinx:4,market:8,baker:9,palace:6,king:5,nile:7}[params.get('stop')]
 if(Number.isInteger(landing))go(landing).then(()=>{
- if(params.get('preview')==='1'){document.head.insertAdjacentHTML('beforeend','<style>header,#hud,#restore,#intro,#copy,#sail{visibility:hidden!important}</style>');}
+ if(landing===8&&$('musicChoice').value==='first-light'&&!sound)setHint(previewHint)
+ if(params.get('preview')==='1'){document.head.insertAdjacentHTML('beforeend','<style>header,#hud,#restore,#intro,#copy,#sail,#pad{visibility:hidden!important}</style>');}
  if(params.has('treasure'))inspectTreasure(params.get('treasure'))
  if(shortcuts[landing]){
-  const view=new URLSearchParams(location.search).get('view')
-  const i=shortcuts[landing].findIndex(k=>k.toLowerCase()===view)
+  const view=params.get('view')
+  const i=shortcuts[landing].findIndex(k=>k.toLowerCase()===(landing===8&&view==='jar'?'big jar':view))
   if(i>0)$('angles').children[i].click()
  }
  if(landing===4){
