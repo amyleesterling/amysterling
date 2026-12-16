@@ -1,17 +1,20 @@
-import {drink} from './marsh.js?v=atlas1';
-import {investigate} from './lagoon.js?v=zoo1';
-import {glance} from './browsing.js?v=atlas1';
-import {curiosity} from './peek.js?v=atlas1';
+import {scoop} from './bill.js?v=zoo3';
+import {clawDisplay} from './fan.js?v=zoo3';
+import {bugle} from './bugle.js?v=zoo3';
+import {drink} from './marsh.js?v=zoo3';
+import {investigate} from './lagoon.js?v=zoo3';
+import {glance} from './browsing.js?v=zoo3';
+import {curiosity} from './peek.js?v=zoo3';
 import {swing} from './timber.js?v=scale1';
 import {perch} from './perch.js';
-import {riverside} from './riverside.js?v=atlas1';
+import {riverside} from './riverside.js?v=zoo3';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
 
 const {sin,cos,max}=Math;
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
 const pulse=(t,width=1)=>ease(t/(width*.28))*ease((width-t)/(width*.33));
-const periods=[9,8,14,12,8,20,16,24,9.5,24,24,15,13,12.5,12.5,13.5,7.5,10];
+const periods=[9,8,14,12,8,20,16,24,9.5,24,24,15,13,20,12.5,13.5,7.5,10];
 const cues=[
  'Watch the little crest bow and wait for a reply.',
  'Who spots the dragonfly first?',
@@ -20,16 +23,16 @@ const cues=[
  'Watch Pip fold his wings and Sorrel leap over the clearing.',
  'Watch the little swimmers trade splashes.',
  'Watch the tail club. Can the calves copy that swing?',
- 'Watch the little ones splash. Who lifts a dripping bill first?',
+ 'Listen for the long crest call. Which little one answers first?',
  'Watch for a dragonfly landing on those long fingers.',
  'Which little beak peeks around the tree first?',
  'Watch a visitor race in for a playful headbutt.',
  'Watch the calf study you and check back with Mom.',
  'Look for a new face in each nest.',
- 'Watch the little one copy those long arms.',
+ 'Watch the parent fan out its claws. Can the little one copy that?',
  'Watch the youngster try a dip and shake off the water.',
  'Count the little sails as the big one turns toward you.',
- 'Watch for a flash of striped tails as the insect turns.',
+ 'Can you count the six little striped tails?',
  'Watch the youngster copy the dive and bank.'
 ];
 export function familyLife(scene,i){
@@ -45,6 +48,7 @@ export function familyLife(scene,i){
  if(insect&&i===16)insectTarget.scale.setScalar(.44);
  const axis=new T.Vector3(),q=new T.Quaternion(),basis=new T.Quaternion(),point=new T.Vector3();
  const saved=[],voices=[];
+ const calls=i===7?bugle(cast):null;
  let start,called=-Infinity,previous=-Infinity;
  scene.lead=cast[1];scene.hint=cues[i];scene.voices=voices;
  for(const method of ['arrive','settle']){
@@ -54,6 +58,8 @@ export function familyLife(scene,i){
  scene.chirp=t=>{if(t-called>1.6)called=t};
  const players=cast.map((actor,j)=>{
    const kid=actor.userData.young??(j>0&&j!==4);
+   const display=i===13?clawDisplay(actor,cast[kid?0:1],kid):null;
+   const forage=i===14?scoop(actor,kid):null;
    const look=i===11?glance(actor,cast[kid?0:1],kid):null;
    const bones={};
    actor.traverse(b=>{if(b.isBone)bones[b.name]={bone:b,rest:new T.Quaternion(),used:false}});
@@ -76,13 +82,13 @@ export function familyLife(scene,i){
      const cycle=age%periods[i],n=j-1;
      const delay=kid?.17+.22*(n%4):1.18;
      const reply=t-called-delay;
-     const listen=pulse(reply,2.1)*(i===15&&!kid?.43:i===11&&!kid?.16:1);
+     const listen=i===7&&!kid?0:pulse(reply,2.1)*(i===15&&!kid?.43:i===11&&!kid?.16:1);
      const chirping=t-called<3.6;
      const beat=cycle-delay;
      const a=pulse(beat,1.35),b=pulse(beat-2.5,1.6);
      // Look across at a moving playmate, not a fixed point on the stage.
      // sin(bearing) lets a head return smoothly as the target passes behind.
-     if(j===0&&i>=5&&i!==7&&i!==10&&i!==11&&i!==15&&i!==17){
+     if(j===0&&i>=5&&i!==7&&i!==10&&i!==11&&i!==13&&i!==15&&i!==17){
        const partner=cast[2]?.userData.young&&i!==12?cast[2]:cast[1];
        cast[1].getWorldPosition(point);
        if(partner!==cast[1])point.lerp(partner.getWorldPosition(axis),.5+.5*sin(age*.88));
@@ -112,9 +118,7 @@ export function familyLife(scene,i){
          }
          case 7:{
            if(!ford.active||actor!==ford.lead)drink(age,j,kid,turn);
-           note=kid?9.43+.375*j:j===0?11.06:13.11;
-           const song=pulse(cycle-note+.17,2.04);
-           pitch=-.29*song;roll=.08*song*sin(8*beat);break;
+           calls(j,age,turn,voices,previous-t+age,t-called,ford.active);note=Infinity;break;
          }
          case 8:{
            const hold=ford.active?0:perchGame.reach(age,turn,kid);
@@ -153,33 +157,33 @@ export function familyLife(scene,i){
            yaw=kid?.27*sin(clock*.56):.3*sin(.39*age);
            note=j===0?10:j>=2&&(j-2)%7===0?2.3+nest*2.1:Infinity;break;
          }
-         case 13:{
-           const reach=pulse(cycle-(kid?7.86:6.25),3.2);
-           lift=.68*reach;pitch=-.29*reach;roll=.16*reach;note=kid?8.6:7;break;
-         }
-         case 14:{
-           const dip=cycle-(kid?8.75:7);
-           const down=pulse(dip,2.11);
-           if(!ford.active){
-             // Hinge at the hip as well as curving the neck, so the
-             // tip of the bill can actually meet the surface.
-             const lean=(kid?.266:.464)*down;
-             turn('Pelvis',lean,0,0);
-             turn('Tail',-.81*lean,0,0);
-             for(const side of ['L','R']){
-               turn('Hind'+side+'Thigh',-lean,0,0);
-               turn(side+'Arm',-.83*lean,0,0);
-             }
-           }
-           pitch=(kid?.98:1.04)*down;roll=.23*sin(19*dip)*pulse(dip-1.73,1.26);
-           note=kid?10.6:8.85;break;
-         }
+         case 13: note=kid?7.42:4.02;break;
+         case 14: note=kid?(age%25<12.5?11.83:9.66):9.73;break;
          case 15:
            if(kid){pitch=.31*b-.21*a;tail=.19*sin(2*beat)*b}
            else if(eye)investigate(age,actor,eye,point,turn);
            break;
-         case 16: tail=.39*sin(5*beat)*a;pitch=-.3*b;roll=.19*a;break;
-         case 17: lift=.22*pulse(beat-2,2);yaw=.21*sin(age*.84-j*.68);pitch=.14*b;note+=2;break;
+         case 16:{
+           const dart=pulse((age+4.5-.16*(j%3))%4.5-3.01,1.45);
+           pitch=-.28*b+.31*dart;roll=.19*a+.13*dart*(j%2?1:-1);
+           tail=.33*sin(5*beat)*a+.15*dart;
+           if(!chirping&&j>2)note=Infinity;
+           break;
+         }
+         case 17:{
+           lift=.22*pulse(beat-2,2);yaw=.21*sin(age*.84-j*.68);pitch=.14*b;note+=2;
+           if(ford.active&&actor===ford.lead){
+             const fold=ease((age-3.02)/1.19);
+             const flare=pulse(age-2.37,1.04);
+             lift=0;
+             for(const arm of [-1,1]){
+               const side=arm>0?'R':'L';
+               turn(side+'Wing',0,arm*.77*fold,arm*(.42*flare-.16*fold));
+               turn(side+'WingTip',0,arm*.52*fold,0);
+             }
+           }
+           break;
+         }
        }
        roll+=.044*sin(clock)+.047*pulse((age+j*.59)%3,.55);
        pitch+=.041*cos(clock*.74);
@@ -214,11 +218,13 @@ export function familyLife(scene,i){
      turn('Neck',pitch*.33,yaw*.35,0);
      turn('UpperNeck',pitch*.32,yaw*.33,roll*.29);
      turn('Skull',pitch*.35,yaw*.32,roll*.71);
+     if(forage&&!ford.active)forage(age,turn);
      if(look&&!ford.active)look(age,eye,turn,listen);
+     if(display&&!ford.active)display(age,turn,listen);
      turn('Tail',0,tail*.65,0);
      turn('TailTip',0,tail*.55,0);
      const when=chirping?called+delay+.47:t-cycle+note;
-     if(previous<when&&when<=t&&t-when<.55&&(!chirping||j<4)){
+     if(i!==7&&previous<when&&when<=t&&t-when<.55&&(!chirping||j<4)){
        const pos=(bones.Skull?.bone??actor).getWorldPosition(new T.Vector3());
        voices.push({pos,pitch:kid?1.74+.17*(j%3):.91});
      }

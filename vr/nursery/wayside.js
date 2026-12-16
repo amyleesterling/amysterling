@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {group,texture,batch} from '../cretaceous/field.js';
-import {route,stopZ} from './route.js?v=atlas1';
-import {grade,lane,heading,bridgeZ,bridgeX} from './road.js?v=atlas1';
-import {water} from './currents.js?v=zoo1';
-import {habitat} from './reserve.js?v=zoo1';
+import {pullouts,roadZ} from './route.js?v=zoo3';
+import {grade,lane,heading,bridgeZ,bridgeX} from './road.js?v=zoo3';
+import {water} from './currents.js?v=zoo3';
+import {habitat} from './reserve.js?v=zoo3';
 
 function lumber(){
  let seed=43197;
@@ -31,17 +31,18 @@ function lumber(){
 function signAtlas(stops){
  const w=512,h=149;
  const map=texture(w*3,h*6,c=>{
-   route.forEach((id,n)=>{
+   pullouts.forEach((ids,n)=>{
+     const id=ids[0],pair=ids.length>1;
      c.save();c.translate((n%3)*w,Math.floor(n/3)*h);
      c.fillStyle='#123d35';c.fillRect(0,0,w,h);
      c.strokeStyle='#cbab63';c.lineWidth=3;c.strokeRect(8,8,w-16,h-16);
      c.font='bold 53px Georgia';c.fillStyle='#ffe1a0';
      c.fillText(String(n+1).padStart(2,'0'),25,92,69);
      c.fillRect(104,32,2,85);
-     c.fillStyle='#fff8e0';c.font='bold 36px Georgia';
-     c.fillText(stops[id].title,125,71,348);
+     c.fillStyle='#fff8e0';c.font=pair?'bold 31px Georgia':'bold 36px Georgia';
+     ids.forEach((guest,j)=>c.fillText(stops[guest].title,125,pair?49+34*j:71,348));
      c.fillStyle='#edd38a';c.font='600 20px sans-serif';
-     c.fillText(habitat(id).name.toUpperCase(),126,107,295);
+     c.fillText(habitat(id).name.toUpperCase(),126,pair?115:107,295);
      c.beginPath();c.moveTo(456,89);c.lineTo(478,100);c.lineTo(456,110);c.fill();
      for(const x of [18,494])for(const y of [20,129]){
        c.fillStyle='#b29763';c.beginPath();c.arc(x,y,4,0,Math.PI*2);c.fill();
@@ -78,19 +79,19 @@ export function wayside(parent,stops){
  const channel=group(parent);
  const pool=water(parent,channel,-2,[]);
  const face=signAtlas(stops);
- const boards=route.map((id,j)=>{
-   const z=stopZ(j)+3.9,x=lane(z)-2.61;
+ const boards=pullouts.map(([id],j)=>{
+   const z=roadZ(id)+3.9,x=lane(z)-2.61;
    const root=group(parent,x,grade(z),z);
    root.name='Marker '+(j+1);
    root.rotation.y=heading(z)*.47+.53;
-   const sign=new T.PlaneGeometry(1.99,.579);
+   const sign=new T.PlaneGeometry(2.15,.68);
    const uv=sign.attributes.uv;
    for(let k=0;k<uv.count;k++){
      uv.setXY(k,(uv.getX(k)+j%3)/3,(uv.getY(k)+5-Math.floor(j/3))/6);
    }
    const front=new T.Mesh(sign,face);
    front.position.set(0,1.395,.106);root.add(front);
-   batch(root,box,wood,[[0,1.395,0,[2.085,.68,.197],0,'#e0d1b8'],
+   batch(root,box,wood,[[0,1.395,0,[2.23,.743,.197],0,'#e0d1b8'],
      [-.692,.62,-.107,[.156,1.856,.16],0,'#938379'],[.692,.62,-.107,[.156,1.856,.16],0,'#938379']],true);
    return root;
  });

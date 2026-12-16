@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {steps} from './steps.js?v=atlas1';
-import {floor} from './riverbed.js?v=atlas1';
+import {steps} from './steps.js?v=zoo3';
+import {floor} from './riverbed.js?v=zoo3';
 import {smooth,V} from '../cretaceous/field.js';
 
 export const pondId=key=>({stego:5,para:7,deino:14})[key];

@@ -1,5 +1,5 @@
-import {grounds,sideTrips,titans,lengths,habitat,stationNumber,artwork,renderPark,styles,mapStyle} from './reserve.js?v=families1';
-import {slot,sameStop} from './itinerary.js?v=families1';
+import {grounds,sideTrips,titans,lengths,habitat,stationNumber,artwork,renderPark,styles,mapStyle} from './reserve.js?v=zoo3';
+import {slot,sameStop} from './itinerary.js?v=zoo3';
 
 const icon=id=>'<i class="plate'+(id>=18?' giant':'')+'" style="--column:'+id%3+';--row:'+Math.floor(id%18/3)+'" aria-hidden="true"></i>';
 const motifs={

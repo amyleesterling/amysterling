@@ -1,6 +1,6 @@
-import {drawPark,mapPick,artwork} from './reserve.js?v=zoo1';
+import {drawPark,mapPick,artwork} from './reserve.js?v=zoo3';
 import * as T from 'three';
-import {drawRecord} from './fieldguide.js?v=zoo1';
+import {drawRecord} from './fieldguide.js?v=zoo3';
 
 // Coordinates shared by the printed labels, the raycaster and the dwell bar.
 // At 1.5 m each action is at least 23 x 17 cm. Even while loading the

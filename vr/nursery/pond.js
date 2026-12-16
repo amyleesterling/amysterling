@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {metres,water} from './currents.js?v=zoo1';
-import {sedges} from './sedges.js?v=zoo1';
-import {spray} from './spill.js?v=zoo1';
-import {line,depth} from './basin.js?v=atlas1';
-import {floor} from './riverbed.js?v=atlas1';
+import {metres,water} from './currents.js?v=zoo3';
+import {sedges} from './sedges.js?v=zoo3';
+import {spray} from './spill.js?v=zoo3';
+import {line,depth} from './basin.js?v=zoo3';
+import {floor} from './riverbed.js?v=zoo3';
 
 // Contact events are evaluated after the final neck and foot pose, including
 // chirp gestures. Each footprint stays in world space after the foot lifts.
@@ -14,7 +14,10 @@ export function pond(root,id){
  for(const a of actors){
    const kid=a.userData.young;
    if(!kid&&id===7)heads.push(drops.track(a,[0,.224,-.044]));
-   if(!kid&&id===14)heads.push(drops.track(a,[0,.295,-.039]));
+   if(id===14){
+     const jaw=a.getObjectByName('Jaw');
+     if(jaw)heads.push(drops.track(a,jaw.userData.contact,'Jaw',kid?.43:.79));
+   }
    const gate={last:-10};
    const h=a.children[0].scale.y*root.scale.y;
    for(const side of ['L','R']){

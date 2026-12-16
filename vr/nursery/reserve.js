@@ -1,4 +1,4 @@
-import {route,badgeNo,together,slot} from './itinerary.js?v=families1';
+import {route,badgeNo,together,slot} from './itinerary.js?v=zoo3';
 
 // One illustrated zoo property. All positions refer to the same 1500 × 1000
 // survey, including the points a visitor can select with a headset controller.

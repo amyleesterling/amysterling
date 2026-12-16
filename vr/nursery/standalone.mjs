@@ -25,6 +25,7 @@ const budgets={argentino:13300,patago:13500,dread:10500,amber:25700,cobalt:25600
 for(const [name,budget] of Object.entries(budgets)){
  if(process.argv.length>3&&!process.argv.slice(3).includes(name))continue;
  const rig=!!irises[name],adult=name==='amber'||name==='cobalt';
+ const bill=name==='deino'||name==='deinokid';
  const path=name==='field_fern'?join(assets,'../../cretaceous/assets/fern.glb'):join(assets,rig?'rigs':'',name+'.glb');
  const doc=await io.read(path);
  const root=doc.getRoot(),bones=root.listSkins()[0]?.listJoints().map(n=>n.getName());
@@ -63,6 +64,9 @@ for(const [name,budget] of Object.entries(budgets)){
      const eyes=irises[name];
      if([0,5].some(k=>Math.hypot(x-eyes[k],y-eyes[k+1],z-eyes[k+2])<.041))locks[i]=1;
      if(y<.004||lip?.[i]>.05)locks[i]=1;
+     // The surface of the bill is cut along the same measured lip
+     // crease in both LODs. Keep its original vertices and UV islands.
+     if(bill&&z>.66&&y>.725)locks[i]=1;
      if(adult){
        const key=x+','+y+','+z,prev=edges.get(key);
        if(prev!==undefined&&Math.abs(a[prev*features+5+jaw]-a[off+5+jaw])>.00001){
@@ -70,8 +74,11 @@ for(const [name,budget] of Object.entries(budgets)){
        }else edges.set(key,i);
      }
    }
+   // Collapsing through UV seams paints stripes across the feathers
+   // of the two Deinocheirus models, especially on the face.
    const [next]=simplify.simplifyWithAttributes(indices,p,3,a,features,weights,locks,
-     Math.min(indices.length,budget*3),rig?.032:.065,['Permissive','RegularizeLight']);
+     Math.min(indices.length,budget*3),bill?.008:rig?.032:.065,
+     bill?['RegularizeLight']:['Permissive','RegularizeLight']);
    if(prim.listTargets().length)throw Error('Morph targets require separate remapping for '+name);
    const [remap,size]=simplify.compactMesh(next);
    if(!size)throw Error('Empty mesh '+name);
@@ -79,7 +86,9 @@ for(const [name,budget] of Object.entries(budgets)){
    for(const attr of prim.listAttributes()){
      const array=attr.getArray(),width=attr.getElementSize();
      const out=new array.constructor(size*width);
-     for(let i=0;i<count;i++)if(remap[i]!==0xffffffff){
+     // compactMesh omits dropped trailing vertices. Reading past its
+     // remap would write the last source vertex into output vertex zero.
+     for(let i=0;i<remap.length;i++)if(remap[i]!==0xffffffff){
        out.set(array.subarray(i*width,(i+1)*width),remap[i]*width);
      }
      attr.setArray(out);

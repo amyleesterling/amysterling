@@ -1,6 +1,7 @@
+import {href,flag} from './links.js?v=zoo3';
 import {locality} from './habitats.js?v=atlas1';
-import {record} from './records.js?v=ruler1';
-import {slot} from './route.js?v=atlas1';
+import {record} from './records.js?v=zoo3';
+import {badgeNo} from './route.js?v=zoo3';
 
 export function fieldGuide(link,current){
  const card=document.querySelector('#field-card');
@@ -10,7 +11,7 @@ export function fieldGuide(link,current){
  function write({id,spec,approaching}){
    const data=record(id,spec);
    const {title,place,date,period,diet,movement,fossil,age}=data;
-   const n=String(slot(id)+1).padStart(2,'0');
+   const n=badgeNo(id);
    text('small',approaching?'Approaching stop '+n:'Stop '+n+'   ·   '+place);
    if(shown===id)return;
    shown=id;
@@ -20,7 +21,7 @@ export function fieldGuide(link,current){
    const site=locality(id);
    text('.find',site.place+' · '+site.formation);
    text('.diet',diet);text('.movement',movement);text('.fossil',fossil);
-   card.querySelector('a').href='guide.html?stop='+(slot(id)+1);
+   card.querySelector('a').href='guide.html'+href(id);
    card.querySelector('.scan').style.backgroundPosition=(id%3)*50+'% '+Math.floor(id/3)*20+'%';
    card.style.setProperty('--fossil-age',((201-age)/135)*100+'%');
    card.scrollTop=0;
@@ -35,6 +36,7 @@ export function fieldGuide(link,current){
  }
  function open(){
    write(current());
+   flag('guide',true);
    card.show();card.scrollTop=0;
    link.setAttribute('aria-expanded','true');
    card.querySelector('button').focus({preventScroll:true});
@@ -48,6 +50,7 @@ export function fieldGuide(link,current){
    if(card.open)card.close();else open();
  });
  card.addEventListener('close',()=>{
+   if(!card.open)flag('guide',false);
    link.setAttribute('aria-expanded','false');
    if(document.activeElement===document.body)link.focus({preventScroll:true});
  });
@@ -56,7 +59,7 @@ export function fieldGuide(link,current){
      e.preventDefault();e.stopPropagation();card.close();
    }
  });
- return {dismiss:()=>card.close(),refresh(){if(card.open)write(current())}};
+ return {open,dismiss:()=>card.close(),refresh(){if(card.open)write(current())}};
 }
 
 // The headset has no HTML overlay. Draw the same record on a stationary

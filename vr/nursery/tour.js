@@ -1,9 +1,10 @@
-import {record} from './records.js?v=chart1';
-import {route} from './route.js?v=atlas1';
+import {address,href,flag,requestedId} from './links.js?v=zoo3';
+import {record} from './records.js?v=zoo3';
+import {route,pullouts,badgeNo,slot} from './route.js?v=zoo3';
 import * as T from 'three';
 import {offerVR} from '../enter.js';
 const $=s=>document.querySelector(s);
-import {additions} from './floodplain.js?v=atlas1';
+import {additions} from './floodplain.js?v=zoo3';
 const stops=[
  ['crest','China','Corythoraptor','One chick is still wearing its eggshell. Can you find the tiny crest on the other one?',
  'A tall hollow crest survives on a skull from southern China. Related dinosaurs have been found brooding eggs. The blue feathers and this family scene are imagined.','A blue crested dinosaur beside two chicks and a nest of eggs'],
@@ -45,26 +46,27 @@ function compare(){
    profiles.style.setProperty('--second',sizes[1]);
  }
  window.speechSynthesis?.cancel();
- chart.showModal();chart.scrollTop=0;
+ chart.showModal();chart.scrollTop=0;flag("compare",true);
 }
+chart.addEventListener('close',()=>flag('compare',false));
 chart.addEventListener('click',e=>{
  const r=chart.getBoundingClientRect();
  if(e.target===chart&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))chart.close();
 });
 let index=0,refresh=()=>{};
-function show(i){
+function show(i,push=true){
  index=(i+stops.length)%stops.length;
  const [pic,place,title,prompt,note,alt]=stops[route[index]];
  window.speechSynthesis?.cancel();
  $('details').open=false;
- $('small').textContent='Little Giants  ·  '+String(index+1).padStart(2,'0')+' / '+stops.length+'  ·  '+place;
+ $('small').textContent='Baby Dinosaur Zoo  ·  '+badgeNo(route[index])+' / '+pullouts.length+'  ·  '+place;
  const guide=record(route[index],{title,place});
  $('h1').textContent=title;$('p').textContent=prompt;
  const detail=$('details div');
  const size=guide.length?'Fossils suggest a body length of about '+guide.length+'.':'';
  detail.textContent=[guide.period+' · '+guide.date+'.',size,guide.diet,guide.movement,guide.fossil].filter(Boolean).join(' ');
  const ref=document.createElement('a');ref.href=guide.link;
- ref.textContent=[0,8].includes(guide.id)?'Read the fossil study':'Natural History Museum';
+ ref.textContent=guide.link!==guide.museum?'Read the study':'Natural History Museum';
  ref.target='_blank';ref.rel='noopener';detail.append(' ',ref);
  if(guide.museum&&guide.museum!==guide.link){
    const museum=ref.cloneNode();museum.href=guide.museum;museum.textContent='Natural History Museum';
@@ -76,12 +78,17 @@ function show(i){
    compareLink.textContent='Compare lengths';compareLink.onclick=compare;
    detail.append(' · ',compareLink);
  }
- $('header a').href='./?stop='+(index+1);
- $('img').src=pic+(route[index]>=5?'.webp':'.png?v=2');$('img').alt=alt;$('#next').textContent=index===stops.length-1?'Start again ↻':'Next family →';
+ $('header a').href='./'+href(route[index]);
+ address(route[index],title+' · Field guide','',push);
+ $('figure > img').src=pic+(route[index]>=5?'.webp':'.png?v=2');$('figure > img').alt=alt;$('#next').textContent=index===stops.length-1?'Start again ↻':'Next family →';
  refresh();
 }
-const start=Number(new URLSearchParams(location.search).get('stop'));
-show(Number.isInteger(start)&&start>0&&start<=stops.length?start-1:0);
+function current(){return slot(requestedId(new URLSearchParams(location.search)))}
+show(current(),false);
+addEventListener('popstate',()=>{
+ if(chart.open)chart.close();
+ show(current(),false);
+});
 if(giants.has(route[index])&&new URLSearchParams(location.search).get('compare')==='1')compare();
 $('#back').onclick=()=>show(index-1);$('#next').onclick=()=>show(index+1);
 addEventListener('keydown',e=>{if(chart.open)return;if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)});
@@ -107,9 +114,9 @@ if(navigator.xr){
  panel.position.set(0,0,-2.7);scene.add(panel);
  refresh=async()=>{
    const id=index;
-   await $('img').decode().catch(()=>{});
-   if(index!==id||!$('img').naturalWidth)return;
-   ctx.fillStyle='#112b28';ctx.fillRect(0,0,1920,1400);const width=Math.min(1920,1080*$('img').naturalWidth/$('img').naturalHeight);ctx.drawImage($('img'),(1920-width)/2,0,width,1080);
+   await $('figure > img').decode().catch(()=>{});
+   if(index!==id||!$('figure > img').naturalWidth)return;
+   ctx.fillStyle='#112b28';ctx.fillRect(0,0,1920,1400);const width=Math.min(1920,1080*$('figure > img').naturalWidth/$('figure > img').naturalHeight);ctx.drawImage($('figure > img'),(1920-width)/2,0,width,1080);
    const family=stops[route[id]],length=record(route[id],{title:family[2],place:family[1]}).length;
    ctx.fillStyle='#ffedbc';ctx.font='66px Georgia';ctx.fillText(family[2]+'   ·   '+family[1],64,1164,1300);
    ctx.textAlign='right';ctx.font='bold 41px sans-serif';ctx.fillStyle='#93eadd';

@@ -1,7 +1,7 @@
-// In a desktop browser console on /vr/nursery/ run await import('./check_families.js?v=zoo1').
+// In a desktop browser console on /vr/nursery/ run await import('./check_families.js?v=zoo3').
 // Exercise the actual rigs without adding the test actors to the visible tour.
-import {build,stops} from './families.js?v=zoo1';
-import {route} from './route.js?v=atlas1';
+import {build,stops} from './families.js?v=zoo3';
+import {route} from './route.js?v=zoo3';
 import {Vector3} from 'three';
 
 const eye=new Vector3();

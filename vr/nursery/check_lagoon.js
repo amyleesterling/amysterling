@@ -1,13 +1,13 @@
-import {lane} from './road.js?v=atlas1';
-import {floor} from './riverbed.js?v=atlas1';
+import {lane} from './road.js?v=zoo3';
+import {floor} from './riverbed.js?v=zoo3';
 // Sample two circuits of the real family with the camera in the Jeep.
 // The adult should turn, pause and lean close without slipping or
 // swimming through the young. Ripples originate where each foot lands.
 import {Vector3} from 'three';
-import {build,stops} from './families.js?v=zoo1';
-import {seatHeight} from './seating.js?v=zoo1';
-import {roadZ} from './route.js?v=atlas1';
-import {largeGlade} from './clearing.js?v=zoo1';
+import {build,stops} from './families.js?v=zoo3';
+import {seatHeight} from './seating.js?v=zoo3';
+import {roadZ} from './route.js?v=zoo3';
+import {largeGlade} from './clearing.js?v=zoo3';
 
 const assert=(ok,s)=>{if(!ok)throw Error(s)};
 const scene=await build(15),{root}=scene,eye=new Vector3(0,seatHeight,roadZ(15));

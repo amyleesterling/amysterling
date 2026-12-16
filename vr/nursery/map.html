@@ -5,8 +5,8 @@
 <meta name="description" content="Explore the Baby Dinosaur Zoo map. Choose a habitat, meet its residents and ride the Jeep through the park.">
 <link rel="icon" type="image/svg+xml" href="assets/brand/hatch.svg">
 <title>Zoo map · Baby Dinosaur Zoo</title>
-<link rel="stylesheet" href="ride.css?v=zoo1">
-<link rel="stylesheet" href="atlas.css?v=families1">
+<link rel="stylesheet" href="ride.css?v=zoo3">
+<link rel="stylesheet" href="atlas.css?v=zoo3">
 
 <style>
  body{min-height:100dvh;background:radial-gradient(ellipse at 53% 33%,#497057,#0d2a28)}
@@ -16,9 +16,9 @@
 <noscript><a style="color:ivory" href="guide.html">Illustrated field guide</a></noscript>
 <dialog id="stops"></dialog>
 <script type="module">
- import {atlas} from './atlas.js?v=families1';
- import {stops} from './directory.js?v=zoo1';
- import {slot} from './itinerary.js?v=families1';
+ import {atlas} from './atlas.js?v=zoo3';
+ import {stops} from './directory.js?v=zoo3';
+ import {href} from './links.js?v=zoo3';
  const dialog=document.querySelector('dialog');
  const query=new URLSearchParams(location.search);
  let active=true;
@@ -26,7 +26,7 @@
    active=false;
    location.assign('./'+suffix);
  }
- const open=atlas(dialog,stops,id=>visit('?stop='+(slot(id)+1)),{
+ const open=atlas(dialog,stops,id=>visit(href(id)),{
    standalone:true
  });
  dialog.addEventListener('close',()=>{if(active)visit('')});

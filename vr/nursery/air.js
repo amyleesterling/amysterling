@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {slot,stopZ,inletZ} from './route.js?v=atlas1';
+import {slot,stopZ,inletZ} from './route.js?v=zoo3';
 import {dragonfly} from './darner.js';
 import {V,texture,halo,rand} from '../cretaceous/field.js';
 

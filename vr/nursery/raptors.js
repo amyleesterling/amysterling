@@ -2,8 +2,8 @@ import * as T from 'three';
 import {group,shadow} from '../cretaceous/field.js';
 import {plumage} from './plumage.js?v=zoo1';
 import {footwork} from './footwork.js?v=roar1';
-import {steps} from './steps.js?v=atlas1';
-import {remember} from './riverside.js?v=atlas1';
+import {steps} from './steps.js?v=zoo3';
+import {remember} from './riverside.js?v=zoo3';
 
 // The Blender clips are in standing heights. The actor travels in metres.
 // Each chick has its own rhythm. Sorrel bounds across the clearing once
@@ -64,6 +64,8 @@ export async function raptors(root,load){
    if(!mother)plumage(scene,name);
    const clip=animations[0],mixer=new T.AnimationMixer(scene);
    mixer.clipAction(clip).play();
+   // Capture a tucked pose for the riverside walker before its first tick.
+   mixer.setTime(clip.tracks[0].times[0]);
    const bone=scene.getObjectByName('Pelvis'),height=bone.position.y;
    const contact=shadow(actor,0,.006,0,h*.93,h*1.16,.6);
    return t=>{

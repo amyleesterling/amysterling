@@ -1,12 +1,13 @@
+import {reedCalls} from './crestsound.js?v=zoo3';
 import {impacts} from './impacts.js?v=atlas1';
 import {canopyCalls} from './canopy.js';
-import {additions} from './floodplain.js?v=atlas1';
+import {additions} from './floodplain.js?v=zoo3';
 import {surf} from './surf.js?v=roar1';
 import * as T from 'three';
 
 // All sources, including the imagined animal calls, are generated locally.
 export function soundscape(){
- let prev=null,song,foley,rolling,motor,rpm=0;
+ let prev=null,song,foley,crests,rolling,motor,rpm=0;
  let ctx,master,forest,coast,atSea=false,river,canopy,next=0,trill=0,visible=true,enabled=false;
  const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
  function source(x,y,z,reach,pan='HRTF'){
@@ -54,6 +55,7 @@ export function soundscape(){
    const idle=ctx.createGain();idle.gain.value=.056;
    motor.connect(idle).connect(rolling);motor.start();
    song=canopyCalls(ctx,source);
+   crests=reedCalls(ctx,forest,source);
    foley=impacts(ctx);
    // Diffuse stereo foliage continues even far from the bank.
    for(const side of [-1,1]){
@@ -66,6 +68,7 @@ export function soundscape(){
    bed(canopy,980,.64,.081,.16);bed(canopy,4800,.91,.038,.51);
  }
  function call(z,i,voice){
+   if(voice?.crest)return crests.call(voice);
    const p=voice?source(voice.pos.x,voice.pos.y,voice.pos.z,6,voice.sound==='patter'?'equalpower':'HRTF'):
      source((Math.random()>.5?1:-1)*(7+Math.random()*8),1.7,z-9+Math.random()*16,5);
    if(voice?.sound)return foley(voice.sound,p,voice.rate);
@@ -124,6 +127,7 @@ export function soundscape(){
          bird.onended=()=>p.disconnect();
        }
      }
+     crests.background(index,beach);
      if(voices)for(const voice of voices)call(z,index,voice);
      prev=cycle;
      coast(beach);
@@ -131,10 +135,10 @@ export function soundscape(){
        atSea=!!beach;forest.gain.setTargetAtTime(atSea?0:1,ctx.currentTime,.08);
      }
      if(beach)return;
-   song(position);
+     song(position);
      river.setPosition(bank(z)+1,.1,z-1.7);canopy.setPosition(-3.8,4,z+1);
      if(ctx.currentTime>=trill){chorus(z);trill=ctx.currentTime+2.4+Math.random()*3.73}
-     if(ctx.currentTime>=next){call(z,index);next=ctx.currentTime+(index===7?2.6:5.5)+Math.random()*6}
+     if(index!==7&&ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
    }
  };
 }

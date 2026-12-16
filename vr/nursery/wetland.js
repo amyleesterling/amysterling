@@ -41,6 +41,7 @@ export function silhouettes(root,animals,surface,uniforms,foliage=null){
    const copy=new T.SkinnedMesh(source.geometry,material);
    copy.frustumCulled=false;
    copy.bind(source.skeleton,source.bindMatrix);
+       copy.onBeforeRender=()=>{copy.morphTargetInfluences=source.morphTargetInfluences};
    scene.add(copy);
    return copy;
  });

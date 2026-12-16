@@ -1,7 +1,7 @@
-import {meadowView} from './herds.js?v=zoo1';
-import {clearance} from './road.js?v=atlas1';
-import {waterClear} from './basin.js?v=atlas1';
-import {roadZ} from './route.js?v=atlas1';
+import {meadowView} from './herds.js?v=zoo3';
+import {clearance} from './road.js?v=zoo3';
+import {waterClear} from './basin.js?v=zoo3';
+import {roadZ} from './route.js?v=zoo3';
 
 // Horizontal envelope of Amber's nose, hips and tail over the approach,
 // invitation and idle turns. Apply globally, including neighboring zones.

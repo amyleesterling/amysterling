@@ -8,10 +8,10 @@ const rows=[
  ['pachy','Pachycephalosaurus','North America',1.13,.96,6.4,328,'A third dinosaur darts in. Can you see where the domes touch?','The dome of an adult skull could be more than 20 centimeters thick. Scientists still debate how it was used.'],
  ['brachio','Brachiosaurus','United States',11.2,2.42,12.05,48,'Look up past the calf. How high can its mother reach?','The front legs were longer than the hind legs. High shoulders helped lift the long neck.'],
  ['maia','Maiasaura','Montana',2.61,.39,9.3,144,'Watch the nests. Which shell opens first?','Nesting grounds in Montana preserve eggs, nests and young of different ages.'],
- ['theri','Therizinosaurus','Mongolia',4.37,1.36,10.8,176,'Who reaches up first? Watch the youngster copy the movement.','The enormous curved hand claws are real. Feathers on relatives inspired this shaggy coat.'],
- ['deino','Deinocheirus','Mongolia',3.9,1.27,10.6,89,'Look for the broad bill dipping down toward the reeds.','A pair of enormous arms was found decades before scientists could reconstruct the whole animal.'],
+ ['theri','Therizinosaurus','Mongolia',4.37,1.36,10.8,176,'Who reaches up first? Watch the youngster copy the movement.','The long curved claws may have helped draw leaves closer. Some scientists think their size made them useful for display. We imagined how the family might practise together.'],
+ ['deino','Deinocheirus','Mongolia',3.9,1.27,10.6,89,'Watch the bill open to scoop up water. This is one way it might have used that broad lower jaw.','A pair of enormous arms was found decades before scientists could reconstruct the whole animal.'],
  ['spino','Spinosaurus','North Africa',3.92,1.24,10.96,64,'Watch the adult turn toward the Jeep. Count the smaller sails.','Tall spines rose from the backbone. The shape of its deep tail offers clues about how it moved in water.'],
- ['sino','Sinosauropteryx','China',.52,.29,3.7,860,'Count the ginger rings as the little tails sway.','Microscopic structures preserved in fossils suggest reddish brown bands along the tail.'],
+ ['sino','Sinosauropteryx','China',.52,.29,3.7,860,'How many of the six little striped tails can you follow at once?','Microscopic structures preserved in fossils suggest reddish brown bands along the tail.'],
  ['micro','Microraptor','China',.92,.71,5.3,690,'Watch the second glider bank. Can you find all four wings?','Long feathers grew on both the arms and the legs. Fossil pigments suggest glossy, iridescent black plumage.']
 ];
 export const additions=rows.map(([key,title,place,h,b,distance,hz,prompt,note])=>({

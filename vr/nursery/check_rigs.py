@@ -14,6 +14,7 @@ for key in 'stego anky para dilo psitta pachy brachio maia theri deino spino sin
     models[key]=models[key+'kid']=count
 
 models['brachio']=32
+models['deino']=models['deinokid']=21
 
 def verify(name, count):
     data = (folder / (name + '.glb')).read_bytes()
@@ -46,7 +47,19 @@ def verify(name, count):
     feet={'LFoot','RFoot'} if count==22 else {'HindLFoot','HindRFoot'}
     raptor=name in ('sorrel','pip','fern')
     if count==22 and not raptor:feet={'HindLFoot','HindRFoot'}
-    if count in (14,20,26,32) or (count==22 and not raptor):
+    bill=name in ('deino','deinokid')
+    if bill:
+        skull,jaw=[next(i for i in bones if doc['nodes'][i]['name']==key) for key in ('Skull','Jaw')]
+        assert jaw in doc['nodes'][skull]['children'],name
+        tip=doc['nodes'][jaw]['extras']['contact']
+        assert len(tip)==3 and np.isfinite(tip).all() and tip[2]>.19,name
+        outer=attrs
+        attrs=doc['meshes'][0]['primitives'][1]['attributes']
+        j,w=read('JOINTS_0','u1'),read('WEIGHTS_0','<f')
+        assert set(j[w>0])=={bones.index(skull),bones.index(jaw)},name
+        assert np.allclose(w.sum(axis=1),1) and np.max(w[:,1])==1,name
+        attrs=outer
+    if bill or count in (14,20,26,32) or (count==22 and not raptor):
         assert len(doc['animations'])==1
         clip=doc['animations'][0]
         tracked={channel['target']['node'] for channel in clip['channels']}
@@ -123,7 +136,7 @@ def verify(name, count):
         for side,foot in zip('LR',(.179,-.118) if cobalt else (.207,-.17)):
             pad=((x<0)==(side=='L')) & (z>foot+.068) & (y<.103)
             attached(pad,['Hind'+side+'Foot','Hind'+side+'Toes'])
-    if count in (15,16,21,23):
+    if count in (15,16,21,23) and not bill:
         prefixes = ['HindL','HindR'] + (['ForeL','ForeR'] if count==21 else [])
         parts = ['Thigh','Shin'] + ([] if count==21 else ['Hock']) + ['Foot','Toes']
         by_name = {doc['nodes'][i]['name']:i for i in bones}

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {line} from './basin.js?v=atlas1';
+import {line} from './basin.js?v=zoo3';
 import {standalone} from './quality.js?v=zoo1';
 
 const {sin,cos,hypot,min,max,sqrt}=Math;
@@ -52,12 +52,12 @@ export function spray(world,pond){
      start(v,r*cos(a),(.57+rand())*size*1.36,r*sin(a),(.009+.018*rand())*min(1.09,size));
    }
  }
- function track(actor,tip){
-   const bone=actor.getObjectByName('Skull');
+ function track(actor,tip,boneName='Skull',scale=1){
+   const bone=actor.getObjectByName(boneName);
    const source=V(),last=V(),velocity=V(),q=new T.Quaternion();
    let born=-10,carry=0;
    const h=actor.children[0].scale.y*actor.parent.scale.y;
-   const call={sound:'spill',pos:V(),rate:4.7/h};
+   const call={sound:'spill',pos:V(),rate:min(1.65,4.7/h)};
    return (t,dt,voices)=>{
      source.set(...tip);
      bone.localToWorld(source);
@@ -65,18 +65,18 @@ export function spray(world,pond){
      velocity.subVectors(source,last).divideScalar(dt).clampLength(0,4.6);
      if(last.y<line&&source.y>=line){
        born=t;carry=0;
-       pond.push(source.x,source.z,.43);
-       splash(source,1.74,standalone?14:28);
+       pond.push(source.x,source.z,.43*scale);
+       splash(source,1.74*scale,Math.round((standalone?14:28)*scale));
        call.pos.set(source.x,line,source.z);voices.push(call);
      }else if(last.y>=line&&source.y<line){
-       pond.push(source.x,source.z,.30);splash(source,.92,12);
+       pond.push(source.x,source.z,.30*scale);splash(source,.92*scale,Math.round(12*scale));
      }
      const age=t-born;
      if(age>=0&&age<1.97&&source.y>=line){
        bone.getWorldQuaternion(q);
        const full=Math.exp(-1.55*age);
        const cadence=(standalone?110:236)*full+7;
-       const amount=dt*cadence+carry;
+       const amount=dt*cadence*scale+carry;
        carry=amount%1;
        for(let j=0;j<Math.floor(amount);j++){
          const fraction=rand();
@@ -89,7 +89,7 @@ export function spray(world,pond){
          const vy=velocity.y*.11-.80-.44*rand();
          const vz=velocity.z*.48+.33*(rand()-.5);
          v.x+=lag*vx;v.z+=lag*vz;v.y+=lag*(vy-4.905*lag);
-         start(v,vx,vy-9.81*lag,vz,(.007+.023*full)*(.64+rand()*.81));
+         start(v,vx,vy-9.81*lag,vz,(.007+.023*full)*(.64+rand()*.81)*scale);
        }
      }
      last.copy(source);

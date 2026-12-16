@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {water,metres} from './currents.js?v=zoo1';
-import {line} from './basin.js?v=atlas1';
+import {water,metres} from './currents.js?v=zoo3';
+import {line} from './basin.js?v=zoo3';
 import {MathUtils} from 'three';
-import {steps} from './steps.js?v=atlas1';
+import {steps} from './steps.js?v=zoo3';
 
 const ease=MathUtils.smoothstep;
 const shore=[.21,-1.65,-1.41],near=[-1.04,-.925,-.32];

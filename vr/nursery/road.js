@@ -1,6 +1,6 @@
 // World metres. Negative Z runs towards the last stop. Each pair of
 // bends meets its neighbor at the same position, slope and road grade.
-import {stopZ,roadZ,route} from './route.js?v=atlas1';
+import {stopZ,roadZ,route,sameStop,shoulder} from './route.js?v=zoo3';
 
 const {abs,max,min,sin,cos,PI,atan2}=Math;
 const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
@@ -10,20 +10,26 @@ const turns=[-3.2,-2.5,-3.72,-4.6,-2.82,-2.65,-3.37,-1.73,-4.25,-2.17,-2.19,-3.3
 
 
 export function lane(z){
- const m=-z/26;
- if(m<=0||m>=route.length)return 0;
- const slot=m<8?Math.floor(m):Math.max(7,Math.floor(m)-1);
+ if(z>=0)return shoulder(route[0]);
+ if(z<=stopZ(route.length-1))return shoulder(route.at(-1));
+ let slot=0;
+ while(z<stopZ(slot+1))slot++;
+ const start=stopZ(slot),end=stopZ(slot+1);
+ const u=(start-z)/(start-end);
+ const a=route[slot],b=route[slot+1];
+ const mid=shoulder(a)+(shoulder(b)-shoulder(a))*ease(u);
+ if(sameStop(a,b))return mid;
  if(slot===15){
    const s=z-bridgeZ;
-   return bridgeX*(1-ease((abs(s)-4.52)/(s>0?9.58:7.38)));
+   return mid+(bridgeX-mid)*(1-ease((abs(s)-4.52)/(s>0?9.58:7.38)));
  }
- const u=(stopZ(slot)-z)/(slot===7?52:26);
+
  // The tidal channel is a longer stretch of road. Approach the
  // headland before straightening out alongside the swimmers.
- if(slot===7)return -3.2*sin(PI*min(1,u*1.95))**2-.85*sin(2*PI*u)**2;
+ if(slot===7)return mid-2.3*sin(PI*min(1,u*1.95))**2-.85*sin(2*PI*u)**2;
  const bend=turns[slot];
  const skew=.119*sin(slot*1.93+1.41);
- return bend*sin(PI*(u+skew*sin(u*PI)))**2;
+ return mid+.82*bend*sin(PI*(u+skew*sin(u*PI)))**2;
 }
 export const heading=z=>atan2(lane(z+.16)-lane(z-.16),.32);
 export function grade(z){
@@ -53,9 +59,10 @@ export function clearance(x,z,margin){
 
 // The driver looks a little way through the bend. On the bridge the
 // chassis rises on the ramps. Subtle suspension is visual only in VR.
-export function steer(rig,car,z,offset,weight){
+export function steer(rig,car,z,offset,weight,seat=0){
  const x=lane(z),yaw=heading(z);
- rig.position.x=x;
+ rig.position.x=x+seat*cos(yaw);
+ rig.position.z=z-seat*sin(yaw);
  rig.position.y=1.93+grade(z);
  car.position.x=x+offset*cos(yaw);
  car.position.z=z-offset*sin(yaw);

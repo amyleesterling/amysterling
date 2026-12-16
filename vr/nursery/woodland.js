@@ -1,14 +1,14 @@
 import {sward,flats} from './sward.js?v=zoo1';
-import {meadowView} from './herds.js?v=zoo1';
-import {waterClear} from './basin.js?v=atlas1';
+import {meadowView} from './herds.js?v=zoo3';
+import {waterClear} from './basin.js?v=zoo3';
 import {standalone,modelPath} from './quality.js?v=zoo1';
-import {largeGlade} from './clearing.js?v=zoo1';
-import {route,stopZ,bearing} from './route.js?v=atlas1';
-import {additions} from './floodplain.js?v=atlas1';
+import {largeGlade} from './clearing.js?v=zoo3';
+import {route,stopZ,bearing} from './route.js?v=zoo3';
+import {additions} from './floodplain.js?v=zoo3';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {C,V,TAU,group,rand,Garden,meshes,batch} from '../cretaceous/field.js';
-import {understory} from './understory.js?v=zoo1';
+import {understory} from './understory.js?v=zoo3';
 import {crown} from '../cretaceous/botany.js?v=forest1';
 const {sin,cos,abs}=Math;
 
@@ -62,7 +62,7 @@ export function woodland(scene,floor,bank,tile,time){
  const plant=async name=>{
    const path=modelPath(name);
    try{
-     const model=await loader.loadAsync(path+'.glb').catch(error=>{
+     const model=await loader.loadAsync(path+(path===name?'.glb':'.glb?v=compact2')).catch(error=>{
        if(path===name)throw error;
        return loader.loadAsync(name+'.glb');
      });

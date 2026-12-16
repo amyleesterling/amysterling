@@ -1,25 +1,26 @@
 import {standalone,modelPath} from './quality.js?v=zoo1';
 import {wetEyes} from './eyes.js?v=zoo1';
 import {footwork} from './footwork.js?v=roar1';
-import {familyLife} from './life.js?v=zoo1';
-import {roadZ,bearing} from './route.js?v=atlas1';
-import {stops} from './directory.js?v=zoo1';
+import {familyLife} from './life.js?v=zoo3';
+import {roadZ,bearing} from './route.js?v=zoo3';
+import {stops} from './directory.js?v=zoo3';
 export {stops};
-import {crossing} from './crossing.js?v=zoo1';
-import {raptors} from './raptors.js?v=zoo1';
-import {duration,greeting} from './reunion.js?v=atlas1';
+import {crossing} from './crossing.js?v=zoo3';
+import {raptors} from './raptors.js?v=zoo3';
+import {duration,greeting} from './reunion.js?v=zoo3';
 import {gaitFor} from './legs.js?v=cobalt1';
-import {encounter,strides} from './arrival.js?v=atlas1';
+import {encounter,strides} from './arrival.js?v=zoo3';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=zoo1';
+import {royal} from './royal.js?v=zoo3';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
 export const load=async name=>{
- const full=name+'.glb'+(name.endsWith('/brachio')?'?v=browse1':name.endsWith('/spino')?'?v=scale1':/(sorrel|pip|fern)$/.test(name)?'?v=fold2':/(amber|cobalt)$/.test(name)?'?v=roar1':/(dilo|theri)(kid)?$/.test(name)?'?v=wrist1':/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':'');
+ const bill=/\/deino(kid)?$/.test(name),fan=/\/theri(kid)?$/.test(name);
+ const full=name+'.glb'+(fan?'?v=fan1':bill?'?v=bill1':name.endsWith('/brachio')?'?v=browse1':name.endsWith('/spino')?'?v=scale1':/(sorrel|pip|fern)$/.test(name)?'?v=fold2':/(amber|cobalt)$/.test(name)?'?v=roar1':/(dilo|theri)(kid)?$/.test(name)?'?v=wrist1':/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':'');
  const path=modelPath(name);
- const model=await (path===name?loader.loadAsync(full):loader.loadAsync(path+'.glb?v=quest1').catch(()=>loader.loadAsync(full)));
+ const model=await (path===name?loader.loadAsync(full):loader.loadAsync(path+(fan?'.glb?v=fan1':bill?'.glb?v=bill1':'.glb?v=compact2')).catch(()=>loader.loadAsync(full)));
  // Cap the decoded surface maps on phones before the first GPU upload.
  if(standalone||matchMedia('(pointer:coarse)').matches||innerWidth<700){
    const seen=new Set();
@@ -130,12 +131,6 @@ async function encounterScene(i){
  root.position.set(Math.sin(bearing(i))*spec.distance,0,roadZ(i)-Math.cos(bearing(i))*spec.distance);
  if(spec.key){
    const scene=await crossing(root,load,spec);
-   if(i===17){
-     const visitor=group(root),guest=await load('assets/rigs/psittakid');
-     visitor.add(guest.scene);guest.scene.scale.setScalar(.39);
-     visitor.visible=false;visitor.userData.young=true;
-     scene.riverGuest=visitor;
-   }
    return scene;
  }
  if(i===4)return raptors(root,load);

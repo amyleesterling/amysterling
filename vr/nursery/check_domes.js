@@ -2,8 +2,8 @@
 // A flash of the sound or the same distance between the hips can be
 // misleading if the two skulls pass in front of one another.
 import {Vector3} from 'three';
-import {build} from './families.js?v=zoo1';
-import {seatHeight} from './seating.js?v=zoo1';
+import {build} from './families.js?v=zoo3';
+import {seatHeight} from './seating.js?v=zoo3';
 import {roadZ} from './route.js';
 
 const assert=(ok,message)=>{if(!ok)throw Error(message)};

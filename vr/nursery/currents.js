@@ -1,9 +1,9 @@
-import {bridgeZ,creek} from './road.js?v=atlas1';
+import {bridgeZ,creek} from './road.js?v=zoo3';
 import * as T from 'three';
 import {standalone} from './quality.js?v=zoo1';
-import {riverMaps,silhouettes} from './wetland.js?v=zoo1';
-import {depth,sea,line} from './basin.js?v=atlas1';
-import {roadZ,inletZ} from './route.js?v=atlas1';
+import {riverMaps,silhouettes} from './wetland.js?v=zoo3';
+import {depth,sea,line} from './basin.js?v=zoo3';
+import {roadZ,inletZ} from './route.js?v=zoo3';
 
 let tile;
 export function spectrum(){

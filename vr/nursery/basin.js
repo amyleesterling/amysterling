@@ -1,7 +1,7 @@
-import {creek,bridgeZ} from './road.js?v=atlas1';
+import {creek,bridgeZ} from './road.js?v=zoo3';
 // Positive depth goes under the water. The Jeep, the terrain, the
 // skinned feet, the edge of the reeds and the waves share these metres.
-import {roadZ,inletZ} from './route.js?v=atlas1';
+import {roadZ,inletZ} from './route.js?v=zoo3';
 import {smooth} from '../cretaceous/field.js';
 const {abs,min,max,sin,cos,hypot}=Math;
 export const line=-.085;
