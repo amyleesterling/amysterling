@@ -53,11 +53,24 @@ function chart(short=false){
 // Only contact the video host when the viewer opens a film.
 const films = [
  {id:'W2Yrj7LNTtY', name:'In water', by:'Seemingly Forever Timelapse', prompt:'Look through the glass. Which way do the roots grow?'},
- {id:'X0DxUEcKdGo', name:'In soil', by:'eLapse', prompt:'Can you spot the first green shoot? Watch 135 days go by!'}
+ {id:'X0DxUEcKdGo', name:'In soil', by:'eLapse', prompt:'Can you spot the first green shoot? Watch 135 days go by!'},
+ {name:'Animation'}
 ];
 function playFilm(i,autoplay=true){
  const f=films[i];
  content.querySelectorAll('[data-film]').forEach((button,index)=>button.setAttribute('aria-pressed',index===i));
+ const oldMovie=$('screen').querySelector('video');
+ if(oldMovie)oldMovie.pause();
+ if(!f.id){
+  $('screen').innerHTML='<video controls muted playsinline aria-label="Illustration of a tulip growing from bulb to flower"><source src="Tulip.mp4" type="video/mp4"><source src="Tulip.webm" type="video/webm"></video>';
+  $('observation').textContent='What is growing under the ground?';
+  $('source').textContent='Illustrated tulip · 19 seconds';
+  $('direct').href='Tulip.mp4';
+  $('direct').textContent='Open video ↗';
+  if(autoplay)$('screen').firstElementChild.play().catch(()=>{});
+  return;
+ }
+ $('direct').textContent='Open on YouTube ↗';
  const frame=document.createElement('iframe');
  frame.title='Tulip time-lapse · '+f.name+' · '+f.by;
  frame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
@@ -69,14 +82,15 @@ function playFilm(i,autoplay=true){
  $('source').textContent='Video by '+f.by;
  $('direct').href='https://www.youtube.com/watch?v='+f.id;
 }
-function watch(autoplay=true){
+function watch(autoplay=true,first=0){
+ modal.dataset.filmHash=location.hash;
  modal.classList.add('cinema');
  overlay('From bulb to bloom',
   '<div class="films">'+films.map((f,i)=>'<button data-film="'+i+'">'+f.name+'</button>').join('')+'</div>'+
   '<div id="screen"></div><p id="observation" aria-live="polite"></p>'+
   '<div class="filmcredit"><span id="source"></span><a id="direct" target="_blank" rel="noopener">Open on YouTube ↗</a></div>', 'film');
  content.querySelectorAll('[data-film]').forEach((btn,i)=>btn.onclick=()=>playFilm(i));
- playFilm(0,autoplay);
+ playFilm(first,autoplay);
 }
 $('watch').onclick=()=>watch();
 modal.addEventListener('close',()=>{
@@ -84,7 +98,7 @@ modal.addEventListener('close',()=>{
  modal.classList.remove('cinema');
  if(mode==='film'){
   content.replaceChildren();
-  if(location.hash==='#watch')history.replaceState(null,'',location.pathname+location.search);
+  if(modal.dataset.filmHash===location.hash&&['#watch','#animation'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
  }
  mode='';
 });
@@ -123,6 +137,7 @@ document.addEventListener('touchend',e=>{
  start=null;
 },{passive:true});
 function route(){
+ if(location.hash==='#animation'){gallery(true);watch(true,2);return;}
  if(location.hash==='#watch'){gallery(true);watch(false);return;}
  const index=plants.findIndex(p=>p.id===location.hash.slice(1));
  if(index<0)gallery();else show(index);
