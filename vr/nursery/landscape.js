@@ -50,9 +50,23 @@ export function daylight(scene,garden=false){
    }`,fragmentShader:`varying vec3 ray;uniform sampler2D vista;uniform float enclosed;
    void main(){
      vec3 d=normalize(ray);
-     float t=.516+.391*atan(d.x,-d.z);
-     vec3 photo=texture2D(vista,vec2(1.-abs(mod(t,2.)-1.),
-         clamp(.487+asin(d.y)*.635,.487,.99))).rgb;
+     // The painting has daylight on its left edge and blue on the right.
+     // Give the rear half its own projection and crossfade at the shoulders.
+     // Both atan seams lie completely outside their visible sectors.
+     float latitude=asin(clamp(d.y,-1.,1.));
+     float v=clamp(.487+latitude*.635,.487,.99);
+     float side=smoothstep(-.67,-.356,d.z);
+     vec3 photo=vec3(0.);
+     if(side<1.){
+        float u=.516+.391*atan(d.x,-d.z);
+        photo=texture2D(vista,vec2(clamp(u,.018,.982),v)).rgb;
+     }
+     if(side>0.){
+        float rear=abs(d.x)+abs(d.z)<.0001?0.:atan(d.x,d.z);
+        float backU=.675+.128*rear;
+        float backV=clamp(.512+latitude*.413+.034*d.x,.484,.985);
+        photo=mix(photo,texture2D(vista,vec2(clamp(backU,.08,.978),backV)).rgb,side);
+     }
      vec3 top=mix(vec3(.46,.58,.81),vec3(.11,.29,.52),max(0.,d.y));
      vec3 sky=mix(photo,top,smoothstep(.38,.55,d.y));
      sky=mix(vec3(1.,.84,.61),sky,smoothstep(-.035,.14,d.y));

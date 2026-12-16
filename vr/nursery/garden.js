@@ -2,11 +2,11 @@
 // drag to look around or go to a named plant from a shared link.
 import * as T from 'three';
 import {V,C,halo,mix,smooth} from '../cretaceous/field.js';
-import {daylight,ready,disposeScene,seed,economical} from './landscape.js?v=herb1';
+import {daylight,ready,disposeScene,seed,economical} from './landscape.js?v=horizon1';
 import {dragonfly,prepareDarner} from './darner.js';
-import {trail,track} from './garden-trail.js?v=herb1';
+import {trail,track} from './garden-trail.js?v=horizon1';
 import {gardenEvents} from './garden-sounds.js?v=herb1';
-import {pondGarden} from './garden-water.js?v=herb1';
+import {pondGarden} from './garden-water.js?v=horizon1';
 
 const {sin,cos,atan2,min,max,hypot}=Math;
 // Time, chapter, name, discovery, distance, eye height, focus and lens.

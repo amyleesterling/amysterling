@@ -2,10 +2,10 @@
 // the shared deep links, directional movement, plant guide and cleanup.
 import * as T from 'three';
 import {load} from './families.js?v=herd1';
-import {excursion} from './outings.js?v=herb1';
+import {excursion} from './outings.js?v=horizon1';
 import {fieldNote} from './fieldnotes.js?v=herb1';
-import {lake} from './garden-water.js?v=herb1';
-import {economical} from './landscape.js?v=herb1';
+import {lake} from './garden-water.js?v=horizon1';
+import {economical} from './landscape.js?v=horizon1';
 
 const check=(ok,why)=>{if(!ok)throw Error(why)};
 const trip=await excursion('garden',load,'tree-ferns');

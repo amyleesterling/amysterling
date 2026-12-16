@@ -1,4 +1,4 @@
-import {outings,isOuting,enabled,excursion} from './outings.js?v=herb1';
+import {outings,isOuting,enabled,excursion} from './outings.js?v=horizon1';
 import {fieldNote} from './fieldnotes.js?v=herb1';
 import {address,href,requestedId,slug} from './links.js?v=meadow1';
 import {steer} from './road.js?v=tidal1';

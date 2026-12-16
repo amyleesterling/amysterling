@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,C,TAU,add,batch,texture,group,smooth,mix,halo} from '../cretaceous/field.js';
-import {tile,economical,seed} from './landscape.js?v=herb1';
+import {tile,economical,seed} from './landscape.js?v=horizon1';
 
 const {sin,cos,min,max,abs,pow,exp,sqrt}=Math;
 // Focus sun rays from a set of overlapping, periodic wave slopes
