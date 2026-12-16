@@ -67,7 +67,9 @@ export function sandprints(group,family){
      void main(){
        vec4 p=instanceMatrix*vec4(position,1.);
        float age=clock-life.x;
-       float dry=smoothstep(-3.55,-1.52,p.z);
+       // The centre sets a single lifetime. Clipping individual corners
+       // would stretch a print straddling the tide line as it fades.
+       float dry=smoothstep(-3.55,-1.52,instanceMatrix[3].z);
        float end=mix(7.,36.,dry);
        // Cull spent impressions before rasterization in both headset views.
        if(age>=end){
