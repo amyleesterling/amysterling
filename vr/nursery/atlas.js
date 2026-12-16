@@ -1,7 +1,7 @@
 import {grounds,sideTrips,titans,lengths,habitat,stationNumber,artwork,renderPark,styles,mapStyle} from './reserve.js?v=deep1';
 import {slot,sameStop} from './itinerary.js?v=tidal1';
 
-const icon=id=>{
+export const icon=id=>{
  // Keep the original atlas intact. The three titans have a separate
  // strip and the new pterosaur has a wider, transparent wing portrait.
  const tile=id>=19?id-19:id===18?15:id;
@@ -144,6 +144,15 @@ export function atlas(dialog,stops,go,extra,driving=()=>true){
      list.append(row);
    }
    if(a.special&&extra?.go){
+     if(a.special==='finale'&&extra.vehicles){
+       for(const [mode,text] of [['drive','Drive the meadow'],['flight','Fly a helicopter']]){
+         const entry=document.createElement('button');
+         entry.className='side-trip';
+         entry.innerHTML=text+' '+glyph('arrow');
+         entry.onclick=()=>{dialog.close();extra.go('finale',mode)};
+         list.append(entry);
+       }
+     }
      const target=document.createElement('button');
      target.className='side-trip';
      target.innerHTML={garden:'Walk the garden',submarine:'Board the submarine',finale:'Watch the finale'}[a.special]+' '+glyph('arrow');

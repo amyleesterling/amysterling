@@ -11,8 +11,9 @@ import {steps} from './steps.js?v=herd1';
 import {body,duplicate} from './wildlife.js?v=herd1';
 import {pterosaur} from './soaring.js?v=herd1';
 import {wetEyes} from './eyes.js?v=zoo1';
-import {meadow,meadowRoad} from './meadow.js?v=horizon1';
-import {ready,disposeScene,economical,seed} from './landscape.js?v=horizon1';
+import {meadow,meadowRoad} from './meadow.js?v=flight1';
+import {range} from './scenic.js?v=flight1';
+import {ready,disposeScene,economical,seed} from './landscape.js?v=flight1';
 
 const {PI,sin,cos,min,max,abs,atan2}=Math;
 const right=PI/2,left=-right;
@@ -178,6 +179,13 @@ export async function create({load,rexOnly=false,chapter,progress}){
    animal('stego',4.23,pass(46.51,-24.1,-11.26,55.27,2.82),.371)
  ];
  const gather=rexOnly?null:circle(animal,voices);
+ let safari;
+ function vehicle(mode,auto){
+   if(mode&&!safari)safari=range(scene,{time,bodies,wing,speak,roar,light,voices,groundShadow});
+   lastPhase.clear();prior=-1;
+   if(mode)drift(0);
+   return safari?.set(mode,auto);
+ }
  const camera=V();
  let prior=-1;
  function tick(t,dt,{aspect,renderer,car,xr,reduced},idle=0){
@@ -280,6 +288,7 @@ export async function create({load,rexOnly=false,chapter,progress}){
    return {scene,tick,chapters:chapters.slice(start,start+2),cues:days.slice(start,start+2).map(d=>d[0]),
      duration:days[start+2][0],dispose:()=>disposeScene(scene)};
  }
- return {scene,tick,chapters,duration:69.3,cues:days.map(d=>d[0]),dispose:()=>disposeScene(scene)};
+ return {scene,tick,chapters,vehicle,roam:(dt,opts)=>safari.update(dt,opts),
+   duration:69.3,cues:days.map(d=>d[0]),dispose:()=>disposeScene(scene)};
 }
 const clamp=v=>Math.max(0,Math.min(1,v));

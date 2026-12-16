@@ -289,3 +289,103 @@ body.on-tour header{z-index:2}
 @media(prefers-reduced-motion:reduce){.march>div,.march i:before{animation:none}}
 
 aside .march{width:min(230px,64vw);margin:auto;padding-bottom:4px}
+
+/* Giants' Meadow shares the Jeep's map, field guide and sound bar. */
+body.finished footer section{display:none}
+body.finished footer .actions{margin-inline:auto}
+body.on-tour.riding h1{font-size:clamp(27px,3.4vw,50px)}
+body.riding footer small{font-variant-numeric:tabular-nums}
+body.riding footer #tip{display:block;font-size:13px;font-weight:550}
+#flight-tools{position:fixed;right:3vw;top:calc(clamp(12px,3vh,34px) + 56px);display:flex;gap:6px;z-index:1}
+#flight-tools button{font-size:13px;min-height:39px;padding-inline:16px}
+#controls{display:none}
+#routes-panel{width:min(94vw,840px,calc((100dvh - 180px)*1.59 + 40px));max-width:96vw;min-width:min(94vw,440px);max-height:96dvh;
+ background:linear-gradient(140deg,#133f38,#0a2525);border:1px solid #79aa96;color:#fff7dc;padding:18px;box-shadow:0 20px 50px #0618126b}
+#routes-panel form button{font-size:24px;line-height:1;min-height:42px;width:42px;padding:0}
+#routes-panel h2{margin:0;font-size:clamp(25px,4vw,34px);line-height:1.1;letter-spacing:-.03em}
+#route-instruction{margin:5px 0 14px;font-size:14px;color:#deede4}
+#routes-panel nav{display:flex;align-items:center;gap:8px;margin-top:14px}
+#routes-panel nav button{font-size:14px}
+#return-trip{margin-left:auto;background:#ffdc89;color:#173029}
+#return-trip:hover{background:ivory}
+.ground-plan{position:relative;border-radius:12px;isolation:isolate;box-shadow:0 0 0 1px #def0bc56}
+.ground-plan canvas{width:100%;display:block;border-radius:inherit}
+.ground-plan button{position:absolute;transform:translate(-50%,-50%);background:none;border:0;display:grid;justify-items:center;
+ width:13%;min-height:42px;border-radius:10px;padding:0;align-content:center;gap:1px;container-type:inline-size}
+.ground-plan .plate{display:block;width:100%;aspect-ratio:624/314;background:url(assets/animals.webp) no-repeat;
+ background-size:300% 600%;background-position:calc(var(--column)*50%) calc(var(--row)*20%);
+ filter:drop-shadow(0 1px 1px #fffce9) drop-shadow(0 2px 2px #422a19a1)}
+.ground-plan .plate.giant{background-image:url(assets/titans.webp);background-size:300% 100%}
+.ground-plan span{background:#103b33;color:ivory;padding:4px 7px;font-size:clamp(9px,11cqw,12px);border-radius:12px;box-shadow:0 1px 3px #35260033}
+.ground-plan button:is(:hover,:focus-visible){z-index:1}
+.ground-plan button:is(:hover,:focus-visible) span{background:#ffd16f;color:#133b30}
+.ground-plan button:is(:hover,:focus-visible) .plate{transform:translateY(-4%) scale(1.12)}
+@media(max-width:830px){
+ body.riding footer #tip{font-size:12px}
+ body.riding footer small{letter-spacing:.1em;font-size:11px}
+ body.riding footer h1{font-size:clamp(24px,3.5vw,31px)}
+}
+@media(max-width:630px),(max-height:540px){
+ #routes-panel{padding:12px}
+ #routes-panel form button{width:36px;min-height:36px}
+ #route-instruction{font-size:12px;margin:4px 0 9px;padding-right:32px}
+ #routes-panel nav{gap:4px;margin-top:10px;justify-content:space-between}
+ #routes-panel nav button{font-size:12px;padding-inline:10px;min-height:40px}
+ .ground-plan button{width:15%}
+ .ground-plan span{padding:2px 4px;font-size:clamp(8px,13cqw,10px)}
+ body.on-tour .actions button{padding-inline:12px}
+ body.on-tour #hold{min-width:0}
+ #flight-tools{right:3.8vw;top:calc(clamp(12px,3vh,34px) + 52px)}
+ #flight-tools button{font-size:12px;min-height:38px;padding-inline:12px}
+}
+@media(max-width:450px){
+ .ground-plan span{font-size:8px;font-weight:600;letter-spacing:-.03em}
+ body.on-tour footer .actions{width:100%;gap:4px}
+ body.on-tour .actions button{font-size:12px;padding-inline:10px;flex:1 1 auto}
+ #routes-panel nav button{padding-inline:8px}
+}
+@media(max-width:365px){
+ #routes-panel nav button,body.on-tour .actions button{padding-inline:6px;font-size:11px}
+}
+@media(any-pointer:coarse){
+ #controls{display:flex;justify-content:space-between;align-items:center;position:fixed;bottom:clamp(104px,18vh,146px);
+  inset-inline:4vw;pointer-events:none;--size:clamp(104px,15vmin,134px);user-select:none;-webkit-user-select:none}
+ #controls button{touch-action:none;-webkit-touch-callout:none;padding:0;display:grid;place-items:center;background:#0c292680;
+  border:1px solid #ffffdf94;color:ivory;box-shadow:0 2px 5px #0925243b}
+ #controls #yoke{width:var(--size);height:var(--size);border-radius:50%;
+  background:radial-gradient(closest-side,#d2fff918 67%,#ffffff67 68%,#ecfff60f 71%,#10323082 73%)}
+ #yoke i{display:block;width:36%;aspect-ratio:1;background:#ffdd8ae0;border:1px solid #fff7c6;border-radius:50%;box-shadow:0 3px 10px #10231c59}
+ #climb{display:grid;gap:6px}
+ #climb button{width:52px;min-height:48px;font-size:23px}
+ #climb button.engaged{background:#ffdd8a;color:#14392b}
+ #flight-tools button{min-height:44px}
+ body.riding footer #tip{display:none}
+}
+@media(max-width:630px) and (orientation:portrait){
+ #controls{bottom:calc(143px + env(safe-area-inset-bottom))}
+ body:has(#field-card[open]) #controls{bottom:calc(38dvh + 74px)}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #controls{bottom:70px;--size:92px}
+ #flight-tools{top:61px;right:2vw}
+ body.riding footer #tip{display:none}
+ body.on-tour footer{flex-wrap:nowrap;gap:4px}
+ body.on-tour.riding footer h1{font-size:21px}
+ body.on-tour footer small{font-size:10px}
+ body.on-tour .actions button{padding-inline:9px;font-size:12px}
+ #routes-panel{display:grid;grid-template-columns:1fr minmax(260px,2.35fr);grid-template-rows:auto auto 1fr;gap:6px 12px;width:min(94vw,calc(141dvh * 1.59 - 60px));align-items:start}
+ #routes-panel:not([open]){display:none}
+ #routes-panel h2{font-size:22px;grid-column:1;padding-right:36px}
+ #routes-panel form{position:absolute;left:calc(29% - 30px);top:10px}
+ #route-instruction{padding:0}
+ .ground-plan{grid-column:2;grid-row:1/4;align-self:center}
+ #routes-panel nav{flex-direction:column;align-items:stretch;margin:0}
+ #routes-panel nav button{margin:0;min-height:36px}
+}
+body.riding #scale{top:calc(clamp(12px,3vh,34px) + 110px)}
+@media(max-width:630px){
+ .ground-plan button:first-of-type{top:70%!important}
+ .ground-plan button:nth-of-type(2){top:81%!important}
+ .ground-plan button:nth-of-type(3){top:70%!important}
+ .ground-plan button:nth-of-type(4){top:80%!important}
+}

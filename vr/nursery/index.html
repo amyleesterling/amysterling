@@ -9,7 +9,7 @@
 <title>Baby Dinosaur Zoo · Jeep safari</title>
 <meta name="description" content="Ride a Jeep through Baby Dinosaur Zoo. Visit 19 prehistoric families from Fern Prairie to Glider Grove and explore the illustrated zoo map.">
 <link rel="preload" href="assets/brand/march.webp" as="image">
-<link rel="stylesheet" href="ride.css?v=sprig1">
+<link rel="stylesheet" href="ride.css?v=flight1">
 <link rel="stylesheet" href="atlas.css?v=calf1">
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
 <canvas id="world" aria-label="Dinosaur safari. Pinch to zoom. Drag to look around, tap the ground to move or use the viewpoint buttons."></canvas>
@@ -64,16 +64,33 @@ window.zooLoad=(()=>{
 </script>
 <aside role="status" hidden></aside>
 <div id="farewell" hidden><span>Fin</span></div>
+<div id="flight-tools" hidden>
+ <button id="cabin" aria-keyshortcuts="C">Cockpit</button>
+ <button id="land" aria-keyshortcuts="L">Land</button>
+</div>
+<div id="controls" hidden>
+ <button id="yoke" aria-label="Steer with the stick or use W A S D" aria-keyshortcuts="W A S D"><i></i></button>
+ <div id="climb"><button id="up" aria-label="Climb" aria-keyshortcuts="E">↑</button><button id="down" aria-label="Descend" aria-keyshortcuts="Q">↓</button></div>
+</div>
 <footer>
  <section><small></small><h1></h1><p id="tip"></p></section>
  <div class="actions">
   <button id="follow" hidden>Follow to beach →</button>
   <button id="back" aria-label="Previous stop">←</button>
+  <button id="airlift" hidden>Fly</button>
+  <button id="routes" hidden aria-haspopup="dialog" aria-controls="routes-panel">Routes</button>
   <button id="hold" hidden>Pause</button>
   <button id="explore" aria-haspopup="dialog" aria-controls="expedition"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7 17 3-7 7-3-3 7Z"/></svg>Explore</button>
   <button id="next">Next stop →</button>
  </div>
 </footer>
+<dialog id="routes-panel" aria-labelledby="routes-title">
+ <form method="dialog"><button aria-label="Close routes">×</button></form>
+ <h2 id="routes-title">Giants’ Meadow</h2>
+ <p id="route-instruction">Choose a family to visit.</p>
+ <div class="ground-plan"><canvas width="1152" height="724" aria-hidden="true"></canvas></div>
+ <nav><button id="park-map">Zoo map</button><button id="watch">Replay finale</button><button id="return-trip">Drive back</button></nav>
+</dialog>
 <dialog id="expedition" aria-labelledby="explore-title">
  <form method="dialog"><button aria-label="Close menu">×</button></form>
  <h2 id="explore-title">Explore</h2>
@@ -90,7 +107,9 @@ window.zooLoad=(()=>{
 </dialog>
 <dialog id="helpbox"><form method="dialog"><button>Close</button></form><h2>Baby Dinosaur Zoo</h2>
 <p>Choose Next stop to ride in the Jeep. Tap Map or press M to open the zoo map. Point to a place name or tap it to see who lives there. Choose an animal to drive to its stop. In Explore, use Back to retrace the road. Turn off Drive between stops to skip the ride. On the beach, choose Walk with them to join the family. Tap open sand to move, or use W, A, S and D. Choose Back to Jeep to leave the beach.</p>
-<p>Choose a side trip on the map or in Explore. Follow a dragonfly through the Cretaceous Garden or watch the herds cross Giants’ Meadow. The submarine visits Elasmosaurus and Mosasaurus, two marine reptiles that came up for air. Pause to look around, then tap Play to continue. Choose Jeep to return where you left off.</p>
+<p>Choose a side trip on the map or in Explore. Follow a dragonfly through the Cretaceous Garden or watch the herds cross Giants’ Meadow. The submarine visits Elasmosaurus and Mosasaurus, two marine reptiles that came up for air. Pause to look around, then tap Play to continue.</p>
+<p>In Giants’ Meadow, choose Jeep for a loop around the grazing families or Fly for a helicopter tour. Use Routes to pick a dinosaur, replay the finale or drive back through the park. Park takes you back to the stop you left.</p>
+<p>On a touchscreen, push the stick to move and use the arrows to change height. On a keyboard, W and S move, A and D turn or look, and E and Q climb or descend. Press C to switch cameras, R to look ahead or L to land. In VR, move with the left stick and adjust altitude with the right stick. Land brings the helicopter back to its pad.</p>
 <p>Tap Chirp to get the family’s attention. Watch for head tilts and turn on sound to hear their replies. Pinch with two fingers to zoom around a detail, or scroll in the full-page tour. Tap the zoom level to reset. Tap Jeep while seated to replay the family’s arrival scene. At T. rex, choose Play for the dragonfly chase, Hatch to see Honey emerge in the forest, or Follow to beach when Amber looks back at you. At Triceratops, tap Baby to replay the nose nuzzle. Drag to look from the Jeep. Tap the ground for a new angle, then drag to orbit the family. Use Jeep to return to your seat. Arrow keys change stops.</p>
 <p>Open Field guide for the animal’s age, diet and fossil clues. Leave it open to see each new family as you travel. Choose River and a youngster will walk over to you. Tap River again to replay the visit. Drag to look along the bank. At Velociraptor, tap Chicks to replay their practice jumps. On the T. rex beach, choose Call, Rest or Swim to replay a moment with Amber. Choose Dad to hear Cobalt roar, then watch him bend down to greet both chicks. Sounds start after your first interaction. Use Sound to mute or restore water, leaves and imagined dinosaur calls. Headphones help you locate each sound.</p>
 <p>In VR, look just below eye level for the dashboard. Aim the dot and pinch or press the trigger. Point at the ground to move to the ring. Squeeze one grip to change views. Choose Explore and Map to see the route. Point to a stop or use the arrows, then select Drive. The pale ring marks your current stop. Stay seated while driving.</p>
@@ -128,5 +147,5 @@ window.zooLoad=(()=>{
 <p><a target="_top">Open this stop directly ↗</a></p>
 <button id="recheck">Check again</button> <button id="copy">Copy link</button>
 </dialog>
-<script type="module" src="ride.js?v=sprig1" onerror="zooLoad.error()"></script>
+<script type="module" src="ride.js?v=flight1" onerror="zooLoad.error()"></script>
 </html>

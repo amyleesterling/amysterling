@@ -6,7 +6,7 @@ export const outings={
  submarine:{name:'Submarine',button:'Submarine',home:18,area:'submarine',
    open:()=>import('./submarine.js?v=horizon1')},
  finale:{name:'Giants’ Meadow',button:'Finale',home:17,area:'meadow',
-   open:()=>import('./finale.js?v=sprig1')}
+   open:()=>import('./finale.js?v=flight1')}
 };
 export const enabled=Object.fromEntries(Object.keys(outings).map(k=>[k,true]));
 export const isOuting=k=>Object.hasOwn(outings,k);
@@ -17,12 +17,20 @@ export async function excursion(key,load,chapter,progress){
  const {cues,chapters,duration}=stage;
  const start=Math.max(0,chapters.indexOf(chapter));
  let elapsed=cues[start],index=start,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,ended=false,frame;
- let jump=true,idle=0;
+ let jump=true,idle=0,driver=null,display='';
+ function choose(chapter){
+   if(stage.vehicle&&(chapter==='drive'||chapter==='flight')){
+     driver=stage.vehicle(chapter,!matchMedia('(prefers-reduced-motion: reduce)').matches);
+     jump=true;ended=paused=false;
+   }else seek(chapters.indexOf(chapter));
+ }
  function seek(n){
+   if(driver){stage.vehicle(null);driver=null}
    index=n<0?0:n>=cues.length?0:n;
    elapsed=cues[index];jump=true;idle=0;
    paused=false;ended=false;
  }
+ if(chapter==='drive'||chapter==='flight')choose(chapter);
  return {
    key,...info,scene:stage.scene,dispose:stage.dispose,
    get data(){return frame},
@@ -30,15 +38,23 @@ export async function excursion(key,load,chapter,progress){
    get over(){return ended},
    get index(){return index},
    get last(){return index===cues.length-1},
-   get chapter(){return chapters[index]},
+   get chapter(){return driver?.mode??chapters[index]},
+   get vehicle(){return driver},
    get chapterCount(){return cues.length},
    yaw:0,pitch:0,gutter:0,
-   next(){seek(index+1)},
-   restart(chapter){seek(chapters.indexOf(chapter))},
-   pause(){if(!ended)paused=!paused},
+   next(){if(driver)choose(driver.mode==='drive'?'flight':'drive');else seek(index+1)},
+   restart(chapter){choose(chapter)},
+   pause(){if(driver)driver.toggle();else if(!ended)paused=!paused},
    update(dt,opts){
      // Do not skip a beat for texture/shader compilation on the first draw.
      const delta=jump||paused||ended?0:Math.min(.12,dt);
+     if(driver){
+       frame=stage.roam(delta,opts);
+       const summary=[frame.id,driver.phase,driver.manual,driver.inside,driver.border,driver.focus?.name,driver.arrived].join('/');
+       const changed=jump||summary!==display;
+       display=summary;jump=false;
+       return changed;
+     }
      elapsed=Math.min(duration,elapsed+delta);
      const old=index,wasOver=ended;
      while(index+1<cues.length&&elapsed>=cues[index+1])index++;

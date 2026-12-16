@@ -61,7 +61,7 @@ export function clearance(x,z,margin){
 
 // The driver looks a little way through the bend. On the bridge the
 // chassis rises on the ramps. Subtle suspension is visual only in VR.
-export function steer(rig,car,z,offset,weight,seat=0){
+export function steer(rig,car,z,offset,weight,seat=0,homeward=false){
  const x=lane(z),yaw=heading(z);
  rig.position.x=x+seat*cos(yaw);
  rig.position.z=z-seat*sin(yaw);
@@ -69,7 +69,10 @@ export function steer(rig,car,z,offset,weight,seat=0){
  car.position.x=x+offset*cos(yaw);
  car.position.z=z-offset*sin(yaw);
  car.position.y=grade(z)+.011*weight*sin(z*2.27);
- car.rotation.set(atan2(grade(z-1.33)-grade(z+1.33),2.66),yaw,
-   weight*(.01*sin(z*1.82)+.034*(heading(z+1)-heading(z-1))),'YXZ');
- return atan2(x-lane(z-4.2),4.2);
+ // The passenger changes sides when returning through the park, leaving
+ // exactly the same clearance between the wheel track and the families.
+ const dir=homeward?-1:1,turn=homeward?-PI:0;
+ car.rotation.set(dir*atan2(grade(z-1.33)-grade(z+1.33),2.66),yaw+turn,
+   dir*weight*(.01*sin(z*1.82)+.034*(heading(z+1)-heading(z-1))),'YXZ');
+ return turn+atan2(dir*(x-lane(z-dir*4.2)),4.2);
 }

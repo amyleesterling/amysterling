@@ -10,7 +10,7 @@ import * as T from 'three';
 
 // All sources, including the imagined animal calls, are generated locally.
 export function soundscape({familyOnly=false}={}){
- let prev=null,song,foley,crests,rolling,motor,animals,rpm=0;
+ let prev=null,song,foley,crests,rolling,motor,animals,rpm=0,rotors,throttle=0;
  let ctx,master,forest,coast,sub,atSea=false,river,canopy,next=0,trill=0,visible=true,enabled=false;
  const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
  function source(x,y,z,reach,pan='HRTF'){
@@ -47,6 +47,26 @@ export function soundscape({familyOnly=false}={}){
      osc.connect(env).connect(out);osc.start(a);osc.stop(a+d+.01);
      if(k===n-1)osc.onended=()=>out.disconnect();
    }
+ }
+ // The broad thump is air passing the three main blades. Modulate the
+ // filtered wash at blade-pass frequency, with a much softer turbine.
+ // Create this graph once, only for guests who actually fly with sound.
+ function airframe(){
+   const level=ctx.createGain(),wash=ctx.createGain(),chop=ctx.createOscillator(),depth=ctx.createGain();
+   level.gain.value=0;level.connect(master);
+   wash.gain.value=.63;wash.connect(level);depth.gain.value=.46;
+   chop.connect(depth).connect(wash.gain);chop.start();
+   bed(wash,91,2.1,.85,.12);bed(wash,314,1.35,.192,.23);
+   bed(level,1470,1.2,.038,.13);
+   const turbine=ctx.createOscillator(),tone=ctx.createGain();
+   tone.gain.value=.012;
+   turbine.connect(tone).connect(level);turbine.start();
+   return power=>{
+     const t=ctx.currentTime;
+     chop.frequency.setTargetAtTime(16.12*power,t,.07);
+     turbine.frequency.setTargetAtTime(89+206*power,t,.13);
+     level.gain.setTargetAtTime(.62*power,t,.075);
+   };
  }
  function init(){
    ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;
@@ -136,8 +156,12 @@ export function soundscape({familyOnly=false}={}){
      if(enabled)next=ctx.currentTime+.8;
      return enabled;
    },
-   tick(cam,index,bank,beach=false,cycle=null,voices=null,drive=0,outing=''){
+   tick(cam,index,bank,beach=false,cycle=null,voices=null,drive=0,outing='',rotor=0){
      if(!enabled||!visible||!ctx||document.hidden)return;
+     if(Math.abs(rotor-throttle)>.012||rotor!==throttle&&(rotor===0||rotor===1)){
+       throttle=rotor;
+       rotors??=airframe();rotors(rotor);
+     }
      if(Math.abs(drive-rpm)>.014||(!drive&&rpm)){
        rpm=drive;
        motor.frequency.setTargetAtTime(45+26*drive,ctx.currentTime,.09);

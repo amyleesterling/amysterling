@@ -100,7 +100,7 @@ export function terrain(scene,cx,cz,width,length,step,floor,paint,scale,soil='as
  const {position,uv}=geo.attributes,colors=[];
  for(let i=0;i<position.count;i++){
    const x=grid?cx+grid.x(position.getX(i)-cx):position.getX(i);
-   const z=grid?cz+grid.z(position.getZ(i)-cz):position.getZ(i);
+   const z=grid?cz+grid.z(position.getZ(i)-cz,x):position.getZ(i);
    const h=floor(x,z);
    position.setXYZ(i,x,h,z);paint(x,z,h).toArray(colors,3*i);
    uv.setXY(i,(x+.17*sin(z*1.4))/scale,(z+.21*cos(x*.75))/scale);

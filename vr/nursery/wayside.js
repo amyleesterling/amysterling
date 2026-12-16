@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {group,texture,batch} from '../cretaceous/field.js';
 import {pullouts,roadZ} from './route.js?v=tidal1';
-import {grade,lane,heading,bridgeZ,bridgeX} from './road.js?v=tidal1';
+import {grade,lane,heading,bridgeZ,bridgeX} from './road.js?v=flight1';
 import {water} from './currents.js?v=tidal1';
 import {habitat} from './reserve.js?v=deep1';
 
@@ -28,7 +28,7 @@ function lumber(){
 
 // One atlas, indexed by visitor number. Use short labels and high
 // contrast lettering for the couple of seconds a sign is in view.
-function signAtlas(stops){
+function signAtlas(stops,homeward=false){
  const w=512,h=149;
  const map=texture(w*3,h*6,c=>{
    pullouts.forEach((ids,n)=>{
@@ -43,7 +43,8 @@ function signAtlas(stops){
      ids.forEach((guest,j)=>c.fillText(stops[guest].title,125,pair?49+34*j:71,348));
      c.fillStyle='#edd38a';c.font='600 20px sans-serif';
      c.fillText(habitat(id).name.toUpperCase(),126,pair?115:107,295);
-     c.beginPath();c.moveTo(456,89);c.lineTo(478,100);c.lineTo(456,110);c.fill();
+     const a=homeward?478:456,b=homeward?456:478;
+     c.beginPath();c.moveTo(a,89);c.lineTo(b,100);c.lineTo(a,110);c.fill();
      for(const x of [18,494])for(const y of [20,129]){
        c.fillStyle='#b29763';c.beginPath();c.arc(x,y,4,0,Math.PI*2);c.fill();
      }
@@ -93,10 +94,22 @@ export function wayside(parent,stops){
    front.position.set(0,1.395,.106);root.add(front);
    batch(root,box,wood,[[0,1.395,0,[2.23,.743,.197],0,'#e0d1b8'],
      [-.692,.62,-.107,[.156,1.856,.16],0,'#938379'],[.692,.62,-.107,[.156,1.856,.16],0,'#938379']],true);
-   return root;
+   const reverseZ=roadZ(pullouts[j].at(-1))-3.9;
+   return {root,front,z,reverseZ};
  });
- return (t,x,z)=>{
-   for(const b of boards)b.visible=x<30&&Math.abs(b.position.z-z)<24;
+ let returning=false,other;
+ return (t,x,z,homeward=false)=>{
+   if(returning!==homeward){
+     returning=homeward;
+     if(homeward)other??=signAtlas(stops,true);
+     for(const b of boards){
+       const s=homeward?b.reverseZ:b.z;
+       b.root.position.set(lane(s)-2.61,grade(s),s);
+       b.root.rotation.y=heading(s)*.47+(homeward?Math.PI-.53:.53);
+       b.front.material=homeward?other:face;
+     }
+   }
+   for(const {root} of boards)root.visible=x<30&&Math.abs(root.position.z-z)<24;
    bed.visible=channel.visible=x<34&&Math.abs(bridgeZ-z)<34;
    if(channel.visible)pool.tick(t);
  };

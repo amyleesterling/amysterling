@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {add,batch,texture,V,C,TAU,smooth,mix} from '../cretaceous/field.js';
-import {terrain,tile,seed,bloom,fernBank,treeLine,evergreen,economical,daylight} from './landscape.js?v=horizon1';
+import {terrain,tile,seed,bloom,fernBank,treeLine,evergreen,economical,daylight} from './landscape.js?v=flight1';
+import {nearRoad} from './meadow-path.js?v=flight1';
 
 const {abs,sin,cos,sqrt,pow,min,max}=Math;
 const river=(x,back)=>-6.92*(1-smooth(x,-48,-26))+(back?-37.19-.52*max(x,0)-5.28*smooth(x,3,18)-1.54*sin(.16*x+2)
@@ -13,6 +14,7 @@ const leftShelf=x=>smooth(x,-130,-123);
 const hill=x=>.5+.24*cos(.45*x)+.26*cos(.81*x-.7);
 // A gentle bend brings the Jeep to the pullout behind the clearing.
 export const meadowRoad=x=>9.4*smooth(x,-48,-6);
+export {level,river,width};
 function level(x,z){
  const d=min(edge(x,z,true),edge(x,z,false));
  const distance=sqrt((x+18)**2+z*z);
@@ -23,8 +25,30 @@ function level(x,z){
  const bypass=smooth(-z,1,6)*(1-smooth(-z,45,53));
  const hill=smooth(distance,75+bypass*34,105+bypass*26)*(.05*distance+knoll*2.53+2.7*cos(.125*x+2));
  const banks=(smooth(z,12.6,21)+smooth(-z,69,88))*(3.83+knoll*2.16);
- return (noise-.005)*apron+max(0,hill)+banks-.82*bank;
+ const valley=smooth(abs(x+16),62,100)*(1.45+1.38*cos(.14*x+.19*z));
+ const cut=smooth(d,.2,10.8)*(1-smooth(x,64,79))*leftShelf(x);
+ const gorge=max(cut,1-leftShelf(x),smooth(x,65,79));
+ return (noise-.005)*apron+(max(0,hill)+banks+valley)*gorge-.82*bank;
 }
+// Allocate vertices along the two banks so their contours read from
+// above. Spread the same mesh out under the distant mountain silhouettes.
+const valleyGrid={
+ x:u=>u+Math.sign(u)*.079*max(0,abs(u)-79)**2,
+ z:(v,x)=>{
+   const t=v/190+.5;
+   const a=river(x,true),b=river(x,false),r=width(x,true),w=width(x,false);
+   const edgeA=r+1.84,edgeB=w+1.84;
+   if(t<.33){
+     const gap=.33-t;
+     return a-edgeA-140*gap-3040*gap**3;
+   }
+   if(t<.43)return a+edgeA*((t-.33)*20-1);
+   if(t<.56)return mix(a+edgeA,b-edgeB,(t-.43)/.13);
+   if(t<.66)return b+edgeB*((t-.56)*20-1);
+   const gap=t-.66;
+   return b+edgeB+119*gap+3300*gap**3;
+ }
+};
 function surface(x,z,h){
  const q=hill(x*.52+cos(z*.3)),sand=C(0xffebbb);
  const spring=C(0x70dc95).lerp(C(0xe8ef9f),.5+.44*sin(.26*x+.16*z+q*3));
@@ -36,19 +60,21 @@ function surface(x,z,h){
 }
 
 function channel(scene,back,time){
- const geo=new T.PlaneGeometry(1,1,193,2),pos=geo.attributes.position;
+ const geo=new T.PlaneGeometry(1,1,253,2),pos=geo.attributes.position;
  for(let i=0;i<pos.count;i++){
-   const x=pos.getX(i)*198-31;
-   const z=river(x,back)+pos.getY(i)*(2*width(x,back)+2.9);
+   const x=pos.getX(i)*213-24;
+   const across=pos.getY(i)*(2*width(x,back)+3.25);
+   const z=river(x,back)+across;
+   geo.attributes.uv.setXY(i,x,across/(width(x,back)+.78));
    pos.setXYZ(i,x,-.156,z);
  }
  geo.computeBoundingSphere();
  const mat=new T.ShaderMaterial({
    side:T.DoubleSide,uniforms:{seconds:time},
-   vertexShader:`varying vec3 point;
-   void main(){point=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+   vertexShader:`varying vec3 point;varying vec2 stream;
+   void main(){point=position;stream=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
    fragmentShader:`
-   varying vec3 point;uniform float seconds;
+   varying vec3 point;uniform float seconds;varying vec2 stream;
    float h(vec2 p){
      return fract(sin(dot(p,vec2(78.13,253.2)))*17635.94);
    }
@@ -59,13 +85,20 @@ function channel(scene,back,time){
    void main(){
      vec2 q=point.xz;vec3 dir=normalize(cameraPosition-point);
      float t=seconds*.83;
-     float v=swirls(q*vec2(1.6,9.3)+vec2(-t*.9,.2*t));
-     float b=swirls(q*vec2(2.22,18.)+vec2(-1.3*t,v*1.7));
-     float shine=pow(max(dot(dir.xz,vec2(.435,.9)),0.),42.);
-     vec3 c=mix(vec3(.027,.114,.131),vec3(.375,.614,.592),smoothstep(.18,1.2,v*.81+b*.36));
-     c+=pow(b,10.)*vec3(2.,1.41,.9)*(.16+shine);
-     c=mix(c,vec3(1.,.64,.28),shine*.45);
-     gl_FragColor=vec4(mix(c,vec3(.92,.86,.66),min(.48,length(cameraPosition-point)*.0027)),1.);
+     float dist=length(cameraPosition-point);
+     float slow=swirls(vec2(stream.x*.23+t*.12,stream.y*2.8));
+     float v=swirls(q*vec2(1.46,6.3)+vec2(t*.96,.2*t));
+     float b=swirls(q*vec2(2.22,15.)+vec2(1.3*t,v*1.7));
+     float shallow=smoothstep(.49,1.19,abs(stream.y)+.09*(v-.5));
+     float shine=pow(max(dot(dir.xz,vec2(.435,.9)),0.),32.);
+     vec3 c=mix(vec3(.017,.156,.176),vec3(.13,.39,.34),slow);
+     c=mix(c,vec3(.345,.409,.228),shallow*.81);
+     float sheen=pow(1.-abs(dir.y),3.);
+     c=mix(c,vec3(.49,.65,.71),sheen*(.39+.46*v));
+     c+=vec3(.2,.26,.23)*(v+b-.9)*mix(.42,.12,smoothstep(22.,77.,dist));
+     c+=vec3(1.,.89,.66)*smoothstep(.76,1.15,v*.45+b*.61)*(.32+1.62*shine);
+     c=mix(c,vec3(1.,.69,.34),shine*.56);
+     gl_FragColor=vec4(mix(c,vec3(.89,.79,.66),smoothstep(15.,148.,dist)*.85),1.);
      #include <colorspace_fragment>
    }`
  });
@@ -110,7 +143,7 @@ function ridges(scene){
 export function meadow(scene,time,rocks){
  const weather=daylight(scene);
  ridges(scene);
- terrain(scene,-16,-30,228,190,economical?1.69:1.065,level,surface,6.83);
+ terrain(scene,-16,0,228,190,economical?1.55:1.02,level,surface,6.83,undefined,valleyGrid);
  channel(scene,false,time);channel(scene,true,time);
  const rand=seed(732771),r=(a,b)=>mix(a,b,rand());
  const ferns=[],bushes=[],palms=[],petals=[],woods=[],horizon=[],stones=[];
@@ -119,15 +152,30 @@ export function meadow(scene,time,rocks){
    if(z<0&&z>-77&&(x>-76&&x<35||z>-43))continue;
    horizon.push([x,level(x,z)-.55,z,r(4,17),Math.atan2(-x,-z),rand()<.5?'#dde4cc':'#9cab9c']);
  }
- treeLine(scene,horizon);
+ // Beyond the lens of the Jeep there is a complete forest around the
+ // valley. Smaller trees recede into the mist at the head of each creek.
+ const rng=seed(322972),forest=(a,b)=>mix(a,b,rng());
+ for(let j=0;j<(economical?660:1470);j++){
+   const x=forest(-125,97),z=forest(-115,72);
+   if((x>-78&&x<52&&z>-78&&z<26)||level(x,z)<-.084)continue;
+   const h=forest(6,19)+3*sin(x*.4+z*.33);
+   horizon.push([x,level(x,z)-.53,z,h,Math.atan2(-x-15,-z-27)+forest(-.47,.47),j%3?'#b9d3a4':'#759680']);
+ }
+ treeLine(scene,horizon.filter(([x,,z])=>level(x,z)>-.1));
  for(let k=0;k<(economical?51:88);k++){
    const x=r(-88,54),z=k<10?r(14,27):r(-90,-70);
    woods.push([x,level(x,z),z,r(7,25),r(0,TAU),k%2?'#70947b':'#9bbc87']);
  }
- for(const [x,z,h] of [[-80,-16,21],[-76,-43,16],[-35,-54,17],[-37,-57,22],[29,-17,11],[25,-17,12],[30,-18,15],[36,-15,24],[-39,-16.6,10],[-37,-16.3,12],[8,15.8,12]]){
+ for(const [x,z,h] of [[-80,-16,21],[-76,-37,16],[-63,-58,15],[-60,-60,13],[29,-23,11],[26,-24,13],[30,-25,15],[35,-23,16],[-57,-8,7],[-58,-9,10],[8,15.8,12]]){
    woods.push([x,level(x,z)-.4,z,h,x,'#aeae79']);
  }
- evergreen(scene,woods);
+ for(let k=0;k<(economical?50:125);k++){
+   const x=k%2?forest(-92,-76):forest(50,83),z=forest(-78,20);
+   if(z<-35&&x<0||x>0&&(z<-19||z>2)){
+     woods.push([x,level(x,z)-.34,z,forest(6.4,21),forest(0,TAU),k%3?'#83a776':'#66876e']);
+   }
+ }
+ evergreen(scene,woods.filter(([x,,z])=>!nearRoad(x,z,3.55)&&level(x,z)>-.05&&min(edge(x,z,false),edge(x,z,true))>1.36));
  for(let k=0;k<(economical?28:72);k++){
    const x=r(-34,58),back=k%3===0;
    const z=river(x,back)+(width(x,back)+r(.05,1.3))*(k%2?1:-1);
@@ -137,7 +185,7 @@ export function meadow(scene,time,rocks){
  }
  const stone=rocks.scene.getObjectByProperty('isMesh',true);
  stone.material.roughness=.92;stone.material.metalness=0;
- batch(scene,stone.geometry,stone.material,stones,true);
+ batch(scene,stone.geometry,stone.material,stones.filter(([x,,z])=>!nearRoad(x,z,2.79)),true);
  for(let j=0;j<(economical?1660:3400);j++){
    const x=r(-82,36),z=r(-68,-2.65);
    const l=level(x,z);
@@ -159,7 +207,7 @@ export function meadow(scene,time,rocks){
      petals.push([px,pz,r(.29,.49),rand()*TAU,j%4?'#ffc858':'#d6b5ef']);
    }
  }
- for(const x of [-34,-30,18,26,31])palms.push([x,-16.8,1.64,x,'#bfbd85']);
+ for(const x of [-40,-38,18,24,31])palms.push([x,river(x,false)+(x<0?-4.71:4.38),1.38,x,'#bfbd85']);
  // Drifts of small flowers fill the edges of the open run. The track
  // in the middle remains short so the hatchlings' feet stay visible.
  const groups=[[.1,-6.17,6,.5],[-4.55,-5.86,3,1.2],[4.7,-6.1,3,1.2]];
@@ -187,7 +235,8 @@ export function meadow(scene,time,rocks){
      else petals.push([px,pz,h,rand()*TAU,col]);
    }
  }
- fernBank(scene,time,level,ferns,economical?bushes.slice(0,2):bushes,economical?[]:palms);
- bloom(scene,time,level,petals);
+ const verge=([x,z])=>!nearRoad(x,z);
+ fernBank(scene,time,level,ferns.filter(verge),economical?bushes.slice(0,2):bushes,economical?[]:palms.filter(verge));
+ bloom(scene,time,level,petals.filter(verge));
  return weather;
 }

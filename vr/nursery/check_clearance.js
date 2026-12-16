@@ -4,7 +4,7 @@
 // at any time, independently of how long the visitor stops to watch it.
 import {Box3,Group,Vector3,Matrix4} from 'three';
 import {route,slot,roadZ,eyeLine,together} from './route.js?v=tidal1';
-import {steer} from './road.js?v=tidal1';
+import {steer} from './road.js?v=flight1';
 import {build,stops} from './families.js?v=herd1';
 import {createJeep} from './jeep.js?v=herd1';
 import {trailSeat,trailSeconds} from './promenade.js?v=herd1';
@@ -17,9 +17,9 @@ envelope.expandByVector(new Vector3(.45,.22,.45));
 const edge=new Map(),v=new Vector3(),inverse=new Matrix4();
 for(let j=1;j<route.length;j++){
  const a=route[j-1],b=route[j],n=Math.ceil((roadZ(a)-roadZ(b))*20);
- for(let k=0;k<=n;k++){
+ for(const reverse of [false,true])for(let k=0;k<=n;k++){
    const f=k/n,z=roadZ(a)*(1-f)+roadZ(b)*f;
-   steer(rig,car,z,cabinOffset(a)*(1-f)+cabinOffset(b)*f,1);
+   steer(rig,car,z,cabinOffset(a)*(1-f)+cabinOffset(b)*f,1,0,reverse);
    car.updateMatrix();
    const box=envelope.clone().applyMatrix4(car.matrix);
    for(let bin=Math.floor(box.min.z*20);bin<=Math.floor(box.max.z*20);bin++){
