@@ -3,9 +3,9 @@
 import * as T from 'three';
 import {V,C,TAU,group} from '../cretaceous/field.js';
 import {waterY} from './starcave-layout.js?v=pearl7';
-import {moonPup} from './starcave-lumina.js?v=charm40';
-import {picked} from './little-friends.js?v=charm40';
-import {Bed} from './hollow-botany.js?v=charm40';
+import {moonPup} from './starcave-lumina.js?v=honey43';
+import {picked} from './little-friends.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=honey43';
 
 const {PI,sin,cos,min,max}=Math,{smoothstep:s,clamp}=T.MathUtils;
 const snow=C(0xfff4da),bloom=[C(0xf84f9f),C(0x56ffcf),C(0xffaa36)];

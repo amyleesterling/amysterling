@@ -1,7 +1,7 @@
 // Parametric figures for the woodland and sky. Author each sculpt in its
 // joint's space, then bind the curved pieces into one draw per animal.
 import * as T from 'three';
-import {Bed} from './hollow-botany.js?v=charm40';
+import {Bed} from './hollow-botany.js?v=honey43';
 import {V,TAU} from '../cretaceous/field.js';
 
 export const C=hex=>new T.Color(hex);

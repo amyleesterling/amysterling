@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {shadow} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=charm40';
+import {Bed} from './hollow-botany.js?v=honey43';
 import {V,C,PI,TAU,cos,sin,abs,s,height} from './frost-plan.js?v=petals36';
 
 const cinnamon=C(0xb06237),nut=C(0x784133),saddle=C(0x452733),ivory=C(0xffecd2),peach=C(0xe9877c);

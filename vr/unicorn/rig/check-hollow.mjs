@@ -37,6 +37,9 @@ for(let a=0;a<2*Math.PI;a+=.1){
   assert(clear(x,z,.68));assert.equal(floor(x,z),-.012);
 }
 console.log(seen.size+' connected square metres, '+steps+' clear trail samples, '+sites.length+' sites.');
+// Posy's painted irises use a canvas in the browser.
+const ctx=new Proxy({},{get:()=>()=>ctx});
+globalThis.document={createElement:()=>({getContext:()=>ctx})};
 const T=await import('three');
 const {hollow}=await import('../hollow.js');
 const V=(...args)=>new T.Vector3(...args);

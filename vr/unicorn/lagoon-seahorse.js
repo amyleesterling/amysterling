@@ -2,7 +2,7 @@
 // are continuous skins weighted to six joints, so the tail can unwrap.
 import * as T from 'three';
 import {V,C,TAU} from '../cretaceous/field.js';
-import {rig} from './little-friends.js';
+import {rig} from './little-friends.js?v=honey43';
 
 const {sin,cos,PI,abs,max}=Math;
 const s=T.MathUtils.smoothstep;

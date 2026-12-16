@@ -1,6 +1,6 @@
 import {footsteps,musicBox} from './garden-sound.js?v=duet23';
-import {narrator} from './narrator.js?v=nacre42';
-import {orchestra} from './tiny-orchestra.js?v=octave38';
+import {narrator} from './narrator.js?v=honey43';
+import {orchestra} from './tiny-orchestra.js?v=honey43';
 import {coachSounds} from './coach-sounds.js?v=blossom35';
 import {score} from './procession-music.js?v=lily18';
 export const noteStep=.14;
@@ -124,10 +124,10 @@ export function chimes() {
      music?.update(phase,age,cart);effects?.update(phase,age,cart,clock);
    }else{music?.mute();effects?.mute()}
  }
- function instrument(kind,index,level){
+ function instrument(kind,index,level,transpose=0){
    if(!kind){band?.stop();return}
    if(!enabled||interrupted||!ctx)return;
-   band??=orchestra(ctx,out);band.note(kind,index,level);
+   band??=orchestra(ctx,out);band.note(kind,index,level,transpose);
  }
  return {unlock,sing,chirp,quack,listen,toggle,journey,hoof,lullaby,rainbow,ballet,instrument,
    get enabled(){return enabled},get reading(){return aloud},

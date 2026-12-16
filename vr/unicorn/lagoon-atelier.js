@@ -4,8 +4,8 @@
 import {necklace,wear,enamel} from './lagoon-gift.js?v=nacre42';
 import * as T from 'three';
 import {V,C,group,shadow,TAU} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=charm40';
-import {picked} from './little-friends.js';
+import {Bed} from './hollow-botany.js?v=honey43';
+import {picked} from './little-friends.js?v=honey43';
 
 const {PI,sin,cos,max,min,abs,atan2}=Math,{smoothstep:s}=T.MathUtils;
 const gold=C(0xec9c32),butter=C(0xffecaf),ivory=C(0xfff5df),tide=C(0x038994),dark=C(0x091133),pink=C(0xe94d73);

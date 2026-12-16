@@ -2,7 +2,7 @@
 // and forked tail bend with the fish along five shared spine sections.
 import * as T from 'three';
 import {V,C,TAU} from '../cretaceous/field.js';
-import {rig} from './little-friends.js?v=charm40';
+import {rig} from './little-friends.js?v=honey43';
 
 const {sin,cos,PI,abs}=Math,{smoothstep:s}=T.MathUtils;
 const vermilion=C(0xef422c),persimmon=C(0xff9131),cream=C(0xffefd0);

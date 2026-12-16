@@ -2,8 +2,8 @@
 // working eyelids, a twitching nose, paws and a pair of feather fans.
 import * as T from 'three';
 import {V,C,TAU} from '../cretaceous/field.js';
-import {rig,velvet} from './little-friends.js?v=charm40';
-import {Bed} from './hollow-botany.js?v=charm40';
+import {rig,velvet} from './little-friends.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=honey43';
 
 const {sin,cos,abs,PI}=Math,{smoothstep:s}=T.MathUtils;
 const sides=[-1,1],milk=C(0xfff4dc),pearl=C(0xfffcee),shadow=C(0xe9bbaa),ink=C(0x2b0d25);

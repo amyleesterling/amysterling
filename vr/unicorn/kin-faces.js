@@ -2,13 +2,13 @@
 // the local skull coordinates so the coat stays put during a head tilt.
 import * as T from 'three';
 import {V,TAU,texture} from '../cretaceous/field.js';
-import {C} from './little-friends.js?v=charm40';
+import {C} from './little-friends.js?v=honey43';
 const {PI,sin,cos,exp,abs}=Math,{smoothstep:s}=T.MathUtils;
 const plum=C(0x421632),white=C(0xfffaf7),honey=C(0xffdcc5);
 
 // Corneas share a painted iris, with the same window in both catchlights.
 // Transparent lacquer on the convex surface picks up a moving highlight.
-function eyes(hue){
+export function eyes(hue){
  const map=texture(512,512,c=>{
    c.translate(256,237);c.scale(.945,1.053);
    const oval=(x,y,w,h,color,angle=0)=>{
@@ -44,7 +44,7 @@ function eyes(hue){
  return new T.MeshPhysicalMaterial({map,roughness:.227,clearcoat:.52,clearcoatRoughness:.18,
    emissiveMap:map,emissive:0xffffff,emissiveIntensity:.107,side:T.DoubleSide});
 }
-function socket(kin,head,side,palette,lens,low){
+export function socket(kin,head,side,palette,lens,low){
  const {joint,shape}=kin,{eyeSpacing,coat}=palette;
  const at=joint('Eye '+side,head,side*eyeSpacing,.059,.302);
  at.rotation.y=side*.358;

@@ -2,8 +2,8 @@
 // their bell is played and the same pulses conduct the finished piece.
 import * as T from 'three';
 import {V,C,group,shadow,TAU} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=charm40';
-import {picked} from './little-friends.js';
+import {Bed} from './hollow-botany.js?v=honey43';
+import {picked} from './little-friends.js?v=honey43';
 
 const {PI,cos,sin,abs,max,min,atan2}=Math,{smoothstep:s}=T.MathUtils;
 const {gold,cream,kelp,jade,ink,blush}={gold:C(0xffb741),cream:C(0xfff8cf),kelp:C(0x144f63),jade:C(0x28d89b),ink:C(0x190d31),blush:C(0xff6e80)};

@@ -1,7 +1,7 @@
-import {hermits} from './lagoon-hermits.js?v=nacre42';
-import {concert,musicAt} from './lagoon-concert.js?v=nacre42';
-import {nursery,nurseryAt} from './lagoon-nursery.js?v=nacre42';
-import {atelier,bench} from './lagoon-atelier.js?v=nacre42';
+import {hermits} from './lagoon-hermits.js?v=honey43';
+import {concert,musicAt} from './lagoon-concert.js?v=honey43';
+import {nursery,nurseryAt} from './lagoon-nursery.js?v=honey43';
+import {atelier,bench} from './lagoon-atelier.js?v=honey43';
 import * as T from 'three';
 import {hallPerformance,sightline} from './pearl-ballet.js?v=lilybells32';
 import {shower} from './shower.js?v=pearl7';

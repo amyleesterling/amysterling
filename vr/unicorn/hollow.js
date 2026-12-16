@@ -1,14 +1,18 @@
 // Honeybee Hollow. Each small performance has an independent local clock
 // so continuing along a trail won't stop the show at the previous garden.
 import * as T from 'three';
-import {V,C,s,ground,floor,clear,ridePan,paths,sites,trees} from './hollow-plan.js?v=glade17';
-import {field} from './hollow-field.js?v=charm40';
-import {bees} from './hollow-bees.js?v=charm40';
-import {drift} from './hollow-drift.js?v=charm40';
-import {pond} from './hollow-pond.js?v=charm40';
-import {chimes} from './hollow-chimes.js?v=charm40';
-import {tea} from './hollow-tea.js?v=charm40';
-import {hive} from './hollow-hive.js?v=charm40';
+import {V,C,s,ground,floor,clear,ridePan,paths,sites,trees} from './hollow-plan.js?v=honey43';
+import {field} from './hollow-field.js?v=honey43';
+import {bees} from './hollow-bees.js?v=honey43';
+import {drift} from './hollow-drift.js?v=honey43';
+import {pond} from './hollow-pond.js?v=honey43';
+import {chimes} from './hollow-chimes.js?v=honey43';
+import {tea} from './hollow-tea.js?v=honey43';
+import {hive} from './hollow-hive.js?v=honey43';
+
+import {lanternStudio} from './lantern-studio.js?v=honey43';
+import {pollen} from './sunny-flight.js?v=honey43';
+import {flowerBand} from './bluebell-band.js?v=honey43';
 
 const tunes=[
   [493.9,[1,1.25,1.5,1.25,1,1.25,1.5,2]],
@@ -29,9 +33,13 @@ export function hollow(parent,options){
   };
   const starts=sites.map(()=>-100);
   const flowers=field(root,options,state),workers=bees(root,options,state);
+  const studio=lanternStudio(root,options,state,()=>perform('hive',state.clock.value));
   const lanterns=hive(root,options,state);
   const teapot=tea(root,options,state);
   const garden=chimes(root,options,state);
+  const games={bells:flowerBand(root,options,garden),picnic:teapot,sunflowers:pollen(root,options,garden),hive:studio};
+  const activities=Object.fromEntries(Object.entries(games).map(([k,v])=>[k,v.gamePlay]));
+  const toys=Object.values(games);
   const dandelions=drift(root,options,state),water=pond(root,options,state);
   function tick(t,eye,camera,night=0){
     state.clock.value=t;state.night.value=night;
@@ -41,8 +49,9 @@ export function hollow(parent,options){
       state.pulses[i].value=s(age,0,1.13)*(1-s(age,14,18));
     }
     flowers(eye,camera);workers.tick(t,eye);
-    lanterns(eye);teapot(t,eye);
+    lanterns(eye);
     garden.tick(t,eye);
+    for(const toy of toys)toy.tick(t,eye);
     dandelions(t,eye);water(t,eye);
   }
   function perform(id,t){
@@ -53,8 +62,12 @@ export function hollow(parent,options){
     return {at:V(x,floor(x,z)+1.58,z),hz,notes};
   }
   function touch(ray,t){
+    for(const toy of toys){
+      const action=toy.touch(ray,t);
+      if(action)return {...action,game:true};
+    }
     return garden.touch(ray,t)||workers.touch(ray,t);
   }
-  return {tick,perform,touch,note:garden.note,sites,floor,clear,ridePan,height:ground,bounds:[-96,-101,96,91],
+  return {tick,perform,touch,note:garden.note,activities,sites,floor,clear,ridePan,height:ground,bounds:[-96,-101,96,91],
     colors:['#774327','#ffcb64','#f5f5b6'],routes:paths,trees:trees.map(([x,z,h])=>[x,z,h*.49,'#7ea745'])};
 }

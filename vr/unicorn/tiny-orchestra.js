@@ -31,6 +31,18 @@ export function voice(kind,index,rate=32000){
    partial(data,rate,.997*f,.169,.49,.3);
    partial(data,rate,2.008*f,.094,.71);
    partial(data,rate,1.497*f,.044,.598,1.13);
+ }else if(kind==='hum'){
+   // A sung "oo" with a breath, a short scoop and gentle vibrato.
+   // The two formants stay put as the singer changes notes.
+   let phase=0;
+   const peak=(h,c,w)=>exp(-(((h-c)/w)**2));
+   const a=.43*peak(f*2,637,409),b=.271*peak(f*3,1121,411);
+   for(let i=0;i<data.length;i++){
+     const t=i/rate;
+     phase+=2*PI*f/rate*(1-.046*exp(-t*32)+.0051*sin(t*31.2)*Math.min(1,t*6));
+     const env=Math.min(1,t/.052)*exp(-3.67*t)*Math.max(0,Math.min(1,(.664-t)*5.11));
+     data[i]=env*(.87*sin(phase)+a*sin(2*phase+.42)+b*sin(3*phase)+.072*sin(4*phase)+noise()*.012);
+   }
  }else if(drum){
    const skin=f*.382;
    let phase=0,air=0;
@@ -51,7 +63,7 @@ export function voice(kind,index,rate=32000){
  let peak=.0001;
  for(let i=0;i<data.length;i++){
    const t=i/rate;
-   if(t<.09)data[i]+=(drum?.12:.061)*noise()*exp(-107*t);
+   if(kind!=='hum'&&t<.09)data[i]+=(drum?.12:.061)*noise()*exp(-107*t);
    data[i]*=Math.min(1,t*(string?209:631),(data.length-i)/(.05*rate));
    peak=Math.max(peak,Math.abs(data[i]));
  }
@@ -63,7 +75,7 @@ export function orchestra(ctx,out){
  const cache=new Map(),voices=new Set();
  const volume=ctx.createGain();volume.connect(out);
  return {
-   note(kind,index,accent=1){
+   note(kind,index,accent=1,transpose=0){
      const key=kind+index;
      if(!cache.has(key)){
        const samples=voice(kind,index);
@@ -79,6 +91,7 @@ export function orchestra(ctx,out){
      }
      const tone=ctx.createBufferSource(),gain=ctx.createGain();
      tone.buffer=cache.get(key);
+     tone.playbackRate.value=2**(transpose/12);
      gain.gain.value=accent*(kind==='drums'?.51:kind==='harp'?.35:.224);
      const pan=ctx.createStereoPanner?.()||ctx.createGain();
      if(pan.pan)pan.pan.value=.119*(index-3.5);

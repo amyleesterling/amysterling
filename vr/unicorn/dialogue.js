@@ -1,6 +1,6 @@
 // Captions are the source of truth for the optional recorded reading.
 // The short IDs are also the names of the individual, on-demand audio files.
-import {playLines} from './play-lines.js?v=nacre42';
+import {playLines} from './play-lines.js?v=honey43';
 import {walkLines} from './walk-lines.js?v=lullaby22';
 import {narrated} from './landmarks.js?v=swan13';
 import {tours} from './tours.js?v=peacock15';

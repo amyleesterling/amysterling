@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {V,C,sin,cos,s,PI,TAU,atan2,abs,max,clamp,lerp,sequence} from './hollow-plan.js?v=glade17';
-import {Bed} from './hollow-botany.js?v=charm40';
+import {V,C,sin,cos,s,PI,TAU,atan2,abs,max,clamp,lerp,sequence} from './hollow-plan.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=honey43';
 
 const ink=C(0x332035),umber=C(0x522c23),pollen=C(0xffb31b),cream=C(0xffebb6),gloss=C(0xfffcf7);
 
@@ -76,7 +76,7 @@ export function bees(parent,{low},state){
   orchard(1,28,4.28,-38,1.28,12.62,10);
   orchard(1,28,5.62,-38,5.62,5.71,6);
   orchard(2,-34,4.48,-33,4.81,2.77,5);
-  orchard(3,-39,3.79,26,2.61,2.62,3);
+  orchard(3,-39,3.93,26,4.38,4.26,3);
   orchard(4,8,1.47,39,7.1,5.51,6);
   orchard(5,45,5.61,25,6.11,4.29,5);
   orchard(6,1,10.74,-57,4.48,3.31,4);
@@ -122,6 +122,18 @@ export function bees(parent,{low},state){
       }
     }else if(q.site===1){
       out.y+=.18*cos(a*2)+activity*(.68+.55*sin(a*4));
+      // Cross the threshold alongside the lantern, never through it.
+      const lane=s(out.z,-31.91,-29.92);
+      const side=sin(q.phase)>.0?1:-1;
+      out.x=lerp(out.x,28+side*(2.081+.262*sin(a*1.38)),lane);
+      out.y=lerp(out.y,3.379+.261*cos(3.17*a),lane);
+    }else if(q.site===3){
+      // Loop behind the jam cake in the table's local axes. Keep the
+      // front edge free for a visitor trying the teacups.
+      const w=q.w*cos(a),d=-2.43-.631*sin(a);
+      out.x=q.x+(-5*w+4*d)/6.4031;
+      out.z=q.z+(-4*w-5*d)/6.4031;
+      out.y+=activity*.392*sin(t*1.8+q.phase);
     }else out.y+=activity*.73*sin(t*1.8+q.phase);
     const age=t-q.focus;
     if(age>=0&&age<4.21){

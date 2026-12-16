@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {V,C,sin,cos,PI,TAU,atan2,hypot,max,s,abs,bells,sunflowers,ground} from './hollow-plan.js?v=glade17';
-import {Bed,softPetals} from './hollow-botany.js?v=charm40';
+import {V,C,sin,cos,PI,TAU,atan2,hypot,max,s,abs,bells,sunflowers,ground} from './hollow-plan.js?v=honey43';
+import {Bed,softPetals} from './hollow-botany.js?v=honey43';
 
 const root=C(0x28512f),mint=C(0x9ace52),pale=C(0xdce678);
 const butter=C(0xffde56),amber=C(0xeb7914),cream=C(0xfff19a),seed=C(0x603315);
@@ -157,7 +157,7 @@ function heliotropes(parent,{low},state){
     vertexColors:true,side:T.DoubleSide,emissive:0xe08113,emissiveIntensity:1.04
   }));
   const axis=V(0,0,1);
-  return function tick(t,eye){
+  function tick(t,eye){
     group.visible=(eye.x-44)**2+(eye.z-25)**2<(low?37:48)**2;
     if(!group.visible)return;
     const a=state.ages[5],show=state.pulses[5].value;
@@ -173,10 +173,11 @@ function heliotropes(parent,{low},state){
       m.rotation.set(-.081+.063*sin(t+i)-.46*show*atan2(p.y-m.position.y,hypot(dx,dz)),
         yaw+.076*sin(i+t*.67)+rot*show,.076*cos(t*.73+i),'YXZ');
     }
-  };
+  }
+  return {tick,flowers:heads.map(({m})=>m)};
 }
 export function chimes(parent,options,state){
   const bells=choir(parent,options,state),disks=heliotropes(parent,options,state);
-  function tick(t,eye){bells.tick(t,eye);disks(t,eye)}
-  return {tick,touch:bells.touch,note:bells.note};
+  function tick(t,eye){bells.tick(t,eye);disks.tick(t,eye)}
+  return {tick,touch:bells.touch,note:bells.note,flowers:disks.flowers};
 }

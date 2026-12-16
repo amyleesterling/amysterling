@@ -2,7 +2,7 @@
 // margins, false eyes and veins are sampled on the same curved surface.
 import * as T from 'three';
 import {V,C,TAU} from '../cretaceous/field.js';
-import {rig} from './little-friends.js?v=charm40';
+import {rig} from './little-friends.js?v=honey43';
 
 const {sin,cos,PI,abs,max,exp}=Math,{smoothstep:s}=T.MathUtils;
 const shell=C(0xffefd2),ink=C(0x1e163d),night=C(0x292456);

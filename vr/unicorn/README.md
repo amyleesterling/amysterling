@@ -119,6 +119,10 @@ A small pink heart on a local map marks a place to play. Tap the gold game butto
 
 | Realm | Look for | Try this |
 | --- | --- | --- |
+| Honeybee Hollow | [Bluebell Choir](https://amysterling.org/vr/unicorn/?place=hollow&spot=bells) | Join Posy’s band. Bring in Dot on drums, Chirp on harp and Sunny singing. Play the bells along with them or tap a musician to take a break. |
+| Honeybee Hollow | [Toadstool Tea](https://amysterling.org/vr/unicorn/?place=hollow&spot=picnic) | Brew tea for Madeleine. Choose a fruit, a flavor and a biscuit, then offer her the cup. Watch for the shape in the steam. |
+| Honeybee Hollow | [Sunflower Watch](https://amysterling.org/vr/unicorn/?place=hollow&spot=sunflowers) | Show Sunny three flowers in any order. She’ll fly your route again or dance a figure eight. |
+| Honeybee Hollow | [Honey Lantern Hall](https://amysterling.org/vr/unicorn/?place=hollow&spot=hive) | Tap a drop to pick a color and a cell to paint it. Choose **More** and **Glow now**. Walk through the doorway to see your pattern light up the hall. The lantern stays on this device. |
 | Cloudberry Meadow | [Jam Jar Village](https://amysterling.org/vr/unicorn/?place=meadow&spot=village) | Bake a tart with Crumpet. Pick a crust, spread the jam and place each berry by hand. Offer him a taste. |
 | Cloudberry Meadow | [Swan Lake](https://amysterling.org/vr/unicorn/?place=meadow&spot=swans) | Toss peas beside a lily or pick a spot on the water. Feed all five cygnets and watch their parents. |
 | Cloudberry Meadow | [Cotton Hills](https://amysterling.org/vr/unicorn/?place=meadow&spot=sheep) | Tap the wool to knit a scarf. Change any square and choose a pattern. The lambs remember what they wore on this device. |

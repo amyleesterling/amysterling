@@ -5,8 +5,8 @@ import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {withRetry} from './asset-retry.js?v=duet23';
 import {necklace,enamel} from './lagoon-gift.js?v=nacre42';
-import {carving,pearlFinish} from './lagoon-atelier.js?v=nacre42';
-import {Bed} from './hollow-botany.js?v=charm40';
+import {carving,pearlFinish} from './lagoon-atelier.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=honey43';
 
 const {cos,sin,PI}=Math,{clamp}=T.MathUtils;
 const V=()=>new T.Vector3(),tau=2*PI;

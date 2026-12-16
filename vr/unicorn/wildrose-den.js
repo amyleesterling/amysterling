@@ -1,7 +1,7 @@
 // A family of red foxes. The masks, brows, whiskers, stockings, ear
 // linings and white brush tips all follow the same articulated parts.
 import * as T from 'three';
-import {Bed} from './hollow-botany.js?v=charm40';
+import {Bed} from './hollow-botany.js?v=honey43';
 import {V,C,sin,cos,PI,TAU,sqrt,s,abs,lerp,max,seed} from './wildrose-plan.js?v=falls11';
 
 const ember=C(0xe76a20),russet=C(0xb34218),mask=C(0xffe7c5),white=C(0xfff8df);

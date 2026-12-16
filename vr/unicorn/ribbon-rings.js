@@ -2,9 +2,9 @@
 // the next hoop. There is no countdown and a missed pass can be retried.
 import * as T from 'three';
 import {V,C,TAU,group} from '../cretaceous/field.js';
-import {carp} from './ribbon-koi.js?v=charm40';
-import {picked} from './little-friends.js?v=charm40';
-import {Bed} from './hollow-botany.js?v=charm40';
+import {carp} from './ribbon-koi.js?v=honey43';
+import {picked} from './little-friends.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=honey43';
 
 const {sin,cos,PI,max,atan2}=Math,{smoothstep:s}=T.MathUtils;
 const colors=[C(0xe13062),C(0x753fc2),C(0x007e97)],gilt=C(0xf8a938),silk=C(0xffedcd);

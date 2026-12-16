@@ -1,10 +1,10 @@
 import * as T from 'three';
 import {paintersPeak} from './painters-peak.js?v=tart41';
 import {balloonFair} from './balloon-fair.js?v=tart41';
-import {jamJar} from './jam-jar.js?v=tart41';
+import {jamJar} from './jam-jar.js?v=honey43';
 import {berryBower} from './berry-bower.js?v=tart41';
-import {cotton} from './cotton-hills.js?v=tart41';
-import {swans} from './swan-lake.js?v=tart41';
+import {cotton} from './cotton-hills.js?v=honey43';
+import {swans} from './swan-lake.js?v=honey43';
 import {cherryBark} from './sakura.js?v=petals36';
 import {prairie} from './cloudberry-plan.js?v=tart41';
 import {uplands} from './uplands.js?v=tart41';

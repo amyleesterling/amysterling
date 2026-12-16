@@ -1,10 +1,10 @@
 // A vaulted, four-way hall. Its transept matches the path across the
 // court, and the nave continues between the towers to the ridge trail.
 import * as T from 'three';
-import {Bed} from './hollow-botany.js?v=charm40';
+import {Bed} from './hollow-botany.js?v=honey43';
 import {Inlay} from './ornaments.js?v=opal5';
 import {V,C,PI,TAU,abs,sin,cos,max,min,lerp} from './frost-plan.js?v=petals36';
-import {iceMaterial,crystal,snowflake,blue,frozen,snow,deep,teal} from './frost-ice.js?v=charm40';
+import {iceMaterial,crystal,snowflake,blue,frozen,snow,deep,teal} from './frost-ice.js?v=honey43';
 
 const lavender=C(0x766fcf),iris=C(0xa8acff),brass=0xffcd86,silver=0xc5e2ff;
 const radial=(x,y,z,r,a)=>V(x+r*sin(a),y,z+r*cos(a));

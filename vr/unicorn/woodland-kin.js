@@ -2,8 +2,9 @@
 // spoonful, while the toes and haunches stay on the counter.
 import * as T from 'three';
 import {V,TAU} from '../cretaceous/field.js';
-import {rig,C} from './little-friends.js?v=charm40';
-import {face} from './kin-faces.js?v=tart41';
+import {rig,C} from './little-friends.js?v=honey43';
+import {dormouse,buttercup,leafCollar,silkTail,baton} from './posy.js?v=honey43';
+import {face} from './kin-faces.js?v=honey43';
 
 const {PI,sin,cos,min,max,abs,exp}=Math;
 const {smoothstep:s,clamp}=T.MathUtils;
@@ -157,33 +158,40 @@ function littlePaws(kin,chest,k,p,low){
  const b=kin.shape();
  b.ellipse(V(.173*k,.23,-.081),V(.151,.211,.186),(u,v)=>p.tip.clone().lerp(p.coat,.27+v*.73),low?14:23,low?11:16);
  b.ellipse(V(.193*k,.061,.037),V(.116,.063,.146),p.coat,low?15:21,11);
- for(let i=-1;i<=1;i++)b.ellipse(V(.208*k+.061*i,.042,.161-.013*i*i),V(.043,.043,.061),p.coat,11,8);
+ for(let i=-1;i<=1;i++)b.ellipse(V(.208*k+.061*i,.042,.161-.013*i*i),V(.043,.043,.061),p.foot||p.coat,11,8);
  const arm=kin.joint('Arm '+k,chest,.199*k,.097,.108);
  const wrist=kin.joint('Wrist '+k,arm,.017*k,-.229,.113);
+ if(p===dormouse&&k===1)baton(kin.shape(wrist));
  const fore=kin.shape(wrist,(_,u,v)=>s(v,.357,.854));
  const hand=t=>V(k*(.052*sin(t*PI)-.017*t),.234*t-.012,.054-.173*t);
  fore.tube(hand,t=>(.081+.018*sin(PI*t))*(.731+.27*sin(PI*t)),p.coat,p.coat,low?13:22,low?8:14);
  fore.ellipse(V(-.033*k,-.008,.057),V(.079,.081,.091),p.coat,17,12);
  for(let i=-1;i<=1;i++){
    const q=V(-.052*k+i*.039,-.024,.126-.013*i*i);
-   fore.ellipse(q,V(.029,.043,.043),p.coat.clone().lerp(p.blush,.25),11,8);
+   fore.ellipse(q,V(.029,.043,.043),p.foot||p.coat.clone().lerp(p.blush,.25),11,8);
    q.z+=.021;q.y-=.021;
    fore.ellipse(q,V(.016,.017,.018),p.cream,8,6);
  }
- return (t,cheer,wave,stir,lick)=>{
+ return (t,cheer,wave,stir,lick,beat)=>{
    const lift=k===1?wave:0,a=4.491*t;
    const start=V(-.064*k,-.106,.224);
    start.lerp(V(-.092*k,-.029,.242),cheer).lerp(V(-.109*k,.069,.228),lick);
    start.lerp(V(k*(.092*cos(a)-.046),-.158+.021*sin(a),.221),stir);
    start.lerp(V(k*.229,.094+.045*sin(t*9.562),.111),lift);
+   if(p===dormouse){
+     start.lerp(V(-.112*k,-.162,.154),1-max(lift,cheer,Number.isFinite(beat)?1:0));
+     if(Number.isFinite(beat))start.lerp(V(k*(.107+.097*cos(beat*.5)),.06-.119*k*cos(beat),.214),1-lift);
+   }
    arm.quaternion.setFromUnitVectors(wrist.position.clone().normalize(),start.normalize());
    wrist.rotation.x=.11*sin(t*3.49)+.661*lift+.12*stir*cos(a)+.164*lick;
    wrist.rotation.z=k*(.312*cheer-.571*lift+.719*lift*sin(t*12));
+   if(Number.isFinite(beat))wrist.rotation.z-=k*.573*cos(beat);
  };
 }
 
 export function nutkin(parent,kind,low,mat){
- const p={name:'Crumpet',coat:caramel,cream:vanilla,blush:peach,tip:spice,nose:C(0x633331),eyeSpacing:.156,hue:156,mark:stripe};
+ const mouse=kind==='dormouse';
+ const p=mouse?dormouse:{name:'Crumpet',coat:caramel,cream:vanilla,blush:peach,tip:spice,nose:C(0x633331),eyeSpacing:.156,hue:156,mark:stripe};
  const kin=rig(p.name,mat),chest=kin.joint('Spine',kin.trunk,0,.428,-.031);
  const body=kin.shape(chest,q=>1-s(q.y,-.291,-.031));
  body.sheet(low?26:42,low?15:25,(u,v)=>{
@@ -195,24 +203,26 @@ export function nutkin(parent,kind,low,mat){
  },true,true);
  const skull=kin.joint('Head',chest,0,.446,.093);
  const expression=face(kin,skull,p,low);
- const ears=[-1,1].map(k=>mouseEar(kin,skull,k,low,p));
+ const ears=[-1,1].map(k=>mouseEar(kin,skull,k,low,p,mouse));
  const arms=[-1,1].map(k=>littlePaws(kin,chest,k,p,low));
- const hat=toque(kin,skull,low),bow=kerchief(kin,chest,low),tail=brush(kin,kin.trunk,low);
+ const hat=(mouse?buttercup:toque)(kin,skull,low);
+ const bow=(mouse?leafCollar:kerchief)(kin,chest,low);
+ const tail=(mouse?silkTail:brush)(kin,kin.trunk,low);
  const mesh=kin.finish(parent);
- function pose(t,action='rest',age=99,look=0){
+ function pose(t,action='rest',age=99,look=0,beat=null){
    const on=action==='rest'?0:s(age,0,.33)*(1-s(age,1.627,2.331));
    const wave=action==='wave'?on:0,clap=action==='clap'?on*(.52+.47*sin(t*13.628)):0;
    const hop=action==='hop'?sin(PI*clamp((age-.18)/.93,0,1)):0;
    const eat=action==='taste'?on:0,stir=action==='stir'?on:0,pet=action==='pet'?on:0;
    const blink=bell((t+.171)%4.29-3.669,.071);
-   const laugh=sin(9.37*age)*on;
+   const laugh=sin(9.37*age)*on+(Number.isFinite(beat)?cos(beat):0);
    kin.trunk.position.y=hop*.24;kin.trunk.rotation.x=-hop*.134;
    chest.rotation.x=.038*sin(2.513*t)+.227*stir+.13*pet-.071*wave;
    skull.rotation.set(-.067+.033*sin(1.672*t)+.043*laugh+.19*eat+.147*stir-.127*pet,
      clamp(look,-.55,.55)+.069*sin(1.17*t)+.139*stir*cos(4.491*t),.068*cos(1.542*t)-.127*wave+.08*laugh+.194*pet,'YXZ');
    expression(max(blink,pet,eat),max(clap,wave,eat*(.5+.5*sin(age*16.639))));
    for(const twitch of ears)twitch(t,on);
-   for(const step of arms)step(t,clap,wave,stir,eat);
+   for(const step of arms)step(t,clap,wave,stir,eat,beat);
    hat(t,laugh);bow(t);tail(t,on,hop);
  }
  pose(0);

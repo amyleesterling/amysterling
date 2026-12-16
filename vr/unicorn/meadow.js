@@ -1,12 +1,12 @@
 import {withRetry} from './asset-retry.js?v=duet23';
-import {lines} from './dialogue.js?v=nacre42';
+import {lines} from './dialogue.js?v=honey43';
 import {sites,promenade} from './estate-plan.js?v=vista25';
 import {gardenMap} from './estate-map.js?v=vista25';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pipkin39';
 import {routesFor,outing} from './outings.js?v=silhouette28';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=nacre42';
-import {journeyStart,shortcuts} from './processional.js?v=nacre42';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=honey43';
+import {journeyStart,shortcuts} from './processional.js?v=honey43';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=petals36';
 import {sightings} from './trails.js?v=photo24';
@@ -24,14 +24,14 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=nacre42";
+import {chimes} from "./chimes.js?v=honey43";
 import {dressBows} from './lagoon-gift.js?v=nacre42';
 import {sign,loadCharms} from './sign.js?v=nacre42';
 import {playDates} from './play-dates.js?v=tart41';
 import {playMusic} from './play-music.js?v=charm40';
 import {prismControls} from './prism-controls.js?v=prism37';
 import {storyRibbon} from './story-ribbon.js?v=petals36';
-import {silkHand} from './silk-hand.js?v=nacre42';
+import {silkHand} from './silk-hand.js?v=honey43';
 import {handGrab} from './hand-grab.js?v=nacre42';
 import {signMount} from './sign-mount.js?v=nacre42';
 import {V} from "../cretaceous/field.js";
@@ -97,6 +97,16 @@ function fade(dt){
  paths.attributes.position.needsUpdate=paths.attributes.color.needsUpdate=true;
 }
 const loader=withRetry(new GLTFLoader()),textures=withRetry(new T.TextureLoader());
+async function magnoliasFor(key){
+ const src='../nursery/assets/magnolia.glb';
+ if(key==='grove')return loader.loadAsync(src);
+ if(key!=='hollow'&&key!=='sky')return;
+ const indices=withRetry(new T.FileLoader().setResponseType('arraybuffer'));
+ const [tree,data]=await Promise.all([loader.loadAsync(src),
+   indices.loadAsync('assets/magnolia-distance.bin').catch(()=>null)]);
+ if(data&&data.byteLength===29754)tree.canopy=new Uint16Array(data);
+ return tree;
+}
 const sound=chimes(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const atlas=$('#atlas'),names=Object.keys(places),keys=new Set(),pointers=new Map();
 const target=V(),look=V(),spot=V(),step=V(),head=V(),aimPoint=V(),focusPoint=V();
@@ -320,7 +330,7 @@ async function visit(key,friend,path=null,marker){
      textures.loadAsync('assets/'+art(key)+'.webp'),
      ['meadow','shore','sky'].includes(key)?textures.loadAsync('../cretaceous/assets/moonrise.png'):null,
      textures.loadAsync(key==='frost'?'assets/snow.webp':['court','meadow','hollow','sky'].includes(key)?'assets/turf.webp':key==='shore'?'../egypt/sand_01_diff.jpg':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
-     ['grove','hollow','sky'].includes(key)?loader.loadAsync('../nursery/assets/magnolia.glb'):null,
+     magnoliasFor(key),
      ['grove','hollow','sky'].includes(key)?loader.loadAsync('../nursery/assets/rock_moss_set_01.glb'):null,
      ['grotto','sky'].includes(key)?textures.loadAsync('assets/gem.webp'):null,loadRange(loader,key),
      textures.loadAsync('assets/'+reverseArt(key)+'.webp'),prepareRegion(key,loader,textures)
@@ -458,7 +468,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=nacre42');
+   const {journey}=await import('./journey.js?v=honey43');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,onToy:gardenAction,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -985,8 +995,11 @@ function explore(dt){
    }
  }
  if(!busy&&wide(place)&&inGate(spot)&&keys.size)visit(otherSide(place));
- eye.position.copy(spot);eye.position.y+=1.53;
- eye.rotation.set(-pitch,-yaw,0,'YXZ');
+ // A tabletop viewed from standing height hides the ingredients behind
+ // the saucers. Lift the fixed invitation view only on a flat screen.
+ const lift=xr()?0:toyLift;
+ eye.position.copy(spot);eye.position.y+=1.53+lift;
+ eye.rotation.set(-pitch-Math.atan2(lift,5.86),-yaw,0,'YXZ');
 }
 
 // The board follows the teleport origin, never the orientation of the headset.
@@ -1181,7 +1194,8 @@ function gestures(dt){
  }
  openTime=open?openTime+dt:0;
  if(openTime>.36&&openTime-dt<=.36&&t-lastPet>1.9)act('greet');
- for(const [i,source] of Array.from(r.xr.getSession().inputSources).entries()){
+ // The last XR animation frame can outlive the session on exit.
+ for(const [i,source] of Array.from(r.xr.getSession()?.inputSources||[]).entries()){
    const pressed=source.gamepad?.buttons[4]?.pressed;
    if(pressed&&!buttons[i]&&(guest||pair.friends.length>1)){pick(companion());updateBoard()}
    buttons[i]=pressed;
@@ -1231,7 +1245,7 @@ canvas.addEventListener('webglcontextrestored',()=>{
 });
 let visible=true;
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting}).observe(canvas);
-let toyZoom=1;
+let toyZoom=1,toyLift=0;
 function camera(dt,jump){
  const f=current(),p=f.pivot.position;
  const close=t-focus<3.76&&jump<.02&&!reduced;
@@ -1243,6 +1257,9 @@ function camera(dt,jump){
  const focusToy=games.active&&walk&&framedSite===attraction&&attraction?.playZoom&&
    Math.hypot(spot.x-attraction.entry[0],spot.z-attraction.entry[1])<.15;
  const magnify=focusToy?attraction.playZoom[eye.aspect<.78?1:0]:1;
+ const high=focusToy&&attraction.playHeight||0;
+ toyLift=walk&&!reduced?damp(toyLift,high,6,dt):high;
+ if(Math.abs(toyLift-high)<.00023)toyLift=high;
  toyZoom=walk&&!reduced?damp(toyZoom,magnify,6,dt):magnify;
  if(Math.abs(toyZoom-magnify)<.00023)toyZoom=magnify;
  const viewLens=lens*toyZoom;

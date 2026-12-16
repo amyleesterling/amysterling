@@ -2,7 +2,7 @@
 // centreline by distance, so the neck can rise without pulling the tail or
 // stretching the scales. In bind space the nose looks down positive Z.
 import * as T from 'three';
-import {Bed} from './hollow-botany.js?v=charm40';
+import {Bed} from './hollow-botany.js?v=honey43';
 import {V,C,TAU,PI,sin,cos,abs,min,max,s,clamp,lerp,seed} from './court-plan.js?v=petals36';
 
 const jade=C(0x18ae95),deep=C(0x12656a),mint=C(0x85e7bc),gold=C(0xf5b947),cream=C(0xffe69c);

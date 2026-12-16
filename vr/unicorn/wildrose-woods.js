@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {blossomTrees} from './sakura.js?v=petals36';
-import {Bed,plots,softPetals} from './hollow-botany.js?v=charm40';
+import {Bed,plots,softPetals} from './hollow-botany.js?v=honey43';
 import {V,C,sin,cos,PI,TAU,hypot,min,max,abs,s,lerp,seed,ground,pathGap,bank,cherries,firs,course} from './wildrose-plan.js?v=falls11';
 
 const dark=C(0x113f39),fern=C(0x599644),lime=C(0xaace62),fir=C(0x2b6855),gold=C(0xfeb74a);

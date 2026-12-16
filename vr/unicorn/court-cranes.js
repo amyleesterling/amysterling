@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {shadow} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=charm40';
+import {Bed} from './hollow-botany.js?v=honey43';
 import {V,C,sin,cos,PI,TAU,abs,max,s,height} from './court-plan.js?v=petals36';
 
 const jet=C(0x191e31),purple=C(0x39334b),white=C(0xfffdf7),cream=C(0xffefde),red=C(0xef3126);

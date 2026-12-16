@@ -1,6 +1,6 @@
 // The ribbons are tucked into the fleece at the throat. Each leg can
 // fold at the knee and the hock without turning the hoof inside out.
-import {knitting} from './cotton-loom.js?v=tart41';
+import {knitting} from './cotton-loom.js?v=honey43';
 import {V,C,group,shadow,TAU} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl} from './ornaments.js?v=opal5';
 import {Creature,between} from './menagerie.js?v=swan13';

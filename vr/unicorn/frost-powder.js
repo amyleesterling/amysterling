@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {texture} from '../cretaceous/field.js';
-import {Bed,plots} from './hollow-botany.js?v=charm40';
+import {Bed,plots} from './hollow-botany.js?v=honey43';
 import {canopyLight,trail} from './ranges.js?v=petals36';
 import {V,C,sin,cos,hypot,abs,PI,TAU,min,max,s,lerp,seed,height,pathGap,trees,crags,obstacles,rink,cove} from './frost-plan.js?v=petals36';
-import {crystal,iceMaterial,snow,frozen,deep,blue,teal} from './frost-ice.js?v=charm40';
+import {crystal,iceMaterial,snow,frozen,deep,blue,teal} from './frost-ice.js?v=honey43';
 
 function powder(parent,{grass,low},state){
   const n=low?176:236;

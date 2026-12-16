@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {V,C,PI,TAU,sin,cos,sqrt,max,min,abs,sequence} from './hollow-plan.js?v=glade17';
-import {Bed} from './hollow-botany.js?v=charm40';
+import {V,C,PI,TAU,sin,cos,sqrt,max,min,abs,sequence} from './hollow-plan.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=honey43';
 
 const wheat=C(0xf2ac4a),russet=C(0x9f4711),butter=C(0xffda71),cream=C(0xffefbd);
 const arc=(a,h,r)=>V(r*sin(a),h,r*cos(a));
@@ -73,7 +73,7 @@ function hex(b,angle,y,r,scale,side,tint,phase){
     const j=Math.round(v*(widths.length-1)),a=u*TAU;
     const h=y+scale*widths[j]*cos(a),d=widths[j]*scale*sin(a);
     const p=arc(angle+d/r,h,profile(h)+(r-profile(y))+side*scale*relief[j]);
-    return [p,color[j],j<3?phase:0];
+    return [p,color[j],j<3?phase:0,u,phase];
   },true);
 }
 export function hive(parent,{low},state){
@@ -115,10 +115,12 @@ export function hive(parent,{low},state){
     const a=TAU*i/28,r=5.51+.52*cos(4*a),h=4.34+.6*sin(a*7)+.44*cos(a*4);
     const path=t=>arc(a,h+(10.138-h)*t,r-.94*t*t);
     basket.tube(path,.032,wheat,cream,5,5);
+    // Keep the colour constant across each rounded pendant.
+    const phase=.18+.72*abs(cos(a*3));
     warm.sheet(low?6:12,11,(u,v)=>{
       const w=.346*(1.81-v*1.67)*sin(v*PI)**.61;
       const p=arc(u*TAU,v*1.22-.84,w).add(path(0));
-      return [p,wheat.clone().lerp(cream,v**3),.18+.72*abs(cos(a*3.))];
+      return [p,wheat.clone().lerp(cream,v**3),phase,u,phase];
     },true);
     basket.tube(t=>arc(TAU*t,0,.174).add(path(0)),.039,wheat,cream,5,13);
   }
@@ -135,23 +137,31 @@ export function hive(parent,{low},state){
   const honey=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.24});
   honey.onBeforeCompile=shader=>{
     shader.uniforms.alight=state.pulses[1];shader.uniforms.clock=state.clock;
-    shader.vertexShader='varying float cell;attribute float growth;\n'+shader.vertexShader.replace(
-      '#include <begin_vertex>','#include <begin_vertex>\ncell=growth;');
-    shader.fragmentShader='varying float cell;uniform float alight,clock;\n'+shader.fragmentShader.replace(
+    shader.uniforms.lanternColors=state.lanternColors;
+    shader.vertexShader='varying float cell,tintSlot;attribute float growth;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>','#include <begin_vertex>\ncell=growth;tintSlot=uv.y;');
+    shader.fragmentShader='varying float cell,tintSlot;uniform float alight,clock;uniform vec3 lanternColors[19];\n'+shader.fragmentShader.replace(
       '#include <opaque_fragment>',`
         float wave=.53+.46*sin(clock*3.011+cell*13.43);
         float flame=smoothstep(.05,.17,cell)*(.035+alight*(.082+wave*wave*1.9));
         float rim=pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),2.);
+        vec3 lamp=lanternColors[int(mod(floor(tintSlot*124.893+.1),19.))];
+        float dyed=step(.001,dot(lamp,lamp))*smoothstep(.05,.17,cell);
+        vec3 tint=mix(vec3(1.,.41+.18*wave,.028),lamp,dyed);
         outgoingLight*=.39;
-        outgoingLight+=flame*vec3(1.,.41+.18*wave,.028)+rim*vec3(.31,.174,.09);
+        outgoingLight=mix(outgoingLight,lamp*(.27+.14*wave),dyed*.81);
+        outgoingLight+=flame*tint+rim*vec3(.31,.174,.09);
+        float spark=max(0.,dot(normal,normalize(vec3(-.31,.53,.86))));
+        float lacquer=spark*spark*spark;
+        outgoingLight+=vec3(.913,.812,.539)*pow(lacquer,17.)*dyed*.681;
         #include <opaque_fragment>`);
   };
   const comb=warm.build(nest,'Lantern comb',honey);
   const floor=new T.Mesh(new T.CircleGeometry(8.42,64),new T.ShaderMaterial({
-    uniforms:{clock:state.clock,heat:state.pulses[1]},
+    uniforms:{clock:state.clock,heat:state.pulses[1],lanternColors:state.lanternColors},
     vertexShader:`varying vec2 p;
       void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec2 p;uniform float clock,heat;
+    fragmentShader:`varying vec2 p;uniform float clock,heat;uniform vec3 lanternColors[19];
       void main(){
         vec2 d=vec2(1.73205,1.);
         vec2 a=mod(p,d)-.5*d,b=mod(p-.5*d,d)-.5*d;
@@ -163,6 +173,15 @@ export function hive(parent,{low},state){
         base=mix(base,vec3(1.,.67,.27),smoothstep(.438,.493,edge)*.72);
         base*=1.-smoothstep(6.15,8.43,r)*.55;
         base+=vec3(.47,.31,.076)*pow(.5+.5*sin(2.1*r-clock*3.3),4.)*heat;
+        float theta=atan(p.y+.0001,p.x);
+        vec3 hue=lanternColors[int(mod(floor((theta+3.1416)*3.024),19.))];
+        float sparkle=smoothstep(.2,.84,sin(31.*p.x+p.y)*sin(p.x*4.3+p.y*29.));
+        base+=hue*heat*(.11+.82*pow(.5+.499*sin(2.3*r+clock*1.36+theta*6.),3.))*(.67+.28*sparkle);
+        float flower=.5+.5*cos(theta*8.);
+        float arc=abs(r-1.74-1.123*flower);
+        float stencil=1.-smoothstep(.029,.043+fwidth(arc),arc);
+        float band=1.-smoothstep(.032,.054+fwidth(r),min(abs(r-3.085),abs(r-3.347)));
+        base=mix(base,vec3(1.,.82,.446),max(band,stencil));
         gl_FragColor=vec4(base,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

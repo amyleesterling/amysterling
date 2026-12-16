@@ -2,9 +2,9 @@
 // Wash Puff, rinse the froth, then dry those long ears and try on bows.
 import * as T from 'three';
 import {V,C,group,shadow,TAU} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=charm40';
-import {picked,charm} from './little-friends.js?v=charm40';
-import {puff} from './ribbon-puff.js?v=charm40';
+import {Bed} from './hollow-botany.js?v=honey43';
+import {picked,charm} from './little-friends.js?v=honey43';
+import {puff} from './ribbon-puff.js?v=honey43';
 
 const {sin,cos,PI,max,atan2}=Math,{smoothstep:s}=T.MathUtils;
 const pearl=C(0xfff2d1),gold=C(0xffb337),lilac=C(0xc296ff),tide=C(0x1783a6),foam=C(0xfaffff),rose=C(0xeb346d);

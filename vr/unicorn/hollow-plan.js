@@ -11,11 +11,11 @@ export function sequence(seed){
 
 export const sites=[
   {id:'meadow',title:'Cherry’s Meadow',entry:[0,1],aim:[0,-5]},
-  {id:'hive',title:'Honey Lantern Hall',entry:[27,-23],aim:[28,-38],pitch:-.193},
-  {id:'bells',title:'Bluebell Choir',entry:[-33,-23],aim:[-34,-34],pitch:-.121},
-  {id:'picnic',title:'Toadstool Tea',entry:[-35,21],aim:[-39,26],pitch:.038},
+  {id:'hive',title:'Honey Lantern Hall',entry:[28,-23],aim:[28,-38],pitch:-.242,lens:.762,portraitLens:.654,playZoom:[1.344,1.174]},
+  {id:'bells',title:'Bluebell Choir',entry:[-33,-23],aim:[-31.19,-27.42],pitch:-.071,lens:.887,portraitLens:.485},
+  {id:'picnic',title:'Toadstool Tea',entry:[-35,21],aim:[-39,26],pitch:-.019,lens:1.016,portraitLens:.713,playZoom:[1.73,1.162],playHeight:1.17},
   {id:'pond',title:'Nectar Lily Pond',entry:[4,27],aim:[8,39],pitch:.063},
-  {id:'sunflowers',title:'Sunflower Watch',entry:[36,19],aim:[45,25],pitch:-.226},
+  {id:'sunflowers',title:'Sunflower Watch',entry:[36,19],aim:[45,25],pitch:-.231,portraitLens:.384},
   {id:'seeds',title:'Dandelion Drift',entry:[3,-46],aim:[1,-57],pitch:-.167}
 ];
 export const bells=Array.from({length:7},(_,i)=>{
@@ -70,6 +70,10 @@ export function ground(x,z){
     const dist=(x-a)**2+(z-b)**2;
     if(dist<(w+17)**2)y=lerp(h,y,s(sqrt(dist),w,w+(h>5?16.92:9.71)));
   }
+  // Feather Dandelion Drift into the *outside* of the skep only.
+  // A full terrain cell beyond the wall stays level on the stereo grid.
+  const loft=(x-28)**2+(z+38)**2;
+  if(loft<18**2)y=lerp(1.31,y,s(sqrt(loft),10.57,18));
   if(z>22&&z<56&&x>-14&&x<31){
     const k=bank(x,z);
     if(k<5.3)y=lerp(-1.17,lerp(max(y,.95),y,s(k,2.7,5.3)),s(k,-4.43,5.3));
@@ -79,6 +83,11 @@ export function ground(x,z){
 export function floor(x,z){return hypot(x,z+5)<=reach(x,z)?ground(x,z):null}
 
 export const solids=[[-39,26,2.09]];
+export const conductor=[-31.19,-27.42,atan2(-1.81,4.42)];
+for(const u of [-1.557,0,1.551]){
+  const [x,z,a]=conductor;
+  solids.push([x+u*cos(a),z-u*sin(a),u?.483:.674]);
+}
 export const buttonCaps=[[-4.01,-.232,1.16],[-2.2,3.83,.884],[-1.33,4.56,.71],[3.3,3.82,1.39],[4.21,3.71,.67]];
 for(const [x,z,h] of buttonCaps)solids.push([x-39,z+26,h*.59]);
 export const picnicStools=[];

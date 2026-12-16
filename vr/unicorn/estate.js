@@ -13,7 +13,7 @@ import {parterres,coverMap} from './parterres.js?v=vista25';
 import {fireflies} from './fireflies.js?v=vista25';
 import {peacockBorder} from './peacock-border.js?v=vista25';
 import {peafowl} from './garden-peafowl.js?v=lullaby22';
-import {landmarks} from './estate-features.js?v=tart41';
+import {landmarks} from './estate-features.js?v=honey43';
 
 const {hypot,sin,cos,abs,PI,max}=Math;
 const {smoothstep:s}=T.MathUtils;

@@ -2,7 +2,7 @@
 // fronds. All six fronds move, as do the toes, eyelids and tail ribbon.
 import * as T from 'three';
 import {V,C,TAU} from '../cretaceous/field.js';
-import {rig} from './little-friends.js?v=charm40';
+import {rig} from './little-friends.js?v=honey43';
 
 const {sin,cos,PI,abs}=Math,{smoothstep:s}=T.MathUtils;
 const mint=C(0x58e8f9),violet=C(0x9149dc),tide=C(0x559deb),petal=C(0xff6eb1),cream=C(0xffefdc);

@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {supper} from './frost-supper.js?v=charm40';
+import {supper} from './frost-supper.js?v=honey43';
 import {shadow} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=charm40';
-import {iceMaterial,crystal,snow,blue,deep,frozen,teal} from './frost-ice.js?v=charm40';
+import {Bed} from './hollow-botany.js?v=honey43';
+import {iceMaterial,crystal,snow,blue,deep,frozen,teal} from './frost-ice.js?v=honey43';
 import {V,C,TAU,PI,sin,cos,min,max,s,abs,atan2,lerp,seed,tide} from './frost-plan.js?v=petals36';
 
 const fur=C(0xf1e4cd),grey=C(0x6d8394),cream=C(0xfff7e5),ash=C(0x576670),ink=C(0x151321);

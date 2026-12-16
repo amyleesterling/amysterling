@@ -2,33 +2,7 @@
 // changes, to let songbirds land and hungry friends come up for air.
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
-const visits={
- lagoon:[
-  ['pass','Seahorse nursery',[[0,.38],[0,6.33],[1,.28],[1,6.34],[2,.35],[2,5.92],[1,3.07]],'cuddle'],
-  ['crown','Pearl maker',[[1,.73],[2,.9],[2,.83],[1,.88],[0,.52],[1,.4],[0,.53],[2,.64],[0,2.25]],'necklace'],
-  ['grotto','Jellyfish trio',[[2,.25],[0,.23],[1,.25],[1,.26],[0,.29],[1,.36],[2,.28],[0,.37],[1,1.78]],'deeper']
- ],
- meadow:[
-  ['village','Bake a tart',[[1,.77],[1,.87],[1,.77],[0,.41],[1,.44],[0,.39],[1,.42],[2,2.82],[1,.4],[0,1.082]],'Crumpet takes'],
-  ['swans','Lily picnic',[[2,4.45],[1,4.47],[2,4.5],[0,4.44],[1,3.54],[1,.691]],'wave'],
-  ['sheep','Knit a scarf',[[2,.38],[1,.44],[0,.32],[2,.57],[2,.43],[1,.52],[0,.49],[0,3.13]],'cozy']
- ],
- sky:[
-  ['springs','Puff’s bath',[[0,1.05],[1,2.62],[2,1.88],[2,.57]],'crown'],
-  ['carousel','Balloon maker',[[2,.62],[0,.74],[1,.84],[0,1.36]],'Up and away'],
-  ['kites','Fly a koi',[[0,4.96],[2,4.93],[1,5.07],[0,.58]],'little kite dances']
- ],
- grotto:[
-  ['falls','Moon ballet',[[2,.12],[1,.18],[0,9.5],[1,.44]],'bow'],
-  ['grove','Silk moths',[[0,.1],[1,2.25],[1,.1],[2,2.25],[2,.1],[0,2.12],[1,1.95]],''],
-  ['echo','Crystal echoes',[[0,4],[0,.37],[1,.21],[2,.58]],'perfect echo']
- ],
- frost:[
-  ['birches','Find Pipkin',[[1,4],[0,4],[2,4],[1,.91]],'Pipkin jumps'],
-  ['fort','Snow choir',[[0,.09],[1,.14],[2,8.55],[1,1.51]],'harmony'],
-  ['seals','Seal supper',[[1,2.02],[0,2.05],[2,2.03],[1,.5]],'bounces']
- ]
-};
+const visits=require('./play-route.cjs');
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
  try{

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {songbirds} from './frost-songbirds.js?v=charm40';
+import {songbirds} from './frost-songbirds.js?v=honey43';
 import {Inlay} from './ornaments.js?v=opal5';
 import {V,C,sin,cos,PI,TAU,atan2,min,lerp,seed} from './frost-plan.js?v=petals36';
 
