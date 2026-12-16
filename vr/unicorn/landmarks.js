@@ -1,6 +1,14 @@
 // Each site can be walked to, visited from the map or entered with a link.
 // These are the guide's spoken lines as well as the visible captions.
 export const stops={
+ frost:{
+   palace:['Light the spires','Follow the snowflake inside the palace.'],
+   skate:['Start the ice dance','Two puffins carve a figure eight.'],
+   seals:['Play with the pups','See who can make the biggest splash.'],
+   birches:['Wake the forest','Can you spot the reindeer under the lights?'],
+   fort:['Toss a snowball','Aim for the snowman’s bells.'],
+   lights:['Conduct the lights','Play the harp to color the sky.']
+ },
  grove:{
    veil:['Part the water','Walk behind the silver curtain.'],
    rapids:['Call the trout','See how high a little fish can leap!'],

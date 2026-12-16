@@ -62,7 +62,8 @@ export async function loadRange(loader,key){
 }
 export function range(group,key,props,low,terrain=hill){
  const frost=key==='frost',sky=key==='sky';
- const {palace,gate}=props,tree=props.fir||props.sakura;
+ const {gate}=props,tree=props.fir||props.sakura;
+ const palace=props.palace?.parent?null:props.palace;
  if(palace){
    palace.scale.setScalar(sky?18:14);palace.position.set(sky?19:15,sky?1:2,sky?-43:-38);
    palace.material.emissiveMap=palace.material.map;palace.material.emissive.setScalar(.24);group.add(palace);

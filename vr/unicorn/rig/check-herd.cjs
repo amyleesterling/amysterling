@@ -22,6 +22,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      const {places}=await import('./atlas.js');
      const {loadRange,landAt,wide}=await import('./ranges.js');
      const {visitors}=await import('./visitors.js');
+     const {floor:fjord}=await import('./frost-plan.js');
      const {islesFloor}=await import('./ribbon-layout.js');
      const {coastFloor}=await import('./coast-plan.js');
      const {sightings,lawn}=await import('./trails.js');
@@ -91,7 +92,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      const wait=()=>new Promise(resolve=>setTimeout(resolve,20));
      let swaps=0;
      for(const key of Object.keys(sightings)){
-       const h=wide(key)?landAt:key==='sky'?islesFloor:key==='shore'?coastFloor:lawn;
+       const h=key==='frost'?fjord:wide(key)?landAt:key==='sky'?islesFloor:key==='shore'?coastFloor:lawn;
        const list=visitors(new T.Group(),key,loader,sound,h,g=>g.removeFromParent(),()=>true);
        for(let k=0;k<500&&list.length<2;k++)await wait();
        check(list.length===2,key+' guests');

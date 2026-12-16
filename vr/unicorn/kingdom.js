@@ -1,6 +1,6 @@
 import {softGrass} from './boughs.js?v=garden4';
 import {meadowHeight} from './trails.js?v=silk8';
-import {wide,hill,trail,canopyLight} from './ranges.js?v=falls11';
+import {wide,hill,trail,canopyLight} from './ranges.js?v=fjord12';
 import * as T from 'three';
 import {V,Garden,rand,halo,TAU,texture,add,batch,C} from '../cretaceous/field.js';
 
@@ -15,6 +15,27 @@ export function kingdom(scene,day,night,grass,place,low,reverse,custom=false){
      vertexShader:`varying vec3 point;
      void main(){point=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);}`,
      fragmentShader:`varying vec3 point;uniform sampler2D day,reverseView,night;uniform float time,blend;
+     ${frost?`
+     // Stereographic cap above the photographed horizon, continuous
+     // across north and overhead, even when looking up from the ridge.
+     vec3 winterSky(vec3 d,float t){
+       vec2 p=d.xz/(1.+max(0.,d.y));
+       float c=sin(6.9*p.x+.21*t)+.33*sin(p.y*16.+p.x*13.-.27*t);
+       float bend=p.y+.133*c-.04*sin(14.*p.y+.38*t)+.17;
+       float fold=.53+.41*sin(p.x*94.+c*6.+.75*t)*cos(p.x*37.+p.y*19.-.61*t);
+       float curtain=exp(-abs(bend)*10.3)*(.61+.34*fold);
+       float glow=exp(-abs(bend-.18)*7.4);
+       vec3 haze=mix(vec3(.008,.016,.09),vec3(.009,.067,.194),min(1.,length(p)*1.5));
+       vec2 stars=p*113.,seed=floor(stars);
+       vec3 h=fract(seed.xyx*vec3(.1031,.103,.0973));
+       h+=dot(h,h.yzx+33.33);
+       h=fract((h.xxy+h.yzz)*h.zyx);
+       float radius=length(fract(stars)-(.14+.72*h.xy));
+       float blur=max(.03,fwidth(stars.x));
+       float gleam=(1.-smoothstep(.018,.049+blur,radius))*.52*step(.837,h.z)*min(1.,.11/blur);
+       return haze+vec3(.41,.67,.97)*gleam*(.84+.13*cos(2.*t+7.*h.y))+
+        vec3(.042,.51,.399)*curtain+vec3(.096,.018,.196)*glow;
+     }` : ''}
      // A periodic overlap for moonrise. The daytime views use two distinct hemispheres.
      vec3 panel(sampler2D tex,float a,float v){
        float u=fract(a*.159154943+.5), x=u*.924+.038;
@@ -52,7 +73,7 @@ export function kingdom(scene,day,night,grass,place,low,reverse,custom=false){
        }
        ${frost?'daylight.g+=skyBand*.16*(.55+.45*sin(time*.87+a*16.));':''}
        vec3 col=mix(daylight,${skyland?'panel(night,a,h)':meadow?'daylight*vec3(.095,.195,.43)+.21*panel(night,a,h)*smoothstep(.47,.82,h)':'daylight*vec3(.29,.44,.81)'},blend);
-       col=mix(col,mix(${sea?'vec3(.03,.67,.73)':cave?'vec3(.02,.01,.12)':'vec3(.21,.60,1.)'},vec3(.01,.013,.074),blend),smoothstep(.85,1.,v));
+       col=mix(col,mix(${frost?'winterSky(d,time)':sea?'vec3(.03,.67,.73)':cave?'vec3(.02,.01,.12)':'vec3(.21,.60,1.)'},vec3(.01,.013,.074),blend),smoothstep(.85,1.,v));
        #ifdef LAKE
        col=mix(col,mix(vec3(.013,.24,.31),vec3(.006,.039,.10),blend),smoothstep(.02,.44,-d.y)*.73);
        col+=vec3(1.,.9,.72)*smoothstep(1.,1.45,f)*.22;

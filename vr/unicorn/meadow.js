@@ -1,25 +1,25 @@
-import {lines} from './dialogue.js?v=falls11';
+import {lines} from './dialogue.js?v=fjord12';
 import {sites} from './estate-plan.js?v=opal5';
 import {gardenMap} from './estate-map.js?v=opal5';
-import {stopLine} from './landmarks.js?v=falls11';
+import {stopLine} from './landmarks.js?v=fjord12';
 import {chart} from './chart.js?v=pearl7';
-import {prepareRegion,safeFloor} from './realms.js?v=falls11';
-import {journey} from './journey.js?v=falls11';
-import {journeyStart,shortcuts} from './processional.js?v=falls11';
+import {prepareRegion,safeFloor} from './realms.js?v=fjord12';
+import {journey} from './journey.js?v=fjord12';
+import {journeyStart,shortcuts} from './processional.js?v=fjord12';
 import {tours,routeFor,nextStop,album} from './tours.js?v=pearl7';
-import {visitors} from './visitors.js?v=falls11';
+import {visitors} from './visitors.js?v=fjord12';
 import {lawn,sightings} from './trails.js?v=silk8';
-import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=falls11';
+import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=fjord12';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=falls11';
-import {herd} from './herd.js?v=falls11';
+import {kingdom} from './kingdom.js?v=fjord12';
+import {herd} from './herd.js?v=fjord12';
 
 import {raspberry} from './raspberry.js?v=silk8';
 import {offerVR} from '../enter.js';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=falls11";
+import {chimes} from "./chimes.js?v=fjord12";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
@@ -194,6 +194,7 @@ function act(kind){
  interact(kind);
  if(!guest&&kind==='pet'){
    if(place==='sky')region.tick.play('lark',t);
+   if(place==='frost')region.perform('crossing',t);
    if(place==='hollow')region.perform('meadow',t);
  }
  if(!guest&&area()?.kind===kind&&(kind==='meet'?!pair.friends[1]?.hidden:current().id===area().friend)){
@@ -711,7 +712,7 @@ addEventListener('keydown',e=>{
    return;
  }
  if(e.key==='Escape')center();
- if(['echo','bells'].includes(attraction?.id)&&region?.note&&/^[1-7]$/.test(e.key)&&!e.repeat){
+ if(['echo','bells','lights'].includes(attraction?.id)&&region?.note&&/^[1-7]$/.test(e.key)&&!e.repeat){
    localSound(region.note(Number(e.key)-1,t));return;
  }
  if(e.key.toLowerCase()==='m'&&region){showMap(true);return}

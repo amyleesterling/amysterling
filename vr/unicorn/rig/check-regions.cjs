@@ -52,7 +52,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await click('#ride');assert((await step(29)).riding);await click('#ride');
    assert(!(await step()).riding);
    await click('#dive');assert.equal((await ready('shore')).friend,'nereid');
-   for(const place of process.argv.length>2?process.argv.slice(2):['shore','lagoon','grotto','sky','hollow','grove']){
+   for(const place of process.argv.length>2?process.argv.slice(2):['shore','lagoon','grotto','sky','hollow','grove','frost']){
      const start=place==='shore'?await step():await goto(place);
      const ids=start.sites;
      assert(ids.length>=5,place+' needs landmarks');
@@ -73,7 +73,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
          assert(await page.locator('#sight').isVisible());
          assert(!await page.locator('#playbar').isVisible());
          await click('#magic');
-         if(id==='echo'||id==='bells')for(let n=1;n<8;n++)await page.keyboard.press(String(n));
+         if(id==='echo'||id==='bells'||id==='lights')for(let n=1;n<8;n++)await page.keyboard.press(String(n));
          await step(1.62,true);
          const issue=await page.evaluate(()=>[...document.querySelectorAll('#sight button')].find(b=>{
            const {left,right,bottom}=b.getBoundingClientRect();
