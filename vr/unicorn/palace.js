@@ -6,16 +6,19 @@ import {onGardenWalk,gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPorta
 export {palaceFloor,gardenPortal,arches};
 import {sightlines} from './sightlines.js?v=optics27';
 import {terraces} from './terraces.js?v=vista25';
-import {bells} from './palace-magic.js?v=opal5';
+import {arcades,bays} from './wish-glass.js?v=lilybells32';
+import {bellLilies} from './bell-lilies.js?v=lilybells32';
+import {bells} from './palace-magic.js?v=lilybells32';
 import {gateGarden} from './palace-roses.js?v=glass26';
-import {fountain} from './fountain.js?v=silhouette28';
-import {courtLight,candlelight} from './sunlight.js?v=vista25';
+import {fountain} from './fountain.js?v=lilybells32';
+import {courtLight,candlelight} from './sunlight.js?v=lilybells32';
 import {tours} from './tours.js?v=peacock15';
 import {V,TAU,group,add,texture,batch,halo} from '../cretaceous/field.js';
 import {Inlay,bloom,pendant,gold,champagne,pearl,rose,teal,lake,repeat} from './ornaments.js?v=opal5';
 import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens.js?v=vista25';
 
 const {sin,cos,abs,hypot,sqrt,PI}=Math;
+const {smoothstep:s}=T.MathUtils;
 const peach=0xf5c2bb,blush=0xe492a2,biscuit=0xfad5a5,shadow=0x9d5970,opal=0xf5f1ff,
   blue=0x137299,brass=0xb46223,oak=0x883650,pink=0xdd4179;
 const sides=[-1,1],towers=[[-6.58,0,-19,0,1],[6.58,0,-19,0,1],
@@ -333,7 +336,7 @@ function palaceHall(outer,root,low,guardians){
   for(let j=-3;j<=3;j++){
     windowFrame.gem(j%2?teal:rose,0,1.223,j*.442,.066,.45,.214);
   }
-  repeat(root,windowFrame.finish(root,false),[-21,-25,-29,-33].flatMap(z=>sides.map(k=>[4.98*k,0,z])));
+  repeat(root,windowFrame.finish(root,false),bays.flatMap(z=>sides.map(k=>[4.98*k,0,z])));
   const light=new Inlay(true);
   light.rod('gilt',gold,V(0,1.72,0),V(0,5.99,0),.043);
   light.turn('gilt',gold,0,0,0,[[0,0],[.22,.26],[.19,.46],[.81,.67],[.46,.83],[.234,.926],[.19,1.33],[.42,1.438],[.077,1.78],[0,2.21]],18);
@@ -479,6 +482,7 @@ export function palace(parent,assets,low){
   const interior=group(hall);
   const guardian=stonePair(hall,assets.guardians);
   const doors=palaceHall(hall,interior,low,assets.guardians),ring=bells(interior);
+  const stainedGlass=arcades(interior,low),lilies=bellLilies(interior,low);
   const gardens=garden(court,assets,low);
   const estate=estateGardens(parent,assets,low);
   const shrubs=[],rnd=dice(123);
@@ -493,9 +497,9 @@ export function palace(parent,assets,low){
   const cliffs=group(parent);
   const island=assets.cliff?terraces(cliffs,assets):null;
   skyline(hall);skyline(turrets);skyline(cliffs);
-  if(assets.stone)courtLight(parent,assets.stone);
+  if(assets.stone)courtLight(parent,assets.stone,stainedGlass);
   const trim=sightlines(parent);
-  function update(t,open,wish,local,camera,moment){
+  function update(t,open,wish,local,camera,moment,bellAge=-1){
     trim(camera,local);pennons(t);guardian?.(local);
     island?.(t,local);
     const high=local.y>75,distance=hypot(local.x,local.z+40,high?local.y:0);
@@ -508,7 +512,11 @@ export function palace(parent,assets,low){
     turrets.visible=hall.visible=distance<144||local.y>3.2;
     if(distance>111)interior.visible=false;
     if(dock.visible){petals(t);sway(t,local,camera);beds(t,local,camera)}
-    if(hall.visible&&interior.visible)ring(t,local.z> -36?wish:0);
+    if(hall.visible&&interior.visible){
+      const answer=s(bellAge,0,.76)*(1-s(bellAge,2.68,4.8));
+      ring(t,local.z> -36?Math.max(wish,answer):0,bellAge);
+      lilies(t,bellAge,hypot(local.x,local.z+27,local.y)<37);
+    }
     glow(t,wish);
     if(court.visible)gardens.update(t,wish,local,camera);
     doors.forEach((o,j)=>o.rotation.y=-sides[j]*open*PI*.487);

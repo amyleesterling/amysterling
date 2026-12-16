@@ -1,6 +1,7 @@
 import {footsteps,musicBox} from './garden-sound.js?v=duet23';
 import {narrator} from './narrator.js?v=duet23';
 import {score} from './procession-music.js?v=lily18';
+export const noteStep=.14;
 // One listener, a softly filtered water loop, and short-lived positional voices.
 export function chimes() {
  let clop,box,noise,duet,viola;
@@ -35,7 +36,7 @@ export function chimes() {
    if(!enabled||!ctx)return;
    const p=source(pos);
    notes.forEach((ratio,i)=>{
-     const t=ctx.currentTime+i*.14,o=ctx.createOscillator(),g=ctx.createGain();
+     const t=ctx.currentTime+i*noteStep,o=ctx.createOscillator(),g=ctx.createGain();
      o.frequency.value=hz*ratio;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.018);
      g.gain.exponentialRampToValueAtTime(.0001,t+.87);o.connect(g).connect(p);o.start(t);o.stop(t+.9);
      o.onended=()=>{o.disconnect();g.disconnect();if(i===notes.length-1)p.disconnect()};

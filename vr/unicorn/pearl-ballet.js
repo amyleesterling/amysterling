@@ -26,8 +26,15 @@ export function hallPerformance(parent,f,fauna,low,sound,reduced,portrait){
  f.flight=f.eating=f.pet=f.cast=f.greeting=-40;f.snack.visible=false;
  shade.visible=false;
  sound.ballet('prepare');
- function frame(dt,shift){
-   const elapsed=held?0:dt;
+ // Walking needs small time steps. This fixed stage follows the music,
+ // including on a phone that misses frames. Forget the last sample when
+ // a map, photo, hidden tab or pause interrupts the performance.
+ let lastTick;
+ function resync(){lastTick=undefined}
+ function frame(dt,shift,tick){
+   const active=dt>0&&!held;
+   const elapsed=active?(tick>lastTick?tick-lastTick:dt):0;
+   lastTick=active?tick:undefined;
    age+=elapsed;
    offset=T.MathUtils.damp(offset,shift,3.1,elapsed);
    const point=stagePose(age,offset,reduced);
@@ -43,7 +50,7 @@ export function hallPerformance(parent,f,fauna,low,sound,reduced,portrait){
    return end;
  }
  function pause(){
-   held=!held;
+   held=!held;resync();
    sound.ballet(age,!held);
  }
  function offer(){
@@ -58,7 +65,7 @@ export function hallPerformance(parent,f,fauna,low,sound,reduced,portrait){
    shade.visible=true;
  }
  frame(0,portrait);
- return {frame,pause,offer,stop,get time(){return age},get held(){return held},get done(){return age>=duration}};
+ return {frame,resync,pause,offer,stop,get time(){return age},get held(){return held},get done(){return age>=duration}};
 }
 
 export function sightline(camera){

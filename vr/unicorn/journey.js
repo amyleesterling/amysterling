@@ -16,7 +16,7 @@ import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-pl
 import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=vista25';
 import {swallowtail} from './swallowtail.js?v=vista25';
 import {orchard} from './gardens.js?v=vista25';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=silhouette28';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=lilybells32';
 import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye} from './processional.js?v=nacre30';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
@@ -104,7 +104,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
   const trimOrchard=sightlines(lawn);
   const realm=group(root,0,altitude,-routeLength),car=group(root),islands=group(root);
   assets.sky.mapping=T.EquirectangularReflectionMapping;
-  let running=true,phase='welcome',age=0,t=0,paused=false,outside=false,open=0,wish=-20;
+  let running=true,phase='welcome',age=0,t=0,paused=false,outside=false,open=0,wish=-20,lastBell=-20;
   let playingSky=false,duet,crew,castle,crewLoad,castleLoad,request=0,pending='',failure='',lastLine='',free=false;
   const cameraPos=V(),visitor=V(),spot=V(),rayHit=V(),lastEye=V();
   const fog=new T.Fog(0xffe5ee,520,980),day=new T.Color(0xffe5ee),evening=new T.Color(0x957ab1);
@@ -246,6 +246,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
     if(key==='garden'&&stop?.walk)startWalk(stop.walk);
   }
   function chord(){
+    if(phase==='castle'||phase==='enter')lastBell=t;
     const p=visitor.clone();p.y+=1;
     sound.sing(p,392,[1,1.25,1.5,2,2.5,1.5,2],.136);
     sound.sing(p,196,[1.25,1.5,2,1.5],.085);
@@ -623,7 +624,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
   function frameDetails(camera){
     if(lookingDown)frame(0);
     if(lawn.visible){meadow(t,visitor,camera);trimOrchard(camera)}
-    if(realm.visible&&castle)castle.update(t,open,s(t-wish,0,.8)*(1-s(t-wish,2.7,4.8)),lastEye,camera,moment);
+    if(realm.visible&&castle)castle.update(t,open,s(t-wish,0,.8)*(1-s(t-wish,2.7,4.8)),lastEye,camera,moment,t-lastBell);
   }
   function overhead(view,turn,tilt){
     if(phase!=='garden'||!castle)return;

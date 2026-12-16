@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {hallPerformance,sightline} from './pearl-ballet.js?v=nacre30';
+import {hallPerformance,sightline} from './pearl-ballet.js?v=lilybells32';
 import {shower} from './shower.js?v=pearl7';
 import {reef,reefSites,reefFloor,reefClear,swimLane,circuitSeconds} from './reef.js?v=nacre30';
 

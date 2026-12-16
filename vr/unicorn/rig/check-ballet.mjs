@@ -81,3 +81,21 @@ assert(outside<3.32,'tip passed into the column line');
 assert(minimum>.08&&peak<5.66,'contact with hall');
 assert(closest>2.2&&maxRate<1.7,'abrupt approach or turn');
 assert(far<.952,'edge of frame');
+
+let cue;
+const player=hallPerformance(world,f,{ballet(){}},true,
+  {ballet:t=>cue=t,sing(){}},false,0);
+player.frame(.04,0,9);
+// Five visible frames per second for three seconds. The general motion
+// clock caps each step at 0.12s, but the audio clock advances 0.2s.
+for(let i=1;i<=15;i++)player.frame(.12,0,9+i/5);
+assert(Math.abs(cue-3.04)<1e-6);
+player.frame(0,0,14);
+player.frame(.06,0,20);
+assert(Math.abs(cue-3.1)<1e-6,'map advanced the dance');
+player.pause();player.pause();
+player.frame(.08,0,60);
+player.resync();player.frame(.08,0,180);
+assert(Math.abs(cue-3.26)<1e-6,'clock advanced while away');
+player.stop(group=>group.removeFromParent());
+console.log('Cue alignment, pause, map and return from background passed.');

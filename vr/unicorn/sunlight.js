@@ -38,22 +38,30 @@ const fragment=`
     vec3 lamp=vec3(abs(p.x)-4.096,p.y-2.27,p.z+17.12);
     localLight+=vec3(1.04,.416,.086)*exp(-dot(lamp,lamp)*.75);
   #endif
-  // Soft projections of the four lights down the west arcade. The blue
-  // and rose panes transmit a short pool of colored light onto the runner.
-  float angle=p.z+27.-.57*p.x+.43*p.y;
-  float u=mod(angle+2.,4.)-2.;
-  float nearFloor=1.-smoothstep(.13,2.31,p.y);
-  float taper=length(vec2(u,(p.x+1.)*.27));
-  float shaft=(1.-smoothstep(1.25,1.71,taper))*aisle*nearFloor;
-  float muntin=.29+.71*smoothstep(.05,.16,abs(abs(u)-.8));
-  vec3 pane=mix(vec3(.32,.65,.82),vec3(.94,.46,.29),smoothstep(-.81,.76,u));
-  localLight+=shaft*muntin*pane;
+  #ifndef VALE_MASONRY
+    // Follow the slanting light back to the arcade. The rosette, leaves
+    // and clear panels line up across the marble and the silk runner.
+    if(aisle>.001){
+      float h=(4.98-p.x)*.649+p.y;
+      float slant=p.z+.658*h;
+      vec2 pane=vec2(fract((slant+35.)*.25),(h-.8)/4.32);
+      float bank=1.-smoothstep(7.64,8.13,abs(slant+27.));
+      float frame=smoothstep(.021,.105,pane.y)*(1.-smoothstep(.876,.997,pane.y));
+      float edge=smoothstep(.023,.117,min(pane.x,1.-pane.x));
+      float bar=.39+.61*smoothstep(.009,.029,abs(abs(pane.x-.5)-.2025));
+      vec4 paint=texture2D(roseWindow,pane,1.55);
+      vec3 paneTint=mix(vec3(.84,.86,1.),pow(paint.rgb,vec3(1.41)),.81+.19*paint.a);
+      float focus=bank*frame*edge*aisle;
+      localLight*=mix(1.,.41,focus);
+      localLight+=focus*bar*(paneTint*1.52+.093);
+    }
+  #endif
   vec3 spill=vec3(1.05,.49,.26)*(1.-smoothstep(.8,3.82,bay))*aisle;
   localLight+=spill*(1.-smoothstep(1.,5.,abs(p.x)))*(.17+.46*smoothstep(5.,9.,p.y));
   diffuseColor.rgb*=localLight*floorLight;
 `;
 
-export function courtLight(parent,stone){
+export function courtLight(parent,stone,glass){
   stone.wrapS=stone.wrapT=T.RepeatWrapping;
   stone.colorSpace=T.SRGBColorSpace;stone.anisotropy=4;
   const done=new Set();
@@ -74,6 +82,10 @@ export function courtLight(parent,stone){
         vPalace=(modelMatrix*site).xyz+vec3(0.,-${altitude.toFixed(1)},${routeLength.toFixed(1)});
         vVein=vec2(vPalace.x+.67*vPalace.z,vPalace.y+.23*vPalace.z-.43*vPalace.x)*.32;
       `);
+      if(!m.userData.masonry){
+        shader.uniforms.roseWindow={value:glass};
+        shader.fragmentShader='uniform sampler2D roseWindow;\n'+shader.fragmentShader;
+      }
       shader.fragmentShader=vars+shader.fragmentShader.replace('#include <map_fragment>',
         (m.userData.masonry?'':'#include <map_fragment>\n')+fragment);
     };

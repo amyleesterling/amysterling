@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {V,group,texture,TAU,halo} from '../cretaceous/field.js';
 import {Inlay,bloom,gold,champagne,pearl,rose,teal,lake} from './ornaments.js?v=opal5';
+import {noteStep} from './chimes.js?v=lilybells32';
 import {magicArch} from './wonders.js?v=opal5';
 
 const {sin,cos,PI}=Math,{smoothstep:s}=T.MathUtils;
@@ -48,8 +49,7 @@ export function bells(parent){
       [.54,-1.23],[.564,-1.184],[.564,-1.089],[.42,-.987],[.382,-.73],[.348,-.516],
       [.274,-.394],[.124,-.358],[.119,-.261],[0,-.207]
     ],28);
-    b.rod('gilt',champagne,V(0,-.8,0),V(0,-1.3,0),.038);
-    b.bead('enamel',tint,0,-1.31,0,.108);
+
     for(const [r,h] of [[.55,-1.108],[.41,-.97],[.353,-.583]])b.ring('enamel',tint,0,h,0,r,.041,[PI/2,0,0]);
     for(let n=0;n<8;n++){
       const a=n*PI*.25;
@@ -57,11 +57,38 @@ export function bells(parent){
     }
     const bell=b.finish(parent,false);
     bell.scale.setScalar(k);bell.position.set(1.8*i,y,z);
-    return bell;
+    const brass=new Inlay(true);
+    brass.rod('gilt',champagne,V(),V(0,-.632,0),.027);
+    brass.bead('gilt',tint,0,-.66,0,.108);
+    const clapper=brass.finish(bell,false);
+    clapper.position.y=-.653;
+    bell.name='Wish bell '+j;clapper.name='Clapper';
+    // The largest bell has the tonic. The two smaller bells answer
+    // with the third and fifth, then all three repeat an octave up.
+    return {bell,clapper,notes:[[1,4],[0,3,6],[2,5]][j],a:0,h:0};
   });
   const sparks=motes(parent,V(0,2.13,z+.48),2.63,139);
-  return (t,light)=>{
-    peal.forEach((o,i)=>{o.rotation.z=light*.56*sin(6.34*t-i*1.42)});
+  let epoch=-Infinity;
+  return (t,light,age)=>{
+    const cue=t-age,first=Math.abs(cue-epoch)>.002;
+    epoch=cue;
+    for(const o of peal){
+      if(first){
+        o.a=o.bell.rotation.z;
+        o.h=o.clapper.rotation.z;
+      }
+      const blend=s(age,0,.18),fade=1-s(age,3.21,4.8);
+      let shell=0,tongue=0;
+      for(const [i,n] of o.notes.entries()){
+        const q=age-noteStep*n;
+        if(q<=0||q>4.8)continue;
+        const hit=(i%2?-1:1)*Math.exp(-1.21*q);
+        shell+=hit*sin(6.31*q);
+        tongue-=hit*sin(8.45*q);
+      }
+      o.bell.rotation.z=(1-blend)*o.a+blend*fade*.343*Math.tanh(shell);
+      o.clapper.rotation.z=(1-blend)*o.h+blend*fade*.61*Math.tanh(tongue);
+    }
     sparks(t,light);
   };
 }

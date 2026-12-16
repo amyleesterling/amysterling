@@ -5,7 +5,7 @@ import {gardenMap} from './estate-map.js?v=vista25';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pearl7';
 import {routesFor,outing} from './outings.js?v=silhouette28';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=nacre30';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=lilybells32';
 import {journeyStart,shortcuts} from './processional.js?v=nacre30';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=ballet29';
@@ -24,7 +24,7 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=nacre30";
+import {chimes} from "./chimes.js?v=lilybells32";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
@@ -273,6 +273,7 @@ function dispose(group){
 // assets arrive. A failed request can be retried from the sign or the page.
 let travelText='',retryTravel=null;
 function syncSound(){
+ recital?.resync();
  sound.quiet(restoring||document.hidden||busy||atlas.open||photos.active||bookPage||!!travelText);
 }
 function travelNotice(text='',retry=null){
@@ -401,7 +402,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=nacre30');
+   const {journey}=await import('./journey.js?v=lilybells32');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -1161,7 +1162,7 @@ r.setAnimationLoop(()=>{
  if(xr()){gestures(dt);immersive().getWorldPosition(target)}
  else eye.getWorldPosition(target);
  if(recital){
-   if(recital.frame(rate,stageDepth()))recap();
+   if(recital.frame(rate,stageDepth(),clock.elapsedTime))recap();
  }else pair.tick(t,rate,target,night,ride?selected:-1,tour);
  if(tour){
    if(tour.advance(rate))center();
