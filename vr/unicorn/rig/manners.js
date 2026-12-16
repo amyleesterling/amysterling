@@ -104,7 +104,9 @@ export function manner(id,t,state){
  const active=1-nuzzle,body=sin(t*rate+phase);
  const aim=turn*(1-graze)*(id==='sunberry'?-1:1);
  const feeding=graze*(1-tuck);
- const nod=.022*sin(1.4*time)+.032*walk*sin(2*beat)+.036*swim*sin(2*time);
+ const nod=.022*sin(1.4*time)+(id==='maribel'?.016:.032)*walk*sin(2*beat)+.036*swim*sin(2*time);
+ // Give a bow and a stroke of the mane room to lower the neck together.
+ const swivel=.52-.14*bow*pet;
  const glance=aim+.051*sin(time*1.27)*calm+pose.look*calm;
  const [reach,chin,lean=0]=touchPose[id]||[0,0];
  const dip=nod+.24*bow+.081*pet+.49*feeding-.144*tuck+pose.nod*calm;
@@ -113,7 +115,7 @@ export function manner(id,t,state){
    eyes:max(blink(time),pet,pose.close*calm,nestle,savor),
    neck:active*min(.56,dip*.85+.073*feeding)+nuzzle*reach,
    head:active*(.15*dip+.062*feeding-.12*pet+.024*sin(2*time)+.019*feeding*sin(9*time))+nuzzle*chin,
-   yaw:active*min(.52,max(-.52,glance)),
+   yaw:active*min(swivel,max(-swivel,glance)),
    lean:nuzzle*lean+.028*brush,
    roll:active*(.024*sin(time)+pose.tilt*calm+.12*pet+.036*air*sin(3*time)),
    tail:.075*sin(1.63*time)+.043*sin(2.33*time)+.122*(pose.swish*calm+pet)*sin(5*time),

@@ -2,7 +2,7 @@
 // but taller than the sole of a hoof. Sample them at all four feet.
 import {MathUtils} from 'three';
 import {gardenSurface} from './estate-plan.js?v=vista25';
-import {stride} from './gait.js?v=photo24';
+import {stride} from './gait.js?v=silhouette28';
 
 const {sin,cos,hypot,atan2,abs,min,max,floor}=Math;
 const {clamp,lerp,smoothstep:s}=MathUtils;

@@ -27,9 +27,43 @@ const loader={loadAsync(uri){
 }};
 
 const ids=Object.keys(JSON.parse(fs.readFileSync(url('./landmarks.json'))));
+// A sculpt's painted lids and the muzzle used by the treat and speech
+// controls must follow the head, even on the low resolution visitor skins.
+function checkFace(pony,name){
+ const mesh=pony.meshes[0],{position,skinIndex,skinWeight}=mesh.geometry.attributes;
+ const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+ mesh.material.onBeforeCompile(shader);
+ const sockets=['uLeft','uRight'].map(key=>shader.uniforms[key].value);
+ const lip=mesh.worldToLocal(pony.mouth.getWorldPosition(new T.Vector3()));
+ const poll=mesh.skeleton.bones.indexOf(pony.head),count=[0,0,0];
+ const p=new T.Vector3(),q=new T.Vector3();
+ for(let i=0;i<position.count;i++){
+   p.fromBufferAttribute(position,i);
+   let face=false;
+   if(p.distanceToSquared(lip)<.027**2){count[2]++;face=true}
+   if(p.y>.57)for(let side=0;side<2;side++){
+     q.copy(p).multiplyScalar(1000).applyMatrix4(sockets[side]);
+     if(q.lengthSq()<.95){count[side]++;face=true}
+   }
+   if(!face)continue;
+   let locked=0;
+   for(let k=0;k<4;k++)if(skinIndex.getComponent(i,k)===poll)locked+=skinWeight.getComponent(i,k);
+   assert(locked>.99999,name+' loose eye or lip '+i+' '+locked);
+ }
+ assert(count.every(n=>n>0),name+' untested facial landmark');
+}
+
+const stress=[
+ {graze:1},{tuck:1},{tuck:1,air:1},{nuzzle:1},{turn:.46,bow:1,pet:1},
+ ...[.23,.71,.07,.44].map(cycle=>({walk:1,cycle,run:1})),
+ {walk:1,cycle:.79},{walk:1,cycle:.37}
+];
+let samples=0,stretched=0,compressed=0;
 const performances=new Set();
 for(const id of ids){
  const pony=await raspberry(loader,id),mesh=pony.meshes[0];
+ checkFace(pony,id);
+ if(fs.existsSync(url('../assets/far/'+id+'.glb')))checkFace(await raspberry(loader,id,true),id+' visitor');
  const {position,skinWeight,skinIndex}=mesh.geometry.attributes;
  const feet=mesh.skeleton.bones.filter(b=>b.name.endsWith('_Hoof'));
  const pads=feet.map(()=>[]);
@@ -107,7 +141,7 @@ for(const id of ids){
      }
    }
  }
- // Check both ends of the actual triangle edges. Ignore sub-3mm edges
+ // Check both ends of the actual triangle edges. Ignore sub-2mm edges
  // on the unit-height model, where quantisation dominates the ratio.
  const rest=Array.from({length:position.count},(_,i)=>new T.Vector3().fromBufferAttribute(position,i));
  const posed=rest.map(()=>new T.Vector3());
@@ -133,18 +167,26 @@ for(const id of ids){
      }
    }
  }
- let worst=1;
- for(const state of [{graze:1},{tuck:1},{tuck:1,air:1},{nuzzle:1},{turn:.46,bow:1,pet:1},{walk:1,cycle:.23,run:1}]){
+ let worst=1,least=1;
+ for(const state of stress){
    pony.update(2,state);track.updateMatrixWorld(true);
    for(let i=0;i<posed.length;i++)mesh.getVertexPosition(i,posed[i]);
    for(let i=0;i<tri.length;i+=3)for(let k=0;k<3;k++){
      const a=tri[i+k],b=tri[i+(k+1)%3];
+     // One orientation of each shared edge, excluding microscope detail.
+     if(a>b)continue;
      const length=rest[a].distanceTo(rest[b]);
-     if(length<.003)continue;
-     worst=Math.max(worst,posed[a].distanceTo(posed[b])/length);
+     if(length<.002)continue;
+     const ratio=posed[a].distanceTo(posed[b])/length;
+     samples++;
+     if(ratio>1.60)stretched++;
+     if(ratio<.55)compressed++;
+     worst=Math.max(worst,ratio);
+     least=Math.min(least,ratio);
    }
  }
- assert(worst<2.5,id+' local skin stretch '+worst);
+ assert(worst<1.66,id+' local skin stretch '+worst);
+ assert(least>.14,id+' local skin compression '+least);
  // Signature of each pause independent of the common breathing and blink.
  const gesture=[.4,.75,1.25,1.94,2.54,3.15].map(rest=>{
    const at=manner(id,rest,{rest}),baseline=manner(id,rest,{});
@@ -152,8 +194,10 @@ for(const id of ids){
  });
  assert(gesture.flat().some(Boolean),id+' missing idle');
  performances.add(JSON.stringify(gesture));
- console.log(id,'passed, maximum sampled edge ratio',worst.toFixed(2));
+ console.log(id,'passed, sampled edge ratios',least.toFixed(3),worst.toFixed(3));
 }
 assert.equal(performances.size,ids.length);
+console.log({samples,stretched,compressed});
+assert(stretched===0&&compressed<samples*.00026,'too many distorted edges');
 
 // Dedicated flight skins are checked by check-pegasi.mjs and check-coach.cjs.

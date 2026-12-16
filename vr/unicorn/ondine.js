@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {swimmer} from './rig/ondine-motion.js?v=pearl7';
-import {eyelids} from './rig/lids.js?v=pearl1';
-import {manner} from './rig/manners.js?v=pearl7';
+import {eyelids} from './rig/lids.js?v=silhouette28';
+import {manner} from './rig/manners.js?v=silhouette28';
 
 // The eyes share the original sculpture's asymmetric socket projections.
 // Colour the iris before applying the two lids, so both glints disappear
@@ -61,13 +61,12 @@ function surface(mat){
 }
 
 function expression(body){
-  const m=body.material,blink=eyelids(m,'nereid');
+  const m=body.material,blink=eyelids(m,'nereid',true);
   const compile=m.onBeforeCompile;
   m.customProgramCacheKey=()=> 'ondine-eyes-1';
   m.onBeforeCompile=shader=>{
     compile(shader);
     shader.uniforms.uLid.value.set(0xf6d4dc);
-    shader.vertexShader=shader.vertexShader.replace('if(uClose>.001){','{');
     shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`
       #include <emissivemap_fragment>
       float lift=smoothstep(.13,.51,dot(diffuseColor.rgb,vec3(.24,.57,.19)));

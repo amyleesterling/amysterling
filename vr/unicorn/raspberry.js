@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {locomotion,stride} from './gait.js?v=photo24';
-import {eyelids} from './rig/lids.js?v=blossom3';
-import {refineSkin} from './rig/skin.js?v=castle1';
-import {manner,paceOf} from './rig/manners.js?v=pearl7';
+import {locomotion,stride} from './gait.js?v=silhouette28';
+import {eyelids,shapeLids} from './rig/lids.js?v=silhouette28';
+import {refineSkin} from './rig/skin.js?v=silhouette28';
+import {manner,paceOf} from './rig/manners.js?v=silhouette28';
 const {sin,cos}=Math,{smoothstep:s}=T.MathUtils;
 // Height and facial landmarks measured in the original normalized sculpt.
 const fits={
@@ -33,7 +33,8 @@ export async function raspberry(loader,id='sunberry',far=false,folder=far?'asset
  const pose=locomotion(bones,height);
  const mouth=new T.Object3D();mouth.position.set(lip[0]-mid,lip[1]-topY,lip[2]-poll);head.add(mouth);
  const geo=mesh.geometry,p=geo.attributes.position;
- refineSkin(geo,mesh.skeleton);
+ refineSkin(geo,mesh.skeleton,[lip[0]-mid,lip[1],lip[2]-centerZ]);
+ if(id==='maribel')shapeLids(geo);
  const blink=eyelids(mesh.material,id);
  const jaw=new Float32Array(p.count*3),smile=id==='maribel';
  for(let i=0;i<p.count;i++){
@@ -43,8 +44,9 @@ export async function raspberry(loader,id='sunberry',far=false,folder=far?'asset
    if(smile){
      // The portrait was caught mid-sentence. Close most of the gap between
      // lip and teeth at rest and return to that open pose with the voice.
-     const chin=s(z,.808,.892)*s(y,.58,.64)*(1-s(y,.66,.687))*(1-s(Math.abs(p.getX(i)),.036,.064));
-     jaw[i*3+1]=-.013*chin;jaw[i*3+2]=-.004*chin;
+     const u=T.MathUtils.clamp((y-.652)/.04,0,1);
+     const chin=s(z,.808,.892)*s(y,.58,.64)*(1-.84*u-.16*s(u,0,1))*(1-s(Math.abs(p.getX(i)),.036,.064));
+     jaw[i*3+1]=-.0127*chin;jaw[i*3+2]=-.003*chin;
      p.setXYZ(i,p.getX(i),y-jaw[i*3+1],z-centerZ-jaw[i*3+2]);
    }else{
      jaw[i*3+1]=-.005*jawWeight;jaw[i*3+2]=-.004*jawWeight;

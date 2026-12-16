@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import fs from 'node:fs';
+import {locomotion} from '../gait.js';
 const here=path=>new URL(path,import.meta.url);
 registerHooks({resolve(name,context,next){
   if(name==='three')return {shortCircuit:true,url:here('../../cretaceous/assets/three.module.js').href};
@@ -13,6 +14,44 @@ const {GLTFLoader}=await import('../../cretaceous/assets/GLTFLoader.js');
 const {pegasus,flightFeathers}=await import('../pegasus.js');
 const {wingPlan,rigWing}=await import('./pegasus-flight.js');
 const v=()=>new T.Vector3();
+// Check every leg key outside the game as well. The standalone GLBs
+// must open with the same foot and hock poses as the in-game pair.
+function checkClips({scene,animations}){
+  assert.deepEqual(animations.map(c=>c.name),['Walk','Gallop','Flight','Unfurl']);
+  const bones={};
+  scene.traverse(b=>{if(b.isBone)bones[b.name]=b.clone(false)});
+  const pose=locomotion(bones),turn=new T.Quaternion();
+  const [, ,flight,unfurl]=animations;
+  for(const clip of animations){
+    const fly=clip===flight||clip===unfurl;
+    const keys=clip.tracks.filter(t=>/^(Fore|Hind)[LR]_/.test(t.name));
+    assert.equal(keys.length,20,'missing leg keys');
+    const {times}=keys[0];
+    for(let n=0;n<times.length;n++){
+      const u=n/(times.length-1);
+      const lift=clip===flight?1:u*u*(3-2*u);
+      pose(fly?{air:lift,tuck:lift,time:2*Math.PI*u/3.65}:{cycle:u,walk:1,run:clip.name==='Gallop'?1:0});
+      for(const key of keys){
+        const bone=bones[key.name.split('.')[0]];
+        turn.fromArray(key.values,n*4).normalize();
+        assert(turn.angleTo(bone.quaternion)<.00002,clip.name+' mismatch at '+key.name+' '+n);
+      }
+    }
+  }
+  for(const name of ['Neck','Poll','Dock','Tail','Crest','Fringe']){
+    assert(flight.tracks.some(t=>t.name===name+'.quaternion'),'missing '+name+' motion');
+  }
+  for(const track of flight.tracks){
+    const from=unfurl.tracks.find(k=>k.name===track.name);
+    const n=track.getValueSize();
+    assert(from,'handoff missing '+track.name);
+    for(let i=0;i<n;i++){
+      assert(Math.abs(track.values[i]-from.values.at(i-n))<1e-5,'unfurl discontinuity');
+      assert(Math.abs(track.values[i]-track.values.at(i-n))<1e-5,'flight loop discontinuity');
+    }
+  }
+}
+
 const loader={
   async loadAsync(uri){
     const buf=fs.readFileSync(here('../'+uri.split('?')[0]));
@@ -29,11 +68,7 @@ const loader={
       if(!mesh.isSkinnedMesh)continue;
       mesh.material.map={};mesh.material.normalMap={};
     }
-    assert.deepEqual(gltf.animations.slice(-2).map(a=>a.name),['Flight','Unfurl']);
-    for(const track of gltf.animations.at(-2).tracks){
-      const {times,values}=track,k=values.length/times.length;
-      for(let i=0;i<k;i++)assert(Math.abs(values[i]-values[values.length-k+i])<1e-5,'Flight loop discontinuity');
-    }
+    checkClips(gltf);
     return gltf;
   }
 };
@@ -105,7 +140,7 @@ for(const id of ['dawn','dusk']){
     const ss=T.MathUtils.smoothstep;
     const k=.5-Math.sin(Math.asin(1-2*spread)/3);
     const lanes=d=>ss(d,.9,12.1)*(1-ss(d,204,218));
-    const allowance=[6.9+9.5*k,210-16*k].map(d=>{
+    const allowance=[4.4+10.05*k,210-16*k].map(d=>{
       const yaw=Math.atan2(2.1*(lanes(d+.1)-lanes(d-.1)),.2);
       return 1.04+2.1*lanes(d)-Math.abs(Math.sin(yaw))*horse.height*Math.max(-bounds.min.z,bounds.max.z);
     });

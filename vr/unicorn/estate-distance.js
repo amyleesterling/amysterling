@@ -3,7 +3,7 @@
 // so the vista can use its existing unlit material and aerial perspective.
 import * as T from 'three';
 import {sites,lakes,hedgerows,arches,fountainZ,gardenWalks,hedges} from './estate-plan.js?v=vista25';
-import {ramp,plinth} from './garden-steps.js?v=vista25';
+import {ramp,plinth} from './garden-steps.js?v=silhouette28';
 
 const {sin,cos,PI,hypot,ceil,max,min,abs}=Math;
 const tau=2*PI,sides=[-1,1];

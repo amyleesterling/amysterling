@@ -4,19 +4,19 @@ import {sites,promenade} from './estate-plan.js?v=vista25';
 import {gardenMap} from './estate-map.js?v=vista25';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pearl7';
-import {routesFor,outing} from './outings.js?v=photo24';
+import {routesFor,outing} from './outings.js?v=silhouette28';
 import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=vista25';
-import {journeyStart,shortcuts} from './processional.js?v=vista25';
+import {journeyStart,shortcuts} from './processional.js?v=silhouette28';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
-import {visitors} from './visitors.js?v=vista25';
+import {visitors} from './visitors.js?v=silhouette28';
 import {sightings} from './trails.js?v=photo24';
 import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=vista25';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {kingdom} from './kingdom.js?v=vista25';
-import {herd} from './herd.js?v=vista25';
+import {herd} from './herd.js?v=silhouette28';
 
-import {raspberry} from './raspberry.js?v=photo24';
+import {raspberry} from './raspberry.js?v=silhouette28';
 import {offerVR} from '../enter.js';
 import {photoCamera} from './camera.js?v=vista25';
 import {clearOrbit,familyView,familyWeight} from './lens.js?v=lily18';
@@ -296,7 +296,7 @@ async function visit(key,friend,path=null,marker){
  travelNotice('Travelling to '+data.name+'…');
  try{
    const [ponies,day,moon,grass,tree,rocks,gem,props,reverse,buildRegion]=await Promise.all([
-     Promise.all(ids.map(id=>id==='ondine'?import('./ondine.js?v=pearl7').then(m=>m.ondine(loader)):raspberry(loader,id==='coco'?'cococurl':id==='raspberry'?'sunberry':id))),
+     Promise.all(ids.map(id=>id==='ondine'?import('./ondine.js?v=silhouette28').then(m=>m.ondine(loader)):raspberry(loader,id==='coco'?'cococurl':id==='raspberry'?'sunberry':id))),
      textures.loadAsync('assets/'+art(key)+'.webp'),
      ['meadow','shore','sky'].includes(key)?textures.loadAsync('../cretaceous/assets/moonrise.png'):null,
      textures.loadAsync(key==='frost'?'assets/snow.webp':['court','meadow','hollow'].includes(key)?'assets/turf.webp':key==='shore'?'../egypt/sand_01_diff.jpg':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
@@ -398,7 +398,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=optics27');
+   const {journey}=await import('./journey.js?v=silhouette28');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),

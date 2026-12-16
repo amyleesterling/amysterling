@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {V,TAU,shadow,group} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl,teal,lake} from './ornaments.js?v=opal5';
-import {flightFeathers} from './pegasus.js?v=glass26';
+import {flightFeathers} from './pegasus.js?v=silhouette28';
 import {carriage} from './opal-coach.js?v=glass26';
-import {stride} from './gait.js?v=photo24';
+import {stride} from './gait.js?v=silhouette28';
 
 const {PI,cos,sin,abs}=Math;
 const {smoothstep:s}=T.MathUtils;
@@ -12,7 +12,7 @@ const sides=[-1,1];
 
 // Breast collar fitted to each chest. The harness is rigid at the withers,
 // with a pair of flexible traces running back from its two brass rings.
-function harness(pony,dusk,low,collarGroup){
+function harness(dusk,low,collarGroup){
   const b=new Inlay(low),accent=dusk?lake:raspberry;
   const [mid,width,z,depth]=dusk?[-.009,.133,.203,.127]:[0,.159,.285,.132];
   const collar=t=>V(mid+width*cos(PI*t),.51-.055*sin(t*PI),z+depth*sin(t*PI));
@@ -29,8 +29,8 @@ function harness(pony,dusk,low,collarGroup){
   }
   b.bead('gilt',gold,mid,.456,z+depth+.024,.041,.051,.014);
   b.gem(dusk?0xfa83b7:teal,mid,.456,z+depth+.036,.032,.042,.016);
-  b.finish(collarGroup,false);
-  return sides.map(sign=>group(pony.root,mid+sign*width,.512,z));
+  b.finish(collarGroup,false).name='Breast collar';
+  return sides.map(sign=>group(collarGroup,mid+sign*width,.51,z));
 }
 
 // A slim coronet sits above the eyes, clear of each forelock. The
@@ -52,7 +52,7 @@ function regalia(pony,dusk){
     const q=circlet(a+PI/9,.007);
     band.bead('enamel',pearl,q.x,q.y,q.z,.008);
   }
-  band.finish(pony.head,false);
+  band.finish(pony.head,false).name='Coronet';
   const bow=new Inlay(true),dye=dusk?lake:raspberry;
   const [x,z]=dusk?[.081,-.245]:[.023,-.216];
   for(const k of sides){
@@ -72,8 +72,19 @@ function regalia(pony,dusk){
   bow.bead('gilt',champagne,x,-.01,z-.018,.03,.032,.018);
   bow.gem(color,x,-.008,z-.033,.022,.026,.015);
   const dock=pony.root.getObjectByName('Dock');
-  bow.finish(dock,false);
+  bow.finish(dock,false).name='Tail bow';
   return group(dock,x,-.008,z-.033);
+}
+
+// Mount the breastplate at the withers, in the same bind space as the
+// sculpture. Both traces follow the moving rings as the horse collects.
+export function tack(pony,dusk,low){
+  const knot=regalia(pony,dusk);
+  const spine=pony.root.getObjectByName('Spine');
+  const collar=group(spine);
+  collar.position.copy(spine.position).negate();
+  const anchors=harness(dusk,low,collar);
+  return {knot,collar,anchors};
 }
 
 function trace(parent,anchor,side,edge,dusk){
@@ -82,6 +93,7 @@ function trace(parent,anchor,side,edge,dusk){
   for(let i=0;i<=n;i++)for(const c of [champagne,gold,dye,dye,gold,champagne])colors.push(...new T.Color(c).toArray());
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   const ribbon=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,metalness:.31,roughness:.34}));
+  ribbon.name='Trace '+side+' '+edge;
   ribbon.frustumCulled=false;parent.add(ribbon);
   const start=V(side*.789-edge*.182,.733,-2.167),end=V(),p=V();
   return ()=>{
@@ -113,9 +125,7 @@ export function procession(scene,ponies,low,relief){
     const side=i?1:-1,dusk=i===1;
     const pivot=group(coach);pivot.add(pony.root);
     const wings=flightFeathers(pony.root,{low,phase:i*.89});
-    const knot=regalia(pony,dusk);
-    const collar=group(pony.root);
-    const anchors=harness(pony,dusk,low,collar);
+    const {knot,collar,anchors}=tack(pony,dusk,low);
     const traces=anchors.map((a,j)=>trace(coach,a,side,sides[j],dusk));
     const shade=shadow(coach,0,.006,0,1.94,3.36,.72);
     const feet=pony.meshes[0].skeleton.bones.filter(b=>b.name.endsWith('_Hoof')).map(bone=>({
@@ -132,16 +142,19 @@ export function procession(scene,ponies,low,relief){
     const delta=previous===undefined?0:Math.min(.55,Math.max(0,distance-previous));
     previous=distance;
     const run=s(speed,1.65,3.8),walk=Math.min(1,speed/.44)*(1-air);
+    // Shorten the stride as the pair collects to stop or gets underway.
+    const cadence=1+.315*Math.sqrt(1-run);
     for(const f of team){
       const {pony,pivot,wings,side,shade,feet,traces}=f;
       const phase=time*4.28+(side>0?.89:0);
-      f.cycle+=delta*(1-air)/(pony.height*stride(run));
+      f.cycle+=delta*(1-air)*cadence/(pony.height*stride(run));
       const x=side*(1.04+2.1*formation);
       pivot.position.set(x,air*(.42+.135*sin(phase-.7)),-5.09+.15*side-2.56*air+.076*air*cos(phase));
       pivot.rotation.set(.093*air,PI-side*steer,0,'YXZ');
       pony.update(time+side*.25,{cycle:f.cycle,run,walk,tuck:air,air,graze:0,
         track:{position:coach.localToWorld(pivot.position.clone()),rotation:pivot.rotation},
-        bow:open*(.21+.19*sin(time*1.85+side)),rest:open*time,turn:side*(.086+.18*open)*cos(time*.86)});
+        // Blend the idle pose without changing the speed of its clock.
+        bow:open*(.21+.19*sin(time*1.85+side)),rest:time,pause:open,turn:side*(.086+.18*open)*cos(time*.86)});
       wings(time,spread);
       shade.visible=air<.92;shade.material.opacity=.67*(1-air);shade.position.set(x,.004,pivot.position.z);
       for(const {bone,patch} of feet){

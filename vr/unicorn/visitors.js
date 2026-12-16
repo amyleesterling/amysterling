@@ -1,5 +1,5 @@
-import {herd} from './herd.js?v=vista25';
-import {raspberry} from './raspberry.js?v=photo24';
+import {herd} from './herd.js?v=silhouette28';
+import {raspberry} from './raspberry.js?v=silhouette28';
 import {sightings} from './trails.js?v=photo24';
 
 // A visitor has one position, stride clock, snack and personality. Only the

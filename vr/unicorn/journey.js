@@ -1,27 +1,27 @@
 import * as T from 'three';
 import {V,shadow,group} from '../cretaceous/field.js';
-import {pegasus} from './pegasus.js?v=glass26';
-import {raspberry} from './raspberry.js?v=photo24';
-import {highView,highCamera,fogEnd} from './estate-skyline.js?v=vista25';
-import {airshow,showLength,showLens} from './lookout.js?v=duet23';
+import {pegasus} from './pegasus.js?v=silhouette28';
+import {raspberry} from './raspberry.js?v=silhouette28';
+import {highView,highCamera,fogEnd} from './estate-skyline.js?v=silhouette28';
+import {airshow,showLength,showLens} from './lookout.js?v=silhouette28';
 import {gardenStory} from './garden-story.js?v=vista25';
-import {maribelSteps} from './garden-steps.js?v=vista25';
-import {stride} from './gait.js?v=photo24';
+import {maribelSteps} from './garden-steps.js?v=silhouette28';
+import {royalSteps} from './royal-steps.js?v=silhouette28';
 import {spell} from './magic.js?v=pearl7';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=vista25';
-import {procession} from './carriage.js?v=glass26';
+import {procession} from './carriage.js?v=silhouette28';
 import {lines} from './dialogue.js?v=lullaby22';
 import {sightlines} from './sightlines.js?v=optics27';
 import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=vista25';
 import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=vista25';
 import {swallowtail} from './swallowtail.js?v=vista25';
 import {orchard} from './gardens.js?v=vista25';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=optics27';
-import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=vista25';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=silhouette28';
+import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye} from './processional.js?v=silhouette28';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 
-function hostess(parent,pony,sound,low){
+export function hostess(parent,pony,sound,low){
   const pivot=group(parent);
   pivot.add(pony.root);
   const magic=spell(parent,'maribel',{tint:0xffc649});
@@ -29,9 +29,10 @@ function hostess(parent,pony,sound,low){
   const feet=pony.meshes[0].skeleton.bones.filter(b=>b.name.endsWith('_Hoof')).map(bone=>({
     bone,patch:shadow(parent,0,.012,0,.39,.46,.58)
   }));
-  let cycle=0,cast=-40,wave=-40;
+  const steps=royalSteps(pony.height,pivot);
+  let cast=-40,wave=-40;
   const mouth=V(),here=V();
-  let fit;
+  let fit,turn=0,bow=0,settled=false,rest=0;
   const planted=[];
   function footprint(i,phase,contact,leg){
     const down=phase<=contact;
@@ -45,29 +46,34 @@ function hostess(parent,pony,sound,low){
     sound.sing(pivot.position,523,[1,1.25,1.5,2],.104);
   }
   function update(t,dt,phase,age,eye,stroll,guide){
-    let state;
+    let state,cut=!settled;
+    const previous=pivot.rotation.y;
     if(stroll){
       fit??=maribelSteps(pony,pivot,dockOrigin,low);
       state=fit.apply(guide,dt);
     }else{
-      const {p,heading,walk}=guideAt(phase,age);
-      const distance=p.distanceTo(pivot.position);
-      const da=heading-pivot.rotation.y;
-      const arc=.46*pony.height*abs(Math.atan2(sin(da),cos(da)));
-      const step=distance<.89&&dt>0?Math.min(distance+arc,3.2*dt):0;
-      const speed=step/Math.max(dt,.001);
-      const run=s(speed,1.45,3.4);
-      cycle+=step/(pony.height*stride(run));
-      pivot.position.copy(p);pivot.rotation.set(0,heading,0,'YXZ');
-      state={walk:Math.max(walk,Math.min(1,speed/.34)),cycle,run,track:pivot};
+      here.copy(pivot.position);
+      state=steps(phase,age);
+      cut||=here.distanceTo(pivot.position)>.89;
     }
     const p=pivot.position,heading=pivot.rotation.y,walk=state.walk;
     const yaw=Math.atan2(eye.x-p.x,eye.z-p.z)-heading;
     const watch=stroll?guide.watch:0;
-    const turn=clamp(Math.atan2(sin(yaw),cos(yaw)),-.51,.51)*(1-walk)*(1-watch)-.41*watch;
+    const glance=clamp(Math.atan2(sin(yaw),cos(yaw)),-.51,.51)*s(cos(yaw),-.98,-.64);
+    const target=glance*(1-walk)*(1-watch)-.41*watch;
+    // Ease her gaze away from the viewer as she starts to turn. This
+    // also avoids a sudden head flick when the viewer crosses behind her.
+    const arc=Math.abs(Math.atan2(sin(heading-previous),cos(heading-previous)));
+    const limit=Math.max(.26*dt,1.22*dt-.71*arc);
+    turn=cut?target:turn+clamp((target-turn)*(1-Math.exp(-6*dt)),-limit,limit);
     const pat=s(t-cast,0,.42)*(1-s(t-cast,1.11,1.98));
-    const bow=Math.max(s(t-wave,0,.62)*(1-s(t-wave,.92,1.83)),phase==='welcome'?.74*s(age,0,.68)*(1-s(age,.84,1.5)):0);
-    pony.update(t,{...state,turn,rest:stroll?stroll.resting:walk?0:age,bow,pet:pat,
+    const nod=Math.max(s(t-wave,0,.62)*(1-s(t-wave,.92,1.83)),phase==='welcome'?.74*s(age,0,.68)*(1-s(age,.84,1.5)):0);
+    bow=cut?nod:bow+clamp(nod-bow,-2.43*dt,2.43*dt);
+    settled=true;
+    // Continue a listening gesture across the button press. Reset its
+    // clock only between full strides or when cutting to a new location.
+    rest=stroll?stroll.resting:cut?age:walk>=.99?0:rest+dt;
+    pony.update(t,{...state,turn,rest,bow,pet:pat,
       footprint:stroll?.moving&&dt?footprint:null});
     const jaw=pony.meshes[0].morphTargetInfluences;
     jaw[0]=Math.max(jaw[0],sound.jaw());

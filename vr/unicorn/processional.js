@@ -53,7 +53,8 @@ export function coachAt(phase,t){
   const lanes=x=>s(x,.9,12.1)*(1-s(x,204,218));
   const formation=lanes(d);
   const steer=Math.atan2(2.1*(lanes(d+.1)-lanes(d-.1)),.2);
-  const spread=s(d,6.9,16.4)*(1-s(d,194,210));
+  // Begin reaching out while the hind legs still push against the grass.
+  const spread=s(d,4.4,14.45)*(1-s(d,194,210));
   const air=s(d,6,14)*(1-s(d,194,208));
   const speed=arriving?10.8*s(t,0,.76)*(1-s(t,duration-1.68,duration))/(duration-1.22)
     :flying?routeLength*s(t,0,6.5)*(1-s(t,duration-8.5,duration))/(duration-7.5):0;
@@ -79,11 +80,17 @@ function face(a,b,t){return a+Math.atan2(sin(b-a),cos(b-a))*t}
 export function guideAt(phase,t){
   const [start,to]=route[phase],a=faces[start],b=faces[to]||a;
   const duration=sections[phase].duration||1;
-  const delay=phase==='enter'?1.63:.62,end=duration-.93;
+  // A half-turn needs several hoof placements. Give the guide time to
+  // turn before walking, and to turn back while the visitor catches up.
+  const yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);
+  const swivel=h=>.24+Math.abs(Math.atan2(sin(yaw-h),cos(yaw-h)))/1.52;
+  const from=swivel(a[2]),back=swivel(b[2]);
+  const delay=Math.max(phase==='enter'?1.63:.62,from-.39);
+  const end=duration-Math.max(.93,back-.44);
   const u=to?travel(t-delay,end-delay,.74,.94):0;
   const walk=to?s(t,delay,delay+.74)*(1-s(t,end-.94,end)):0;
-  const yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);
-  const heading=to?face(face(a[2],yaw,s(t,delay-.61,delay+.33)),b[2],s(t,end-.38,duration)):a[2];
+  const heading=to?face(face(a[2],yaw,travel(t-delay-.41+from,from,.24,.24)),b[2],
+    travel(t-end+.44,back,.24,.24)):a[2];
   const p=V(lerp(a[0],b[0],u),0,lerp(a[1],b[1],u));
   if(phase==='stroll'){
     // Wait until the archway is clear before stepping to the path's edge.

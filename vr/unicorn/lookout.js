@@ -119,14 +119,17 @@ export function airshow(realm,crew){
     f.pivot.traverse(o=>{
       if(!o.material)return;
       for(const m of [o.material].flat()){
-        if(!original.has(m))original.set(m,[m.opacity,m.transparent]);
+        if(!original.has(m))original.set(m,[m.opacity,m.transparent,m.alphaTest]);
       }
     });
     const fade=opacity=>{
-      for(const [m,[amount,transparent]] of original){
+      for(const [m,[amount,transparent,cutoff]] of original){
         const thin=transparent||opacity<1;
         if(thin!==m.transparent){m.transparent=thin;m.needsUpdate=true}
         m.opacity=opacity*amount;
+        // The feather mask is tested after material opacity. Keep the same
+        // vane silhouette throughout both fades, even at low opacity.
+        if(cutoff>0)m.alphaTest=cutoff*Math.max(.001,opacity);
       }
     };
     return {f,fade,trail:stream(stage,f.side,map)};

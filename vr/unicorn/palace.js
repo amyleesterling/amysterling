@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {spireLight,embroidery,gallery,stonePair} from './palace-glass.js?v=glass26';
-import {estateGardens} from './estate.js?v=glass26';
+import {estateGardens} from './estate.js?v=silhouette28';
 import {branchWalks} from './wayfinding.js?v=vista25';
 import {onGardenWalk,gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPortal} from './estate-plan.js?v=vista25';
 export {palaceFloor,gardenPortal,arches};
@@ -8,7 +8,7 @@ import {sightlines} from './sightlines.js?v=optics27';
 import {terraces} from './terraces.js?v=vista25';
 import {bells} from './palace-magic.js?v=opal5';
 import {gateGarden} from './palace-roses.js?v=glass26';
-import {fountain} from './fountain.js?v=vista25';
+import {fountain} from './fountain.js?v=silhouette28';
 import {courtLight,candlelight} from './sunlight.js?v=vista25';
 import {tours} from './tours.js?v=peacock15';
 import {V,TAU,group,add,texture,batch,halo} from '../cretaceous/field.js';

@@ -5,6 +5,7 @@ import * as T from '../../cretaceous/assets/three.module.js';
 import {wingFit,wingPlan,rigWing} from './pegasus-flight.js';
 import {registerHooks} from 'node:module';
 import {locomotion} from '../gait.js';
+import {refitGround} from './refit-clips.mjs';
 import fs from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -50,6 +51,20 @@ function base(id){
     const index=j.textures.push({sampler:0,extensions:{EXT_texture_webp:{source}}})-1;
     return {index};
   }
+  // Replace the original tightly packed byte weights in place in the
+  // exported layout. The rest of the streams keep their accessor IDs.
+  function weights(data){
+    const a=j.accessors[5],v=j.bufferViews[a.bufferView];
+    assert(data instanceof Uint16Array&&v.byteLength===data.length&&!a.byteOffset&&!v.byteStride);
+    const end=v.byteOffset+v.byteLength;
+    assert(end<=blobs[0].length);
+    blobs[0]=Buffer.concat([blobs[0].subarray(0,v.byteOffset),Buffer.from(data.buffer,data.byteOffset,data.byteLength),blobs[0].subarray(end)]);
+    const more=data.byteLength-v.byteLength;
+    for(const b of j.bufferViews)if(b.byteOffset>=end)b.byteOffset+=more;
+    a.componentType=5123;
+    v.byteLength=data.byteLength;
+    j.buffers[0].byteLength+=more;
+  }
   function save(){
     const json=Buffer.from(JSON.stringify(j)),data=Buffer.concat(blobs);
     const n=Math.ceil(json.length/4)*4,header=Buffer.alloc(28+n,32);
@@ -59,7 +74,7 @@ function base(id){
     fs.mkdirSync(output,{recursive:true});
     fs.writeFileSync(join(output,id+'.glb'),Buffer.concat([header,data]));
   }
-  return {j,attr,texture,save,raw:blobs[0]};
+  return {j,attr,texture,save,weights,raw:blobs[0]};
 }
 
 // Emit both faces of the rig from the same original sculpture. Feather
@@ -287,12 +302,20 @@ function forelock(file,id,bones,byName){
 function bakeClip({j,attr},name,bones,drive,pose,unfold){
   const time=[],tracks=bones.map(()=>[]),height=[];
   const steps=44,duration=unfold?2:2*PI/4.28;
+  const {Neck,Poll,Crest,Dock,Tail,Fringe}=Object.fromEntries(bones.map(b=>[b.name,b]));
   for(let i=0;i<=steps;i++){
     const u=i/steps,a=unfold?s(u,0,1):1,phase=u*2*PI;
     time.push(u*duration);
     pose({tuck:a,air:a,time:phase/3.65});
     drive(phase,a);
-    bones.at(-1).rotation.set(-.08*a,.11*a*cos(phase),.053*a*sin(phase));
+    // Elegantly lift the poll on the power stroke. Let the mane, fringe
+    // and tail follow in order. Unfurl ends at frame zero of Flight.
+    Neck.rotation.x=a*(-.114+.027*sin(phase-.44));
+    Poll.rotation.x=a*(-.019+.022*sin(phase-.83));
+    Crest.rotation.set(a*(.047+.026*cos(phase)),0,.071*a*sin(phase-.92));
+    Fringe.rotation.set(-.08*a,.11*a*cos(phase),.053*a*sin(phase));
+    Dock.rotation.set(.216*a,.093*a*sin(phase),0);
+    Tail.rotation.set(.059*a*sin(phase-.5),.093*a*sin(phase-.68),0);
     bones[1].position.y+=.018*a*sin(phase-.7);
     bones.forEach((bone,k)=>tracks[k].push(...bone.quaternion.toArray()));
     height.push(...bones[1].position.toArray());
@@ -305,7 +328,8 @@ function bakeClip({j,attr},name,bones,drive,pose,unfold){
   }
   channel(bones[1],'translation',height,'VEC3');
   tracks.forEach((values,k)=>{
-    if(values.some((v,i)=>i>=4&&abs(v-values[i%4])>.000001))channel(bones[k],'rotation',values,'VEC4');
+    const bind=j.nodes[bones[k].userData.node].rotation||[0,0,0,1];
+    if(values.some((v,i)=>abs(v-bind[i%4])>.000001))channel(bones[k],'rotation',values,'VEC4');
   });
   j.animations.push({name,channels,samplers});
 }
@@ -321,9 +345,15 @@ function shoulder(file,bones,get,id){
   }
   const n=j.accessors[0].count;
   const p=new T.InterleavedBufferAttribute(new T.InterleavedBuffer(array(0,Float32Array),8),3,0);
-  const w=new T.Uint8BufferAttribute(array(5,Uint8Array),4,true);
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',p);
+  geometry.setAttribute('skinWeight',new T.Uint8BufferAttribute(array(5,Uint8Array),4,true));
   const ix=new T.Uint8BufferAttribute(array(4,Uint8Array),4);
-  refineSkin({attributes:{position:p,skinIndex:ix,skinWeight:w}},{bones:bones.slice(0,28)});
+  geometry.setAttribute('skinIndex',ix);
+  const lip=bones.find(b=>b.name==='Poll').getWorldPosition(new T.Vector3());
+  lip.add(new T.Vector3(...(id==='dawn'?[-.008,-.175,.184]:[.013,-.151,.173])));
+  refineSkin(geometry,{bones:bones.slice(0,28)},lip.toArray());
+  const w=geometry.attributes.skinWeight;
   const {center,root}=wingFit[id],skin=j.skins[0];
   const joint=sides.map(side=>skin.joints.push(get(side,'Scapula').userData.node)-1);
   const mat=bones.slice(0,28).concat(sides.map(side=>get(side,'Scapula')));
@@ -334,13 +364,14 @@ function shoulder(file,bones,get,id){
     const r=Math.hypot((y-root[1])/.084,(z-root[2])/.114);
     const weight=.51*(1-s(r,.03,1))*s(abs(x),root[0]-.045,root[0]+.029);
     if(weight<.002)continue;
-    const side=joint[x>0?0:1],blend=Math.round(255*weight);
-    const first=Math.round(w.getX(i)*(255-blend)),second=min(255-first-blend,Math.round(w.getY(i)*(255-blend)));
+    const side=joint[x>0?0:1],blend=Math.round(65535*weight);
+    const free=65535-blend;
+    const first=Math.round(w.getX(i)*free),second=min(free-first,Math.round(w.getY(i)*free));
     ix.setXYZW(i,ix.getX(i),ix.getY(i),ix.getZ(i),side);
-    w.array.set([first,second,255-first-second-blend,blend],i*4);
+    w.array.set([first,second,free-first-second,blend],i*4);
   }
   array(4,Uint8Array).set(ix.array);
-  array(5,Uint8Array).set(w.array);
+  file.weights(w.array);
 }
 
 for(const id of ['dawn','dusk']){
@@ -352,6 +383,7 @@ for(const id of ['dawn','dusk']){
   });
   for(const b of bones)for(const child of j.nodes[b.userData.node].children||[])b.add(bones[child]);
   const byName=Object.fromEntries(bones.map(b=>[b.name,b]));
+  refitGround(file,bones);
   const spine=byName.Spine;
   const get=(side,key)=>byName[boneName(side,key)];
   for(const side of sides)for(const p of parts){

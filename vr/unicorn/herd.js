@@ -1,5 +1,5 @@
 import {forager} from './trails.js?v=photo24';
-import {stride} from './gait.js?v=photo24';
+import {stride} from './gait.js?v=silhouette28';
 import {treat} from './treats.js?v=opal5';
 import {crown} from './crown.js?v=castle1';
 import * as T from 'three';

@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {wingPlan,rigWing} from './rig/pegasus-flight.js?v=team6';
-import {locomotion,stride} from './gait.js?v=photo24';
-import {eyelids} from './rig/lids.js?v=blossom3';
-import {manner,paceOf} from './rig/manners.js?v=pearl7';
+import {locomotion,stride} from './gait.js?v=silhouette28';
+import {eyelids} from './rig/lids.js?v=silhouette28';
+import {manner,paceOf} from './rig/manners.js?v=silhouette28';
 
 const {sin,cos,PI}=Math;
 const cast={
@@ -44,13 +44,12 @@ const face=`
 
 
 function expression(material,fit){
-  const blink=eyelids(material,fit.id),compile=material.onBeforeCompile;
+  const blink=eyelids(material,fit.id,true),compile=material.onBeforeCompile;
   material.customProgramCacheKey=()=> 'sky-coach-eyes-v1';
   material.onBeforeCompile=shader=>{
     compile(shader);
     shader.uniforms.uLid.value.set(fit.lid);
     shader.uniforms.oceanColor={value:new T.Color(fit.ocean)};
-    shader.vertexShader=shader.vertexShader.replace('if(uClose>.001){','{');
     shader.fragmentShader='uniform vec3 oceanColor;\n'+shader.fragmentShader.replace(
       '#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+face);
   };
@@ -59,7 +58,7 @@ function expression(material,fit){
 
 export async function pegasus(loader,id){
   const fit=cast[id],{height}=fit;
-  const {scene:root}=await loader.loadAsync('assets/coach/'+id+'.glb?v=team1');
+  const {scene:root}=await loader.loadAsync('assets/coach/'+id+'.glb?v=silhouette28');
   const meshes=[];
   root.traverse(m=>{
     if(!m.isSkinnedMesh)return;

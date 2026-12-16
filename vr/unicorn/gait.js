@@ -39,7 +39,7 @@ export function locomotion(bones,height=1){
  function pose(state){
    const {track,cycle=0,tuck,swim}=state;
    const delta=cycle-lastCycle;
-   if(tracking&&track&&!tuck&&!swim&&delta>.071&&delta<.72){
+   if(!state.print&&tracking&&track&&!tuck&&!swim&&delta>.071&&delta<.72){
      const count=Math.ceil(delta/.071),x=lastX,z=lastZ,yaw=lastYaw,start=lastCycle;
      const dx=track.position.x-x,dz=track.position.z-z,da=wrap(track.rotation.y-yaw);
      if(hypot(dx,dz)/height<.42){
@@ -55,7 +55,7 @@ export function locomotion(bones,height=1){
    }
    solve(state);
  }
- function solve({walk=0,cycle=0,tuck=0,run=0,graze=0,bank=0,slope=0,ground=0,track=null,mirror=1,terrain=null,trail=false,footprint,
+ function solve({walk=0,cycle=0,tuck=0,run=0,graze=0,bank=0,slope=0,ground=0,track=null,mirror=1,terrain=null,trail=false,footprint,print,contact:scheduled,
                        air=0,swim=0,time=0,compress=0,paw=0,stepHeight=1},partial=false){
    const beat=cycle*2*PI;
    const bob=walk*((1-run)*(.004*cos(2*beat)-.005)+run*(.013*cos(beat-.4)-.006));
@@ -79,11 +79,12 @@ export function locomotion(bones,height=1){
    const corner=smooth(limit((abs(pivot)*.55-hypot(dx,dz))/(.33*abs(pivot)+1e-6),0,1));
    gait=keep?gait+limit(run*(1-corner)-gait,-delta*1.24,delta*1.24):run;
    support=keep?support+limit(run*(1-.55*corner)-support,-delta*1.24,delta*1.24):run;
-   const contact=stance(support);
+   const contact=scheduled??stance(support);
    for(let i=0;i<4;i++){
      const leg=legs[i],{links,fore,rest,origin}=leg;
      const [a,b,c,d]=links;
-     const phase=(cycle+offset(i,gait))%1;
+     const placement=print?.(i,rest);
+     const phase=placement?.phase??(cycle+offset(i,gait))%1;
      const u=limit((phase-contact)/(1-contact),0,1),returning=smooth(u);
      const swing=sin(PI*u)**2*walk*stepHeight*(1-.74*(support-gait));
      const fold=swing*(1.24-.55*u);
@@ -92,7 +93,15 @@ export function locomotion(bones,height=1){
      const lead=.5*contact-phase;
      let forward=(lead+returning)*step*walk,side=0,twist=0,relief=0;
      const lateral=rest.x*cr,alongRest=rest.z*cp+mirror*rest.x*sr*sp;
-     if(planted){
+     if(placement){
+       // A rehearsed level route can supply an exact sole target
+       // instead of predicting the next print from recent velocity.
+       leg.tipX=placement.x;leg.tipZ=placement.z;leg.tipYaw=placement.yaw;
+       const X=(placement.x-x)/height,Z=(placement.z-z)/height;
+       side=X*C-Z*S-rest.x;
+       forward=X*S+Z*C-rest.z;
+       twist=wrap(placement.yaw-yaw);
+     }else if(planted){
        // Predict the next contact from actual motion, including the longer
        // arc travelled by the outside limbs on a turn. Hold the last print
        // in world space until lift-off. Reset after a leap or teleport.
@@ -163,7 +172,7 @@ export function locomotion(bones,height=1){
      const suspended=max(swim,air),f=fore?1:-1;
      const curl=tuck*(1-.41*air)+suspended*(.13+.1*wave);
      leg.dx=side;
-     leg.dz=forward*(1-tuck)-f*.035*curl+.039*tap+suspended*((fore?.027:-.062)+.04*wave);
+     leg.dz=forward*(1-tuck)-f*(fore?.043:.024)*curl+.039*tap+suspended*((fore?.027:-.062)+.04*wave);
      let floor=ground+bank*(rest.x+side)+slope*(rest.z+leg.dz);
      if(fit)floor=relief;
      else if(planted&&terrain){
@@ -176,11 +185,14 @@ export function locomotion(bones,height=1){
        const groundY=terrain(x+height*(X*C+Z*S),z+height*(Z*C-X*S));
        if(groundY!=null)floor=limit(((groundY-track.position.y)/height-Y)/(cos(pitch)*cos(roll)),-.04,.04);
      }
-     leg.dy=floor+(.041+.027*run)*swing+.037*tap+curl*(fore?.084:.065)+suspended*(.017+.011*wave);
+     leg.dy=floor+(.041+.027*run)*swing+.037*tap+curl*(fore?.071:.052)+suspended*(.014+.012*wave);
      leg.twist=twist;
-     leg.pitch=(.23+.15*run)*fold+.46*curl+.12*tap+.13*suspended;
-     leg.pastern=d.angle-(fore?.32:.03)*fold-(fore?.4:.035)*curl-.19*tap;
-     leg.cannon=c.angle+leg.dz*1.95-f*(.22*fold+.41*curl+.17*tap);
+     // Split toe lift between the hock and the pastern. The curved
+     // hind chain trails in flight and straightens on ground contact.
+     leg.pitch=fore?(.23+.15*run)*fold+.46*curl+.12*tap+.13*suspended:
+       (.12+.063*run)*fold+.29*curl+.12*suspended;
+     leg.pastern=d.angle-(fore?.32:.105)*fold-(fore?.416:.204)*curl-.19*tap;
+     leg.cannon=c.angle+leg.dz*1.95-f*((fore?.22:.122)*fold+(fore?.331:.166)*curl+.17*tap);
      // Drop the common spine just enough to keep *all* four targets
      // reachable, rather than clipping the span of an extended knee.
      leg.zJoint=rest.z+leg.dz-d.length*sin(leg.pastern)-c.length*sin(leg.cannon)-origin.z;
@@ -189,7 +201,7 @@ export function locomotion(bones,height=1){
      const reach=sqrt(max(0,upper*upper-leg.zJoint*leg.zJoint))+leg.below;
      dip=min(dip,sqrt(max(0,reach*reach-side*side))+rest.y+leg.dy-origin.y);
    }
-   tracking=planted;lastX=x;lastZ=z;lastYaw=yaw;lastCycle=cycle;
+   tracking=planted&&!print;lastX=x;lastZ=z;lastYaw=yaw;lastCycle=cycle;
    if(partial)return;
    spine.position.y=baseY+dip;
    for(const leg of legs){

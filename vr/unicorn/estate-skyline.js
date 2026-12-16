@@ -2,7 +2,7 @@
 // above, open up the view to the far banks of the same garden.
 import * as T from 'three';
 import {gardenRandom,estate} from './estate-plan.js?v=vista25';
-import {distantLandmarks,distantCourt} from './estate-distance.js?v=vista25';
+import {distantLandmarks,distantCourt} from './estate-distance.js?v=silhouette28';
 const {sin,cos,PI}=Math;
 export function highView(height){
   return T.MathUtils.smoothstep(height,3.9,11.2);

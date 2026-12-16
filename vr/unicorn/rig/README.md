@@ -11,9 +11,9 @@ node rig/check.mjs
 node rig/check-motion.mjs
 ```
 
-The first checks the shipped assets and joint paths. The second loads all seventeen detailed skins through the game’s loader, omitting images and materials in memory. It checks the live weights, positions of skinned sole vertices during walking, galloping and turns, support during a fast pivot, a paused frame and each animal’s rest gestures. It also checks the coach pair in flight when those files are present.
+The first checks the shipped assets and joint paths. The second loads all seventeen detailed skins through the game’s loader, omitting images and materials in memory. It checks the live weights, positions of skinned sole vertices during walking, galloping and turns, support during a fast pivot, a paused frame and each animal’s rest gestures. It also samples both eye masks and the muzzle, including the four lightweight visitor skins. All three regions should follow the head during a turn. The jaw still has its own morph target for chewing and speech.
 
-The stretch check measures triangle edges in six poses. It ignores edges shorter than 0.003 times standing height and flags any remaining edge that exceeds 2.5 times its rest length. This catches abrupt weighting errors. Inspect the face, hair, limb bends and coat seams in motion as well.
+The stretch check compares the same triangle edges at rest and in eleven poses, including four points in a gallop, two in a walk and the full nuzzle. It samples one winding of shared edges at least 0.002 times standing height. It bounds peak stretch and compression, then counts edges above 160% or below 55% of their original length. Inspect the face, hair, limb bends and coat seams in motion as well.
 
 With Playwright and Chromium installed, serve the repository root on port 8000 and run the browser test. Set `VALE_URL` to the full game directory URL with a trailing slash for another server, or `CHROMIUM` to a local Chromium executable.
 
@@ -25,7 +25,7 @@ This renders the nine habitats’ residents, checks treats and leaps, and exerci
 
 ### Tuning movement and expression
 
-- [skin.js](skin.js) refines the weights once when a model loads. Keep the soles rigid. The pastern, shoulder, hip and throat transitions use the supplied joint order and bind positions. Keep four normalized influences per vertex. The GLBs and editable Blender clips retain their original weights.
+- [skin.js](skin.js) refines the weights once when a model loads. Keep the soles rigid. The pastern, knee, hock and throat transitions use the supplied joint order and bind positions. Use the measured lip coordinates in mesh space. The four strongest influences blend across each joint with 16-bit normalized weights. The visitor meshes retain floating-point weights. The terrestrial GLBs keep their original data on disk. The Pegasus builder applies these corrections before blending the scapula into the shoulder.
 - [gait.js](../gait.js) solves a fixed chain per limb. Supply `track` in the coordinate system where a print should stay still. Advance `cycle` by distance divided by `height * stride(run)`. Include the arc through a pivot. Each step accounts for the actual change in heading and position. Long frames use intermediate steps for the prints. The spine lowers if an extended leg would exceed its reach. For sustained flight, raise both `tuck` and `air` from zero to one.
 - [manners.js](manners.js) controls pace, step height, blink timing, idle gestures and head angles. `rest` measures seconds since stopping. `pause` fades the gesture out. Browsing and feeding stay within the neck’s range. [herd.js](../herd.js) brings the treat to the lip and positions the pairs for their different touches.
 - [lids.js](lids.js) shades the two lids and curved lash directly on each painted eye. Its projection coordinates use the centered mesh in thousandths of standing height. When replacing a head, fit each side separately and check the depth gate against the forelock. Inspect open, half closed and closed eyes from both sides and the front.
@@ -83,7 +83,7 @@ The editable Blender files contain the deformation skeleton and two actions. The
 
 ### Dawn, Dusk and the pearl coach
 
-The two Pegasi are independent files in [assets/coach](../assets/coach), derived from the Vale's Solstice and Vesper anatomy. Each has a new coat, forelock and a feathered flight rig. The folded rest pose, rising shoulders, elbow, wrist, finger, primary flight feathers and flexible tips are part of the skinned asset. Each GLB contains Flight and Unfurl clips. The game uses the same controller to set the phases of the beat and the transition into a glide. The two diamond collars and tail ribbons are fitted separately.
+The two Pegasi are independent files in [assets/coach](../assets/coach), derived from the Vale's Solstice and Vesper anatomy. Each has a new coat, forelock and a feathered flight rig. The folded rest pose, rising shoulders, elbow, wrist, finger, primary flight feathers and flexible tips are part of the skinned asset. Each GLB contains Walk, Gallop, Flight and Unfurl clips. [The clip builder](refit-clips.mjs) samples the ground controller with the same limb pivots and 16-bit skin weights used by the browser. The game uses the same controller to set the phases of the beat and the transition into a glide. Each crown follows the head, each collar and its two trace rings follow the spine, and the tail bows follow their docks.
 
 From vr/unicorn, use Node 24, NumPy, SciPy and Pillow to rebuild the pair locally. Supply a working directory for the intermediate texture and geometry data.
 
@@ -92,7 +92,10 @@ python3 rig/pegasus-coats.py /tmp/skies
 python3 rig/pegasus-maps.py /tmp/skies
 node rig/build-pegasi.mjs /tmp/skies
 node rig/check-pegasi.mjs
+node rig/check-procession.mjs
 ```
+
+[Maribel’s procession planner](../royal-steps.js) schedules alternating diagonal footfalls by the distance each hoof travels, including when she turns on the spot. The procession check samples her arrival and both Pegasi at 9, 24 and 60 frames per second. It checks planted feet, takeoff, the collar rings and a long wait before boarding.
 
 With the site running and Playwright installed, set VALE_URL to the local /vr/unicorn/ URL and run `node rig/check-coach.cjs`. This loads both flight skins, samples the gap at the wingtips on departure and arrival and checks the wheel motion, moving door and camera path. Run `node rig/check-journey.cjs` for voice, simulated headset and navigation checks. The coach itself is built from [parametric surfaces](../opal-coach.js). Rebuild the door carving separately using `node tools/herald.mjs` with glTF Transform core and meshoptimizer available.
 ## Lark over the islands

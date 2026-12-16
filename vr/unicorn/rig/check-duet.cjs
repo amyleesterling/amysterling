@@ -33,10 +33,15 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        .replace('});\nconst start=params.',`};
         window.take=()=>{
           const stage=world.getObjectByName('Flight at Cloud Lookout');
-          const pair=[];
-          world.traverse(node=>{if(node.name==='FlightPlumage')pair.push(node.uuid)});
+          const pair=[],plumage=[];
+          world.traverse(node=>{
+            if(node.name!=='FlightPlumage')return;
+            pair.push(node.uuid);
+            const {opacity,alphaTest,transparent}=node.material;
+            plumage.push({opacity,alphaTest,transparent});
+          });
           return {shot:eye.getWorldDirection(new T.Vector3()).toArray(),fov:eye.fov,
-            page:storyPanel,visible:stage?.visible,pair:pair.sort(),wings:stage?.children.filter(n=>n.isGroup).map(f=>f.position.toArray())}
+            page:storyPanel,visible:stage?.visible,pair:pair.sort(),plumage,wings:stage?.children.filter(n=>n.isGroup).map(f=>f.position.toArray())}
         };
         window.move=(key,goal)=>visitStory(key,goal);
         const start=params.`);
@@ -63,7 +68,16 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    assert.equal(opening.page.text,intro.page.text,'reply began before the flight');
    const arrival=await step(.68);
    assert.equal(arrival.page.text,'Here come Dawn and Dusk!');
-   const first=await step(5.77,true);await capture('dawn');
+   const emerging=await step(.28);
+   function checkMask(view){
+     assert.equal(view.plumage.length,2);
+     for(const {opacity,alphaTest,transparent}of view.plumage){
+       assert(opacity>0&&opacity<.44&&transparent);
+       assert(Math.abs(alphaTest/opacity-.44)<.00001,'plumage lost in fade');
+     }
+   }
+   checkMask(emerging);
+   const first=await step(5.49,true);await capture('dawn');
    assert(first.page.pause&&first.wings.length===2&&first.fov<intro.fov);
    assert.equal(first.pair.length,2);
    await page.waitForFunction(()=>window.clips.length>0);
@@ -77,7 +91,8 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    const tracks=await page.evaluate(()=>window.clips);
    assert(tracks.length===2&&tracks[1]>6&&tracks[1]<6.2,'incorrect music resume '+tracks);
    await step(11.84,true);await capture('both');
-   const done=await step(5.36);
+   checkMask(await step(4.4));
+   const done=await step(.96);
    assert(!done.visible&&!done.page.pause&&done.page.primary==='Make a rainbow');
    assert.equal(done.page.text,'Two rainbows! One for each of us.');
    assert.equal(music,1);
@@ -94,6 +109,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    const dock=await step(.12,true);await capture('coach');
    assert(!dock.visible&&dock.wings.length===0);
    assert.deepEqual(dock.pair,first.pair);
+   for(const {opacity,alphaTest,transparent} of dock.plumage)assert(opacity===1&&alphaTest===.44&&!transparent);
    assert.equal(horses.length,2);
    assert.deepEqual(errors,[]);
    console.log('One download per Pegasus. Audio cue points, pause, replay, early exit, manual view and coach return passed.');

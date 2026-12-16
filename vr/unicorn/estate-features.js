@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {plinth} from './garden-steps.js?v=vista25';
+import {plinth} from './garden-steps.js?v=silhouette28';
 import {V,TAU,group,add,texture,halo,batch} from '../cretaceous/field.js';
 import {Inlay,pendant,repeat,gold,champagne,pearl,teal,lake,rose,iris} from './ornaments.js?v=opal5';
 import {driftingPetals,butterflies} from './gardens.js?v=vista25';
