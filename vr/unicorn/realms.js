@@ -15,7 +15,7 @@ export async function prepareRegion(place,loader,textures){
     return (world,ctx)=>scene.skyways(world,{...ctx,bark});
   }
   case 'grotto':return (await import('./constellations.js?v=charm40')).constellations;
-  case 'lagoon':return (await import('./lagoon.js?v=lilybells32')).lagoon;
+  case 'lagoon':return (await import('./lagoon.js?v=nacre42')).lagoon;
   case 'shore':{
     const [scene,cliff,grass,normal,bark,botanical]=await Promise.all([
       import('./coast.js?v=vista25'),loader.loadAsync('../nursery/assets/coastal_cliff_02.glb'),

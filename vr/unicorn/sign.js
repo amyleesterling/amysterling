@@ -1,3 +1,4 @@
+import {pearlBow} from './lagoon-gift.js?v=nacre42';
 import {stones} from './rainbow-loom.js?v=prism37';
 import {texture} from '../cretaceous/field.js';
 
@@ -75,7 +76,7 @@ export function gripArt(folded,active){
    for(const x of [115,143,171])for(const y of [64,96]){
      c.beginPath();c.arc(x,y,8,0,2*Math.PI);c.fillStyle='#ffdd99';c.fill();
    }
-   charm(c,'bow',555,80,142);
+   charm(c,'bow',555,80,142);pearlBow(c,555,75,138);
  });
 }
 

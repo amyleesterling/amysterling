@@ -1,12 +1,12 @@
 import {withRetry} from './asset-retry.js?v=duet23';
-import {lines} from './dialogue.js?v=tart41';
+import {lines} from './dialogue.js?v=nacre42';
 import {sites,promenade} from './estate-plan.js?v=vista25';
 import {gardenMap} from './estate-map.js?v=vista25';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pipkin39';
 import {routesFor,outing} from './outings.js?v=silhouette28';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=tart41';
-import {journeyStart,shortcuts} from './processional.js?v=tart41';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=nacre42';
+import {journeyStart,shortcuts} from './processional.js?v=nacre42';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=petals36';
 import {sightings} from './trails.js?v=photo24';
@@ -24,14 +24,16 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=tart41";
-import {sign,loadCharms} from './sign.js?v=pipkin39';
+import {chimes} from "./chimes.js?v=nacre42";
+import {dressBows} from './lagoon-gift.js?v=nacre42';
+import {sign,loadCharms} from './sign.js?v=nacre42';
 import {playDates} from './play-dates.js?v=tart41';
 import {playMusic} from './play-music.js?v=charm40';
 import {prismControls} from './prism-controls.js?v=prism37';
 import {storyRibbon} from './story-ribbon.js?v=petals36';
-import {handGrab} from './hand-grab.js?v=blossom35';
-import {signMount} from './sign-mount.js?v=pipkin39';
+import {silkHand} from './silk-hand.js?v=nacre42';
+import {handGrab} from './hand-grab.js?v=nacre42';
+import {signMount} from './sign-mount.js?v=nacre42';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
 const $=s=>document.querySelector(s),canvas=$('canvas'),scene=new T.Scene();
@@ -456,7 +458,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=tart41');
+   const {journey}=await import('./journey.js?v=nacre42');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,onToy:gardenAction,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -614,7 +616,7 @@ function localSound(action){
  if(!action)return;
  if(games.active||games.title&&action.game)games.launch(action);
  else if(action.text){
-   if(attraction)$('#local-hint').textContent=action.text;
+   if(attraction)localCaption(action.text);
    else message(action.text);
  }
  if(action.hz)sound.sing(action.at.clone().lerp(target,.73),action.hz,action.notes,.216);
@@ -993,6 +995,7 @@ const board=new T.Mesh(new T.PlaneGeometry(.99,.49),new T.MeshBasicMaterial({
 }));
 board.visible=false;observer.add(board);board.renderOrder=1000;
 const easel=signMount(board);
+dressBows(()=>easel.refresh());
 loadCharms().then(()=>{easel.refresh();if(xr())updateBoard()});
 function positionBoard(){
  easel.position(['board','seated','flight','arrived'].includes(storyPanel?.phase));
@@ -1077,7 +1080,7 @@ for(let i=0;i<2;i++){
  const ring=new T.Mesh(new T.RingGeometry(.14,.18,32),new T.MeshBasicMaterial({color:0x99ffef,side:T.DoubleSide}));
  ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);
  const line=new T.Line(new T.BufferGeometry().setFromPoints([V(),V(0,0,-1)]),new T.LineBasicMaterial({color:0xd4fbff,transparent:true,opacity:.51}));
- const control={c,h,ring,line,pinch:false,gripped:false};
+ const control={c,h,ring,line,pinch:false,gripped:false,glove:silkHand(observer,h)};
  control.handGrab=handGrab(board,easel,control,()=>sound.unlock());
  c.add(line);controllers.push(control);
  c.addEventListener('selectstart',e=>{if(!e.data?.hand)select(c,false)});
@@ -1093,27 +1096,49 @@ for(let i=0;i<2;i++){
  h.addEventListener('pinchstart',()=>{
    control.pinch=!busy&&!!h.joints['thumb-tip']?.visible&&!!h.joints['index-finger-tip']?.visible;
  });
- h.addEventListener('pinchend',()=>{control.pinch=false;studio().up(c,'pinch');easel.release(c,'pinch')});
- h.addEventListener('disconnected',()=>{control.pinch=false;control.handGrab.clear();easel.release(c)});
+ h.addEventListener('pinchend',()=>{if(control.wait)control.wait.lifted=true;control.pinch=false;studio().up(c,'pinch');easel.release(c,'pinch')});
+ h.addEventListener('disconnected',()=>{control.pinch=false;control.wait=null;control.glove.hide();control.handGrab.clear();easel.release(c)});
 }
-function pinches(){
+function pinches(dt=.12){
  for(const control of controllers){
-   if(!control.pinch)continue;
+   if(!control.pinch&&!control.wait)continue;
+   const {c,h,handGrab}=control;
    control.pinch=false;
-   const {c,h}=control;
-   if(c.visible&&h.visible&&h.joints['thumb-tip']?.visible&&h.joints['index-finger-tip']?.visible)select(c,true);
+   if(busy||easel.grab||!c.visible||!h.visible||
+      !h.joints['thumb-tip']?.visible||!h.joints['index-finger-tip']?.visible){
+     control.wait=null;continue;
+   }
+   // A fist may begin with the thumb touching the index finger. Give
+   // the other fingers a fraction of a second to follow. Retain the
+   // original target so a tiny movement does not switch buttons.
+   if(!control.wait&&handGrab.armed){
+     aimControl(c);
+     const hit=easel.hit(ray);
+     if(hit)control.wait={hit,age:0,page:pressBoard};
+   }
+   const tap=control.wait;
+   if(!tap){select(c,true);continue}
+   tap.age+=dt;
+   if(!tap.lifted&&tap.age<.096)continue;
+   control.wait=null;
+   if(tap.page!==pressBoard)continue;
+   sound.unlock();
+   easel.press(c,'pinch',tap.hit,pressBoard);
+   if(tap.lifted)easel.release(c,'pinch');
  }
 }
 let openTime=0,lastPet=-4,stickDown=false;
 function gestures(dt){
  const head=immersive()?.position;
  for(const control of controllers){
-   const {c,h,handGrab}=control;
-   if(!h.visible&&!handGrab.held()){handGrab.clear();continue}
+   const {c,h,handGrab,glove}=control;
+   if(!h.visible&&!handGrab.held()){handGrab.clear();control.wait=null;glove.hide();continue}
    if(c.visible)aimControl(c);
-   if(handGrab.update(dt,c.visible&&easel.hit(ray),head))control.pinch=false;
+   const hit=c.visible&&easel.hit(ray);
+   if(handGrab.update(dt,hit,head)){control.pinch=false;control.wait=null}
+   glove.update(dt,handGrab.held(),handGrab.armed);
  }
- pinches();
+ pinches(dt);
  const stick=Array.from(r.xr.getSession()?.inputSources||[]).some(s=>s.gamepad?.buttons[3]?.pressed);
  if(stick&&!stickDown)easel.reset();
  stickDown=stick;
@@ -1141,7 +1166,8 @@ function gestures(dt){
    if(held.has(c))mark(ray.ray.at(.55,point));
  }
  if(easel.grab||studio().active||story||bookPage||travelText||!pair)return;
- for(const h of hands){
+ for(const {h,handGrab} of controllers){
+   if(handGrab.armed)continue;
    const w=h.joints.wrist,f=h.joints['index-finger-tip'],m=h.joints['middle-finger-tip'];
    if(!h.visible||!w?.visible||!f?.visible||!m?.visible)continue;
    w.getWorldPosition(palm);f.getWorldPosition(point);
@@ -1163,7 +1189,7 @@ function gestures(dt){
 }
 offerVR(r,$('#vr'),()=>{
  observer.position.set(0,0,0);observer.rotation.y=0;held.clear();board.visible=false;studio().stop();bookPage=false;
- for(const control of controllers){control.ring.visible=false;control.pinch=false;control.handGrab.clear()}
+ for(const control of controllers){control.ring.visible=false;control.glove.hide();control.pinch=false;control.wait=null;control.handGrab.clear()}
  buttons.length=0;openTime=0;stickDown=false;easel.reset();
  syncSound();
  r.shadowMap.enabled=!low;if(story)story.onXR();else center();resize();
@@ -1195,7 +1221,7 @@ const photos=photoCamera({renderer:r,scene,eye,low,
 canvas.addEventListener('webglcontextlost',event=>{
  event.preventDefault();
  restoring=true;photos.leave();easel.release();keys.clear();pointers.clear();held.clear();drag=null;openTime=0;
- for(const control of controllers){control.ring.visible=false;control.pinch=false;control.handGrab.clear()}
+ for(const control of controllers){control.ring.visible=false;control.glove.hide();control.pinch=false;control.wait=null;control.handGrab.clear()}
  sound.quiet(true);
  if(!graphics.open)graphics.showModal();
 });

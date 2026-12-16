@@ -125,7 +125,37 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
          palm(.2,true);gestures(.02);h.visible=false;
          gestures(.086);gestures(.086);
          if(easel.grab)throw Error('ghost fist');
-         h.visible=true;
+         // A hand can open the folded tab by reaching toward it, even
+         // before the XR runtime is confident enough to expose a ray.
+         h.visible=true;easel.reset();fold();c.visible=false;
+         const head=immersive().position.clone(),over=observer.worldToLocal(moveHead()).lerp(head,.65);
+         function overTab(closed,dx=0){
+           palm(0,closed);
+           const off=over.clone().sub(j.wrist.position.clone().lerp(j['middle-finger-phalanx-proximal'].position,.48));
+           for(const part of Object.values(j)){part.position.add(off);part.position.x+=dx}
+           gestures(.08);
+         }
+         for(let i=0;i<8;i++)overTab(false);
+         if(easel.folded)throw Error('Open palm lost without a ray');
+         const u=board.position.x;
+         overTab(true);overTab(true,.34);
+         if(!easel.grab||board.position.x<u+.31)throw Error('No-ray drag failed');
+         overTab(false,.34);
+         if(easel.grab)throw Error('Open palm did not let go');
+         // Touching thumb to index just before the last three fingers
+         // curl should neither hide the sign nor activate the story.
+         c.visible=true;easel.reset();
+         palm(-.12,false);aim(tab.localToWorld(V(.21,0,0)));gestures(.014);
+         h.dispatchEvent({type:'pinchstart'});gestures(.014);gestures(.017);
+         if(easel.folded)throw Error('Premature select on thumb contact');
+         palm(-.12,true);gestures(.024);
+         if(easel.grab?.mode!=='fist'||easel.folded)throw Error('Thumb-first fist');
+         h.dispatchEvent({type:'pinchend'});palm(.11,false);gestures(.02);
+         if(easel.grab||easel.folded)throw Error('Fist release');
+         aim(tab.localToWorld(V(.21,0,0)));gestures(.02);
+         h.dispatchEvent({type:'pinchstart'});gestures(.011);
+         h.dispatchEvent({type:'pinchend'});gestures(.011);
+         if(!easel.folded)throw Error('Short pinch lost');
          easel.reset();
          if(old.distanceTo(board.position)>.001)throw Error('recenter failed');
        };
@@ -279,6 +309,19 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await point(.15,.85,{page:'Map',ballet:'held'},true);
    await point(.53,.29,{page:'',landmark:'hall'});
    await point(.76,.57,{landmark:'crown',ballet:'off'});
+   await point(.16,.61,{game:'Pearl maker',playing:true},true);
+   await point(.52,.61,{playHint:'Choose the colors for the pearls.'});
+   await point(.81,.61,{playHint:'Pick a pendant to hang from the center.'},true);
+   await point(.81,.61,{playHint:'Your bow has matching pearls! Look for your bracelet in VR.'});
+   assert.equal(await p.locator('#sight-bow canvas, #story-bow canvas').count(),2);
+   if(process.env.VALE_CAPTURE){
+     const png=await p.evaluate(()=>window.signImage());
+     require('node:fs').writeFileSync(process.env.VALE_CAPTURE+'-gems.png',Buffer.from(png.split(',')[1],'base64'));
+   }
+   await point(.52,.61,{playHint:'Tap a bead to recolor it, or change the one with a gold ring.'},true);
+   await point(.16,.61,{playHint:'A new color for pearl 1. Which one is next?'});
+   await point(.83,.61,{playHint:'Your pattern is ready. Take a closer look!'},true);
+   await point(.21,.85,{playing:false});
    await point(.48,.89,{page:''});
    await point(.74,.12,{page:'Guides'});
    await point(.43,.46,{mode:'court',trail:'snow',page:''});

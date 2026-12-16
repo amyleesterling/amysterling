@@ -1,7 +1,8 @@
+import {manta,sweep,wingBeat,rayGarden} from './lagoon-rays.js?v=nacre42';
 // All fish swim along +Z in bind space. Silk fins have their own
 // amplitude, trailing the body wave from the eyes towards the tail.
 import * as T from 'three';
-import {Surface,V,C,TAU,PI,sin,cos,pow,abs,max,min,sunlit} from './reef-surfaces.js?v=pearl7';
+import {Surface,V,C,TAU,PI,sin,cos,abs,max,min,sunlit} from './reef-surfaces.js?v=pearl7';
 import {stream,sandHeight} from './reef-layout.js?v=pearl7';
 
 function fish(kind,low){
@@ -62,63 +63,19 @@ function fish(kind,low){
   return g.geometry();
 }
 
-function manta(low){
-  const g=new Surface(),rand=stream(672);
-  const ink=C(0x0d285e),side=C(0x23619c),ice=C(0xabebf5),eye=C(0x03142b);
-  function skin(x,z,under){
-    const f=abs(x/2.22),r=.97*(1-f)**.641+.001;
-    const t=(z+.19*f)/r;
-    const lift=(.293-.131*under)*(1-f)**2.4*(1-t*t);
-    return (under?-1:1)*(lift+.052*(1-t*t))-.081*f**2+.104*t*f;
-  }
-  for(const under of [0,1]){
-    g.grid(low?24:38,low?12:18,(u,v)=>{
-      const x=2.22*(2*u-1),f=abs(x/2.22),t=2*v-1;
-      const r=.97*(1-f)**.641+.001,z=t*r-.19*f;
-      const p=V(x,skin(x,z,under),z);
-      const c=under?ice.clone().lerp(ink,f**3):ink.clone().lerp(side,.22+.59*f);
-      if(!under)c.lerp(ice,.49*pow(abs(t),13)+.14*pow(.5+.5*cos(x*17.1+z*5.32),4));
-      return [p,c,f**1.32];
-    });
-  }
-  for(const sign of [-1,1]){
-    const points=[V(.414*sign,0,.582),V(.429*sign,.083,.841),V(.414*sign,.11,1.137),V(.261*sign,.196,1.239)];
-    g.tube(points,[.148,.103,.065,.011],ink,ice,8);
-    g.bead(V(.516*sign,.068,.656),V(.098,.094,.108),side,9,6,.149);
-    g.bead(V(.569*sign,.083,.708),V(.056,.052,.063),eye,8,5,.149);
-    for(let k=0;k<(low?22:54);k++){
-      const x=sign*rand(.201,1.86),f=abs(x/2.22);
-      const z=-f*.19+rand(-.77,.77)*.953*(1-f)**.641;
-      const r=rand(.009,.031);
-      g.bead(V(x,skin(x,z,0)+.003,z),V(r,.009,r),ice,5,3,f**1.32);
-    }
-  }
-  g.tube([V(0,0,-.72),V(0,.035,-1),V(0,.129,-1.53),V(.137,.258,-2.06),V(.076,.209,-2.75)],
-    [.079,.062,.041,.028,.005],ink,side,8);
-  g.bead(V(0,-.016,.869),V(.335,.092,.142),ice,10,6);
-  g.bead(V(0,.002,.92),V(.313,.034,.106),ink,10,5);
-  return g.geometry();
-}
-
 const current=`
   vec3 origin=instanceMatrix[3].xyz;
   float phase=tide*9.6+origin.x*.833+origin.z*.38+position.z*3.1;
   transformed.x+=.096*flow*sin(phase);
   transformed.z+=.017*flow*abs(sin(phase));
 `;
-const wingBeat=`
-  vec3 origin=instanceMatrix[3].xyz;
-  float phase=tide*1.92+origin.y*.64-abs(position.x)*.727+position.z*.6;
-  transformed.y+=.859*flow*sin(phase)+.079*flow*cos(phase*2.3);
-  transformed.x+=.114*smoothstep(1.,2.6,-position.z)*sin(phase+position.z);
-`;
-
 export function marineLife(parent,tide,low){
   const rand=stream(73411),forms=[];
   const scale=V(),pose=new T.Matrix4(),q=new T.Quaternion(),rot=new T.Euler();
   const p=V(),next=V(),heading=V(),frustum=new T.Frustum();
   function species(key,geometry,paths,ray=false){
-    const material=sunlit(new T.MeshStandardMaterial({vertexColors:true,roughness:.42,side:T.DoubleSide}),tide,key,ray?wingBeat:current);
+    const finish=new T.MeshStandardMaterial({vertexColors:true,roughness:.42,side:T.DoubleSide});
+    const material=sunlit(ray?sweep(finish):finish,tide,key,ray?wingBeat:current);
     const mesh=new T.InstancedMesh(geometry,material,paths.length);
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
     mesh.frustumCulled=false;mesh.name=key;mesh.count=0;parent.add(mesh);
@@ -148,10 +105,12 @@ export function marineLife(parent,tide,low){
   ];
   for(const [i,list] of varieties.entries())
     species(['Anemone fish','Sapphire shoal','Pennant fish'][i],fish(i,low),list.flatMap(row=>shoal(...row)));
+  const garden=rayGarden();
+  // Preserve the two distant rays' seeded paths. The original three
+  // wandering garden rays consumed six random values per swimmer.
+  for(let j=0;j<18;j++)rand();
   const rays=[
-    ...shoal(-30,3.55,19,6.21,6.23,34,1,1.12,.45),
-    ...shoal(-30,2.51,19,5.41,6.09,28,1,.79,3.28),
-    ...shoal(-30,5.43,18,6.79,4.93,39,1,.87,4.1),
+    ...garden.rays,
     ...shoal(-2,5.62,-18,7,4.21,37,1,.87,1.13),
     ...shoal(16,5.71,-55,7.61,5.47,42,1,1.09)
   ];
@@ -180,11 +139,6 @@ export function marineLife(parent,tide,low){
       p.x+=u*(12+2.6*sin(phi)-p.x);
       p.z+=u*(-23+2.35*cos(phi)-p.z);
       p.y+=u*(2.63+1.22*cos(phi*.81+path.phase)-p.y);
-    }else if(speciesCall==='mantas'&&path.x===-30&&ray){
-      const phi=elapsed*.69+path.phase;
-      p.x+=u*(-28+4.7*sin(phi)-p.x);
-      p.z+=u*(13.28+3.56*cos(phi)-p.z);
-      p.y+=u*(3.57+1.29*cos(phi)-p.y);
     }
   }
   function update(t,eye,camera){
@@ -209,7 +163,10 @@ export function marineLife(parent,tide,low){
       mesh.visible=count!==0;mesh.count=count;mesh.instanceMatrix.needsUpdate=true;
     }
   }
-  update.callSchool=(id,t)=>{speciesCall=id;call=t};
+  update.callSchool=(id,t)=>{
+    speciesCall=id;call=t;
+    if(id==='mantas')garden.call(t);
+  };
   update.ballet=value=>{ballet=value;call=-40};
   return update;
 }

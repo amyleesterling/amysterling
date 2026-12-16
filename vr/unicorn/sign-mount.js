@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {gripArt} from './sign.js?v=pipkin39';
+import {gripArt} from './sign.js?v=nacre42';
 
 // A movable easel in tracking space. Only a deliberate grab moves the sign.
 // The visitor can look away, teleport and change pages without losing it.
@@ -96,7 +96,7 @@ export function signMount(board){
  }
  return {position,reset,hit,press,move,release,aim,refresh(){
    for(const map of maps.values())map.dispose();
-   maps.clear();if(board.visible)decorate();
+   maps.clear();tab.material.map=null;if(board.visible)decorate();
  },clearAim(){cursor.visible=false},
    get grab(){return grab},get folded(){return folded},show(){folded=false;decorate()},tab};
 }

@@ -122,6 +122,9 @@ A small pink heart on a local map marks a place to play. Tap the gold game butto
 | Cloudberry Meadow | [Jam Jar Village](https://amysterling.org/vr/unicorn/?place=meadow&spot=village) | Bake a tart with Crumpet. Pick a crust, spread the jam and place each berry by hand. Offer him a taste. |
 | Cloudberry Meadow | [Swan Lake](https://amysterling.org/vr/unicorn/?place=meadow&spot=swans) | Toss peas beside a lily or pick a spot on the water. Feed all five cygnets and watch their parents. |
 | Cloudberry Meadow | [Cotton Hills](https://amysterling.org/vr/unicorn/?place=meadow&spot=sheep) | Tap the wool to knit a scarf. Change any square and choose a pattern. The lambs remember what they wore on this device. |
+| Pearl Lagoon | [Coral Pass](https://amysterling.org/vr/unicorn/?place=lagoon&spot=pass) | Choose a baby seahorse. Send all three a kiss, snack or lullaby and join Sol for a parade. |
+| Pearl Lagoon | [The Pearl Crown](https://amysterling.org/vr/unicorn/?place=lagoon&spot=crown) | String a necklace. Pick a pendant and change the color of each pearl. Look at the bow on your sign. |
+| Pearl Lagoon | [Moonbell Grotto](https://amysterling.org/vr/unicorn/?place=lagoon&spot=grotto) | Pluck eight notes on the jellyfish. Hear your song with or without a harmony. The song and your pearls stay on this device until you start over. |
 | Aurora Fjord | [Lantern Wood](https://amysterling.org/vr/unicorn/?place=frost&spot=birches) | Watch the little ears. Find Pipkin three times to give the foxes ear rubs or throw a star. |
 | Aurora Fjord | [Lantern Seal Cove](https://amysterling.org/vr/unicorn/?place=frost&spot=seals) | Match each seal’s supper to the picture in its bubble. Feed all three for a ball game. |
 | Aurora Fjord | [Snowball Keep](https://amysterling.org/vr/unicorn/?place=frost&spot=fort) | Send snowballs at the bells to bring three birds to the snowman. Ask Robin for a solo. |
@@ -220,6 +223,10 @@ Drag to orbit, pinch or scroll to zoom. Tap the ground to stand there, then drag
 **Browser and touch** — Drag the bow or the caption to move the controls. Tap the bow to fold or unfold them. With the bow focused, use the arrow keys to move, Home to return to the bottom or Enter to fold it.
 
 **Moving the sign in VR** — Aim at the sign with an open hand. Make a fist, move your hand and open it again to release. Hold an open hand over the folded tab to show it. Aim at **Move** or the caption and hold the trigger or pinch. Move your hand to either side and release. You can also hold grip anywhere on the sign. **Hide** leaves a small **Show** tab. Press a thumbstick to bring the sign back to its starting position. The sign stays where you put it as you look around or change pages.
+
+**Tracked hands** — Look for a mint glow when you catch the sign. If the pointer disappears, hold your open palm between your eyes and the tab. Close your hand, move and open it again. Make a necklace at [The Pearl Crown](https://amysterling.org/vr/unicorn/?place=lagoon&spot=crown) for matching bracelets. **Start over** takes them off. The game stores the color pattern on this device. Hand poses stay in the headset and aren’t saved.
+
+The [hologram material and bracelet settings](silk-hand.js) follow the 25 joints on each [WebXR reference mesh](assets/tracking/), from [@webxr-input-profiles/assets 1.0.20](https://github.com/immersive-web/webxr-input-profiles/tree/main/packages/assets) under the [MIT license](assets/tracking/LICENSE.md). The meshes load when hand tracking connects. Use `node rig/check-silk.cjs` and `node rig/check-sign.cjs` for simulated joint and control checks.
 
 **Quest** uses the existing local reference space. Use the controller trigger on a unicorn to greet, grip to leap and A/X to change friends. Hold the trigger away from the landing area to paint. Point at the mint ring and select to teleport. Hold up an open hand to greet, bring fingertips near a head to pet or aim and pinch to feed. The sign on the left travels to the next habitat and offers pet, feed, leap, friend and lighting controls. The sign moves with the teleport origin. Ride and automatic camera motion are browser-only for comfort.
 

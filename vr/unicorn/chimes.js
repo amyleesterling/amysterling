@@ -1,5 +1,5 @@
 import {footsteps,musicBox} from './garden-sound.js?v=duet23';
-import {narrator} from './narrator.js?v=tart41';
+import {narrator} from './narrator.js?v=nacre42';
 import {orchestra} from './tiny-orchestra.js?v=octave38';
 import {coachSounds} from './coach-sounds.js?v=blossom35';
 import {score} from './procession-music.js?v=lily18';

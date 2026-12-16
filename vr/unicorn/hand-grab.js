@@ -27,14 +27,14 @@ export function palmPose(hand,centre){
 export function handGrab(board,easel,{c,h},unlock){
  const parent=board.parent,centre=new T.Vector3(),start=new T.Vector3();
  const anchor=new T.Vector3(),offset=new T.Vector3(),v=new T.Vector3();
- const ray=new T.Ray(),target={point:new T.Vector3()};
+ const ray=new T.Ray(),target={point:new T.Vector3()},reachRay=new T.Raycaster();
  let armed=0,missing=0,dwell=0,reach=1,old=null;
  const held=()=>easel.grab?.mode==='fist'&&easel.grab.c===c;
  function clear(){
    armed=missing=dwell=0;old=null;
    easel.release(c,'fist');
  }
- function update(dt,hit,eye){
+ function update(dt,hit,eye){ // eye and palm are in tracking space
    const state=palmPose(h,centre);
    const busy=easel.grab&&!held();
    if(busy){clear();return false}
@@ -46,6 +46,15 @@ export function handGrab(board,easel,{c,h},unlock){
    missing=0;
    if(state==='open'){
      easel.release(c,'fist');
+     // An open palm may cover the sign while the target ray points
+     // above it. Extend the eye-to-palm line for grab and unfold only.
+     if(!hit&&eye&&eye.distanceToSquared(centre)>.0361){
+       const line=reachRay.ray;
+       parent.localToWorld(line.origin.copy(eye));
+       parent.localToWorld(line.direction.copy(centre));
+       line.direction.sub(line.origin).normalize();
+       hit=easel.hit(reachRay);
+     }
      if(!hit){armed=Math.max(0,armed-dt*3);dwell=0;return false}
      dwell+=dt;
      if(easel.folded&&dwell>.56)easel.show();
@@ -73,5 +82,5 @@ export function handGrab(board,easel,{c,h},unlock){
    easel.move(c,ray);
    return true;
  }
- return {clear,update,held};
+ return {clear,update,held,get armed(){return armed>0}};
 }
