@@ -33,10 +33,11 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
   buttons.push(mesh)
  }
  add(exit?'Exit VR':stepBack?'Previous':'← Back','',.244,previous)
- if(changeView)add(ride?.label||viewLabel,'',ride||viewLabel.length>5 ? .278 : .22,changeView)
+ if(changeView)add(ride?.buttons.secondary||viewLabel,'',ride||viewLabel.length>5 ? .278 : .22,changeView)
  if(stepBack)add('Step back','',.302,stepBack)
  const split=buttons.length
- add(action+(action==='Next'?' →':''),action==='Play again'?'':destination,.322,next,true)
+ if(ride)add(ride.buttons.primary,ride.buttons.sub,.354,next,true)
+ else add(action+(action==='Next'?' →':''),action==='Play again'?'':destination,.322,next,true)
  if(toggleSound){
   const title=()=>soundOn()?'Mute':'Music'
   add(title(),'',.218,()=>{
@@ -232,12 +233,12 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
    hit.object.userData.click()
    return true
   },
-  sailing(label,destination){
+  sailing({primary,sub:caption,secondary}){
    if(!ride||inspection)return
-   for(const [b,text,sub,gold] of [[buttons[1],label,'',false],[buttons[2],'Next →',destination,true]]){
+   for(const [b,text,sub,gold] of [[buttons[1],secondary,'',false],[buttons[2],primary,caption,true]]){
     const replacement=tile(text,sub,b.geometry.parameters.width,.146,gold)
     b.material.map.dispose();b.material.dispose()
-    b.material=replacement.material
+    b.material=replacement.material;b.name=text
     replacement.removeFromParent();replacement.geometry.dispose()
    }
   },

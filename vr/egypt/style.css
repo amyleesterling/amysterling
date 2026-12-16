@@ -292,8 +292,14 @@ dialog p{line-height:1.5;color:#eee4d6}
 }
 #sail{position:absolute;right:0;top:calc(100% + 10px);min-height:44px;gap:6px;font-size:14px}
 #sail svg{stroke-width:3;color:var(--gold)}
-#sail:is([data-state=waiting],[data-state=paused]){background:var(--gold);color:#271807;text-shadow:none}
-#sail:is([data-state=waiting],[data-state=paused]) svg{color:#271807}
+body:has(#sail[data-state]:not([hidden])) #advance span{white-space:nowrap}
+@media(max-width:400px){
+ body:has(#sail[data-state]:not([hidden])) #advance{padding-inline:14px;flex:2.15}
+}
+@media(max-width:355px){
+ body:has(#sail[data-state]:not([hidden])) #advance small{font-size:10px}
+ body:has(#sail[data-state]:not([hidden])) #advance{padding-inline:11px}
+}
 #course{margin:6px auto 0;width:85%;height:4px;background:#17120ba6;border-radius:8px;overflow:hidden}
 #wake{height:100%;background:var(--gold);transform-origin:left}
 @media(max-height:520px) and (min-width:540px){#sail{top:0;right:56px}#name{font-size:21px}}

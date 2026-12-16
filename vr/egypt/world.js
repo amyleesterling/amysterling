@@ -9,7 +9,7 @@ import {bakery} from './bakery.js?v=14'
 import {masonry} from './masonry.js?v=14'
 import {orchard} from './orchard.js?v=14'
 import {palace,palaceFloor} from './palace.js?v=16'
-import {createNavigation} from './xr-navigation.js?v=15'
+import {createNavigation} from './xr-navigation.js?v=19'
 import {objects} from './treasures.js?v=16'
 import {houseSkin,sunMap,vesselSurface,hollowShade,tableLinen} from './surfaces.js?v=16'
 import {homes,courtyard,foldedCloth} from './street.js?v=16'
@@ -1104,8 +1104,8 @@ export function sailCommand(command){
  if(command==='pause')paused=true
  dirty=true
 }
-export function rideControls(label,destination,message){
- xrMenu?.sailing(label,destination)
+export function rideControls(buttons,message){
+ if(buttons)xrMenu?.sailing(buttons)
  if(message)xrMenu?.message(message)
 }
 export function pauseRiver(value){paused=value;dirty=true}
@@ -1325,7 +1325,7 @@ function setupXR(n,options){
   else lookAtStop(n,ordered[i])
   if(n!==8||i!==5)xrMenu.message(views[n][n===7?ordered[i]:i])
  })
- xrMenu=createNavigation(rig,{...options,next:advance,stepBack:n===8?()=>marketStep(-1):null,changeView:n===2?walkPyramid:n===12?options.ride.toggle:n===10?options.replay:n===1?options.worlds:changeView,viewLabel:n===2?'Walk':n===10?'Play again':n===1?'More VR':'View'})
+ xrMenu=createNavigation(rig,{...options,next:advance,stepBack:n===8?()=>marketStep(-1):null,changeView:n===2?walkPyramid:n===12?options.ride.secondary:n===10?options.replay:n===1?options.worlds:changeView,viewLabel:n===2?'Walk':n===10?'Play again':n===1?'More VR':'View'})
 }
 function init(){
  renderer=new T.WebGLRenderer({antialias:true,alpha:false})

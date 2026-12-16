@@ -1,7 +1,7 @@
 import {souvenirs} from './jewels.js?v=14'
 import {music,room,duck,soundEffect,songs,chooseMusic,scoreVolume} from './music.js?v=14'
 import {collect,found,finds,medallion} from './seal.js?v=14'
-import {show,walkPyramid,bakeAction,closeRole,summon,acceptPendant,move,visitTreasure,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=18';
+import {show,walkPyramid,bakeAction,closeRole,summon,acceptPendant,move,visitTreasure,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=19';
 import {charactersOn,setCharacters,reduced} from './motion.js?v=14'
 const $=id=>document.getElementById(id), body=document.body
 const icon=(path,size=22,view=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 '+view+' '+view+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
@@ -225,40 +225,50 @@ const symbols={
  9:'M4 21Q-1 14 8 9Q16 3 26 9Q33 14 28 21Q24 27 4 21ZM8 9L12 15M15 7L18 13M22 8L25 13',
  10:'M2 15L16 3L30 15M6 12V28H26V12M13 28V19H19V28'
 }
-// The boat has its own controls. Next always leaves a route through the trip,
-// including when motion is reduced or the visitor prefers to skip the crossing.
+// Keep the voyage on the same gold button on screen and in the headset.
+// Skipping is a separate, opt-in action even when reduced motion is on.
 let rideState='off',greetingTimeout
+function rideButtons(){
+ if(rideState==='docked')return {primary:'Next',sub:'Palace',secondary:'Replay'}
+ if(rideState==='walking')return {primary:'Skip walk',sub:'Palace',secondary:'Skip walk'}
+ if(rideState==='sailing')return {primary:'Pause',sub:'Nile voyage',secondary:'Skip ride'}
+ return {primary:rideState==='waiting'?'Set Sail':'Resume',sub:'to the Royal Dock',secondary:'Skip ride'}
+}
 function drawRide(message){
  const moored=rideState==='docked',moving=rideState==='sailing'
- const destination=moored?'Palace':'Royal dock'
- const label=moored?'Replay':moving?'Pause':rideState==='waiting'?'Set sail':'Resume'
- $('sail').innerHTML=icon(moving?'M8 5V19M16 5V19':moored?'M3 5V11H9M3 11A9 9 0 1 1 6 19':'M7 4L20 12L7 20Z',17)+label
+ const buttons=rideButtons(),{primary,sub,secondary}=buttons
+ $('sail').innerHTML=icon(moored?'M3 5V11H9M3 11A9 9 0 1 1 6 19':'M6 5L16 12L6 19ZM19 5V19',17)+secondary
  $('sail').dataset.state=rideState
  $('name').textContent=moored?'Royal landing':rideState==='waiting'?'Market dock':'Nile voyage'
- $('advance').querySelector('small').textContent=destination
- $('advance').ariaLabel=moored?'Next to Palace':'Next to Royal dock'
+ $('advance').innerHTML='<span>'+primary+'<small>'+sub+'</small></span>'+(moving?icon('M8 5V19M16 5V19'):arrow)
+ $('advance').ariaLabel=moored?'Next to Palace':primary+' '+sub
  setHint(message)
- rideControls(label,destination,message)
- return label
+ rideControls(buttons,message)
+ return buttons
 }
-function toggleRide(){
+function skipOrReplay(){
  if(busy||index!==12)return
  if(rideState==='walking')return go(6)
  if(rideState==='docked')return go(12,'again')
+ clearTimeout(greetingTimeout)
+ sailCommand('dock')
+}
+function toggleRide(){
+ if(busy||index!==12)return
  clearTimeout(greetingTimeout)
  const moving=rideState==='sailing'
  rideState=moving?'paused':'sailing'
  sailCommand(moving?'pause':'go')
  drawRide(moving?'Paused. Choose Resume or skip to the dock.':'Wave in VR or tap a passing boat!')
 }
-$('sail').onclick=toggleRide
+$('sail').onclick=skipOrReplay
 function prepareRide(reason,wasPalace){
  const moored=reason==='back'&&wasPalace
  const waiting=!moored&&reason!=='again'&&params.get('preview')!=='1'
  rideState=moored?'docked':waiting?'waiting':'sailing'
- const label=drawRide(moored?'Follow your guides into the palace.':waiting?'Choose Set sail to leave the market.':prompts[12])
+ const buttons=drawRide(moored?'Follow your guides into the palace.':waiting?'Ready? Choose Set Sail to begin your voyage.':prompts[12])
  let last=-1
- return {moored,waiting,label,toggle:toggleRide,
+ return {moored,waiting,buttons,secondary:skipOrReplay,
   enter(){if(index===12&&rideState==='walking')go(6)},
   progress(f){
    const value=Math.floor(f*100)
@@ -271,7 +281,7 @@ function prepareRide(reason,wasPalace){
    if(index!==12||rideState!=='sailing')return
    const text=['Wave or tap the grain boat!','Wave to the crew carrying reeds!','Wave to the shaded boat!','Look right! A Nile crocodile is swimming with us.'][i]||'Watch for the royal landing.'
    setHint(text)
-   if(i!==-1)rideControls('Pause','Royal dock',i===3?text:i===1?'Wave to the boat on your right!':'Wave to the boat on your left!')
+   if(i!==-1)rideControls(null,i===3?text:i===1?'Wave to the boat on your right!':'Wave to the boat on your left!')
   },
   greet(count){
    if(index!==12||rideState==='docked')return
@@ -279,7 +289,7 @@ function prepareRide(reason,wasPalace){
    chime()
    const msg=count===3?'You waved to all three boats!':'They saw your wave!  '+count+' / 3'
    setHint(msg)
-   rideControls($('sail').textContent,'Royal dock',msg)
+   rideControls(null,msg)
    clearTimeout(greetingTimeout)
    greetingTimeout=setTimeout(()=>{if(index===12&&rideState==='sailing')setHint(count===3?'Watch for the palace gates!':'Look for the next friendly face.')},2600)
   },
@@ -327,13 +337,10 @@ function next(){
   $('advance').ariaLabel='Skip walk to palace'
   $('sail').hidden=true
   setHint('Follow your guides through the golden doors.')
-  rideControls('Skip walk','Palace','Follow your guides through the doors.')
+  rideControls(rideButtons(),'Follow your guides through the doors.')
   return
  }
- if(index===12&&rideState!=='docked'){
-  sailCommand('dock')
-  return
- }
+ if(index===12&&rideState!=='docked')return toggleRide()
  if(index===11)return previous()
  if(index===10)return worlds()
  return go(target())
@@ -359,7 +366,7 @@ const help=[
  'Meet the king, queen and palace guards.', 'Walk, visit the garden or pick a treasure to turn in 3D.',
  'Tap the crocodile, boat and reeds to earn a medal.',
  'Try Make a pot under Explore. Tap Step back to retrace a walk. Hold an arrow to keep moving. In VR, pinch or squeeze to pick up a jar. You can also lift it with both open hands and spread them to put it back.', 'Find the bread basket on the table. Tap it to return to Maker Station.',
- 'You’re back at Maker Station!', 'Swipe to find the people in the portrait.', 'Tap a passing boat to wave. Next takes you straight to the dock.'
+ 'You’re back at Maker Station!', 'Swipe to find the people in the portrait.', 'Tap a passing boat to wave. Skip ride takes you straight to the dock.'
 ]
 function setHint(text){
  $('tip').textContent=text
@@ -369,7 +376,7 @@ $('hear').hidden=$('read').hidden
 $('hear').insertAdjacentHTML('afterbegin',icon('M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q25 12 19 19'))
 $('hear').onclick=()=>{
  $('places').close()
- const step=index===10?'Choose More VR to visit another world, or play again.':index===11?'Return to the king.':index===12&&rideState!=='docked'?'Next takes you to the royal dock.':'Next takes you to '+labels[target()]+'.'
+ const step=index===10?'Choose More VR to visit another world, or play again.':index===11?'Return to the king.':index===12&&rideState!=='docked'?rideButtons().primary+' '+rideButtons().sub+'.':'Next takes you to '+labels[target()]+'.'
  narrate(names[index]+'. '+$('tip').textContent+' '+step)
 }
 const nav=mapStops.map((n,i)=>{
@@ -676,7 +683,7 @@ window.addEventListener('egypt-offering',e=>{
  if(index!==5)return
  const message=state==='kept'?'The lotus pendant will come home with you.':state==='offer'?'A gift from the king! Take it from the tray.':prompts[5]
  setHint(message)
- if(inVR())rideControls('View','Nile',message)
+ if(inVR())rideControls(null,message)
 })
 function rewardButtons(){
  $('keepsakes').hidden=!souvenirs.strand.length&&!souvenirs.pendant
