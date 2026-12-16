@@ -1,5 +1,5 @@
 import {reedCalls} from './crestsound.js?v=zoo3';
-import {impacts} from './impacts.js?v=atlas1';
+import {impacts} from './impacts.js?v=meadow1';
 import {canopyCalls} from './canopy.js';
 import {additions} from './floodplain.js?v=tidal1';
 import {surf} from './surf.js?v=roar1';
@@ -69,6 +69,32 @@ export function soundscape(){
  }
  function call(z,i,voice){
    if(voice?.crest)return crests.call(voice);
+   if(voice?.sound==='step'){
+     const {pos,mass}=voice;
+     const light=mass<2;
+     if(pos.distanceToSquared(position)>(light?700:2250))return;
+     const pan=source(pos.x,.15,pos.z,light?3.9:11,'equalpower');
+     return foley(light?'rustle':'step',pan,(.94+.13*Math.random())*(light?1.09:mass>4?.79:1));
+   }
+   if(voice?.sound==='farewell'){
+     const {pos}=voice;
+     const pan=source(pos.x,.88,pos.z,5);
+     // A short, rising two-note contact call from the last calf.
+     for(const [offset,seconds,note] of [[0,.22,432],[.25,.38,517]]){
+       for(let j=1;j<=4;j++){
+         const tone=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+.018+offset;
+         tone.frequency.setValueAtTime(note*j*.67,start);
+         tone.frequency.exponentialRampToValueAtTime(note*j,start+.06);
+         tone.frequency.exponentialRampToValueAtTime(note*j*(offset?.62:.89),start+seconds);
+         gain.gain.setValueAtTime(.0001,start);
+         gain.gain.exponentialRampToValueAtTime(.089/(j*j),start+.032);
+         gain.gain.exponentialRampToValueAtTime(.0001,start+seconds);
+         tone.connect(gain).connect(pan);tone.start(start);tone.stop(start+seconds+.03);
+         if(offset&&j===4)tone.onended=()=>pan.disconnect();
+       }
+     }
+     return;
+   }
    const p=voice?source(voice.pos.x,voice.pos.y,voice.pos.z,6,voice.sound==='patter'?'equalpower':'HRTF'):
      source((Math.random()>.5?1:-1)*(7+Math.random()*8),1.7,z-9+Math.random()*16,5);
    if(voice?.sound)return foley(voice.sound,p,voice.rate);
@@ -100,7 +126,7 @@ export function soundscape(){
      if(enabled)next=ctx.currentTime+.8;
      return enabled;
    },
-   tick(cam,index,bank,beach=false,cycle=null,voices=null,drive=0){
+   tick(cam,index,bank,beach=false,cycle=null,voices=null,drive=0,outing=''){
      if(!enabled||!visible||!ctx||document.hidden)return;
      if(Math.abs(drive-rpm)>.014||(!drive&&rpm)){
        rpm=drive;
@@ -138,7 +164,7 @@ export function soundscape(){
      song(position);
      river.setPosition(bank(z)+1,.1,z-1.7);canopy.setPosition(-3.8,4,z+1);
      if(ctx.currentTime>=trill){chorus(z);trill=ctx.currentTime+2.4+Math.random()*3.73}
-     if(index!==7&&ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
+     if(!outing&&index!==7&&ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
    }
  };
 }

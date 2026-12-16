@@ -14,7 +14,7 @@ export function headset(renderer,onEnd,stop){
  const direct=dialog.querySelector('a'),copy=dialog.querySelector('#copy'),retry=dialog.querySelector('#recheck');
  const status=dialog.querySelector('[role=status]');
  function explain(reason){
-   const link=new URL('./',location.href);
+   const link=new URL(location.href);
    if(!isSecureContext)link.protocol='https:';
    link.searchParams.set('stop',stop());
    direct.href=link;copy.textContent='Copy link';copy.hidden=!navigator.clipboard?.writeText;

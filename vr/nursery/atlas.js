@@ -131,13 +131,15 @@ export function atlas(dialog,stops,go,extra,driving=()=>true){
      const here=current===id&&!direct;
      const short=!direct&&driving()&&sameStop(current,id);
      const action=short?(slot(id)>slot(current)?'Pull forward at':'Roll back at'):direct?'Visit':here?'Return to':driving()?'Drive to':'Visit';
-     const row=document.createElement(a.special?'div':'button');
+     const row=document.createElement(a.special&&!extra?.go?'div':'button');
      row.className='roster';
-     row.innerHTML=icon(id)+'<span><b>'+title(id)+'</b>'+(a.special?'<em>About '+lengths[id-19]+' m</em>':'<em>'+action+' stop '+stationNumber(n)+'</em>')+'</span>'+(a.special?'':glyph('arrow'));
+     row.innerHTML=icon(id)+'<span><b>'+title(id)+'</b>'+(a.special?'<em>About '+lengths[id-19]+' m</em>':'<em>'+action+' stop '+stationNumber(n)+'</em>')+'</span>'+(a.special&&!extra?.go?'':glyph('arrow'));
      if(!a.special){
        row.dataset.id=id;
        if(here)row.setAttribute('aria-current','location');
        row.onclick=()=>{dialog.close();go(id)};
+     }else if(extra?.go){
+       row.onclick=()=>{dialog.close();extra.go(a.special,title(id).toLowerCase())};
      }
      list.append(row);
    }
@@ -202,7 +204,7 @@ export function atlas(dialog,stops,go,extra,driving=()=>true){
          select(a);
          if(a.special&&!extra?.go)return;
          dialog.close();
-         if(a.special)extra.go(a.special);else go(id);
+         if(a.special)extra.go(a.special,title(id).toLowerCase());else go(id);
        };
        $('.park-animals').append(animal);
      });
@@ -238,12 +240,14 @@ export function atlas(dialog,stops,go,extra,driving=()=>true){
    focus?.focus?.({preventScroll:true});
  });
  return (id,returnTo=null,start=null)=>{
-   current=direct?null:id;origin=direct?null:habitat(id);
+   const visit=extra?.active?.();
+   current=direct||visit?null:id;
+   origin=direct?null:places.find(a=>a.special===visit&&visit)??habitat(id);
    focus=returnTo??document.activeElement;
-   $('.here').hidden=direct;
+   $('.here').hidden=direct||!!visit;
    markers(mode??initial.get('show')??lastMap??'animals');
    paint(style??mapStyle());dialog.showModal();
-   select(places.find(a=>a.key===start)??habitat(id),true);
+   select(places.find(a=>a.key===start)??origin??habitat(id),true);
    dialog.scrollTop=0;
    $('.leave-map').focus({preventScroll:true});
  };

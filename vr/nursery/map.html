@@ -5,7 +5,7 @@
 <meta name="description" content="Explore the Baby Dinosaur Zoo map. Choose a habitat, meet its residents and ride the Jeep through the park.">
 <link rel="icon" type="image/svg+xml" href="assets/brand/hatch.svg">
 <title>Zoo map · Baby Dinosaur Zoo</title>
-<link rel="stylesheet" href="ride.css?v=zoo3">
+<link rel="stylesheet" href="ride.css?v=meadow1">
 <link rel="stylesheet" href="atlas.css?v=tidal1">
 
 <style>
@@ -16,9 +16,10 @@
 <noscript><a style="color:ivory" href="guide.html">Illustrated field guide</a></noscript>
 <dialog id="stops"></dialog>
 <script type="module">
- import {atlas} from './atlas.js?v=tidal1';
+ import {atlas} from './atlas.js?v=meadow1';
  import {stops} from './directory.js?v=tidal1';
- import {href} from './links.js?v=tidal1';
+ import {outings,enabled} from './outings.js?v=meadow1';
+ import {href} from './links.js?v=meadow1';
  const dialog=document.querySelector('dialog');
  const query=new URLSearchParams(location.search);
  let active=true;
@@ -27,7 +28,8 @@
    location.assign('./'+suffix);
  }
  const open=atlas(dialog,stops,id=>visit(href(id)),{
-   standalone:true
+   standalone:true,items:enabled,
+   go:(key,chapter)=>visit(href(outings[key].home)+'&view='+key+(chapter?'&scene='+encodeURIComponent(chapter):''))
  });
  dialog.addEventListener('close',()=>{if(active)visit('')});
  window.addEventListener('pageshow',()=>{active=true;if(!dialog.open)open(5,null,query.get('area'))});

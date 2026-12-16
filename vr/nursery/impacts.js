@@ -73,6 +73,15 @@ export function impacts(ctx){
    return buffer;
  }
  const sounds={
+   // Two foot pads settle into loose soil a fraction of a beat apart.
+   step:make(.32,[
+     [0,.25,.159,78,.21,330],[.004,.143,.16,118,.81,980],
+     [.017,.18,.074,173,.91,1690],[.039,.128,.038,318,.96,2487]
+   ]),
+   rustle:make(.18,[
+     [0,.13,.029,156,.51,920],[.011,.084,.049,244,.97,3080],
+     [.037,.073,.019,292,.99,1340]
+   ]),
    // Initial thump, then fibres tearing at slightly different times.
    crack:make(.91,[
      [0,.39,.31,101,.34,870],[.003,.15,.33,348,.72,4200],

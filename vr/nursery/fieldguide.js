@@ -1,4 +1,4 @@
-import {href,flag} from './links.js?v=tidal1';
+import {href,flag} from './links.js?v=meadow1';
 import {locality} from './habitats.js?v=tidal1';
 import {record} from './records.js?v=tidal1';
 import {badgeNo} from './route.js?v=tidal1';
@@ -8,24 +8,29 @@ export function fieldGuide(link,current){
  const text=(sel,t)=>card.querySelector(sel).textContent=t;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let shown=-1;
- function write({id,spec,approaching}){
-   const data=record(id,spec);
+ function write({id,spec,approaching,page,section}){
+   const data=page??record(id,spec);
    const {title,place,date,period,diet,movement,fossil,age}=data;
-   const n=badgeNo(id);
-   text('small',approaching?'Approaching stop '+n:'Stop '+n+'   ·   '+place);
+   const n=page?'':badgeNo(id);
+   text('small',section?section+'   ·   '+place:approaching?'Approaching stop '+n:'Stop '+n+'   ·   '+place);
    if(shown===id)return;
    shown=id;
    text('h2',title);text('strong',period);text('time',date);
-   text('figcaption',data.length?(id===15?'Wingspan ≈ ':'≈ ')+data.length:'Length uncertain');
+   text('figcaption',data.length?(id===15?'Wingspan ≈ ':page?data.measure+' ≈ ':'≈ ')+data.length:'Length uncertain');
    card.querySelector('figure').setAttribute('aria-label',data.length?'Estimated '+data.measure.toLowerCase()+' '+data.length:'Body length uncertain');
-   const site=locality(id);
-   text('.find',site.place+' · '+site.formation);
+   const site=page?null:locality(id);
+   text('.find',data.site??(site.place+' · '+site.formation));
    text('.diet',diet);text('.movement',movement);text('.fossil',fossil);
-   card.querySelector('a').href='guide.html'+href(id);
+   const source=card.querySelector('a');
+   source.href=page?data.link:'guide.html'+href(id);
+   source.textContent=page?'Read the research':'Full illustrated guide';
+   source.target=page?'_blank':'_self';
+   source.rel='noopener';
    const tile=id===18?15:id,scan=card.querySelector('.scan');
-   scan.style.backgroundImage=id===15?'url(assets/brand/quetzal-scan.webp)':'';
-   scan.style.backgroundSize=id===15?'contain':'';
-   scan.style.backgroundPosition=id===15?'center':(tile%3)*50+'% '+Math.floor(tile/3)*20+'%';
+   const url=data.scan??(id===15?'assets/brand/quetzal-scan.webp':'');
+   scan.style.backgroundImage=url?'url('+url+')':'';
+   scan.style.backgroundSize=url?'contain':'';
+   scan.style.backgroundPosition=url?'center':(tile%3)*50+'% '+Math.floor(tile/3)*20+'%';
    card.style.setProperty('--fossil-age',((201-age)/135)*100+'%');
    card.scrollTop=0;
    // Redraw in place without hiding the panel or stealing focus from Next.
@@ -80,7 +85,9 @@ export function drawRecord(ctx,data,atlas){
  ctx.fillText('FIELD GUIDE    /    '+place.toUpperCase(),56,74);
  ctx.font='70px Georgia, serif';ctx.fillStyle='#fffce9';ctx.fillText(title,56,166,980);
  const tile=id===18?15:id;
- if(id===15){
+ if(data.image){
+   if(data.image.naturalWidth)ctx.drawImage(data.image,555,182,492,203);
+ }else if(id===15){
    if(pterosaur.naturalWidth)ctx.drawImage(pterosaur,555,182,492,203);
  }else if(atlas.naturalWidth)ctx.drawImage(atlas,(tile%3)*504,Math.floor(tile/3)*208,504,208,555,182,492,203);
  ctx.font='bold 42px sans-serif';ctx.fillStyle='#ffdf9d';ctx.fillText(period,56,268);

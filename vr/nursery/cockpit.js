@@ -1,6 +1,6 @@
 import {drawPark,mapPick,artwork} from './reserve.js?v=tidal1';
 import * as T from 'three';
-import {drawRecord} from './fieldguide.js?v=tidal1';
+import {drawRecord} from './fieldguide.js?v=meadow1';
 
 // Coordinates shared by the printed labels, the raycaster and the dwell bar.
 // At 1.5 m each action is at least 23 x 17 cm. Even while loading the
@@ -60,6 +60,9 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
    if(!info)return;
    if(!atlas.src)atlas.src='assets/profiles.webp?v=ruler1';
    drawRecord(card.ctx,info,atlas);card.tex.needsUpdate=true;
+   if(info.image&&!info.image.complete)info.image.addEventListener('load',()=>{
+     if(info===data){drawRecord(card.ctx,info,atlas);card.tex.needsUpdate=true}
+   },{once:true});
  }
  atlas.onload=()=>{if(info){drawRecord(card.ctx,info,atlas);card.tex.needsUpdate=true}};
  function dismiss(){info=null;card.plane.visible=false}

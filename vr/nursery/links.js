@@ -15,12 +15,13 @@ export function requestedId(query){
  const id=names.indexOf(key);
  return id>=0?id:legacy[Number(key)-1]??route[0];
 }
-export function address(id,title,view='',push=false){
+export function address(id,title,view='',push=false,chapter=''){
  const url=new URL(location);
  const p=url.searchParams;
  p.set('stop',slug(id));
  if(view&&view!=='jeep')p.set('view',view);
  else p.delete('view');
+ if(chapter)p.set('scene',chapter);else p.delete('scene');
  if(push)for(const k of ['map','show','style','compare'])p.delete(k);
  document.title=title+' · Baby Dinosaur Zoo';
  if(location.href!==url.href)history[push?'pushState':'replaceState']({family:id},'',url);
