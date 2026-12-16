@@ -1,5 +1,5 @@
 import {narrator} from './narrator.js?v=peacock15';
-import {score} from './procession-music.js?v=wings10';
+import {score} from './procession-music.js?v=lily18';
 // One listener, a softly filtered water loop, and short-lived positional voices.
 export function chimes() {
  let ctx,out,water,stream,shoreline,music,voice,enabled=true,aloud=false,interrupted=false,caption='';

@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {sprayBed,sprayTexture} from './garden-sprays.js?v=peacock15';
+import {sprayBed,sprayTexture} from './garden-sprays.js?v=lily18';
 import {V,TAU,Garden,texture,group,batch} from '../cretaceous/field.js';
-import {gardenRandom,gardenHeight,waterline,sites,atSite,paths,pathDistance,inEstate} from './estate-plan.js?v=peacock15';
+import {gardenRandom,gardenHeight,waterline,sites,atSite,paths,pathDistance,inEstate} from './estate-plan.js?v=lily18';
 
 const {cos,sin,PI,abs,sqrt,hypot,floor,pow,min,max}=Math;
 const sets=[

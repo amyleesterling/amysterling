@@ -14,6 +14,35 @@ const melody=[
   [74,0,0,0,0,0]
 ];
 const frequency=note=>440*2**((note-69)/12);
+// A struck string is a sum of damped sine partials. Advance each partial
+// by a constant phase and decay, so the render loop never has to solve
+// several hundred thousand trig functions at the moment of liftoff.
+function addPartial(samples,step,loss,amplitude){
+  const twiceCos=2*Math.cos(step);
+  let prev=-Math.sin(step),current=0;
+  for(let i=0;i<samples.length;i++){
+    samples[i]+=current*amplitude;
+    const next=twiceCos*current-prev;
+    prev=current;current=next;amplitude*=loss;
+  }
+}
+function string(ctx,note,sustain){
+  const rate=24000,step=6.283185*frequency(note)/rate;
+  const buffer=ctx.createBuffer(1,rate*(sustain?4.2:2.4),rate);
+  const samples=buffer.getChannelData(0);
+  const fall=Math.exp(-(sustain?.58:2.74)/rate);
+  addPartial(samples,step,fall,1);
+  addPartial(samples,step*2.002,fall*fall,.38);
+  addPartial(samples,step*3.011,fall*fall*fall,.187);
+  if(sustain){
+    addPartial(samples,step*1.003,fall,.43);
+    addPartial(samples,step*.996,fall,.28);
+  }else addPartial(samples,step*4.023,fall*Math.exp(-8/rate),.15);
+  const attack=rate*(sustain?.31:.009);
+  for(let i=0;i<attack;i++)samples[i]*=i/attack;
+  for(let i=1;i<4300;i++)samples[samples.length-i]*=i/4300;
+  return buffer;
+}
 export function score(ctx,out,noise){
   const notes=new Map();
   let bar=-1,beat=-1,mode,hoof=-1;
@@ -27,19 +56,7 @@ export function score(ctx,out,noise){
   // and two differently damped upper partials keep notes distinguishable.
   function key(note,volume,side,sustain=false){
     const id=note+(sustain?128:0);
-    if(!notes.has(id)){
-      const hz=frequency(note),rate=24000;
-      const buffer=ctx.createBuffer(1,rate*(sustain?4.2:2.4),rate);
-      const w=buffer.getChannelData(0);
-      for(let i=0;i<w.length;i++){
-        const t=i/rate,a=6.283185*hz*t;
-        const decay=Math.exp(-t*(sustain?.58:2.74));
-        const x=Math.sin(a)+.38*decay*Math.sin(2.002*a)+.187*decay*decay*Math.sin(3.011*a);
-        const body=sustain?.43*Math.sin(a*1.003)+.28*Math.sin(a*.996):.15*Math.sin(4.023*a)*Math.exp(-8*t);
-        w[i]=(x+body)*decay*Math.min(1,t/(sustain?.31:.009),(w.length-i)/4300);
-      }
-      notes.set(id,buffer);
-    }
+    if(!notes.has(id))notes.set(id,string(ctx,note,sustain));
     const o=ctx.createBufferSource(),g=ctx.createGain(),pan=ctx.createStereoPanner();
     o.buffer=notes.get(id);g.gain.value=volume;pan.pan.value=side;
     o.connect(g).connect(pan).connect(room);o.start();

@@ -13,6 +13,17 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await p.route('**/meadow.js*',async route=>{
      const response=await route.fetch();
      const body=(await response.text()).replace('r.setAnimationLoop(()=>{','void (()=>{').replace('const start=params.',`
+       window.hasLand=()=>[pair,region,animate,detail].map(Boolean);
+       window.holdMaps=()=>{
+         const maps=new Set();
+         world.traverse(o=>{
+           if(!o.material)return;
+           for(const m of Object.values(o.material))if(m?.isTexture&&m.image instanceof ImageBitmap)maps.add(m.image);
+         });
+         window.mapsAlive=()=>Array.from(maps).filter(image=>image.width>0).length;
+         return maps.size;
+       };
+       window.seek=(id)=>visitStory('garden',sites.findIndex(s=>s.id===id));
        window.walkHome=()=>{
          for(const [key,frames] of [['a',16],['s',44]]){
            keys.add(key);
@@ -24,9 +35,11 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        const start=params.`);
      await route.fulfill({response,body});
    });
+   let postponed;
    await p.route('**/*.glb*',route=>{
      const key=new URL(route.request().url()).pathname.split('/assets/').pop();
      loaded.add(key);
+     if(postponed&&key==='coach/palace.glb')return postponed(route);
      if(missing.has(key))return route.fulfill({status:503,body:'Offline for test'});
      return route.continue();
    });
@@ -53,9 +66,15 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await click('#stay');assert.equal(await $('#moment').innerText(),'Again');
    await click('#continue');await ready('#retry');missing.clear();await click('#retry');
    await ready('#moment');assert.equal(await $('#moment').innerText(),'Find the rainbow');
+   const bitmaps=await p.evaluate(()=>window.holdMaps());
+   assert.ok(bitmaps>0);
    loaded.clear();missing.add('coach/palace.glb');
    await click('#map');await click('[data-station=garden]');await ready('#retry');
+   assert.deepEqual(await p.evaluate(()=>window.hasLand()),[true,true,true,true]);
+   assert.equal(await p.evaluate(()=>window.mapsAlive()),bitmaps);
    missing.clear();await click('#retry');await page('garden');
+   assert.deepEqual(await p.evaluate(()=>window.hasLand()),[false,false,false,false]);
+   assert.equal(await p.evaluate(()=>window.mapsAlive()),0);
    assert(await $('#forward').isVisible());
    for(const id of ['dawn','dusk'])assert(!loaded.has('coach/'+id+'.glb'),'unnecessary team in garden');
    const arrivals=['dawn','dusk'].map(id=>p.waitForRequest('**/coach/'+id+'.glb*'));
@@ -63,6 +82,32 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await Promise.all(arrivals);
    await click('#map');await click('[data-station=coach]');await page('coach');
    for(const id of ['dawn','dusk'])assert(loaded.has('coach/'+id+'.glb'),'missing team in carriage');
+   // Two requests target different parts of the garden during one download.
+   // A retry must honor the last choice. Changing worlds must cancel both.
+   async function firstChoice(){
+     let release;
+     const gate=new Promise(resolve=>{release=resolve});
+     postponed=route=>{release(route)};
+     await p.goto(base);await page('welcome');
+     await p.evaluate(()=>{window.arrival=window.seek('peacock')});
+     const first=await gate;
+     await p.evaluate(()=>{window.finish=window.seek('bells')});
+     postponed=null;
+     return first;
+   }
+   const first=await firstChoice();
+   await first.fulfill({status:503,body:'Offline for test'});
+   await p.getByRole('button',{name:'Try again'}).waitFor();
+   await click('#forward');await page('garden');
+   await p.waitForURL(/garden=bells/);
+   assert.equal(await $('h1').innerText(),'Bluebell Wood');
+   const late=await firstChoice();
+   await click('#map');await click(petals);await ready('#moment');
+   await late.continue();
+   await p.evaluate(()=>Promise.all([window.arrival,window.finish]));
+   assert.equal(await p.evaluate(()=>document.body.dataset.mode),'friends');
+   assert.match(p.url(),/place=meadow/);
+   console.log('Last garden choice, retries and superseded journeys passed, released '+bitmaps+' decoded maps');
    assert.deepEqual(errors,[]);
    console.log('Recovered from unavailable invitation, Pegasus, two residents and palace');
  }finally{await b.close()}

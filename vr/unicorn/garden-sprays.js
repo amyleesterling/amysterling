@@ -3,7 +3,7 @@
 // geometry. The distant leaves and petals share one mipmapped atlas.
 import * as T from 'three';
 import {V,Garden,TAU,texture} from '../cretaceous/field.js';
-import {gardenRandom} from './estate-plan.js?v=peacock15';
+import {gardenRandom} from './estate-plan.js?v=lily18';
 
 const {cos,sin,PI}=Math;
 let painted;

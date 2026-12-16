@@ -17,3 +17,20 @@ export function clearOrbit(region,eye,aim){
   }
   eye.y=level;
 }
+
+// The mares can be anywhere on their grazing circuit when a visitor
+// asks for a nuzzle. Choose the nearest broadside view of the two faces.
+export function familyView(pair){
+  const [a,b]=pair.friends;
+  if(!a||!b||a.hidden||b.hidden||pair.friends.length!==2)return null;
+  const dx=b.origin.x-a.origin.x,dz=b.origin.z-a.origin.z;
+  if(dx*dx+dz*dz<.01)return null;
+  const sign=dx<0?-1:1;
+  const angle=Math.atan2(sign*dz,sign*dx);
+  const {x,z}=pair.meeting;
+  return {angle,x,z,at:pair.since};
+}
+export function familyWeight(age){
+  const v=Math.min(1,Math.max(0,Math.min(age,8-age)/3.38));
+  return v*v*(3-2*v);
+}

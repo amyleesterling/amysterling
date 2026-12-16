@@ -94,3 +94,28 @@ for(const [id,height]of [['sakurabloom',2.22],['honeybee',2.05]]){
 }
 console.log({count,hits,example});
 assert(count>1000);assert.equal(hits,0);
+
+const {familyView,familyWeight}=await import('../lens.js');
+// Sample every possible direction of approach, including front-to-back
+// pairs. Their separation must project across the frame, never down it.
+let fastest=0;
+for(let n=0;n<360;n++){
+  const angle=n*PI/180;
+  const axis=new T.Vector3(Math.sin(angle),0,Math.cos(angle));
+  const pair={friends:[{origin:new T.Vector3()},{origin:axis}],meeting:{x:0,z:-5},since:0};
+  const portrait=familyView(pair);
+  assert.ok(Math.abs(portrait.angle)<=PI/2+1e-9);
+  const forward=new T.Vector3(-Math.sin(portrait.angle),0,Math.cos(portrait.angle));
+  assert.ok(Math.abs(forward.dot(axis))<1e-9);
+  let last=0;
+  for(let j=1;j<=480;j++){
+    const weight=familyWeight(j/60);
+    fastest=Math.max(fastest,Math.abs(weight-last)*60*Math.abs(portrait.angle)*180/PI);last=weight;
+    if(j>=204&&j<=276)assert.equal(weight,1);
+  }
+  assert.equal(last,0);
+  pair.friends[1].hidden=true;
+  assert.equal(familyView(pair),null);
+}
+assert.ok(fastest<40);
+console.log('All 360 approaches to a nuzzle are in profile, peak pan '+fastest.toFixed(2)+' deg/s.');

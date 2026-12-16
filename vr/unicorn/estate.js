@@ -1,14 +1,14 @@
 import * as T from 'three';
 import {V,add,group,texture,TAU} from '../cretaceous/field.js';
 import {estate,sites,paths,plantings,hedgerows,gardenRandom,pillars,
-  gardenSurface,waterline,inEstate} from './estate-plan.js?v=peacock15';
+  gardenSurface,waterline,inEstate} from './estate-plan.js?v=lily18';
 import {blossomTrees} from './sakura.js?v=garden4';
-import {groves,meadowBeds} from './estate-plants.js?v=peacock15';
-import {waterGardens} from './estate-water.js?v=peacock15';
-import {parterres,coverMap} from './parterres.js?v=peacock15';
-import {peacockBorder} from './peacock-border.js?v=peacock15';
+import {groves,meadowBeds} from './estate-plants.js?v=lily18';
+import {waterGardens} from './estate-water.js?v=lily18';
+import {parterres,coverMap} from './parterres.js?v=lily18';
+import {peacockBorder} from './peacock-border.js?v=lily18';
 import {peafowl} from './garden-peafowl.js?v=peacock15';
-import {landmarks} from './estate-features.js?v=peacock15';
+import {landmarks} from './estate-features.js?v=lily18';
 
 const {hypot,sin,cos,abs,PI,max}=Math;
 const {smoothstep:s}=T.MathUtils;

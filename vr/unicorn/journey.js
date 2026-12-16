@@ -5,14 +5,14 @@ import {raspberry} from './raspberry.js?v=swan13';
 import {stride} from './gait.js?v=swan13';
 import {spell} from './magic.js?v=pearl7';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=garden4';
-import {procession} from './carriage.js?v=peacock15';
+import {procession} from './carriage.js?v=lily18';
 import {lines} from './dialogue.js?v=peacock15';
 import {sightlines} from './sightlines.js';
-import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=peacock15';
-import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=peacock15';
-import {swallowtail} from './swallowtail.js?v=peacock15';
-import {orchard} from './gardens.js?v=peacock15';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=peacock15';
+import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=lily18';
+import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=lily18';
+import {swallowtail} from './swallowtail.js?v=lily18';
+import {orchard} from './gardens.js?v=lily18';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=lily18';
 import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=peacock15';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
@@ -167,9 +167,18 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(phase==='arrived')sound.sing(visitor,587,[2,1.5,1.25,1],.13);
     if(phase==='enter'||phase==='castle')chord();
   }
-  async function go(key){
-    if(!running||pending===key)return;
+  function cancelTravel(){
+    if(!pending)return;
+    ++request;pending='';announce();
+  }
+  async function go(key,stop=0){
+    if(!running)return;
+    // Several map choices can share one asset request. Only the latest
+    // destination may change the camera, even when both use the same scene.
     const ticket=++request;
+    if(key==='garden'&&phase===key&&stop>0){
+      pending=failure='';jumpTo(stop);return;
+    }
     if(key==='welcome'){start(key);wantCrew().catch(()=>{});return}
     const needsCastle=atPalace(key)||key==='flight';
     const needsCrew=key!=='garden'&&key!=='stroll';
@@ -180,10 +189,12 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
       }catch(e){
         if(!running||request!==ticket)return;
         console.error(e);
-        failure=key;pending='';announce();return;
+        failure={key,stop};pending='';announce();return;
       }
     }
-    if(running&&request===ticket)start(key);
+    if(!running||request!==ticket)return;
+    start(key);
+    if(key==='garden'&&stop>0)jumpTo(stop);
   }
   function chord(){
     const p=visitor.clone();p.y+=1;
@@ -191,7 +202,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     sound.sing(p,196,[1.25,1.5,2,1.5],.085);
   }
   function primary(){
-    if(failure){go(failure);return}
+    if(failure){go(failure.key,failure.stop);return}
     if(pending)return;
     if(phase==='garden'){
       if(where>0)playGarden();
@@ -284,11 +295,12 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     reset();wish=-20;reward=-1;
     if(index===0){if(xr())snapXR();announce();return true}
     const [x,z]=sites[index].entry;
-    const face=index===3?-1.014:0;
+    const focus=sites[index].aim;
+    const face=focus?Math.atan2(x-focus[0],z-focus[1]):0;
     if(xr())observer.rotation.y=face;
     if(!moveTo(x,z-routeLength))return false;
     yaw=face;
-    pitch=[0,.076,.104,-.422,.062,.012,.051,.092,-.081,.133,-.088][index];
+    pitch=[0,.076,.104,-.398,.062,.012,.051,.092,-.081,.133,-.088][index];
     frameFamily=index===10;
     return true;
   }
@@ -509,7 +521,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   return {
     environment:assets.sky,fog,jumpTo,
     get location(){return phase==='garden'?{x:visitor.x,z:visitor.z+routeLength,where:flight?calls[wingStop(flight.time)].site:where}:null},
-    frame,command,select,ground,go,
+    frame,command,select,ground,go,cancelTravel,
     get phase(){return phase},
     get interactive(){return !flight&&stations.includes(phase)},
     get canTurn(){return !sections[phase].duration||phase==='flight'},

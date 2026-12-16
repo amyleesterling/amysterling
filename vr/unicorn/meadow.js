@@ -1,27 +1,27 @@
 import {lines} from './dialogue.js?v=peacock15';
-import {sites,promenade} from './estate-plan.js?v=peacock15';
-import {gardenMap} from './estate-map.js?v=peacock15';
+import {sites,promenade} from './estate-plan.js?v=lily18';
+import {gardenMap} from './estate-map.js?v=lily18';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pearl7';
 import {routesFor,outing} from './outings.js?v=glade17';
-import {prepareRegion,safeFloor} from './realms.js?v=glade17';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=lily18';
 import {journeyStart,shortcuts} from './processional.js?v=peacock15';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
-import {visitors} from './visitors.js?v=canter14';
+import {visitors} from './visitors.js?v=lily18';
 import {sightings} from './trails.js?v=canter14';
 import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=cloud13c';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {kingdom} from './kingdom.js?v=cloud13c';
-import {herd} from './herd.js?v=canter14';
+import {herd} from './herd.js?v=lily18';
 
 import {raspberry} from './raspberry.js?v=swan13';
 import {offerVR} from '../enter.js';
-import {clearOrbit} from './lens.js?v=glade17';
+import {clearOrbit,familyView,familyWeight} from './lens.js?v=lily18';
 import {trackedHead} from './headset.js?v=stereo16';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=peacock15";
+import {chimes} from "./chimes.js?v=lily18";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
@@ -32,7 +32,7 @@ r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.18;
 const eye=new T.PerspectiveCamera(55,1,.035,400),observer=new T.Group();
 scene.add(observer);observer.add(eye);
 const {clamp,damp}=T.MathUtils;
-let focus=-30,notice=0,yaw=0,pitch=.07,paint=false,drag,t=0,night=0,dark=false;
+let portrait=null,focus=-30,notice=0,yaw=0,pitch=.07,paint=false,drag,t=0,night=0,dark=false;
 function resize(){
  if(r.xr.isPresenting)return;
  // Retain the detail in eyes, blossoms and narrow carriage trim on HiDPI
@@ -54,13 +54,17 @@ const brush=new T.Points(paths,new T.ShaderMaterial({
  vertexShader:'varying vec3 tint;void main(){tint=color;vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp(105./-v.z,2.,90.);}',
  fragmentShader:'varying vec3 tint;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(tint,1.-smoothstep(.02,.5,d));}'
 }));
-brush.frustumCulled=false;scene.add(brush);
+brush.frustumCulled=false;brush.visible=false;scene.add(brush);
 let cursor=0;
 const hue=new T.Color(),point=new T.Vector3(),ray=new T.Raycaster();
-function mark(p){p.toArray(xyz,3*cursor);birth[cursor]=t;cursor=(cursor+1)%dots}
+function mark(p){brush.visible=true;p.toArray(xyz,3*cursor);birth[cursor]=t;cursor=(cursor+1)%dots}
 function aim(e){ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},eye)}
 function draw(e){aim(e);mark(ray.ray.at(1.4,point))}
 function fade(dt){
+ if(!brush.visible)return;
+ // The most recent mark expires last. Leave both GPU buffers alone
+ // between drawings, including when the whole realm has changed.
+ if(t-birth[(cursor+dots-1)%dots]>=5){brush.visible=false;return}
  for(let i=0;i<dots;i++){
    const age=t-birth[i];xyz[i*3+1]+=dt*.08;
    hue.setHSL((birth[i]*.18+.65)%1,.89,.66).multiplyScalar(Math.max(0,1-age/5)).toArray(colors,i*3);
@@ -179,11 +183,12 @@ function center(keepPosition=false){
    tour=null;
    if(!busy)guided();
  }
- yaw=0;pitch=.07;focus=-30;notice=0;paint=walk=ride=false;zoom=0;lens=1;
+ portrait=null;yaw=0;pitch=.07;focus=-30;notice=0;paint=walk=ride=false;zoom=0;lens=1;
  $('#paint').setAttribute('aria-pressed',false);labels();if(keepPosition!==true)homeXR();
  if(!busy&&!preview&&location.search.includes('spot='))history.replaceState(null,'','?place='+place+(selected===2?'&friend=nereid':'')+(trail?'&trail='+trail.id:''));
 }
 function pick(i){
+ portrait=null;
  if(ride)center();
  if(i>=pair.friends.length){approach(guests[i-pair.friends.length]);return}
  const previous=guest||pair.friends[selected]?.home;
@@ -203,6 +208,7 @@ function act(kind){
  if(ride)center();
  if(!guest&&(kind==='meet'||kind==='play'))center();
  interact(kind);
+ portrait=kind==='meet'&&!xr()&&!guest?familyView(pair):null;
  if(!guest&&kind==='pet'){
    if(place==='sky')region.tick.play('lark',t);
    if(place==='court')region.perform('blossom',t);
@@ -221,7 +227,9 @@ function act(kind){
 }
 function dispose(group){
  if(!group)return;
- const unique=new Set();
+ // Each GLTF load has its own decoded images. The GPU disposal events
+ // release the textures. Close their bitmaps once, after the last use.
+ const unique=new Set(),images=new Set();
  group.traverse(o=>{
    unique.add(o.geometry);unique.add(o.skeleton);unique.add(o.shadow);
    if(o.isInstancedMesh)unique.add(o);
@@ -231,7 +239,11 @@ function dispose(group){
      for(const u of Object.values(o.material.uniforms||{}))if(u.value?.isTexture)unique.add(u.value);
    }
  });
- for(const resource of unique)resource?.dispose?.();
+ for(const resource of unique){
+   if(resource?.isTexture&&typeof ImageBitmap!=='undefined'&&resource.image instanceof ImageBitmap)images.add(resource.image);
+   resource?.dispose?.();
+ }
+ for(const image of images)image.close();
  group.removeFromParent();
  if(group===world&&mapOwner&&mapOwner!==sites){
    paintMap=mapOwner=null;$('#garden-plan').replaceChildren();$('#garden-links').replaceChildren();
@@ -258,6 +270,7 @@ $('#stay').onclick=stay;
 async function visit(key,friend,path=null,marker){
  if(busy||!Object.hasOwn(places,key))return;
  if(!story&&place===key&&path===trail&&(!friend||current().id===friend)){center();atlas.close();bookPage=false;stay();return}
+ story?.cancelTravel();
  busy=true;sound.quiet(true);atlas.close();keys.clear();pointers.clear();drag=null;
  const next=new T.Group(),data=places[key],ids=data.residents;
  travelNotice('Travelling to '+data.name+'…');
@@ -352,19 +365,17 @@ async function visitStory(phase,stop=0){
  atlas.close();keys.clear();pointers.clear();drag=null;held.clear();bookPage=false;
  if(story){
    travelNotice();
-   if(stop>0&&phase==='garden'&&story.phase==='garden')story.jumpTo(stop);
-   else{
-     await story.go(phase);
-     if(stop>0&&phase==='garden')story.jumpTo(stop);
-   }
-   sound.quiet(document.hidden);return;
+   const journey=story;
+   await journey.go(phase,stop);
+   if(story===journey&&!busy)sound.quiet(document.hidden||atlas.open||bookPage||!!travelText);
+   return;
  }
  busy=true;sound.quiet(true);
  travelNotice(phase==='welcome'?'Finding Princess Maribel…':'Travelling to the kingdom…');
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=stereo16');
+   const {journey}=await import('./journey.js?v=lily18');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -374,7 +385,10 @@ async function visitStory(phase,stop=0){
    else if(phase==='garden'&&stop===-2)intro.command('tour');
    dispose(world);world=next;story=intro;scene.add(next);
    scene.fog=story.fog;scene.environment=story.environment;scene.environmentIntensity=.41;r.toneMappingExposure=1.06;
-   pair=place=guest=tour=trail=region=undefined;guests=[];paint=ride=walk=false;
+   // These per-land callbacks close over the sky and landmark graph.
+   // Let them go only once the replacement journey has actually loaded.
+   pair=place=guest=tour=trail=region=animate=detail=undefined;
+   guests=[];paint=ride=walk=false;
    birth.fill(-20);brush.visible=false;story.frame(0);travelNotice();
  }catch(error){
    console.error(error);intro?.stop();dispose(next);
@@ -391,7 +405,7 @@ function momentTitle(){
  return place==='grove'&&!found?'Find Thistledown':step.action;
 }
 function guided(){
- brush.visible=true;$('#chapter').hidden=false;
+ $('#chapter').hidden=false;
  const step=area();$('#trail').hidden=!step;
  document.body.classList.toggle('guided',!!step);
  if(!step){document.body.classList.remove('playing');syncReading('');return}
@@ -688,13 +702,7 @@ function go(p){
 }
 const floorPt=V();
 function ground(ray){
- if(story)return story.ground(ray);
- // Sample along the ray so a raised walkway is hit before the ground behind it.
- for(let d=.4;d<34;d+=.12){
-   ray.at(d,floorPt);const y=surface(floorPt.x,floorPt.z);
-   if(y!==null&&Math.abs(floorPt.y-y)<.081){floorPt.y=y;return floorPt}
- }
- return null;
+ return story?story.ground(ray):landOnSurface(region,ray,floorPt);
 }
 function hitGate(){
  if(!wide(place)||Math.abs(ray.ray.direction.z)<.001)return false;
@@ -731,6 +739,7 @@ canvas.onpointerdown=e=>{
  if(story){
    drag=pointers.size===2?{span:span(),...story.view}:{x:e.x,y:e.y,...story.view};return;
  }
+ portrait=null;
  if(pointers.size===2){drag={span:span(),lens};return}
  drag={x:e.x,y:e.y,yaw,pitch};if(paint)draw(e);
 };
@@ -982,11 +991,21 @@ function camera(dt,jump){
  const half=eye.aspect*Math.tan(eye.fov*Math.PI/360);
  const alone=pair.friends.length===1||f.home;
  const radius=Math.max(alone?6.5:7.3,(alone?3.18:wide(place)&&eye.aspect<.82?3.19:3.67)/half)+(reduced?1.85:1.84*jump);
- const dist=T.MathUtils.lerp(radius,Math.max(3.2,f.pony.height*2.34,f.pony.height/half),zoom);
+ let dist=T.MathUtils.lerp(radius,Math.max(3.2,f.pony.height*2.34,f.pony.height/half),zoom);
  const [cx,cz]=f.home||[0,-5];
  const x=aquatic?focusPoint.x-.78*Math.sin(f.yaw):cx;
  const z=aquatic?focusPoint.z-.78*Math.cos(f.yaw):cz;
  aimPoint.set(T.MathUtils.lerp(x,focusPoint.x,zoom),T.MathUtils.lerp(height,f.pony.height*(f.id==="sprinkles"?.64:.51)+focusPoint.y,zoom),T.MathUtils.lerp(z,focusPoint.z,zoom));
+ if(portrait){
+   const age=t-portrait.at;
+   const blend=reduced?0:familyWeight(age);
+   yaw=portrait.angle*(reduced?1:blend);
+   aimPoint.x+=(portrait.x-aimPoint.x)*blend;
+   aimPoint.z+=(portrait.z-aimPoint.z)*blend;
+   aimPoint.y+=(1.018-aimPoint.y)*blend;
+   dist*=1-(eye.aspect<.82?.086:.21)*blend;
+   if(age>=8)portrait=null;
+ }
  eye.position.set(-Math.sin(yaw)*dist*Math.cos(pitch),.08+dist*Math.sin(pitch),Math.cos(yaw)*dist*Math.cos(pitch)).add(aimPoint);
  clearOrbit(region,eye.position,aimPoint);
  eye.lookAt(aimPoint);

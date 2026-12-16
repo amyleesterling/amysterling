@@ -1,6 +1,6 @@
 // Seconds, castle-local metres, clockwise bearing from true north and
 // angle below the horizon. Bearings are unwrapped all the way around.
-import {sites} from './estate-plan.js?v=peacock15';
+import {sites} from './estate-plan.js?v=lily18';
 const {PI,sin,cos,min,max,atan}=Math;
 const track=[
   [0,3.29,1.73,-41.46,-8.44,1.54],

@@ -46,3 +46,36 @@ for(const x of [0,7.26,-87,103.5]){
   }
 }
 console.log(n+' head poses at rotated starting points, in flight and after consecutive teleports.');
+
+// The reticle must still land at the same position on banks, steps, open
+// water and behind obstacles, including horizontal and upward-pointing rays.
+const {safeFloor,landOnSurface}=await import('../realms.js');
+let scans=0,reference=0,actual=0,rays=0;
+const terrain={
+  floor(x,z){
+    if(x>1.5&&z>3&&z<6)return null;
+    if(z>4&&z<6)return .71;
+    return Math.sin(x*.511)*.24+Math.cos(z*.75)*.33;
+  },
+  clear(x,z){scans++;return Math.hypot(x,z-4)>.62&&Math.abs(x+.14)>.26}
+};
+const probe=new T.Ray(new T.Vector3(0,1.5,0)),landing=new T.Vector3(),expected=new T.Vector3();
+function previous(){
+  for(let d=.4;d<34;d+=.12){
+    probe.at(d,expected);
+    const y=safeFloor(terrain,expected.x,expected.z);
+    if(y!==null&&Math.abs(expected.y-y)<.081){expected.y=y;return expected}
+  }
+  return null;
+}
+assert.equal(landOnSurface(null,probe,landing),null);
+for(let j=0;j<100;j++)for(const slope of [-1,-.45,-.2,-.12,-.03,0,.43]){
+  probe.direction.set(Math.sin(j*.12),slope,Math.cos(j*.12)).normalize();
+  scans=0;const before=previous();reference+=scans;
+  scans=0;const hit=landOnSurface(terrain,probe,landing);actual+=scans;
+  assert.deepEqual(hit,before);
+  if(slope>=0)assert.equal(scans,0);
+  rays++;
+}
+assert.ok(actual<reference*.04);
+console.log({rays,reference,actual});

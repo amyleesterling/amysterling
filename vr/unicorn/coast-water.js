@@ -82,6 +82,7 @@ function shoreMaterial({grass,sand,normal},clock,moon){
    if(tex!==normal)tex.colorSpace=T.SRGBColorSpace;
  }
  const mat=new T.MeshStandardMaterial({map:sand,normalMap:normal,normalScale:new T.Vector2(.44,.44),roughness:.8});
+ mat.turf=grass; // Keep the injected sampler visible to the scene disposer.
  mat.customProgramCacheKey=()=> 'coral sand 1';
  mat.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,{turf:{value:grass},clock,moon});

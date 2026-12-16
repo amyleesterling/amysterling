@@ -2,7 +2,7 @@
 // Keep the fan's silhouette against deep foliage and the foreground
 // turf clear for the chicks.
 import * as T from 'three';
-import {gardenSurface,gardenRandom,pathDistance} from './estate-plan.js?v=peacock15';
+import {gardenSurface,gardenRandom,pathDistance} from './estate-plan.js?v=lily18';
 import {leafyMaterial,Bed,C,V,tau} from './peacock-flora.js?v=peacock15';
 
 const {PI,sin,cos,abs,hypot,max,min,floor,ceil,sqrt}=Math;

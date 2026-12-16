@@ -6,7 +6,7 @@ export const sites=[
   {id:'fountain',title:'Wishing Fountain',x:0,z:-51,reach:17,entry:[3.29,-41.46],action:'Make a wish'},
   {id:'roses',title:'Rose Walk',x:-59,z:-95,reach:19,entry:[-59,-82],action:'Shower of roses'},
   {id:'cherries',title:'Cherry Orchard',x:59,z:-95,reach:21,entry:[59,-84],action:'Shake the blossoms'},
-  {id:'lilies',title:'Water Lily Lake',x:-87,z:-165,reach:33,entry:[-85.85,-149.5],action:'Call the koi'},
+  {id:'lilies',title:'Water Lily Lake',x:-87,z:-165,reach:33,entry:[-85.291,-149.17],aim:[-81.4,-153.17],action:'Call the koi'},
   {id:'glass',title:'Butterfly House',x:0,z:-162,reach:22,entry:[0,-152.97],action:'Wake the butterflies'},
   {id:'bells',title:'Bluebell Wood',x:87,z:-165,reach:20,entry:[87,-154],action:'Play the bells',pin:[75,-154]},
   {id:'maze',title:'Lavender Maze',x:-86,z:-249,reach:25,entry:[-86,-226],action:'Show a way through'},

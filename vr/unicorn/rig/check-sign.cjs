@@ -38,7 +38,10 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
            if(where>0){
              const [x,z]=sites[where].entry;
              if(Math.hypot(local.x-x,local.z-z)>.005)throw Error('head missed '+sites[where].title);
-             if(Math.abs(observer.rotation.y-(where===3?-1.014:0))>.0001)throw Error('wrong garden bearing');
+             const aim=V(0,0,-1).applyQuaternion(observer.quaternion);
+             // On the bridge, face the feeding circle on the right.
+             const toward=where===3?V(-81.58-x,0,-153.5-z).normalize():V(0,0,-1);
+             if(aim.dot(toward)<.997)throw Error('wrong garden bearing');
            }
            if(where===10&&!family.visible)throw Error('peacock family is hidden');
          }else if(!story&&attraction){

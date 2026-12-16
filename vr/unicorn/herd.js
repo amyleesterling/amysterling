@@ -256,5 +256,5 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
    }
    contacts.instanceMatrix.needsUpdate=true;
  }
- return {friends,tick,action,get bond(){return bond},flight:t=>Math.max(...friends.map(f=>pulse(t-f.flight,0,.77,1.91,2.85)))};
+ return {friends,tick,action,meeting:middle,get since(){return social},get bond(){return bond},flight:t=>Math.max(...friends.map(f=>pulse(t-f.flight,0,.77,1.91,2.85)))};
 }

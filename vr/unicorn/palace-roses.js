@@ -1,8 +1,8 @@
 import {V,TAU,group,halo} from '../cretaceous/field.js';
 import * as T from 'three';
 import {Inlay,gold,champagne,rose,teal,pearl,lake,repeat} from './ornaments.js?v=opal5';
-import {garlands} from './rosettes.js?v=peacock15';
-import {gateZ,gardenRandom} from './estate-plan.js?v=peacock15';
+import {garlands} from './rosettes.js?v=lily18';
+import {gateZ,gardenRandom} from './estate-plan.js?v=lily18';
 const {sin,cos,PI,abs}=Math;
 const sides=[-1,1];
 
