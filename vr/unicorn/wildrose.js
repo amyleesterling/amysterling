@@ -2,7 +2,7 @@
 // start the wheel and watch it from the opposite bank.
 import * as T from 'three';
 import {cherryBark} from './sakura.js?v=garden4';
-import {V,C,s,floor,clear,routes,sites,cherries,firs} from './wildrose-plan.js?v=falls11';
+import {V,C,s,ground,floor,clear,routes,sites,cherries,firs} from './wildrose-plan.js?v=falls11';
 import {shores} from './wildrose-bank.js?v=falls11';
 import {arbor} from './wildrose-arbor.js?v=falls11';
 import {den} from './wildrose-den.js?v=falls11';
@@ -64,5 +64,5 @@ export function wildrose(parent,options){
     return {at:V(x,floor(x,z)+1.83,z),hz,notes};
   }
   const trees=[...cherries.map(([x,z,h])=>[x,z,.48*h,'#ffadcb']),...firs.map(([x,z,h])=>[x,z,.21*h,'#45776a'])];
-  return {tick,perform,touch:family.touch,floor,clear,sites,routes,trees,bounds:[-96,-101,96,91],colors:['#304a5c','#67d9dd','#c7da9e']};
+  return {tick,perform,touch:family.touch,floor,clear,height:ground,sites,routes,trees,bounds:[-96,-101,96,91],colors:['#304a5c','#67d9dd','#c7da9e']};
 }

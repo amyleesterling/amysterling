@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {starcave,starSites,starFloor,starClear,starChimes} from './starcave.js?v=pearl7';
+import {cavernY} from './starcave-layout.js?v=pearl7';
 import {shower} from './shower.js?v=pearl7';
 import {V} from '../cretaceous/field.js';
 
@@ -59,6 +60,6 @@ export function constellations(parent,options){
  }
  const pitches=[.08,-.1,-.18,-.096,-.186,-.112];
  const sites=starSites.map((site,i)=>({...site,pitch:pitches[i]}));
- return {tick,touch,perform,note,sites,floor:starFloor,clear:starClear,
+ return {tick,touch,perform,note,sites,height:cavernY,floor:starFloor,clear:starClear,
    bounds:[-97,-101,97,91],colors:['#161036','#2358b9','#c7acfa']};
 }

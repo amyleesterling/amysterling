@@ -72,7 +72,7 @@ export function ground(x,z){
   }
   if(z>22&&z<56&&x>-14&&x<31){
     const k=bank(x,z);
-    if(k<5.3)y=lerp(-1.17,max(y,.95),s(k,-4.43,5.3));
+    if(k<5.3)y=lerp(-1.17,lerp(max(y,.95),y,s(k,2.7,5.3)),s(k,-4.43,5.3));
   }
   return lerp(-.012,y,s(d,6.09,17.62));
 }

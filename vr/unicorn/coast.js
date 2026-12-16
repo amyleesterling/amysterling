@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,batch} from '../cretaceous/field.js';
-import {coastalRandom,coastFloor,coastClear,coastSites,palms,paths} from './coast-plan.js?v=pearl7';
+import {coastalRandom,sand,coastFloor,coastClear,coastSites,palms,paths} from './coast-plan.js?v=pearl7';
 import {plantCoast} from './coast-palm.js?v=wings10';
 import {shallows} from './coast-shallows.js?v=wings10';
 import {towers} from './coast-towers.js?v=pearl7';
@@ -47,7 +47,7 @@ export function coast(parent,options){
    if(id==='pools')shells.activate(t);
    return {at:V(x,1,z),hz:id==='pools'?782:id==='oasis'?523:330,notes:id==='pools'?[1,1.11,1,1.11]:[1,1.25,1.5,2]};
  }
- return {tick,touch,perform,sites:coastSites,floor:coastFloor,clear:coastClear,bounds:[-108,-74,108,132],
+ return {tick,touch,perform,sites:coastSites,height:sand,floor:coastFloor,clear:coastClear,bounds:[-108,-74,108,132],
    colors:['#164d9c','#27d1db','#ffefbe'],routes:paths,
    trees:palms.map(([x,,z,h])=>[x,z,h*.88,'#308966'])};
 }

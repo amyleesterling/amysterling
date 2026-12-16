@@ -12,7 +12,7 @@ function curve(pts){
 
 // Join the palace circuit where it turns towards Nacre Hall. Leave at
 // the previous bend, so the final swim home doesn't require a U-turn.
-export function migration(friend){
+export function migration(friend,clock=0){
  const home=friend.pivot.position.clone(),heading=friend.yaw;
  const arrive=curve([home,V(4.2,0,-8.66),V(9.68,0,-12.7),swimLane(0)]);
  const exit=circuitSeconds-3.98;
@@ -48,11 +48,15 @@ export function migration(friend){
    f.yaw=heading+(referenceAngle+wrap(turn-referenceAngle))*cruising;
    f.pivot.rotation.set(clamp(-tangent.y,-.21,.21)*cruising,f.yaw,
      .1*cruising*sin(.9*t),'YXZ');
+   // Drive the flukes here too. The ordinary herd update deliberately skips
+   // the swimming animal while the circuit owns her pose.
+   const bend=wrap(atan2(after.x-p.x,after.z-p.z)-atan2(p.x-before.x,p.z-before.z));
+   f.pony.update(clock+t,{swim:1,run:.83*cruising,turn:clamp(bend*1.4,-.46,.46)*cruising});
    f.shade.visible=false;
    tick.time=sec;tick.cruising=cruising;tick.travel=t;
    return t>=end;
  }
- tick.time=0;tick.cruising=0;tick.travel=0;
+ tick.duration=end;tick.time=0;tick.cruising=0;tick.travel=0;
  tick.follow=(camera,angle,pitch,distance,aim)=>{
    // Place the camera along the path too. Tangent offsets alone cut
    // across rock on inside bends and can put the viewer in a column.

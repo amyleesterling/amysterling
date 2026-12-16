@@ -37,7 +37,7 @@ export function soar(friend,light){
    light?.(d,ease(d));
    return age>=duration;
  }
- ride.distance=0;
+ ride.duration=duration;ride.distance=0;
  ride.follow=(camera,angle,pitch,radius,aim)=>{
    // Swing out for a profile view on the long bends. Leave headroom to
    // look behind, and clear the steepest landing even with a phone camera.

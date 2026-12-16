@@ -10,7 +10,11 @@ delete globalThis.document;
 let frames=0,velocity=0,angular=0,separation=Infinity;
 for(const [x,z,yaw] of [[0,-5,.8],[-1.58,-4.64,3.04],[1.5,-5.8,-3.09],[.3,-3.8,-1.1],[-.5,-6.2,2.4]]){
  for(const range of [5.65,6.81]){
-   const f={pivot:new T.Group(),yaw,shade:{}};
+   let beats=0,lastPose=-1;
+   const f={pivot:new T.Group(),yaw,shade:{},pony:{update(clock,{turn,run,swim}){
+     assert(clock>lastPose&&swim===1&&Math.abs(turn)<=.46&&run>=0&&run<=.83);
+     lastPose=clock;beats++;
+   }}};
    const camera=new T.PerspectiveCamera(),last=new T.Vector3(),aim=new T.Vector3();
    f.pivot.position.set(x,.42,z);
    const ride=migration(f);
@@ -32,6 +36,7 @@ for(const [x,z,yaw] of [[0,-5,.8],[-1.58,-4.64,3.04],[1.5,-5.8,-3.09],[.3,-3.8,-
      if(eye.x>17&&eye.x<39&&Math.abs(eye.z-28)<3.8)assert(eye.y-reefFloor(eye.x,eye.z)<3.15,'overhead jellyfish');
    }
    assert(i<130*fps&&i>110*fps,'ride duration');
+   assert(i===Math.ceil(ride.duration*fps)&&beats===i+1,'one swimming pose per frame');
  }
 }
 console.log({frames,velocity,angular,separation});

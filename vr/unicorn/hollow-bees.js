@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {V,C,sin,cos,s,PI,TAU,atan2,abs,max,clamp,lerp,sequence} from './hollow-plan.js?v=nectar9';
+import {V,C,sin,cos,s,PI,TAU,atan2,abs,max,clamp,lerp,sequence} from './hollow-plan.js?v=tide13b';
 import {Bed} from './hollow-botany.js?v=nectar9';
 
 const ink=C(0x332035),umber=C(0x522c23),pollen=C(0xffb31b),cream=C(0xffebb6),gloss=C(0xfffcf7);
