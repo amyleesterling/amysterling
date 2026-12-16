@@ -96,7 +96,7 @@ export function hostess(parent,pony,sound,low){
 // Two asynchronous loads after the invitation. A failed later load is
 // retryable without replacing the stage in which the guest is standing.
 export async function journey(root,{loader,textures,sound,eye,observer,xr,detailCamera=()=>xr()?null:eye,low,reduced,keys,dispose,
-    present,choose,guide,showMap,progress,preview,prizes=[],reward=-1}){
+    present,choose,guide,showMap,progress,preview,paintSky,prizes=[],reward=-1}){
   const [pony,assets]=await Promise.all([
     raspberry(loader,'maribel'),loadScenery(loader,textures)
   ]);
@@ -332,6 +332,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
     if(which==='primary')playGarden();
   }
   function command(which){
+    if(which==='show'&&where===9){playGarden(true);return}
     if(which==='tour'){flyOver();return}
     if(which==='stroll'){startWalk();return}
     if(which==='pause'&&performing()&&!pending){
@@ -369,8 +370,9 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
   }
 
   const scale=[0,2,4,5,7,9,11],waltz=[0,7,12,16,14,12,2,9,14,17,16,14,4,11,16,19,17,16,7,14,17,16,14,12];
-  function playGarden(){
+  function playGarden(show=false){
     if(where<1||moment&&moment.age<.47||performing())return;
+    if(where===9&&!show&&paintSky){paintSky();return}
     moment={site:where,started:t,age:0,note:0,answered:moment?.site===where&&moment.answered};
     if(where===9){
       // A direct map visit skips the carriage assets. Ask for them

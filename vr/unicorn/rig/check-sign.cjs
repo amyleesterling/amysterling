@@ -137,6 +137,28 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
          r.render(layer,camera);
          return r.domElement.toDataURL();
        };
+       window.lookout=()=>{story.jumpTo(9);story.frame(.01)};
+       window.makeArc=()=>{
+         if(!prism.active||prism.count)throw Error('no new canvas');
+         const {c,h}=controllers[0];
+         const aim=(x,y)=>{
+           c.position.set(0,-.09,0);
+           c.quaternion.setFromUnitVectors(V(0,0,-1),V(x,y,-1).normalize());
+           c.updateMatrix();c.updateWorldMatrix(true,false);
+         };
+         aim(-.19,.115);c.dispatchEvent({type:'selectstart'});
+         for(let i=0;i<=39;i++){
+           aim(-.19+.6*i/39,.115+.236*Math.sin(i/39*Math.PI));
+           gestures(.016);
+         }
+         c.dispatchEvent({type:'selectend'});
+         if(prism.count!==1||prism.held)throw Error('controller brush');
+         for(const x of [-.2,.6]){
+           aim(x,.05);h.dispatchEvent({type:'pinchstart'});
+           gestures(.016);h.dispatchEvent({type:'pinchend'});
+         }
+         if(prism.count!==2||prism.held)throw Error('hand arch');
+       };
        window.pointSign=([x,y,pinch])=>{
          if(story)story.frame(.01);
          scene.updateMatrixWorld(true);
@@ -193,6 +215,11 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await point(.55,.56,{paused:true});
    await point(.5,.87,{mode:'arrived',paused:false});
    for(const mode of ['dock','doors','castle','garden'])await point(.55,.56,{mode});
+   await p.evaluate(()=>window.lookout());
+   await point(.5,.57,{site:9});
+   await point(.69,.536,{site:9},true);
+   await p.evaluate(()=>window.makeArc());
+   await point(.25,.883,{site:9});
    await point(.5,.87,{page:'Garden'},true);
    await point(.5,.27,{page:'',mode:'garden',site:2});
    await point(.12,.87,{page:'',mode:'garden',site:3});

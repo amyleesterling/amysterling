@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Princess Maribel and the pearl carriage flying to a castle above the clouds">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="vale.css?v=petals36">
+<link rel="stylesheet" href="vale.css?v=prism37">
 <link rel="modulepreload" href="../cretaceous/assets/three.module.js">
 <script>
 {
@@ -119,6 +119,17 @@
   <button id="ride">Ride</button><button id="paint" aria-pressed="false">Paint light</button><button id="reset">Recenter</button>
  </nav>
 </main>
+<div id="prism" role="region" aria-label="Paint the sky" hidden>
+ <output aria-live="polite"></output>
+ <div class="jewels" aria-label="Jewel colors" role="group"></div>
+ <div class="prism-actions">
+   <button type="button" data-prism="arch">Arch</button>
+   <button type="button" data-prism="undo">Undo</button>
+   <button type="button" data-prism="keep">Keep here</button>
+   <button type="button" data-prism="send" class="gold"></button>
+ </div>
+ <button type="button" data-prism="exit" aria-label="Close rainbow studio" title="Close">×</button>
+</div>
 <div id="crossing" hidden>
  <div role="status"></div>
  <div class="actions" hidden><button class="gold" id="retry">Try again</button><button id="stay">Stay here</button></div>
@@ -191,8 +202,8 @@
  // The HTTPS release combines the scene modules, while local development
  // works directly from the same source with any ordinary static server.
  const params=new URLSearchParams(location.search);
- const source=()=>import('./meadow.js?v=petals36');
- const bundle='./cloudberry.min.js?v=89958b94632130';
+ const source=()=>import('./meadow.js?v=prism37');
+ const bundle='./cloudberry.min.js?v=8b7ff48688f8a6';
  async function start(){
    if(params.has('modules')||location.protocol!=='https:'&&!params.has('packed'))return source();
    try{return await import(bundle)}

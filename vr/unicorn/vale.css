@@ -468,7 +468,7 @@ body:has(#snapshot[open]) :is(header,section,main,aside){visibility:hidden}
  --pearl:linear-gradient(170deg,#fff5fd 4%,#fef8ff 33%,#fae9ff 61%,#e7dcff);
 }
 body[data-mode=journey] aside{background:linear-gradient(180deg,#35165359,transparent 24%,transparent 82%,#311e4736)}
-body header :is(a,button,#map,#vr),body main :where(button,#skip):not(#story-bow),#atlas :is(#garden-map,#landmarks,#camera-map){
+body header :is(a,button,#map,#vr),body main button:where(:not(#story-bow)):not(.gold),body main #skip,#atlas :is(#garden-map,#landmarks,#camera-map){
  border-color:transparent;border-width:1.5px;
  background:var(--plum) padding-box,var(--filigree) border-box;
  box-shadow:inset 0 1px 0 #ffdeff66,inset 0 -3px 0 #2e14374a,0 2px 5px #270d4240;
@@ -476,13 +476,14 @@ body header :is(a,button,#map,#vr),body main :where(button,#skip):not(#story-bow
 }
 body header #map svg{color:#ffdf8c}
 body header #vr{background:linear-gradient(#418cc2,#2d547f) padding-box,var(--filigree) border-box}
-body main #journey-actions button.gold,body main .actions button.gold,body main #forward,body header #voice[aria-pressed=true],
+body main button.gold,body main #journey-actions button.gold,body main .actions button.gold,body main #forward,body header #voice[aria-pressed=true],
 body main :is(#paint,#ride,#activities)[aria-pressed=true]{
  color:#5a2440;text-shadow:0 1px 0 #fffff0bd;
  background:linear-gradient(180deg,#fff8dc,#ffe7a1 37%,#ffca75 96%) padding-box,var(--filigree) border-box;
  box-shadow:inset 0 0 0 2px #fff4ccaf,0 2px #bd724a,0 4px 8px #48132830;
 }
 body :is(button,a):focus-visible{outline:3px solid #6ffff3;outline-offset:3px;box-shadow:0 0 0 6px #482166}
+body.painted-sky[data-mode=journey] #heading{visibility:hidden}
 body[data-mode=journey] #heading h1{
  color:#fff8dc;text-shadow:0 2px #983c6b,0 3px 2px #863788,0 5px 12px #511556a0;
 }
@@ -587,4 +588,52 @@ body #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){point
  body #storybook:not(.tucked):has(#progress[hidden]):has(#line:not(:empty)){padding-block:6px 9px}
  body #storybook:not(.tucked) #story-bow{top:-30px}
  body #storybook:not(.tucked):has(#progress:not([hidden])) #story-bow{top:auto}
+}
+
+/* Keep the sky open while painting. Each jewel shows all seven bands. */
+.weaving :is(section,main,aside,header){visibility:hidden}
+.weaving canvas{cursor:crosshair}
+#prism{
+ position:fixed;z-index:6;bottom:max(14px,env(safe-area-inset-bottom));left:50%;
+ transform:translateX(-50%);width:fit-content;max-width:calc(100% - 16px);padding:14px 20px 16px;
+ background:var(--plum) padding-box,var(--prism) border-box;border:3px solid transparent;border-radius:32px;
+ text-align:center;box-shadow:inset 0 0 0 1px #fff4ac,0 6px 20px #46164255;
+}
+#prism output{display:block;padding:0 26px;color:#fff2cf;font:normal 19px/1.22 var(--serif);text-wrap:balance}
+#prism .jewels,#prism .prism-actions{margin:10px auto 0;display:flex;gap:9px;justify-content:center;align-items:center}
+#prism .jewels{gap:16px}
+#prism .jewels button{
+ position:relative;isolation:isolate;width:48px;height:48px;border:0;background:none;
+ box-shadow:none;min-height:0;filter:drop-shadow(0 2px 3px #17051b8f);
+}
+#prism .jewels button:before,#prism .jewels button:after{
+ content:'';position:absolute;inset:1px;clip-path:polygon(50% 0,89% 17%,99% 54%,80% 88%,50% 100%,20% 88%,1% 54%,11% 17%);
+ background:var(--filigree);
+}
+#prism .jewels button:after{
+ inset:4px;
+ background:radial-gradient(circle at 24% 27%,#fff 0 5%,#fff0 9%),linear-gradient(65deg,transparent 44%,#fff8 45% 52%,transparent 53%),
+ conic-gradient(from -24deg,#ffffff59 0 48deg,#9802542b 49deg 84deg,#ffffff45 85deg 121deg,#4c064a50 122deg 169deg,
+ #fff6 170deg 218deg,#4e06452e 219deg 276deg,#fffd 277deg 288deg,#fff2 289deg 360deg),var(--gem);
+}
+#prism .jewels button[aria-pressed=true]{filter:drop-shadow(0 1px 6px #ffd490);outline:2px solid #ffecab;outline-offset:1px}
+#prism .jewels button:focus-visible{outline:3px solid #99fff4}
+#prism .prism-actions button{min-height:42px;font-size:14px;padding-inline:16px;border-color:#efcdec8c}
+#prism [data-prism=exit]{position:absolute;right:7px;top:6px;border:none;min-height:0;width:38px;height:38px;font:25px/1 var(--body);padding:0;background:transparent}
+@media(max-width:600px),(max-height:540px){
+ #prism{padding:10px 8px 12px;min-width:calc(100% - 20px);bottom:max(6px,env(safe-area-inset-bottom))}
+ #prism .jewels,#prism .prism-actions{margin-top:7px;gap:6px}
+ #prism .jewels button{height:38px;width:38px}
+ #prism .prism-actions button{padding:5px 11px;font-size:13px;min-height:38px}
+ #prism output{font-size:16px}
+ #prism [data-prism=exit]{right:1px;top:0}
+}
+@media(max-width:395px){
+ #prism .prism-actions button{font-size:12px;padding:5px 8px}
+}
+@media(max-height:465px) and (min-width:615px){
+ #prism{min-width:0;width:calc(100% - 30px);display:flex;align-items:center;justify-content:center;gap:20px;padding:6px 34px 8px 6px}
+ #prism output{position:absolute;bottom:101%;color:#fffafa;text-shadow:0 2px 3px #46134c,0 1px 6px #25022e;width:max-content;max-width:100%}
+ #prism .jewels,#prism .prism-actions{margin:0;gap:8px}
+ #prism [data-prism=exit]{top:7px}
 }
