@@ -14,7 +14,16 @@ const T=await import('three');
 const {ribbon,islesSites,islesFlight,islesFloor,islesClear}=await import('../ribbon.js');
 const {V,bridges,isles,islandAt,deck,trees,pastures}=await import('../ribbon-layout.js?v=silk1');
 const {sightings}=await import('../trails.js');
+const {range}=await import('../ranges.js');
 delete globalThis.document;
+// GLTFLoader hands off a mesh inside its own scene. It still belongs in
+// the sky when it arrives with a parent.
+const source=new T.Scene(),world=new T.Group();
+const palace=new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial());
+source.add(palace);
+const drift=range(world,'sky',{palace},false);
+drift(1);
+assert(palace.parent===world&&palace.position.y>1,'floating palace missing');
 assert.equal(islesSites.length,8);assert.equal(new Set(islesSites.map(q=>q.id)).size,8);
 assert.equal(islesFloor(180,170),null);
 assert.equal(islesClear(-53,17),false);

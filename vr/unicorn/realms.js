@@ -3,8 +3,8 @@
 export async function prepareRegion(place,loader,textures){
  switch(place){
   case 'meadow':return (await import('./cloudberry.js?v=swan13')).prepareMeadow(loader,textures);
-  case 'court':return (await import('./court.js?v=swan13')).court;
-  case 'frost':return (await import('./frost.js?v=swan13')).frost;
+  case 'court':return (await import('./court.js?v=cloud13c')).court;
+  case 'frost':return (await import('./frost.js?v=cloud13c')).frost;
   case 'grove':return (await import('./wildrose.js?v=tide13b')).prepareFalls(loader,textures);
   case 'hollow':return (await import('./hollow.js?v=tide13b')).hollow;
   case 'sky':return (await import('./skyways.js?v=tide13b')).skyways;

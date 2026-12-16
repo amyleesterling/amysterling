@@ -2,7 +2,7 @@
 // highlights. The sky and snow maps are shared with the rest of the scene.
 import * as T from 'three';
 import {Bed} from './hollow-botany.js?v=nectar1';
-import {V,C,PI,TAU,abs,sin,cos} from './frost-plan.js?v=swan13';
+import {V,C,PI,TAU,abs,sin,cos} from './frost-plan.js?v=cloud13c';
 
 export const blue=C(0x387bc1),frozen=C(0x7ecbea),snow=C(0xf3fbff),deep=C(0x244083),teal=C(0x66e5da);
 export function iceMaterial({sky,grass},state,power){

@@ -62,12 +62,14 @@ export async function loadRange(loader,key){
 export function range(group,key,props,low,terrain=hill){
  const frost=key==='frost',sky=key==='sky';
  const {gate}=props,tree=props.fir||props.sakura;
- const palace=props.palace?.parent?null:props.palace;
- if(palace){
-   palace.scale.setScalar(sky?18:14);palace.position.set(sky?19:15,sky?1:2,sky?-43:-38);
+ // A GLTFLoader result already has a parent. Only Ribbon Isles
+ // uses this skyline. The Court places its own temple in court-land.js.
+ if(sky){
+   const palace=props.palace;
+   palace.scale.setScalar(18);palace.position.set(19,1,-43);
    palace.material.emissiveMap=palace.material.map;palace.material.emissive.setScalar(.24);group.add(palace);
+   return t=>palace.position.y=1+.5*sin(.37*t);
  }
- if(sky)return t=>palace.position.y=1+.5*sin(.37*t);
  const trees=[],light=[];
  for(const [x,z,h] of orchards){
    const y=terrain(x,z);
@@ -132,7 +134,6 @@ export function range(group,key,props,low,terrain=hill){
  return (t,eye,rider,camera)=>{
    if(frost)cull(eye,rider,camera);else blossoms(t,eye,camera,rider);
    gleam(t);
-   if(palace)palace.position.y=2+.49*sin(t*.38);
    dots.material.opacity=.76+.22*sin(2*t);curtain.material.uniforms.time.value=t;
    snow.position.set(Math.round(eye.x/22)*22,0,Math.round(eye.z/22)*22);
    for(let j=0;j<count;j++){

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {Inlay} from './ornaments.js?v=opal5';
-import {V,TAU,PI,sin,cos,max,min,s,pagoda as q,climb} from './court-plan.js?v=swan13';
-import {canopy,column,lantern,pinnacle,red,blue,teal,gold,stone,wine,cedar} from './court-roofs.js?v=swan13';
+import {V,TAU,PI,sin,cos,max,min,s,pagoda as q,climb} from './court-plan.js?v=cloud13c';
+import {canopy,column,lantern,pinnacle,red,blue,teal,gold,stone,wine,cedar} from './court-roofs.js?v=cloud13c';
 
 function walk(group,low){
   const b=new Inlay(low);
