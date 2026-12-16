@@ -1,117 +1,58 @@
-// A slow hand wheel. Inclined profiles follow the clay from the foot over
-// the rim and down the inside. The same mesh is then handled in the market.
+// The stall, wheel and keepsake all use the same clay profile and painting.
 import * as T from './three.module.min.js'
 import {seedRandom} from './masonry.js?v=14'
 import {sunMap} from './surfaces.js?v=16'
 import {reduced} from './motion.js?v=14'
 import {soundEffect} from './music.js?v=14'
 
-const {PI,sin,cos}=Math, turns=58, rows=43, ease=T.MathUtils.smoothstep
-const key='sophieGizaClay1',names=['jar','bowl','flask']
-let latest=-1
+import {names,startingShape,validProfile} from './clay-profile.js?v=20'
+import {validMarks,loadSigns} from './clay-paint.js?v=20'
+import {vessel} from './clay-vessel.js?v=20'
+import {studio} from './clay-studio.js?v=20'
+import {tray} from './clay-tray.js?v=20'
+import {xrStudio} from './clay-xr.js?v=20'
+
+const {PI,sin,cos}=Math
+const story='You worked the clay on a wheel. A real pot has to dry before it goes into the kiln. Your time machine skipped the wait! These colors and signs are yours to imagine.'
+const key='sophieGizaPot2',legacy='sophieGizaClay1'
+let latest=null
 try{
- const saved=localStorage.getItem(key)
- if(/^[012]$/.test(saved))latest=Number(saved)
+ const raw=localStorage.getItem(key)
+ if(raw&&raw.length<2000000){
+  const data=JSON.parse(raw)
+  if(validProfile(data?.shape)&&validMarks(data.marks)&&Number.isFinite(data.spin))latest=data
+ }
+}catch{}
+if(!latest)try{
+ // The first version stored just a template. Its white zigzag remains
+ // recognizable for children bringing a pot back from that release.
+ const old=localStorage.getItem(legacy)
+ if(/^[012]$/.test(old)){
+  latest={shape:startingShape(+old),spin:0,marks:[
+   {tool:'water',ink:0,w:1/18,h:.173,path:[.5,.592]},
+   {tool:'rim',ink:0,w:.05,h:.03,path:[.5,.9]}
+  ]}
+ }
 }catch{}
 
-// Radius, height in cm. Five corresponding parts on each template keep
-// the wall continuous during pulling, with a rolled lip and a thick foot.
-const lump=[[0,0],[8.8,0],[11,1],[13.1,3.8],[13.3,7],[12.1,10],[9.9,12],[7.8,13.52],[5.01,14.5],[3.21,14.93],[2.9,14.99],[2.6,15],[2,15.01],[1.8,15.02],[1.52,15.04],[1.22,15.041],[.9,15.06],[.46,15.071],[.32,15.072],[.12,15.074],[0,15.08]]
-const cup=[[0,0],[8.9,0],[10.5,1.2],[11.9,3.2],[12.8,5.8],[13.16,8.9],[13.58,11.6],[13.67,13.3],[13.5,14.9],[13.14,15.91],[12.55,16.38],[11.9,16.5],[11.06,16.36],[10.56,15.9],[10.25,15.13],[10.01,13.25],[9.73,9.98],[8.4,7.24],[6.05,5.48],[3.04,4.32],[0,4.28]]
-const raised=[[0,0],[8,0],[9.18,1.15],[10.54,4.5],[10.8,10.7],[11.3,15.9],[11.67,20.1],[11.8,22.71],[11.78,24],[12,25.65],[11.79,26.38],[11.23,26.6],[10.62,26.45],[10.27,25.87],[10.22,24.5],[10.18,21.64],[9.88,14.87],[9.01,8.54],[8.11,4.69],[6.31,2.98],[0,2.77]]
-const finished=[
- [[0,0],[7.4,0],[8.7,.73],[10.3,4.6],[13.29,10.3],[14.2,15.47],[13.02,20.65],[9.67,24.2],[7.56,26.76],[7.51,29.29],[8.93,30.09],[8.68,31.22],[7.8,31.56],[6.67,31.09],[6.23,27.7],[7.835,24.06],[11.72,19.12],[12.1,13.15],[8.53,5.17],[5.85,2.04],[0,1.85]],
- [[0,0],[6,0],[7.44,.65],[7.59,2.2],[11.28,4.31],[14.84,7.25],[16.34,9.42],[17.58,11.8],[18.21,14.28],[18.46,15.82],[18.6,16.57],[18.32,17.12],[17.77,17.28],[17.39,16.86],[17.14,15.66],[16.73,13.67],[15.36,10.74],[12.6,7.496],[8.32,4.86],[5.23,3.93],[0,3.53]],
- [[0,0],[6.5,0],[7.2,.55],[7.58,3.55],[10.6,9.72],[12.1,16.69],[10.83,21.91],[6.74,26.34],[4.73,29.12],[4.37,35.06],[5.3,36.33],[5.45,37.16],[4.4,37.68],[3.24,37.03],[3.1,32.06],[3.78,28.36],[9.44,21.16],[10.48,16.3],[8.9,10.72],[5.09,2.84],[0,2.14]]
-]
-function samples(data){
- const line=new T.CatmullRomCurve3(data.map(([x,y])=>new T.Vector3(x*.01,y*.01,0)))
- return line.getPoints(rows-1)
-}
-const templates=[lump,cup,raised,...finished].map(samples)
-
-function vessel(texture){
- const geo=new T.LatheGeometry(templates[0].map(p=>new T.Vector2(p.x,p.y)),turns)
- const {position:p,uv}=geo.attributes
- const tint=new T.BufferAttribute(new Float32Array(3*p.count),3)
- geo.setAttribute('color',tint)
- const mat=new T.MeshStandardMaterial({
-  map:texture('clay_plaster_diff.jpg'),normalMap:texture('clay_plaster_nor_gl.jpg',false),
-  vertexColors:true,color:0xffffff,roughness:.42
- })
- const firing={value:0}
- mat.onBeforeCompile=shader=>{
-  shader.uniforms.fired=firing
-  shader.fragmentShader='uniform float fired;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-   vec2 coord=vMapUv;
-   vec3 grain=texture2D(map,coord).rgb;
-   float u=coord.x*6.283185;
-   float h=coord.y+.0037*sin(4.*u+coord.y*4.)+.0018*sin(8.*u);
-   float wave=.041*sin(318.*h+u)+.027*sin(187.*h-u)+.015*sin(581.*h+u);
-   float tooth=abs(fract(coord.x*18.)*2.-1.);
-   float ivory=(1.-smoothstep(.002,.009,abs(abs(h-.63)-.069)))+
-     (1.-smoothstep(.002,.012,abs(h-.59-.079*tooth)))+
-     (1.-smoothstep(.002,.007,abs(h-.902)));
-   float rim=smoothstep(.937,.954,h)+.72*(1.-smoothstep(.004,.014,abs(h-.529)));
-   vec3 slip=mix(vec3(.53,.112,.041),vec3(.091,.025,.013),clamp(rim,0.,1.));
-   slip=mix(slip,vec3(.92,.681,.365),clamp(ivory,0.,1.));
-   vec3 earth=mix(vec3(.239,.088,.046),slip,fired);
-   diffuseColor.rgb*=earth*(.68+grain.r*1.28+wave)*(1.+(grain.g-.24)*.44);
-  `)
- }
- mat.customProgramCacheKey=()=> 'thrown-earthenware'
- const mesh=new T.Mesh(geo,mat)
- mesh.castShadow=mesh.receiveShadow=true
- function form(kind,stage){
-  const shapes=[0,1,2,3+kind],i=Math.min(3,Math.floor(stage)),a=templates[shapes[i]],b=templates[shapes[Math.min(i+1,3)]]
-  const f=ease(stage,i,i+1),h=T.MathUtils.lerp(a[24].y,b[24].y,f)
-  firing.value=ease(stage,3,4)
-  mat.roughness=.515+.088*firing.value
-  mat.normalScale.setScalar(.39-.15*firing.value)
-  for(let j=0;j<=turns;j++){
-   const u=j/turns,t=u*2*PI
-   for(let k=0;k<rows;k++){
-    const index=j*rows+k
-    const y=T.MathUtils.lerp(a[k].y,b[k].y,f)
-    const radius=T.MathUtils.lerp(a[k].x,b[k].x,f)
-    const hand=.006*sin(3*t+y*14)+.004*sin(5*t-y*6)+.003*sin(8*t+y*27)
-    const height=y/h
-    const r=radius*(1+hand*(1+4.38*(1-ease(stage,0,1)))+.0041*sin(y*613+t))
-    p.setXYZ(index,r*sin(t),y*(1+.004*sin(3*t)+.0021*cos(10*t+y*7)),r*cos(t))
-    uv.setXY(index,u,height)
-    const interior=k>26?1-ease(height,.35,.99):0
-    const shade=1-.52*(1-ease(height,.0,.134))-.81*interior*ease(stage,0,1)
-    tint.setXYZ(index,shade,shade,shade)
-   }
-  }
-  p.needsUpdate=tint.needsUpdate=uv.needsUpdate=true
-  geo.computeVertexNormals()
-  // A lathe duplicates the UV seam. Share its lighting after reshaping.
-  const n=geo.attributes.normal,last=turns*rows
-  for(let k=0;k<rows;k++){
-   const q=new T.Vector3().fromBufferAttribute(n,k).add(new T.Vector3().fromBufferAttribute(n,last+k)).normalize()
-   n.setXYZ(k,q.x,q.y,q.z);n.setXYZ(last+k,q.x,q.y,q.z)
-  }
-  geo.computeBoundingBox();geo.computeBoundingSphere()
- }
- return {mesh,form}
-}
-
-const story='You shaped Nile clay and turned the rim. A real pot has to dry before it goes into the kiln. Your time machine skipped the wait!'
-export function homePot(scene,{texture,shade,pick,stock}){
- if(latest<0)return false
+export function homePot(scene,{texture,shade,pick,stock,redraw}){
+ if(!latest)return false
+ const {shape,marks,spin}=latest
  const item=vessel(texture)
- item.form(latest,4)
- const x=-1.059,y=.854,z=-3.227,title='Your clay '+names[latest]
+ item.form(shape);item.paintAll(marks);item.fire(1)
+ if(marks.length)loadSigns().then(ok=>{
+  if(ok&&item.mesh.parent){item.paintAll(marks);redraw()}
+ })
+ const x=-1.059,y=.854,z=-3.227,title='Your clay '+names[shape.kind]
  item.mesh.position.set(x,y,z);item.mesh.scale.setScalar(1.33);item.mesh.name=title
+ item.mesh.rotation.y=spin+.32
  const shadow=shade(x,y,z,.627,.623)
  scene.add(item.mesh,shadow)
- const height=finished[latest][12][1]*.0133
- const hit=pick(x,y+.49*height,z,.464,height+.02,.44,title,story)
+ const height=(shape.h+.008)*1.33,d=Math.max(.355,Math.max(...shape.r)*2.72)
+ const hit=pick(x,y+.49*height,z,d,height+.02,d,title,story)
  stock(hit,item.mesh,shadow,{keep:true})
  return true
 }
-
 // Low bench with a stone pivot, wooden turntable, throwing rib, burnishing
 // pebble, wet clay and a water dish. Its sides keep the centre aisle free.
 function bench(m,x,z,ao,block,box,scene,texture){
@@ -172,7 +113,7 @@ function bench(m,x,z,ao,block,box,scene,texture){
  })
 }
 
-export function pottersWheel(scene,{m,box,ao,stock,shade,block,texture,pick,redraw,notify}){
+export function pottersWheel(scene,{m,box,ao,stock,shade,block,texture,pick,redraw,lift,focus,leave,inVR}){
  const x=-2.31,z=-1.126,y=.826
  bench(m,x,z,ao,block,box,scene,texture)
  const wheel=new T.Group()
@@ -186,71 +127,141 @@ export function pottersWheel(scene,{m,box,ao,stock,shade,block,texture,pick,redr
   const ring=new T.Mesh(new T.TorusGeometry(r,.0029,4,56),groove)
   ring.rotation.x=.5*PI;ring.position.y=h;wheel.add(ring)
  }
- const {mesh,form}=vessel(texture)
- const clay=mesh.geometry
- const shadeSpot=shade(x,y,z,.526,.526)
- mesh.position.set(x,y,z);mesh.name='Clay on a wheel'
+
+ const item=vessel(texture),mesh=item.mesh,shadeSpot=shade(x,y,z,.526,.526)
+ mesh.position.set(x,y,z);mesh.rotation.y=PI/2;mesh.name='Clay on a wheel'
  scene.add(wheel,mesh,shadeSpot)
- let kind=0,phase=0,progress=0,spin=0
- const next=(k=1)=>names[(kind+k)%3]
- const instructions=()=>[
-  'Tap the clay to press a hollow.',
-  'Tap again to pull the sides up.',
-  'Tap the clay to shape the rim.',
-  'One last tap to dry and fire your '+names[kind]+'.',
-  'Lift your '+names[kind]+'! Tap the spare clay to make a '+next()+'.'
- ][phase]
- const prompt=()=>notify(instructions(),[
-  'Select the clay to begin','Pull up the sides','Shape the rim','Dry and fire it','Lift your '+names[kind]+'!'
- ][phase])
- const hit=pick(x,y+.11,z,.412,.29,.412,'Potter’s wheel',story,advance)
- const diskHit=pick(x,y-.035,z,.606,.084,.606,'Turn the wheel','',advance)
+ let active=false,disposed=false,spin=0,firing=0,web=null,xr=null,layout=''
+ const hit=pick(x,y+.16,z,.322,.335,.322,'Potter’s wheel',story,enter)
+ pick(x,y-.035,z,.606,.084,.606,'Turn the wheel','',enter)
  pick(x-.205,.765,z+.523,.325,.247,.295,'Spare clay','',()=>{
-  if(phase<4||progress<4)return prompt()
-  if(hit.userData.away)return
-  mesh.geometry.dispose();mesh.geometry=clay
-  kind=(kind+1)%3;phase=progress=0;spin=0
-  delete hit.userData.goods
-  hit.userData.title='Potter’s wheel';hit.scale.set(1,1,1)
-  hit.position.set(x,y+.11,z);mesh.name='Clay on a wheel'
-  form(kind,0);announce();redraw()
+  if(hit.userData.away||editor.mode==='kiln')return
+  if(editor.mode==='ready')newPot()
+  enter()
  })
- function announce(){prompt();soundEffect('dough')}
- function advance(){
-  if(phase===4){if(progress===4)prompt();return}
-  // If the child taps faster than the spin, finish the last pull first.
-  if(progress<phase)update(2)
-  phase++
-  if(reduced())update(2)
-  if(phase<4)announce()
-  else if(progress<4)notify('Through the kiln in a flash…','Firing your pot…')
-  redraw()
+ const editor=studio(item,{refresh,draw:redraw,turn,action,feedback:()=>soundEffect('dough')})
+ const ray=new T.Raycaster()
+ function turn(amount){
+  spin=(spin+amount)%(PI*2)
+  mesh.rotation.y=PI/2+spin;wheel.rotation.y=spin;redraw(true)
  }
- function update(dt){
-  if(progress===phase)return
-  const speed=phase===4?.94:.74
-  progress=Math.min(phase,progress+(reduced()?1:dt/speed))
-  const amount=ease(progress,phase-1,phase)
-  form(kind,progress)
-  if(!reduced())mesh.rotation.y=wheel.rotation.y=spin+PI*1.16*(1-(1-amount)**2)
-  if(progress===phase){
-   spin=mesh.rotation.y
-   if(phase===4){
-    // Lifting switches off casting shadows. If firing and pickup happen
-    // between frames, Three can reuse the geometry from the previous
-    // shadow pass. Give the same mesh a fresh, final vertex buffer so
-    // the very first held frame already shows the finished silhouette.
-    mesh.geometry=new T.BufferGeometry().copy(clay)
-    clay.dispose()
-    latest=kind
-    try{localStorage.setItem(key,String(kind))}catch{}
-    mesh.name=hit.userData.title='Your clay '+names[kind]
-    stock(hit,mesh,shadeSpot,{market:true})
-    soundEffect('gift')
-    prompt()
-   }
+ function enter(){
+  if(!active&&!hit.userData.away)window.dispatchEvent(new Event('make-pot'))
+ }
+ function refresh(){
+  if(!active)return
+  const state=editor.state
+  if(inVR()){
+   xr?.refresh(state)
+   return
+  }
+  web?.show(state)
+  if(layout!==state.mode){
+   layout=state.mode;focus()
   }
  }
- form(kind,0)
- return {update,instructions,prompt,get stage(){return phase},get formed(){return progress===4}}
+ function open(){
+  if(hit.userData.away)return
+  active=true;layout=''
+  if(inVR()){
+   web?.hide()
+   xr??=xrStudio(wheel.position,item,editor,slot=>lift(hit,slot))
+   xr.show()
+  }else{
+   xr?.hide()
+   web??=tray(editor.commit)
+  }
+  refresh()
+  loadSigns().then(ok=>{
+   if(disposed||!ok)return
+   web?.thumbnails();editor.repaint();refresh();redraw()
+  })
+ }
+ function close(){
+  editor.finish();active=false;web?.hide();xr?.hide()
+ }
+ function newPot(){
+  const kind=(editor.state.shape.kind+1)%3
+  delete hit.userData.goods
+  hit.userData.title='Potter’s wheel';mesh.name='Clay on a wheel'
+  hit.position.set(x,y+.16,z);hit.scale.setScalar(1)
+  spin=0;turn(0);editor.reset(kind)
+ }
+ function action(id){
+  if(id==='fire'){
+   firing=0;soundEffect('dough')
+   if(reduced())update(2)
+   redraw()
+  }else if(id==='new')newPot()
+  else if(id==='lift'||id==='leave'){
+   if(editor.mode==='kiln')return
+   close();leave(id==='lift'?hit:null)
+  }
+ }
+ function update(dt){
+  if(editor.mode!=='kiln')return
+  firing=Math.min(1,firing+(reduced()?1:dt/1.24))
+  item.fire(firing)
+  mesh.rotation.y=PI/2+spin+(reduced()?0:2*PI*T.MathUtils.smootherstep(firing,0,1))
+  if(firing<1){redraw();return}
+  turn(0);item.finish()
+  const {shape,marks}=editor.state
+  latest={shape,marks,spin}
+  let saved=false
+  try{
+   localStorage.setItem(key,JSON.stringify(latest));saved=true
+   localStorage.setItem(legacy,String(shape.kind))
+  }catch{}
+  mesh.name=hit.userData.title='Your clay '+names[shape.kind]
+  stock(hit,mesh,shadeSpot,{market:true})
+  soundEffect('gift');editor.ready(saved)
+ }
+ function frameCamera(cam,rig){
+  if(!active||inVR()||!web)return
+  const rect=web.bounds()
+  const d=.81,eye=.428,tilt=-Math.atan2(eye-.171,d)
+  rig.position.set(x+d,0,z);rig.rotation.y=0
+  cam.position.set(0,y+eye,0)
+  cam.rotation.set(tilt,PI/2,0,'YXZ')
+  const pixels=Math.max(130,Math.min((rect.height-8)/.478,(rect.width-34)/.436))
+  cam.fov=2*Math.atan(innerHeight/(2*pixels*Math.hypot(d,eye-.171)))*180/PI
+  cam.setViewOffset(innerWidth,innerHeight,(innerWidth-rect.right-rect.left)*.5,(innerHeight-rect.bottom-rect.top)*.5,innerWidth,innerHeight)
+  cam.updateWorldMatrix(true,false)
+  return tilt
+ }
+ function pointer(e,cam,phase){
+  const id=e.pointerId
+  if(phase==='end'){editor.end(id);return}
+  const hover=phase==='move'&&!editor.active&&editor.mode==='shape'&&e.pointerType==='mouse'&&!e.buttons
+  if(!hover&&phase!=='start'&&!editor.gesture(id))return
+  ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},cam)
+  if(hover){
+   if(item.guide(item.contact(ray)?.v))redraw()
+   return
+  }
+  const contact=phase==='start'||editor.mode==='paint'?item.contact(ray):null
+  const pt=ray.ray.at((x-ray.ray.origin.x)/ray.ray.direction.x,new T.Vector3())
+  const pos={x:z-pt.z,y:pt.y-y}
+  if(phase==='start'){
+   if(editor.mode==='ready'){
+    if(contact)editor.commit('lift')
+    return
+   }
+   editor.begin(id,contact,pos)
+  }else{
+   editor.move(id,pos,contact)
+   if(phase==='release')editor.end(id)
+  }
+ }
+ function keydown(e){
+  const cmd=e.key==='Escape'?'leave':e.key==='ArrowLeft'?'left':e.key==='ArrowRight'?'right':
+   (e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'?(e.shiftKey?'redo':'undo'):null
+  if(cmd){editor.commit(cmd);e.preventDefault()}
+ }
+ return {open,close,update,frameCamera,pointer,keydown,editor,
+  pointerLeave(){if(!editor.active&&item.guide())redraw()},
+  get active(){return active},get xr(){return active?xr:null},get formed(){return editor.mode==='ready'},
+  get center(){return wheel.position},
+  dispose(){disposed=true;web?.dispose();xr?.dispose()}
+ }
 }

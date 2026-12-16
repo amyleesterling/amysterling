@@ -9,11 +9,11 @@ import {bakery} from './bakery.js?v=14'
 import {masonry} from './masonry.js?v=14'
 import {orchard} from './orchard.js?v=14'
 import {palace,palaceFloor} from './palace.js?v=16'
-import {createNavigation} from './xr-navigation.js?v=19'
+import {createNavigation} from './xr-navigation.js?v=20'
 import {objects} from './treasures.js?v=16'
 import {houseSkin,sunMap,vesselSurface,hollowShade,tableLinen} from './surfaces.js?v=16'
 import {homes,courtyard,foldedCloth} from './street.js?v=16'
-import {pottersWheel,homePot} from './potter.js?v=18'
+import {pottersWheel,homePot} from './potter.js?v=20'
 import {HDRLoader} from './HDRLoader.js'
 import {collect,found,medallion} from './seal.js?v=14'
 import {riverSurface} from './current.js?v=16'
@@ -61,7 +61,7 @@ function profile(actor){
  el.classList.toggle('left',screen.x>.035)
  el.hidden=false
 }
-import {trackedInput} from './tracked.js?v=15'
+import {trackedInput} from './tracked.js?v=20'
 let hands=null,makingLot=false,tracking=null
 import {footsteps} from './footpaths.js?v=14'
 import {soundEffect,musician,gardenMusic} from './music.js?v=14'
@@ -998,12 +998,14 @@ function market(){
  }
  streetDetails(plants,m)
  courtyard(m,plants,{ao,block,pot,merchandise,treasures})
- const wheel=pottersWheel(scene,{m,box,texture,shade,ao,block,pick,stock,
-  redraw(){dirty=true;renderer.shadowMap.needsUpdate=true},
-  notify(text,short){
-   if(inVR())xrMenu?.message(short)
-   else window.dispatchEvent(new CustomEvent('egypt-potter',{detail:text}))
-  }
+ const wheel=pottersWheel(scene,{m,box,texture,shade,ao,block,pick,stock,inVR,
+  focus(){lens();dirty=true},
+  leave:leaveWheel,
+  redraw(shadow=false){
+   dirty=true
+   if(shadow)renderer.shadowMap.needsUpdate=true
+  },
+  lift:(hit,slot)=>hands.grab(hit,slot)
  })
  m.finish('Market houses')
  const wind=plants.finish(),people=courtMotion.update
@@ -1016,7 +1018,7 @@ function market(){
    pool.update(t,null,ferry)
   },
   reflect(r,cam,t,p){if(p.z<-13.6)pool.reflect(r,cam,false,t)},
-  dispose(){wind.dispose();pool.dispose()}
+  dispose(){wheel.dispose();wind.dispose();pool.dispose()}
  }
  food(-1.09,0,-5.13,true);food(1.14,0,-4.85,false)
  merchandise('urn',-1.336,0,-5.826,.843,.563);merchandise('nilotic',1.385,0,-5.693,.645,-.76)
@@ -1049,9 +1051,12 @@ function station(end){
  for(let i=0;i<3;i++)ring(i===1?'blue':'gold',0,1.17,-3.06,.27+i*.057,.047,true)
  oval('fire',0,1.17,-3.06,.22,.22,.09)
  for(let j=0;j<12;j++){let a=j*PI/6;oval('sky',Math.sin(a)*.39,1.17+Math.cos(a)*.39,-3,.023,.023,.023)}
+ // A soft lamp on the visitor's side keeps painted keepsakes legible
+ // when they lift one in front of the backlit portal.
+ if(end)light(-.41,2.03,.062,3.54,2.65,0xfff1dd)
  light(0,1.48,-2.45,5,4);light(0,2.46,-5,12,5,0x66deff)
  if(end){merchandise('bread',.969,.854,-3.158,.332,.018)}else pot(1,.85,-3.18,.68,2)
- if(!end||!homePot(scene,{texture,shade,pick,stock})){
+ if(!end||!homePot(scene,{texture,shade,pick,stock,redraw(){dirty=true}})){
   pot(-1.21,.85,-3.18,.71,5)
   if(!end||!souvenirs.strand.length)pot(-.82,.85,-3,.39)
  }
@@ -1118,9 +1123,40 @@ const angles={
  5:[[0,-39.38,0,.039],[.136,-44.02,.079,.035],[2.76,-42.32,.678,.022],[0,-39.38,0,.039],[1.428,-43.385,.085,.037],[-2.392,-41.571,.296,.008],[2.392,-41.571,-.296,.008]],
  3:chamberViews
 }
-let stop=0
+let stop=0,seatAtWheel=false
+function workshop(){
+ return stop===8&&courtMotion?.wheel?.active?courtMotion.wheel:null
+}
+function leaveWheel(hit){
+ seatAtWheel=false;cam.clearViewOffset()
+ if(hit){
+  viewIndex=5;yaw=PI/2;pitch=-.48
+  rig.position.set(cam.aspect<.85?-.985:-1.19,0,-1.126)
+  rig.rotation.y=inVR()?yaw:0
+  cam.position.set(0,1.58,0);cam.rotation.set(pitch,yaw,0,'YXZ')
+  lens();dirty=true
+  hands.grab(hit)
+  window.dispatchEvent(new CustomEvent('egypt-potter',{detail:'Tap the spare clay to make another pot.'}))
+ }else if(inVR())lookAtStop(8,0)
+ else document.getElementById('angles').children[0].click()
+}
+// Place the existing stall at seated working distance once, using the
+// visitor's real starting pose. After this they can lean, turn and reach.
+function seatVisitor(camera){
+ const wheel=workshop()
+ if(!seatAtWheel||!wheel||camera.position.y<.15)return
+ const dir=new T.Vector3(0,0,-1).applyQuaternion(camera.quaternion)
+ rig.rotation.y=PI/2-Math.atan2(-dir.x,-dir.z)
+ const offset=camera.position.clone().applyQuaternion(rig.quaternion)
+ rig.position.copy(wheel.center).add(new T.Vector3(.507,.442,0)).sub(offset)
+ rig.updateWorldMatrix(true,true);seatAtWheel=false
+}
 export function lookAtStop(n,i){
  if(n!==stop)return
+ if(workshop()){
+  courtMotion.wheel.close();seatAtWheel=false;cam.clearViewOffset()
+  cam.position.set(0,1.58,0)
+ }
  if(stop===5||stop===6)courtMotion?.royalGift?.reset()
  closeRole();hands?.release(true);navigator3D?.cancel();marketTrail.length=0
  if(!angles[n]?.[i])return
@@ -1136,7 +1172,10 @@ export function lookAtStop(n,i){
  viewIndex=i;yaw=a;pitch=b;rig.position.set(x,floorY(z),z);rig.rotation.y=inVR()?a:0
  walk=0;keys.clear();drag=null;lens();dirty=true
  if(n===2)passageStatus(true)
- if(n===8&&i===5)courtMotion.wheel.prompt()
+ if(n===8&&i===5){
+  betweenFrames.clear();navigator3D?.preview(null)
+  seatAtWheel=inVR();courtMotion.wheel.open()
+ }
 }
 export function bakeAction(action){
  if(stop!==9||!courtMotion?.demo)return
@@ -1165,6 +1204,12 @@ export function visitTreasure(index){
  walk=0;keys.clear();drag=null;lens();dirty=true
 }
 function lens(){
+ const studio=workshop()
+ if(studio&&!inVR()){
+  pitch=studio.frameCamera(cam,rig)??pitch
+  return
+ }
+ if(cam.view?.enabled)cam.clearViewOffset()
  const portrait=cam.aspect<.85
  cam.fov=mode==='sphinx'?(viewIndex===0?(portrait?41:30):viewIndex===-1?(portrait?39:34):viewIndex===1?(portrait?63:52):viewIndex===3?(portrait?83:65):portrait?79:66):(portrait?79:66)
  if(stop===2)cam.fov=portrait?83:71
@@ -1197,7 +1242,7 @@ function takingStep(){
  if(exitZone?.(rig.position)){exitZone=null;walk=0;keys.clear();navigator3D?.cancel();advance()}
 }
 function canWalk(){
- return navigator3D&&!(stop===7&&(viewIndex===1||viewIndex===2))&&!(stop===4&&viewIndex===0)
+ return navigator3D&&!workshop()&&!(stop===7&&(viewIndex===1||viewIndex===2))&&!(stop===4&&viewIndex===0)
 }
 // Keep ground hops separate from moving on to the previous scene. Retrace
 // the actual route after a tap or pinch, even if the visitor has turned.
@@ -1259,6 +1304,7 @@ function nearest(r){
  })
 }
 function choose(){
+ if(workshop())return
  if(document.body.classList.contains('changing'))return
  if(inVR()&&xrMenu?.select(ray))return
  if(hands?.inspecting||hands?.hand)return
@@ -1336,10 +1382,11 @@ function init(){
  resize();window.addEventListener('resize',resize)
  let tap=null
  hands=createHandling({rig,cam,texture,dirty:()=>{dirty=true;renderer.shadowMap.needsUpdate=true},showInfo:(a,b,c)=>inspect(a,b,c),cancelWalk:()=>{walk=0;keys.clear();navigator3D?.cancel()},inVR,items:()=>items,notify:t=>xrMenu?.message(t)})
- canvas.onwheel=e=>hands.wheel(e)
+ canvas.onwheel=e=>{if(!workshop())hands.wheel(e)}
  const touches=new Map()
  canvas.onpointerdown=e=>{
   tap=null;canvas.setPointerCapture(e.pointerId)
+  if(workshop()){if(!inVR())workshop().pointer(e,cam,'start');return}
   if(hands.pointerDown(e))return
   navigator3D?.cancel()
   if(stop===2)passageStatus()
@@ -1360,8 +1407,9 @@ function init(){
   }
   drag=[e.clientX,e.clientY,yaw,pitch];previewStep(e.clientX,e.clientY)
  }
- canvas.onpointerleave=()=>{if(navigator3D?.preview(null))dirty=true}
+ canvas.onpointerleave=()=>{workshop()?.pointerLeave();if(navigator3D?.preview(null))dirty=true}
  canvas.onpointermove=e=>{
+ if(workshop()){if(!inVR())workshop().pointer(e,cam,'move');return}
  if(hands.pointerMove(e))return
  if(touches.has(e.pointerId)){
   const pt=touches.get(e.pointerId)
@@ -1382,6 +1430,7 @@ function init(){
  // Select on click, once all pointer events for this tap have finished.
  canvas.onpointerup=e=>{
   touches.delete(e.pointerId)
+  if(workshop()){if(!inVR())workshop().pointer(e,cam,'release');return}
   if(hands.pointerEnd(e))return
   if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<7){
    tap={x:2*e.clientX/innerWidth-1,y:1-e.clientY/innerHeight*2}
@@ -1392,9 +1441,13 @@ function init(){
   if(!tap||inVR())return
   ray.setFromCamera(tap,cam);tap=null;choose()
  }
- canvas.onlostpointercapture=canvas.onpointercancel=e=>{touches.delete(e.pointerId);drag=null;hands.pointerEnd(e)}
+ canvas.onlostpointercapture=canvas.onpointercancel=e=>{touches.delete(e.pointerId);drag=null;workshop()?.pointer(e,cam,'end');hands.pointerEnd(e)}
  window.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]'))return
+  if(workshop()){
+   if(!inVR())workshop().keydown(e)
+   e.stopImmediatePropagation();return
+  }
   if(selectedActor&&e.key==='Escape'){e.stopImmediatePropagation();closeRole();return}
   if(hands.key(e)){e.stopImmediatePropagation();e.preventDefault();return}
   if(hands.inspecting)return
@@ -1410,8 +1463,9 @@ function init(){
   betweenFrames.delete(e.code)
   if(keys.delete(e.code)&&sign&&stop===8&&!inVR()&&!document.querySelector('dialog[open]'))marketStep(sign)
  })
- window.addEventListener('blur',()=>{keys.clear();walk=0;touches.clear();drag=null;tap=null})
+ window.addEventListener('blur',()=>{keys.clear();walk=0;touches.clear();drag=null;tap=null;workshop()?.editor.finish()})
  tracking=trackedInput(renderer,rig,controllers,hands,{
+  clay:()=>workshop()?.xr,
   enabled:()=>!!xrMenu&&!document.body.classList.contains('changing'),
   busy:()=>!!xrMenu?.inspecting,
   market:()=>stop===8,tip:text=>xrMenu?.message(text),
@@ -1422,7 +1476,12 @@ function init(){
   floor:r=>canWalk()&&!xrMenu?.inspecting&&navigator3D.preview(r),
   stride:(x,z)=>{if(canWalk())travel(x*1.08,z*1.08)}
  })
- renderer.xr.addEventListener('sessionstart',()=>{rig.rotation.y=yaw});renderer.xr.addEventListener('sessionend',()=>{closeRole();tracking.reset();navigator3D?.cancel();clearXR();rig.rotation.y=0;cam.position.set(0,1.58,0);resize()})
+ renderer.xr.addEventListener('sessionstart',()=>{rig.rotation.y=yaw;cam.clearViewOffset()})
+ renderer.xr.addEventListener('sessionend',()=>{
+  closeRole();tracking.reset();navigator3D?.cancel();clearXR();rig.rotation.y=0;cam.position.set(0,1.58,0)
+  if(workshop()){seatAtWheel=false;courtMotion.wheel.close();courtMotion.wheel.open()}
+  resize()
+ })
  renderer.setAnimationLoop(frame)
 }
 function travel(dx,dz){
@@ -1455,11 +1514,14 @@ function frame(t){
  if(selectedActor&&!reduced()&&clear){hologram.rotation.y=t*.0013;dirty=true}
  if(clear&&navigator3D?.step(Math.min(.24,elapsed),performance.now()))dirty=true
  const moored=stop===12&&(riverTime>=duration||riverTime===0)
- const live=clear&&charactersOn()&&(courtMotion&&!courtMotion.static||river&&(!paused||moored))
+ const crafting=workshop()&&!inVR()
+ const live=!crafting&&clear&&charactersOn()&&(courtMotion&&!courtMotion.static||river&&(!paused||moored))
  const clock=timer.step(t,clear,live,!!courtMotion&&!reduced())
  actorTime=clock.cast
  courtTime=clock.ambient
- if(courtMotion&&!document.hidden&&(dirty||inVR()||clear&&!courtMotion.static&&(live||!reduced()||courtMotion.demo?.playing)&&t-lastDraw>=40)){
+ if(crafting&&clear&&workshop().editor.mode==='kiln'){
+  workshop().update(Math.min(.24,elapsed));dirty=true
+ }else if(courtMotion&&!crafting&&!document.hidden&&(dirty||inVR()||clear&&!courtMotion.static&&(live||!reduced()||courtMotion.demo?.playing)&&t-lastDraw>=40)){
   courtMotion.update(courtTime,rig.position,renderer,dirty,actorTime,clear?Math.min(.44,(t-lastDraw)*.001):0);lastDraw=t;dirty=true
  }
  if((stop===7&&t-lastShadow>371)||(stop===12&&(dirty||(!paused||live)&&t-lastShadow>230))){
@@ -1493,6 +1555,8 @@ function frame(t){
  }
  if(inVR()&&xrMenu){
   const xrCam=renderer.xr.getCamera()
+  seatVisitor(xrCam)
+  xrMenu.working(!!workshop())
   xrMenu.update(xrCam,performance.now(),controllers,hoverRay)
   tracking.frame(t,clock.delta,xrCam)
  }
@@ -1521,8 +1585,11 @@ export async function show(n,img,next,note,options){
  // of the visitor. Keep the same room, orientation and route history.
  if(n===8&&stop===8&&inVR()&&scene&&navigator3D){
   walk=0;keys.clear();drag=null;rig.rotation.y=yaw
-  setupXR(n,options);dirty=true;return
+  setupXR(n,options)
+  if(workshop()){seatAtWheel=true;workshop().open()}
+  dirty=true;return
  }
+ if(workshop()){courtMotion.wheel.close();seatAtWheel=false;cam.clearViewOffset()}
  marketTrail.length=0
  if(!renderer&&img)return
  if(!renderer)init()

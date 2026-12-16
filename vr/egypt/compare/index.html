@@ -51,7 +51,7 @@ h1{font:400 clamp(2.1rem,4vw,3.5rem)/1.1 Book,Georgia,serif;margin:5px 0 2px;let
 aside{grid-row:2/4;grid-column:2}
 aside p{color:#ece3d4;margin:0 0 19px;font-size:1.02rem;line-height:1.56}
 #go{padding:13px 19px;border-radius:26px;background:var(--gold);color:#201607;font-weight:720;gap:14px;display:inline-flex;align-items:center;justify-content:center}
-nav{grid-column:1/-1;grid-row:4;margin:12px 0 0;display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+nav{grid-column:1/-1;grid-row:4;margin:12px 0 0;display:grid;grid-template-columns:repeat(9,1fr);gap:10px}
 nav button{text-align:left;align-self:stretch;color:#c9bfaf;font-weight:550;font-size:.875rem;line-height:1.12;display:flex;flex-direction:column;gap:9px}
 nav img{width:100%;aspect-ratio:1.62;object-fit:cover;opacity:.67;border-radius:7px}
 nav [aria-current=true]{color:var(--gold)}
@@ -64,7 +64,7 @@ footer{color:#bfb4a5;margin-top:27px;border-top:1px solid var(--line);padding-to
  .title{margin:0}h1{margin-bottom:1px;font-size:clamp(2rem,7.4vw,2.45rem)}
  .controls{flex-wrap:wrap}
  aside p{margin-bottom:12px;font-size:.9375rem;line-height:1.41}
- nav{grid-template-columns:repeat(4,1fr);row-gap:17px}
+ nav{grid-template-columns:repeat(3,1fr);row-gap:17px}
  nav button{font-size:.8rem}
  .brand{font-size:.62rem}
  #go{width:100%;padding:12px 16px}
@@ -89,7 +89,7 @@ footer{color:#bfb4a5;margin-top:27px;border-top:1px solid var(--line);padding-to
  <a href="../?stop=market">Open the market <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 14 14 4M5 4h9v9"/></svg></a>
 </header>
 <main>
- <div class="title" aria-live="polite"><div class="kicker" id="number">Ancient Egypt · 1 of 8</div><h1 id="name">Village market</h1></div>
+ <div class="title" aria-live="polite"><div class="kicker" id="number">Ancient Egypt · 1 of 9</div><h1 id="name">Village market</h1></div>
  <div id="pair">
   <img hidden id="after" alt="Current market">
   <img hidden id="before" alt="Earlier market">
@@ -112,7 +112,8 @@ footer{color:#bfb4a5;margin-top:27px;border-top:1px solid var(--line);padding-to
 <script>
 const scenes=[
  ['street','Market','Village market','Follow the footprints along the lane. Under the striped awnings, worn plaster gives way to cracked clay near the ground.','Walk the street','market'],
- ['wheel','Potter','At the potter’s wheel','Tap the clay four times to make a jar. Pick it up and turn it over. The spare clay on the left lets you try a bowl and a flask.','Make a pot','market&view=potter'],
+ ['wheel','Potter','At the potter’s wheel','The potter got a workbench, a wooden wheel and a handful of clay. Choose a jar, bowl or flask and make your own at the wheel.','Make a pot','market&view=potter'],
+ ['clay','Paint a pot','From clay to keepsake','We widened this jar and pulled in the neck. Look for a Wedjat eye between two gold ankhs. A lotus border wraps around the shoulder. Both views come from the same wheel, before shaping and after firing.','Paint your own','market&view=potter'],
  ['jar','Big jar','The calcite jar','Look for cloudy veins in the stone and the shadow beneath the foot. In the market you can lift this jar with both hands.','Lift the jar','market&view=jar'],
  ['croc','Boat','A crocodile alongside','A mooring line winds around a wooden cleat. A bundle of cut papyrus rests on the other side of the boat. Look over the side for your swimming companion.','Sail with the crocodile','boat&view=crocodile'],
  ['hall','Palace','The long hall','Light falls through openings between roof beams. Look across the worn paving toward the throne, then turn around for the water garden.','Enter the palace','palace'],

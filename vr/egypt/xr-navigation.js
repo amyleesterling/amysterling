@@ -203,7 +203,9 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
  }
  const facing=new T.Vector3()
  return {
+  working(working){root.visible=!working},
   update(camera,now,controllers,raycaster){
+   if(!root.visible)return
    if(tag&&now>=expires){remove(tag);tag=null}
    root.position.copy(camera.position)
    facing.set(0,0,-1).applyQuaternion(camera.quaternion)
@@ -226,8 +228,9 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
   },
   study,closeStudy,profile,beads,
   get inspecting(){return !!inspection},
-  hover(raycaster){return raycaster.intersectObjects(buttons,false)[0]},
+  hover(raycaster){if(!root.visible)return null;return raycaster.intersectObjects(buttons,false)[0]},
   select(raycaster){
+   if(!root.visible)return false
    const hit=raycaster.intersectObjects(buttons,false)[0]
    if(!hit)return !!inspection
    hit.object.userData.click()

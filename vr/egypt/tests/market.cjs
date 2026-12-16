@@ -163,34 +163,119 @@ function marketChecks(){
    tracking.reset();returned()
    source(left);source(right)
   }
-  // Begin with wet clay, shape it with real selection callbacks, then
-  // verify that a controller takes the very mesh that was on the wheel.
-  lookAtStop(8,5)
-  const clay=items.find(h=>h.userData.title==='Potter’s wheel')
+  // Reach with genuine joint layouts, then aim at the physical palettes
+  // with a controller. Use the same callbacks as an immersive session.
   const wheel=courtMotion.wheel
+  const clay=items.find(h=>h.userData.title==='Potter’s wheel')
   check(!!clay&&!clay.userData.goods,'unfinished pot cannot be lifted')
-  let stage=0
   for(const h of [.94,1.24,1.58,1.81]){
-   eye.position.set(0,h,0)
-   xrMenu.update(eye,performance.now(),[],beam)
-   const at=rig.localToWorld(eye.position.clone())
-   ray.set(at,clay.position.clone().sub(at).normalize())
-   check(!xrMenu.hover(ray)&&nearest(ray)?.object===clay,'wheel visible at height '+h)
-   choose()
-   wheel.update(1)
-   check(wheel.stage===++stage,'shaped the clay at height '+h)
+   lookAtStop(8,5)
+   eye.position.set(.083,h,-.119);eye.rotation.y=.43
+   seatVisitor(eye)
+   const bench=wheel.center,at=rig.localToWorld(eye.position.clone())
+   check(near(at,bench.clone().add(v(.507,.442,0))),'wheel reachable at height '+h)
+   const pose=state()
+   eye.position.x+=.08;seatVisitor(eye)
+   check(near(pose,state()),'leaning does not move the bench')
   }
+  const editor=wheel.editor
+  const touch=(s,r,level,span=.056,angle=0)=>{
+   s.source={hand:{},handedness:s===left?'left':'right'}
+   s.controller.visible=s.grip.visible=false;s.hand.visible=true
+   const point=wheel.center.clone().add(v(r*Math.cos(angle),.004+level*(editor.state.shape.h-.004),-r*Math.sin(angle)))
+   const local=rig.worldToLocal(point)
+   for(const id of ['index-finger-tip','thumb-tip','wrist']){
+    const part=s.hand.joints[id]??=new T.Group()
+    part.visible=true;part.position.copy(local)
+    if(id==='thumb-tip')part.position.x+=span
+    if(id==='wrist')part.position.z+=.12
+   }
+  }
+  xrMenu.working(true)
+  const still=state()
+  push(0,-1);push(0,0)
+  check(near(still,state()),'stick cannot move the visitor while sculpting')
+  const mid=()=>editor.state.shape.r[28],startR=mid()
+  touch(left,startR,.5);frame()
+  touch(left,startR-.023,.5);frame()
+  check(mid()<startR-.02,'press inward with a bare fingertip')
+  const held=mid()
+  frame();frame();check(Math.abs(held-mid())<.00001,'no drift while pressing')
+  touch(left,startR+.1,.5);frame()
+  editor.commit('undo')
+  check(mid()===startR,'one undo per touch')
+  const high=editor.state.shape.r[47],low=editor.state.shape.r[16]
+  touch(left,low,16/56,.011,-1.45)
+  touch(right,high,47/56,.011,1.45);frame()
+  touch(left,low+.037,16/56,.011,-1.45)
+  touch(right,high-.026,47/56,.011,1.45);frame()
+  check(editor.state.shape.r[16]>low+.029&&editor.state.shape.r[47]<high-.017,'two hands work independently')
+  touch(left,.34,.4);touch(right,.34,.4);frame();frame()
+  check(!editor.active&&!hands.holding,'release both pressure bands')
+  editor.commit('undo')
+  check(mid()===startR&&editor.state.shape.r[16]===low,'two-hand undo')
+  touch(left,startR,.5,.012);frame()
+  touch(left,startR+.022,.63,.012);frame()
+  check(editor.state.shape.h>.336&&mid()>startR+.014,'pinch out and up')
+  left.hand.joints.wrist.visible=false;frame()
+  check(!editor.active,'tracking loss releases a pull')
+  tracking.reset();source(left);source(right)
+  const fire=(s,type)=>s.controller.dispatchEvent({type})
+  const aim=(s,world)=>{
+   const local=rig.worldToLocal(world.clone())
+   s.controller.position.copy(rig.worldToLocal(wheel.center.clone().add(v(.479,.311,0))))
+   s.controller.quaternion.setFromUnitVectors(v(0,0,-1),local.sub(s.controller.position).normalize())
+   s.controller.updateMatrix();s.grip.position.copy(s.controller.position);s.grip.updateMatrix()
+  }
+  const panel=(name,x,y)=>{
+   const plane=scene.getObjectByName(name)
+   const size=plane.geometry.parameters
+   return plane.localToWorld(v((x/528-.5)*size.width,(.5-y/852)*size.height,0))
+  }
+  const select=(name,x,y)=>{
+   aim(left,panel(name,x,y))
+   fire(left,'selectstart');fire(left,'select');fire(left,'selectend')
+  }
+  const center=wheel.center
+  const aimedRadius=mid()
+  aim(left,center.clone().add(v(0,.135,-.025)))
+  fire(left,'selectstart');frame()
+  aim(left,center.clone().add(v(0,.135,-.088)));frame()
+  fire(left,'selectend')
+  check(mid()>aimedRadius+.014,'controller drags out')
+  select('Pot design',260,617)
+  check(editor.mode==='paint','controller chose paint')
+  select('Wheel tools',260,151)
+  check(editor.state.ink===1,'select pigment on left tablet')
+  select('Pot design',88,145)
+  check(editor.state.tool==='ankh','select hieroglyph on right tablet')
+  touch(right,mid(),.5);frame()
+  check(editor.state.marks.length===1&&editor.state.marks[0].tool==='ankh','fingertip stamps on clay')
+  touch(right,.4,.5);frame()
+  select('Wheel tools',149,449)
+  touch(right,mid(),.5);frame();touch(right,mid(),.5,.05,.35);frame()
+  touch(right,.4,.5);frame()
+  check(editor.state.marks.at(-1)?.tool==='brush'&&editor.state.marks.at(-1).path.length>=4,'bare finger painting')
+  select('Pot design',390,681)
+  wheel.update(2)
+  check(wheel.active&&near(still,state()),'keep the wheel in reach after firing')
+  touch(right,mid(),.5,.011);frame()
+  check(hands.active===clay&&hands.isHolding(right),'pinch the fired vessel without a camera jump')
+  touch(right,.315,.83,.011);frame()
+  touch(right,.315,.83,.064);frame()
+  check(!hands.holding,'put the keepsake back')
+  tracking.reset();source(left);source(right)
   const pot=clay.userData.goods
   check(wheel.formed&&pot?.object.name==='Your clay jar','finished stock')
   rig.updateWorldMatrix(true,true)
-  const local=rig.worldToLocal(clay.position.clone())
-  left.controller.position.set(0,local.y,0)
-  left.controller.quaternion.identity();left.controller.updateMatrix()
+  aim(left,clay.position)
   left.grip.position.set(0,1.04,-.37);left.grip.updateMatrix()
   left.controller.dispatchEvent({type:'selectstart'})
   check(hands.active===clay&&clay.userData.away&&!pot.shade.visible,'lift the new jar')
   left.controller.dispatchEvent({type:'selectend'})
   check(!hands.holding&&pot.object.parent===scene&&pot.shade.visible,'return the new jar')
+  select('Pot design',260,694)
+  check(!wheel.active&&viewIndex===0,'back to market from the wheel')
  }finally{
   tracking.reset()
   for(const s of tracking.slots)s.source=null

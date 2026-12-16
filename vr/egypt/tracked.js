@@ -83,6 +83,7 @@ export function updatePose(s){
 export function trackedInput(renderer,rig,controllers,carrying,tools){
  const xr=renderer.xr,ray=new T.Raycaster(),slots=[]
  const cancel=s=>{
+  tools.clay?.()?.cancel(s);s.crafting=s.lastStudio=null
   carrying.releaseHand(s);s.lock=false
   s.pinched=false;s.pressed=null;s.suppress=0;s.wave.reset()
   s.dot.visible=s.beam.visible=false
@@ -146,16 +147,39 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
   for(const kind of ['select','squeeze']){
    controller.addEventListener(kind+'start',()=>{
     if(s.source?.hand)return
+    const clay=tools.clay?.()
+    if(clay){
+     if(s.crafting||!tools.enabled()||carrying.holding||!updatePose(s))return
+     s.crafting=kind;s.suppress=performance.now()+400
+     clay.trigger(s,pointRay(s),kind,true)
+     return
+    }
     grab(s,kind)
    })
-   controller.addEventListener(kind+'end',()=>letGo(s,kind))
+   controller.addEventListener(kind+'end',()=>{
+    if(s.crafting===kind){
+     s.crafting=null;s.suppress=performance.now()+375
+     if(carrying.isHolding(s))carrying.releaseHand(s)
+     tools.clay?.()?.trigger(s,null,kind,false);return
+    }
+    letGo(s,kind)
+   })
   }
   controller.addEventListener('select',()=>{
-   if(!xr.isPresenting||s.pinched||s.pressed||carrying.holding||performance.now()<s.suppress)return
+   if(!xr.isPresenting||s.crafting||s.pinched||s.pressed||carrying.holding||performance.now()<s.suppress)return
+   const clay=tools.clay?.()
+   if(clay){
+    if(!s.source?.hand&&tools.enabled()){
+     clay.trigger(s,pointRay(s),'select',true);clay.trigger(s,null,'select',false)
+     if(carrying.isHolding(s))carrying.releaseHand(s)
+     s.suppress=performance.now()+375
+    }
+    return
+   }
    if(pointRay(s))tools.choose(ray)
   })
   controller.addEventListener('squeeze',()=>{
-   if(s.source?.hand||!xr.isPresenting||carrying.holding||s.pressed||performance.now()<s.suppress)return
+   if(tools.clay?.()||s.crafting||s.source?.hand||!xr.isPresenting||carrying.holding||s.pressed||performance.now()<s.suppress)return
    tools.squeeze()
   })
  }
@@ -205,15 +229,41 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
  const side=V(),heading=V()
  function frame(t,dt,camera){
   let previewed=false
+  const clay=tools.clay?.()
+  if(clay)rig.updateWorldMatrix(true,false)
   for(const s of slots){
    s.tracked=updatePose(s)
    if(!s.tracked){
+    if(clay){clay.cancel(s);s.crafting=null}
     s.beam.visible=s.dot.visible=false
     s.wave.reset();carrying.lost(s,dt)
     if(!carrying.isHolding(s)){s.pinched=false;s.pressed=null;s.lock=false}
     continue
    }
    const isHand=!!s.source.hand
+   if(clay){
+    if(clay!==tools.clay?.()||!tools.enabled())continue
+    if(carrying.holding){
+     s.beam.visible=s.dot.visible=false
+     if(carrying.isHolding(s)){
+      if(isHand&&s.span>.035){
+       carrying.releaseHand(s);s.pinched=false;clay.cancel(s)
+      }else carrying.updateGrip(s)
+     }
+     continue
+    }
+    // A pinch that opened the wheel is still down. Don't stamp with
+    // that same pinch on the first frame after the view changes.
+    if(isHand&&s.pinched&&s.lastStudio!==clay&&s.span<.035)continue
+    s.lastStudio=clay
+    const tip=isHand?pinchWorld.copy(get(s,'index-finger-tip').position).applyMatrix4(rig.matrixWorld):null
+    if(isHand)s.pinched=s.span<(s.pinched?.035:.021)
+    clay.frame(s,pointRay(s),tip)
+    s.wave.reset()
+    if(isHand)s.suppress=performance.now()+250
+    continue
+   }
+   s.lastStudio=null
    if(isHand&&s.pressed!=='cradle'){
     if(!s.pinched&&s.span<.021){
      s.pinched=true
@@ -264,7 +314,8 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
    }
    if(!menu&&!hit&&!previewed&&!carrying.holding)previewed=tools.floor(r.ray)
   }
-  cradleLift()
+  if(!clay)cradleLift()
+  else cradle=null
   if(!previewed||carrying.holding)tools.floor(null)
  }
  return {slots,frame,reset(){cradle=null;for(const s of slots)cancel(s)}}
