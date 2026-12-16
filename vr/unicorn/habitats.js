@@ -1,25 +1,8 @@
 import * as T from 'three';
-import {V,C,TAU,rand,batch,add,Garden,halo,texture} from '../cretaceous/field.js';
+import {V,TAU,rand,batch,add,Garden,halo} from '../cretaceous/field.js';
 
-const {sin,cos,PI}=Math;
-export const islands=[V(0,0,-5),V(-8,3,-18),V(9,4,-24)];
-export const flight=new T.CatmullRomCurve3([V(-1,0,-4),V(2,3,-8),V(-4,5,-14),islands[1],
- V(-7,5,-24),V(3,6,-26),islands[2],V(12,6,-16),V(5,4,-9),V(-1,0,-4)]);
-flight.arcLengthDivisions=500;
-function bridgeY(a,b,u){
- const t=T.MathUtils.clamp((u-(a.y===0?.21:.14))/(a.y===0?.64:.72),0,1);
- return a.y+(b.y-a.y)*t+1.35*sin(PI*t);
-}
-export function landing(x,z,sky){
-
- if(sky){
-   for(const p of islands.slice(1))if(Math.hypot(x-p.x,z-p.z)<2.45)return p.y;
-   for(let i=0;i<2;i++){
-     const a=islands[i],b=islands[i+1],dx=b.x-a.x,dz=b.z-a.z;
-     const u=((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz);
-     if(u>0&&u<1&&Math.hypot(x-a.x-dx*u,z-a.z-dz*u)<.94)return bridgeY(a,b,u);
-   }
- }
+const {sin,cos}=Math;
+export function landing(x,z){
  return Math.hypot(x,(z+5)*1.2)<4.25?0:null;
 }
 function stoneBatch(group,rocks,poses){
@@ -27,59 +10,6 @@ function stoneBatch(group,rocks,poses){
  const m=parts[2]||parts[0],g=m.geometry;
  g.computeBoundingBox();const size=g.boundingBox.getSize(V());g.center();g.scale(2/size.x,2/size.y,2/size.z);
  batch(group,g,m.material,poses);
-}
-function bridges(group,rocks,grass){
- const stones=[];
- for(const p of islands.slice(1)){
-   for(let i=0;i<24;i++){
-     const a=i*2.4,r=2.44-i*.083,h=rand(1.1,1.5)+i*.066;
-     stones.push([p.x+sin(a)*r,p.y-h+.07,p.z+cos(a)*r,[1.17,h,1.21],a]);
-   }
-   const cap=add(group,new T.CylinderGeometry(2.85,3.24,.23,18),new T.MeshStandardMaterial({map:grass,color:0x9effa4}));
-   cap.position.copy(p);cap.position.y-=.114;
- }
- stoneBatch(group,rocks,stones);
- const ribbons=new Garden();
- for(let i=0;i<2;i++){
-   const a=islands[i],b=islands[i+1],side=V(b.z-a.z,0,a.x-b.x).normalize();
-   for(let j=0;j<7;j++)ribbons.grid(1,32,(v,u)=>{
-     const p=a.clone().lerp(b,u).addScaledVector(side,(j+v-3.5)*.282);
-     p.y=bridgeY(a,b,u)+.023;
-     return [p,new T.Color().setHSL((j+.15*v)/8,.98,.7)];
-   });
- }
- ribbons.build(group,false,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,opacity:.81}));
- const mist=halo([[0,.97],[.52,.64],[1,0]]);
- for(let i=0;i<27;i++){
-   const m=new T.Sprite(new T.SpriteMaterial({map:mist,color:i%2?0xffeafa:0xd5eaff,transparent:true,depthWrite:false}));
-   const p=islands[i%3];m.position.copy(p).add(V(rand(-5,5),rand(-2.5,-.6),rand(-3,3)));
-   m.scale.set(rand(5,11),rand(2,5),1);group.add(m);
- }
-}
-function gems(group,sky,gem){
- const bed=new Garden(),glow=[];
- for(let j=0;j<21;j++){
-   const a=TAU*j/21,x=sin(a)*6.4,z=-5+cos(a)*5.65;
-   if(cos(a)>.53||Math.abs(x)<1.85)continue;
-   const base=sky?islands[j%2+1].clone().add(V(2.47*sin(a),0,2.47*cos(a))):V(x,-.25,z);
-   for(let k=-3;k<=3;k++){
-     const h=rand(.61,sky?1.76:3.38),r=h*rand(.06,.14);
-     const c=C([0xc6a5ff,0x55edff,0x5141d4,0x989aff,0xff9bf5][(k+3+j)%5]);
-     const pos=(t)=>base.clone().add(V(k*.17+sin(a+1)*k*h*t*.16,h*t,k*.19+cos(a+1)*k*h*t*.16));
-     for(let f=0;f<6;f++)bed.grid(1,2,(s,t)=>{
-       const phi=(s+f)*TAU/6,rad=t===1?0:r;
-       return [pos(t===.5?.79:t).add(V(rad*cos(phi),0,rad*sin(phi))),c.clone().multiplyScalar(.21+t*(1.2+.58*sin(f*17)))];
-     });
-     if(k%2===0)glow.push(...pos(.91).toArray());
-   }
- }
- gem.colorSpace=T.SRGBColorSpace;
- const crystal=bed.build(group,false,new T.MeshStandardMaterial({map:gem,emissiveMap:gem,vertexColors:true,flatShading:true,side:T.DoubleSide,metalness:.13,roughness:.17,emissive:0x7766ac}));
- const uv=[];
- for(let i=0;i<bed.positions.length/3;i++)uv.push(i%2,Math.floor((i%6)/2)*.5);
- crystal.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
- const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(glow,3));
- group.add(new T.Points(geo,new T.PointsMaterial({map:halo([[0,.95],[.16,.4],[1,0]]),transparent:true,depthWrite:false,size:.98,color:0x82eaff,blending:T.AdditiveBlending})));
 }
 function falls(group,tree,rocks){
  const m=tree.scene.getObjectByProperty('isMesh',true),g=m.geometry;
@@ -119,9 +49,7 @@ function falls(group,tree,rocks){
  }
  return t=>material.uniforms.time.value=t;
 }
-export function habitat(group,place,tree,rocks,gem,grass){
- if(place==='sky')bridges(group,rocks,grass);
- if(place==='sky'||place==='grotto')gems(group,place==='sky',gem);
+export function habitat(group,place,tree,rocks){
  if(place==='grove')return falls(group,tree,rocks);
  return ()=>{};
 }

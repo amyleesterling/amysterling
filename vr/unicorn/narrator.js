@@ -1,4 +1,4 @@
-import {recording} from './dialogue.js?v=pearl7';
+import {recording} from './dialogue.js?v=silk8';
 
 // Captions work without audio. An opt-in reader shares the main sound
 // switch and context, and never requests a recording before a user gesture.

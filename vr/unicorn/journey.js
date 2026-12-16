@@ -1,17 +1,17 @@
 import * as T from 'three';
 import {V,shadow,group} from '../cretaceous/field.js';
 import {pegasus} from './pegasus.js?v=pearl7';
-import {raspberry} from './raspberry.js?v=pearl7';
+import {raspberry} from './raspberry.js?v=silk8';
 import {stride} from './gait.js?v=castle1';
 import {spell} from './magic.js?v=pearl7';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=garden4';
 import {procession} from './carriage.js?v=pearl7';
-import {lines} from './dialogue.js?v=pearl7';
+import {lines} from './dialogue.js?v=silk8';
 import {sightlines} from './sightlines.js';
 import {sites,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=opal5';
 import {orchard} from './gardens.js?v=pearl7';
 import {palace,palaceFloor,gardenPortal} from './palace.js?v=pearl7';
-import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=pearl7';
+import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=silk8';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 
@@ -81,7 +81,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   function wantCrew(){
     if(!crewLoad)crewLoad=Promise.all([
       pegasus(loader,'dawn'),pegasus(loader,'dusk'),
-      loader.loadAsync('assets/coach/seal.glb').catch(()=>null)
+      loader.loadAsync('assets/coach/seal.glb?v=silk8').catch(()=>null)
     ]).then(([dawn,dusk,seal])=>{
       if(!running){dispose(dawn.root);dispose(dusk.root);if(seal)dispose(seal.scene);return}
       const relief=seal?.scene.getObjectByProperty('isMesh',true)?.geometry;

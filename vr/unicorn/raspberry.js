@@ -26,7 +26,7 @@ const fits={
 };
 export async function raspberry(loader,id='sunberry',far=false,folder=far?'assets/far/':'assets/'){
  const [height,centerZ,poll,topY,lip,mid]=fits[id];
- const {scene:root}=await loader.loadAsync(folder+id+'.glb?v=castle1');
+ const {scene:root}=await loader.loadAsync(folder+id+'.glb?v='+(id==='lark'?'silk8':'castle1'));
  const mesh=root.getObjectByProperty('isSkinnedMesh',true);
  const bones=Object.fromEntries(mesh.skeleton.bones.map(b=>[b.name,b]));
  const {Neck:neck,Poll:head,Dock:tail,Tail:tip,Ribcage:ribs,Crest:mane}=bones;

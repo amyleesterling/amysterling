@@ -112,6 +112,27 @@ for(const id of ids){
  const rest=Array.from({length:position.count},(_,i)=>new T.Vector3().fromBufferAttribute(position,i));
  const posed=rest.map(()=>new T.Vector3());
  const tri=mesh.geometry.index.array;
+ if(id==='lark'){
+   // The four new patches use the extra strip on the right of the atlas.
+   // Their perimeter must stay attached through banking, stepping and flight.
+   const uv=mesh.geometry.attributes.uv,source=new Map(),joins=[];
+   for(let i=0;i<position.count;i++){
+     const key=rest[i].toArray().join();
+     if(uv.getX(i)<6/7)source.set(key,i);
+     else if(source.has(key))joins.push([source.get(key),i]);
+   }
+   assert.equal(joins.length,127,'wingless coat seams');
+   assert(rest.every(({x,y,z})=>!(z<-.012&&z>-.27&&y>.48&&Math.abs(x)>.134)),'folded feathers remain');
+   for(let frame=0;frame<240;frame++){
+     const u=frame/240,air=Math.sin(u*Math.PI)**2;
+     pony.update(12*u,{tuck:air,air,walk:1-air,cycle:5*u,turn:.34*Math.cos(11*u)});
+     track.updateMatrixWorld(true);
+     for(const [a,b] of joins){
+       mesh.getVertexPosition(a,posed[a]);mesh.getVertexPosition(b,posed[b]);
+       assert(posed[a].distanceTo(posed[b])<1e-6,'seam opened during flight');
+     }
+   }
+ }
  let worst=1;
  for(const state of [{graze:1},{tuck:1},{tuck:1,air:1},{nuzzle:1},{turn:.46,bow:1,pet:1},{walk:1,cycle:.23,run:1}]){
    pony.update(2,state);track.updateMatrixWorld(true);

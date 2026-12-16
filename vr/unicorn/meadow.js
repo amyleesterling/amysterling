@@ -1,26 +1,26 @@
-import {lines} from './dialogue.js?v=pearl7';
+import {lines} from './dialogue.js?v=silk8';
 import {sites} from './estate-plan.js?v=opal5';
 import {gardenMap} from './estate-map.js?v=opal5';
-import {stopLine} from './landmarks.js?v=pearl7';
+import {stopLine} from './landmarks.js?v=silk8';
 import {chart} from './chart.js?v=pearl7';
-import {prepareRegion,safeFloor} from './realms.js?v=pearl7';
-import {journey} from './journey.js?v=pearl7';
-import {journeyStart,shortcuts} from './processional.js?v=pearl7';
+import {prepareRegion,safeFloor} from './realms.js?v=silk8';
+import {journey} from './journey.js?v=silk8';
+import {journeyStart,shortcuts} from './processional.js?v=silk8';
 import {tours,routeFor,nextStop,album} from './tours.js?v=pearl7';
-import {visitors} from './visitors.js?v=pearl7';
-import {lawn,sightings} from './trails.js?v=pearl7';
+import {visitors} from './visitors.js?v=silk8';
+import {lawn,sightings} from './trails.js?v=silk8';
 import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=garden4';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=pearl7';
-import {herd} from './herd.js?v=pearl7';
+import {kingdom} from './kingdom.js?v=silk8';
+import {herd} from './herd.js?v=silk8';
 
-import {raspberry} from './raspberry.js?v=pearl7';
+import {raspberry} from './raspberry.js?v=silk8';
 import {offerVR} from '../enter.js';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=pearl7";
-import {habitat,flight,landing} from "./habitats.js?v=pearl7";
+import {chimes} from "./chimes.js?v=silk8";
+import {habitat,landing} from "./habitats.js?v=silk8";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
@@ -68,7 +68,7 @@ function fade(dt){
 }
 const loader=new GLTFLoader(),textures=new T.TextureLoader(),sound=chimes(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const atlas=$('#atlas'),names=Object.keys(places),keys=new Set(),pointers=new Map();
-const target=V(),look=V(),spot=V(),step=V(),forward=V(),head=V(),aimPoint=V(),focusPoint=V();
+const target=V(),look=V(),spot=V(),step=V(),head=V(),aimPoint=V(),focusPoint=V();
 const params=new URLSearchParams(location.search);
 const preview=params.get('preview')==='1';
 if(preview)document.head.insertAdjacentHTML('beforeend','<style>header,section,main,aside,#crossing{visibility:hidden!important}</style>');
@@ -126,7 +126,7 @@ function idle(){
  if(guest){message(guest.f.spec.name+' · '+guest.f.spec.trait+'.',Infinity);return}
  if(region&&!ride){
    const detail=region.sites.find(site=>Math.hypot(site.entry[0]-spot.x,site.entry[1]-spot.z)<4);
-   const prompt=place==='shore'&&f.id==='nereid'?'Dive to meet Ondine.':place==='lagoon'?'Try Swim along to explore the reef.':'Choose a stop on the map in Explore.';
+   const prompt=place==='shore'&&f.id==='nereid'?'Dive to meet Ondine.':place==='lagoon'?'Try Swim along to explore the reef.':place==='sky'?'Fly with Lark or follow the rainbow bridges.':'Choose a stop on the map in Explore.';
    message(walk?(detail?detail.title+'  ·  ':'')+'Tap the ground to move. Open Explore for the map.':f.spec.name+'  ·  '+prompt,Infinity);return;
  }
  if(sightings[place]&&!ride){
@@ -167,7 +167,7 @@ function homeXR(){
 function center(keepPosition=false){
  if(story){story.command('reset');return}
  showLandmark(null);guest=null;
- if(tour){current().shade.visible=true;tour=null}
+ if(tour){tour.stop?.();current().shade.visible=true;tour=null}
  yaw=0;pitch=.07;focus=-30;notice=0;paint=walk=ride=false;fly=-40;zoom=0;lens=1;
  $('#paint').setAttribute('aria-pressed',false);labels();if(keepPosition!==true)homeXR();
  if(!busy&&!preview&&location.search.includes('spot='))history.replaceState(null,'','?place='+place+(selected===2?'&friend=nereid':'')+(trail?'&trail='+trail.id:''));
@@ -257,7 +257,7 @@ async function visit(key,friend,path=null,marker){
    for(const tex of [day,moon,grass,reverse])if(tex)tex.colorSpace=T.SRGBColorSpace;
    const land=kingdom(next,day,moon||day,grass,key,low||xr(),reverse,!!buildRegion);
    const biome=buildRegion?.(next,{grass,low:low||xr(),sky:day,gem,tree,rocks,sound});
-   const extras=biome?.tick||habitat(next,key==='hollow'?'grove':key,tree,rocks,gem,grass);
+   const extras=biome?.tick||habitat(next,key==='hollow'?'grove':key,tree,rocks);
    const weather=props?range(next,key,props,low||xr()):null;
    const residents=herd(next,ponies,ids,sound,found,props);
    story?.stop();story=null;storyPanel=null;trail=path;encountered=false;
@@ -440,7 +440,12 @@ function localSound(action){
  if(action.hz)sound.sing(action.at.clone().lerp(target,.73),action.hz,action.notes,.216);
 }
 function doLandmark(){
- if(attraction&&!busy)localSound(region.perform(attraction.id,t));
+ if(!attraction||busy)return;
+ localSound(region.perform(attraction.id,t));
+ if(place==='sky'){
+   const id={berry:'cloudberry',petal:'sakurabloom'}[attraction.id];
+   if(id)guests.find(g=>g.f.id===id)?.act(attraction.id==='berry'?'greet':'pet',t);
+ }
 }
 function nextLandmark(){
  if(attraction)jumpToLandmark(region.sites[(region.sites.indexOf(attraction)+1)%region.sites.length]);
@@ -599,13 +604,12 @@ $('#dive').onclick=crossSea;
 $('#ride').onclick=()=>{
  if(ride){center();return}
  center();ride=true;pitch=.13;labels();idle();
- if(place==='sky')fly=t;
  if(wide(place)||region?.ride){
-   fly=t;tour=region?.ride?region.ride(current()):excursion(current());
+   fly=t;tour=region?.ride?region.ride(current(),t):excursion(current());
    current().flight=current().eating=current().cast=-40;
  }
 };
-const surface=(x,z)=>region?safeFloor(region,x,z):wide(place)?landAt(x,z):place==='meadow'?lawn(x,z):landing(x,z,place==='sky');
+const surface=(x,z)=>region?safeFloor(region,x,z):wide(place)?landAt(x,z):place==='meadow'?lawn(x,z):landing(x,z);
 function go(p){
  if(story)return;
  if(wide(place)&&inGate(p)){visit(otherSide(place));return}
@@ -874,7 +878,7 @@ function camera(dt,jump){
  if(eye.zoom!==lens){eye.zoom=lens;eye.updateProjectionMatrix()}
  if(walk){explore(dt);return}
  if(ride){
-   const a=f.yaw-yaw+(tour?.08:place==='sky'?.14:.51);
+   const a=f.yaw-yaw+(tour?.08:.51);
    const h=f.pony.height;
    aimPoint.copy(p);aimPoint.y+=.64*h;
    const d=(eye.aspect<.85?5.4:4.24)+(place==='sky'?1.32:0);
@@ -913,22 +917,13 @@ r.setAnimationLoop(()=>{
  else eye.getWorldPosition(target);
  pair.tick(t,dt,target,night,ride?selected:-1);
  if(tour){if(tour(t-fly,current()))center()}
- else if(ride&&place==='sky'){
-   const u=clamp((t-fly)/22,0,1),f=current();
-   flight.getPointAt(u,f.pivot.position);flight.getTangentAt(u,forward);
-   f.yaw=Math.atan2(forward.x,forward.z);f.pivot.rotation.set(-forward.y*.43,f.yaw,0,'YXZ');
-   const air=Math.min(1,u*14,(1-u)*14);
-   f.shade.visible=false;
-   f.pony.update(t,{walk:0,cycle:0,tuck:air,air,graze:0,bow:0,turn:0});
-   if(u>=1)center();
- }else if(place==='sky')current().shade.visible=true;
  if(!xr()){camera(dt,pair.flight(t,selected));eye.getWorldPosition(target)}
  for(const g of guests){
    g.update(t,dt,target,night);
    if((walk||xr())&&!busy&&!ride){
      const d=Math.hypot(g.f.pivot.position.x-target.x,g.f.pivot.position.z-target.z);
      if(guest===g&&d>6.1&&t-g.f.flight>2.75){guest=null;labels();idle()}
-     if(!guest&&d<3.75&&!g.met){discover(g)}
+     if(!guest&&!attraction&&d<3.75&&!g.met){discover(g)}
      if(d>6.1)g.met=false;
    }
  }

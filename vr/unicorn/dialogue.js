@@ -1,6 +1,6 @@
 // Captions are the source of truth for the optional recorded reading.
 // The short IDs are also the names of the individual, on-demand audio files.
-import {narrated} from './landmarks.js?v=pearl7';
+import {narrated} from './landmarks.js?v=silk8';
 import {tours} from './tours.js?v=pearl7';
 
 export const lines={

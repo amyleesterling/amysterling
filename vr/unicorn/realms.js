@@ -2,6 +2,7 @@
 // terrain sampler for walking, headset landings, the map and visiting friends.
 export async function prepareRegion(place,loader,textures){
  switch(place){
+  case 'sky':return (await import('./skyways.js?v=silk8')).skyways;
   case 'grotto':return (await import('./constellations.js?v=pearl7')).constellations;
   case 'lagoon':return (await import('./lagoon.js?v=pearl7')).lagoon;
   case 'shore':{

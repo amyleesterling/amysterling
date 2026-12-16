@@ -29,7 +29,7 @@ export const sightings={
    ['cloudberry',[[4.45,-18.6],[5.2,-21],[8,-20],[6.7,-18.9]]],
    ['sprout',[[-12,-5],[-14,-10],[-15,-4],[-12,-8]]]],
  sky:[
-   ['cloudberry',[[-8.5,-18],[-7,-18.3],[-8,-17.4]]],
+   ['cloudberry',[[-8.5,-18,-.52],[-7,-18.3],[-8,-17.4]]],
    ['sakurabloom',[[9.4,-24],[8,-24.4],[9.4,-23.2]]]]
 };
 const patches=[
@@ -41,8 +41,16 @@ export function forager(slot,spots=patches[slot]){
  const [x,z]=spots[0];
  const pos=V(x,0,z);
  let aim=0,rest=1.2+slot*1.9,yaw=slot?-1.13:.89,pace=0,turn=0;
- if(spots!==patches[slot]){yaw=x>0?-1.1:1.1;rest+=2}
+ if(spots!==patches[slot]){yaw=spots[0][2]??(x>0?-1.1:1.1);rest+=2}
  return {pos,get yaw(){return yaw},get resting(){return rest},
+   watch(dt,eye){
+     // Turn partway to meet a visitor. Let the neck finish the gesture.
+     const delta=wrap(Math.atan2(eye.x-pos.x,eye.z-pos.z)-yaw);
+     const remaining=Math.sign(delta)*Math.max(0,Math.abs(delta)-.64);
+     turn=T.MathUtils.damp(turn,T.MathUtils.clamp(1.57*remaining,-.68,.68),4,dt);
+     if(turn*remaining>0)yaw+=Math.sign(turn)*Math.min(Math.abs(remaining),Math.abs(turn)*dt);
+     pace=0;
+   },
    step(dt,speed,hurry,neighbor){
      if(rest>0&&!hurry){if(speed>0){rest-=dt;if(rest<=0)rest=-1}turn=pace=0;return 0}
      if(rest!==0){

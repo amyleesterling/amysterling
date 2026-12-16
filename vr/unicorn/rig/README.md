@@ -95,3 +95,16 @@ node rig/check-pegasi.mjs
 ```
 
 With the site running and Playwright installed, set VALE_URL to the local /vr/unicorn/ URL and run `node rig/check-coach.cjs`. This loads both flight skins, samples the gap at the wingtips on departure and arrival and checks the wheel motion, moving door and camera path. Run `node rig/check-journey.cjs` for voice, simulated headset and navigation checks. The coach itself is built from [parametric surfaces](../opal-coach.js). Rebuild the door carving separately using `node tools/herald.mjs` with glTF Transform core and meshoptimizer available.
+## Lark over the islands
+
+Lark has no wings. The original file also had two folded wings welded under the mane and along the hips. [The refit](lark.py) removes both, fills the four joins with a weighted skin and extends the three texture maps without shrinking the old UV islands. The new wings on the carriage horses are independent of Lark.
+
+```sh
+git show 0835e3131f:vr/unicorn/assets/lark.glb > /tmp/folded.glb
+python3 rig/lark.py /tmp/folded.glb assets/lark.glb
+node rig/check-motion.mjs
+node rig/check-ribbon.mjs
+node rig/check-soar.mjs
+```
+
+Run these from vr/unicorn. Rebuild the coach seal with `node tools/herald.mjs` if Lark’s shape changes. The skin test checks all 127 joins while walking and in flight. The route test measures the camera path from five grazing positions, in two aspect ratios.

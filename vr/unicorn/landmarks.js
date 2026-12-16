@@ -1,6 +1,15 @@
 // Each site can be walked to, visited from the map or entered with a link.
 // These are the guide's spoken lines as well as the visible captions.
 export const stops={
+ sky:{
+   berry:['Shake the branches','Those petals tickle Cloudberry’s nose. Achoo!'],
+   petal:['Call the petals','Cherry Blossom loves a pink snowstorm.'],
+   mill:['Spin the petals','A little puff of wind will turn the whole flower.'],
+   springs:['Lift the water','Can you make the water jump over a cloud?'],
+   carousel:['Take a spin','Round and round go the little balloons.'],
+   rose:['Open the rose','A rose as big as a house! Let’s peek inside.'],
+   kites:['Fly the kites','See if you can make the butterflies loop the loop.']
+ },
  shore:{
    pools:['Meet Pepper','Can you make Pepper click her claws?'],
    beacon:['Flash the beacon','The boats are coming home. Can you light the way?'],

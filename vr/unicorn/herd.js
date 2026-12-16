@@ -1,10 +1,10 @@
-import {forager} from './trails.js?v=pearl7';
+import {forager} from './trails.js?v=silk8';
 import {stride} from './gait.js?v=castle1';
 import {treat} from './treats.js?v=opal5';
 import {crown} from './crown.js?v=castle1';
 import * as T from 'three';
 import {V,shadow,TAU,halo} from '../cretaceous/field.js';
-import {cloud} from './kingdom.js?v=pearl7';
+import {cloud} from './kingdom.js?v=silk8';
 
 const {sin,cos,PI}=Math,{smoothstep:s,clamp,damp}=T.MathUtils;
 const pulse=(x,a,b,c,d)=>s(x,a,b)-s(x,c,d);
@@ -143,7 +143,8 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      prev.copy(pivot.position);
      const buddy=friends[1-i];
      if(!meet&&!f.hidden&&!(t-f.reveal<2.8)&&!scripted){
-       f.route.step(dt,speed,moving||race>.1||j<2.55,buddy&&!buddy.hidden?buddy.route.pos:null);
+       if(near&&!still&&j>=2.55)f.route.watch(dt,target);
+       else f.route.step(dt,speed,moving||race>.1||j<2.55,buddy&&!buddy.hidden?buddy.route.pos:null);
      }
      pivot.position.copy(here);
      let yaw=f.route.yaw;
