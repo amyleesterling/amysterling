@@ -16,7 +16,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      const T=await import('three'),{GLTFLoader}=await import('../cretaceous/assets/GLTFLoader.js');
      const {journey}=await import('./journey.js');
      const {dockOrigin,seatedEye,coachAt}=await import('./processional.js');
-     const {sites,nextSite}=await import('./estate-plan.js');
+     const {sites,nextSite,wayposts}=await import('./estate-plan.js');
      const {arches}=await import('./palace.js');
      const {chimes}=await import('./chimes.js'),{narrator}=await import('./narrator.js');
      const {lines,recording}=await import('./dialogue.js');
@@ -106,6 +106,25 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
          test(arch===i,'arch or label did not select trail '+i);
        }
      }
+     let plaques=0;
+     for(const [index,[x,z,,front,back]] of wayposts.entries()){
+       const face=scene.getObjectByName('Garden waypost '+(index+1));
+       test(face,'missing waypost '+index);
+       for(const [i,id] of [...front,...back].entries()){
+         // The real XR selection path, looking straight at either side.
+         face.parent.visible=true;
+         const side=i<3?1:-1;
+         const from=face.localToWorld(V(0,2.17-.461*(i%3),side*3));
+         const dir=V(0,0,-side).transformDirection(face.matrixWorld);
+         const ray=new T.Raycaster(from,dir);
+         const hit=story.signTarget(ray);
+         test(hit?.stop===id&&Math.abs(hit.distance-2.931)<.001,'sign ray '+[x,z,i]);
+         story.select(ray);frame();
+         test(page.site===id&&story.phase==='garden','wrong turn from sign '+[x,z,i]);
+         test(head.quaternion.angleTo(desired)<1e-5,'waypost turned head');
+         plaques++;
+       }
+     }
      for(const [index,site] of sites.entries()){
        test(story.jumpTo(index),'cannot reach '+site.title);
        frame();
@@ -163,7 +182,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      active=true;story.onXR();frame();
      test(!page.tour&&page.site===6&&head.quaternion.angleTo(desired)<1e-5,'XR should land in the maze');
      story.stop();
-     return {recordings:Object.keys(lines).length,sites:sites.length,arches:arches.length,flightSeconds:19.2};
+     return {plaques,recordings:Object.keys(lines).length,sites:sites.length,arches:arches.length,flightSeconds:19.2};
    });
    assert.deepEqual(errors,[]);console.log('Audio, simulated head, walking and ray checks passed',result);
  }finally{await browser.close()}

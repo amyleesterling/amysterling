@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {sprayBed,sprayTexture} from './garden-sprays.js?v=lily18';
+import {sprayBed,sprayTexture} from './garden-sprays.js?v=paths20';
 import {V,TAU,Garden,texture,group,batch} from '../cretaceous/field.js';
-import {gardenRandom,gardenHeight,waterline,sites,atSite,paths,pathDistance,inEstate} from './estate-plan.js?v=lily18';
+import {onGardenWalk,byWaypost,gardenRandom,gardenHeight,waterline,sites,atSite,paths,pathDistance,inEstate} from './estate-plan.js?v=paths20';
 
 const {cos,sin,PI,abs,sqrt,hypot,floor,pow,min,max}=Math;
 const sets=[
@@ -219,6 +219,10 @@ export function meadowBeds(root,low,layout){
       if(pathDistance(px,pz)<2.55||Math.abs(px-x)<2.57)continue;
       grow(px,pz,r(.58,1.18),sin(a*9)>.06?k:3);
     }
+  }
+  for(let i=plants.length-1;i>=0;i--){
+    const [x,,z,h]=plants[i];
+    if(onGardenWalk(x,z,Math.max(.32,h*.46))||byWaypost(x,z,.18))plants.splice(i,1);
   }
   const borders=layout(root,plants,low);
   const draw=bouquets(root,plants,low);

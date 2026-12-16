@@ -2,7 +2,7 @@ import * as T from 'three';
 import {shoal} from './koi.js?v=fish19';
 import {V,TAU,Garden,batch,group,add,halo} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl,bloom,teal,rose,repeat} from './ornaments.js?v=opal5';
-import {lakes,gardenRandom} from './estate-plan.js?v=lily18';
+import {lakes,gardenRandom} from './estate-plan.js?v=paths20';
 
 const {sin,cos,PI,abs,hypot}=Math;
 const {smoothstep:s}=T.MathUtils;

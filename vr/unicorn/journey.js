@@ -4,16 +4,16 @@ import {pegasus} from './pegasus.js?v=swan13';
 import {raspberry} from './raspberry.js?v=swan13';
 import {stride} from './gait.js?v=swan13';
 import {spell} from './magic.js?v=pearl7';
-import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=garden4';
-import {procession} from './carriage.js?v=lily18';
+import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=paths20';
+import {procession} from './carriage.js?v=paths20';
 import {lines} from './dialogue.js?v=fish19';
 import {sightlines} from './sightlines.js';
-import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=lily18';
-import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=lily18';
-import {swallowtail} from './swallowtail.js?v=lily18';
-import {orchard} from './gardens.js?v=lily18';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=fish19';
-import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=fish19';
+import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=paths20';
+import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=paths20';
+import {swallowtail} from './swallowtail.js?v=paths20';
+import {orchard} from './gardens.js?v=paths20';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=paths20';
+import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=paths20';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 
@@ -391,6 +391,31 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     rayHit.y=altitude+y;
     return rayHit;
   }
+  // A controller resting over a post should meet the same surface as a
+  // tap. Distant activities and the portals can be visible through gaps.
+  function gardenTarget(ray,signOnly=false){
+    if(phase!=='garden'||flight||pending)return null;
+    const post=castle.postHit(ray);
+    if(!post&&signOnly)return null;
+    let detail;
+    if(where===0)detail=ray.intersectObjects(castle.targets,false)[0];
+    else if(where>0){
+      const visible=node=>{
+        for(let n=node;n;n=n.parent)if(!n.visible)return false;
+        return true;
+      };
+      const nearby=castle.features.filter(o=>o.userData.estate===where&&visible(o));
+      detail=ray.intersectObjects(nearby,false)[0];
+    }
+    const near=post&&(!detail||post.distance<detail.distance)?post:detail;
+    if(!near||near.distance>=(where===0?20:25)||signOnly&&near!==post)return null;
+    if(where!==0||near===post){
+      const path=ground(ray.ray);
+      if(path&&near.distance>path.distanceTo(ray.ray.origin)-.05)return null;
+    }
+    return near;
+  }
+  function signTarget(ray){return gardenTarget(ray,true)}
   function select(ray){
     if(pending||flight)return;
     if(hostessGroup.visible&&ray.intersectObjects(host.meshes,false).length){
@@ -399,21 +424,10 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(phase==='coach'&&ray.intersectObject(car,true).length){primary();return}
     if(phase==='doors'&&open<.12&&ray.intersectObjects(castle.doors,true).length){primary();return}
     if(phase==='garden'){
-      // Use the first visible surface so a wish cannot select the arch
-      // behind the crystal. Each plaque shares its portal's destination.
-      if(where>0){
-        const visible=node=>{
-          for(let n=node;n;n=n.parent)if(!n.visible)return false;
-          return true;
-        };
-        const nearby=castle.features.filter(o=>o.userData.estate===where&&visible(o));
-        const detail=ray.intersectObjects(nearby,false)[0],walkable=ground(ray.ray);
-        if(detail&&detail.distance<25&&(!walkable||detail.distance<ray.ray.origin.distanceTo(walkable)-.05)){
-          playGarden();return;
-        }
-      }
-      const hit=where===0&&ray.intersectObjects(castle.targets,false)[0];
-      if(hit&&hit.distance<20){
+      const hit=gardenTarget(ray);
+      if(hit){
+        if(hit.stop!==undefined){jumpTo(hit.stop);return}
+        if(where>0){playGarden();return}
         const route=hit.object.userData.route;
         if(route===undefined)command('extra');else guide(route);
         return;
@@ -526,7 +540,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   return {
     environment:assets.sky,fog,jumpTo,
     get location(){return phase==='garden'?{x:visitor.x,z:visitor.z+routeLength,where:flight?calls[wingStop(flight.time)].site:where}:null},
-    frame,command,select,ground,go,cancelTravel,
+    frame,command,select,signTarget,ground,go,cancelTravel,
     get phase(){return phase},
     get interactive(){return !flight&&stations.includes(phase)},
     get canTurn(){return !sections[phase].duration||phase==='flight'},

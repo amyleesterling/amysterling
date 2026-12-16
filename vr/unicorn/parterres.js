@@ -2,8 +2,8 @@
 // to the landscape texture as well, so its pattern survives a long view.
 import * as T from 'three';
 import {V,Garden,C,texture,TAU} from '../cretaceous/field.js';
-import {gardenHeight,gardenRandom} from './estate-plan.js?v=lily18';
-import {leafTile} from './estate-plants.js?v=lily18';
+import {gardenHeight,gardenRandom} from './estate-plan.js?v=paths20';
+import {leafTile} from './estate-plants.js?v=paths20';
 const {sin,cos,floor,PI,max}=Math;
 const plots=[
   // Centre, outer radius, number of scallops, rotation, flower colour.

@@ -2,7 +2,7 @@ import * as T from 'three';
 import {Inlay} from './ornaments.js?v=opal5';
 import {Bed,softPetals} from './hollow-botany.js?v=nectar1';
 import {V,C,PI,TAU,sin,cos,abs,lerp,seed} from './wildrose-plan.js?v=falls11';
-import {rose} from './wildrose-woods.js?v=falls11';
+import {rose} from './wildrose-woods.js?v=paths20';
 
 const walnut=0x64372a,spruce=0x16706b,oak=0xae6942,flax=0xf3cf91;
 const stone=0x9c9181,copper=0x8d4827,brass=0xf2ae49,tile=0x277d80,slate=0x394152;

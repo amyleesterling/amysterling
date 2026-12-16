@@ -1,11 +1,11 @@
 import * as T from 'three';
 import {V,TAU,group,add,texture,halo,batch} from '../cretaceous/field.js';
 import {Inlay,pendant,repeat,gold,champagne,pearl,teal,lake,rose,iris} from './ornaments.js?v=opal5';
-import {driftingPetals,butterflies} from './gardens.js?v=lily18';
-import {sites,gardenRandom,hedgerows} from './estate-plan.js?v=lily18';
+import {driftingPetals,butterflies} from './gardens.js?v=paths20';
+import {sites,gardenRandom,hedgerows} from './estate-plan.js?v=paths20';
 import {magicArch} from './wonders.js?v=opal5';
-import {garlands} from './rosettes.js?v=lily18';
-import {bouquets,leafTile} from './estate-plants.js?v=lily18';
+import {garlands} from './rosettes.js?v=paths20';
+import {bouquets,leafTile} from './estate-plants.js?v=paths20';
 
 const {PI,cos,sin,hypot,abs,min,max}=Math;
 const {smoothstep:s}=T.MathUtils;

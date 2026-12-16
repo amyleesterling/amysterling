@@ -2,7 +2,7 @@
 // orchard and portal with Aurora Fjord. The western river feeds three
 // ponds. All four new stone bridges use this same deck for XR and walking.
 import * as T from 'three';
-import {hill,landAt} from './ranges.js?v=cloud13c';
+import {hill,landAt} from './ranges.js?v=paths20';
 
 export const {PI,sin,cos,hypot,sqrt,atan2,abs,max,min,pow,round}=Math;
 export const {smoothstep:s,lerp,clamp}=T.MathUtils;

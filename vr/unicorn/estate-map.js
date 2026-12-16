@@ -1,4 +1,4 @@
-import {sites,promenade,lakes,paths,plantings,hedgerows,gardenRandom,estate} from './estate-plan.js?v=lily18';
+import {sites,promenade,lakes,paths,gardenWalks,plantings,hedgerows,gardenRandom,estate} from './estate-plan.js?v=paths20';
 
 // A painter's view of the terrain, north up. One map unit is one metre.
 // Buttons are real DOM controls so the drawing has a keyboard equivalent.
@@ -34,7 +34,7 @@ function paint(){
   c.lineCap='round';c.lineJoin='round';
   for(const [ink,w] of [['#69905f',6.56],['#d8b879',5.62],['#fff6d1',4.25]]){
     c.strokeStyle=ink;c.lineWidth=w;
-    for(const path of paths){
+    for(const path of [...paths,...gardenWalks]){
       c.beginPath();c.moveTo(...path[0]);for(const p of path)c.lineTo(...p);c.stroke();
     }
   }

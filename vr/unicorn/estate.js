@@ -1,14 +1,15 @@
 import * as T from 'three';
 import {V,add,group,texture,TAU} from '../cretaceous/field.js';
-import {estate,sites,paths,plantings,hedgerows,gardenRandom,pillars,
-  gardenSurface,waterline,inEstate} from './estate-plan.js?v=lily18';
-import {blossomTrees} from './sakura.js?v=garden4';
-import {groves,meadowBeds} from './estate-plants.js?v=lily18';
-import {waterGardens} from './estate-water.js?v=fish19';
-import {parterres,coverMap} from './parterres.js?v=lily18';
-import {peacockBorder} from './peacock-border.js?v=lily18';
+import {directions} from './wayfinding.js?v=paths20';
+import {wayposts,estate,sites,paths,plantings,hedgerows,gardenRandom,pillars,
+  gardenSurface,waterline,inEstate} from './estate-plan.js?v=paths20';
+import {blossomTrees} from './sakura.js?v=paths20';
+import {groves,meadowBeds} from './estate-plants.js?v=paths20';
+import {waterGardens} from './estate-water.js?v=paths20';
+import {parterres,coverMap} from './parterres.js?v=paths20';
+import {peacockBorder} from './peacock-border.js?v=paths20';
 import {peafowl} from './garden-peafowl.js?v=peacock15';
-import {landmarks} from './estate-features.js?v=lily18';
+import {landmarks} from './estate-features.js?v=paths20';
 
 const {hypot,sin,cos,abs,PI,max}=Math;
 const {smoothstep:s}=T.MathUtils;
@@ -37,6 +38,7 @@ function landscapeMap(low){
       c.strokeStyle='#ff00ff';c.lineWidth=.23;c.stroke();
     }
     c.globalCompositeOperation='lighter';
+    for(const [x,z,yaw] of wayposts)shade(x-.36,z-.55,1.46,.55,-yaw,.69);
     function shade(x,z,w,h,a,intensity){
       c.save();c.translate(x,z);c.rotate(a);c.scale(w,h);
       const g=c.createRadialGradient(0,0,0,0,0,1);
@@ -183,10 +185,11 @@ export function estateGardens(parent,assets,low){
   const stops=landmarks(root,assets,low);
   const birds=peafowl(root,low,10),border=peacockBorder(root,low);
   const local=V();
-  return {root,targets:[...stops.targets,...water.targets,...birds.targets],update(t,eye,camera,moment){
+  const signs=directions(root,low);
+  return {root,postHit:signs.hit,targets:[...stops.targets,...water.targets,...birds.targets],update(t,eye,camera,moment){
     root.visible=eye.z < -24;
     if(!root.visible)return;
-    local.copy(eye);terrain(eye);cliffs(eye);
+    local.copy(eye);terrain(eye);cliffs(eye);signs.update(local);
     cherries(t,local,camera);
     cypresses(t,local,camera);
     beds.draw(t,local,camera);

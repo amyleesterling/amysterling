@@ -92,6 +92,39 @@ function curve(points){
 }
 export const paths=lines.map(curve);
 
+// Pedestrian routes through the two gaps between the three magic portals.
+// They divide behind the blossom trees and join the three main avenues.
+export const gardenWalks=[-1,1].flatMap(side=>[
+  [[2.57,-55.02],[3.51,-57.54],[3.81,-60.85],[3.71,-63.84],[2.74,-67.2],[.31,-73.4]],
+  [[3.6,-62.2],[5.47,-63.83],[8,-64.52],[14,-64.35],[18,-63.62],[21.58,-61.32]]
+].map(p=>curve(p.map(([x,z])=>[side*x,z]))));
+export function onGardenWalk(x,z,margin=0){
+  if(z> -53||z< -76||abs(x)>24)return false;
+  for(const path of gardenWalks)for(let j=1;j<path.length;j++){
+    const [a,b]=path[j-1],dx=path[j][0]-a,dz=path[j][1]-b;
+    const u=min(1,max(0,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));
+    if((x-a-u*dx)**2+(z-b-u*dz)**2<(1.018+margin)**2)return true;
+  }
+  return false;
+}
+
+// Metres from the dock, facing angle in radians, and three map destinations.
+// Each face has its own directions. The backs point the way home.
+export const wayposts=[
+  [-5.53,-66.96, .4,[1,3,4],[1,0,2]],
+  [ 5.53,-66.96,-.4,[2,5,4],[2,0,1]],
+  [ 3.98,-105.48,-.34,[1,4,2],[2,0,1]],
+  [-84.32,-126.1,.58,[3,6,1],[1,0,4]],
+  [80.97,-133.55,-.41,[5,10,2],[2,0,4]],
+  [-4.38,-146.44,.38,[3,4,5],[1,0,2]],
+  [-4.27,-194.44,.44,[6,7,8],[5,4,3]],
+  [-82.81,-196.47,.37,[6,7,9],[3,1,0]],
+  [85.2,-197.32,.28,[8,7,9],[10,5,0]],
+  [-4.55,-226.04,.49,[6,7,8],[3,4,5]],
+  [ 4.04,-273.56,-.37,[7,9,8],[8,7,6]],
+  [-4.27,-308.88,.39,[6,9,8],[7,4,0]]
+];
+
 // Spatial buckets keep the cost of foot placement independent of the
 // number of trees, posts and pavilions elsewhere on the estate.
 const cell=(x,z)=>floor(x/8)*128+floor(z/8);
@@ -155,6 +188,16 @@ for(let j=0;j<1920;j++){
   const tree=rng()>.62?'cypress':'cherry';
   plant(x,z,rng(4.1,9.55),tree,Math.floor(rng(0,3)));
 }
+// Lift the crowns where the rolling land rises into the edge of a canopy.
+// Finish the layout first to keep all the same tree positions and colours.
+for(const tree of plantings){
+  const [x,,z,h,,kind]=tree;
+  if(kind==='cherry'&&h<6.9){
+    const d=pathDistance(x,z);
+    if(d<5.1)tree[3]=max(h,d<3.7?6.9:5.96);
+    if(d<3.7)tree[4]+=.491; // Open the bend at the end of Rose Walk.
+  }
+}
 export const hedgerows=[];
 function hedge(x,z,w,d){hedgerows.push([x-86,z-249,w,d])}
 // Entrances face north and south. Incomplete concentric rooms connect
@@ -190,8 +233,18 @@ for(let i=0;i<7;i++){
   const a=(i-3)*.491,x=87+4.7*sin(a),z=-165+1.43-4.81*cos(a);
   index(trunks,x,z,1,[x,0,z,3]);
 }
+const postsAt=new Map();
+for(const item of wayposts)index(postsAt,item[0],item[1],2,item);
+export function byWaypost(x,z,margin=0){
+  const local=postsAt.get(cell(x,z));if(!local)return false;
+  for(const [cx,cz,yaw] of local){
+    const u=(x-cx)*cos(yaw)-(z-cz)*sin(yaw),v=(x-cx)*sin(yaw)+(z-cz)*cos(yaw);
+    if(abs(u)<1.51+margin&&abs(v)<.398+margin)return true;
+  }
+  return false;
+}
 export function walkGarden(x,z){
-  if(!inEstate(x,z,1.45)||nearby(x,z))return null;
+  if(!inEstate(x,z,1.45)||nearby(x,z)||byWaypost(x,z))return null;
   const bridge=bridgeAt(x,z);
   if(!bridge&&waterline(x,z)<1.045)return null;
   if(abs(z+249)<18&&abs(x+86)<18){
@@ -206,7 +259,7 @@ export function walkGarden(x,z){
 export const gateZ=-18,exitZ=-36,fountainZ=-51;
 export const arches=[[-9,-55,.64],[0,-61,0],[9,-55,-.64]];
 export const hedges=[[-8.7,-39.7,4.6],[8.7,-39.7,4.7],[-12.1,-48.7,4.14],[12.1,-48.7,4.35],
-  [-6,-60,3.95],[6,-60,3.95],[-12.8,-56.3,4.05],[12.8,-56.3,4.3]];
+  [-6.8,-59.8,5.36,4.025],[6.8,-59.8,5.36,3.043],[-12.8,-56.3,4.05],[12.8,-56.3,4.3]];
 export const gardenPortal=(x,z)=>arches.findIndex(([a,b])=>hypot(x-a,z-b)<1.55);
 
 // Metres relative to the carriage stop. The palace and fountain are level.

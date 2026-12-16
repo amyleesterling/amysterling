@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {gardenFlight,wingStop,calls,wingspan} from '../butterfly-route.js';
-import {sites,plantings,gardenSurface,walkGarden} from '../estate-plan.js';
+import {sites,plantings,wayposts,gardenHeight,gardenSurface,walkGarden} from '../estate-plan.js';
 
 const {max,min,hypot,abs,PI}=Math;
 let speed=0,path=0,angular=0,samples=0,clearance=200,treeAt=0,nearest=100;
@@ -22,6 +22,9 @@ for(const aspect of [9/20,1,16/9]){
     }
     for(const [a,c,r,height] of [[0,-162,10.5,17.6],[0,-238,6.55,12.4],[-86,-249,3,5],[0,-51,3.4,6.4],[103,-173,3.54,3.2]]){
       nearest=min(nearest,max(y-height,hypot(x-a,z-c)-r));
+    }
+    for(const [a,c] of wayposts){
+      if(abs(x-a)<6&&abs(z-c)<6)nearest=min(nearest,max(y-gardenHeight(a,c)-2.92,hypot(x-a,z-c)-1.39));
     }
     if(abs(x+87)<2&&abs(z+165)<21)assert(y>2.7);
     last=f;samples++;

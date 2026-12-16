@@ -169,6 +169,10 @@ function flowers(tips,level,variant){
       const normal=V().crossVectors(right,up);
       const centre=at.clone().addScaledVector(right,(r()-.5)*.42*width);
       centre.y+=(r()-.54)*.38*height;
+      // Flower sprays grow above the lowest twigs. Keep their full width
+      // even on the avenues, with the single blossoms hanging underneath.
+      const rise=Math.abs(cos(b))*height*.5+Math.abs(sin(b))*width*.017;
+      centre.y=max(centre.y,.415+rise);
       const hue=.38+.51*(centre.y-.39)+.27*r()+.12*normal.y;
       const radial=V(centre.x,.39+centre.y*.23,centre.z).normalize();
       if(normal.y<0)normal.multiplyScalar(-1);

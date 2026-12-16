@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {V,TAU,add,batch,Garden,halo,texture} from '../cretaceous/field.js';
-import {blossomTrees} from './sakura.js?v=garden4';
+import {blossomTrees} from './sakura.js?v=paths20';
 import {softGrass} from './boughs.js?v=garden4';
-import {bouquets} from './estate-plants.js?v=lily18';
+import {bouquets} from './estate-plants.js?v=paths20';
 
 const {sin,cos,PI,hypot,abs}=Math,{smoothstep:s}=T.MathUtils;
 export function dice(seed){

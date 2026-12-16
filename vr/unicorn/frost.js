@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {rideViews,V,C,s,height,floor,clear,trees,birches,routes,sites,fjordRide} from './frost-plan.js?v=cloud13c';
-import {lanterns} from './frost-lanterns.js?v=cloud13c';
-import {lights} from './frost-lights.js?v=cloud13c';
-import {forest} from './frost-powder.js?v=cloud13c';
-import {keep} from './frost-keep.js?v=cloud13c';
-import {skating} from './frost-skating.js?v=cloud13c';
-import {seals} from './frost-seals.js?v=cloud13c';
-import {palace} from './frost-palace.js?v=cloud13c';
+import {rideViews,V,C,s,height,floor,clear,trees,birches,routes,sites,fjordRide} from './frost-plan.js?v=paths20';
+import {lanterns} from './frost-lanterns.js?v=paths20';
+import {lights} from './frost-lights.js?v=paths20';
+import {forest} from './frost-powder.js?v=paths20';
+import {keep} from './frost-keep.js?v=paths20';
+import {skating} from './frost-skating.js?v=paths20';
+import {seals} from './frost-seals.js?v=paths20';
+import {palace} from './frost-palace.js?v=paths20';
 
 const music=[
   [440,[1,1.25,1.5,2,2.5]],

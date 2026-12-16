@@ -1,17 +1,18 @@
 import * as T from 'three';
-import {estateGardens} from './estate.js?v=fish19';
-import {gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPortal} from './estate-plan.js?v=lily18';
+import {estateGardens} from './estate.js?v=paths20';
+import {branchWalks} from './wayfinding.js?v=paths20';
+import {onGardenWalk,gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPortal} from './estate-plan.js?v=paths20';
 export {palaceFloor,gardenPortal,arches};
 import {sightlines} from './sightlines.js';
-import {terraces} from './terraces.js?v=lily18';
+import {terraces} from './terraces.js?v=paths20';
 import {bells} from './palace-magic.js?v=opal5';
-import {gateGarden} from './palace-roses.js?v=lily18';
-import {fountain} from './fountain.js?v=fish19';
-import {courtLight,candlelight} from './sunlight.js?v=opal5';
+import {gateGarden} from './palace-roses.js?v=paths20';
+import {fountain} from './fountain.js?v=paths20';
+import {courtLight,candlelight} from './sunlight.js?v=paths20';
 import {tours} from './tours.js?v=peacock15';
 import {V,TAU,group,add,texture,batch,halo} from '../cretaceous/field.js';
 import {Inlay,bloom,pendant,gold,champagne,pearl,rose,teal,lake,repeat} from './ornaments.js?v=opal5';
-import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens.js?v=lily18';
+import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens.js?v=paths20';
 
 const {sin,cos,abs,hypot,sqrt,PI}=Math;
 const peach=0xf5c2bb,blush=0xe492a2,biscuit=0xfad5a5,shadow=0x9d5970,opal=0xf5f1ff,
@@ -352,6 +353,7 @@ function garden(root,assets,low){
   deck.userData.pavement=true;deck.map.repeat.set(6,6);
   const round=add(root,new T.RingGeometry(2.24,4.982,64),deck);round.rotation.x=-PI/2;round.position.set(0,.005,fountainZ);
   const plots=[],lilacs=[],b=new Inlay(low),rnd=dice(37);
+  branchWalks(root,b,deck);
   b.turn('stone',peach,0,-.43,fountainZ,[[.12,-12],[4.2,-8],[10.1,-5.91],[14.55,-1.31],[14.87,0],[0,.02]],52);
   b.ring('gilt',gold,0,-.412,fountainZ,14.96,.147,[PI/2,0,0],null,72);
   const tiles=[];
@@ -379,8 +381,14 @@ function garden(root,assets,low){
     plots.push([x,-.026,z,rnd(.14,.634)]);
     if(i%23===1&&r>7)lilacs.push([x,0,z,rnd(.82,1.38),a]);
   }
-  const turf=wildflowers(root,plots,low),beds=roses(root,lilacs,low);
-  const breeze=trees(root,assets.tree,hedges.map(([x,z,h])=>[x,-.096,z,h,rnd(0,TAU)]),low);
+  const inBed=([x,,z,h])=>!onGardenWalk(x,z,h*.68);
+  const turf=wildflowers(root,plots.filter(inBed),low),beds=roses(root,lilacs.filter(inBed),low);
+  // Taller branches face the footpaths. Keep the original seed sequence
+  // for the flower beds and glimmers beside the arches.
+  const breeze=trees(root,assets.tree,hedges.map(([x,z,h,facing])=>{
+    const yaw=rnd(0,TAU);
+    return [x,-.096,z,h,facing??yaw];
+  }),low);
   const portals=[],glimmers=[];
   for(const [index,[x,z,yaw]] of arches.entries()){
     const arch=group(root,x,0,z);
@@ -490,5 +498,5 @@ export function palace(parent,assets,low){
     if(court.visible)gardens.update(t,wish,local,camera);
     doors.forEach((o,j)=>o.rotation.y=-sides[j]*open*PI*.487);
   }
-  return {update,targets:gardens.targets,features:estate.targets,doors};
+  return {update,targets:gardens.targets,features:estate.targets,postHit:estate.postHit,doors};
 }

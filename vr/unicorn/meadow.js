@@ -1,19 +1,19 @@
 import {lines} from './dialogue.js?v=fish19';
-import {sites,promenade} from './estate-plan.js?v=lily18';
-import {gardenMap} from './estate-map.js?v=fish19';
+import {sites,promenade} from './estate-plan.js?v=paths20';
+import {gardenMap} from './estate-map.js?v=paths20';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pearl7';
 import {routesFor,outing} from './outings.js?v=glade17';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=lily18';
-import {journeyStart,shortcuts} from './processional.js?v=fish19';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=paths20';
+import {journeyStart,shortcuts} from './processional.js?v=paths20';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
-import {visitors} from './visitors.js?v=lily18';
+import {visitors} from './visitors.js?v=paths20';
 import {sightings} from './trails.js?v=canter14';
-import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=cloud13c';
+import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=paths20';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=cloud13c';
-import {herd} from './herd.js?v=lily18';
+import {kingdom} from './kingdom.js?v=paths20';
+import {herd} from './herd.js?v=paths20';
 
 import {raspberry} from './raspberry.js?v=swan13';
 import {offerVR} from '../enter.js';
@@ -375,7 +375,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=fish19');
+   const {journey}=await import('./journey.js?v=paths20');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -926,8 +926,10 @@ function gestures(dt){
  for(const {c,line,ring} of controllers){
    ring.visible=false;if(!c.visible)continue;
    aimControl(c);
-   const panel=ray.intersectObject(board)[0],p=panel||bookPage?null:ground(ray.ray);
-   line.scale.z=panel?.distance||(p?p.distanceTo(ray.ray.origin):1.7);
+   const panel=ray.intersectObject(board)[0];
+   const sign=panel||bookPage?null:story?.signTarget(ray);
+   const p=panel||bookPage||sign?null:ground(ray.ray);
+   line.scale.z=panel?.distance||sign?.distance||(p?p.distanceTo(ray.ray.origin):1.7);
    if(p){ring.visible=true;ring.position.copy(p);ring.position.y+=.045}
    if(held.has(c))mark(ray.ray.at(.55,point));
  }

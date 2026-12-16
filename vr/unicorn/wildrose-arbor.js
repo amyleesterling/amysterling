@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {Inlay} from './ornaments.js?v=opal5';
 import {Bed,plots,softPetals} from './hollow-botany.js?v=nectar1';
-import {rose} from './wildrose-woods.js?v=falls11';
+import {rose} from './wildrose-woods.js?v=paths20';
 import {V,C,TAU,PI,sin,cos,abs,hypot,lerp,s,seed,arborPosts,ground} from './wildrose-plan.js?v=falls11';
 
 const heartwood=C(0x4b2a22),branch=C(0x996239),fern=C(0x2c7348),bud=C(0x94bb47);

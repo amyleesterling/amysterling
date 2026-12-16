@@ -1,6 +1,7 @@
 // Measure accessible land in square metres and verify that each destination
 // is reachable on foot from the castle. Use the runtime collision function.
-import {palaceFloor,sites,promenade,nextSite,arches,walkGarden,lakes,plantings,atSite,bridgeAt} from '../estate-plan.js';
+import {palaceFloor,sites,promenade,nextSite,arches,walkGarden,lakes,plantings,atSite,bridgeAt,
+  gardenWalks,gardenPortal,onGardenWalk,wayposts} from '../estate-plan.js';
 import assert from 'node:assert/strict';
 
 const unit=.25,cols=328/unit,rows=323/unit;
@@ -41,6 +42,34 @@ for(const [i,{entry:[x,z],title}] of sites.entries()){
   assert.equal(atSite(x,z),i);
 }
 for(const [x,z] of arches)assert.equal(map[index(x,z)],2,'arch cut off');
+// Keep an unbroken two-metre walk clear of the portal triggers, from
+// fountain to avenue. Sample both verges as well as the centre line.
+for(const path of gardenWalks){
+  for(let i=1;i<path.length;i++){
+    const [a,b]=path[i-1],dx=path[i][0]-a,dz=path[i][1]-b,length=Math.hypot(dx,dz);
+    for(let step=0;step<=length+.085;step+=.085){
+      const t=Math.min(step/length,1);
+      for(const side of [-1,0,1]){
+        const x=a+t*dx+side*dz/length,z=b+t*dz-side*dx/length;
+        assert(onGardenWalk(x,z),'verge outside walk');
+        assert.notEqual(palaceFloor(x,z,1),null,'blocked walk '+[x,z]);
+        assert.equal(gardenPortal(x,z),-1,'portal on walk');
+        if(!side)assert.equal(map[index(x,z)],2,'broken link');
+      }
+    }
+  }
+}
+const labels=new Set();
+for(const [x,z,yaw,front,back] of wayposts){
+  assert.equal(palaceFloor(x,z,1),null,'solid post');
+  for(const [i,menu] of [front,back].entries()){
+    assert.equal(new Set(menu).size,3);
+    const d=i?-3:3;
+    assert.equal(map[index(x+d*Math.sin(yaw),z+d*Math.cos(yaw))],2,'unreachable sign '+[x,z,i]);
+    for(const id of menu){assert(sites[id]);labels.add(id)}
+  }
+}
+assert.equal(labels.size,sites.length,'missing sign');
 for(const [x,z] of lakes)assert.equal(walkGarden(x+7,z),null,'deep water');
 assert(bridgeAt(-87,-165));assert.equal(map[index(-87,-165)],2,'lake crossing');
 assert(bridgeAt(86,-245));assert.equal(map[index(86,-245)],2,'lantern pier');
