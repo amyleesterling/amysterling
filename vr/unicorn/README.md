@@ -2,7 +2,9 @@
 
 [Play](https://amysterling.org/vr/unicorn/) · [Embedded collection](https://amysterling.org/vr/?world=unicorn) · [Shared VR guide and Meshy workflow](../README.md)
 
-[![Raspberry Mango and Coco together in the meadow](vale-preview.jpg)](https://amysterling.org/vr/unicorn/?place=meadow)
+[![Maribel by the lake, waiting to invite you to the kingdom](vale-preview.jpg)](https://amysterling.org/vr/unicorn/)
+
+[Meet Maribel](https://amysterling.org/vr/unicorn/) · [Go to the royal garden](https://amysterling.org/vr/unicorn/?place=garden) · [Take the Butterfly tour](https://amysterling.org/vr/unicorn/?place=garden&garden=flight) · [Meet the seventeen residents](#seventeen-residents-across-nine-realms)
 
 ## The royal journey
 
@@ -10,7 +12,11 @@ Princess Maribel greets you by the water. Tap her for a rainbow. Her [Golden Blo
 
 [Call the carriage](https://amysterling.org/vr/unicorn/) and meet [Dawn and Dusk](https://amysterling.org/vr/unicorn/?place=coach). **Climb aboard** and choose **Take off**. Use **Pause** or **Skip flight** at any time. **Outside view** in the browser follows the team over the lake and through the clouds. Use **Read aloud** to hear the guide. The captions and sound controls work separately. The spoken lines are local synthetic recordings made with Kokoro.
 
-The carriage has [a pearl shell](opal-coach.js), crystal lanterns, a hinged door and retracting stairs. The carved seal on the door is [Lark](tools/herald.mjs) in mid-leap. The two Pegasi have their own [flight rigs](rig/pegasus-flight.js) and the bows follow their tail bones. Lark herself has her original silhouette on [Ribbon Isles](https://amysterling.org/vr/unicorn/?friend=lark).
+The carriage has [a pearl shell](opal-coach.js), crystal lanterns, a hinged door and retracting stairs. The carved seal on the door is [Lark](tools/herald.mjs) in mid-leap. The two Pegasi have their own [flight rigs](rig/pegasus-flight.js) and the bows follow their tail bones. Lark is a wingless unicorn on [Ribbon Isles](https://amysterling.org/vr/unicorn/?friend=lark).
+
+| The royal carriage | Over the lake | Landing at the castle |
+| --- | --- | --- |
+| [![Dawn and Dusk walk up with the pearl coach](pearl-coach.webp)](https://amysterling.org/vr/unicorn/?place=coach) | [![The team flies through the clouds](dawn-and-dusk.webp)](https://amysterling.org/vr/unicorn/?place=seated) | [![The glass towers and sky dock through the carriage window](sky-dock.webp)](https://amysterling.org/vr/unicorn/?place=arrived) |
 
 Step down at the [sky dock](https://amysterling.org/vr/unicorn/?place=dock), follow your guide and open the double doors. Ring the bells in the [hall](https://amysterling.org/vr/unicorn/?place=castle). In the [royal garden](https://amysterling.org/vr/unicorn/?place=garden), make a wish at the fountain or choose an arch.
 
@@ -18,11 +24,13 @@ Step down at the [sky dock](https://amysterling.org/vr/unicorn/?place=dock), fol
 
 Start the [Butterfly tour](https://amysterling.org/vr/unicorn/?place=garden&garden=flight) at the fountain for a 1.32 km aerial loop over eleven garden landmarks and sixteen patterned flower beds. **Next view** takes you straight to the next stop. **Land here** puts you on the ground with that stop’s activity. With reduced motion, the views stay still. Entering VR during the tour lands you at the current stop and leaves your head in control. Run `node rig/check-butterfly.mjs` for route checks.
 
-Use **Garden map** at the fountain or **Explore → Garden map** anywhere. Pick a number or a name to travel, tap the ground to step forward, or walk with WASD or the arrow keys. Hold Shift for a faster walk. Press M in the garden for the map. In VR, use **Garden** on the travel sign. The fountain still opens the three guided trails.
+Use **Garden map** at the fountain or **Explore → Garden map** anywhere. You can start the **Butterfly tour** right from this map. Pick a number or a name to travel, tap the ground to step forward, or walk with WASD or the arrow keys. Hold Shift for a faster walk. Press M in the garden for the map. In VR, use **Garden** on the travel sign. The fountain still opens the three guided trails.
 
 Follow [Rose Walk](https://amysterling.org/vr/unicorn/?place=garden&garden=roses) into a shower of petals, watch spring snow fall in the [orchard](https://amysterling.org/vr/unicorn/?place=garden&garden=cherries), and whistle to the koi on the bridge over [Water Lily Lake](https://amysterling.org/vr/unicorn/?place=garden&garden=lilies). Wake the butterflies in the [glasshouse](https://amysterling.org/vr/unicorn/?place=garden&garden=glass) and listen to seven flower bells in [Bluebell Wood](https://amysterling.org/vr/unicorn/?place=garden&garden=bells). Just beyond the bells, take the side path to [Peacock Glade](https://amysterling.org/vr/unicorn/?place=garden&garden=peacock). Tap **Fan the feathers** or the peacock himself. Listen for the chicks answering him as they hop after their mother.
 
 Farther north, follow the lights through the [Lavender Maze](https://amysterling.org/vr/unicorn/?place=garden&garden=maze), play a waltz on the [Music Lawn](https://amysterling.org/vr/unicorn/?place=garden&garden=music), and float a lantern on [Starlight Pool](https://amysterling.org/vr/unicorn/?place=garden&garden=stars). The last path runs to [Cloud Lookout](https://amysterling.org/vr/unicorn/?place=garden&garden=clouds). Make a double rainbow and follow the path back, or choose **To the fountain**.
+
+At [Water Lily Lake](https://amysterling.org/vr/unicorn/?place=garden&garden=lilies), look over the bridge rail. **Call the koi** brings the fish closer. [Four coat patterns](koi.js) distinguish the schools as they follow the shifting current. Try to find the golden one before they swim away. Maribel has a different reply to each of the ten garden activities beyond the fountain.
 
 [The plan](estate-plan.js) sets the terrain, paths, landmarks, collision boundaries and map. Run `node rig/check-garden.mjs` to flood-fill the accessible area from the palace exit at 25 cm intervals. The castle hall, deep water and solid obstacles are excluded. The original court in `67569f5` had about 559 m². The expanded garden has about 73,637 m² of connected walking space, about 132 times the size of the original. Run `node rig/check-peafowl.mjs` to check the walking rigs, fan span and feet at both levels of detail. `node rig/check-peacock-border.mjs` samples moving stems alongside the path and checks that both adults and the chicks stay in view. [The cherry trees](sakura.js) use the Cretaceous garden’s bark texture. Curved petals, flower beds and butterfly wings are built here in 3D.
 
@@ -148,7 +156,9 @@ Drag to orbit, pinch or scroll to zoom. Tap the ground to stand there, then drag
 
 ## Assets and accounting
 
-The rig revision used 90 additional Meshy credits. The [first Coco study](https://github.com/amyleesterling/the-animal-game/actions/runs/49576354143) cost 30 and is archived. The [matched character pair](https://github.com/amyleesterling/the-animal-game/actions/runs/49577156347) cost 60. See the [animation-style references](https://github.com/amyleesterling/the-animal-game/tree/63648158f280e4db85f99e45ef4d0c2001478afe/references). Total for the three expansions is 540 credits. The Blender source archive is Cloudberry-Vale-Character-Rigs.zip. It contains the previous 12 armatures, the animated GLBs and the three new source models.
+The royal journey used 30 Meshy credits for [Maribel](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938). Dawn, Dusk and Ondine were built here from existing horse anatomy, with new geometry, materials, skeletons and motion. The coach, gardens, extra landscapes and their inhabitants used no additional Meshy jobs.
+
+The earlier rig revision used 90 additional Meshy credits. The [first Coco study](https://github.com/amyleesterling/the-animal-game/actions/runs/49576354143) cost 30 and is archived. The [matched character pair](https://github.com/amyleesterling/the-animal-game/actions/runs/49577156347) cost 60. See the [animation-style references](https://github.com/amyleesterling/the-animal-game/tree/63648158f280e4db85f99e45ef4d0c2001478afe/references). The three earlier expansions cost 540 credits in total. The Blender source archive is Cloudberry-Vale-Character-Rigs.zip. It contains the previous 12 armatures, the animated GLBs and the three new source models.
 
 
 The project’s M10 precedent used Meshy 7.5 for shape and Meshy 7 for textures. The first six original generated references went through the same GitHub environment using 2K PBR and a 58,000 triangle target per model. Each successful log recorded 30 credits, 180 total for the first expansion. Another nine successful jobs cost 270 credits for the court and fjord, bringing these two expansions to 450 credits. This excludes Coco and Raspberry Mango. The nine masters and turnarounds are archived together as Cloudberry-Vale-Royal-Originals.zip. No API key belongs in this project. Preserve the outputs before the 90-day Actions expiry on March 15, 2027. Use the assets under the owner’s Meshy terms.
@@ -168,6 +178,8 @@ Most of the first-generation unicorn runtime files embed WebP at 1536 px for alb
 ## Verification and next work
 
 Serve the repository root with `python3 -m http.server 8000`. Open [the local scene](http://localhost:8000/vr/unicorn/). The optional [smoke test](smoke.cjs) needs Playwright and Chromium. Run `node vr/unicorn/smoke.cjs` from an environment with those installed. The static site needs no build.
+
+For the live rigs, start with `node rig/check-motion.mjs`, `node rig/check-pegasi.mjs` and `node rig/check-ondine.mjs` from this directory. `node rig/check-koi.mjs` checks both levels of detail, the swimming paths and clearances under the lily pads. `node rig/check-lens.mjs` covers slopes, the hive and the sightline when two friends nuzzle. `node rig/check-score.mjs` checks the waltz and celesta synthesis. The [recovery tests](rig/check-recovery.cjs) deliberately interrupt downloads and switch destinations to check the last map choice and the disposal of decoded artwork.
 
 Desktop Chromium and emulated touch checks cover all nine stops, the family meeting, food, spells, lighting, zoom, riding and flight. A separate Chromium run checked the crown, a full trail ride, crossing the arch, terrain heights, pinch zoom and rotating from the court in portrait to the fjord in landscape. The path was sampled from twelve starting angles. Controller and hand events were simulated. Lower detail reduces foliage, pixel ratio and shadow work on small or coarse-pointer devices. One resident group and up to two visitors animate. Measure actual Quest frame timing, memory, controller and hand accuracy, and comfort before raising budgets. On real phones check hot reloads, rotation, audio and tab resume. Inspect hoof sliding at turns, collisions during social encounters, blink alignment, and folded wing transitions. Inspect branch occlusion when orbiting on a trail ride. Check foot placement on steep slopes and step through the palace and garden from both directions.
 
