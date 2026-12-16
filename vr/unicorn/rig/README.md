@@ -11,7 +11,7 @@ node rig/check.mjs
 node rig/check-motion.mjs
 ```
 
-The first checks the shipped assets and joint paths. The second loads all sixteen detailed skins through the game’s loader, omitting images and materials in memory. It checks the live weights, positions of skinned sole vertices during walking, galloping and turns, support during a fast pivot, a paused frame and each animal’s rest gestures. It also checks the coach pair in flight when those files are present.
+The first checks the shipped assets and joint paths. The second loads all seventeen detailed skins through the game’s loader, omitting images and materials in memory. It checks the live weights, positions of skinned sole vertices during walking, galloping and turns, support during a fast pivot, a paused frame and each animal’s rest gestures. It also checks the coach pair in flight when those files are present.
 
 The stretch check measures triangle edges in six poses. It ignores edges shorter than 0.003 times standing height and flags any remaining edge that exceeds 2.5 times its rest length. This catches abrupt weighting errors. Inspect the face, hair, limb bends and coat seams in motion as well.
 
@@ -33,6 +33,19 @@ This renders the nine habitats’ residents, checks treats and leaps, and exerci
 ### Asset preparation
 
 Set `VALE` to the absolute path of the repository’s `vr/unicorn` directory. Work in a separate staging directory.
+
+### Maribel
+
+Download the maribel artifact from [the Golden Blossom run](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938) into models/maribel. Copy compress.mjs into a clean staging directory with the dependencies below. The main coat is retained at 2048 px. The shoulder and face transforms in pose.py use separate frames so her head can turn freely while walking. The flower follows the head. Her gaze, eyelids and jaw use the surface of the original model.
+
+```sh
+node compress.mjs maribel
+python3 "$VALE/rig/pose.py" maribel
+python3 "$VALE/rig/bind.py" maribel
+node "$VALE/rig/animate.mjs"
+```
+
+Inspect animated/maribel.glb from both sides, then check the runtime expressions in the invitation and at the garden.
 
 ### Sprinkles and Soft models
 

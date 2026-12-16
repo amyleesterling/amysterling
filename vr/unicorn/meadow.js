@@ -1,26 +1,26 @@
-import {lines} from './dialogue.js';
-import {journey} from './journey.js?v=ribbon2';
-import {journeyStart,shortcuts} from './processional.js';
+import {lines} from './dialogue.js?v=blossom3';
+import {journey} from './journey.js?v=blossom3';
+import {journeyStart,shortcuts} from './processional.js?v=blossom3';
 import {tours,routeFor,nextStop,album} from './tours.js?v=castle1';
-import {visitors} from './visitors.js?v=ribbon2';
+import {visitors} from './visitors.js?v=blossom3';
 import {lawn,sightings} from './trails.js?v=ribbon2';
 import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=castle1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {kingdom} from './kingdom.js?v=ribbon2';
-import {herd} from './herd.js?v=ribbon2';
+import {herd} from './herd.js?v=blossom3';
 
-import {raspberry} from './raspberry.js?v=castle1';
+import {raspberry} from './raspberry.js?v=blossom3';
 import {offerVR} from '../enter.js';
 
 import {places,friends} from "./atlas.js?v=castle1";
-import {chimes} from "./chimes.js?v=castle1";
+import {chimes} from "./chimes.js?v=blossom3";
 import {habitat,flight,landing} from "./habitats.js";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
 const $=s=>document.querySelector(s),canvas=$('canvas'),scene=new T.Scene();
-const r=new T.WebGLRenderer({canvas,antialias:!low});
+const r=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 r.shadowMap.enabled=!low;r.shadowMap.type=T.PCFSoftShadowMap;
 r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.18;
 const eye=new T.PerspectiveCamera(55,1,.035,400),observer=new T.Group();
@@ -29,7 +29,12 @@ const {clamp,damp}=T.MathUtils;
 let focus=-30,notice=0,yaw=0,pitch=.07,paint=false,drag,t=0,night=0,dark=false;
 function resize(){
  if(r.xr.isPresenting)return;
- r.setPixelRatio(Math.min(devicePixelRatio,low?1.22:1.5));r.setSize(innerWidth,innerHeight);
+ // Retain the detail in eyes, blossoms and narrow carriage trim on HiDPI
+ // screens. Keep a ceiling on drawing-buffer memory for large displays.
+ const budget=low?3_500_000:9_000_000;
+ const density=Math.sqrt(budget/Math.max(1,innerWidth*innerHeight));
+ r.setPixelRatio(Math.min(devicePixelRatio,low?2.3:2.5,Math.max(1,density)));
+ r.setSize(innerWidth,innerHeight);
  eye.aspect=innerWidth/innerHeight;eye.fov=eye.aspect<.82?64:45;eye.updateProjectionMatrix();
 }
 resize();addEventListener('resize',resize);
@@ -297,7 +302,7 @@ async function visitStory(phase){
    travelNotice();await story.go(phase);sound.quiet(document.hidden);return;
  }
  busy=true;sound.quiet(true);
- travelNotice(phase==='welcome'?'Finding Princess Sprinkles…':'Travelling to the kingdom…');
+ travelNotice(phase==='welcome'?'Finding Princess Maribel…':'Travelling to the kingdom…');
  const next=new T.Group();
  let intro;
  try{

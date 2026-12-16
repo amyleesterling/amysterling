@@ -83,9 +83,9 @@ for(const id of ids){
    }
    assert(peak>.025&&contacts>50,id+' incomplete steps');
  }
- // Sprinkles makes a brisk half-turn before each leg of the guided walk.
+ // Maribel makes a brisk half-turn before each leg of the guided walk.
  // Test a low render rate, including a held frame as if the trip paused.
- if(id==='sprinkles'){
+ if(id==='maribel'){
    const onFloor=feet.map(()=>false);
    for(let frame=0;frame<16;frame++){
      const cycle=frame/5;

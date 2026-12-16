@@ -2,6 +2,7 @@
 // hoof clearance and breathing rate. The last column staggers gestures,
 // including between visiting and resident pairs.
 const profiles={
+ maribel:     [1.02,1.06,1.67,3.75],
  sprinkles:   [.93,1.10,1.77,1.25], mallow:    [1.05,1.05,2.21,3.13],
  solstice:    [.82,.91,1.38,3.48],  pip:       [1.11,1.14,2.15,.49],
  briar:       [.88,.92,1.61,2.13],  thistle:   [1.0,1.01,2.38,4.16],
@@ -27,6 +28,9 @@ function idle(id,t){
  const slow=pulse(x,.15,1.1,2.43,3.62);
  let nod=0,look=0,tilt=0,paw=0,close=0,swish=0;
  switch(id){
+   case 'maribel': // A listening tilt, one little step and an invitation to follow.
+     tilt=-.125*first+.06*second;nod=-.068*first+.078*second;
+     look=.095*second;swish=first;paw=.56*pulse(x,1.87,2.23,2.55,3.09);break;
    case 'sprinkles': // Mind the duck. Tip the crown and make a little curtsy.
      tilt=.16*first;nod=.18*second; paw=-.86*pulse(x,1.49,1.87,2.1,2.56);break;
    case 'mallow': // Two giggling shakes.

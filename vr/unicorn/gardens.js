@@ -158,6 +158,6 @@ export function orchard(root,{tree,grass},low){
   }
   roses(root,shrubs,low);const breeze=wildflowers(root,patches,low);
   const petals=driftingPetals(root,low?94:182,8,V(0,0,-1.5));
-  const flutter=butterflies(root,3,V(2.98,1.11,-3.66));
+  const flutter=butterflies(root,4,V(5.43,1.16,-5.57),1.32);
   return t=>{petals(t);flutter(t);wind(t);breeze(t)};
 }

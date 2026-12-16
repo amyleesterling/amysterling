@@ -1,49 +1,25 @@
 import * as T from 'three';
 import {V,shadow,group} from '../cretaceous/field.js';
-import {raspberry} from './raspberry.js?v=castle1';
+import {raspberry} from './raspberry.js?v=blossom3';
 import {stride} from './gait.js?v=castle1';
-import {Inlay,champagne,pearl} from './ornaments.js';
-import {spell} from './magic.js?v=ribbon2';
-import {friends} from './atlas.js?v=castle1';
+import {spell} from './magic.js?v=blossom3';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js';
 import {procession} from './carriage.js';
-import {lines} from './dialogue.js';
+import {lines} from './dialogue.js?v=blossom3';
 import {sightlines} from './sightlines.js';
-import {orchard} from './gardens.js';
-import {palace,palaceFloor,gardenPortal} from './palace.js';
-import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js';
+import {orchard} from './gardens.js?v=blossom3';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=blossom3';
+import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=blossom3';
 
-const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,PI,abs}=Math;
+const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 
-function regent(pony){
-  const ring=new Inlay(),p=V(.007,.094,.137);
-  for(let j=0;j<8;j++){
-    const a=j*PI/4,x=p.x+.059*sin(a),z=p.z+.059*cos(a);
-    ring.bead('enamel',pearl,x,p.y,z,.012);
-    ring.strand('gilt',champagne,.006,t=>V(p.x+.059*sin(a+PI/4*t),p.y+.027*sin(t*PI),p.z+.059*cos(a+PI/4*t)),12);
-  }
-  ring.bead('enamel',0x41d5ee,p.x,p.y,p.z+.058,.018,.024,.012);
-  ring.finish(pony.head,false);
-  const coat=pony.meshes[0].material,program=coat.onBeforeCompile;
-  coat.customProgramCacheKey=()=>'vale-regent';
-  coat.onBeforeCompile=shader=>{
-    program(shader);
-    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
-      #include <map_fragment>
-      vec3 eyePos=(vSculpt-vec3(sign(vSculpt.x)*63.,750.,254.))/vec3(34.,24.,36.);
-      float iris=(1.-smoothstep(.86,1.28,length(eyePos)))*smoothstep(.006,.048,diffuseColor.r-diffuseColor.b);
-      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.r*vec3(.041,.83,1.87),iris);
-    `);
-  };
-}
 function hostess(parent,pony,sound){
   const pivot=group(parent);
   pivot.add(pony.root);
-  regent(pony);
-  const magic=spell(parent,'sprinkles',friends.sprinkles);
+  const magic=spell(parent,'maribel',{tint:0xffc649});
   const shade=shadow(parent,0,.01,0,1.54,2.55,.75);
   const feet=pony.meshes[0].skeleton.bones.filter(b=>b.name.endsWith('_Hoof')).map(bone=>({
-    bone,patch:shadow(parent,0,.012,0,.47,.47,.8)
+    bone,patch:shadow(parent,0,.012,0,.39,.46,.58)
   }));
   let cycle=0,cast=-40,wave=-40;
   const mouth=V(),here=V();
@@ -64,7 +40,7 @@ function hostess(parent,pony,sound){
     cycle+=step/(pony.height*stride(run));
     pivot.position.copy(p);pivot.rotation.y=heading;
     const yaw=Math.atan2(eye.x-p.x,eye.z-p.z)-heading;
-    const turn=clamp(Math.atan2(sin(yaw),cos(yaw)),-.44,.44)*(1-walk);
+    const turn=clamp(Math.atan2(sin(yaw),cos(yaw)),-.51,.51)*(1-walk);
     const pat=s(t-cast,0,.42)*(1-s(t-cast,1.11,1.98));
     const bow=Math.max(s(t-wave,0,.62)*(1-s(t-wave,.92,1.83)),phase==='welcome'?.74*s(age,0,.68)*(1-s(age,.84,1.5)):0);
     pony.update(t,{walk:Math.max(walk,Math.min(1,speed/.34)),cycle,turn,run,track:pivot,rest:step?0:age,bow,pet:pat});
@@ -76,7 +52,7 @@ function hostess(parent,pony,sound){
     for(const {bone,patch} of feet){
       bone.getWorldPosition(here);
       patch.position.copy(here);patch.position.y=floor+.006;
-      patch.material.opacity=.84*(1-s(here.y-p.y,.078,.232));
+      patch.material.opacity=.54*(1-s(here.y-p.y,.078,.232));
     }
   }
   return {update,greet,meshes:pony.meshes,pivot};
@@ -87,7 +63,7 @@ function hostess(parent,pony,sound){
 export async function journey(root,{loader,textures,sound,eye,observer,xr,low,reduced,keys,dispose,
     present,choose,guide,progress,preview,prizes=[],reward=-1}){
   const [pony,assets]=await Promise.all([
-    raspberry(loader,'sprinkles'),loadScenery(loader,textures)
+    raspberry(loader,'maribel'),loadScenery(loader,textures)
   ]);
   const hostessGroup=group(root),host=hostess(hostessGroup,pony,sound);
   const lawn=group(root),meadow=orchard(lawn,assets,low),sky=horizon(root,assets,low);
@@ -138,7 +114,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     return {phase,title:section.title,
       text:failure?'The path didn’t load. We can try again.':waiting?(pending==='entrance'?'Calling Lark and Prism…':'Finding the castle…'):line,
       primary:failure?'Try again':waiting?'':garden&&trailSign>=0?'Take this trail':instant?'Arrive instantly':returning?'Enter the hall':section.action||'',
-      extra:pending?'':instant?'Play flight':flying&&!xr()?(outside?'Inside view':'Outside view'):board?'Pet Sprinkles':hall?'Ring the bells':garden?'Make a wish':'',
+      extra:pending?'':instant?'Play flight':flying&&!xr()?(outside?'Inside view':'Outside view'):board?'Pet Maribel':hall?'Ring the bells':garden?'Make a wish':'',
       skip:waiting?'':moving?(flying?'Skip flight':'Skip ahead'):!atPalace(phase)?'Go to castle':'',
       pause:moving&&!waiting,paused,free};
   }
@@ -294,7 +270,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     else if(phase==='welcome')p.set(2.79,1.51,.21);
     else if(!atPalace(phase)){
       // Change the origin once on accepting the invitation, leaving the
-      // head free to look from Sprinkles to the approaching team.
+      // head free to look from Maribel to the approaching team.
       p.set(7.26,1.51,-8.6);observer.rotation.y=2.34;
     }
     else{

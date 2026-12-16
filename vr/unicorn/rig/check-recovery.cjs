@@ -21,7 +21,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    });
    const $=s=>p.locator(s),click=s=>$(s).click(),ready=s=>$(s+':visible').waitFor();
    const page=stage=>p.waitForFunction(k=>document.body.dataset.stage===k,stage);
-   missing.add('sprinkles.glb');
+   missing.add('maribel.glb');
    await p.goto(base);await ready('#retry');
    assert(!await $('#stay').isVisible());
    missing.clear();missing.add('coach/lark.glb');

@@ -5,6 +5,7 @@ import * as T from 'three';
 // height. Then follow the lash tilt, two depth gradients and the depth gate.
 // The gate keeps a lock of hair in front of a closing eye unchanged.
 const orbits={
+ maribel: [0xffdeeb,[-70,758,251,44,32,.18,.08,.24,23],[60,759,253,42,32,.18,.08,.24,23]],
  sprinkles: [0xf7d4dc,[-63,750,254,41,27,.1,.31,.24,22],[62,750,254,41,27,.1,.16,.33,22]],
  mallow: [0xbf7855,[-197,767,578,35,24,-.15,-.14,.29,17],[-17,768,554,33,24,-.16,-.15,.05,22]],
  solstice: [0x474358,[-46,876,476,16,11,.22,-.37,.28,15],[37,876,476,15,10,.18,-.24,.1,16]],
@@ -33,11 +34,57 @@ function project(side,[x,y,z,rx,ry,tilt,du,dv,depth]){
  return projector.transpose().multiply(new T.Matrix4().makeTranslation(-x,-y,-z));
 }
 
+// The two eyes in the portrait look over one shoulder. Give the guide a
+// shared gaze in the new, forward-facing pose. The iris sits on the original
+// curved surface, inside the lash and tear duct on each side.
+const maribelEyes=`
+ {
+   vec3 qL=(uLeft*vec4(vSculpt,1.)).xyz;
+   vec3 qR=(uRight*vec4(vSculpt,1.)).xyz;
+   bool first=dot(qL,qL)<dot(qR,qR);
+   vec3 q=first?qL:qR;
+   if(dot(q,q)<1.88){
+     vec3 dye=diffuseColor.rgb;
+     // A free curl passes through the lid projection from the front.
+     float hair=max(smoothstep(.06,.14,min(dye.b,dye.r)-dye.g),
+                 max(smoothstep(93.,98.,vSculpt.x),1.-smoothstep(-113.,-108.,vSculpt.x)));
+     lidSurface=1.-hair;
+     vec2 st=q.xy*vec2(first?44.:42.,32.);
+     float h=st.x*(first?.0271:.0312);
+     float arch=first?16.-18.*(h-.15)*(h-.15):18.-19.*(h-.19)*(h-.19);
+     float rim=first?-22.+7.*h*h+3.*h:-18.5+4.*h*h+2.*h;
+     float aperture=smoothstep(-1.8,.4,min(arch-st.y,st.y-rim))*
+         (1.-smoothstep(.966,1.07,abs(h)))*(1.-smoothstep(.68,.97,abs(q.z)));
+     vec2 p=(st-vec2(first?4.2:5.9,first?1.:3.1))/vec2(first?22.1:21.6,23.);
+     float radius=length(p);
+     float spoke=.05*sin(68.*atan(p.y,p.x)+13.*radius)+.09*cos(37.*atan(p.y,p.x)-7.*radius);
+     vec3 blue=mix(vec3(.007,.071,.26),vec3(.026,.71,.99),.51-.72*p.y+spoke);
+     vec3 color=mix(blue,vec3(.006,.026,.09),smoothstep(.81,.99,radius));
+     color=mix(color,vec3(.004,.008,.026),1.-smoothstep(.64,.689,length(p-vec2(.02,.07))));
+     color=mix(color,vec3(.96,.966,1.)*(.985-.24*smoothstep(.47,1.,p.y)),smoothstep(.966,1.03,radius));
+     vec2 c=vec2(first?1.:-1.,1.)*p;
+     float gleam=1.-smoothstep(.136,.177,length(c-vec2(.347,.427)));
+     gleam+=1.-smoothstep(.045,.076,length(c-vec2(-.314,-.474)));
+     color*=.57+.43*smoothstep(0.,12.,arch-st.y);
+     color=mix(color,vec3(1.26,1.29,1.36),gleam);
+     // Cover the painted inward pupil under the right upper lash.
+     if(!first&&st.x>1.){
+       float old=smoothstep(1.,5.,st.x)*smoothstep(.81,.95,1.-max(0.,q.z-.77))*
+           (1.-smoothstep(26.,31.,st.y))*smoothstep(13.,21.,st.y)*(1.-smoothstep(28.,35.,st.x));
+       dye=mix(dye,vec3(.014,.008,.024),old*lidSurface);
+     }
+     diffuseColor.rgb=mix(dye,color,aperture*lidSurface);
+     normal=normalize(mix(normal,normalize(vLidNormal),.42*aperture*lidSurface));
+     roughnessFactor=mix(roughnessFactor,.31,aperture*lidSurface);
+   }
+ }
+`;
+
 // The lids move across the painted eye in the coat material. No vertex
 // displacement, duplicate face, transparent shell or additional draw call.
 export function eyelids(material,id){
  const [coat,left,right]=orbits[id],blink={value:0};
- material.customProgramCacheKey=()=> 'vale-lids-v1';
+ material.customProgramCacheKey=()=>id==='maribel'?'vale-hostess-v2':'vale-lids-v1';
  material.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,{
      uClose:blink,uLid:{value:new T.Color(coat)},
@@ -51,14 +98,14 @@ export function eyelids(material,id){
      #include <skinnormal_vertex>
      vSculpt=position*1000.;
      vLidNormal=vec3(0.);
-     if(uClose>.001){
+     if(uClose>.001${id==='maribel'?'||true':''}){
        // Round the shading over baked lash ridges, following the skin.
        vec3 l=(uLeft*vec4(vSculpt,1.)).xyz;
        vec3 r=(uRight*vec4(vSculpt,1.)).xyz;
        bool left=dot(l,l)<dot(r,r);
        vec3 p=left?l:r;
        float side=left?-1.:1.;
-       vec3 n=vec3(side*(.76-.22*p.x),.12+.3*p.y,.72+.22*p.x);
+       vec3 n=vec3(side*(.69-.26*p.x),.12+.31*p.y,.72+.22*p.x);
        vLidNormal=normalMatrix*mat3(skinMatrix)*n;
      }
    `);
@@ -69,6 +116,8 @@ export function eyelids(material,id){
      uniform mat4 uLeft,uRight;
    `+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
      #include <emissivemap_fragment>
+     float lidSurface=1.;
+     ${id==='maribel'?maribelEyes:''}
      if(uClose>.001){
        vec3 l=(uLeft*vec4(vSculpt,1.)).xyz;
        vec3 r=(uRight*vec4(vSculpt,1.)).xyz;
@@ -81,7 +130,7 @@ export function eyelids(material,id){
          float seam=.34*x*x-.29;
          float top=mix(1.22,seam,uClose);
          float bottom=mix(-1.22,seam,uClose);
-         float mask=(1.-smoothstep(.95,1.24,edge))*smoothstep(.0,.16,uClose);
+         float mask=lidSurface*(1.-smoothstep(.95,1.24,edge))*smoothstep(.0,.16,uClose);
          float lash=(1.-smoothstep(.02,.13,abs(y-top)))*(1.-smoothstep(.69,1.,abs(x)));
          float lid=smoothstep(-.04,.07,max(y-top,bottom-y));
          vec3 color=uLid*(.91+.085*y);

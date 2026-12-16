@@ -6,6 +6,8 @@
 
 ## The royal journey
 
+Princess Maribel greets you by the water. Tap her for a rainbow. Her [Golden Blossom sculpt](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938) has its own walking rig, bow, blink and speaking pose. You can still find Princess Sprinkles and her duck in [Cherryblossom Court](https://amysterling.org/vr/unicorn/?friend=sprinkles).
+
 [Call the carriage](https://amysterling.org/vr/unicorn/) and meet Lark and Prism. **Climb aboard** and choose **Take off**. Use **Pause** or **Skip flight** at any time. **Outside view** in the browser follows the team over the lake and through the clouds. Use **Read aloud** to hear the guide. The captions and sound controls work separately. The spoken lines are local synthetic recordings made with Kokoro.
 
 Step down at the [sky dock](https://amysterling.org/vr/unicorn/?place=dock), follow your guide and open the double doors. Ring the bells in the [hall](https://amysterling.org/vr/unicorn/?place=castle). In the [royal garden](https://amysterling.org/vr/unicorn/?place=garden), make a wish at the fountain or choose an arch.

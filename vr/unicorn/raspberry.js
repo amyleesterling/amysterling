@@ -1,11 +1,12 @@
 import * as T from 'three';
 import {locomotion,stride} from './gait.js?v=castle1';
-import {eyelids} from './rig/lids.js?v=castle1';
+import {eyelids} from './rig/lids.js?v=blossom3';
 import {refineSkin} from './rig/skin.js?v=castle1';
-import {manner,paceOf} from './rig/manners.js?v=castle1';
+import {manner,paceOf} from './rig/manners.js?v=blossom3';
 const {sin,cos}=Math,{smoothstep:s}=T.MathUtils;
 // Height and facial landmarks measured in the original normalized sculpt.
 const fits={
+ maribel:[2.18,.571,.733,.766,[.003,.682,.916],0],
  sprinkles:[2.2, 0.452, 0.601, 0.761, [0, 0.675, 0.775], 0],
  mallow:[1.49, 0.677, 1.149, 0.805, [-0.166, 0.605, 1.352], -0.033],
  solstice:[2.55, 0.776, 1.17, 0.9, [-0.008, 0.725, 1.354], 0],
@@ -34,12 +35,20 @@ export async function raspberry(loader,id='sunberry',far=false,folder=far?'asset
  const geo=mesh.geometry,p=geo.attributes.position;
  refineSkin(geo,mesh.skeleton);
  const blink=eyelids(mesh.material,id);
- const jaw=new Float32Array(p.count*3);
+ const jaw=new Float32Array(p.count*3),smile=id==='maribel';
  for(let i=0;i<p.count;i++){
    const y=p.getY(i),z=p.getZ(i)+centerZ;
    // A small chew follows the underside of the muzzle and falls off at the cheek.
    const jawWeight=s(z,lip[2]-.076,lip[2]-.012)*(1-s(y,lip[1]+.01,lip[1]+.043));
-   jaw[i*3+1]=-.005*jawWeight;jaw[i*3+2]=-.004*jawWeight;
+   if(smile){
+     // The portrait was caught mid-sentence. Close most of the gap between
+     // lip and teeth at rest and return to that open pose with the voice.
+     const chin=s(z,.808,.892)*s(y,.58,.64)*(1-s(y,.66,.687))*(1-s(Math.abs(p.getX(i)),.036,.064));
+     jaw[i*3+1]=-.013*chin;jaw[i*3+2]=-.004*chin;
+     p.setXYZ(i,p.getX(i),y-jaw[i*3+1],z-centerZ-jaw[i*3+2]);
+   }else{
+     jaw[i*3+1]=-.005*jawWeight;jaw[i*3+2]=-.004*jawWeight;
+   }
  }
  geo.morphTargetsRelative=true;
  geo.morphAttributes.position=[new T.Float32BufferAttribute(jaw,3)];

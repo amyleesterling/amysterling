@@ -2,7 +2,7 @@
 // Camera poses in the palace are relative to the stop, so we can enter the
 // exact same space on a direct link or after the full approach.
 import * as T from 'three';
-import {lines} from './dialogue.js';
+import {lines} from './dialogue.js?v=blossom3';
 import {V} from '../cretaceous/field.js';
 import {elevation,altitude,routeLength} from './horizon.js';
 
@@ -19,7 +19,7 @@ export const sections={
   flight:  {title:'Rainbow crossing',duration:39,next:'arrived'},
   arrived: {title:'The sky dock',line:lines.arrived,action:'Step down',next:'step'},
   step:    {title:'The sky dock',duration:3.64,next:'dock'},
-  dock:    {title:'The sky dock',line:lines.dock,action:'Follow Sprinkles',next:'walk'},
+  dock:    {title:'The sky dock',line:lines.dock,action:'Follow Maribel',next:'walk'},
   walk:    {title:'The sky dock',duration:8.3,next:'doors'},
   doors:   {title:'The castle gates',line:lines.doors,action:'Open the doors',next:'enter'},
   enter:   {title:'The hall of wishes',duration:9.9,next:'castle'},
@@ -64,8 +64,8 @@ export function coachAt(phase,t){
 // The hostess turns first, walks to her next mark and waits for the visitor.
 // Her step clock is driven by actual travelled metres in journey.js.
 const faces=[
-  [2.79,-3.68,-.16],[2.46,1.39,1.96],[2.71,-4.18,-.248],
-  [1.18,-14.9,-.61],[1.09,-27.88,-.52],[3.45,-47.12,-.41]
+  [2.79,-3.68,1.425],[2.46,1.39,1.96],[2.71,-4.18,.61],
+  [1.18,-14.9,.56],[1.09,-27.88,.52],[3.45,-47.12,.692]
 ];
 const route={
   welcome:[0],entrance:[0,1],coach:[1],board:[1],seated:[1],flight:[1],

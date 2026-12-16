@@ -22,7 +22,7 @@ const nuzzle={
 };
 const wrap=angle=>Math.atan2(sin(angle),cos(angle));
 import {friends as book} from './atlas.js?v=castle1';
-import {spell} from './magic.js?v=ribbon2';
+import {spell} from './magic.js?v=blossom3';
 
 export function herd(scene,ponies,ids,sound,found,props,visitor=null){
  const contacts=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({

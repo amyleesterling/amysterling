@@ -1,4 +1,4 @@
-import {narrator} from './narrator.js';
+import {narrator} from './narrator.js?v=blossom3';
 import {score} from './procession-music.js?v=castle1';
 // One listener, a softly filtered water loop, and short-lived positional voices.
 export function chimes() {
