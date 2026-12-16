@@ -2,6 +2,7 @@ import * as T from './three.module.min.js'
 import {relics,sculptures} from './relics.js?v=14'
 import {artisan} from './workshop.js?v=14'
 import {studyModel} from './models.js?v=14'
+import {soundStage} from './voices/stage.js?v=21'
 import {soundEffect} from './music.js?v=14'
 const V=(...p)=>new T.Vector3(...p),Q=()=>new T.Quaternion(),clamp=T.MathUtils.clamp
 const $=id=>document.getElementById(id)
@@ -87,6 +88,7 @@ export function createHandling({rig,cam,texture,dirty,showInfo,cancelWalk,inVR,i
   const parent=object.parent
   const r=record={hit,object,hand,parent,position:object.position.clone(),quaternion:object.quaternion.clone(),scale:object.scale.clone(),diameter,shadows:[]}
   meta.away=true
+  soundStage.holding(meta.title)
   if(good.shade)good.shade.visible=false
   const q=object.getWorldQuaternion(Q()),scale=object.getWorldScale(V()),p=object.getWorldPosition(V()).sub(middle)
   turn.add(object)
@@ -217,7 +219,7 @@ export function createHandling({rig,cam,texture,dirty,showInfo,cancelWalk,inVR,i
   pivot.removeFromParent();shadeLayer.removeFromParent()
   card.hidden=true;document.body.classList.remove('looking')
   good.onReturn?.()
-  if(!silent)soundEffect('return')
+  if(!silent&&!soundStage.returned(hit.userData.title,hit.position))soundEffect('return')
   dirty()
   return true
  }

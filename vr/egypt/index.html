@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Ancient Egypt · Sophie's Time Machine</title>
-<link rel="preload" href="sphinx.webp" as="image"><link rel="stylesheet" href="style.css?v=19"><link rel="stylesheet" href="clay.css?v=20">
+<link rel="preload" href="sphinx.webp" as="image"><link rel="stylesheet" href="style.css?v=21"><link rel="stylesheet" href="clay.css?v=20">
 <body class="home">
 <div id="stage"></div><div id="photo"><div id="picture"></div></div><div id="shade"></div>
 <header><button id="brand" aria-label="Start journey"><svg viewBox="0 0 64 44" width="54" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M4 12Q21 -1 39 8T61 10M4 23Q17 8 35 17L59 24Q46 25 35 24Q20 35 4 23ZM21 29L16 41L24 29M30 27Q34 43 44 39C52 35 46 28 43 33"/><circle cx="23" cy="21" r="6" fill="currentColor"/></svg><span>Sophie’s<br>Time Machine</span></button>
@@ -11,6 +11,10 @@
 <button id="restore" class="glass">Show buttons</button>
 <section id="intro"><div id="date">Giza &nbsp; · &nbsp; 2500 BCE</div><h1>Ancient<br>Egypt</h1><div class="controls"><button id="begin" class="action" disabled>Loading…</button><button class="museum" aria-label="Artifacts"></button></div></section>
 <section id="hud">
+ <button type="button" id="speech" hidden>
+  <span aria-live="polite" aria-atomic="true"><small id="speaker"></small><strong id="said"></strong></span>
+  <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>
+ </button>
  <p id="tip"></p>
  <button type="button" id="walkPath" class="glass" hidden>Climb the steps</button>
  <div id="breadLesson" hidden>
@@ -39,6 +43,12 @@
   <select id="musicChoice"><option value="auto">Follow the journey</option></select>
   <label for="scoreVolume">Music volume</label>
   <input type="range" id="scoreVolume" min="0" max="150" step="5" value="100">
+  <div id="voiceChoices">
+   <label><input id="vendorCalls" type="checkbox" checked>Automatic voices</label>
+   <label><input id="captions" type="checkbox" checked>Captions</label>
+  </div>
+  <div class="voiceNote">Our Egyptian readings are imagined. The exact ancient sounds are unknown.</div>
+  <a href="voices/" target="_blank" rel="noopener">Hear all 10 Egyptian phrases ↗</a>
   <a href="soundtrack/" target="_blank" rel="noopener">Listen to all 7 tracks<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
  </section>
  <p>Drag to look around. Choose Explore to walk or see a close-up. Next takes you on the trip.</p>
@@ -58,7 +68,11 @@
  <div class="signal"><svg aria-hidden="true" width="20" height="18" viewBox="0 0 20 18" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M1 4V1h4m10 0h4v3M1 14v3h4m10 0h4v-3M0 9h20"/><circle cx="10" cy="9" r="4"/></svg><span id="whoSource"></span></div>
  <button id="whoClose" type="button" aria-label="Close hologram">×</button>
  <h2 id="whoName"></h2><p id="whoStory"></p>
- <div class="whoActions"><button id="whoObject" type="button">Museum clue <span>↗</span></button><button id="whoHear" type="button">Listen</button><button id="whoPlay" type="button" hidden></button></div>
+ <button id="whoPhrase" type="button" hidden>
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h4l6-5v16l-6-5H2zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+  <span><small>Hear Egyptian</small><b id="whoWords"></b><span id="whoMeaning"></span></span>
+ </button>
+ <div class="whoActions"><button id="whoObject" type="button">Museum clue <span>↗</span></button><button id="whoHear" type="button">Read aloud</button><button id="whoPlay" type="button" hidden></button></div>
 </aside>
 <section id="handling" aria-label="Object in your hand" hidden>
  <div class="objectTitle"><h2 id="thing" aria-live="polite"></h2><p id="handlingHelp"></p></div>
@@ -187,7 +201,7 @@
  </div>
 </dialog>
 <div id="veil"></div>
-<script type="module" src="app.js?v=20" id="journeyScript"></script>
+<script type="module" src="app.js?v=21" id="journeyScript"></script>
 <script>
 // A missing module prevents the tour from starting. A fresh page can fetch
 // that module again. Retry only on the first navigation and keep deep links.

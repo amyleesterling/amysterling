@@ -10,7 +10,7 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
  bar.position.set(0,-.57,-1.48)
  bar.rotation.x=-.35
  let buttons=[]
- let tag,expires=0,turnStart=null,initial=true
+ let tag,subtitle,sound,expires=0,turnStart=null,initial=true
  function tile(text,sub,width,height,gold){
   const c=document.createElement('canvas')
   c.width=Math.round(width*1400);c.height=Math.round(height*1400)
@@ -38,16 +38,10 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
  const split=buttons.length
  if(ride)add(ride.buttons.primary,ride.buttons.sub,.354,next,true)
  else add(action+(action==='Next'?' →':''),action==='Play again'?'':destination,.322,next,true)
+ const soundTitle=()=>soundOn()?'Mute':'Sound'
  if(toggleSound){
-  const title=()=>soundOn()?'Mute':'Music'
-  add(title(),'',.218,()=>{
-   toggleSound()
-   const spare=tile(title(),'',.218,.146,false)
-   sound.material.map.dispose();sound.material.dispose()
-   sound.material=spare.material
-   spare.removeFromParent();spare.geometry.dispose()
-  })
-  const sound=buttons.at(-1)
+  add(soundTitle(),'',.218,toggleSound)
+  sound=buttons.at(-1)
  }
  // Keep the central line of sight clear for low market jars and ground
  // targets. A pinch at a jar must not hit Next at the same depression angle.
@@ -132,7 +126,7 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
  }
  // Readable, head-height notes use the same projection and target row
  // as the inspection viewer. No DOM overlays are required in a headset.
- function profile(info,close,act){
+ function profile(info,close,act,hear){
   closeStudy()
   for(const b of buttons)b.visible=false
   buttons=[]
@@ -153,11 +147,21 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
    line+=word+' '
   }
   g.fillText(line,74,y)
+  if(info.phrase){
+   g.fillStyle='#a7fbf4';g.font='bold 44px Arial'
+   g.fillText(info.phrase.reading,74,h-134,w-152)
+   g.fillStyle='#ffdc93';g.fillText(info.phrase.meaning,74,h-73,w-152)
+   add('Hear','Egyptian',.29,hear)
+  }
   card.material.map.needsUpdate=true
   inspection={remove:()=>remove(card)}
   if(act)add(info.label,'',.363,()=>{close();act()})
   add('Done','',.246,close,true)
-  for(let i=0;i<buttons.length;i++)buttons[i].position.x=act?(i===0?-.153:.216):0
+  let left=-widthOf(buttons)/2
+  for(const b of buttons){
+   const w=b.geometry.parameters.width
+   b.position.x=left+w/2;left+=w+.028
+  }
  }
  function beads(){
   closeStudy()
@@ -206,6 +210,12 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
   working(working){root.visible=!working},
   update(camera,now,controllers,raycaster){
    if(!root.visible)return
+   if(sound&&sound.name!==soundTitle()){
+    const spare=tile(soundTitle(),'',.218,.146,false)
+    sound.material.map.dispose();sound.material.dispose()
+    sound.material=spare.material;sound.name=soundTitle()
+    spare.removeFromParent();spare.geometry.dispose()
+   }
    if(tag&&now>=expires){remove(tag);tag=null}
    root.position.copy(camera.position)
    facing.set(0,0,-1).applyQuaternion(camera.quaternion)
@@ -245,17 +255,26 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
     replacement.removeFromParent();replacement.geometry.dispose()
    }
   },
+  subtitle(line){
+   if(subtitle){remove(subtitle);subtitle=null}
+   if(tag)tag.position.y=stepBack||line?-.172:.155
+   if(!line||inspection)return
+   subtitle=tile(line.meaning,line.name+'   ·   '+(line.unavailable?'Audio unavailable':line.reading),1.12,.15,false)
+   subtitle.name='Egyptian translation'
+   subtitle.position.y=.17
+  },
   message(text){
    if(inspection)return
    if(tag)remove(tag)
    tag=tile(text,'',.76,.115,false)
-   tag.position.y=stepBack?-.172:.155
+   tag.position.y=stepBack||subtitle?-.172:.155
    expires=performance.now()+2800
   },
   dispose(){
    closeStudy()
    for(const b of buttons)remove(b)
    if(tag)remove(tag)
+   if(subtitle)remove(subtitle)
    root.removeFromParent()
   }
  }

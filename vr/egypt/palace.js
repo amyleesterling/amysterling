@@ -1,10 +1,10 @@
 import * as T from './three.module.min.js'
 import {masonry,patch,clamp,TAU,seedRandom,vec} from './masonry.js?v=14'
 import {paving,sunlight} from './clerestory.js?v=16'
-import {gardens} from './garden.js?v=16'
+import {gardens} from './garden.js?v=21'
 import {courtPeople} from './attendants.js?v=14'
-import {royalAudience} from './audience.js?v=16'
-import {collection} from './gallery.js?v=14'
+import {royalAudience} from './audience.js?v=21'
+import {collection} from './gallery.js?v=21'
 import {exhibits} from './offerings.js?v=14'
 const {PI,sin,cos}=Math
 

@@ -1,5 +1,6 @@
+import {soundStage} from './voices/stage.js?v=21'
 import {relics,sculptures} from './relics.js?v=14'
-import {atTable} from './gallery.js?v=14'
+import {atTable} from './gallery.js?v=21'
 import {artisan} from './workshop.js?v=14'
 import {prepareModels,modelCopy,exhibit,studyModel,compact,surfaceURL} from './models.js?v=14'
 import {natureViews} from './arbor.js?v=14'
@@ -8,8 +9,8 @@ import {pyramidViews,segment,steps,tiltOnPath,pyramidFloor,endPassage,buildPyram
 import {bakery} from './bakery.js?v=14'
 import {masonry} from './masonry.js?v=14'
 import {orchard} from './orchard.js?v=14'
-import {palace,palaceFloor} from './palace.js?v=16'
-import {createNavigation} from './xr-navigation.js?v=20'
+import {palace,palaceFloor} from './palace.js?v=21'
+import {createNavigation} from './xr-navigation.js?v=21'
 import {objects} from './treasures.js?v=16'
 import {houseSkin,sunMap,vesselSurface,hollowShade,tableLinen} from './surfaces.js?v=16'
 import {homes,courtyard,foldedCloth} from './street.js?v=16'
@@ -18,7 +19,7 @@ import {HDRLoader} from './HDRLoader.js'
 import {collect,found,medallion} from './seal.js?v=14'
 import {riverSurface} from './current.js?v=16'
 import {buildNile,ship} from './nile.js?v=16'
-import {buildVoyage,duration} from './voyage.js?v=16'
+import {buildVoyage,duration} from './voyage.js?v=21'
 import {pigments} from './paint.js?v=14'
 import {courtPeople} from './attendants.js?v=14'
 import {carve} from './sphinx.js?v=14'
@@ -26,13 +27,13 @@ import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
 let masonryBatches=[],scenery=[],courtMotion,courtTime=0,lastShadow=0
 import {necklace,pendant,souvenirs} from './jewels.js?v=14'
-import {createHandling,stock} from './handling.js?v=15'
+import {createHandling,stock} from './handling.js?v=21'
 import {biography,jobRing} from './roles.js?v=14'
 let hologram=null,selectedActor=null
 const who=id=>document.getElementById('who'+id)
 export function closeRole(){
  if(!selectedActor)return
- selectedActor=null
+ selectedActor=null; soundStage.focus(null)
  if(hologram)hologram.removeFromParent()
  document.getElementById('hologram').hidden=true
  window.dispatchEvent(new Event('egypt-role-closed'))
@@ -42,13 +43,21 @@ export function closeRole(){
 function profile(actor){
  closeRole();navigator3D?.cancel();walk=0;keys.clear()
  const entry=biography(actor),{title,body,met,source,key}=entry
- const action=stop===8&&key==='potter'?'make-pot':key==='jeweler'?'necklace':stop===9&&key==='baker'?'make-bread':key==='menkaure'?'royal-gift':null
+ const action=stop===8&&key==='potter'?'make-pot':key==='jeweler'?'necklace':stop===9&&key==='baker'?'make-bread':(key==='menkaure'||key==='envoy')?'royal-gift':null
  entry.label=action==='make-pot'?'Make a pot':action==='necklace'?'Make beads':action==='make-bread'?'Bake bread':action?'Royal gift':''
  const play=!action?null:()=>window.dispatchEvent(new Event(action))
  selectedActor=actor
+ const phrase=soundStage.focus(actor)
+ if(phrase){
+  entry.phrase=phrase
+  who('Phrase').querySelector('small').textContent='Hear Egyptian'
+  who('Words').textContent=phrase.reading
+  who('Meaning').textContent=phrase.meaning
+ }
+ who('Phrase').hidden=!phrase
  hologram??=jobRing(T);actor.add(hologram)
  dirty=true
- if(inVR()){xrMenu?.profile(entry,closeRole,play);return}
+ if(inVR()){xrMenu?.profile(entry,closeRole,play,()=>window.dispatchEvent(new Event('egypt-hear')));return}
  const el=document.getElementById('hologram')
  who('Name').textContent=title;who('Story').textContent=body
  who('Source').textContent=source
@@ -60,6 +69,7 @@ function profile(actor){
  const screen=actor.getWorldPosition(new T.Vector3()).project(cam)
  el.classList.toggle('left',screen.x>.035)
  el.hidden=false
+ window.dispatchEvent(new Event('egypt-role-opened'))
 }
 import {trackedInput} from './tracked.js?v=20'
 let hands=null,makingLot=false,tracking=null
@@ -1089,7 +1099,7 @@ export function summon(){
  if((stop!==5&&stop!==6)||!courtMotion?.royalGift)return
  if(stop===6)return advance()
  hands.release(true);lookAtStop(5,0)
- courtMotion.royalGift.request();dirty=true
+ courtMotion.royalGift.request();soundStage.greeting();dirty=true
 }
 export function acceptPendant(){
  if(inVR()||courtMotion?.royalGift?.stage!=='offer')return
@@ -1176,6 +1186,35 @@ export function lookAtStop(n,i){
   betweenFrames.clear();navigator3D?.preview(null)
   seatAtWheel=inVR();courtMotion.wheel.open()
  }
+}
+// From the listening page, face a particular speaker from the open lane.
+// The temporary card leaves normal walking and the route intact on close.
+export function visitSpeaker(key){
+ const actor=soundStage.actor(key)
+ if(!actor||inVR()||workshop())return
+ if(stop===8){
+  const along={potter:-3.61,jeweler:-3.54,lady:-8.92,grainseller:-9.18,steward:-9.99,
+   baker:-16.22,captain:-14.11,dockworker:-19.16}
+  const z=along[key]
+  if(!Number.isFinite(z))return
+  rig.position.set(0,0,z)
+  yaw=Math.atan2(-actor.position.x,z-actor.position.z)
+  pitch=cam.aspect<.85?-.238:-.095
+  viewIndex=-2
+ }else if(stop===5&&key==='menkaure')lookAtStop(5,1)
+ else if(stop===5&&key==='envoy'){
+  // Bring her to rest at her post. The Royal gift button replays the
+  // approach from the normal audience position after the conversation.
+  lookAtStop(5,0)
+  yaw=actor.rotation.y;pitch=cam.aspect<.85?-.223:-.094
+  const z=actor.position.z+2.34*Math.cos(yaw)
+  rig.position.set(actor.position.x+2.34*Math.sin(yaw),floorY(z),z)
+  viewIndex=-2
+ }
+ lens()
+ cam.rotation.set(pitch,yaw,0,'YXZ')
+ cam.updateWorldMatrix(true,false)
+ profile(actor)
 }
 export function bakeAction(action){
  if(stop!==9||!courtMotion?.demo)return
@@ -1507,6 +1546,7 @@ function travel(dx,dz){
  if(walked>.68){walked=0;soundEffect('step')}
  if(exitZone?.(p)){exitZone=null;walk=0;keys.clear();advance()}
 }
+window.addEventListener('egypt-caption',e=>xrMenu?.subtitle(e.detail))
 function frame(t){
  const elapsed=Math.max(0,(t-then)/1000),dt=Math.min(.1,elapsed);then=t
  if(!scene||(preparingMaps||mode==='photo')&&!inVR())return
@@ -1561,6 +1601,8 @@ function frame(t){
   tracking.frame(t,clock.delta,xrCam)
  }
  if(dirty||inVR()){renderer.render(scene,cam);dirty=false}
+ const quiet=!clear||!!workshop()||!!hands?.inspecting||!!(xrMenu?.inspecting&&!selectedActor)
+ soundStage.tick(inVR()?renderer.xr.getCamera():cam,quiet,courtMotion?.royalGift?.stage)
 }
 let padStepped=false
 export function move(d,action='walk'){
@@ -1586,6 +1628,7 @@ export async function show(n,img,next,note,options){
  if(n===8&&stop===8&&inVR()&&scene&&navigator3D){
   walk=0;keys.clear();drag=null;rig.rotation.y=yaw
   setupXR(n,options)
+  soundStage.enter(n,items)
   if(workshop()){seatAtWheel=true;workshop().open()}
   dirty=true;return
  }
@@ -1597,7 +1640,7 @@ export async function show(n,img,next,note,options){
  // The close encounter takes place inside the same hall. Keep its meshes and
  // shadow map when walking up to the king instead of rebuilding them.
  if(stop===6&&n===5&&!inVR()&&scene){
-  stop=5;exitZone=null;lookAtStop(5,0);courtMotion.royalGift.request();return
+  stop=5;exitZone=null;lookAtStop(5,0);courtMotion.royalGift.request();soundStage.enter(n,items);return
  }
  const releaseModels=await prepareModels(n)
  advance=next;inspect=note;stop=n;viewIndex=0;timer.reset()
@@ -1653,5 +1696,6 @@ export async function show(n,img,next,note,options){
  if(!inVR())cam.position.set(0,1.58,0)
  else setupXR(n,options)
  await prepareSurfaces()
+ soundStage.enter(n,items)
  renderer.shadowMap.needsUpdate=true;dirty=true
 }

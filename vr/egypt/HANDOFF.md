@@ -14,6 +14,44 @@ The tour now includes 18 rigged people, a 56-second animated Nile voyage, an esc
 
 The grain seller, dockworker, harpist, flute player and eight motion clips are already in the build. The last asset batch used 164 Meshy credits. Reuse these files. Check motion and grip in a physical headset before declaring the experience headset-tested.
 
+### Voices of Giza
+
+[Listen on a phone](https://amysterling.org/vr/egypt/voices/) · [The potter’s stall](https://amysterling.org/vr/egypt/?stop=market&speaker=potter) · [An audience with the king](https://amysterling.org/vr/egypt/?stop=king) · [The gift bearer](https://amysterling.org/vr/egypt/?stop=king&speaker=envoy)
+
+At the market choose **Hear voices** and walk from the potter towards the river. The trader asks for grain and the grain measurer answers across the lane. Each person calls once within earshot during a visit. The baker also speaks at the oven. At the audience choose **Hear the king**. Menkaure welcomes the visitor and the attendant gives her blessing when she offers the pendant. **Explore → Receive the king’s gift** restarts the exchange. No microphone, account or speech service is needed.
+
+Tap a caption to hear a line again, or tap a speaker and choose **Hear Egyptian** on the job card. **Read aloud** uses the device’s speech system for the English explanation. **Options → Automatic voices** controls unsolicited calls. Visitors can still choose a particular phrase with this off. The separate **Captions** setting controls the translations that appear during the walk. In a headset, use **Sound**, select a speaker and choose **Hear Egyptian**. The listening page also has a slower playback speed, a hieroglyphic word to find in each phrase and a **Visit in 3D** link.
+
+#### What survives
+
+The written evidence comes from several periods. Much Egyptian writing omits vowels. The recordings use invented performances and modern Egyptological reading conventions. The vowels, pitch and rhythm of Fourth Dynasty speech are uncertain. The signs in the player show **one word** in each line. Readings such as “Iiu em hotep” are pronunciation aids. The consonantal spellings below help with finding the words in reference works.
+
+* The greeting **jjw m ḥtp** survives on the [Twelfth Dynasty stela of Amenemhat, British Museum EA567](https://www.britishmuseum.org/collection/object/Y_EA567). The [text and translation under ḥtp](https://en.wiktionary.org/wiki/ḥtp#Egyptian) ask that the great ones of Abydos welcome someone in peace. The stone is centuries later than Menkaure. We imagined him using this greeting. See also [m ḥtp](https://en.wiktionary.org/wiki/m_ḥtp), citing James Hoch, *Middle Egyptian Grammar* (1997), p. 70.
+* [ꜥnḫ wḏꜣ snb](https://en.wiktionary.org/wiki/ꜥnḫ_wḏꜣ_snb) is a traditional royal formula with the conventional rendering “life, prosperity, health.” Using it as a wish for a child receiving a gift is a storytelling choice.
+* We composed the eight short calls below from attested vocabulary. Their phrasing, speakers and turn-taking are imagined. English glosses convey the sense of the exchange. Have an Egyptologist review the lines before using them to teach pronunciation.
+
+| Speaker | Words to look up | Meaning in the scene |
+| --- | --- | --- |
+| [Potter](https://amysterling.org/vr/egypt/voices/#potter) | [ḥnw](https://en.wiktionary.org/wiki/ḥnw#Egyptian) [nfr](https://en.wiktionary.org/wiki/nfr#Egyptian) · ḥnw n [mw](https://en.wiktionary.org/wiki/mw#Egyptian) | A fine bowl! A bowl for water! |
+| [Bead maker](https://amysterling.org/vr/egypt/voices/#jeweler) | [nbw](https://en.wiktionary.org/wiki/nbw#Egyptian) · [ḥḏ](https://en.wiktionary.org/wiki/ḥḏ#Egyptian) · nbw | Gold! Silver! Gold! |
+| [Trader](https://amysterling.org/vr/egypt/voices/#lady) | [sšr](https://en.wiktionary.org/wiki/sšr#Egyptian) · [bdt](https://en.wiktionary.org/wiki/bdt#Egyptian) | Grain? Emmer wheat? |
+| [Grain measurer](https://amysterling.org/vr/egypt/voices/#grainseller) | bdt · sšr nfr | Emmer wheat! Fine grain! |
+| [Linen keeper](https://amysterling.org/vr/egypt/voices/#steward) | [mnḫt](https://en.wiktionary.org/wiki/mnḫt#Egyptian) [nfrt](https://en.wiktionary.org/wiki/nfrt#Egyptian) | Fine clothes! |
+| [Baker](https://amysterling.org/vr/egypt/voices/#baker) | [t](https://en.wiktionary.org/wiki/t#Egyptian) · t nfr | Bread! Good bread! |
+| [Boat captain](https://amysterling.org/vr/egypt/voices/#captain) | [dpt](https://en.wiktionary.org/wiki/dpt#Egyptian) nfrt | A fine boat! |
+| [Dockworker](https://amysterling.org/vr/egypt/voices/#dockworker) | dpt ḥr [jtrw](https://en.wiktionary.org/wiki/jtrw#Egyptian) | A boat on the Nile! |
+
+The linked lexical entries and inscription translation are credited to Wiktionary contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Each entry’s history lists its contributors.
+
+#### How to maintain the audio
+
+[The script](voices/lines.js) maps names, glosses and recording IDs to the scene roles. [The mixer](voices/stage.js) uses the same opt-in Web Audio context as the score. It places sources relative to the visitor’s head, lowers music during speech and adds brief early reflections in the court. [The face shader](voices/speaking.js) moves the lower lip and jaw with the intensity of the recording. This is approximate syllable motion. Reduced motion and the people toggle leave the faces still. If an actor mesh changes, recheck its mouth coordinates in both detail levels.
+
+We made ten synthetic voices offline with [Kokoro-82M v1.0 ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) (Apache 2.0) and custom phonetic inputs. The project serves local 24 kHz mono MP3s. The model weights stay outside the website. With NumPy, SciPy, ONNX Runtime and FFmpeg installed, run `python3 tools/egyptian-voices.py /path/to/model` from this directory. The local model directory needs `tokenizer.json`, `onnx/model.onnx` and the voice files under `voices/`. Add a role such as `menkaure` to regenerate just that take. Review `rendered-voices/` before copying approved files to `voices/`.
+
+Run `python3 tools/market-sounds.py` to render the seven original effects into `rendered-market/`. These cover clay, beads, grain, cloth, wood, metal and oven fire. The tour uses them for small sounds near workers, the gift tray and matching objects put back by hand. The portraits on the player are close-ups of the tour’s 3D characters.
+
+
 ### The working wheel
 
 [Open the wheel](https://amysterling.org/vr/egypt/?stop=market&view=potter), tap the potter’s clay or choose **Make a pot** under **Explore** or on the potter’s job card. In VR, **View** cycles to the wheel after **Big jar**.
@@ -126,6 +164,8 @@ To rebuild the 36 WebP files, put all seven sets of 2K JPG maps in one working d
 Set the story around Giza during the Fourth Dynasty. A working Nile branch and a busy settlement give the plateau context. The palace, ceremonial procession, garden, precise outfits, conversations and gift are imaginative choices. Distinguish job evidence from invented stories. The Great Pyramid belongs to Khufu, earlier than Menkaure. Its surviving King's Chamber is uninscribed granite. No intact set of burial goods was found there. Explain that the recreated objects and linen figures are teaching models. The passage heights and widths are increased for standing visitors. The modern steps, lights and route through the granite plugs are visitor aids. The figures, gift types and comparisons span different periods. The 24 model gifts and eight garden animal studies reuse pieces of the 150-item collection. Keep the museum comparisons and source notes in the [project guide](README.md).
 
 ## Release checklist
+
+Run `node tests/voices.cjs` on a server with byte ranges. Repeat with `WEBKIT=1` and with `NORMAL=1`. This checks silence before opt-in, directional audio, translated replay, the grain exchange, manual playback with automatic calls off, returning a jar, muting a late audio response, the two royal greetings and the simulated headset buttons. On a real headset check the positions by turning around, then verify that spoken words remain intelligible over the score. Check the opening consonants on a cold phone as well.
 
 Run `node --no-warnings tests/gestures.mjs` in this folder. With Playwright and Chromium installed, run `node tests/visit.cjs` against the local server above. Set `CHROMIUM` for a system executable or `EGYPT_URL` to check a staged or live tour. The tour test uses a 375-pixel touch viewport and reduced motion. Separately check animated movement and the headset.
 

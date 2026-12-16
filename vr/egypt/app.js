@@ -1,7 +1,8 @@
+import {soundStage} from './voices/stage.js?v=21'
 import {souvenirs} from './jewels.js?v=14'
 import {music,room,duck,soundEffect,songs,chooseMusic,scoreVolume} from './music.js?v=14'
 import {collect,found,finds,medallion} from './seal.js?v=14'
-import {show,walkPyramid,bakeAction,closeRole,summon,acceptPendant,move,visitTreasure,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=20';
+import {show,visitSpeaker,walkPyramid,bakeAction,closeRole,summon,acceptPendant,move,visitTreasure,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=21';
 import {charactersOn,setCharacters,reduced} from './motion.js?v=14'
 const $=id=>document.getElementById(id), body=document.body
 const icon=(path,size=22,view=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 '+view+' '+view+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
@@ -48,8 +49,10 @@ let index=0,busy=false,sound=false,audio,ambience
 motionButtons()
 function audioIcon(){
  $('sound').innerHTML=icon('M3 9H7L12 5V19L7 15H3Z '+(sound?'M16 8Q20 12 16 16M19 5Q25 12 19 19':'M16 9L22 15M22 9L16 15'))
- $('listen').innerHTML=$('sound').innerHTML+'<span>Music</span>'
- $('listen').ariaLabel=sound?'Mute music and sounds':'Turn on music and sounds'
+ const cue=!sound&&$('hologram').hidden&&$('vendorCalls').checked&&({8:'Hear voices',5:'Hear the king',9:'Hear the baker'})[index]
+ $('listen').classList.toggle('voiceCue',!!cue)
+ $('listen').innerHTML=$('sound').innerHTML+'<span>'+(cue||(sound?'Mute':'Sound'))+'</span>'
+ $('listen').ariaLabel=sound?'Mute music, voices and sounds':cue?cue+'. Turn on sound':'Turn on music, voices and sounds'
  $('listen').setAttribute('aria-pressed',String(sound))
  $('listen').title=$('listen').ariaLabel
  $('sound').append(sound?'Mute':'Sound on')
@@ -99,6 +102,7 @@ function riverSounds(){
 }
 function mixWorld(){
  if(!audio)return
+ soundStage.output(audio,hearsWorld())
  ambience.gain.setTargetAtTime(hearsWorld()?.03:0,audio.currentTime,.055)
  riverSounds()
 }
@@ -117,23 +121,27 @@ window.addEventListener('egypt-score',({detail})=>{
  const playing=choice==='auto'?title:'On repeat'
  $('nowPlaying').textContent=enabled?error?'Tap to retry':waiting?'Tuning up…':playing:'Sound is off'
 })
-$('listen').onclick=$('sound').onclick=toggleSound
+$('sound').onclick=toggleSound
+$('listen').onclick=()=>{
+ if(toggleSound()&&!$('hologram').hidden&&!$('whoPhrase').hidden)hearEgyptian()
+}
 function toggleSound(){
  sound=!sound;audioIcon()
  if(!audio){audio=new AudioContext();let b=audio.createBuffer(1,audio.sampleRate*4,audio.sampleRate),v=b.getChannelData(0);for(let i=1;i<v.length;i++)v[i]=v[i-1]*.982+(Math.random()-.5)*.09
  let src=audio.createBufferSource();src.loop=true;src.buffer=b;ambience=audio.createGain();src.connect(ambience).connect(audio.destination);src.start()}
- if(sound)audio.resume()
+ if(sound){audio.resume();soundStage.rearm()}
  music(audio,sound,index);mixWorld()
  if(sound&&index===8&&$('tip').textContent===previewHint)setHint(prompts[index])
  return sound
 }
 audioIcon()
 const voice=window.speechSynthesis
-let reading
+let reading,speaking=false
 function stopReading(){
- duck(false)
+ soundStage.narration(false)
+ duck(speaking)
  if(reading){reading=null;voice.cancel()}
- $('whoHear').textContent='Listen'
+ $('whoHear').textContent='Read aloud'
  $('read').textContent='Read aloud'
  $('readPiece').textContent='Listen'
 }
@@ -157,6 +165,7 @@ function narrate(text,control=$('read')){
   if($('vault').open||$('note').open)control.textContent='Voice unavailable'
   else setHint('Voice unavailable. '+prompts[index])
  }
+ soundStage.narration(true)
  duck(true);reading=line;control.textContent=control.id==='readPiece'?'Stop':'Stop reading';voice.speak(line)
 }
 $('note').onclose=stopReading
@@ -518,7 +527,7 @@ photo.onlostpointercapture=()=>start=null
 window.addEventListener('resize',fit)
 async function go(n,reason='visit'){
  if(busy||n<0||names[n]===undefined)return
- stopPress();stopReading();busy=true;body.classList.add('changing');chime()
+ stopPress();stopReading();soundStage.leave();busy=true;body.classList.add('changing');chime()
  try{
  const [img,pins]=pictures[n]||[]
  let ready=Promise.resolve()
@@ -546,7 +555,7 @@ async function go(n,reason='visit'){
   b.querySelector('small').textContent=here?'You are here':i+1
  })
  $('kicker').textContent=n===11?'Extra stop':'Step '+trip.indexOf(n)+' of '+mapStops.length
- $('name').textContent=names[n]
+ $('name').textContent=names[n];audioIcon()
  setHint(prompts[n])
  inGarden=false;room(n);riverSounds()
  if(n===7)progress()
@@ -615,8 +624,38 @@ const comparisons={
  'Khufu’s coffer':552235,'A possible burial gift':544001,'Linen mummy model':543920,
  'Projected signs':577371,'The unfinished temple':543910
 }
-window.addEventListener('egypt-role-closed',stopReading)
+window.addEventListener('egypt-role-opened',audioIcon)
+window.addEventListener('egypt-role-closed',()=>{stopReading();audioIcon()})
 window.addEventListener('museum-object',e=>museum(e.detail))
+$('vendorCalls').onchange=$('captions').onchange=()=>{
+ soundStage.settings($('vendorCalls').checked,$('captions').checked)
+ audioIcon()
+}
+window.addEventListener('egypt-speaking',({detail})=>{
+ speaking=detail;duck(!!reading||speaking)
+ if(!$('hologram').hidden&&!$('whoPhrase').hidden){
+  $('whoPhrase').classList.toggle('playing',speaking)
+  $('whoPhrase').querySelector('small').textContent=speaking?'Playing Egyptian…':'Hear Egyptian'
+ }
+})
+window.addEventListener('egypt-voice-unavailable',()=>{
+ if(!$('hologram').hidden)$('whoPhrase').querySelector('small').textContent='Audio unavailable · Retry'
+})
+window.addEventListener('egypt-caption',({detail:line})=>{
+ $('speech').hidden=!line
+ if(!line)return
+ $('speaker').textContent=line.name+'  ·  '+(line.unavailable?'Audio unavailable':line.reading)
+ $('said').textContent=line.meaning
+ $('speech').ariaLabel=(line.unavailable?'Retry ':'Replay ')+line.name+'. '+line.reading+' '+line.meaning
+})
+$('speech').onclick=()=>soundStage.replay()
+function hearEgyptian(){
+ stopReading()
+ if(!sound)toggleSound()
+ soundStage.hear()
+}
+window.addEventListener('egypt-hear',hearEgyptian)
+$('whoPhrase').onclick=hearEgyptian
 $('whoHear').hidden=$('read').hidden
 $('whoHear').onclick=()=>{
  if(reading){stopReading();return}
@@ -715,6 +754,7 @@ if(params.get('score')==='first-light'){
  $('musicChoice').add(new Option(songs[key],key))
  $('musicChoice').value=key
  chooseMusic(key)
+ $('vendorCalls').checked=false;$('vendorCalls').onchange()
 }
 if(params.get('stop')==='beads')beads()
 if(params.get('stop')==='treasures'||params.has('treasure')&&!params.has('stop'))inspectTreasure(params.get('treasure'))
@@ -734,6 +774,7 @@ if(Number.isInteger(landing))go(landing).then(()=>{
   const i=['face','front','paws','side','tail','temple'].indexOf(params.get('view'))
   if(i>=0)$('views').children[i].click()
  }
+ if(params.has('speaker')&&!params.has('view'))visitSpeaker(params.get('speaker'))
  if(landing===9&&params.get('view')==='bake')bakeAction('start')
  if(landing===12&&params.get('view')==='crocodile'){
   rideState='paused';sailCommand('crocodile')

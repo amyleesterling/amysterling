@@ -557,3 +557,48 @@ body:has(#takeGift:not([hidden])) #tip{display:none}
 #hud #walkPath{min-height:45px;font-size:15px;margin:0 auto 10px;padding:0 20px;background:#271a0cce;border-color:#f4ce90c7;color:#ffe2a4}
 @media(max-height:515px){#hud #walkPath{position:fixed;left:var(--left);top:calc(var(--top) + 54px)}}
 .score a{grid-column:1/-1;display:flex;align-items:center;gap:6px;justify-content:center;min-height:44px;font-size:14px;font-weight:750;color:var(--gold);text-underline-offset:4px}
+
+/* Keep the translation in the hint space and leave the scene and feet clear. */
+#listen.voiceCue{background:#241b12d9;border-color:#ffd890cc;color:#ffdd9d}
+#listen.voiceCue span{display:inline;font-size:14px}
+#speech{
+ max-width:100%;margin:0 auto 10px;pointer-events:auto;justify-content:center;text-align:left;
+ background:linear-gradient(117deg,#171712e6,#261b13ed);border:1px solid #ffdc9380;
+ border-radius:18px;padding:9px 15px;line-height:1.35;gap:15px;box-shadow:0 3px 15px #1a100524
+}
+#speech svg{color:#ffda97}
+#speech small{display:block;font-weight:650;color:#ffda97;font-size:13px}
+#speech strong{display:block;font-weight:730;font-size:clamp(16px,2vw,20px);color:#fff8e8}
+#speech:not([hidden])+#tip,body:has(#hologram:not([hidden])) #speech{display:none}
+#whoPhrase{
+ width:100%;justify-content:flex-start;text-align:left;padding:10px 14px;
+ border-radius:14px;background:#183d42;border:1px solid #88dbd569;gap:12px;
+ margin-bottom:12px;color:#b6f6ef;line-height:1.45;font-size:14px
+}
+#whoPhrase.playing{background:#215758;border-color:#ffdb93}
+#whoPhrase :is(small,b,#whoMeaning){display:block}
+#whoPhrase small{font-weight:750;color:#ffdb93}
+#whoPhrase b{color:#fff8e8}
+#whoMeaning{font-weight:500}
+#voiceChoices{display:flex;gap:12px 26px;flex-wrap:wrap;grid-column:1/-1;border-top:1px solid #d6b27847}
+#voiceChoices label{min-height:44px;display:flex;align-items:center;gap:7px;cursor:pointer}
+#voiceChoices input{accent-color:var(--gold);width:20px;height:20px;margin:0}
+.voiceNote{grid-column:1/-1;color:#eee2cc;font-size:13px;line-height:1.43}
+@media(max-height:520px){
+ #speech{padding:6px 12px;font-size:13px;margin-bottom:5px;gap:8px}
+ #speech small{font-size:11px}
+ #speech strong{font-size:15px}
+ .market #speech{max-width:min(330px,calc(100vw - 330px))}
+}
+@media(max-width:670px){
+ #listen.voiceCue span{font-size:13px}
+ #speech small{font-size:12px}
+ #speech{gap:10px;padding:7px 12px}
+ .market #speech{max-width:calc(100% - 82px);margin-left:auto;margin-right:82px}
+}
+@media(min-width:540px) and (max-width:670px) and (max-height:520px){
+ .market #speech{max-width:calc(100% - 156px);margin-right:156px}
+}
+@media(max-width:520px) and (min-height:715px){
+ .market #speech{max-width:100%;margin-inline:auto}
+}

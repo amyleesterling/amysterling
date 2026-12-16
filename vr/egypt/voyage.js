@@ -7,9 +7,9 @@ import {riverSurface} from './current.js?v=16'
 import {exhibit} from './models.js?v=14'
 import {masonry} from './masonry.js?v=14'
 import {orchard} from './orchard.js?v=14'
-import {capital,curtain} from './palace.js?v=16'
+import {capital,curtain} from './palace.js?v=21'
 import {visitor} from './attendants.js?v=14'
-import {nursery} from './garden.js?v=16'
+import {nursery} from './garden.js?v=21'
 import {swimmer} from './crocodile.js?v=14'
 const {PI,sin,cos,abs}=Math
 const ease=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)

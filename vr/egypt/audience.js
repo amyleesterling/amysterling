@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
 import {masonry,patch,seedRandom,TAU,vec} from './masonry.js?v=14'
-import {curtain} from './palace.js?v=16'
+import {curtain} from './palace.js?v=21'
 import {procession} from './gift.js?v=14'
 import {personHit} from './roles.js?v=14'
 import {visitor} from './attendants.js?v=14'
@@ -174,6 +174,6 @@ export function royalAudience(scene,m,tools,z,level){
   const greeting=royalGift.update(t,pos)
   if(pos.z>2){king.visible=false;return}
   king.visible=true
-  king.setDetail(pos.z<-31);king.wave(t,greeting);for(const fan of fans)fan(t)
+  king.setDetail(pos.z<-31);king.wave(t,Math.max(greeting,king.userData.speechWave||0));for(const fan of fans)fan(t)
  }}
 }
