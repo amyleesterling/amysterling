@@ -94,7 +94,7 @@ The shore, lagoon and grotto have about 23,450 m², 13,755 m² and 13,305 m² of
 
 Choose **Pearl ballet** in [Pearl Lagoon](https://amysterling.org/vr/unicorn/?place=lagoon) or **Watch ballet** at [Nacre Hall](https://amysterling.org/vr/unicorn/?place=lagoon&spot=hall). A viola plays Ondine’s part and a celesta answers. Watch the three lines of light as she turns. One follows her horn and the others trace each tip of her tail.
 
-Tap the water or choose **Send a pearl** to send her a glint. **Pause** holds the dance and music together. Choose **Encore** to see her dance again or **To the cove** to swim with her. You can also [listen to the music](assets/pearl-ballet.mp3) on its own.
+Tap the water or choose **Send a pearl** to send her a glint. **Pause** holds the dance and music together. Choose **Encore** to see her dance again or **To the cove** to swim with her. In a headset, point at the sign and use the trigger or a pinch. **Local map** opens the lagoon map and holds your place in the dance. You can also [listen to the music](assets/pearl-ballet.mp3) on its own.
 
 ### Ride to a landmark
 

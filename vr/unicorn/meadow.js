@@ -942,20 +942,17 @@ function updateBoard(){
  if(!pair)return;
  if(attraction){
    const [verb,prose]=stopLine(place,attraction);
-   if(atHall()){
-     pressBoard=sign(board,[
-       [.18,[attraction.title,null,'heading',43],voiceButton()],
-       [.26,[recital?recitalText():prose,null,'',34]],
-       [.26,[recitalLabel(),toggleBallet,'gold',37],[recital?'Send a pearl':verb,doLandmark]],
-       [.3,['Next stop',nextLandmark],['Recenter',center],['Explore',()=>openBook()]]
-     ]);
-     return;
-   }
+   // Keep the map, next stop and return controls in their familiar
+   // positions. Only the middle row gains a button in Nacre Hall.
+   const activity=atHall()
+     ? [[recitalLabel(),toggleBallet,'gold',36],
+        [recital?'Send a pearl':verb,recital?.held?null:doLandmark,'',36]]
+     : [[verb,doLandmark,'gold',40]];
    pressBoard=sign(board,[
      [.19,[attraction.title,null,'heading',43],voiceButton()],
-     [.29,[prose,null,'',34]],
-     [.25,[verb,doLandmark,'gold',40],['Next stop',nextLandmark]],
-     [.27,['Local map',()=>showMap(true)],['Recenter',center],['Explore',()=>openBook()]]
+     [.29,[recital?recitalText():prose,null,'',34]],
+     [.25,...activity,['Next stop',nextLandmark]],
+     [.27,['Local map',()=>showMap(true)],[recital?'To the cove':'Recenter',center],['Explore',()=>openBook()]]
    ]);return;
  }
  const next=places[nextPlace()]?.name||'Royal garden';

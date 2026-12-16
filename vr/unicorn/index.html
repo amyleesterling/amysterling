@@ -190,8 +190,8 @@
  // The HTTPS release combines the scene modules, while local development
  // works directly from the same source with any ordinary static server.
  const params=new URLSearchParams(location.search);
- const source=()=>import('./meadow.js?v=nacre30');
- const bundle='./cloudberry.min.js?v=040c9ade54a722';
+ const source=()=>import('./meadow.js?v=audience31');
+ const bundle='./cloudberry.min.js?v=5d408290726466';
  async function start(){
    if(params.has('modules')||location.protocol!=='https:'&&!params.has('packed'))return source();
    try{return await import(bundle)}
