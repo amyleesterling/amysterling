@@ -25,6 +25,28 @@ async function verify(){
    await r.fulfill({response,body:await response.text()+`
     window.craft=()=>({step:courtMotion?.wheel?.stage,finished:courtMotion?.wheel?.formed,
      view:viewIndex,held:hands.active?.userData.title,stop,tip:document.getElementById('tip').textContent})
+    // A child can finish the piece and pick it up before another frame.
+    // Check the actual GPU upload, not just the title or the CPU geometry.
+    window.quickLift=async count=>{
+     const wait=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+     items.find(o=>o.userData.title==='Spare clay').userData.fn()
+     const hit=items.find(o=>o.userData.title==='Potter’s wheel')
+     for(let j=1;j<=4;j++){
+      hit.userData.fn()
+      if(j===count)await wait()
+     }
+     const {object}=hit.userData.goods
+     const position=object.geometry.attributes.position
+     let uploaded=false,first=null
+     position.onUpload(()=>{uploaded=true})
+     object.onBeforeRender=()=>{if(first===null)first=uploaded}
+     hands.grab(hit)
+     await wait()
+     const title=hands.active.userData.title
+     hands.release(true)
+     await wait()
+     return {title,first}
+    }
     window.projectItem=([name,dy])=>{
      const item=items.find(h=>h.userData.title===name)
      if(!item)throw Error('No '+name)
@@ -93,6 +115,13 @@ async function verify(){
   await tap('#explore');await tap('#angles button:text-is("Make a pot")')
   assert((await state()).finished)
   assert.match((await state()).tip,/flask/)
+  if(!process.env.NORMAL){
+   for(const [n,kind] of ['jar','bowl','flask'].entries()){
+    const report=await page.evaluate(j=>quickLift(j),1+n%2)
+    assert.deepEqual(report,{title:'Your clay '+kind,first:true})
+   }
+   console.log('Fast taps and immediate pickup of all three shapes passed.')
+  }
   await visit('home')
   await photo('home')
   await pick('Your clay flask');await page.waitForSelector('#putBack')

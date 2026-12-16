@@ -187,6 +187,7 @@ export function pottersWheel(scene,{m,box,ao,stock,shade,block,texture,pick,redr
   ring.rotation.x=.5*PI;ring.position.y=h;wheel.add(ring)
  }
  const {mesh,form}=vessel(texture)
+ const clay=mesh.geometry
  const shadeSpot=shade(x,y,z,.526,.526)
  mesh.position.set(x,y,z);mesh.name='Clay on a wheel'
  scene.add(wheel,mesh,shadeSpot)
@@ -207,6 +208,7 @@ export function pottersWheel(scene,{m,box,ao,stock,shade,block,texture,pick,redr
  pick(x-.205,.765,z+.523,.325,.247,.295,'Spare clay','',()=>{
   if(phase<4||progress<4)return prompt()
   if(hit.userData.away)return
+  mesh.geometry.dispose();mesh.geometry=clay
   kind=(kind+1)%3;phase=progress=0;spin=0
   delete hit.userData.goods
   hit.userData.title='Potter’s wheel';hit.scale.set(1,1,1)
@@ -234,6 +236,12 @@ export function pottersWheel(scene,{m,box,ao,stock,shade,block,texture,pick,redr
   if(progress===phase){
    spin=mesh.rotation.y
    if(phase===4){
+    // Lifting switches off casting shadows. If firing and pickup happen
+    // between frames, Three can reuse the geometry from the previous
+    // shadow pass. Give the same mesh a fresh, final vertex buffer so
+    // the very first held frame already shows the finished silhouette.
+    mesh.geometry=new T.BufferGeometry().copy(clay)
+    clay.dispose()
     latest=kind
     try{localStorage.setItem(key,String(kind))}catch{}
     mesh.name=hit.userData.title='Your clay '+names[kind]
