@@ -5,8 +5,8 @@ body{margin:0;background:#102726;color:ivory;font:16px/1.45 system-ui;overflow:h
 #world:active{cursor:grabbing}
 header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:clamp(12px,3vh,34px) 3vw;pointer-events:none;text-shadow:0 2px 8px #061c19a3}
 header{top:0;background:linear-gradient(#03151270,transparent)}
-.zoo-brand{width:min(clamp(144px,22vw,219px),24vh);flex-shrink:1}
-.zoo-brand img{display:block;width:100%;filter:drop-shadow(0 2px 3px #061c19b0)}
+.zoo-brand{width:min(clamp(154px,22vw,234px),max(145px,25vh));flex-shrink:1}
+.zoo-brand img{display:block;width:100%;filter:drop-shadow(0 1px 1px #031e1ed9) drop-shadow(0 1px 6px #0c211ba8)}
 .tools #map-tool{border-radius:0;position:relative}
 .tools #map-tool::before{content:"";position:absolute;top:25%;height:50%;width:1px;background:#f5fff342;left:0}
 .tools #map-tool:hover{color:ivory}
