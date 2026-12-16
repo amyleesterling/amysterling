@@ -3,8 +3,8 @@ import {sites,promenade} from './estate-plan.js?v=peacock15';
 import {gardenMap} from './estate-map.js?v=peacock15';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pearl7';
-import {routesFor,outing} from './outings.js?v=canter14';
-import {prepareRegion,safeFloor} from './realms.js?v=stereo16';
+import {routesFor,outing} from './outings.js?v=glade17';
+import {prepareRegion,safeFloor} from './realms.js?v=glade17';
 import {journeyStart,shortcuts} from './processional.js?v=peacock15';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=canter14';
@@ -17,6 +17,7 @@ import {herd} from './herd.js?v=canter14';
 
 import {raspberry} from './raspberry.js?v=swan13';
 import {offerVR} from '../enter.js';
+import {clearOrbit} from './lens.js?v=glade17';
 import {trackedHead} from './headset.js?v=stereo16';
 
 import {places,friends} from "./atlas.js?v=pearl7";
@@ -987,6 +988,7 @@ function camera(dt,jump){
  const z=aquatic?focusPoint.z-.78*Math.cos(f.yaw):cz;
  aimPoint.set(T.MathUtils.lerp(x,focusPoint.x,zoom),T.MathUtils.lerp(height,f.pony.height*(f.id==="sprinkles"?.64:.51)+focusPoint.y,zoom),T.MathUtils.lerp(z,focusPoint.z,zoom));
  eye.position.set(-Math.sin(yaw)*dist*Math.cos(pitch),.08+dist*Math.sin(pitch),Math.cos(yaw)*dist*Math.cos(pitch)).add(aimPoint);
+ clearOrbit(region,eye.position,aimPoint);
  eye.lookAt(aimPoint);
 }
 r.setAnimationLoop(()=>{

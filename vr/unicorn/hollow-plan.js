@@ -89,6 +89,13 @@ for(const a of [.39,1.58,2.91,4.19,5.09]){
 for(const {x,z} of bells)solids.push([x,z,.56]);
 for(const [x,z] of [...seedHeads,...sunflowers])solids.push([x,z,.41]);
 export const seats=[[1.4,39.3,1.71],[5.7,34.9,1.61],[11.3,39.1,1.93],[14.3,34.8,1.39],[7.7,42.9,1.61]];
+// Offset cameras can see the outside wall through the door at one end
+// while the horse has already passed through at the other. Let visitors
+// look around freely away from the arches and ease into the passage.
+export function ridePan(x,z){
+  const d=hypot(x-28,abs(z+38)-8.54);
+  return s(d,8.05,21);
+}
 // Keep the open doors in front and behind the hive exactly centred.
 export function wall(x,z,r){
   const d=hypot(x-28,z+38);

@@ -1,14 +1,14 @@
 // Honeybee Hollow. Each small performance has an independent local clock
 // so continuing along a trail won't stop the show at the previous garden.
 import * as T from 'three';
-import {V,C,s,ground,floor,clear,paths,sites,trees} from './hollow-plan.js?v=tide13b';
-import {field} from './hollow-field.js?v=tide13b';
-import {bees} from './hollow-bees.js?v=tide13b';
-import {drift} from './hollow-drift.js?v=tide13b';
-import {pond} from './hollow-pond.js?v=tide13b';
-import {chimes} from './hollow-chimes.js?v=tide13b';
-import {tea} from './hollow-tea.js?v=tide13b';
-import {hive} from './hollow-hive.js?v=tide13b';
+import {V,C,s,ground,floor,clear,ridePan,paths,sites,trees} from './hollow-plan.js?v=glade17';
+import {field} from './hollow-field.js?v=glade17';
+import {bees} from './hollow-bees.js?v=glade17';
+import {drift} from './hollow-drift.js?v=glade17';
+import {pond} from './hollow-pond.js?v=glade17';
+import {chimes} from './hollow-chimes.js?v=glade17';
+import {tea} from './hollow-tea.js?v=glade17';
+import {hive} from './hollow-hive.js?v=glade17';
 
 const tunes=[
   [493.9,[1,1.25,1.5,1.25,1,1.25,1.5,2]],
@@ -55,6 +55,6 @@ export function hollow(parent,options){
   function touch(ray,t){
     return garden.touch(ray,t)||workers.touch(ray,t);
   }
-  return {tick,perform,touch,note:garden.note,sites,floor,clear,height:ground,bounds:[-96,-101,96,91],
+  return {tick,perform,touch,note:garden.note,sites,floor,clear,ridePan,height:ground,bounds:[-96,-101,96,91],
     colors:['#774327','#ffcb64','#f5f5b6'],routes:paths,trees:trees.map(([x,z,h])=>[x,z,h*.49,'#7ea745'])};
 }

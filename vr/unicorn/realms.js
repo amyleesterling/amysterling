@@ -6,7 +6,7 @@ export async function prepareRegion(place,loader,textures){
   case 'court':return (await import('./court.js?v=cloud13c')).court;
   case 'frost':return (await import('./frost.js?v=cloud13c')).frost;
   case 'grove':return (await import('./wildrose.js?v=canter14')).prepareFalls(loader,textures);
-  case 'hollow':return (await import('./hollow.js?v=tide13b')).hollow;
+  case 'hollow':return (await import('./hollow.js?v=glade17')).hollow;
   case 'sky':return (await import('./skyways.js?v=stereo16')).skyways;
   case 'grotto':return (await import('./constellations.js?v=tide13b')).constellations;
   case 'lagoon':return (await import('./lagoon.js?v=canter14')).lagoon;

@@ -128,7 +128,9 @@ export function trailRide(f,clock,region){
    behind.x-=a*sin(q(0));behind.z-=a*cos(q(0));
    const delta=wrap(angle-f.yaw-.08),dir=atan2(aim.x-behind.x,aim.z-behind.z);
    const len=hypot(aim.x-behind.x,aim.z-behind.z);
-   let pan=dir+delta;
+   const freedom=region.ridePan?.(aim.x,aim.z)??1;
+   let pan=dir+delta*freedom;
+   pitch=lerp(.13,pitch,freedom);
    for(const view of views){
      const power=1-s(abs(ride.distance-view.center),.81,view.reach);
      pan+=power*view.turn;aim.y+=power*view.lift;

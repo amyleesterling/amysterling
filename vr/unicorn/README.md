@@ -62,6 +62,8 @@ Choose **Trail ride** with a grown unicorn, **Fly with Lark** or **Swim along**.
 
 Raspberry, Sprinkles and Solstice travel circuits of about 375, 495 and 460 metres. Briar passes behind the waterfall, Cherry and Honeybee ride through the hive and the Grotto circuit passes the orrery. Rainbow Shore has two routes. Rainbow Sprout and Cloudberry take the path to the lighthouse. Nereid starts at the inlet and turns towards the boats.
 
+[The orbit camera](lens.js) checks the terrain between you and your unicorn. While riding into and out of Honey Lantern Hall, the camera eases back behind your mount to clear the two doorways. Your chosen viewing angle returns outside. Run `node rig/check-lens.mjs` to test the camera against the terrain and the actual walls of the hive.
+
 [The route follower](gallop.js) slows down before tight bends. Each hoof uses the local ground normal and its own stationary contact point. The [other unicorn](outings.js) steps aside when a route crosses its patch. Run `node rig/check-trail-rides.mjs`, `node rig/check-scenic.mjs` and `node rig/check-departures.mjs` to measure the skinned soles, camera clearance and separation. Use `node rig/check-excursions.cjs` with the site running to exercise the controls.
 
 [Ondine’s skin](rig/build-ondine.py) joins the forequarters of Nereid’s sculpt to a new tail with a continuous row of 77 seam vertices. Her 42 joints include twelve along the tail, independent flukes, pectoral fins and two forelegs. [Swim and Dive](rig/animate-ondine.mjs) use the same joint motion as the game. Run `node rig/check-ondine.mjs` to check the seam and the fin and hoof clearances.
