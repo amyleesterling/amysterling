@@ -26,6 +26,8 @@ Two little chicks can’t fall asleep. [Walk with Maribel](https://amysterling.o
 
 **Skip to stop** takes you straight to the next activity. **Walk on** continues the story. During the walk, use **Garden map** to join Maribel at any stop. In VR or with reduced motion enabled, she waits for a tap to take you between stops. You can also [go straight to bedtime](https://amysterling.org/vr/unicorn/?place=garden&garden=walk&at=bedtime). Press **Play lullaby** and watch how the mother uses her wing.
 
+Meet Dawn and Dusk again at [Cloud Lookout on the walk](https://amysterling.org/vr/unicorn/?place=garden&garden=walk&at=clouds). Tap **Make a rainbow**. Look for the rose bow as the flute starts, then the blue bow when the horn answers. The rainbows take 3.6 seconds to appear and the flight lasts 36 seconds. **Pause** holds the flight and the music. **Walk on** takes you to the next stop whenever you like. On a [visit of your own](https://amysterling.org/vr/unicorn/?place=garden&garden=clouds) the view stays wide. In VR, look up to follow the horses.
+
 Start the [Butterfly tour](https://amysterling.org/vr/unicorn/?place=garden&garden=flight) at the fountain for a 1.32 km aerial loop over eleven garden landmarks and sixteen patterned flower beds. **Next view** takes you straight to the next stop. **Land here** puts you on the ground with that stop’s activity. With reduced motion, the views stay still. Entering VR during the tour lands you at the current stop and leaves your head in control. Run `node rig/check-butterfly.mjs` for route checks.
 
 Use **Garden map** at the fountain or **Explore → Garden map** anywhere. Choose **Walk with Maribel** or **Butterfly tour** here. Pick a number or a name to travel, tap the ground to step forward, or walk with WASD or the arrow keys. Hold Shift for a faster walk. Press M in the garden for the map. In VR, use **Garden** on the travel sign. For a walk, take either gold-edged path between the three arches. The paths fork behind the cherry trees. Twelve [butterfly signs](wayfinding.js) have arrows and numbers to match the map. Tap a name on either side to travel there. To leave the garden on a guided trail, step up to an arch or press **Choose a trail** at the fountain.
@@ -183,11 +185,22 @@ Most of the first-generation unicorn runtime files embed WebP at 1536 px for alb
 
 ## Verification and next work
 
-Serve the repository root with `python3 -m http.server 8000`. Open [the local scene](http://localhost:8000/vr/unicorn/). The optional [smoke test](smoke.cjs) needs Playwright and Chromium. Run `node vr/unicorn/smoke.cjs` from an environment with those installed. The static site needs no build.
+Serve the repository root with `python3 -m http.server 8000`. Open [the local scene](http://localhost:8000/vr/unicorn/). The optional [smoke test](smoke.cjs) needs Playwright and Chromium. Run `node vr/unicorn/smoke.cjs` from an environment with those installed. Local HTTP reads the source modules directly. The public HTTPS page uses [a compact copy](cloudberry.min.js) to cut down on requests. Add `?packed` locally or `?modules` on HTTPS to try the other loader.
+
+Before publishing script changes, run these commands in `vr/unicorn` and commit the generated script and its new URL in `index.html` with your edits.
+
+```sh
+npm exec --yes --package=esbuild@0.25.12 -- node tools/pack.mjs
+npm exec --yes --package=esbuild@0.25.12 -- node tools/pack.mjs --check
+```
+
+With the local server running, `node rig/check-delivery.cjs` verifies the compact copy against the modules, interrupts Maribel’s download and checks the fallback when the combined script is unavailable.
 
 For the live rigs, start with `node rig/check-motion.mjs`, `node rig/check-pegasi.mjs` and `node rig/check-ondine.mjs` from this directory. `node rig/check-koi.mjs` checks both levels of detail, the swimming paths and clearances under the lily pads. `node rig/check-lens.mjs` covers slopes, the hive and the sightline when two friends nuzzle. `node rig/check-score.mjs` checks the waltz and celesta synthesis. The [recovery tests](rig/check-recovery.cjs) deliberately interrupt downloads and switch destinations to check the last map choice and the disposal of decoded artwork.
 
 The [walking route](garden-walk.js) and [story](walk-lines.js) share stop IDs with the map. `node rig/check-garden-walk.mjs` checks the sightlines and turns. `node rig/check-garden-steps.mjs` samples Maribel’s skinned hooves on the path, ramps and bridges. `node rig/check-peafowl-bedtime.mjs` checks the sleeping family’s clearance at both detail levels. With the local scene running, `node rig/check-stroll.cjs` exercises the phone controls, audio pause, replay and reduced motion. [The Garden’s Lullaby](assets/garden-lullaby.mp3) is an original arrangement of the royal waltz. [The synthesis script](tools/garden-lullaby.py) uses NumPy, SciPy and FFmpeg.
+
+[Dawn and Dusk](assets/rainbow-duet.mp3) pairs the flute and horn in [an original score](tools/rainbow-duet.py). Run `node rig/check-lookout-flight.mjs` to measure the skinned wings against each other, the rail and the rainbow. `node rig/check-lookout-lens.mjs` checks the featured horse across ten screen proportions. `node rig/check-duet.cjs` verifies the sound cues, pauses, replay, early exit and reuse of the same rigs back at the carriage.
 
 Desktop Chromium and emulated touch checks cover all nine stops, the family meeting, food, spells, lighting, zoom, riding and flight. A separate Chromium run checked the crown, a full trail ride, crossing the arch, terrain heights, pinch zoom and rotating from the court in portrait to the fjord in landscape. The path was sampled from twelve starting angles. Controller and hand events were simulated. Lower detail reduces foliage, pixel ratio and shadow work on small or coarse-pointer devices. One resident group and up to two visitors animate. Measure actual Quest frame timing, memory, controller and hand accuracy, and comfort before raising budgets. On real phones check hot reloads, rotation, audio and tab resume. Inspect hoof sliding at turns, collisions during social encounters, blink alignment, and folded wing transitions. Inspect branch occlusion when orbiting on a trail ride. Check foot placement on steep slopes and step through the palace and garden from both directions.
 

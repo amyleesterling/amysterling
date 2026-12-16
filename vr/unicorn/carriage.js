@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,TAU,shadow,group} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl,teal,lake} from './ornaments.js?v=opal5';
-import {flightFeathers} from './pegasus.js?v=swan13';
+import {flightFeathers} from './pegasus.js?v=duet23';
 import {carriage} from './opal-coach.js?v=paths20';
 import {stride} from './gait.js?v=swan13';
 
@@ -12,7 +12,7 @@ const sides=[-1,1];
 
 // Breast collar fitted to each chest. The harness is rigid at the withers,
 // with a pair of flexible traces running back from its two brass rings.
-function harness(pony,dusk,low){
+function harness(pony,dusk,low,collarGroup){
   const b=new Inlay(low),accent=dusk?lake:raspberry;
   const [mid,width,z,depth]=dusk?[-.009,.133,.203,.127]:[0,.159,.285,.132];
   const collar=t=>V(mid+width*cos(PI*t),.51-.055*sin(t*PI),z+depth*sin(t*PI));
@@ -29,7 +29,7 @@ function harness(pony,dusk,low){
   }
   b.bead('gilt',gold,mid,.456,z+depth+.024,.041,.051,.014);
   b.gem(dusk?0xfa83b7:teal,mid,.456,z+depth+.036,.032,.042,.016);
-  b.finish(pony.root,false);
+  b.finish(collarGroup,false);
   return sides.map(sign=>group(pony.root,mid+sign*width,.512,z));
 }
 
@@ -71,7 +71,9 @@ function regalia(pony,dusk){
   }
   bow.bead('gilt',champagne,x,-.01,z-.018,.03,.032,.018);
   bow.gem(color,x,-.008,z-.033,.022,.026,.015);
-  bow.finish(pony.root.getObjectByName('Dock'),false);
+  const dock=pony.root.getObjectByName('Dock');
+  bow.finish(dock,false);
+  return group(dock,x,-.008,z-.033);
 }
 
 function trace(parent,anchor,side,edge,dusk){
@@ -114,14 +116,15 @@ export function procession(scene,ponies,low,relief){
     pony.meshes[0].frustumCulled=true;
     pony.meshes[0].boundingSphere=new T.Sphere(V(0,.5,0),1.03);
     const wings=flightFeathers(pony.root,{low,phase:i*.89});
-    regalia(pony,dusk);
-    const anchors=harness(pony,dusk,low);
+    const knot=regalia(pony,dusk);
+    const collar=group(pony.root);
+    const anchors=harness(pony,dusk,low,collar);
     const traces=anchors.map((a,j)=>trace(coach,a,side,sides[j],dusk));
     const shade=shadow(coach,0,.006,0,1.94,3.36,.72);
     const feet=pony.meshes[0].skeleton.bones.filter(b=>b.name.endsWith('_Hoof')).map(bone=>({
       bone,patch:shadow(coach,0,.007,0,.52,.52,.74)
     }));
-    return {pony,pivot,wings,side,shade,feet,traces,cycle:.17+i*.33};
+    return {pony,pivot,wings,knot,collar,side,shade,feet,traces,cycle:.17+i*.33};
   });
   const foot=V();
   let previous;

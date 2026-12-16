@@ -1,9 +1,9 @@
-import {footsteps,musicBox} from './garden-sound.js?v=lullaby22';
-import {narrator} from './narrator.js?v=lullaby22';
+import {footsteps,musicBox} from './garden-sound.js?v=duet23';
+import {narrator} from './narrator.js?v=duet23';
 import {score} from './procession-music.js?v=lily18';
 // One listener, a softly filtered water loop, and short-lived positional voices.
 export function chimes() {
- let clop,box,noise;
+ let clop,box,noise,duet;
  let ctx,out,water,stream,shoreline,music,voice,enabled=true,aloud=false,interrupted=false,caption='';
  function speak(){
    if(!ctx)return;
@@ -94,10 +94,17 @@ export function chimes() {
  function lullaby(time,play=false){
    if(time===undefined){box?.dispose();box=null;return}
    if(!ctx||!enabled||interrupted)return;
-   box??=musicBox(ctx,out);
+   box??=musicBox(ctx,out,'assets/garden-lullaby.mp3');
    box.update(time,play);
  }
+ function rainbow(time,play=false){
+   if(time===undefined){duet?.dispose();duet=null;return}
+   if(!ctx||!enabled||interrupted)return;
+   duet??=musicBox(ctx,out,'assets/rainbow-duet.mp3');
+   duet.update(time,play);
+ }
  function volume(){
+   duet?.mute(!enabled||interrupted);
    box?.mute(!enabled||interrupted);
    if(out)out.gain.setTargetAtTime(enabled&&!interrupted?.36:0,ctx.currentTime,.02);
  }
@@ -105,7 +112,7 @@ export function chimes() {
  function journey(phase,age,cart){
    if(enabled&&cart)music?.update(phase,age,cart);else music?.mute();
  }
- return {unlock,sing,chirp,quack,listen,toggle,journey,hoof,lullaby,
+ return {unlock,sing,chirp,quack,listen,toggle,journey,hoof,lullaby,rainbow,
    get enabled(){return enabled},get reading(){return aloud},
    read(){aloud=!aloud;if(aloud&&!enabled)toggle();else unlock();speak();return aloud},
    caption(text){caption=text;speak()},

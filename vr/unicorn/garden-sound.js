@@ -1,3 +1,4 @@
+import {audioFile} from './asset-retry.js?v=duet23';
 // The hoof callback fires on a real toe contact. Reuse two short pieces
 // of the garden noise buffer for the strike and the quiet scuff after it.
 export function footsteps(ctx,position,noise,originZ){
@@ -28,7 +29,7 @@ export function footsteps(ctx,position,noise,originZ){
 
 // The recording is small and optional. Keep only one source even across
 // pause, mute, replay and a delayed first decode.
-export function musicBox(ctx,out){
+export function musicBox(ctx,out,filename){
   let clip,source,level,ticket,reading=false,offset=0,blocked=false,ended=false;
   function fade(){
     if(!source)return;
@@ -53,7 +54,7 @@ export function musicBox(ctx,out){
     const request=new AbortController();
     ticket=request;
     try{
-      const file=await fetch('assets/garden-lullaby.mp3',{signal:request.signal});
+      const file=await audioFile(filename,{signal:request.signal});
       if(!file.ok)return;
       const audio=await ctx.decodeAudioData(await file.arrayBuffer());
       if(request.signal.aborted)return;

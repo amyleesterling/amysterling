@@ -155,8 +155,22 @@
  const overlay=document.getElementById('graphics');
  overlay.oncancel=event=>event.preventDefault();
  document.getElementById('reload').onclick=()=>location.reload();
- // Keep recovery available even if a module failed before the game started.
- import('./meadow.js?v=lullaby22').catch(error=>{
+ // The HTTPS release combines the scene modules, while local development
+ // works directly from the same source with any ordinary static server.
+ const params=new URLSearchParams(location.search);
+ const source=()=>import('./meadow.js?v=duet23');
+ const bundle='./cloudberry.min.js?v=eee75653a2514f';
+ async function start(){
+   if(params.has('modules')||location.protocol!=='https:'&&!params.has('packed'))return source();
+   try{return await import(bundle)}
+   catch(error){
+     // Load the independent module URLs only for a failed fetch. Never try
+     // to initialize the same game twice after a runtime or WebGL error.
+     if(error.name==='TypeError'&&/fetch|module|import|network/i.test(error.message))return source();
+     throw error;
+   }
+ }
+ start().catch(error=>{
    const unsupported=error.name==='NotSupportedError';
    document.getElementById('graphics-title').textContent=unsupported?'3D is unavailable':'The kingdom didn’t load';
    document.getElementById('graphics-help').textContent=unsupported?

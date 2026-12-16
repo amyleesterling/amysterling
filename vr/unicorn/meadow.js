@@ -1,3 +1,4 @@
+import {withRetry} from './asset-retry.js?v=duet23';
 import {lines} from './dialogue.js?v=lullaby22';
 import {sites,promenade} from './estate-plan.js?v=paths20';
 import {gardenMap} from './estate-map.js?v=lullaby22';
@@ -21,7 +22,7 @@ import {clearOrbit,familyView,familyWeight} from './lens.js?v=lily18';
 import {trackedHead} from './headset.js?v=stereo16';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=lullaby22";
+import {chimes} from "./chimes.js?v=duet23";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
@@ -78,7 +79,8 @@ function fade(dt){
  }
  paths.attributes.position.needsUpdate=paths.attributes.color.needsUpdate=true;
 }
-const loader=new GLTFLoader(),textures=new T.TextureLoader(),sound=chimes(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const loader=withRetry(new GLTFLoader()),textures=withRetry(new T.TextureLoader());
+const sound=chimes(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const atlas=$('#atlas'),names=Object.keys(places),keys=new Set(),pointers=new Map();
 const target=V(),look=V(),spot=V(),step=V(),head=V(),aimPoint=V(),focusPoint=V();
 const params=new URLSearchParams(location.search);
@@ -386,7 +388,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=lullaby22');
+   const {journey}=await import('./journey.js?v=duet23');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),

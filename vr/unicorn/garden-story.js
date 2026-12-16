@@ -1,12 +1,13 @@
 // A walk is eleven independent journeys with a real pause for play at
 // every landmark. The map, the address bar and XR refer to the same stops.
-import {Vector3} from 'three';
-import {strolls,strollAt} from './garden-walk.js?v=lullaby22';
+import {Vector3,MathUtils} from 'three';
+import {strolls,strollAt} from './garden-walk.js?v=duet23';
 import {sites} from './estate-plan.js?v=paths20';
 import {lines} from './dialogue.js?v=lullaby22';
 import {storyCue} from './walk-lines.js?v=lullaby22';
 
 const last=strolls.length-1;
+const {smoothstep:ease}=MathUtils;
 export function gardenStory(start,stationary){
   const index=strolls.findIndex(v=>sites[v.site].id===start);
   let stage=start==='bedtime'?'ready':index>=0?'stop':stationary?'welcome':'walking';
@@ -19,7 +20,9 @@ export function gardenStory(start,stationary){
   function arrive(){
     stage='stop';time=strolls[i].seconds;rest=0;
   }
-  function advance(instant){
+  let departing=0;
+  function advance(instant,watching=0){
+    departing=watching;
     if(stage!=='welcome')i++;
     time=rest=0;stage='walking';
     if(instant)arrive();
@@ -30,8 +33,22 @@ export function gardenStory(start,stationary){
     if(time<strolls[i].seconds)return false;
     arrive();return true;
   }
-  function pose(aspect,still=false){
-    if(!nursery())return strollAt(i,time,aspect);
+  function pose(aspect,still=false,moment){
+    if(!nursery()){
+      const p=strollAt(i,time,aspect),leg=strolls[i];
+      // At the lookout Maribel turns to watch alongside the visitor.
+      // If they walk on early, finish the turn during the ordinary
+      // departure instead of snapping her back to the greeting mark.
+      let watch=0;
+      if(moment?.duet){
+        const t=moment.age;
+        watch=ease(t,.14,4.42)*(1-ease(t,34.6,39.35));
+      }else if(onWay()&&leg.from===9){
+        watch=departing*(1-ease(time,0,leg.turnTime));
+      }
+      p.watch=watch;p.heading-=1.54*watch;
+      return p;
+    }
     // Hold the family together on the downbeat. Move in as the chicks
     // settle, then reveal both parents closing their eyes. All three
     // shots share one continuous pose, light and music clock.

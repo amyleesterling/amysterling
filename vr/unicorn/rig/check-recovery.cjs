@@ -97,7 +97,15 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    }
    const first=await firstChoice();
    await first.fulfill({status:503,body:'Offline for test'});
+   // A single 503 is now retried automatically. The second destination
+   // wins both when that succeeds and if the guest has to try manually.
+   await page('garden');await p.waitForURL(/garden=bells/);
+   assert.equal(await $('h1').innerText(),'Bluebell Wood');
+   const blocked=await firstChoice();
+   missing.add('coach/palace.glb');
+   await blocked.fulfill({status:503,body:'Still offline for test'});
    await p.getByRole('button',{name:'Try again'}).waitFor();
+   missing.clear();
    await click('#forward');await page('garden');
    await p.waitForURL(/garden=bells/);
    assert.equal(await $('h1').innerText(),'Bluebell Wood');

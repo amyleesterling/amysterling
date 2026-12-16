@@ -222,7 +222,8 @@ export const strolls=ways.map((_,i)=>({
   from:order[i],site:order[i+1],
   get seconds(){return legAt(i).seconds},
   get metres(){return legAt(i).metres},
-  get path(){return legAt(i).track}
+  get path(){return legAt(i).track},
+  get turnTime(){return legAt(i).leave}
 }));
 
 export function strollAt(i,t,aspect=16/9){

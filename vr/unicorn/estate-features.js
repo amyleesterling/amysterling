@@ -333,7 +333,8 @@ function lookout(root,low){
   b.finish(root,false);
   const bow=magicArch(root,30,22.3,3,-2.7,-35);
   const second=magicArch(root,27.1,20,1.41,-3,-36);
-  return (t,age)=>{
+  return (t,age,eye,camera,moment)=>{
+    if(moment?.duet&&age>=0)age=Math.min(age,7)+Math.max(0,age-38);
     bow(.18+.64*s(age,0,1.76)*(1-s(age,8,12)),1.12);
     second(.44*s(age,.69,2.91)*(1-s(age,9,12)),s(age,.43,3.17)*1.14);
   };
@@ -350,7 +351,7 @@ export function landmarks(parent,assets,low){
       local.set(eye.x-x,eye.y,eye.z-z);
       const d=local.length();
       anchor.visible=d<(low?72:105)&&(id!==1||d<(low?52:70));
-      if(anchor.visible)tick(t,moment?.site===id?moment.age:-1,local,camera);
+      if(anchor.visible)tick(t,moment?.site===id?moment.age:-1,local,camera,moment);
     });
   }
   return {targets,update(t,eye,moment,camera){for(const state of states)state(t,eye,camera,moment)}};

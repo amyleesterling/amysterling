@@ -138,6 +138,15 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        await action('primary','garden');
        frame(.73);
        frame(2.1);
+       if(site.id==='clouds'){
+         test(page.text===lines['visit-clouds'],'rainbow reply cut short');
+         frame(1.2);
+         test(page.text===lines.entrance&&page.pause,'missed the flight cue');
+         frame(5);
+         test(page.text===''&&page.pause,'interrupted flight music');
+         frame(31);
+         test(!page.pause&&head.quaternion.angleTo(desired)<1e-5,'flight changed headset');
+       }
        test(page.text===lines['answer-'+site.id],site.title+' reply');
        await action('primary','garden');frame(.18);
        test(page.text===lines['answer-'+site.id],site.title+' repeated the introduction');
@@ -193,6 +202,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        const here=observer.position.clone();
        await action('primary','garden');
        frame(3.4);
+       if(sites[id].id==='clouds')frame(36.4);
        test(page.text===lines['answer-'+sites[id].id],'no answer at '+sites[id].title);
        test(here.distanceTo(observer.position)<1e-6,'headset drift at '+sites[id].title);
      }

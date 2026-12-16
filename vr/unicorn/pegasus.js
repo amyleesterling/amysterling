@@ -101,7 +101,10 @@ export function flightFeathers(root,{phase=0,low=false}={}){
   const m=wings.material;
   m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.14;
   m.map.anisotropy=low?2:8;m.normalMap.anisotropy=low?2:4;
-  return (time,spread)=>{
+  return (time,spread,flight)=>{
+    if(flight){
+      drive(flight.phase,spread,flight.glide,0);return;
+    }
     const k=T.MathUtils.smoothstep(cos(time*.91+.48*phase),.44,.98);
     drive(time*4.28+phase,spread,k,sin(time*2.06+phase));
   };

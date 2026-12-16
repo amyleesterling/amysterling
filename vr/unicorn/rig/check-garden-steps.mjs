@@ -4,6 +4,24 @@ import assert from 'node:assert/strict';
 import {T,raspberry,loader,soleTips} from './walk-probe.mjs';
 const {maribelSteps}=await import('../garden-steps.js');
 const {strolls,strollAt}=await import('../garden-walk.js');
+const {gardenStory}=await import('../garden-story.js');
+
+// Include two mid-show departures and a full turn back to camera.
+// Sample the same state transitions as the buttons on the garden walk.
+function lookout(stop,aspect){
+  const story=gardenStory('clouds',false);
+  let advancing=false,last=0;
+  return {seconds:stop+6,pose(t){
+    if(t<=stop)return story.pose(aspect,false,{duet:true,age:t});
+    if(!advancing){
+      const {watch}=story.pose(aspect,false,{duet:true,age:stop});
+      story.advance(false,watch);
+      advancing=true;last=stop;
+    }
+    story.update(t-last);last=t;
+    return story.pose(aspect);
+  }};
+}
 
 const origin=new T.Vector3(0,34,-222),point=new T.Vector3();
 const pony=await raspberry(loader,'maribel'),mesh=pony.meshes[0];
@@ -16,14 +34,17 @@ for(const [low,rate] of [[false,30],[true,13]]){
   let contacts=0,frames=0,planted=0,clock=0;
   for(const h of last)h.down=false;
   const worst={};
-  for(const [i,leg] of strolls.entries()){
+  const aspect=low?.48:1.67;
+  const cases=[...strolls,...[1.78,6.7,39.6].map(t=>lookout(t,aspect))];
+  for(const [i,leg] of cases.entries()){
+    if(leg.pose)for(const h of last)h.down=false;
     const check=(key,d,t)=>{
       if(!(worst[key]?.value>=d))worst[key]={value:d,leg:i,t};
     };
     for(let j=0;j<=Math.ceil(leg.seconds*rate);j++){
       const t=Math.min(j/rate,leg.seconds);
       const dt=j?t-(j-1)/rate:0;clock+=dt;
-      const pose=strollAt(i,t,low?.48:1.67);
+      const pose=leg.pose?leg.pose(t):strollAt(i,t,aspect);
       const state=solver.apply(pose,dt);
       pony.update(clock,{...state,footprint});
       pivot.updateMatrixWorld(true);

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {estateGardens} from './estate.js?v=lullaby22';
+import {estateGardens} from './estate.js?v=duet23';
 import {branchWalks} from './wayfinding.js?v=paths20';
 import {onGardenWalk,gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPortal} from './estate-plan.js?v=paths20';
 export {palaceFloor,gardenPortal,arches};

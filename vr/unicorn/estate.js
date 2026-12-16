@@ -11,7 +11,7 @@ import {parterres,coverMap} from './parterres.js?v=paths20';
 import {fireflies} from './fireflies.js?v=lullaby22';
 import {peacockBorder} from './peacock-border.js?v=paths20';
 import {peafowl} from './garden-peafowl.js?v=lullaby22';
-import {landmarks} from './estate-features.js?v=lullaby22';
+import {landmarks} from './estate-features.js?v=duet23';
 
 const {hypot,sin,cos,abs,PI,max}=Math;
 const {smoothstep:s}=T.MathUtils;
