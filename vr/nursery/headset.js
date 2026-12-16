@@ -24,7 +24,9 @@ export function headset(renderer,onEnd,stop){
  const probe=offerVR(renderer,button,onEnd,explain);
  // On runtimes with a mirrored page the entry button is also an exit.
  const enter=button.onclick;
+ let entered=false;
  renderer.xr.addEventListener('sessionstart',()=>{
+   entered=true;
    button.disabled=false;button.textContent='Leave';
    button.setAttribute('aria-label','Exit VR');
    button.onclick=()=>renderer.xr.getSession()?.end().catch(()=>{});
@@ -42,5 +44,12 @@ export function headset(renderer,onEnd,stop){
  copy.onclick=async()=>{
    try{await navigator.clipboard.writeText(direct.href);copy.textContent='Link copied'}
    catch{status.textContent='Open this link in your headset browser. '+direct.href}
+ };
+ // Immersive Horizon OS PWAs can enter XR without a click. A shared link
+ // in a regular browser must still wait for the visitor to choose VR.
+ return async function launchInstalled(params){
+   if(params.get('source')!=='quest'||!window.getDigitalGoodsService||!navigator.xr?.isSessionSupported)return;
+   if(entered||await probe()||entered||button.disabled||dialog.open||document.hidden)return;
+   await enter();
  };
 }

@@ -16,7 +16,7 @@
 #stops button:focus-visible{outline:3px solid var(--pine);outline-offset:2px;z-index:2}
 #stops svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .map-heading{grid-column:1/-1;display:flex;align-items:center;gap:clamp(13px,1.8vw,32px);padding:0 clamp(12px,1.6vw,29px);border-bottom:1px solid var(--line)}
-.map-heading .park-logo{display:block;height:76%;width:auto}
+.map-heading .park-logo{display:block;height:auto;width:clamp(166px,20vw,248px)}
 #stops h2{margin:0;border-left:1px solid var(--line);padding-left:clamp(13px,1.8vw,32px);font:650 clamp(21px,1.9vw,31px)/1.08 Field,Georgia,serif;letter-spacing:-.04em}
 #stops .leave-map{width:41px;min-height:41px;padding:0;display:grid;place-content:center;flex:none;background:transparent;border:1px solid var(--line)}
 #stops .leave-map:hover{background:var(--back)}
@@ -108,7 +108,7 @@
  #stops h3{font-size:28px}
  .biome-index{padding:11px 14px;gap:6px}
  .map-key{font-size:12px;padding-inline:13px;gap:12px}
- .map-heading .park-logo{height:73%}
+ .map-heading .park-logo{max-width:201px}
 }
 @media(max-width:1050px),(max-height:677px){
  #stops{--side:clamp(252px,29vw,288px);--bar:53px;--base:32px;--width:min(99vw,calc((99dvh - var(--bar) - var(--base)) * 1.5 + var(--side)))}

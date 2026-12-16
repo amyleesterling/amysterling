@@ -5,15 +5,15 @@ body{margin:0;background:#102726;color:ivory;font:16px/1.45 system-ui;overflow:h
 #world:active{cursor:grabbing}
 header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:clamp(12px,3vh,34px) 3vw;pointer-events:none;text-shadow:0 2px 8px #061c19a3}
 header{top:0;background:linear-gradient(#03151270,transparent)}
-.zoo-brand{width:min(clamp(154px,22vw,234px),max(145px,25vh));flex-shrink:1}
-.zoo-brand img{display:block;width:100%;filter:drop-shadow(0 1px 1px #031e1ed9) drop-shadow(0 1px 6px #0c211ba8)}
+.zoo-brand{width:min(clamp(175px,24vw,246px),max(160px,32vh));flex-shrink:1}
+.zoo-brand img{display:block;width:100%;filter:drop-shadow(0 1px 1px #031e1ee6) drop-shadow(0 2px 5px #0c211b9c)}
 .tools #map-tool{border-radius:0;position:relative}
 .tools #map-tool::before{content:"";position:absolute;top:25%;height:50%;width:1px;background:#f5fff342;left:0}
 .tools #map-tool:hover{color:ivory}
 .tools{flex:none}
 @media(max-width:560px){header{gap:4px}.zoo-brand{max-width:140px} .tools #map-tool{padding-inline:9px}.tools #map-tool svg{width:16px}}
-@media(max-width:455px){.zoo-brand{width:44px}}
-@media(max-width:360px){.zoo-brand{width:35px}header .tools>a,header .tools #map-tool{gap:5px}}
+@media(max-width:479px){.zoo-brand{width:54px;max-width:54px}}
+@media(max-width:360px){.zoo-brand{width:44px;max-width:44px}header .tools>a,header .tools #map-tool{gap:5px}}
 footer{bottom:0;background:linear-gradient(transparent,#031813d9);align-items:end;padding-top:9vh}
 button,header a{pointer-events:auto;cursor:pointer;border-radius:32px;border:1px solid #fff5;padding:0 18px;min-height:44px;color:ivory;background:#0b2926e8;text-decoration:none;font:600 15px system-ui;white-space:nowrap}
 button:hover,button[aria-pressed=true]{background:ivory;color:#143531}
@@ -86,6 +86,9 @@ summary{cursor:pointer}
  h1{font-size:clamp(28px,8.3vw,40px)}
  .tools>a,.tools>button{font-size:13px;min-height:42px;padding-inline:12px}
  .tools #sound{padding-inline:12px}
+ /* The full action remains in the accessible name on compact displays. */
+ .tools #vr[aria-label="Enter VR"]{font-size:0;gap:0}
+ .tools #vr[aria-label="Enter VR"]::after{content:"VR";font-size:13px}
  #follow:not([hidden])~#explore svg{display:none}
  #follow:not([hidden])~button,.actions #follow{font-size:12px;padding-inline:11px}
 }
@@ -103,7 +106,7 @@ summary{cursor:pointer}
  footer{flex-direction:row;align-items:end}
  body:has(#field-card[open]) footer section{display:none}
  footer .actions{margin-left:auto;justify-content:flex-end}
- .zoo-brand{width:min(25vw,135px)}
+ .zoo-brand{width:min(26vw,165px)}
  footer .actions button{font-size:12px;min-height:38px;padding-inline:11px}
  footer section{margin-right:auto}
  h1{font-size:23px}

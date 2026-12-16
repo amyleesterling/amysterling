@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Baby Dinosaur Zoo",
+  "short_name": "Baby Dinosaur Zoo",
+  "description": "Ride a Jeep through the dinosaur zoo, watch a hatchling emerge and visit the giants in the meadow.",
+  "lang": "en",
+  "start_url": "./?source=quest",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d3534",
+  "theme_color": "#0d3534",
+  "theme_color_dark": "#0d3534",
+  "categories": ["education", "entertainment"],
+  "icons": [
+    {"src": "assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "assets/brand/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

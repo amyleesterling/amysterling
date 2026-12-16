@@ -4,7 +4,7 @@ import {address,href,requestedId,slug} from './links.js?v=meadow1';
 import {steer} from './road.js?v=tidal1';
 import {wayside} from './wayside.js?v=deep1';
 import {habitat} from './reserve.js?v=deep1';
-import {atlas} from './atlas.js?v=deep1';
+import {atlas} from './atlas.js?v=calf1';
 import {cabinOffset,lookHeight,seatHeight,seatYaw,fieldOfView,roadLens} from './seating.js?v=tidal1';
 import {standalone} from './quality.js?v=zoo1';
 import {fieldGuide} from './fieldguide.js?v=herb1';
@@ -12,14 +12,14 @@ import {record} from './records.js?v=tidal1';
 import {route,slot,roadZ,inletZ,seaward,together,stopNo,badgeNo,pullouts,sameStop,shoulder,jeepRange,eyeLine,seatOffset} from './route.js?v=tidal1';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
-import {headset} from './headset.js?v=meadow1';
+import {headset} from './headset.js?v=calf1';
 import {valley,bank} from './valley.js?v=herd1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=herd1';
 import {chapters} from './tide.js?v=herd1';
 import {soundscape} from './sound.js?v=sand1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
-import {createJeep} from './jeep.js?v=herd1';
+import {createJeep} from './jeep.js?v=calf1';
 import {build,stops,load} from './families.js?v=sand1';
 import {cockpit} from './cockpit.js?v=herb1';
 
@@ -696,12 +696,15 @@ canvas.onpointerleave=()=>hover=null;
 window.onresize=()=>{if(!xr()){clearZoom();resize()}};resize();
 renderer.xr.addEventListener('sessionstart',()=>{
  guide.dismiss();follow=false;hover=null;clearZoom();audio.setVisible(true);
+ // An installed Quest launch has no initial click to unlock audio.
+ if(!soundChosen)actions.sound();
+ renderer.xr.getSession()?.addEventListener('selectstart',()=>audio.resume());
  // Reopen at a readable seat height if the spectator was on the ground.
  if(!busy&&view==='ground')rig.position.y=Math.max(1.1,rig.position.y);
  sync();
 });
 renderer.xr.addEventListener('sessionend',()=>{routePage=-1;exploring=false;sync();audio.setVisible(onscreen)});
-headset(renderer,()=>{resize();if(!busy&&!outing)place(view==='jeep'?'jeep':'side')},()=>slug(i));
+const launchInstalled=headset(renderer,()=>{resize();if(!busy&&!outing)place(view==='jeep'?'jeep':'side')},()=>slug(i));
 let onscreen=true;
 new IntersectionObserver(([entry])=>{onscreen=entry.isIntersecting;audio.setVisible(onscreen||xr())}).observe(canvas);
 // Navigation stays available even if a mobile GPU loses the WebGL context.
@@ -860,7 +863,7 @@ addEventListener('popstate',()=>{
  $('dialog:modal')?.close();busy=true;sync();
  restorePage(new URLSearchParams(location.search)).catch(()=>location.reload());
 });
-restorePage(query).catch(e=>{
+restorePage(query).then(()=>launchInstalled(query),e=>{
  console.error(e);status('Could not load the family. ');
  const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>location.reload();$('aside').append(retry);
 });
