@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,TAU,Garden,texture,group,batch} from '../cretaceous/field.js';
-import {gardenRandom,gardenHeight,waterline,sites,atSite,paths,pathDistance,inEstate} from './estate-plan.js?v=garden4';
+import {gardenRandom,gardenHeight,waterline,sites,atSite,paths,pathDistance,inEstate} from './estate-plan.js?v=opal5';
 
 const {cos,sin,PI,abs,sqrt,hypot,floor,pow,min,max}=Math;
 const sets=[
@@ -221,21 +221,72 @@ export function meadowBeds(root,low){
   return bouquets(root,plants,low);
 }
 
+// Paint broad, cupped box leaves and the narrower cypress sprays. Ghost
+// copies across the tile edges let the same leaves wrap each hedge corner.
+export function leafTile(conifer){
+  const r=gardenRandom(conifer?3179:782);
+  const map=texture(512,512,c=>{
+    c.fillStyle=conifer?'#344d45':'#10382a';c.fillRect(0,0,512,512);
+    const ink=conifer?
+      ['#5b705b','#7e9389','#83a67f','#aed08b','#87b481','#699678']:
+      ['#124634','#216341','#2e6336','#46793d','#55934f','#76a54b'];
+    for(let i=0;i<(conifer?4480:3334);i++){
+      const x=r(0,512),y=r(0,512),a=r(-1.3,1.3)+(conifer?0:r(-1.9,1.9));
+      const w=conifer?r(1.9,3.61):r(3.4,7.4),h=r(9,19);
+      for(const j of [x,...(x<21?[x+512]:x>491?[x-512]:[])])
+      for(const k of [y,...(y<21?[y+512]:y>491?[y-512]:[])]){
+        c.save();c.translate(j,k);c.rotate(a);
+        c.fillStyle='rgba(4,36,30,.31)';
+        c.beginPath();c.ellipse(1,2,w*1.21,h*1.09,0,0,TAU);c.fill();
+        c.beginPath();c.moveTo(0,h);
+        c.bezierCurveTo(w,h*.66,w*1.36,-h*.516,0,-h);
+        c.bezierCurveTo(-w*1.27,-h*.443,-w,h*.56,0,h);
+        c.fillStyle=ink[i%6];c.fill();
+        c.beginPath();c.moveTo(0,h);c.bezierCurveTo(w,h*.66,w*1.36,-h*.516,0,-h);
+        c.fillStyle='rgba(240,251,155,.17)';c.fill();
+        c.beginPath();c.moveTo(0,h);c.lineTo(-.5,-.766*h);
+        c.lineWidth=.73;c.strokeStyle='rgba(207,250,131,.56)';c.stroke();c.restore();
+      }
+    }
+  });
+  map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;
+  return map;
+}
 export function groves(root,poses,low){
+  const leaves=leafTile(true);
   const tree=(_,level)=>{
-    const shape=new Garden(),r=gardenRandom(947);
+    const shape=new Garden(),r=gardenRandom(947),coords=[];
     shape.stem(V(),V(0,.86,0),.047,.012,0x48262f,0x5b4834,level?5:11);
-    for(let j=0;j<(level?1:4);j++){
-      const a=j*2.4,side=j?.063:0,h=1-.082*j;
-      shape.grid(level?8:16,level?6:23,(u,v)=>{
-        const theta=u*TAU,scale=sin(PI*pow(v,.72));
-        const w=(level?.173:.126)*pow(max(.000001,scale),.55)*(1+.08*sin(theta*5+v*6)+.21*r());
+    for(let i=0;i<shape.positions.length/3;i++)coords.push(0,0);
+    const bush=(a,v,thickness)=>{
+      const w=thickness*pow(max(.00001,sin(PI*pow(v,.72))),.56);
+      return w*(1+.089*sin(a*5+v*6)+.065*sin(a*7-v*16)+.056*cos(a*2-v*36));
+    };
+    for(let j=0;j<(level?1:5);j++){
+      const a=j*2.4,side=j?.059:0,h=1-.069*j;
+      shape.grid(level?10:14,level?8:17,(u,v)=>{
+        const theta=u*TAU,w=bush(theta,v,level?.18:.129);
         const p=V(side*sin(a)+sin(theta)*w,.061+(h-.065)*v,side*cos(a)+cos(theta)*w);
-        const col=new T.Color(0x0e4133).lerp(new T.Color(0x76a158),v*v).multiplyScalar(.55+r()*.78);
+        const col=new T.Color(0x31674a).lerp(new T.Color(0xc6e188),v*v).multiplyScalar(.88+.23*cos(8*theta-v*29));
+        coords.push(u*3,v*3.25);
         return [p,col];
       });
     }
-    return shape.build(new T.Group(),false,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+    if(!level){
+      // Clusters of sprays break the silhouette up to the leader.
+      for(let n=0;n<(low?196:411);n++){
+        const a=n*2.4,v=r(.016,.947),w=bush(a,v,.16),l=r(.038,.114)*(1-.6*v);
+        const hue=new T.Color(0x4b8158).lerp(new T.Color(0xbfd788),v*v);
+        shape.grid(2,2,(u,t)=>{
+          const dx=(u-.5)*l*(1.16-t),run=w-.022+l*(.89*t-.41*t*t);
+          coords.push(.21*u,.32*t);
+          return [V(sin(a)*run+cos(a)*dx,.067+.899*v+l*(t-.19*abs(u-.5)),cos(a)*run-sin(a)*dx),
+            hue.clone().multiplyScalar(.7+.47*t)];
+        });
+      }
+    }
+    const mesh=shape.build(new T.Group(),false,new T.MeshLambertMaterial({map:leaves,vertexColors:true,side:T.DoubleSide}));
+    mesh.geometry.setAttribute('uv',new T.Float32BufferAttribute(coords,2));return mesh;
   };
   return population(root,tree,poses,[41,128],low,8);
 }

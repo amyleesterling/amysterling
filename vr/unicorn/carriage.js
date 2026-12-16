@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,TAU,shadow,group} from '../cretaceous/field.js';
-import {Inlay,bloom,pendant,gold,champagne,pearl,teal,plum,rose,lake} from './ornaments.js';
-import {flightFeathers} from './plumage.js?v=castle1';
+import {Inlay,bloom,pendant,gold,champagne,pearl,teal,plum,rose,lake} from './ornaments.js?v=opal5';
+import {flightFeathers} from './plumage.js?v=opal5';
 import {stride} from './gait.js?v=castle1';
 
 const {PI,cos,sin,abs}=Math;

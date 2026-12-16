@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,TAU,Garden,batch,group,add,halo} from '../cretaceous/field.js';
-import {Inlay,gold,champagne,pearl,bloom,teal,rose,repeat} from './ornaments.js';
-import {lakes,gardenRandom} from './estate-plan.js?v=garden4';
+import {Inlay,gold,champagne,pearl,bloom,teal,rose,repeat} from './ornaments.js?v=opal5';
+import {lakes,gardenRandom} from './estate-plan.js?v=opal5';
 
 const {sin,cos,PI,abs,hypot}=Math;
 const {smoothstep:s}=T.MathUtils;
@@ -90,7 +90,7 @@ function crossing(root,dusk,low){
   const count=Math.ceil((end-start)/.31),depth=(end-start)/count;
   for(let i=0;i<count;i++){
     const z=start+(i+.5)*depth;
-    b.block('silk',i%2?0xc58061:0xcd896d,0,.102,z,2*w,.14,depth-.008);
+    b.block('wood',i%2?0xc58061:0xcd896d,0,.102,z,2*w,.14,depth-.008);
     if(i%3===0)for(const k of [-1,1])b.bead('gilt',gold,k*(w-.35),.175,z,.043,.012,.043);
   }
   const spans=dusk?6:14,width=(end-start)/spans;

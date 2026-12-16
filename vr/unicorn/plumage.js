@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V} from '../cretaceous/field.js';
-import {Inlay} from './ornaments.js';
+import {Inlay} from './ornaments.js?v=opal5';
 
 const {PI,sin,cos}=Math;
 // Each feather is a curved vane with a separate shaft. Fixed-length upper

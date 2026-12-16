@@ -118,6 +118,8 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        await action('primary','garden');
        frame(.73);
      }
+     test(story.ground(cast(-86,1.6,-226,-86,0,-234.2).ray),'missed maze entry');
+     test(!story.ground(cast(-86,1.6,-226,-86,0,-238.5).ray),'jumped a maze wall');
      test(!story.ground(cast(-89,1.6,-142,-92,0,-149).ray),'walked into the koi pond');
      const deck=story.ground(cast(-87,1.6,-143,-87,.082,-156).ray);
      test(deck&&Math.abs(deck.y-dockOrigin.y-.082)<.001,'missed the footbridge');

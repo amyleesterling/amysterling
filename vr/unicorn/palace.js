@@ -1,15 +1,17 @@
 import * as T from 'three';
-import {estateGardens} from './estate.js?v=garden4';
-import {gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPortal} from './estate-plan.js?v=garden4';
+import {estateGardens} from './estate.js?v=opal5';
+import {gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPortal} from './estate-plan.js?v=opal5';
 export {palaceFloor,gardenPortal,arches};
 import {sightlines} from './sightlines.js';
-import {terraces} from './terraces.js?v=garden4';
-import {bells,wishes} from './palace-magic.js';
-import {courtLight,candlelight} from './sunlight.js?v=garden4';
+import {terraces} from './terraces.js?v=opal5';
+import {bells} from './palace-magic.js?v=opal5';
+import {gateGarden} from './palace-roses.js?v=opal5';
+import {fountain} from './fountain.js?v=opal5';
+import {courtLight,candlelight} from './sunlight.js?v=opal5';
 import {tours} from './tours.js?v=castle1';
 import {V,TAU,group,add,texture,batch,halo} from '../cretaceous/field.js';
-import {Inlay,bloom,pendant,gold,champagne,pearl,rose,teal,lake,repeat} from './ornaments.js';
-import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens.js?v=garden4';
+import {Inlay,bloom,pendant,gold,champagne,pearl,rose,teal,lake,repeat} from './ornaments.js?v=opal5';
+import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens.js?v=opal5';
 
 const {sin,cos,abs,hypot,sqrt,PI}=Math;
 const peach=0xf5c2bb,blush=0xe492a2,biscuit=0xfad5a5,shadow=0x9d5970,opal=0xf5f1ff,
@@ -152,7 +154,7 @@ function spires(root,low){
       const high=h>9?.86:1.74;
       const panel=(theta,depth,size)=>face(r+depth,h+size*high*sin(theta),size*w*cos(theta));
       // Only the exterior of an inlaid window can be seen.
-      b.cloth('enamel',j%3===2?teal:blue,(u,v)=>panel(u*TAU,.031+.09*(1-v*v),v),16,2,true);
+      b.cloth('pane',j%3===2?teal:blue,(u,v)=>panel(u*TAU,.031+.09*(1-v*v),v),16,2,true);
       b.cloth('gilt',gold,(u,v)=>panel(u*TAU,.068,.94+.158*v),16,1,true);
       b.block('gilt',champagne,...face(r+.124,h).toArray(),.052,high*2,.029,[0,a,0]);
       b.block('gilt',champagne,...face(r+.124,h).toArray(),w*2,.053,.026,[0,a,0]);
@@ -162,7 +164,7 @@ function spires(root,low){
     b.gem(gold,x,10.021,z,.127,.31);
   }
   const roofs=[[2.49,12],[2.546,12.255],[2.147,12.5],[1.651,13.11],[1.17,13.96],[.741,14.97],[.379,16.14],[.146,17.86],[.013,18.56]];
-  b.turn('enamel',lake,0,0,0,roofs,32);
+  b.turn('slate',lake,0,0,0,roofs,64);
   for(let j=0;j<16;j++){
     const a=j*PI/8;
     b.strand('gilt',j%2?gold:champagne,.04,roofs.map(([r,h])=>V(r*sin(a),h,r*cos(a))),16,5);
@@ -226,7 +228,7 @@ function threshold(b,z,sign){
       b.rod('gilt',gold,V(k*r,.02,inZ),V(k*r,4.09,inZ),w);
       b.strand('gilt',gold,w,t=>V(k*r*cos(t*PI/2),archY(cos(t*PI/2))+(r-2.8)*sin(t*PI/2),inZ));
     }
-    b.block('enamel',lake,k*3.94,2.98,inZ,.858,4.59,.065);
+    b.block('pane',lake,k*3.94,2.98,inZ,.858,4.59,.065);
     for(const dx of [-.415,0,.415]){
       b.rod('gilt',gold,V(k*3.94+dx,.68,inZ-sign*.084),V(k*3.94+dx,5.27,inZ-sign*.084),dx?.035:.018);
     }
@@ -239,7 +241,7 @@ function threshold(b,z,sign){
   }
   for(const h of [10.92,11.35])b.block('gilt',gold,0,h,z,12.6,.148,1.54);
   b.block('stone',peach,0,11.18,z,12.6,.32,1.48);
-  b.turn('enamel',blue,0,11.41,z,[[3.7,0],[2.338,.46],[1.37,1.48],[.644,2.61],[.053,4.32]],16,V(1,1,.62));
+  b.turn('slate',blue,0,11.41,z,[[3.7,0],[2.338,.46],[1.37,1.48],[.644,2.61],[.053,4.32]],48,V(1,1,.62));
   b.bead('gilt',gold,0,15.44,z,.218);
   for(const side of sides){
     const x=4.083*side;
@@ -256,14 +258,14 @@ function doorsAt(root,low){
     const b=new Inlay(low);
     // Each leaf is built around its own outer hinge, clearing the carpet.
     const X=u=>-side*u*(doorWidth-.035);
-    b.cloth('enamel',u=>u<.06||u>.94?brass:oak,(u,v)=>V(X(u),.069+v*(archY(1-u)-.128),0),30,6);
+    b.cloth('panel',u=>u<.06||u>.94?brass:oak,(u,v)=>V(X(u),.069+v*(archY(1-u)-.128),0),30,6);
     for(const u of [.061,.905])b.rod('gilt',gold,V(X(u),.126,.05),V(X(u),archY(1-u)-.327,.05),.064);
     for(const y of [.237,.737,4.243])b.block('gilt',gold,X(.5),y,.045,2.55,.097,.062);
     b.strand('gilt',gold,.07,t=>V(X(t),archY(1-t)-.201,.06),25);
     const cx=X(.49);
     for(const y of [2.41,5.337]){
       const size=y<4?1.516:.781;
-      b.bead('enamel',y<4?blue:teal,cx,y,.036,.918,size,.097);
+      b.bead('pane',y<4?blue:teal,cx,y,.036,.918,size,.097,null,32);
       b.ring('gilt',gold,cx,y,.094,.875,.057,null,V(1,size/.875,1));
       for(let j=0;j<6;j++){
         const a=j*PI/3;
@@ -343,59 +345,6 @@ function palaceHall(outer,root,low){
   return doorsAt(outer,low);
 }
 
-function fountain(root,low,prizes){
-  const font=group(root,0,0,fountainZ);
-  const b=new Inlay(low);
-  b.turn('stone',pearl,0,0,0,[[2.78,-.08],[2.81,.147],[2.53,.292],[2.52,.51],[2.72,.57],[2.713,.72],[2.45,.729],[2.311,.383],[0,.32]],48);
-  b.turn('stone',pearl,0,0,0,[[.817,.35],[.565,.894],[.22,1.079],[.246,1.317],[.409,1.534],[1.099,1.699],[1.226,1.86],[1.141,1.968],[.34,1.941],[.17,2.311],[0,2.514]],32);
-  for(const [y,r] of [[.195,2.746],[.62,2.72],[.714,2.59],[1.467,.364],[1.842,1.238],[1.964,1.132],[2.172,.231]])
-    b.ring('gilt',gold,0,y,0,r,.037,[PI/2,0,0],null,48);
-  for(let j=0;j<18;j++){
-    const a=j*PI/9;
-    b.gem([rose,teal,champagne][j%3],2.546*sin(a),.422,2.546*cos(a),.146,.213,.146);
-    b.bead('enamel',j%2?rose:pearl,.795*sin(a),1.649,.795*cos(a),.133,.126,.43,[-.31,a,0]);
-  }
-  b.finish(font,false);
-  const water=new T.MeshStandardMaterial({color:0x35c4df,metalness:.32,roughness:.16,emissive:0x126277});
-  for(const [y,r] of [[.594,2.492],[1.942,1.143]]){
-    const pool=add(font,new T.CircleGeometry(r,56),water);pool.rotation.x=-PI/2;pool.position.y=y;
-  }
-  const heart=new Inlay(low);
-  heart.gem(0xff7aaa,0,0,0,.29,.651,.314);
-  for(let i=0;i<3;i++)heart.ring('gilt',gold,0,0,0,.702,.022,[.163,i*PI/3,0],V(.66,1.09,1));
-  const crystal=heart.finish(font,false);
-  const spouts=new Inlay(low);
-  const arc=(j,t,lift)=>{
-    const a=j*TAU/18,r=.78+1.54*t;
-    return V(r*sin(a),1.961+4*t*(1-t)*(.51+lift*.33+.38*(j%2))-1.37*t*t,r*cos(a));
-  };
-  for(let j=0;j<18;j++)spouts.strand('enamel',0xc7fcff,.031,t=>arc(j,t,0),16,5);
-  const jets=spouts.finish(font,false);
-  for(const {material} of jets.children){
-    material.transparent=true;material.opacity=.47;material.depthWrite=false;material.forceSinglePass=true;
-  }
-  const positions=new T.BufferAttribute(new Float32Array(18*28*3),3),g=new T.BufferGeometry();
-  g.setAttribute('position',positions);
-  const spray=new T.Points(g,new T.PointsMaterial({map:halo([[0,1],[.5,.81],[1,0]]),size:.086,
-      transparent:true,depthWrite:false,blending:T.AdditiveBlending,color:0xcdf6ff}));
-  spray.frustumCulled=false;font.add(spray);
-  const dazzle=wishes(font,prizes);
-  const targets=[];
-  font.traverse(o=>{if(o.isMesh)targets.push(o)});
-  function update(t,wish){
-    dazzle(t,wish);
-    crystal.rotation.y=t*.59+wish*1.81;crystal.position.y=3.08+.18*sin(t*1.68)+wish;
-    water.emissiveIntensity=.68+.18*sin(t*3)+wish*.72;
-    for(let i=0;i<positions.count;i++){
-      const phase=(t*(.96+.19*sin(71*i))+.717*i)%1;
-      const p=arc(i%18,phase,wish*6+.16*sin(i));
-      positions.setXYZ(i,p.x+.034*cos(i*69),p.y+.04*sin(i*11),p.z+.044*sin(i*21));
-    }
-    positions.needsUpdate=true;
-  }
-  return {targets,update};
-}
-
 function garden(root,assets,low){
   const cap=add(root,new T.CylinderGeometry(15.03,14.33,.63,72),new T.MeshStandardMaterial({map:assets.grass,color:0x97d77b}));
   cap.position.set(0,-.33,fountainZ);
@@ -470,7 +419,7 @@ function garden(root,assets,low){
     map:halo([[0,1],[.32,.91],[1,0]]),depthWrite:false,blending:T.AdditiveBlending}));
   sparkle.frustumCulled=false;root.add(sparkle);
   const flutter=butterflies(root,6,V(0,1.264,-46.02),2.52),petals=driftingPetals(root,low?113:225,12,V(0,0,-50));
-  const spray=fountain(root,low,assets.prizes||[]);
+  const spray=fountain(root,low,assets.prizes||[],assets.sky);
   return {targets:[...portals,...spray.targets],update(t,wish,eye,camera){
     flutter(t);petals(t);spray.update(t,wish);breeze(t,eye,camera);beds(t,eye,camera);turf(t);
     glimmers.forEach(([x,y,z],i)=>pos.setXYZ(i,x+.14*sin(t+i),(.33*t+y)%3.97,z));
@@ -480,7 +429,7 @@ function garden(root,assets,low){
 
 export function palace(parent,assets,low){
   const dock=group(parent),hall=group(parent),court=group(parent),turrets=group(parent);
-  paving(parent);bridge(dock,low);spires(turrets,low);
+  paving(parent);bridge(dock,low);spires(turrets,low);gateGarden(dock,low);
   const interior=group(hall);
   const doors=palaceHall(hall,interior,low),ring=bells(interior);
   const gardens=garden(court,assets,low);

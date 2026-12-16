@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {wonder} from './wonders.js';
+import {wonder} from './wonders.js?v=opal5';
 import {V,TAU,texture} from '../cretaceous/field.js';
 const {sin,cos}=Math;
 export function spell(group,id,spec){

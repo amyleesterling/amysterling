@@ -2,14 +2,14 @@ import * as T from 'three';
 import {V,shadow,group} from '../cretaceous/field.js';
 import {raspberry} from './raspberry.js?v=blossom3';
 import {stride} from './gait.js?v=castle1';
-import {spell} from './magic.js?v=blossom3';
+import {spell} from './magic.js?v=opal5';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=garden4';
-import {procession} from './carriage.js';
+import {procession} from './carriage.js?v=opal5';
 import {lines} from './dialogue.js?v=garden4';
 import {sightlines} from './sightlines.js';
-import {sites,atSite,gardenHeight,bridgeAt} from './estate-plan.js?v=garden4';
-import {orchard} from './gardens.js?v=garden4';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=garden4';
+import {sites,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=opal5';
+import {orchard} from './gardens.js?v=opal5';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=opal5';
 import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=garden4';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
@@ -233,7 +233,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     const [x,z]=sites[index].entry;
     if(!moveTo(x,z-routeLength))return false;
     yaw=index===3?-1.014:0;
-    pitch=[0,.076,.104,-.422,.062,.012,-.061,.092,-.081,.133][index];
+    pitch=[0,.076,.104,-.422,.062,.012,.051,.092,-.081,.133][index];
     return true;
   }
   // At a stable stop, walking or teleporting through an open threshold
@@ -304,6 +304,17 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     ray.at(d,rayHit);
     const z=rayHit.z+routeLength,y=palaceFloor(rayHit.x,z,open);
     if(open<.87&&z< -17.36||y===null)return null;
+    // A landing point behind the next maze wall isn't visible from here.
+    if(phase==='garden'&&Math.abs(z+249)<42&&Math.abs(rayHit.x+86)<42){
+      const a=ray.origin.x,b=ray.origin.z+routeLength;
+      const dx=rayHit.x-a,dz=z-b;
+      for(const [cx,cz,w,h] of hedgerows){
+        // Intersect the X and Z travel intervals in wall-local space.
+        const q=(Math.abs(dx)<1e-6?1e-6:dx),r=(Math.abs(dz)<1e-6?1e-6:dz);
+        const u=(cx-a)/q,v=(cz-b)/r,du=w*.5/abs(q),dv=h*.5/abs(r);
+        if(Math.max(0,u-du,v-dv)<Math.min(1,u+du,v+dv))return null;
+      }
+    }
     rayHit.y=altitude+y;
     return rayHit;
   }

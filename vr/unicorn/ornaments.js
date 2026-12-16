@@ -1,25 +1,39 @@
 // Bake the small carvings into one indexed mesh per finish. This keeps the
 // number of render calls independent of the number of petals, ribs and jewels.
 import * as T from 'three';
+import {finishMaterial} from './finishes.js?v=opal5';
 import {V,TAU} from '../cretaceous/field.js';
 
 const {sin,cos,PI}=Math;
 export const gold=0xf7bb55, champagne=0xffe39a, pearl=0xfff0e4, rose=0xf38bad,
   iris=0x8172ce, teal=0x16b6bb, lake=0x177191, plum=0x722958;
-const finishes={
-  enamel:{roughness:.4,metalness:.08},
-  gilt:{roughness:.23,metalness:.67,emissive:0x331703},
-  silk:{roughness:.79},
-  stone:{roughness:.62},
-  crystal:{roughness:.14,metalness:.28,flatShading:true,emissive:0x204052},
-  light:{roughness:.31,emissive:0xffd680,emissiveIntensity:1.7}
-};
 const point=new T.Vector3(),normal=new T.Vector3(),rgb=new T.Color(),up=V(0,1,0);
 const basis=new T.Matrix4(),rotation=new T.Quaternion(),angles=new T.Euler(),unit=V(1,1,1);
 const segments=new Map();
 function shape(name,make){
   if(!segments.has(name))segments.set(name,make());
   return segments.get(name);
+}
+
+// Alternating facets at the crown and pavilion keep round and stretched
+// jewels legible through a full turn of the carriage.
+function cutStone(){
+  const vertices=[],indices=[];
+  const rings=[[.005,-1,0],[.42,-.68,.5],[.94,-.182,0],[1,.112,.5],[.74,.62,0],[.392,.883,.5],[.018,1,0]];
+  const N=10;
+  for(const [j,[w,y,rotation]] of rings.entries()){
+    for(let i=0;i<N;i++){
+      const a=(i+rotation)*TAU/N;
+      vertices.push(w*sin(a),y,w*cos(a));
+      if(j===0)continue;
+      const b=(j-1)*N+i,c=(j-1)*N+(i+1)%N;
+      if(j%2)indices.push(b,c,b+N,c,c+N,b+N);
+      else indices.push(b,c,c+N,b,c+N,b+N);
+    }
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  g.setIndex(indices);g.computeVertexNormals();return g;
 }
 
 export class Inlay {
@@ -47,15 +61,15 @@ export class Inlay {
     this.piece(shape('box',()=>new T.BoxGeometry()),mat,tint,V(x,y,z),rot,V(w,h,d));
   }
   bead(mat,tint,x,y,z,w,h=w,d=w,rot,detail=0){
-    const k=detail||(this.low?8:12);
+    const k=detail||(this.low?9:16);
     this.piece(shape('sphere'+k,()=>new T.SphereGeometry(1,k,Math.max(5,k>>1))),mat,tint,V(x,y,z),rot,V(w,h,d));
   }
   gem(tint,x,y,z,w,h,d=w,rot){
-    this.piece(shape('gem',()=>new T.OctahedronGeometry(1,1)),'crystal',tint,V(x,y,z),rot,V(w,h,d));
+    this.piece(shape('brilliant',cutStone),'crystal',tint,V(x,y,z),rot,V(w,h,d));
   }
   ring(mat,tint,x,y,z,r,tube,rot,scale,steps=this.low?24:40){
     const ratio=tube/r,key='ring'+steps+'/'+ratio;
-    const g=shape(key,()=>new T.TorusGeometry(1,ratio,this.low?5:7,steps));
+    const g=shape(key,()=>new T.TorusGeometry(1,ratio,this.low?7:10,steps));
     this.piece(g,mat,tint,V(x,y,z),rot,scale?scale.clone().multiplyScalar(r):V(r,r,r));
   }
   rod(mat,tint,a,b,r,end=r,sides=this.low?7:10){
@@ -100,8 +114,7 @@ export class Inlay {
       for(const [name,array,size] of [['position',p,3],['normal',n,3],['color',c,3],['uv',uv,2]])
         geo.setAttribute(name,new T.Float32BufferAttribute(array,size));
       geo.setIndex(i);geo.computeBoundingSphere();
-      const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,...finishes[kind]});
-      mat.userData.masonry=kind==='stone';
+      const mat=finishMaterial(kind);
       const m=new T.Mesh(geo,mat);
       m.receiveShadow=true;m.castShadow=cast&&kind!=='light';
       group.add(m);

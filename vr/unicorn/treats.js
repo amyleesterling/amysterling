@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,TAU} from '../cretaceous/field.js';
 import {pastry} from './crown.js?v=castle1';
-import {Inlay} from './ornaments.js';
+import {Inlay} from './ornaments.js?v=opal5';
 
 const {sin,cos,PI}=Math;
 const finish='enamel';

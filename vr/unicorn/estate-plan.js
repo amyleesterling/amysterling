@@ -9,7 +9,7 @@ export const sites=[
   {id:'lilies',title:'Water Lily Lake',x:-87,z:-165,reach:33,entry:[-85.85,-149.5],action:'Call the koi'},
   {id:'glass',title:'Butterfly House',x:0,z:-162,reach:22,entry:[0,-152.97],action:'Wake the butterflies'},
   {id:'bells',title:'Bluebell Wood',x:87,z:-165,reach:20,entry:[87,-154],action:'Play the bells'},
-  {id:'maze',title:'Lavender Maze',x:-86,z:-249,reach:25,entry:[-86,-229],action:'Show a way through'},
+  {id:'maze',title:'Lavender Maze',x:-86,z:-249,reach:25,entry:[-86,-226],action:'Show a way through'},
   {id:'music',title:'The Music Lawn',x:0,z:-238,reach:20,entry:[0,-224],action:'Play the waltz'},
   {id:'stars',title:'Starlight Pool',x:86,z:-249,reach:31,entry:[86,-242.5],action:'Float a lantern'},
   {id:'clouds',title:'Cloud Lookout',x:0,z:-341,reach:20,entry:[0,-331.38],action:'Make a rainbow'}
@@ -206,6 +206,9 @@ export function palaceFloor(x,z,doors=0){
     if(z> -2&&z<2&&d<1.78)return null;
     if(z< -3.34&&z> -6.79&&abs(d-1.04)<.84)return null;
     if(d>3.83&&z< -16)return null;
+    for(const [a,b] of [[-16.19,1],[-12.27,.88],[-9.33,.78]]){
+      if((d-3.835)**2+(z-a)**2<b*b)return null;
+    }
     if(d>4.65&&z> -9.12)return null;
   }else if(z>=exitZ-.61){
     if(z>gateZ-.65&&(d>2.42||doors<.87))return null;

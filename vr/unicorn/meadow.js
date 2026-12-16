@@ -1,16 +1,16 @@
 import {lines} from './dialogue.js?v=garden4';
-import {sites} from './estate-plan.js?v=garden4';
-import {gardenMap} from './estate-map.js?v=garden4';
-import {journey} from './journey.js?v=garden4';
+import {sites} from './estate-plan.js?v=opal5';
+import {gardenMap} from './estate-map.js?v=opal5';
+import {journey} from './journey.js?v=opal5';
 import {journeyStart,shortcuts} from './processional.js?v=garden4';
 import {tours,routeFor,nextStop,album} from './tours.js?v=castle1';
-import {visitors} from './visitors.js?v=garden4';
+import {visitors} from './visitors.js?v=opal5';
 import {lawn,sightings} from './trails.js?v=ribbon2';
 import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=garden4';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {kingdom} from './kingdom.js?v=garden4';
-import {herd} from './herd.js?v=garden4';
+import {herd} from './herd.js?v=opal5';
 
 import {raspberry} from './raspberry.js?v=blossom3';
 import {offerVR} from '../enter.js';

@@ -22,6 +22,21 @@ const fragment=`
     localLight*=.49+.83*shade+.051*band;
     float relief=.031*sin(p.z*2.3+p.x*2.4+sin(4.*p.y+shade));
     localLight+=vec3(.045+relief,.019+relief,.006);
+    float course=(p.y+.11)/.697;
+    vec2 bond=vec2((p.x+.79*p.z)*.735+floor(course)*.5,course);
+    vec2 edge=abs(fract(bond)-.5);
+    float block=1.-smoothstep(.489,.498,max(edge.x,edge.y));
+    float bevel=smoothstep(.473,.489,max(edge.x,edge.y))*block;
+    float stones=smoothstep(.069,.34,p.y)*(1.-smoothstep(.017,.12,length(fwidth(p))));
+    float blockShade=sin(dot(floor(bond),vec2(213.03,-29.41)))*.025;
+    localLight*=1.+stones*(.095*bevel-.106*(1.-block)+blockShade);
+    // Occlusion under the galleries and an amber pool at each sconce.
+    float facade=1.-smoothstep(.62,2.,wall);
+    float cornice=exp(-abs(p.y-10.936)*2.8);
+    float archShadow=1.-smoothstep(.31,.85,abs(abs(p.x)-3.29));
+    localLight*=1.-.24*facade*cornice-.19*facade*archShadow*(1.-smoothstep(3.7,4.9,p.y));
+    vec3 lamp=vec3(abs(p.x)-4.096,p.y-2.27,p.z+17.12);
+    localLight+=vec3(1.04,.416,.086)*exp(-dot(lamp,lamp)*.75);
   #endif
   // Soft projections of the four lights down the west arcade. The blue
   // and rose panes transmit a short pool of colored light onto the runner.

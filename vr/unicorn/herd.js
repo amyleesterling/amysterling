@@ -1,6 +1,6 @@
 import {forager} from './trails.js?v=ribbon2';
 import {stride} from './gait.js?v=castle1';
-import {treat} from './treats.js';
+import {treat} from './treats.js?v=opal5';
 import {crown} from './crown.js?v=castle1';
 import * as T from 'three';
 import {V,shadow,TAU,halo} from '../cretaceous/field.js';
@@ -22,7 +22,7 @@ const nuzzle={
 };
 const wrap=angle=>Math.atan2(sin(angle),cos(angle));
 import {friends as book} from './atlas.js?v=castle1';
-import {spell} from './magic.js?v=blossom3';
+import {spell} from './magic.js?v=opal5';
 
 export function herd(scene,ponies,ids,sound,found,props,visitor=null){
  const contacts=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({

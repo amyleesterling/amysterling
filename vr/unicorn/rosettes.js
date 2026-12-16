@@ -1,0 +1,101 @@
+import * as T from 'three';
+import {V,TAU,Garden} from '../cretaceous/field.js';
+import {gardenRandom} from './estate-plan.js?v=opal5';
+
+const {sin,cos,pow,abs,PI}=Math;
+const zero=V(0,1,0);
+const blush=new T.Color(0xfff5e2),maroon=new T.Color(0x982142);
+const shades=[0xff8ba8,0xffb3ac,0xff7c9c,0xffb68f,0xffdee2,0xf07991];
+
+// One open garden rose, a smaller cupped bud and the five-petal flower
+// from Maribel's mane. +Y points out of the blossom, not along the stem.
+function flower(type,low){
+  const g=new Garden();
+  const n=type===2?5:type===1?8:13;
+  for(let i=0;i<n;i++){
+    const theta=type===2?i*TAU/5:i*2.4,f=i/n;
+    g.grid(low?4:6,low?3:5,(u,v)=>{
+      const edge=2*u-1,tip=pow(sin(PI*u),.64);
+      const span=type===2?.657:1.337-.59*f;
+      const a=theta+edge*span*(.53+.47*sin(PI*.71*v))+.244*v;
+      const l=type===2?(1.17*v-.37*v*v+.21*v*tip):
+        (.056+.28*f+.276*v+.56*f*v**2)*(.48+.52*tip)*(type===1?.77:1);
+      let h=type===2?.82*v-.43*v*v:
+        (.86-.39*f)*v+.164*tip-.117*f-.19*pow(v,4)+.076*edge;
+      h+=(type===1?.114:0)*v+.084*edge*edge+.058*v**3*cos(theta+PI*u*3);
+      const p=V(l*cos(a),h,l*sin(a));
+      const c=maroon.clone().lerp(blush,.12+.843*pow(v,.66));
+      c.multiplyScalar(.59+.26*tip+.211*f+.19*v);
+      return [p,c];
+    });
+  }
+  const core=type===2?.227:.126;
+  for(let i=0;i<(type===2?9:5);i++){
+    const a=i*2.4,l=core*pow(i/10,.46),h=type===2?.29:.82;
+    g.stem(V(0,.07,0),V(l*cos(a),h+.049*sin(i*3),l*sin(a)),.021,.066,0xd87525,0xffde74,4);
+  }
+  return g.build(new T.Group(),false,new T.MeshStandardMaterial({
+    side:T.DoubleSide,roughness:.576,vertexColors:true
+  }));
+}
+function leaflet(low){
+  const leaf=new Garden();
+  for(let j=0;j<3;j++){
+    const a=(j-1)*1.21;
+    leaf.grid(4,low?4:8,(u,v)=>{
+      const edge=2*u-1,run=1.32*v,curve=pow(sin(PI*v),.72);
+      const w=.364*(1+.09*cos(v*PI*7))*curve*edge;
+      const p=V(cos(a)*run-sin(a)*w,.357*v+.185*curve+.194*w*w-.053*abs(edge),sin(a)*run+cos(a)*w);
+      const color=new T.Color(0x174139).lerp(new T.Color(j===1?0x9fb456:0x589864),v*.93);
+      color.multiplyScalar(u===.5?1.231:.83+.19*u);
+      return [p,color];
+    });
+  }
+  return leaf.build(new T.Group(),false,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}));
+}
+
+export function garlands(root,low=false,seed=9701){
+  const groups=[[],[],[],[]],r=gardenRandom(seed);
+  const q=new T.Quaternion(),spin=new T.Quaternion();
+  const add=(type,p,normal,hue,size)=>{
+    normal.normalize();
+    const around=r(0,TAU);
+    q.setFromUnitVectors(zero,normal).multiply(spin.setFromAxisAngle(zero,around));
+    const m=new T.Matrix4().compose(p,q,V(size,size,size));
+    groups[type].push([m,new T.Color(hue)]);
+  };
+  function blossom(p,facing,size,type=0,hue=shades[Math.floor(r(0,shades.length))]){
+    const axis=facing.clone().normalize();
+    add(type,p,axis,hue,size);
+    if(type===0||r()>.39){
+      const leafNormal=axis.clone().add(V(r(-.46,.46),r(-.46,.46),r(-.46,.46)));
+      add(3,p.clone().addScaledVector(axis,-.17*size),leafNormal,0xffffff,size*r(1,1.5));
+    }
+  }
+  function strand(n,curve,axis,radius){
+    for(let j=0;j<n;j++){
+      const u=(j+.5)/n,bearing=axis(u).normalize(),p=curve(u);
+      const w=typeof radius==='function'?radius(u):radius;
+      const tangent=curve(Math.min(1,u+.009)).sub(curve(Math.max(0,u-.009))).normalize();
+      const across=V().crossVectors(tangent,bearing).normalize();
+      const a=j*2.4;
+      p.addScaledVector(across,.487*w*sin(a)).addScaledVector(bearing,.293*w*cos(a));
+      const stem=bearing.clone().addScaledVector(across,.53*sin(a)).addScaledVector(tangent,.33*cos(a));
+      blossom(p,stem,w*r(.74,1.12),j%4===1?2:j%3===0?1:0);
+    }
+  }
+  function finish(){
+    const out=[];
+    for(const [kind,list] of groups.entries()){
+      if(!list.length)continue;
+      const shape=kind===3?leaflet(low):flower(kind,low);
+      const mesh=new T.InstancedMesh(shape.geometry,shape.material,list.length);
+      for(const [i,[m,color]] of list.entries()){
+        mesh.setMatrixAt(i,m);mesh.setColorAt(i,color);
+      }
+      mesh.receiveShadow=true;root.add(mesh);out.push(mesh);
+    }
+    return out;
+  }
+  return {strand,blossom,finish};
+}

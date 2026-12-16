@@ -1,10 +1,11 @@
 import * as T from 'three';
 import {V,TAU,group,add,texture,halo,batch} from '../cretaceous/field.js';
-import {Inlay,bloom,pendant,repeat,gold,champagne,pearl,teal,lake,rose,iris} from './ornaments.js';
-import {driftingPetals,butterflies} from './gardens.js?v=garden4';
-import {sites,gardenRandom,hedgerows} from './estate-plan.js?v=garden4';
-import {magicArch} from './wonders.js';
-import {bouquets} from './estate-plants.js?v=garden4';
+import {Inlay,pendant,repeat,gold,champagne,pearl,teal,lake,rose,iris} from './ornaments.js?v=opal5';
+import {driftingPetals,butterflies} from './gardens.js?v=opal5';
+import {sites,gardenRandom,hedgerows} from './estate-plan.js?v=opal5';
+import {magicArch} from './wonders.js?v=opal5';
+import {garlands} from './rosettes.js?v=opal5';
+import {bouquets,leafTile} from './estate-plants.js?v=opal5';
 
 const {PI,cos,sin,hypot,abs,min,max}=Math;
 const {smoothstep:s}=T.MathUtils;
@@ -25,50 +26,33 @@ function post(b,x,z,h,r=.17){
   }
 }
 function roseArc(root,low){
-  const b=new Inlay(low),petals=new Inlay(true),rnd=gardenRandom(1928);
+  const b=new Inlay(low),buds=garlands(root,true,1928);
   function at(u){return V(2.72*cos(PI*u),2.86+2.38*sin(u*PI),0)}
+  const bays=Array.from({length:7},(_,i)=>[0,0,12-i*4]);
   for(const k of sides){
     post(b,2.72*k,0,2.92,.19);
-    b.strand('enamel',verdigris,.042,t=>V(2.72*k+.241*cos(t*18),.19+t*2.81,.231*sin(18*t)),26);
-    for(let j=0;j<12;j++){
-      const h=.38+j*.236,a=h*5.96;
-      petals.bead('silk',j%3?0x3b8252:0x7aab4d,2.72*k+.267*cos(a),h,.262*sin(a),.141,.264,.082,[.34,a,.63],6);
-    }
-    b.strand('gilt',gold,.088,t=>at(t).add(V(0,0,k*.15)),42,8);
-  }
-  b.strand('enamel',verdigris,.138,t=>at(t),42);
-  const flowers=[];
-  for(let j=0;j<84;j++){
-    const t=j/83,p=at(t);
-    p.z=.28*sin(31*t)+.091*rnd();
-    petals.bead('enamel',j%3?0x39744c:0x6d8a44,p.x,p.y,p.z,.248,.147,.162,[0,3.6*t,rnd(-.81,.81)],6);
-    if(j%2===0){
-      flowers.push([p.x+rnd(-.22,.22),p.y+rnd(-.14,.18),p.z+.151,rnd(-1,1),rnd(.78,1.33)]);
+    const helix=t=>V(2.72*k+.251*cos(13*t),.29+t*2.66,.251*sin(13*t));
+    b.strand('enamel',verdigris,.034,helix,38);
+    b.strand('gilt',gold,.054,t=>at(t).add(V(0,0,k*.115)),42,8);
+    for(const [,,z] of bays){
+      buds.strand(19,t=>helix(t).add(V(0,0,z)),t=>V(cos(13*t),.246,sin(13*t)),.207);
+      buds.strand(k===1?37:24,t=>at(t).add(V(0,0,z+.127*k)),
+        t=>V(-.49*cos(PI*t),-.64*sin(PI*t),k*.83),t=>.267+.073*cos(4*PI*t));
     }
   }
-  for(const k of sides)for(let j=0;j<6;j++){
-    const a=j*2.3;
-    flowers.push([2.72*k+.247*cos(a),.56+j*.421,.248*sin(a)+.08,a,.93]);
-  }
-  const arc=group(root);
-  b.finish(arc,false);petals.finish(arc,false);
-  const flower=new Inlay(true);bloom(flower,0,0,0,.22,0xff5282,1.13);
-  const stem=flower.finish(new T.Group(),false).children[0];
-  const clusters=new T.InstancedMesh(stem.geometry,stem.material,flowers.length*7);
-  root.add(clusters);
-  const obj=new T.Object3D();
-  for(let n=0;n<7;n++)for(const [i,[x,y,z,yaw,h]] of flowers.entries()){
-    obj.position.set(x,y,12-4*n+z);obj.rotation.set(.46*sin(i*4),yaw,.45*sin(i));
-    obj.scale.setScalar(h);obj.updateMatrix();clusters.setMatrixAt(n*flowers.length+i,obj.matrix);
-    clusters.setColorAt(n*flowers.length+i,new T.Color([0xffdde0,0xff9a49,0xff84ce][(n+i)%3]));
-  }
-  // The arch consists of two groups, each with one instance per bay.
-  for(const shape of [...arc.children])repeat(root,shape,Array.from({length:7},(_,i)=>[0,0,12-i*4]));
+  b.strand('enamel',verdigris,.113,at,42);
+  repeat(root,b.finish(root,false),bays);
+  const rails=new Inlay(true);
   for(const k of sides){
-    const rail=new Inlay(true);
-    for(const y of [2.97,3.26])rail.strand('enamel',0x4e7650,.049,t=>V(k*(y===2.97?2.72:2.62),y+.087*sin(24*t),12-24*t),48);
-    rail.finish(root,false);
+    for(const y of [2.97,3.26])rails.strand('enamel',0x4e7650,.036,t=>V(k*(y===2.97?2.72:2.62),y+.087*sin(24*t),12-24*t),48);
+    for(let j=0;j<6;j++){
+      const vine=t=>V(k*(2.67+.12*sin(5*t)),3.23-.73*sin(PI*t),12-4*j-4*t);
+      rails.strand('enamel',verdigris,.029,vine,22);
+      buds.strand(15,vine,t=>V(-k,-.377,.63*cos(t*PI)),t=>.162+.091*sin(PI*t)**4);
+    }
   }
+  rails.finish(root,false);
+  buds.finish();
   const drift=group(root),rain=driftingPetals(drift,low?170:380,5.22,V());
   drift.scale.z=2.33;
   return (t,age)=>{
@@ -212,37 +196,62 @@ function bellGlade(root,low){
     m.rotation.z=.032*sin(t+i)+.52*sin(k*10)*s(k,0,.07)*(1-s(k,.24,2.78));
   });
 }
-function clippedHedge(){
-  const r=gardenRandom(782),leaves=texture(512,512,c=>{
-    c.fillStyle='#153929';c.fillRect(0,0,512,512);
-    for(let j=0;j<4904;j++){
-      const x=r(0,512),y=r(0,512);
-      c.fillStyle=['#00513e','#265b36','#1c573c','#4a7135','#3f7d47','#6a9647'][j%6];
-      c.beginPath();c.ellipse(x,y,r(3,7),r(7,15),r(0,PI),0,TAU);c.fill();
-    }
-  });
-  leaves.wrapS=leaves.wrapT=T.RepeatWrapping;leaves.anisotropy=4;
-  const m=new T.MeshStandardMaterial({map:leaves,bumpMap:leaves,bumpScale:.015,roughness:.88});
-  return m;
-}
 function maze(root,low){
-  const m=clippedHedge(),r=gardenRandom(310);
+  const leaves=leafTile(false);
+  const m=new T.MeshStandardMaterial({map:leaves,bumpMap:leaves,bumpScale:.026,roughness:.83,vertexColors:true});
+  const r=gardenRandom(310),borders=[];
+  // Keep lavender along the walls, with a clear route on both sides.
   for(const [a,b,w,d] of hedgerows){
     const x=a+86,z=b+249;
     const g=new T.BoxGeometry(w,1.64,d,Math.ceil(4*w),7,Math.ceil(4*d));
     const {position:p,uv}=g.attributes;
+    const shades=new T.Float32BufferAttribute(new Float32Array(3*p.count),3);
+    g.setAttribute('color',shades);
+    const length=Math.max(w,d);
+    for(const side of sides)for(let off=-length*.5+.74;off<length*.5-.47;off+=r(.42,.724)){
+      const amount=side*r(.717,.896);
+      borders.push([x+(w>d?off:amount),-.03,z+(w>d?amount:off),r(.671,1.26),r(0,TAU),1]);
+    }
     for(let i=0;i<p.count;i++){
       const u=p.getX(i),v=p.getY(i),t=p.getZ(i);
       const round=s(v,.515,.847)*.179;
       const edge=(v>.79?1:0)*(s(abs(u),.5*w-.34,.5*w)+s(abs(t),.5*d-.34,.5*d));
       p.setXYZ(i,u-.036*sin(t*4)*v-Math.sign(u)*s(abs(u),.5*w-.2,.5*w)*round,
         v+r(-.035,.035)-.123*edge,t+sin(u*4)*.043-Math.sign(t)*s(abs(t),.5*d-.2,.5*d)*round);
-      uv.setXY(i,(u+t*.62+x)*.54,(v+t*.61-u*.215)*.56);
+      const vertical=Math.abs(g.attributes.normal.getY(i))<.1;
+      uv.setXY(i,(vertical?u+t+x+z:u+x)*.55,(vertical?v:t+z)*.55);
+      const light=.244+.779*s(v,-.964,.92)+.088*sin((u+t)*2.34);
+      shades.setXYZ(i,light,light+.021,light+.055);
     }
     g.computeVertexNormals();
     const hedge=add(root,g,m);hedge.position.set(x,.729,z);
   }
+  const lavender=bouquets(root,borders,low);
   const glow=new Inlay(low);
+  const zGate=16.8;
+  const gate=garlands(root,low,677);
+  const arch=t=>V(2.24*cos(t*PI),2.22+1.48*sin(t*PI),zGate);
+  for(const k of sides){
+    post(glow,k*2.24,zGate,2.26,.172);
+    glow.strand('gilt',gold,.052,t=>arch(t).add(V(0,.077,k*.084)),42,8);
+    const curl=t=>V(k*(2.23-1.13*t+.083*sin(TAU*t)),2.255+.581*sin(PI*t)+.598*t,zGate);
+    glow.strand('gilt',gold,.029,curl,28);
+    glow.gem(iris,...curl(1).toArray(),.092,.152,.092);
+    for(let j=0;j<23;j++){
+      const t=(j+.51)/23;
+      gate.blossom(arch(t).add(V(0,.106*sin(j*4.31),k*.14)),V(-.46*cos(t*PI),-.431,k),.204,j%2, [0xc2a9ff,0xb47edd,0xfff8ec][j%3]);
+    }
+  }
+  glow.strand('enamel',0x462a75,.097,arch,48,10);
+  const star=t=>{
+    const a=t*TAU,r=.261+.13*cos(5*a);
+    return V(r*sin(a),3.01+r*cos(a),zGate);
+  };
+  glow.strand('gilt',champagne,.031,star,74);
+  glow.ring('gilt',gold,0,3.01,zGate,.433,.031);
+  glow.rod('gilt',gold,V(0,3.45,zGate),V(0,3.72,zGate),.027);
+  glow.gem(0xb88dfd,0,3.01,zGate,.134,.164,.104);
+  gate.finish();
   glow.turn('stone',pearl,0,0,0,[[1.25,-.19],[1.27,.26],[.71,.38],[.42,1.52],[.31,1.77],[.81,1.94],[.818,2.1],[0,2.12]],28);
   for(let j=0;j<4;j++)glow.ring('gilt',gold,0,2.96,0,.959,.052,[.38,j*.74,.21]);
   glow.bead('light',0xffdd86,0,2.96,0,.49);
@@ -257,7 +266,17 @@ function maze(root,low){
   }
   const gems=batch(root,new T.SphereGeometry(1,8,6),new T.MeshBasicMaterial({color:0xffed79}),dots);
   gems.frustumCulled=false;
-  return (t,age)=>{gems.visible=age>=0;gems.count=Math.floor(s(age,0,5)*dots.length);gems.position.y=.076*sin(4*t)};
+  const light=halo([[0,1],[.16,.48],[.49,.12],[1,0]]);
+  const signals=new T.Points(new T.BufferGeometry().setFromPoints(dots.map(d=>V(d[0],d[1],d[2]))),
+    new T.PointsMaterial({map:light,color:0xffc445,transparent:true,depthWrite:false,size:1.21,blending:T.AdditiveBlending}));
+  root.add(signals);
+  return (t,age,eye,camera)=>{
+    lavender(t,eye,camera);
+    gems.visible=signals.visible=age>=0;
+    gems.count=Math.floor(s(age,0,5)*dots.length);
+    signals.geometry.setDrawRange(0,gems.count);
+    gems.position.y=signals.position.y=.076*sin(4*t);
+  };
 }
 function bandstand(root,low){
   pavilion(root,false,low);

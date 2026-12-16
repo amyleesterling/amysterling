@@ -2,7 +2,7 @@
 // frame so a rainbow stays in the meadow when its maker turns to leave.
 import * as T from 'three';
 import {V,TAU,group,add,halo} from '../cretaceous/field.js';
-import {Inlay,champagne,lake,teal,rose} from './ornaments.js';
+import {Inlay,champagne,lake,teal,rose} from './ornaments.js?v=opal5';
 
 const {sin,cos,PI}=Math,{smoothstep:s}=T.MathUtils;
 const spectrum=[0xc676fa,0x7967ff,0x5bc2ff,0x3cd79e,0xfbea69,0xff9252,0xff4871];
