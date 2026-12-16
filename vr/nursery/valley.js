@@ -7,7 +7,7 @@ import {riverMaps} from './wetland.js?v=zoo3';
 import {standalone} from './quality.js?v=zoo1';
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';
-import {woodland} from './woodland.js?v=tidal1';
+import {woodland} from './woodland.js?v=grove1';
 import {impressions} from './tracks.js';
 import {air} from './air.js?v=tidal1';
 
@@ -236,7 +236,7 @@ function river(scene,time){
  return {sky,water};
 }
 
-export function valley(scene,renderer){
+export function valley(scene,renderer,focusZ){
  const time={value:0};
  scene.fog=new T.FogExp2(0xd1d6c0,.026);
  const sun=new T.DirectionalLight(0xffe1a4,3.08);
@@ -245,8 +245,8 @@ export function valley(scene,renderer){
  scene.add(sun,sun.target,new T.HemisphereLight(0xe6f5ff,0xd9b79b,1.69));
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  const {sky,water}=river(scene,time);
- const ground=terrain(scene,time),inlet=cove(scene),ridges=geology(scene,time);
- const animate=woodland(scene,floor,bank,tile,time),haze=air(scene,time);
+ const ground=terrain(scene,time),inlet=focusZ==null?cove(scene):null,ridges=geology(scene,time);
+ const animate=woodland(scene,floor,bank,tile,time,focusZ),haze=air(scene,time);
  const climates=[
    [0xf7cea6,.023],[0xe3e3b4,.017],[0xc3d8bd,.028],[0xe3c7a3,.023],
    [0xffd0ac,.017],[0xe7ebc2,.021],[0xabc3ad,.031],[0xe5cfb2,.023],
@@ -255,7 +255,7 @@ export function valley(scene,renderer){
    [0x91c7b8,.044],[0x93b5ba,.049],[0xbfe3ef,.016]
  ].map(([hex,d])=>[new T.Color(hex),d]);
  function change(t,x,z,target,station=0,ford=false){
-   inlet.show(t,x,z);ridges(x,z);
+   inlet?.show(t,x,z);ridges(x,z);
    const [color,density]=climates[x>150?18:station];
    scene.fog.color.lerp(color,.08);
    scene.fog.density+=(density-scene.fog.density)*.08;
@@ -269,6 +269,6 @@ export function valley(scene,renderer){
    sun.target.position.set(x,0,z-3);sun.position.set(x-11,14,z+3);
    animate(t,x,z,target,ford);haze(t,x,z);
  }
- change.ocean=inlet.ocean;
+ change.ocean=inlet?.ocean;
  return change;
 }

@@ -2,14 +2,14 @@ import {soundGarden} from './garden-sounds.js?v=herb1';
 import {submerged} from './sub-audio.js?v=deep1';
 import {animalAudio} from './animal-audio.js?v=herd1';
 import {reedCalls} from './crestsound.js?v=zoo3';
-import {impacts} from './impacts.js?v=meadow1';
+import {impacts} from './impacts.js?v=shell1';
 import {canopyCalls} from './canopy.js';
 import {additions} from './floodplain.js?v=tidal1';
 import {surf} from './surf.js?v=deep1';
 import * as T from 'three';
 
 // All sources, including the imagined animal calls, are generated locally.
-export function soundscape(){
+export function soundscape({familyOnly=false}={}){
  let prev=null,song,foley,crests,rolling,motor,animals,rpm=0;
  let ctx,master,forest,coast,sub,atSea=false,river,canopy,next=0,trill=0,visible=true,enabled=false;
  const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
@@ -59,7 +59,7 @@ export function soundscape(){
    motor.connect(idle).connect(rolling);motor.start();
    animals=animalAudio(ctx,master);
    song=canopyCalls(ctx,source);
-   crests=reedCalls(ctx,forest,source);
+   if(!familyOnly)crests=reedCalls(ctx,forest,source);
    foley=impacts(ctx);
    // Diffuse stereo foliage continues even far from the bank.
    for(const side of [-1,1]){
@@ -73,13 +73,13 @@ export function soundscape(){
  }
  function call(z,i,voice){
    if(voice?.pond)return soundGarden(ctx,source,position,voice);
-   if(voice?.crest)return crests.call(voice);
+   if(voice?.crest)return crests?.call(voice);
    if(voice?.sound==='step'){
      const {pos,mass}=voice;
      const light=mass<2;
      if(pos.distanceToSquared(position)>(light?700:2250))return;
      const pan=source(pos.x,.15,pos.z,light?3.9:11,'equalpower');
-     return foley(light?'rustle':'step',pan,(.94+.13*Math.random())*(light?1.09:mass>4?.79:1));
+     return foley(light?'rustle':'step',pan,voice.rate??(.94+.13*Math.random())*(light?1.09:mass>4?.79:1));
    }
    if(voice?.sound==='farewell'){
      const {pos}=voice;
@@ -125,9 +125,14 @@ export function soundscape(){
  document.addEventListener('visibilitychange',sync);
  return {
    setVisible(v){visible=v;sync()},
+   // A phone may interrupt the context while another app is in front.
+   // The next gesture can resume it without changing the mute preference.
+   resume(){if(enabled&&ctx?.state!=='running')ctx.resume().catch(()=>{})},
    toggle(){
      if(!ctx)init();
-     ctx.resume();enabled=!enabled;sync();
+     enabled=!enabled;
+     if(enabled)ctx.resume().catch(()=>{});
+     sync();
      if(enabled)next=ctx.currentTime+.8;
      return enabled;
    },
@@ -162,7 +167,7 @@ export function soundscape(){
      if(dive&&!sub)sub=submerged(ctx,master,bed);
      sub?.(dive,position.y);
      const away=dive||!!beach;
-     crests.background(index,away);
+     crests?.background(index,away);
      animals(outing==='finale'?outing:index===3&&!dive,voices);
      if(voices)for(const voice of voices)if(!voice.clip)call(z,index,voice);
      prev=cycle;

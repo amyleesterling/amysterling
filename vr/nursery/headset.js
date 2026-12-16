@@ -16,7 +16,7 @@ export function headset(renderer,onEnd,stop){
  function explain(reason){
    const link=new URL(location.href);
    if(!isSecureContext)link.protocol='https:';
-   link.searchParams.set('stop',stop());
+   if(stop)link.searchParams.set('stop',stop());
    direct.href=link;copy.textContent='Copy link';copy.hidden=!navigator.clipboard?.writeText;
    status.textContent=reasons[reason];
    if(!dialog.open)dialog.showModal();
