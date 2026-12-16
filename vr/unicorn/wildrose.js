@@ -1,14 +1,20 @@
+import {bower} from './wildrose-bower.js?v=fawn44';
+import {valley} from './wildrose-valley.js?v=fawn44';
+import {flightSchool} from './wildrose-kingfishers.js?v=fawn44';
+import {rainwing} from './wildrose-veil.js?v=fawn44';
+import {scales,table,tableAngle} from './wildrose-scales.js?v=fawn44';
+import {wreath,baskets} from './wildrose-wreath.js?v=fawn44';
 // Wildrose Falls. The falls and games are independent, so a visitor can
 // start the wheel and watch it from the opposite bank.
 import * as T from 'three';
 import {cherryBark} from './sakura.js?v=petals36';
 import {V,C,s,ground,floor,clear,routes,sites,cherries,firs} from './wildrose-plan.js?v=falls11';
-import {shores} from './wildrose-bank.js?v=falls11';
-import {arbor} from './wildrose-arbor.js?v=honey43';
+import {shores} from './wildrose-bank.js?v=fawn44';
+import {arbor} from './wildrose-arbor.js?v=fawn44';
 import {den} from './wildrose-den.js?v=honey43';
-import {mill} from './wildrose-mill.js?v=honey43';
+import {mill} from './wildrose-mill.js?v=fawn44';
 import {crossings} from './wildrose-crossings.js?v=honey43';
-import {woods} from './wildrose-woods.js?v=honey43';
+import {woods} from './wildrose-woods.js?v=fawn44';
 import {cascades} from './wildrose-waterfalls.js?v=honey43';
 
 export async function prepareFalls(loader,textures){
@@ -39,10 +45,27 @@ export function wildrose(parent,options){
   shores(root,art,state);
   const falls=cascades(root,art,state);
   const forest=woods(root,art,state);
+  const spring=valley(root,art,state);
   const bridges=crossings(root,art,state);
   const cottage=mill(root,art,state);
   const family=den(root,art,state);
   const arch=arbor(root,art,state);
+  const refuge=bower(root,art,state);
+  const games={
+    rapids:flightSchool(root,art,state,perform),
+    veil:rainwing(root,art,state,perform),
+    mill:scales(root,art,state,perform),
+    arbor:wreath(root,art,state,perform)
+  };
+  const activities=Object.fromEntries(Object.entries(games).map(([id,q])=>[id,q.gamePlay]));
+  const scenes=Object.values(games);
+  const views={
+    rapids:{aim:[-12.59,18],pitch:.161,lens:.691,portraitLens:.466},
+    veil:{pitch:.011,lens:.757,portraitLens:.467},
+    mill:{aim:[38.013,21.168],pitch:.004,lens:.704,portraitLens:.457},
+    arbor:{aim:[35.741,-30.286],lens:.831,portraitLens:.713,pitch:.103}
+  };
+  const stops=sites.map(q=>views[q.id]?{...q,...views[q.id]}:q);
   function tick(t,eye,camera,night=0){
     state.clock.value=t;state.night.value=night;parent.fog.color.copy(day).lerp(moon,night);
     for(let i=0;i<sites.length;i++){
@@ -51,10 +74,13 @@ export function wildrose(parent,options){
     }
     falls(t,eye,camera);
     forest(t,eye,camera);
+    spring(t,eye,camera);
     bridges(t,eye);
     cottage(t,eye);
     family.tick(t,eye);
     arch(t,eye,camera);
+    refuge(t,eye,camera);
+    for(const m of scenes)m.tick(t,eye,camera);
   }
   function perform(id,t){
     const i=sites.findIndex(q=>q.id===id);
@@ -64,5 +90,23 @@ export function wildrose(parent,options){
     return {at:V(x,floor(x,z)+1.83,z),hz,notes};
   }
   const trees=[...cherries.map(([x,z,h])=>[x,z,.48*h,'#ffadcb']),...firs.map(([x,z,h])=>[x,z,.21*h,'#45776a'])];
-  return {tick,perform,touch:family.touch,floor,clear,height:ground,sites,routes,trees,bounds:[-96,-101,96,91],colors:['#304a5c','#67d9dd','#c7da9e']};
+  function touch(ray,t){
+    const fox=family.touch(ray,t);
+    if(fox)return fox;
+    for(const m of scenes){
+      const event=m.touch(ray,t);if(event)return {...event,game:true};
+    }
+  }
+  // Keep the table, baskets and rock garden outside the walking
+  // capsule. The perched birds stay on the river side of the rails.
+  function open(x,z,r=.41){
+    if(!clear(x,z,r))return false;
+    const u=x-table.x,v=z-table.z;
+    if(Math.abs(u*Math.cos(tableAngle)-v*Math.sin(tableAngle))<2.382+r&&
+       Math.abs(u*Math.sin(tableAngle)+v*Math.cos(tableAngle))<.873+r)return false;
+    if(z<-67.337+r&&z>-73-r&&Math.abs(x+13.17)<8.341+r)return false;
+    for(const p of baskets)if(Math.hypot(x-p.x,z-p.z)<r+.289)return false;
+    return true;
+  }
+  return {tick,perform,touch,activities,floor,clear:open,height:ground,sites:stops,routes,trees,bounds:[-96,-101,96,91],colors:['#304a5c','#67d9dd','#c7da9e']};
 }

@@ -1,3 +1,4 @@
+import {spruce} from './wildrose-valley.js?v=fawn44';
 import * as T from 'three';
 import {blossomTrees} from './sakura.js?v=petals36';
 import {Bed,plots,softPetals} from './hollow-botany.js?v=honey43';
@@ -89,21 +90,6 @@ export function foxglove(low){
   }
   return b.geometry();
 }
-function distantFir(low){
-  const b=new Bed(),r=seed(864312);
-  b.tube(t=>V(0,t,0),t=>.033-.031*t,wood,wood,6,3);
-  const layers=low?7:10;
-  for(let j=0;j<layers;j++){
-    const y=.251+.731*j/layers,w=.21*(1-.67*j/layers);
-    b.sheet(low?19:31,low?1:2,(u,v)=>{
-      const a=TAU*(u+.071*j);
-      const d=w*(1-.847*v)*(.832+.253*cos(u*PI*(low?16:28))+.176*sin(8*a));
-      const pt=V(d*cos(a),y+.091*v-.36*d+.021*cos(a*11),d*sin(a));
-      return [pt,dark.clone().lerp(fir,(.31+.5*v)*r(.81,1.317)).lerp(lime,.184*y)];
-    },true);
-  }
-  return b.geometry();
-}
 function curtains(parent,art,state,batch,rand){
   const b=new Bed();
   const strand=t=>V(.074*sin(t*7),-t,.052*sin(t*11));
@@ -155,7 +141,7 @@ export function woods(parent,art,state){
   };
   batch.add('River firs',g,needles,pines,switchAt);
   const far=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.93});
-  batch.add('Pine ridges',distantFir(low),far,pines,low?49:68,switchAt);
+  batch.add('Pine ridges',spruce(low),far,pines,low?57:72,switchAt);
 
   const grasses=[],ferns=[],roses=[],bells=[];
   const petals=softPetals(state.clock);

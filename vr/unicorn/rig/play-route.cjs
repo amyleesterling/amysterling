@@ -1,5 +1,11 @@
 // Shared choice and timing script for desktop, touch and stereo sign tests.
 module.exports={
+ grove:[
+  ['arbor','Meet Dapple',[[0,.4],[1,.23],[2,.33],[1,.47],[0,12.8],[1,2.218]],'butterfly'],
+  ['veil','Rainwing',[[1,2.27],[0,.84],[1,3.54],[2,3.48],[0,3.63],[0,1.83]],'cartwheel'],
+  ['rapids','First flight',[[0,2.97],[1,3.11],[2,3.39],[0,3.967],[1,1.64]],'cuddle'],
+  ['mill','Mill mice',[[2,1.89],[2,2.72],[0,3.26],[2,2.29],[2,3.14],[2,2.93],[2,2.73],[0,3.12],[0,1.99]],'Tansy']
+ ],
  hollow:[
   ['bells','Posy’s band',[[0,1.106],[1,1.52],[2,4.821],[0,1.942],[0,1.102],[1,1.527]],'jig'],
   ['picnic','Tea for two',[[1,2.128],[2,1.24],[0,2.06],[0,3.131],[1,1.345]],'butterfly'],

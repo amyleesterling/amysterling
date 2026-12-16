@@ -5,7 +5,7 @@ export async function prepareRegion(place,loader,textures){
   case 'meadow':return (await import('./cloudberry.js?v=honey43')).prepareMeadow(loader,textures);
   case 'court':return (await import('./court.js?v=honey43')).court;
   case 'frost':return (await import('./frost.js?v=honey43')).frost;
-  case 'grove':return (await import('./wildrose.js?v=honey43')).prepareFalls(loader,textures);
+  case 'grove':return (await import('./wildrose.js?v=fawn44')).prepareFalls(loader,textures);
   case 'hollow':return (await import('./hollow.js?v=honey43')).hollow;
   case 'sky':{
     const [scene,bark]=await Promise.all([

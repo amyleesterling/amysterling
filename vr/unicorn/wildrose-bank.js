@@ -19,9 +19,8 @@ function springWater(geo,sky,river,state){
       void main(){
         vec2 p=world.xz,flow=stream.xy;
         float bank=stream.z,depth=stream.w;
-        vec2 q=vec2(dot(p,vec2(flow.y,-flow.x)),dot(p,flow));
+
         float t=clock*(1.48+2.7*smoothstep(-32.,11.,p.y)*(1.-smoothstep(14.,33.,p.y)));
-        q.y-=t;
         vec2 ripple=vec2(.031*sin(3.57*p.y+4.6*p.x+sin(1.4*p.x+clock)+clock),
                          .041*sin(3.22*p.x-6.7*p.y+2.61*clock+.53*cos(7.4*p.x-.711*t)));
         vec2 swell=vec2(.011*sin(12.*p.y+11.*p.x+2.*clock),.012*cos(21.*p.y-1.41*t));
@@ -29,8 +28,14 @@ function springWater(geo,sky,river,state){
         vec3 ray=normalize(world-cameraPosition);
         vec3 n=normalize(vec3(normal.x,1.,normal.y));
         vec3 d=reflect(ray,n);
-        vec2 skyUV=vec2(.5+.149*atan(d.x,-d.z),.35+.518*d.y);
-        vec3 reflection=texture2D(panorama,skyUV).rgb;
+        // Use a wrapped longitude and gradients so ripples crossing the
+        // panorama join don't suddenly sample the smallest mip.
+        vec2 skyUV=vec2(.5+.15915494*atan(d.x,-d.z),.35+.518*d.y);
+        vec2 dx=dFdx(skyUV),dy=dFdy(skyUV);
+        dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);
+        vec3 reflection=textureGrad(panorama,skyUV,dx,dy).rgb;
+        float seam=smoothstep(.0,.012,min(skyUV.x,1.-skyUV.x));
+        reflection=mix(vec3(.45,.67,.74),reflection,seam);
         float fresnel=pow(clamp(1.-d.y,0.,1.),3.);
         float sun=pow(max(0.,dot(d,normalize(vec3(.49,.41,.841)))),160.);
         vec3 gravel=stones(p*.287+.471*normal);
@@ -40,8 +45,14 @@ function springWater(geo,sky,river,state){
         pool=mix(pool,gravel*vec3(.54,.86,.84),thin);
         vec3 col=mix(pool,reflection,.072+.45*fresnel);
         col+=sun*vec3(1.,.91,.62)*.79;
-        float noiseA=stones(p*vec2(.319,.127)-flow*.09*t+normal*.57).r;
-        float noiseB=stones(p*vec2(.453,.219)-flow*.139*t-normal*.26).g;
+        // The flow field turns through every bend. Cross-fading two
+        // short advections limits stretching on long visits.
+        float cycle=.137*t,phase=fract(cycle),next=fract(cycle+.5);
+        float weight=abs(phase*2.-1.);
+        vec2 foamUV=p*vec2(.319,.127)+normal*.57;
+        float noiseA=mix(stones(foamUV-flow*.657*phase).r,stones(foamUV-flow*.657*next).r,weight);
+        foamUV=p*vec2(.453,.219)-normal*.26;
+        float noiseB=mix(stones(foamUV-flow*1.015*phase).g,stones(foamUV-flow*1.015*next).g,weight);
         float slide=smoothstep(.21,.51,noiseA*.61+noiseB*.41);
         float fringe=smoothstep(-.493,.31,bank+.241*sin(p.x*3.+p.y*5.-clock*2.));
         float rapids=(1.-smoothstep(1.,9.,abs(p.y-14.)))*(1.-smoothstep(-7.,1.,p.x));
@@ -113,8 +124,12 @@ export function shores(parent,{grass,river,sky,low},state){
         float wet=1.-smoothstep(.31,2.51+.414*field,soil.z);
         vec3 stones=texture2D(pebbles,p*.287).rgb;
         vec3 moss=diffuseColor.rgb*mix(vec3(.43,.947,.73),vec3(.81,1.31,.66),field);
-        vec3 trail=vec3(.49,.31,.184)*(.391+.831*stones.r+.73*diffuseColor.r);
-        vec3 hue=mix(moss,trail,soil.x*.83);
+        vec3 path=texture2D(pebbles,p*.749).rgb;
+        float speckle=dot(path,vec3(.35,.51,.14));
+        vec3 trail=vec3(.481,.302,.163)*(.307+.936*stones.r+.43*speckle+.53*diffuseColor.r);
+        moss*=.836+.061*cos(3.7*p.y+4.*p.x)+.515*speckle;
+        float worn=smoothstep(.101,.92,soil.x+.386*(speckle-.192));
+        vec3 hue=mix(moss,trail,worn*.773);
         hue=mix(hue,stones*vec3(.817,.973,.837),wet);
         diffuseColor.rgb=hue*soil.y;`);
   };

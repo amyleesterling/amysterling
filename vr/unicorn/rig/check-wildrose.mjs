@@ -53,7 +53,7 @@ console.log(seen.size+' connected square metres, '+steps+' clear path samples, '
 // tests run against the same Three module and bridge generators as the game.
 const T=await import('three');
 const noop=()=>{};
-const ctx=new Proxy({createRadialGradient:()=>({addColorStop:noop})},{
+const ctx=new Proxy({createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop})},{
   get:(obj,key)=>obj[key]??noop
 });
 globalThis.document={createElement(tag){

@@ -119,6 +119,10 @@ A small pink heart on a local map marks a place to play. Tap the gold game butto
 
 | Realm | Look for | Try this |
 | --- | --- | --- |
+| Wildrose Falls | [The Rose Arbor](https://amysterling.org/vr/unicorn/?place=grove&spot=arbor) | Pick five flowers for Dapple’s crown. Tap her nose for a pat or invite a butterfly to land. |
+| Wildrose Falls | [The Hidden Veil](https://amysterling.org/vr/unicorn/?place=grove&spot=veil) | Choose a color to hatch Rill. Finish each pattern to make a hoop for the little river dragon. |
+| Wildrose Falls | [Kingfisher Rapids](https://amysterling.org/vr/unicorn/?place=grove&spot=rapids) | Teach Skipper to stretch, flap and hop. Then fly to Mum and watch them swoop over the river. |
+| Wildrose Falls | [Willow Mill](https://amysterling.org/vr/unicorn/?place=grove&spot=mill) | Weigh flour on the mice’s scale. Bake three honey rolls and share them with Nib and Tansy. |
 | Honeybee Hollow | [Bluebell Choir](https://amysterling.org/vr/unicorn/?place=hollow&spot=bells) | Join Posy’s band. Bring in Dot on drums, Chirp on harp and Sunny singing. Play the bells along with them or tap a musician to take a break. |
 | Honeybee Hollow | [Toadstool Tea](https://amysterling.org/vr/unicorn/?place=hollow&spot=picnic) | Brew tea for Madeleine. Choose a fruit, a flavor and a biscuit, then offer her the cup. Watch for the shape in the steam. |
 | Honeybee Hollow | [Sunflower Watch](https://amysterling.org/vr/unicorn/?place=hollow&spot=sunflowers) | Show Sunny three flowers in any order. She’ll fly your route again or dance a figure eight. |
