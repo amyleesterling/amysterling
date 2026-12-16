@@ -263,3 +263,33 @@ main:has(#sight:not([hidden])) :is(nav,#trail,p){display:none}
  #local-hint{font-size:17px;margin-bottom:5px}
  #sight .actions button{font-size:13px;min-height:34px;padding:6px 12px}
 }
+/* Keep local walks one tap away while the herd is in view. */
+header:has(#area-map:not([hidden])) #map{margin-right:0}
+#area-map{margin-right:auto;color:#ffe9a9;background:#234064e6}
+#area-map:hover{background:#385782}
+@media(max-width:1160px){
+ header:has(#area-map:not([hidden])) a span{display:none}
+}
+@media(max-width:1020px){
+ #area-map{padding-inline:10px}
+}
+@media(max-width:600px){
+ #area-map{padding-inline:7px}
+ header:has(#area-map:not([hidden])) #map svg{display:none}
+ header:has(#vr:not([hidden])) #area-map span{display:none}
+}
+@media(max-width:430px){
+ header:has(#area-map:not([hidden])):has(#vr:not([hidden])) #light span{display:none}
+ header:has(#area-map:not([hidden])):has(#vr:not([hidden])) #light:not(.night) .moon,
+ header:has(#area-map:not([hidden])):has(#vr:not([hidden])) #light.night .sun{display:block}
+}
+@media(max-width:375px){
+ #area-map span{display:none}
+ #area-map{min-width:35px;padding-inline:5px}
+}
+@media(max-width:348px){
+ header:has(#area-map:not([hidden])) #light span{display:none}
+ header:has(#area-map:not([hidden])) #light:not(.night) .moon,header:has(#area-map:not([hidden])) #light.night .sun{display:block}
+ header:has(#area-map:not([hidden])){gap:3px}
+ header:has(#area-map:not([hidden])):has(#vr:not([hidden])) #area-map{display:none}
+}

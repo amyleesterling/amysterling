@@ -1,11 +1,11 @@
-import {lines} from './dialogue.js?v=silk8';
+import {lines} from './dialogue.js?v=nectar9';
 import {sites} from './estate-plan.js?v=opal5';
 import {gardenMap} from './estate-map.js?v=opal5';
-import {stopLine} from './landmarks.js?v=silk8';
+import {stopLine} from './landmarks.js?v=nectar9';
 import {chart} from './chart.js?v=pearl7';
-import {prepareRegion,safeFloor} from './realms.js?v=silk8';
-import {journey} from './journey.js?v=silk8';
-import {journeyStart,shortcuts} from './processional.js?v=silk8';
+import {prepareRegion,safeFloor} from './realms.js?v=nectar9';
+import {journey} from './journey.js?v=nectar9';
+import {journeyStart,shortcuts} from './processional.js?v=nectar9';
 import {tours,routeFor,nextStop,album} from './tours.js?v=pearl7';
 import {visitors} from './visitors.js?v=silk8';
 import {lawn,sightings} from './trails.js?v=silk8';
@@ -19,7 +19,7 @@ import {raspberry} from './raspberry.js?v=silk8';
 import {offerVR} from '../enter.js';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=silk8";
+import {chimes} from "./chimes.js?v=nectar9";
 import {habitat,landing} from "./habitats.js?v=silk8";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
@@ -126,8 +126,8 @@ function idle(){
  if(guest){message(guest.f.spec.name+' · '+guest.f.spec.trait+'.',Infinity);return}
  if(region&&!ride){
    const detail=region.sites.find(site=>Math.hypot(site.entry[0]-spot.x,site.entry[1]-spot.z)<4);
-   const prompt=place==='shore'&&f.id==='nereid'?'Dive to meet Ondine.':place==='lagoon'?'Try Swim along to explore the reef.':place==='sky'?'Fly with Lark or follow the rainbow bridges.':'Choose a stop on the map in Explore.';
-   message(walk?(detail?detail.title+'  ·  ':'')+'Tap the ground to move. Open Explore for the map.':f.spec.name+'  ·  '+prompt,Infinity);return;
+   const prompt=place==='shore'&&f.id==='nereid'?'Dive to meet Ondine.':place==='lagoon'?'Try Swim along to explore the reef.':place==='sky'?'Fly with Lark or follow the rainbow bridges.':'Open the map to choose a stop.';
+   message(walk?(detail?detail.title+'  ·  ':'')+'Tap the ground to move. Choose Map to explore farther.':f.spec.name+'  ·  '+prompt,Infinity);return;
  }
  if(sightings[place]&&!ride){
    message((walk?'':f.spec.name+' · ')+(wide(place)?'Look beyond the bridge for a visiting unicorn.':place==='sky'?'Look for friends on the floating islands.':'Look for visitors on the hills. Tap a unicorn to get closer.'),Infinity);return
@@ -137,7 +137,7 @@ function idle(){
 function labels(){
  if(story||!pair)return;
  const f=current(),other=pair.friends[companion()],mate=guest?null:pair.friends[1-selected];
- $('#landmarks').hidden=!region;
+ $('#landmarks').hidden=!region;$('#area-map').hidden=!region||!!attraction;
  if(region)$('#landmarks span').textContent=places[place].name+' map';
  $('#dive').hidden=ride||!!guest||!!trail||!(place==='lagoon'||place==='shore'&&f.id==='nereid');
  $('#dive').textContent=place==='lagoon'?'To the shore':'Dive to Pearl Lagoon';
@@ -191,6 +191,10 @@ function act(kind){
  if(ride&&(place==='sky'||wide(place)||region?.ride))center();
  if(!guest&&(kind==='meet'||kind==='play'))center();
  interact(kind);
+ if(!guest&&kind==='pet'){
+   if(place==='sky')region.tick.play('lark',t);
+   if(place==='hollow')region.perform('meadow',t);
+ }
  if(!guest&&area()?.kind===kind&&(kind==='meet'?!pair.friends[1]?.hidden:current().id===area().friend)){
    const earlier=keepsakes.count(trail);
    encountered=true;keepsakes.mark(place);
@@ -257,7 +261,7 @@ async function visit(key,friend,path=null,marker){
    for(const tex of [day,moon,grass,reverse])if(tex)tex.colorSpace=T.SRGBColorSpace;
    const land=kingdom(next,day,moon||day,grass,key,low||xr(),reverse,!!buildRegion);
    const biome=buildRegion?.(next,{grass,low:low||xr(),sky:day,gem,tree,rocks,sound});
-   const extras=biome?.tick||habitat(next,key==='hollow'?'grove':key,tree,rocks);
+   const extras=biome?.tick||habitat(next,key,tree,rocks);
    const weather=props?range(next,key,props,low||xr()):null;
    const residents=herd(next,ponies,ids,sound,found,props);
    story?.stop();story=null;storyPanel=null;trail=path;encountered=false;
@@ -307,7 +311,7 @@ function showStory(panel){
  document.body.classList.remove('guided','playing');
  document.body.classList.toggle('roaming',free);
  document.body.classList.toggle('at-stop',atStop);
- $('#landmarks').hidden=true;$('#map').disabled=false;$('#light').hidden=true;$('nav').hidden=true;$('article').hidden=true;
+ $('#area-map').hidden=true;$('#landmarks').hidden=true;$('#map').disabled=false;$('#light').hidden=true;$('nav').hidden=true;$('article').hidden=true;
  $('#trail').hidden=$('p').hidden=true;$('#storybook').hidden=false;
  $('#chapter').textContent='Cloudberry Vale';$('#chapter').hidden=phase==='welcome';
  $('h1').textContent=title;
@@ -419,6 +423,7 @@ function localCaption(text){
 function showLandmark(site){
  if(attraction===site)return;
  attraction=site;$('#sight').hidden=!site;
+ $('#area-map').hidden=!region||!!site;
  if(site){
    const [action,prose]=stopLine(place,site);
    $('#local-title').textContent=site.title;$('#magic').textContent=action;
@@ -498,7 +503,7 @@ function showMap(local=false){
  ($('#garden-links [aria-current=location]')||$('#garden-links button'))?.focus({preventScroll:true});
 }
 $('#garden-map').onclick=()=>showMap();
-$('#landmarks').onclick=()=>showMap(true);
+$('#area-map').onclick=$('#landmarks').onclick=()=>showMap(true);
 $('#explore-all').onclick=()=>openBook();
 function openBook(paths=false){
  if(busy)return;
@@ -703,7 +708,7 @@ addEventListener('keydown',e=>{
    return;
  }
  if(e.key==='Escape')center();
- if(attraction?.id==='echo'&&region?.note&&/^[1-7]$/.test(e.key)&&!e.repeat){
+ if(['echo','bells'].includes(attraction?.id)&&region?.note&&/^[1-7]$/.test(e.key)&&!e.repeat){
    localSound(region.note(Number(e.key)-1,t));return;
  }
  if(e.key.toLowerCase()==='m'&&region){showMap(true);return}

@@ -6,12 +6,12 @@ import {stride} from './gait.js?v=castle1';
 import {spell} from './magic.js?v=pearl7';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=garden4';
 import {procession} from './carriage.js?v=pearl7';
-import {lines} from './dialogue.js?v=silk8';
+import {lines} from './dialogue.js?v=nectar9';
 import {sightlines} from './sightlines.js';
 import {sites,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=opal5';
 import {orchard} from './gardens.js?v=pearl7';
 import {palace,palaceFloor,gardenPortal} from './palace.js?v=pearl7';
-import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=silk8';
+import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=nectar9';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 

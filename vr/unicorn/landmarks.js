@@ -1,6 +1,14 @@
 // Each site can be walked to, visited from the map or entered with a link.
 // These are the guide's spoken lines as well as the visible captions.
 export const stops={
+ hollow:{
+   hive:['Light the honeycomb','Follow the glow through the doorway into the hive.'],
+   bells:['Ring the bells','Tap a bluebell to play a note.'],
+   picnic:['Pour the tea','Tea for two on a mushroom cap!'],
+   pond:['Wake the lilies','Watch the lilies unfold in the sunshine.'],
+   sunflowers:['Follow the sun','Which way will the sunflowers turn?'],
+   seeds:['Make a wish','Blow on a dandelion and send your wish flying.']
+ },
  sky:{
    berry:['Shake the branches','Those petals tickle Cloudberry’s nose. Achoo!'],
    petal:['Call the petals','Cherry Blossom loves a pink snowstorm.'],
