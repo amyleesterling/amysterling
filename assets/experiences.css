@@ -1,6 +1,6 @@
 .cover-strip .block-head { margin-bottom: 1.25rem; }
 .cover-strip .eyebrow { font-weight: 500; line-height: 1.5; }
-.world-stage {
+.forest-stage, .world-stage {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -8,7 +8,13 @@
   border: 1px solid var(--line-2);
   background: var(--bg-2);
 }
-.world-stage iframe, .world-poster {
+.forest-stage {
+  height: clamp(35rem, 85svh, 58rem);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at bottom, #183654, #040a14);
+}
+.forest-stage iframe, .world-stage iframe, .world-poster {
   position: absolute;
   inset: 0;
   width: 100%;

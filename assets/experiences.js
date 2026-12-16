@@ -1,5 +1,7 @@
+// The live Pyr viewer is large. Never prefetch it, even near the viewport.
 function whenVisible(element, start) {
-  const observer = new IntersectionObserver(([entry]) => {
+  const observer = new IntersectionObserver((entries) => {
+    const entry = entries[entries.length - 1];
     if (!entry.isIntersecting || entry.intersectionRatio < 0.001 || document.hidden) return;
     observer.disconnect();
     document.removeEventListener('visibilitychange', refresh);
@@ -12,6 +14,16 @@ function whenVisible(element, start) {
   document.addEventListener('visibilitychange', refresh);
   observer.observe(element);
 }
+
+const forest = document.querySelector('.forest-stage');
+whenVisible(forest, () => {
+  const frame = document.createElement('iframe');
+  frame.title = 'The Magical Neuron Forest, interactive Pyr Advent calendar';
+  frame.allowFullscreen = true;
+  frame.src = new URL('/forest-embed?tree=forest', document.querySelector('#forest-link').href);
+  frame.addEventListener('load', () => forest.querySelector('[role="status"]')?.remove(), { once:true });
+  forest.append(frame);
+});
 
 // Read the public VR catalogue as inert markup. Keep one source for the
 // thumbnails, destinations and stories without starting any 3D scenes.
