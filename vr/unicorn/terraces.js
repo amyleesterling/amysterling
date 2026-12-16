@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {V,add,group,batch,TAU,Garden,halo} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl,teal,lake,rose} from './ornaments.js?v=opal5';
-import {dice} from './gardens.js?v=pearl7';
+import {dice} from './gardens.js?v=wings10';
 
 const {sin,cos,PI,abs}=Math;
 const signs=[-1,1];
@@ -180,8 +180,9 @@ export function terraces(parent,assets){
   const fall=cascades(garden);
   return (t,local)=>{
     // Interior walls completely obscure the underside from the hall.
-    foundation.visible=local.z>4;
-    garden.visible=local.z> -17.5;
+    const skyline=local.z< -38&&local.y>3.2;
+    foundation.visible=local.z>4||skyline;
+    garden.visible=local.z> -17.5||skyline;
     if(garden.visible)fall(t);
   };
 }

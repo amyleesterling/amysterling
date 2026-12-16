@@ -130,6 +130,31 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      keys.add('w');
      for(let i=0;i<121;i++)frame(.05);
      test(story.phase==='garden'&&page.free,'failed to walk from hall to garden');
+     const {calls,wingspan}=await import('./butterfly-route.js');
+     keys.clear();
+     await story.go('garden');frame();
+     const fountain=eye.position.clone();
+     await action('tour','garden');frame(6.3);
+     test(page.tour&&eye.position.y>fountain.y+9&&!story.interactive,'takeoff from fountain');
+     const still=eye.position.clone();
+     await action('pause','garden');frame(3.4);
+     test(page.paused&&eye.position.equals(still),'butterfly pause');
+     await action('pause','garden');
+     for(const stop of calls.slice(1)){
+       await action('extra','garden');
+       test(page.tour&&page.site===stop.site&&page.text===lines[stop.line],stop.title+' view');
+     }
+     frame(wingspan-calls.at(-1).arrive+.04);
+     test(!page.tour&&eye.position.distanceTo(fountain)<.005,'return from butterfly tour');
+     for(const stop of calls.slice(1,-1)){
+       await story.go('garden');story.command('tour');frame(stop.arrive);
+       await action('primary','garden');
+       const pos=eye.position.clone().sub(dockOrigin),[x,z]=sites[stop.site].entry;
+       test(!page.tour&&page.site===stop.site&&Math.hypot(pos.x-x,pos.z-z)<.005,'could not land at '+stop.title);
+     }
+     await story.go('garden');story.command('tour');frame(42.2);
+     active=true;story.onXR();frame();
+     test(!page.tour&&page.site===6&&head.quaternion.angleTo(desired)<1e-5,'XR should land in the maze');
      story.stop();
      return {recordings:Object.keys(lines).length,sites:sites.length,arches:arches.length,flightSeconds:19.2};
    });

@@ -183,7 +183,7 @@ export function bouquets(parent,poses,low=false){
   const draw=population(parent,(type,level)=>level===2?cloudBed(type):bed(type,level),poses,[4.85,13.8,49],low,1,mat);
   return (t,eye,camera)=>{wind.value=t;draw(t,eye,camera)};
 }
-export function meadowBeds(root,low){
+export function meadowBeds(root,low,layout){
   const r=gardenRandom(8701),plants=[];
   function grow(x,z,h,k){
     if(!inEstate(x,z,1.4)||waterline(x,z)<1.003||hypot(x,z+51)<14.7)return;
@@ -218,7 +218,18 @@ export function meadowBeds(root,low){
       if(pathDistance(x,z)>2.67)grow(x,z,size*r(.61,1.1),kind);
     }
   }
-  return bouquets(root,plants,low);
+  // Along the lake edge, gaps in the beds lead to the bridge and pier.
+  for(const [x,z,w,d,k] of [[-87,-165,27.5,19.2,0],[86,-249,24,17.4,1]]){
+    for(let i=0;i<477;i++){
+      const a=i/477*TAU,v=r(.65,2.77);
+      const px=x+(w+v)*sin(a),pz=z+(d+v)*cos(a);
+      if(pathDistance(px,pz)<2.55||Math.abs(px-x)<2.57)continue;
+      grow(px,pz,r(.58,1.18),sin(a*9)>.06?k:3);
+    }
+  }
+  const borders=layout(root,plants,low);
+  const draw=bouquets(root,plants,low);
+  return {plants,draw(t,eye,camera){borders(eye);draw(t,eye,camera)}};
 }
 
 // Paint broad, cupped box leaves and the narrower cypress sprays. Ghost
@@ -267,7 +278,7 @@ export function groves(root,poses,low){
       shape.grid(level?10:14,level?8:17,(u,v)=>{
         const theta=u*TAU,w=bush(theta,v,level?.18:.129);
         const p=V(side*sin(a)+sin(theta)*w,.061+(h-.065)*v,side*cos(a)+cos(theta)*w);
-        const col=new T.Color(0x31674a).lerp(new T.Color(0xc6e188),v*v).multiplyScalar(.88+.23*cos(8*theta-v*29));
+        const col=new T.Color(0x609080).lerp(new T.Color(0xe8ffad),.16+v*.84).multiplyScalar(.88+.23*cos(8*theta-v*29));
         coords.push(u*3,v*3.25);
         return [p,col];
       });
@@ -276,7 +287,7 @@ export function groves(root,poses,low){
       // Clusters of sprays break the silhouette up to the leader.
       for(let n=0;n<(low?196:411);n++){
         const a=n*2.4,v=r(.016,.947),w=bush(a,v,.16),l=r(.038,.114)*(1-.6*v);
-        const hue=new T.Color(0x4b8158).lerp(new T.Color(0xbfd788),v*v);
+        const hue=new T.Color(0x89b48e).lerp(new T.Color(0xe5ffac),v);
         shape.grid(2,2,(u,t)=>{
           const dx=(u-.5)*l*(1.16-t),run=w-.022+l*(.89*t-.41*t*t);
           coords.push(.21*u,.32*t);

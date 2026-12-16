@@ -36,6 +36,17 @@ export const lines={
   'visit-music':'I taught the harps to dance. Want to see?',
   'visit-stars':'Make a wish, then send a lantern to the stars.',
   'visit-clouds':'All the colors of my kingdom start here.',
+  'wing-start':'See that little butterfly? Let’s fly with her!',
+  'wing-roses':'She knows a shortcut over the roses.',
+  'wing-lilies':'Look down! The koi are racing us to the bridge.',
+  'wing-maze':'Can you see the way through the maze from here?',
+  'wing-clouds':'Out past the last tree, the clouds begin.',
+  'wing-stars':'Look for a little boat of light on the water.',
+  'wing-bells':'The bluebells ring when she brushes their petals.',
+  'wing-cherries':'A whole orchard of candy floss! Oh, they’re flowers.',
+  'wing-glass':'There’s her house. She lives under the glass.',
+  'wing-music':'Hear the harps? That’s her favorite waltz.',
+  'wing-home':'I can see the fountain. We’re nearly home!',
   hidden:'Who is hiding in the pink flowers?'
 };
 for(const {stops,gift,id} of tours){

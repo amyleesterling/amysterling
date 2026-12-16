@@ -1,11 +1,11 @@
-import {lines} from './dialogue.js?v=nectar9';
+import {lines} from './dialogue.js?v=wings10';
 import {sites} from './estate-plan.js?v=opal5';
 import {gardenMap} from './estate-map.js?v=opal5';
 import {stopLine} from './landmarks.js?v=nectar9';
 import {chart} from './chart.js?v=pearl7';
-import {prepareRegion,safeFloor} from './realms.js?v=nectar9';
-import {journey} from './journey.js?v=nectar9';
-import {journeyStart,shortcuts} from './processional.js?v=nectar9';
+import {prepareRegion,safeFloor} from './realms.js?v=wings10';
+import {journey} from './journey.js?v=wings10';
+import {journeyStart,shortcuts} from './processional.js?v=wings10';
 import {tours,routeFor,nextStop,album} from './tours.js?v=pearl7';
 import {visitors} from './visitors.js?v=silk8';
 import {lawn,sightings} from './trails.js?v=silk8';
@@ -19,7 +19,7 @@ import {raspberry} from './raspberry.js?v=silk8';
 import {offerVR} from '../enter.js';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=nectar9";
+import {chimes} from "./chimes.js?v=wings10";
 import {habitat,landing} from "./habitats.js?v=silk8";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
@@ -269,7 +269,7 @@ async function visit(key,friend,path=null,marker){
    document.body.classList.remove('roaming','playing','at-stop');$('#activities').setAttribute('aria-expanded','false');
    observer.rotation.y=0;
    $('#map').disabled=false;$('#light').hidden=false;$('article').hidden=false;
-   $('#storybook').hidden=true;$('section').hidden=false;$('#chapter').textContent='Cloudberry Vale';
+   $('#garden-flight').hidden=true;$('#storybook').hidden=true;$('section').hidden=false;$('#chapter').textContent='Cloudberry Vale';
    scene.environment=null;scene.environmentIntensity=1;r.toneMappingExposure=1.18;resize();
    eye.zoom=1;eye.rotation.order='XYZ';eye.updateProjectionMatrix();
    dispose(world);scene.add(next);scene.fog=next.fog||null;
@@ -304,30 +304,31 @@ const textButton=(id,label)=>{
 function showStory(panel){
  attraction=null;$('#sight').hidden=true;
  const {phase,text,title,primary,extra,skip,pause,paused,free,site}=panel;
- const atStop=site>0;
+ const atStop=site>0&&!panel.tour;
  storyPanel=panel;
  syncReading(paused||free&&!atStop?'':text);
  document.body.dataset.mode='journey';document.body.dataset.stage=phase;
  document.body.classList.remove('guided','playing');
  document.body.classList.toggle('roaming',free);
  document.body.classList.toggle('at-stop',atStop);
+ $('#garden-flight').hidden=phase!=='garden'||site!==0||!!panel.tour||!primary;
  $('#area-map').hidden=true;$('#landmarks').hidden=true;$('#map').disabled=false;$('#light').hidden=true;$('nav').hidden=true;$('article').hidden=true;
  $('#trail').hidden=$('p').hidden=true;$('#storybook').hidden=false;
- $('#chapter').textContent='Cloudberry Vale';$('#chapter').hidden=phase==='welcome';
+ $('#chapter').textContent=panel.tour?'Butterfly tour':'Cloudberry Vale';$('#chapter').hidden=phase==='welcome';
  $('h1').textContent=title;
  $('section').hidden=free&&!atStop||['board','step','flight','seated','walk','enter','stroll'].includes(phase);
- $('#line').textContent=text;$('#speaker').hidden=!text||pause||free;
+ $('#line').textContent=text;$('#speaker').hidden=!text||pause||free||!!panel.tour;
  $('#progress').hidden=!pause;
  textButton('#forward',primary);textButton('#extra',extra);textButton('#skip',skip);
  textButton('#pause',pause?(paused?'Resume':'Pause'):'');
  $('#return').hidden=!free||phase==='garden'&&site!==0;
  if(shortcuts.includes(phase)&&!preview){
-   const link='?place='+phase+(atStop?'&garden='+sites[site].id:'');
+   const link='?place='+phase+(panel.tour?'&garden=flight':atStop?'&garden='+sites[site].id:'');
    if(location.search!==link&&!(phase==='welcome'&&!location.search))history.replaceState(null,'',link);
  }
  if(!bookPage)updateBoard();
 }
-for(const [id,cmd] of Object.entries({forward:'primary',pause:'pause',skip:'skip',extra:'extra',return:'reset'})){
+for(const [id,cmd] of Object.entries({'garden-flight':'tour',forward:'primary',pause:'pause',skip:'skip',extra:'extra',return:'reset'})){
  $('#'+id).onclick=()=>{if(!busy)story?.command(cmd)};
 }
 async function visitStory(phase,stop=0){
@@ -353,6 +354,7 @@ async function visitStory(phase,stop=0){
      progress:u=>{$('#progress div').style.transform='scaleX('+u+')'}});
    await intro.launch(phase);reward=-1;
    if(phase==='garden'&&stop>0)intro.jumpTo(stop);
+   else if(phase==='garden'&&stop===-2)intro.command('tour');
    dispose(world);world=next;story=intro;scene.add(next);
    scene.fog=story.fog;scene.environment=story.environment;scene.environmentIntensity=.41;r.toneMappingExposure=1.06;
    pair=place=guest=tour=trail=region=undefined;guests=[];paint=ride=walk=false;
@@ -941,4 +943,4 @@ const start=params.get('place'),friend=params.get('friend'),path=routeFor(params
 const destination=friend==='nereid'&&start==='lagoon'?'shore':Object.hasOwn(places,start)?start:names.find(k=>places[k].residents.includes(friend));
 if(path&&(!destination||path.stops.some(stop=>stop.place===destination)))startTrail(tours.indexOf(path),destination);
 else if(destination)visit(destination,friend,null,params.get('spot'));
-else visitStory(journeyStart(start)?start:'welcome',sites.findIndex(s=>s.id===params.get('garden')));
+else visitStory(journeyStart(start)?start:'welcome',params.get('garden')==='flight'?-2:sites.findIndex(s=>s.id===params.get('garden')));

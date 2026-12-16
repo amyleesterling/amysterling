@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {estateGardens} from './estate.js?v=pearl7';
+import {estateGardens} from './estate.js?v=wings10';
 import {gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPortal} from './estate-plan.js?v=opal5';
 export {palaceFloor,gardenPortal,arches};
 import {sightlines} from './sightlines.js';
-import {terraces} from './terraces.js?v=pearl7';
+import {terraces} from './terraces.js?v=wings10';
 import {bells} from './palace-magic.js?v=opal5';
 import {gateGarden} from './palace-roses.js?v=opal5';
 import {fountain} from './fountain.js?v=opal5';
@@ -11,7 +11,7 @@ import {courtLight,candlelight} from './sunlight.js?v=opal5';
 import {tours} from './tours.js?v=pearl7';
 import {V,TAU,group,add,texture,batch,halo} from '../cretaceous/field.js';
 import {Inlay,bloom,pendant,gold,champagne,pearl,rose,teal,lake,repeat} from './ornaments.js?v=opal5';
-import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens.js?v=pearl7';
+import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens.js?v=wings10';
 
 const {sin,cos,abs,hypot,sqrt,PI}=Math;
 const peach=0xf5c2bb,blush=0xe492a2,biscuit=0xfad5a5,shadow=0x9d5970,opal=0xf5f1ff,
@@ -427,6 +427,30 @@ function garden(root,assets,low){
   }};
 }
 
+// Above the trees the palace is visible from the far side of the estate.
+// Give its silhouette a longer atmospheric falloff than the parterres below
+// while retaining the same haze for everything in the first forty metres.
+function skyline(root){
+  const seen=new Set();
+  root.traverse(o=>{
+    const m=o.material;
+    if(!m?.isMeshStandardMaterial||seen.has(m))return;
+    seen.add(m);
+    const compile=m.onBeforeCompile,key=m.customProgramCacheKey();
+    m.customProgramCacheKey=()=>key+'-skyline';
+    m.onBeforeCompile=function(shader,renderer){
+      compile.call(this,shader,renderer);
+      shader.vertexShader=shader.vertexShader.replace('#include <fog_vertex>',`
+        #include <fog_vertex>
+        #ifdef USE_FOG
+          float air=max(0.,vFogDepth-41.);
+          vFogDepth=min(41.,vFogDepth)+air/(1.+.017*air);
+        #endif
+      `);
+    };
+  });
+}
+
 export function palace(parent,assets,low){
   const dock=group(parent),hall=group(parent),court=group(parent),turrets=group(parent);
   paving(parent);bridge(dock,low);spires(turrets,low);gateGarden(dock,low);
@@ -443,7 +467,9 @@ export function palace(parent,assets,low){
   const sway=trees(dock,assets.tree,sides.flatMap(k=>[[k*7.925,.013,-11.4,4.582,.37],[k*9.18,.016,-16.75,3.66,.8]]),low);
   const petals=driftingPetals(dock,98,9,V(0,0,-10));
   const glow=candlelight(parent);
-  const island=assets.cliff?terraces(parent,assets):null;
+  const cliffs=group(parent);
+  const island=assets.cliff?terraces(cliffs,assets):null;
+  skyline(hall);skyline(turrets);skyline(cliffs);
   if(assets.stone)courtLight(parent,assets.stone);
   const trim=sightlines(parent);
   function update(t,open,wish,local,camera,moment){
@@ -456,7 +482,8 @@ export function palace(parent,assets,low){
     // The tower crowns remain above the skyline throughout the approach.
     // The closed facade hides the arcade and chandeliers from the bridge.
     interior.visible=open>.001||local.z< -16||abs(local.x)>6;
-    turrets.visible=distance<165;hall.visible=distance<118;
+    turrets.visible=hall.visible=distance<144||local.y>3.2;
+    if(distance>111)interior.visible=false;
     if(dock.visible){petals(t);sway(t,local,camera);beds(t,local,camera)}
     if(hall.visible&&interior.visible)ring(t,local.z> -36?wish:0);
     glow(t,wish);

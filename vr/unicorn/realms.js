@@ -8,7 +8,7 @@ export async function prepareRegion(place,loader,textures){
   case 'lagoon':return (await import('./lagoon.js?v=pearl7')).lagoon;
   case 'shore':{
     const [scene,cliff,grass,normal,bark,botanical]=await Promise.all([
-      import('./coast.js?v=pearl7'),loader.loadAsync('../nursery/assets/coastal_cliff_02.glb'),
+      import('./coast.js?v=wings10'),loader.loadAsync('../nursery/assets/coastal_cliff_02.glb'),
       textures.loadAsync('assets/turf.webp'),textures.loadAsync('../egypt/sand_01_nor_gl.jpg'),
       textures.loadAsync('../egypt/estate/palm-n.webp'),textures.loadAsync('../egypt/botanical.webp')]);
     return (world,ctx)=>scene.coast(world,{...ctx,sand:ctx.grass,grass,cliff,bark,botanical,normal});

@@ -3,9 +3,10 @@ import {V,add,group,texture,TAU} from '../cretaceous/field.js';
 import {estate,sites,paths,plantings,hedgerows,gardenRandom,pillars,
   gardenSurface,waterline,inEstate} from './estate-plan.js?v=opal5';
 import {blossomTrees} from './sakura.js?v=garden4';
-import {groves,meadowBeds} from './estate-plants.js?v=pearl7';
+import {groves,meadowBeds} from './estate-plants.js?v=wings10';
 import {waterGardens} from './estate-water.js?v=opal5';
-import {landmarks} from './estate-features.js?v=pearl7';
+import {parterres,coverMap} from './parterres.js?v=wings10';
+import {landmarks} from './estate-features.js?v=wings10';
 
 const {hypot,sin,cos,abs,PI,max}=Math;
 const {smoothstep:s}=T.MathUtils;
@@ -45,7 +46,8 @@ function landscapeMap(low){
     for(const [x,,z,h,yaw,type] of plantings){
       const wide=type==='cherry';
       shade(x,z,.27*h,.27*h,yaw,.94);
-      shade(x+.29*h,z-.16*h,(wide?1.02:.64)*h,(wide?.74:.27)*h,-.41,.92);
+      shade(x-.33*h,z-.38*h,(wide?.99:.62)*h,(wide?.78:.27)*h,.75,.98);
+      shade(x-.24*h,z-.21*h,(wide?.61:.44)*h,(wide?.49:.19)*h,.81,.72);
     }
     for(const [x,z,w,d] of hedgerows){
       for(let j=0;j<Math.max(w,d);j+=1.1){
@@ -62,20 +64,21 @@ function landscapeMap(low){
   });
   map.colorSpace=T.NoColorSpace;map.anisotropy=4;return map;
 }
-function ground(root,assets,low){
+function ground(root,assets,low,plants){
   const layout=landscapeMap(low),grass=assets.grass;
   const m=new T.MeshStandardMaterial({map:grass,roughness:.94,vertexColors:true,side:T.DoubleSide});
   // This texture is owned and released with the terrain.
-  m.plan=layout;
+  m.plan=layout;m.cover=coverMap(plants,low);
   m.customProgramCacheKey=()=>'garden-soil-1';
   m.onBeforeCompile=shader=>{
+    shader.uniforms.bedMap={value:m.cover};
     shader.uniforms.layoutMap={value:layout};
     shader.uniforms.pavingMap={value:assets.stone};
     shader.vertexShader='varying vec3 vSite;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       vSite=position;
     `);
-    shader.fragmentShader='varying vec3 vSite; uniform sampler2D layoutMap,pavingMap;\n'+shader.fragmentShader
+    shader.fragmentShader='varying vec3 vSite; uniform sampler2D layoutMap,pavingMap,bedMap;\n'+shader.fragmentShader
       .replace('#include <map_fragment>',`
       vec2 p=vSite.xz;
       vec2 mapCoord=vec2(p.x,-p.y-200.)/348.+.5;
@@ -97,8 +100,11 @@ function ground(root,assets,low){
       cream=mix(cream,vec3(.58,.242,.074),max(stars*.88,plan.b*.91));
       float cloud=.96+.11*sin(.319*p.x+sin(.337*p.y))+.09*cos(p.y*.263);
       vec3 turf=mix(ground,cream,plan.r);
-      float dapple=sin(5.6*p.x+3.1*p.y+3.*soft.g)*sin(3.7*p.y-1.5*p.x+4.*soil.g);
-      float shade=1.-(.55+.15*dapple)*plan.g;
+      float dapple=clamp(.94-8.*soft.g-3.*soil.g+.26*sin(p.x*4.3+6.*soft.r),-1.,1.);
+      vec4 bed=texture2D(bedMap,mapCoord);
+      float fade=smoothstep(19.,53.,length(vViewPosition));
+      turf=mix(turf,bed.rgb*(.42+.78*fade),bed.a*(1.-plan.r)*(.41+.51*fade));
+      float shade=1.-(.69+.123*dapple)*plan.g;
       diffuseColor.rgb*=turf*cloud*shade;
     `);
   };
@@ -134,7 +140,7 @@ function ground(root,assets,low){
     g.computeBoundingSphere();sections.push(add(root,g,m,false,true));
   }
   return eye=>{
-    for(const mesh of sections)mesh.visible=mesh.geometry.boundingSphere.center.distanceTo(eye)<(low?111:150);
+    for(const mesh of sections)mesh.visible=mesh.geometry.boundingSphere.center.distanceTo(eye)<(low?127:171);
   };
 }
 function valley(root,assets){
@@ -167,10 +173,10 @@ function valley(root,assets){
 export function estateGardens(parent,assets,low){
   const root=group(parent);
   root.name='Royal estate';
-  const terrain=ground(root,assets,low),cliffs=valley(root,assets);
+  const beds=meadowBeds(root,low,parterres);
+  const terrain=ground(root,assets,low,beds.plants),cliffs=valley(root,assets);
   const cherries=blossomTrees(root,assets.tree,plantings.filter(p=>p[5]==='cherry'),low);
   const cypresses=groves(root,plantings.filter(p=>p[5]==='cypress'),low);
-  const beds=meadowBeds(root,low);
   const water=waterGardens(root,assets,low);
   const stops=landmarks(root,assets,low);
   const local=V();
@@ -180,7 +186,7 @@ export function estateGardens(parent,assets,low){
     local.copy(eye);terrain(eye);cliffs(eye);
     cherries(t,local,camera);
     cypresses(t,local,camera);
-    beds(t,local,camera);
+    beds.draw(t,local,camera);
     water.update(t,local,moment);
     stops.update(t,local,moment,camera);
   }};

@@ -6,12 +6,14 @@ import {stride} from './gait.js?v=castle1';
 import {spell} from './magic.js?v=pearl7';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=garden4';
 import {procession} from './carriage.js?v=pearl7';
-import {lines} from './dialogue.js?v=nectar9';
+import {lines} from './dialogue.js?v=wings10';
 import {sightlines} from './sightlines.js';
 import {sites,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=opal5';
-import {orchard} from './gardens.js?v=pearl7';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=pearl7';
-import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=nectar9';
+import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=wings10';
+import {swallowtail} from './swallowtail.js?v=wings10';
+import {orchard} from './gardens.js?v=wings10';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=wings10';
+import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=wings10';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 
@@ -76,7 +78,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   let crew,castle,crewLoad,castleLoad,request=0,pending='',failure='',lastLine='',free=false;
   const cameraPos=V(),visitor=V(),spot=V(),rayHit=V(),lastEye=V();
   const fog=new T.Fog(0xffe5ee,520,980),day=new T.Color(0xffe5ee),evening=new T.Color(0x957ab1);
-  let where=0,moment=null;
+  let where=0,moment=null,flight=null,butterfly;
   let yaw=0,pitch=0,lens=1,shot,cart=coachAt('welcome',0),trailSign=-1;
   function wantCrew(){
     if(!crewLoad)crewLoad=Promise.all([
@@ -108,6 +110,12 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     return castleLoad;
   }
   function description(){
+    if(flight){
+      const i=wingStop(flight.time),stop=calls[i];
+      return {phase,title:stop.title,text:lines[stop.line],tour:true,site:stop.site,free:false,
+        primary:'Land here',extra:i===calls.length-1?'To the fountain':'Next view',
+        skip:'Garden map',pause:!reduced,paused};
+    }
     const section=sections[phase],moving=!!section.duration;
     const board=phase==='coach',flying=phase==='flight',garden=phase==='garden',hall=phase==='castle';
     let line=section.line||'';
@@ -135,6 +143,10 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(running)present(page);
   }
   function reset(){
+    if(flight){
+      flight=null;paused=false;butterfly.root.visible=false;
+      progress(0);
+    }
     keys.clear();free=false;yaw=pitch=0;lens=1;trailSign=-1;where=0;moment=null;
   }
   function start(key,keepPosition=false){
@@ -194,7 +206,27 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     go(next);
     if(phase==='entrance'||crew)wantCastle().catch(()=>{});
   }
+  function flyOver(time=0){
+    if(pending||phase!=='garden'||xr())return;
+    if(!butterfly)butterfly=swallowtail(realm);
+    reset();wish=-20;reward=-1;
+    if(reduced&&time===0)time=1.2;
+    flight={time};announce();progress(time/wingspan);
+  }
   function command(which){
+    if(which==='tour'){flyOver();return}
+    if(flight){
+      const i=wingStop(flight.time);
+      if(which==='pause'&&!reduced){paused=!paused;announce()}
+      if(which==='primary')jumpTo(calls[i].site);
+      if(which==='extra'){
+        if(i===calls.length-1)jumpTo(0);
+        else flyOver(calls[i+1].arrive);
+      }
+      if(which==='skip')showMap();
+      if(which==='reset'){jumpTo(0);return}
+      return;
+    }
     if(which==='primary')primary();
     if(which==='pause'&&sections[phase].duration){paused=!paused;announce()}
     if(which==='skip'&&!pending){
@@ -285,7 +317,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(!moveTo(start.x+dx,start.z+dz)&&!moveTo(start.x+dx,start.z))moveTo(start.x,start.z+dz);
   }
   function ground(ray){
-    if(!stations.includes(phase)||ray.direction.y>=-.002)return null;
+    if(flight||!stations.includes(phase)||ray.direction.y>=-.002)return null;
     // Solve against the same height field used for walking. Bracket the
     // first crossing so a ray cannot land on a slope behind a nearer hill.
     const surface=d=>{
@@ -324,7 +356,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     return rayHit;
   }
   function select(ray){
-    if(pending)return;
+    if(pending||flight)return;
     if(hostessGroup.visible&&ray.intersectObjects(host.meshes,false).length){
       host.greet(t,true);return;
     }
@@ -374,10 +406,15 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
       if(phase==='flight')observer.position.copy(seatedEye).add(V(0,cart.y,cart.z));
       xr().getWorldPosition(visitor);return;
     }
-    shot=framing(phase,age,eye.aspect,cart,outside);
+    if(flight){
+      const f=gardenFlight(flight.time,eye.aspect);
+      const pos=V(f.x,f.y,f.z).add(dockOrigin);
+      shot={pos,aim:pos.clone().add(V(f.dx,f.dy,f.dz)),fov:f.fov};
+      butterfly.update(flight.time,f);
+    }else shot=framing(phase,age,eye.aspect,cart,outside);
     if(reduced&&phase==='entrance')shot=framing('coach',0,eye.aspect,cart,false);
     cameraPos.copy(shot.pos);
-    walk(dt);
+    if(!flight)walk(dt);
     if(free){
       eye.position.copy(spot);eye.rotation.set(pitch,yaw,0,'YXZ');
     }else{
@@ -392,6 +429,20 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   function frame(delta){
     const dt=paused||pending?0:delta;
     t+=dt;age+=dt;
+    if(flight){
+      if(!reduced)flight.time+=dt;
+      if(flight.time>=wingspan)jumpTo(0);
+      else{
+        progress(flight.time/wingspan);
+        const cue=calls[wingStop(flight.time)],age=flight.time-cue.arrive;
+        const id=cue.site;
+        if(id&&age>=-1.8&&moment?.site!==id){
+          // The lantern lifts in front of the visitor. The lake and the
+          // harps come alive as the butterfly reaches their stopping points.
+          moment={site:id,started:t-age-1.8,age:age+1.8,note:0};
+        }
+      }
+    }
     const {duration,next}=sections[phase];
     if(duration){
       if(age>=duration)start(next);
@@ -408,7 +459,9 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     const far=Math.hypot(visitor.x,visitor.z+routeLength+51);
     islands.visible=d>41&&visitor.z> -routeLength-64;
     const garden=visitor.z< -routeLength-22;
-    fog.near=garden?(low?28:39):520;fog.far=garden?(low?83:116):980;
+    const lift=flight?s(visitor.y-altitude,3.5,14):0;
+    fog.near=garden?(low?28:39)+lift*9:520;
+    fog.far=garden?(low?83:116)+lift*(low?13:21):980;
     if(islands.visible)islands.position.y=.56*sin(t*.51);
     realm.visible=!!castle&&d>66;
     if(realm.visible){
@@ -421,23 +474,24 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     const pool=sites[8],twilight=garden?1-s(Math.hypot(visitor.x-pool.x,visitor.z+routeLength-pool.z),24,55):0;
     fog.color.copy(day).lerp(evening,twilight);
     sky(t,visitor,d,outside&&!xr(),twilight);
-    sound.journey(phase,age,dt>0?cart:null);
+    if(flight&&!reduced)sound.journey('butterfly',flight.time,dt>0?cart:null);
+    else sound.journey(phase,age,dt>0?cart:null);
     if(!pending&&description().text!==lastLine)announce();
     if(preview&&phase==='welcome'&&age>3.26&&crew)start('entrance');
   }
   return {
     environment:assets.sky,fog,jumpTo,
-    get location(){return phase==='garden'?{x:visitor.x,z:visitor.z+routeLength,where}:null},
+    get location(){return phase==='garden'?{x:visitor.x,z:visitor.z+routeLength,where:flight?calls[wingStop(flight.time)].site:where}:null},
     frame,command,select,ground,go,
     get phase(){return phase},
-    get interactive(){return stations.includes(phase)},
+    get interactive(){return !flight&&stations.includes(phase)},
     get canTurn(){return !sections[phase].duration||phase==='flight'},
     get view(){return {yaw,pitch,lens}},
     look(h,v,k=lens){
       yaw=h;pitch=clamp(v,-1.01,1.01);lens=clamp(k,.8,2.87);
     },
     onXR(){
-      const id=where;
+      const id=flight?calls[wingStop(flight.time)].site:where;
       reset();outside=false;if(xr())snapXR();
       if(phase==='garden'&&id>0)jumpTo(id);else announce();
     },

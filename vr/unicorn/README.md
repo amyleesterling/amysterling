@@ -16,6 +16,8 @@ Step down at the [sky dock](https://amysterling.org/vr/unicorn/?place=dock), fol
 
 ### A walk through the royal garden
 
+Start the [Butterfly tour](https://amysterling.org/vr/unicorn/?place=garden&garden=flight) at the fountain for a 1.16 km aerial loop over ten garden landmarks and sixteen patterned flower beds. **Next view** takes you straight to the next stop. **Land here** puts you on the ground with that stop’s activity. With reduced motion, the views stay still. Entering VR during the tour lands you at the current stop and leaves your head in control. Run `node rig/check-butterfly.mjs` for route checks.
+
 Use **Garden map** at the fountain or **Explore → Garden map** anywhere. Pick a number or a name to travel, tap the ground to step forward, or walk with WASD or the arrow keys. Hold Shift for a faster walk. Press M in the garden for the map. In VR, use **Garden** on the travel sign. The fountain still opens the three guided trails.
 
 Follow [Rose Walk](https://amysterling.org/vr/unicorn/?place=garden&garden=roses) into a shower of petals, watch spring snow fall in the [orchard](https://amysterling.org/vr/unicorn/?place=garden&garden=cherries), and whistle to the koi on the bridge over [Water Lily Lake](https://amysterling.org/vr/unicorn/?place=garden&garden=lilies). Wake the butterflies in the [glasshouse](https://amysterling.org/vr/unicorn/?place=garden&garden=glass) and listen to seven flower bells in [Bluebell Wood](https://amysterling.org/vr/unicorn/?place=garden&garden=bells).

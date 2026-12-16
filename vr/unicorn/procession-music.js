@@ -62,14 +62,28 @@ export function score(ctx,out,noise){
     if(mode!==phase){
       mode=phase;bar=beat=hoof=-1;room.gain.setTargetAtTime(1,ctx.currentTime,.12);
     }
-    const fly=phase==='flight';
-    const a=fly?cart.air:0;
+    const fly=phase==='flight',tour=phase==='butterfly';
+    const a=fly?cart.air:tour?.41:0;
     breeze.gain.setTargetAtTime(.146*a,ctx.currentTime,.084);
     filter.frequency.value=640+240*Math.sin(t*4.28);
     if(phase==='entrance'||(fly&&a<.62)){
       const pulse=Math.floor(cart.distance*3.05);
       if(hoof!==pulse&&cart.speed>.15)strike(pulse);
       hoof=pulse;
+    }
+    if(tour){
+      // A slower celesta part with alternating bass and answering phrases.
+      const i=Math.floor(t/4)%13,j=Math.floor(t*1.5)%6;
+      if(i===bar&&j===beat)return;
+      const chord=harmony[i];
+      const movement=Math.floor(t/52),strong=movement%2===0;
+      if(i!==bar)key(chord[0]+12,.052,-.33,true);
+      const mid=melody[i][j];
+      if(mid&&strong)key(mid+12,.032,.26);
+      const arpeggio=strong?[2,4,3,5,4,3]:[1,3,5,3,4,2];
+      if(j!==1||!strong)key(chord[arpeggio[j]]+(strong?0:12),.033,j%2?.37:-.27);
+      bar=i;beat=j;
+      return;
     }
     if(!fly)return;
     const i=Math.floor(t/3),j=Math.floor(t*2)%6;
