@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="assets/scifi-ui/ambient.css">
 <link rel="stylesheet" href="assets/scifi-ui/data-readout.css">
 <link rel="stylesheet" href="assets/site.css?v=subscribe-2">
+<link rel="stylesheet" href="assets/experiences.css">
 <link rel="icon" href="/favicon.ico?v=sunshine-1" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunshine-1" sizes="any">
 <link rel="alternate" type="application/rss+xml" title="Amy Sterling · Notes" href="https://amysterling.org/blog/feed.xml">
@@ -27,9 +28,9 @@
   <a class="mark" href="#top" aria-label="Amy Sterling, back to top"><span class="dot" aria-hidden="true"></span>Amy Sterling</a>
   <nav aria-label="Sections">
     <a href="#brains">Brains</a>
+    <a href="#experiences">VR</a>
     <a href="#play">Play</a>
     <a href="#kids">Kids</a>
-    <a href="vr/">VR</a>
     <a href="#gallery">Art</a>
     <a href="#papers">Papers</a>
     <a href="#talks">Talks</a>
@@ -82,8 +83,7 @@
 <!-- ON THE COVER -->
 <section id="covers-strip" class="block cover-strip">
   <header class="block-head">
-    <p class="eyebrow">On the cover</p>
-    <h2 class="holounder">Four journal covers</h2>
+    <h2 class="eyebrow">On the cover</h2>
   </header>
   <div class="covers strip single-view" id="covers">
     <figure>
@@ -204,6 +204,34 @@
       <p class="links"><a href="https://humanhistorymap.com/" target="_blank" rel="noopener">humanhistorymap.com ↗</a></p>
     </div>
   </article>
+</section>
+
+<!-- OTHER WORLDS -->
+<section id="experiences" class="block" aria-labelledby="worlds-heading">
+  <header class="block-head">
+    <p class="eyebrow">Other Worlds</p>
+    <h2 class="holounder" id="worlds-heading">Interactive experiences</h2>
+    <p class="intro">Choose a world to play here, or <a href="/vr/">open the full VR gallery ↗</a>.</p>
+  </header>
+  <div class="worlds" hidden>
+    <div class="world-stage">
+      <img class="world-poster" alt="">
+      <div class="world-caption">
+        <h3 aria-live="polite"></h3>
+        <p></p>
+        <button type="button" class="btn primary">▶ Play here</button>
+      </div>
+    </div>
+    <div class="world-tools">
+      <a class="world-open" target="_blank" rel="noopener">Open full page ↗</a>
+      <button type="button" class="btn world-stop" hidden>Close player</button>
+      <div class="world-arrows">
+        <button type="button" class="btn" aria-label="Previous experience">←</button>
+        <button type="button" class="btn" aria-label="Next experience">→</button>
+      </div>
+    </div>
+    <div class="world-list" role="group" aria-label="Choose an experience"></div>
+  </div>
 </section>
 
 <!-- PLAY -->
@@ -560,6 +588,7 @@
 <script src="assets/scifi-ui/ambient.js"></script>
 <script src="assets/scifi-ui/data-readout.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script type="module" src="assets/experiences.js"></script>
 <script type="module" src="assets/site.js"></script>
 <script type="module" src="assets/netmap.js"></script>
 </body>
