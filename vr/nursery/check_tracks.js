@@ -1,6 +1,6 @@
 // Browser console in the zoo: await import('./check_tracks.js')
 import {build} from './families.js?v=sand1';
-import {Matrix4,Vector3} from 'three';
+import {MathUtils,Matrix4,Vector3} from 'three';
 const family=await build(3),{root}=family;
 const batch=root.getObjectByName('Tracks in the sand');
 const point=new Vector3(),matrix=new Matrix4();
@@ -25,9 +25,14 @@ function test(mode,span,fps){
    for(let n=0;n<batch.count;n++){
      const recent=life.getX(n);
      batch.getMatrixAt(n,matrix);
-     if(stamped.get(n)?.time===recent){
-       check(stamped.get(n).matrix.equals(matrix),'Sliding footprint');
+     const prior=stamped.get(n);
+     if(prior?.time===recent){
+       check(prior.matrix.equals(matrix),'Sliding footprint');
        continue;
+     }
+     if(prior){
+       const dry=MathUtils.smoothstep(prior.matrix.elements[14],-3.55,-1.52);
+       check(recent-prior.time>=7+29*dry-.001,'Visible print replaced at '+time+'s in '+mode);
      }
      stamped.set(n,{time:recent,matrix:matrix.clone()});
      point.setFromMatrixPosition(matrix);
@@ -50,7 +55,7 @@ try{
  await family.prepareCoast();
  test('trail',18.6,12);
  test('trail',18.6,60);
- test('walk',41,24);
+ test('walk',82,24); // Second pass exercises recycling after the sand has faded.
  test('beach',60,24);
  family.coast(false);
  check(!batch.count,'Left sand on return to forest');

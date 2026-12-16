@@ -48,7 +48,9 @@ const soles={
  Cinnamon:[[-.04,.051,-.38,.263],[.086,.05,.845,.263]],
  Pepper:  [[-.048,.05,-.41,.273],[.123,.052,.64,.269]]
 };
-const limit=192;
+// The approach alone leaves 267 contacts in 18.6 s. Keep room for the
+// next walk too, so looking back never reveals holes in the unfaded trail.
+const limit=512;
 export function sandprints(group,family){
  const clock={value:0},stamp=relief();
  const marks=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
@@ -67,6 +69,11 @@ export function sandprints(group,family){
        float age=clock-life.x;
        float dry=smoothstep(-3.55,-1.52,p.z);
        float end=mix(7.,36.,dry);
+       // Cull spent impressions before rasterization in both headset views.
+       if(age>=end){
+         gl_Position=vec4(2.,2.,2.,1.);
+         return;
+       }
        weight=life.y*(1.-smoothstep(end*.5,end,age))*smoothstep(-3.74,-3.51,p.z);
        coord=vec2(uv.x,1.-uv.y);
        vec2 f=normalize(instanceMatrix[2].xz);
