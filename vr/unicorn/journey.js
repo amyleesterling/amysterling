@@ -17,7 +17,7 @@ import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=vista
 import {swallowtail} from './swallowtail.js?v=vista25';
 import {orchard} from './gardens.js?v=petals36';
 import {satellitePalaces} from './satellite-palaces.js?v=petals36';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=petals36';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=octave38';
 import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye,watchingEye,boardWalk,greetingLength} from './processional.js?v=petals36';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
@@ -96,7 +96,7 @@ export function hostess(parent,pony,sound,low){
 // Two asynchronous loads after the invitation. A failed later load is
 // retryable without replacing the stage in which the guest is standing.
 export async function journey(root,{loader,textures,sound,eye,observer,xr,detailCamera=()=>xr()?null:eye,low,reduced,keys,dispose,
-    present,choose,guide,showMap,progress,preview,paintSky,prizes=[],reward=-1}){
+    present,choose,guide,showMap,progress,preview,paintSky,makeMusic,prizes=[],reward=-1}){
   const [pony,assets]=await Promise.all([
     raspberry(loader,'maribel'),loadScenery(loader,textures)
   ]);
@@ -559,6 +559,10 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
       const hit=gardenTarget(ray);
       if(hit){
         if(hit.stop!==undefined){jumpTo(hit.stop);return}
+        if(where===5&&hit.object.userData.ringBell){
+          sound.instrument('bells',hit.object.userData.ringBell(t));return;
+        }
+        if(where===7&&hit.object.userData.music&&makeMusic){makeMusic();return}
         if(where>0){playGarden();return}
         const route=hit.object.userData.route;
         if(route===undefined)command('extra');else guide(route);

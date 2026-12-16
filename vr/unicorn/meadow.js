@@ -24,8 +24,9 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=blossom35";
+import {chimes} from "./chimes.js?v=octave38";
 import {sign,loadCharms} from './sign.js?v=prism37';
+import {playMusic} from './play-music.js?v=octave38';
 import {prismControls} from './prism-controls.js?v=prism37';
 import {storyRibbon} from './story-ribbon.js?v=petals36';
 import {handGrab} from './hand-grab.js?v=blossom35';
@@ -370,6 +371,17 @@ const prism=prismControls({scene,sound,head:()=>immersive()||eye,reduced,changed
  if(id==='clouds')story?.command('show');
  else if(attraction)localSound(region.perform(attraction.id,t));
 }});
+const concert=playMusic({scene,sound,head:()=>immersive()||eye,low,xr,changed:updateBoard});
+const studio=()=>concert.active?concert:prism;
+function musicSpot(panel=storyPanel){
+ return !panel?.tour&&!panel?.pause&&[5,7].includes(panel?.site)?panel.site:null;
+}
+function makeMusic(){
+ const site=musicSpot();if(!site||busy)return;
+ keys.clear();pointers.clear();held.clear();drag=null;
+ concert.open(site);
+}
+$('#story-jam').onclick=makeMusic;
 function paintSky(){
  const at=rainbowSpot();if(!at||busy)return;
  keys.clear();pointers.clear();held.clear();drag=null;
@@ -386,6 +398,7 @@ function showStory(panel){
  document.body.classList.remove('guided','playing');
  document.body.classList.toggle('roaming',free);
  document.body.classList.toggle('at-stop',atStop);
+ $('#story-jam').hidden=!musicSpot(panel);
  $('#garden-flight').hidden=phase!=='garden'||site!==0||!!panel.tour||!!panel.stroll||!primary;
  $('#area-map').hidden=true;$('#landmarks').hidden=true;$('#map').disabled=false;$('#light').hidden=true;$('nav').hidden=true;$('article').hidden=true;
  $('#trail').hidden=$('p').hidden=true;$('#storybook').hidden=false;
@@ -422,9 +435,9 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=prism37');
+   const {journey}=await import('./journey.js?v=octave38');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
-     present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,reward,
+     present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
      progress:u=>{$('#progress div').style.transform='scaleX('+u+')'}});
    await intro.launch(phase);reward=-1;
@@ -685,7 +698,7 @@ function storyBoard(){
  pressBoard=sign(board,[
    [.16,[p.title,null,'heading',43]],
    [.26,[p.text,null,'',36]],
-   [.30,main],
+   [.30,main,...(musicSpot(p)?[['Make music',makeMusic,'gold',44]]:[])],
    [.28,p.extra?[p.extra,()=>story.command('extra')]:voiceButton(),
      p.skip?[p.skip,()=>story.command('skip')]:['Recenter',()=>story.command('reset')],['Explore',()=>openBook()]]
  ]);
@@ -854,7 +867,7 @@ function span(){const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)
 canvas.onpointerdown=e=>{
  if((!pair&&!story)||busy||travelText)return;
  canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e);
- if(prism.active){aim(e);prism.down(e.pointerId,'pointer',ray.ray);return}
+ if(studio().active){aim(e);studio().down(e.pointerId,'pointer',ray.ray);return}
  if(story){
    drag=pointers.size===2?{span:span(),...story.view}:{x:e.x,y:e.y,...story.view};return;
  }
@@ -863,7 +876,7 @@ canvas.onpointerdown=e=>{
  drag={x:e.x,y:e.y,yaw,pitch};if(paint)draw(e);
 };
 canvas.onpointermove=e=>{
- if(prism.active){aim(e);prism.move(e.pointerId,ray.ray);return}
+ if(studio().active){aim(e);studio().move(e.pointerId,ray.ray);return}
  if(!drag||!pointers.has(e.pointerId))return;
  pointers.set(e.pointerId,e);
  if(story){
@@ -877,17 +890,17 @@ canvas.onpointermove=e=>{
  yaw=drag.yaw+(e.x-drag.x)*.005;pitch=clamp(drag.pitch+(e.y-drag.y)*.004,walk?-.98:-.09,walk?1.05:.68);
 };
 canvas.onpointerup=e=>{
- if(prism.up(e.pointerId,'pointer')){pointers.delete(e.pointerId);return}
+ if(studio().up(e.pointerId,'pointer')){pointers.delete(e.pointerId);return}
  if(drag&&!drag.span&&!paint&&pointers.size===1&&Math.hypot(e.x-drag.x,e.y-drag.y)<8)tap(e);
  pointers.delete(e.pointerId);drag=null;
 };
-canvas.onpointercancel=canvas.onlostpointercapture=e=>{prism.up(e.pointerId,'pointer',true);pointers.delete(e.pointerId);drag=null};
-canvas.onwheel=e=>{e.preventDefault();if(prism.active)return;
+canvas.onpointercancel=canvas.onlostpointercapture=e=>{studio().up(e.pointerId,'pointer',true);pointers.delete(e.pointerId);drag=null};
+canvas.onwheel=e=>{e.preventDefault();if(studio().active)return;
  if(story){const v=story.view;if(story.canTurn)story.look(v.yaw,v.pitch,v.lens*Math.exp(-e.deltaY*.001));return}
  lens=clamp(lens*Math.exp(-e.deltaY*.001),.54,3.5)};
 addEventListener('keydown',e=>{
  if(e.defaultPrevented||photos.active||restoring||atlas.open||xr()||(!pair&&!story)||busy||travelText)return;
- if(prism.keys(e))return;
+ if(studio().keys(e))return;
  if(e.key.toLowerCase()==='c'&&!e.repeat&&!e.metaKey&&!e.altKey&&!e.ctrlKey){
    e.preventDefault();photos.open();return;
  }
@@ -957,7 +970,7 @@ function updateBoard(){
  if(!xr())return;
  positionBoard();
  if(bookPage){storyMap();return}
- if(prism.active){pressBoard=sign(board,prism.sign());return}
+ if(studio().active){pressBoard=sign(board,studio().sign());return}
  if(travelText){
    const rows=[[.58,[travelText,null,'heading',41]]];
    if(retryTravel)rows.push([.42,['Try again',retryTravel,'gold'],world?['Stay here',stay]:['Explore',()=>openBook()]]);
@@ -1010,7 +1023,7 @@ function select(c,pinch){
  if(easel.press(c,pinch?'pinch':'trigger',easel.hit(ray),pressBoard))return;
  if(bookPage){closeStoryMap();return}
  if(travelText)return;
- if(prism.down(c,pinch?'pinch':'trigger',ray.ray))return;
+ if(studio().down(c,pinch?'pinch':'trigger',ray.ray))return;
  if(story){story.select(ray);return}
  if(recital){recital.offer();return}
  const i=hitFriend();
@@ -1039,14 +1052,14 @@ for(let i=0;i<2;i++){
    control.gripped=busy||easel.press(c,'grip',easel.hit(ray),pressBoard);
  });
  c.addEventListener('squeezeend',()=>easel.release(c,'grip'));
- c.addEventListener('squeeze',()=>{if(control.gripped||easel.grab||prism.active){control.gripped=false;return}if(bookPage){closeStoryMap();return}if(travelText)return;if(story&&!busy){story.command(storyPanel.pause?'pause':'primary');return}if(pair&&!busy){aimControl(c);const i=hitFriend();if(i>=0)pick(i);act('jump')}});
- for(const name of ['selectend','disconnected'])c.addEventListener(name,()=>{held.delete(c);control.pinch=false;prism.up(c,name==='selectend'?'trigger':null,name!=='selectend');easel.release(c,name==='selectend'?'trigger':null)});
+ c.addEventListener('squeeze',()=>{if(control.gripped||easel.grab||studio().active){control.gripped=false;return}if(bookPage){closeStoryMap();return}if(travelText)return;if(story&&!busy){story.command(storyPanel.pause?'pause':'primary');return}if(pair&&!busy){aimControl(c);const i=hitFriend();if(i>=0)pick(i);act('jump')}});
+ for(const name of ['selectend','disconnected'])c.addEventListener(name,()=>{held.delete(c);control.pinch=false;studio().up(c,name==='selectend'?'trigger':null,name!=='selectend');easel.release(c,name==='selectend'?'trigger':null)});
  // Three emits pinchstart after updating the fingers, but before reading
  // this frame's ray. Read it once both the joints and the ray are current.
  h.addEventListener('pinchstart',()=>{
    control.pinch=!busy&&!!h.joints['thumb-tip']?.visible&&!!h.joints['index-finger-tip']?.visible;
  });
- h.addEventListener('pinchend',()=>{control.pinch=false;prism.up(c,'pinch');easel.release(c,'pinch')});
+ h.addEventListener('pinchend',()=>{control.pinch=false;studio().up(c,'pinch');easel.release(c,'pinch')});
  h.addEventListener('disconnected',()=>{control.pinch=false;control.handGrab.clear();easel.release(c)});
 }
 function pinches(){
@@ -1076,15 +1089,15 @@ function gestures(dt){
    ring.visible=false;
    line.visible=!handGrab.held();
    if(handGrab.held())continue;
-   if(!c.visible){easel.release(c);prism.up(c,null,true);continue}
-   if(!h.visible||!h.joints['thumb-tip']?.visible||!h.joints['index-finger-tip']?.visible){easel.release(c,'pinch');prism.up(c,'pinch',true)}
+   if(!c.visible){easel.release(c);studio().up(c,null,true);continue}
+   if(!h.visible||!h.joints['thumb-tip']?.visible||!h.joints['index-finger-tip']?.visible){easel.release(c,'pinch');studio().up(c,'pinch',true)}
    aimControl(c);
    easel.move(c,ray.ray);
    const panel=easel.hit(ray);
    if(!easel.grab||easel.grab.c===c)easel.aim(panel);
-   if(prism.active){
-     if(!panel)prism.move(c,ray.ray);
-     line.scale.z=panel?.distance||(prism.site==='clouds'?8.12:4.8);
+   if(studio().active){
+     const note=!panel&&studio().move(c,ray.ray);
+     line.scale.z=panel?.distance||note||(studio().site==='clouds'?8.12:concert.active?2.49:4.8);
      continue;
    }
    const sign=panel||bookPage?null:story?.signTarget(ray);
@@ -1093,7 +1106,7 @@ function gestures(dt){
    if(p){ring.visible=true;ring.position.copy(p);ring.position.y+=.045}
    if(held.has(c))mark(ray.ray.at(.55,point));
  }
- if(easel.grab||prism.active||story||bookPage||travelText||!pair)return;
+ if(easel.grab||studio().active||story||bookPage||travelText||!pair)return;
  for(const h of hands){
    const w=h.joints.wrist,f=h.joints['index-finger-tip'],m=h.joints['middle-finger-tip'];
    if(!h.visible||!w?.visible||!f?.visible||!m?.visible)continue;
@@ -1115,7 +1128,7 @@ function gestures(dt){
  }
 }
 offerVR(r,$('#vr'),()=>{
- observer.position.set(0,0,0);observer.rotation.y=0;held.clear();board.visible=false;prism.stop();bookPage=false;
+ observer.position.set(0,0,0);observer.rotation.y=0;held.clear();board.visible=false;studio().stop();bookPage=false;
  for(const control of controllers){control.ring.visible=false;control.pinch=false;control.handGrab.clear()}
  buttons.length=0;openTime=0;stickDown=false;easel.reset();
  syncSound();
@@ -1125,7 +1138,7 @@ offerVR(r,$('#vr'),()=>{
 r.xr.setFramebufferScaleFactor(1);
 r.xr.setFoveation(.18);
 r.xr.addEventListener('sessionstart',()=>{
- photos.leave();prism.stop();
+ photos.leave();studio().stop();
  observer.position.set(0,1.45,0);board.visible=true;r.shadowMap.enabled=false;
  if(story)story.onXR();else center();updateBoard();
 });
@@ -1207,6 +1220,7 @@ r.setAnimationLoop(()=>{
  if(restoring||!visible&&!xr())return;
  if(photos.active){photos.draw();return}
  if(!pair&&!story){if(xr())r.render(scene,eye);return}
+ concert.tick(atlas.open||bookPage?0:dt,musicSpot());
  prism.tick(storyPanel?.paused||atlas.open||bookPage?0:dt,rainbowSpot());
  if(story){
    if(xr()&&!busy)gestures(dt);

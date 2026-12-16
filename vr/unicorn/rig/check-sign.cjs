@@ -54,7 +54,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        };
        window.signState=()=>({mode:story?.phase||place,trail:trail?.id,page:bookPage?tab:'',busy,
          paused:storyPanel?.paused,reading:sound.reading,night:dark,friend:pair&&current().id,
-         site:storyPanel?.site,landmark:attraction?.id,ready:!!board.material.map,done:encountered,
+         music:concert.active,site:storyPanel?.site,landmark:attraction?.id,ready:!!board.material.map,done:encountered,
          ballet:recital?recital.held?'held':'playing':'off'});
        window.dragSign=()=>{
          const {c,h}=controllers[0],tab=easel.tab;
@@ -137,6 +137,33 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
          r.render(layer,camera);
          return r.domElement.toDataURL();
        };
+       window.band=()=>{story.jumpTo(7);story.frame(.01)};
+       window.playDuo=()=>{
+         const group=scene.getObjectByName('The travelling orchestra');
+         if(!group?.visible)throw Error('missing instruments');
+         const calls=[],strike=sound.instrument;
+         sound.instrument=(kind,n)=>{calls.push(kind+' '+n);strike(kind,n)};
+         const keys=group.children.find(o=>o.visible);
+         const aim=(i,key)=>{
+           const {c,h}=controllers[i];
+           c.visible=h.visible=true;
+           if(!h.joints['thumb-tip'])h.joints['thumb-tip']=new T.Object3D();
+           if(!h.joints['index-finger-tip'])h.joints['index-finger-tip']=new T.Object3D();
+           c.position.set(i?.18:-.18,-.16,-.22);
+           const target=keys.children.find(o=>o.userData.note===key).getWorldPosition(V());
+           c.quaternion.setFromUnitVectors(V(0,0,-1),observer.worldToLocal(target).sub(c.position).normalize());
+           c.updateMatrix();c.updateWorldMatrix(true,false);
+         };
+         aim(0,2);aim(1,7);
+         controllers[0].c.dispatchEvent({type:'selectstart'});
+         controllers[1].h.dispatchEvent({type:'pinchstart'});
+         gestures(.016);aim(1,5);gestures(.016);
+         controllers[0].c.dispatchEvent({type:'selectend'});
+         controllers[1].h.dispatchEvent({type:'pinchend'});
+         aim(0,1);aim(1,0);gestures(.016);
+         sound.instrument=strike;
+         if(calls.join(',')!=='harp 2,harp 7,harp 6,harp 5')throw Error('Two hand phrase '+calls);
+       };
        window.lookout=()=>{story.jumpTo(9);story.frame(.01)};
        window.makeArc=()=>{
          if(!prism.active||prism.count)throw Error('no new canvas');
@@ -215,6 +242,10 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await point(.55,.56,{paused:true});
    await point(.5,.87,{mode:'arrived',paused:false});
    for(const mode of ['dock','doors','castle','garden'])await point(.55,.56,{mode});
+   await p.evaluate(()=>window.band());
+   await point(.76,.566,{site:7,music:true});
+   await p.evaluate(()=>window.playDuo());
+   await point(.833,.1,{site:7,music:false},true);
    await p.evaluate(()=>window.lookout());
    await point(.5,.57,{site:9});
    await point(.69,.536,{site:9},true);

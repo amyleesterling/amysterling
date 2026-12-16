@@ -54,6 +54,12 @@ At [Water Lily Lake](https://amysterling.org/vr/unicorn/?place=garden&garden=lil
 
 [The plan](estate-plan.js) sets the terrain, paths, landmarks, collision boundaries and map. Run `node rig/check-garden.mjs` to flood-fill the accessible area from the palace exit at 25 cm intervals. The castle hall, deep water and solid obstacles are excluded. `node rig/check-paving.mjs` checks a clear 1.5 m walkway along the centre of all twenty avenues, including the two bends around the maze. The original court in `67569f5` had about 559 m². The expanded garden has about 73,600 m² of connected walking space, about 132 times the size of the original. Run `node rig/check-peafowl.mjs` to check the walking rigs, fan span and feet at both levels of detail. `node rig/check-peacock-border.mjs` samples moving stems alongside the path and checks that both adults and the chicks stay in view. [The cherry trees](sakura.js) use the Cretaceous garden’s bark texture. Curved petals, flower beds and butterfly wings are built here in 3D.
 
+### Make music
+
+Choose **Make music** on the [Music Lawn](https://amysterling.org/vr/unicorn/?place=garden&garden=music) or in [Bluebell Wood](https://amysterling.org/vr/unicorn/?place=garden&garden=bells). Tap the strings, bells or drumheads, sweep across them, or press 1–8. In the headset, hold the trigger or pinch and sweep. Try playing two notes with both hands. The seven giant flowers in the wood can also be struck separately.
+
+**Record** saves up to 32 notes and their timing in this browser. Press **Finish** and change instruments before **Play back** to hear the tune with a new sound. You can play along. **Play echo** challenges you to repeat five short phrases. No microphone is used.
+
 ### Paint a rainbow
 
 At [Cloud Lookout](https://amysterling.org/vr/unicorn/?place=garden&garden=clouds), choose **Make a rainbow**. Pick a jewel. Hold the trigger, pinch or drag to draw freely. Tap two spots to join them with a rainbow, or choose **Arch**. Use **Undo** to remove the last stroke. **Keep here** sends it up into the sky. **Call the Pegasi** invites Dawn and Dusk to fly in front of it, and **Watch the show** lets you watch without drawing.

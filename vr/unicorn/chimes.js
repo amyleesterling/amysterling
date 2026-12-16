@@ -1,11 +1,12 @@
 import {footsteps,musicBox} from './garden-sound.js?v=duet23';
 import {narrator} from './narrator.js?v=duet23';
+import {orchestra} from './tiny-orchestra.js?v=octave38';
 import {coachSounds} from './coach-sounds.js?v=blossom35';
 import {score} from './procession-music.js?v=lily18';
 export const noteStep=.14;
 // One listener, a softly filtered water loop, and short-lived positional voices.
 export function chimes() {
- let clop,box,noise,duet,viola,effects;
+ let clop,box,noise,duet,viola,effects,band;
  let ctx,out,water,stream,shoreline,music,voice,enabled=true,aloud=false,interrupted=false,caption='';
  function speak(){
    if(!ctx)return;
@@ -123,7 +124,12 @@ export function chimes() {
      music?.update(phase,age,cart);effects?.update(phase,age,cart,clock);
    }else{music?.mute();effects?.mute()}
  }
- return {unlock,sing,chirp,quack,listen,toggle,journey,hoof,lullaby,rainbow,ballet,
+ function instrument(kind,index,level){
+   if(!kind){band?.stop();return}
+   if(!enabled||interrupted||!ctx)return;
+   band??=orchestra(ctx,out);band.note(kind,index,level);
+ }
+ return {unlock,sing,chirp,quack,listen,toggle,journey,hoof,lullaby,rainbow,ballet,instrument,
    get enabled(){return enabled},get reading(){return aloud},
    read(){aloud=!aloud;if(aloud&&!enabled)toggle();else unlock();speak();return aloud},
    caption(text){caption=text;speak()},

@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Princess Maribel and the pearl carriage flying to a castle above the clouds">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="vale.css?v=prism37">
+<link rel="stylesheet" href="vale.css?v=octave38">
 <link rel="modulepreload" href="../cretaceous/assets/three.module.js">
 <script>
 {
@@ -79,6 +79,7 @@
    <div id="journey-actions">
      <button hidden id="pause"></button>
      <button hidden id="extra"></button>
+     <button hidden id="story-jam" aria-controls="band">Make music</button>
      <button id="forward" class="gold" hidden><svg class="stars"><use href="#stars"/></svg><span></span><svg><use href="#right"/></svg></button>
      <button hidden id="skip"></button>
      <button hidden id="return">Recenter</button>
@@ -119,6 +120,21 @@
   <button id="ride">Ride</button><button id="paint" aria-pressed="false">Paint light</button><button id="reset">Recenter</button>
  </nav>
 </main>
+<div id="band" role="region" aria-label="The travelling orchestra" hidden>
+ <output aria-live="polite"></output>
+ <div class="voices">
+   <button data-band="harp">Harp</button>
+   <button data-band="bells">Bells</button>
+   <button data-band="drums">Drums</button>
+   <button data-band="mute" hidden>Sound on</button>
+ </div>
+ <div class="recorder">
+   <button data-band="record" title="Save the next 32 notes on this device">Record</button>
+   <button data-band="again">Play back</button>
+   <button data-band="echo">Play echo</button>
+ </div>
+ <button data-band="close" aria-label="Close instruments" title="Close">×</button>
+</div>
 <div id="prism" role="region" aria-label="Paint the sky" hidden>
  <output aria-live="polite"></output>
  <div class="jewels" aria-label="Jewel colors" role="group"></div>
@@ -202,8 +218,8 @@
  // The HTTPS release combines the scene modules, while local development
  // works directly from the same source with any ordinary static server.
  const params=new URLSearchParams(location.search);
- const source=()=>import('./meadow.js?v=prism37');
- const bundle='./cloudberry.min.js?v=8b7ff48688f8a6';
+ const source=()=>import('./meadow.js?v=octave38');
+ const bundle='./cloudberry.min.js?v=0c4fdce279e684';
  async function start(){
    if(params.has('modules')||location.protocol!=='https:'&&!params.has('packed'))return source();
    try{return await import(bundle)}

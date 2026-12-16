@@ -190,10 +190,12 @@ function bellGlade(root,low){
     bell.bead('gilt',gold,0,-.933,0,.124);
     const b=bell.finish(root,false);b.position.set(x+.17*sin(TAU),h*sin(.675*PI),z+1.03);
     b.scale.setScalar(1.22-.47*pitch);notes.push(b);
+    b.userData.last=-10;
+    b.traverse(m=>{if(m.isMesh)m.userData.ringBell=t=>{b.userData.last=t;return i}});
   }
   rack.finish(root,false);
   return (t,age)=>notes.forEach((m,i)=>{
-    const k=age-.26*i;
+    const sweep=age-.26*i,tap=t-m.userData.last,k=sweep>=0?Math.min(sweep,tap):tap;
     m.rotation.z=.032*sin(t+i)+.52*sin(k*10)*s(k,0,.07)*(1-s(k,.24,2.78));
   });
 }
@@ -297,6 +299,7 @@ function bandstand(root,low){
   chord.bead('light',champagne,-.142,.112,0,.162,.124,.081,[0,0,.34]);
   chord.rod('gilt',gold,V(0,.112,0),V(0,.743,0),.028);
   chord.strand('gilt',gold,.049,t=>V(.21*sin(1.78*t),.743-.29*t,0),9);
+  harps.traverse(m=>{if(m.isMesh)m.userData.music=true});
   const notes=chord.finish(new T.Group(),false);
   const music=Array.from({length:9},()=>{const note=notes.clone();root.add(note);return note});
   return (t,age)=>{
