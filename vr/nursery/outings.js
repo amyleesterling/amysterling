@@ -6,14 +6,14 @@ export const outings={
  submarine:{name:'Submarine',button:'Submarine',home:18,area:'submarine',
    open:()=>import('./submarine.js?v=horizon1')},
  finale:{name:'Giants’ Meadow',button:'Finale',home:17,area:'meadow',
-   open:()=>import('./finale.js?v=horizon1')}
+   open:()=>import('./finale.js?v=sprig1')}
 };
 export const enabled=Object.fromEntries(Object.keys(outings).map(k=>[k,true]));
 export const isOuting=k=>Object.hasOwn(outings,k);
 
-export async function excursion(key,load,chapter){
+export async function excursion(key,load,chapter,progress){
  const info=outings[key];
- const stage=await (await info.open()).create({load});
+ const stage=await (await info.open()).create({load,chapter,progress});
  const {cues,chapters,duration}=stage;
  const start=Math.max(0,chapters.indexOf(chapter));
  let elapsed=cues[start],index=start,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,ended=false,frame;

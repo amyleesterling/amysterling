@@ -4,16 +4,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d3534">
-<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg?v=calf1">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/brand/touch.png?v=calf1">
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg?v=sprig1">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/brand/touch.png?v=sprig1">
 <title>Baby Dinosaur Zoo · Jeep safari</title>
 <meta name="description" content="Ride a Jeep through Baby Dinosaur Zoo. Visit 19 prehistoric families from Fern Prairie to Glider Grove and explore the illustrated zoo map.">
-<link rel="stylesheet" href="ride.css?v=calf1">
+<link rel="preload" href="assets/brand/march.webp" as="image">
+<link rel="stylesheet" href="ride.css?v=sprig1">
 <link rel="stylesheet" href="atlas.css?v=calf1">
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
 <canvas id="world" aria-label="Dinosaur safari. Pinch to zoom. Drag to look around, tap the ground to move or use the viewpoint buttons."></canvas>
 <header>
- <picture class="zoo-brand"><source media="(max-width:479px)" srcset="assets/brand/hatch.svg?v=calf1"><img src="assets/brand/reverse.svg?v=calf1" alt="Baby Dinosaur Zoo"></picture>
+ <picture class="zoo-brand"><source media="(max-width:479px)" srcset="assets/brand/hatch.svg?v=sprig1"><img src="assets/brand/reverse.svg?v=sprig1" alt="Baby Dinosaur Zoo"></picture>
  <div class="tools">
   <a href="guide.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Field guide</a>
   <button id="map-tool" aria-haspopup="dialog" aria-controls="stops" aria-label="Zoo map" title="Zoo map (M)" aria-keyshortcuts="m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17"/></svg>Map</button>
@@ -24,7 +25,44 @@
  </div>
 </header>
 <button id="scale" hidden aria-label="Reset zoom"></button>
-<aside role="status">Finding the first family…</aside>
+<div id="startup">
+ <div class="trek">
+  <div class="march" aria-hidden="true"><div><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div id="destination">Baby Dinosaur Zoo</div>
+  <div id="loading-note" role="status">Gathering the herd…</div>
+  <div id="recovery" hidden><button id="retry">Try again</button><a id="detour" href="./">Back to the Jeep</a></div>
+ </div>
+</div>
+<script>
+// Paint the procession and provide a way out even if a module never arrives.
+window.zooLoad=(()=>{
+ const el=id=>document.getElementById(id),screen=el('startup'),note=el('loading-note'),exit=el('recovery');
+ const line=screen.querySelector(".march");line.append(line.firstElementChild.cloneNode(true));
+ const params=new URLSearchParams(location.search),mode=params.get('view');
+ const title=({finale:'Giants’ Meadow',garden:'Cretaceous Garden',submarine:'Submarine'})[mode];
+ if(title)el('destination').textContent=title;
+ else {el('detour').href='guide.html';el('detour').textContent='Field guide'}
+ el('retry').onclick=()=>location.reload();
+ let timer,failed=false;
+ function report(message,error=false){
+   if(failed||screen.hidden)return;
+   clearTimeout(timer);
+   note.textContent=message;
+   if(error){failed=true;exit.hidden=false;screen.classList.add('interrupted')}
+   else timer=setTimeout(()=>{exit.hidden=false},15000);
+ }
+ function error(){report('We couldn’t open the zoo. Check your connection and try again.',true)}
+ function finish(){
+   clearTimeout(timer);
+   screen.hidden=true;
+   window.removeEventListener('error',error);
+ }
+ window.addEventListener('error',error);
+ report(title?'Opening the gate…':'Gathering the herd…');
+ return {report,finish,error};
+})();
+</script>
+<aside role="status" hidden></aside>
 <div id="farewell" hidden><span>Fin</span></div>
 <footer>
  <section><small></small><h1></h1><p id="tip"></p></section>
@@ -90,5 +128,5 @@
 <p><a target="_top">Open this stop directly ↗</a></p>
 <button id="recheck">Check again</button> <button id="copy">Copy link</button>
 </dialog>
-<script type="module" src="ride.js?v=calf1"></script>
+<script type="module" src="ride.js?v=sprig1" onerror="zooLoad.error()"></script>
 </html>

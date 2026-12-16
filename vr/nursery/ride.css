@@ -259,3 +259,33 @@ body.booking #back{display:block}
 }
 body.on-tour #farewell{z-index:0}
 body.on-tour header{z-index:2}
+
+/* A small, local walk cycle is visible before WebGL and the family modules arrive. */
+#startup{position:fixed;inset:0;display:grid;place-items:center;z-index:6;text-align:center;overflow:auto;
+ background:radial-gradient(ellipse 66% 64% at 50% 46%,#216259 0%,#113f3a 50%,#082826 100%);color:#fffae7}
+#startup:not([hidden])~footer,body:has(#startup:not([hidden])) header{visibility:hidden}
+.trek{width:min(90vw,580px);padding:18px 0 8vh}
+.march{width:100%;position:relative;display:flex;align-items:end;overflow:hidden;height:auto;isolation:isolate;
+       mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.march:after{content:"";position:absolute;inset:auto 0 6%;height:10%;z-index:-1;
+ background:radial-gradient(ellipse,#011715a8,transparent 69%)}
+.march>div{display:flex;align-items:end;justify-content:space-around;flex:0 0 100%;animation:amble 24s linear infinite}
+.march i{display:block;position:relative;overflow:hidden;width:19%;aspect-ratio:10/7}
+.march i:before{content:"";display:block;width:1600%;height:100%;background:url(assets/brand/march.webp) 0 0/100% 100% no-repeat;
+ animation:paws var(--beat,.92s) steps(16,end) infinite;animation-delay:var(--step,0s)}
+.march i:nth-child(1){--beat:.9s;--step:-.45s;filter:hue-rotate(-15deg)}
+.march i:nth-child(2){--beat:.72s;--step:-.26s;width:15%;filter:hue-rotate(14deg)}
+.march i:nth-child(3){--beat:1.06s;--step:-.68s;width:23%}
+.march i:nth-child(4){--beat:.79s;--step:-.19s;width:16%;filter:hue-rotate(-12deg)}
+.march i:nth-child(5){--beat:1.14s;--step:-.6s;width:26%}
+@keyframes paws{to{transform:translate3d(-100%,0,0)}}
+@keyframes amble{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(0,0,0)}}
+#destination{margin-top:clamp(12px,2.8vh,32px);font:600 clamp(26px,4.25vw,48px)/1.12 Georgia,serif;letter-spacing:-.04em}
+#loading-note{margin-top:11px;font:560 clamp(13px,2vw,16px)/1.45 system-ui;color:#bde3cc;min-height:1.5em;font-variant-numeric:tabular-nums}
+#recovery{margin:22px auto 0;display:flex;gap:15px;justify-content:center;align-items:center}
+#recovery a{font-weight:650;color:#ffdf94}
+#retry{background:#ffdf94;color:#103533}
+#startup.interrupted .march>div,#startup.interrupted .march i:before{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.march>div,.march i:before{animation:none}}
+
+aside .march{width:min(230px,64vw);margin:auto;padding-bottom:4px}

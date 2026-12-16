@@ -62,22 +62,25 @@ function dust(scene){
 
 // The family page can play just the two creek crossings. Keep the same
 // choreography, camera and spatial audio without loading the rest of the zoo.
-export async function create({load,rexOnly=false}){
+export async function create({load,rexOnly=false,chapter,progress}){
  const scene=new T.Scene(),time={value:0},bodies=[],voices=[];
  const sources={};
  // Limit simultaneous texture decoding. The full scene never needs the
  // original 4k skins of animals crossing in the far distance.
  const tasks=rexOnly?['amber','cobalt','pepper','cinnamon','rock_moss_set_01']:names.concat(['quetzal','rock_moss_set_01']);
- let next=0;
+ let next=0,done=0;
+ progress?.(0,tasks.length);
  const worker=async()=>{
    while(next<tasks.length){
      const name=tasks[next++];
-     const hires=name==='quetzal'||(!economical&&['stegokid','calf','ankykid','stego','frill','anky','patago'].includes(name));
+     const close=chapter==='goodbye'?['stegokid','calf','ankykid']:['stegokid','calf','ankykid','stego','frill','anky','patago'];
+     const hires=name==='quetzal'||(!economical&&close.includes(name));
      const src=await load((hires?'assets/rigs/':'assets/mobile/')+name);
      if(!hires&&name!=='rock_moss_set_01')wetEyes(src.scene,name);
      if(name==='pepper'||name==='cinnamon')chickFeet(src.scene);
      if(name==='amber'||name==='cobalt')src.scene.getObjectByName('Pelvis').userData.tyrannosaur=true;
      sources[name]=src;
+     progress?.(++done,tasks.length);
    }
  };
  const [lining,relief]=await Promise.all([
