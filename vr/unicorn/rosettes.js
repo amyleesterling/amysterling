@@ -54,6 +54,74 @@ function leaflet(low){
   return leaf.build(new T.Group(),false,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}));
 }
 
+// A bud at the far end of the walk keeps its real position and colour
+// while a single scalloped cup represents its overlapping petals.
+function distant(kind,material){
+  const g=new Garden();
+  if(kind===3){
+    for(let j=0;j<3;j++)g.blade(V(),PI/2-(j-1)*1.21,1.32,.357,.185,.364,
+      0x174139,j===1?0x9fb456:0x589864,2);
+  }else if(kind===2){
+    for(let j=0;j<5;j++)g.blade(V(),PI/2-j*TAU/5,.99,.39,.11,.495,0xa1494d,0xfffaf5,2);
+    g.stem(V(),V(0,.36,0),.26,.11,0xc85b28,0xffde74,5);
+  }else{
+    const shape=kind===0
+      ?[[.09,-.07,0x71253c],[.56,.107,0xb6546d],[1.067,.475,0xffebe9],[.41,.719,0xffc4cb],[.028,.84,0xc96278]]
+      :[[.08,-.04,0x7c2941],[.51,.18,0xb34a6b],[.79,.56,0xffccd0],[.28,.823,0xffe8dd],[.02,.892,0xc9556e]];
+    g.grid(9,4,(u,v)=>{
+      const [r,y,pink]=shape[4*v],a=TAU*u+.54*v;
+      const k=r*(.93+.139*sin(4*a));
+      return [V(k*cos(a),y+.097*cos(5*a+.4),k*sin(a)),new T.Color(pink)];
+    });
+  }
+  return g.build(new T.Group(),false,material).geometry;
+}
+
+// Only fixed flower beds opt in. The moving carriage keeps the same
+// geometry at all times, including during boarding and the flight.
+const sprays=new WeakMap();
+export function flowerVisibility(root){
+  const beds=[],instance=new T.Matrix4();
+  root.traverse(near=>{
+    const spray=sprays.get(near);if(!spray)return;
+    const {far,list}=spray;
+    const bounds=new T.Sphere();
+    for(const {geometry} of [near,far]){
+      geometry.computeBoundingSphere();
+      bounds.union(geometry.boundingSphere);
+    }
+    const plants=list.map(([matrix,color])=>{
+      instance.multiplyMatrices(near.matrixWorld,matrix);
+      return {matrix,color,sphere:bounds.clone().applyMatrix4(instance),fine:true};
+    });
+    const buckets=[near,far].map(mesh=>({mesh,last:[],n:0,changed:false}));
+    beds.push({plants,buckets});
+  });
+  return (frustum,eye,lens)=>{
+    // Hysteresis keeps a flower in its current group during small head
+    // movements. A zoom lens brings the individual petals back.
+    const apparent=lens*lens;
+    for(const {plants,buckets} of beds){
+      for(const b of buckets){b.n=0;b.changed=false}
+      for(const flower of plants){
+        const {sphere}=flower;
+        if(frustum&&!frustum.intersectsSphere(sphere))continue;
+        const limit=flower.fine?.017:.021;
+        flower.fine=!eye||sphere.center.distanceToSquared(eye)*limit*limit<apparent*sphere.radius*sphere.radius;
+        const b=buckets[flower.fine?0:1],i=b.n++;
+        if(b.last[i]===flower)continue;
+        b.mesh.setMatrixAt(i,flower.matrix);
+        b.mesh.setColorAt(i,flower.color);
+        b.last[i]=flower;b.changed=true;
+      }
+      for(const {mesh,n,changed} of buckets){
+        mesh.count=n;mesh.visible=n>0;
+        if(changed)mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true;
+      }
+    }
+  };
+}
+
 export function garlands(root,low=false,seed=9701){
   const groups=[[],[],[],[]],r=gardenRandom(seed);
   const q=new T.Quaternion(),spin=new T.Quaternion();
@@ -84,7 +152,7 @@ export function garlands(root,low=false,seed=9701){
       blossom(p,stem,w*r(.74,1.12),j%4===1?2:j%3===0?1:0);
     }
   }
-  function finish(){
+  function finish(fixed=false){
     const out=[];
     for(const [kind,list] of groups.entries()){
       if(!list.length)continue;
@@ -94,6 +162,18 @@ export function garlands(root,low=false,seed=9701){
         mesh.setMatrixAt(i,m);mesh.setColorAt(i,color);
       }
       mesh.receiveShadow=true;root.add(mesh);out.push(mesh);
+      if(fixed&&list.length>=32){
+        const far=new T.InstancedMesh(distant(kind,shape.material),shape.material,list.length);
+        far.visible=false;far.count=0;far.receiveShadow=true;
+        far.setColorAt(0,list[0][1]);
+        for(const m of [mesh,far]){
+          m.frustumCulled=false;
+          m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+          m.instanceColor.setUsage(T.DynamicDrawUsage);
+        }
+        root.add(far);
+        sprays.set(mesh,{far,list});
+      }
     }
     return out;
   }

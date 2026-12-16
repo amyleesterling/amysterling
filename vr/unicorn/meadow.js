@@ -391,7 +391,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=vista25');
+   const {journey}=await import('./journey.js?v=glass26');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),

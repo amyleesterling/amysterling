@@ -1,7 +1,7 @@
 import {V,TAU,group,halo} from '../cretaceous/field.js';
 import * as T from 'three';
 import {Inlay,gold,champagne,rose,teal,pearl,lake,repeat} from './ornaments.js?v=opal5';
-import {garlands} from './rosettes.js?v=vista25';
+import {garlands} from './rosettes.js?v=glass26';
 import {gateZ,gardenRandom} from './estate-plan.js?v=vista25';
 const {sin,cos,PI,abs}=Math;
 const sides=[-1,1];
@@ -87,7 +87,7 @@ export function gateGarden(parent,low){
       posts.gem(rose,k*4.076,h,.086,.097,.161,.073);
     }
   }
-  posts.finish(outer,false);flowers.finish();
+  posts.finish(outer,false);flowers.finish(true);
   repeat(outer,urn(outer,low),pots);repeat(outer,gaslight(outer,low),lights);
   const glow=new T.SpriteMaterial({map:halo([[0,.971],[.23,.27],[.61,.09],[1,0]]),
     color:0xffba6b,blending:T.AdditiveBlending,depthWrite:false,opacity:.67});

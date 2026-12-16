@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,shadow,group} from '../cretaceous/field.js';
-import {pegasus} from './pegasus.js?v=photo24';
+import {pegasus} from './pegasus.js?v=glass26';
 import {raspberry} from './raspberry.js?v=photo24';
 import {highView,highCamera,fogEnd} from './estate-skyline.js?v=vista25';
 import {airshow,showLength,showLens} from './lookout.js?v=duet23';
@@ -9,14 +9,14 @@ import {maribelSteps} from './garden-steps.js?v=vista25';
 import {stride} from './gait.js?v=photo24';
 import {spell} from './magic.js?v=pearl7';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=vista25';
-import {procession} from './carriage.js?v=vista25';
+import {procession} from './carriage.js?v=glass26';
 import {lines} from './dialogue.js?v=lullaby22';
-import {sightlines} from './sightlines.js';
+import {sightlines} from './sightlines.js?v=glass26';
 import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=vista25';
 import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=vista25';
 import {swallowtail} from './swallowtail.js?v=vista25';
 import {orchard} from './gardens.js?v=vista25';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=vista25';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=glass26';
 import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=vista25';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
@@ -119,9 +119,11 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   function wantCastle(){
     if(!castleLoad)castleLoad=Promise.all([
       sculpt(loader,'coach/gate'),sculpt(loader,'coach/palace'),colors(textures,'court'),colors(textures,'grotto'),textures.loadAsync('../egypt/limestone.jpg'),
-      sculpt(loader,'coastal_cliff_02','../nursery/assets/')
-    ]).then(([gate,fort,court,grotto,stone,cliff])=>{
-      if(!running){dispose(gate);dispose(fort);dispose(cliff);court.dispose();grotto.dispose();stone.dispose();return}
+      sculpt(loader,'coastal_cliff_02','../nursery/assets/'),
+      loader.loadAsync('assets/coach/guardians.glb').catch(()=>null)
+    ]).then(([gate,fort,court,grotto,stone,cliff,pair])=>{
+      const guardians=pair?.scene.getObjectByProperty('isMesh',true);
+      if(!running){if(pair)dispose(pair.scene);dispose(gate);dispose(fort);dispose(cliff);court.dispose();grotto.dispose();stone.dispose();return}
       // Only the satellites use the distant island mesh. The island we
       // descend onto, the doors, covered hall and garden are walkable.
       const towers=[[-24,17,-86,24],[29,29,-123,28],[-27,24,-166,21],[43,9,-241,29],[-36,6,-262,26]];
@@ -129,7 +131,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
         const model=fort.clone();model.position.set(x,y,z);model.scale.setScalar(h);
         islands.add(model);
       }
-      castle=palace(realm,{...assets,gate,stone,cliff,prizes,views:[assets.day,court,grotto]},low);
+      castle=palace(realm,{...assets,gate,stone,cliff,guardians,prizes,views:[assets.day,court,grotto]},low);
     }).catch(err=>{castleLoad=null;throw err});
     return castleLoad;
   }

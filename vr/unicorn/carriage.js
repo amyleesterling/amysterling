@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {V,TAU,shadow,group} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl,teal,lake} from './ornaments.js?v=opal5';
-import {flightFeathers} from './pegasus.js?v=photo24';
-import {carriage} from './opal-coach.js?v=vista25';
+import {flightFeathers} from './pegasus.js?v=glass26';
+import {carriage} from './opal-coach.js?v=glass26';
 import {stride} from './gait.js?v=photo24';
 
 const {PI,cos,sin,abs}=Math;
@@ -112,9 +112,6 @@ export function procession(scene,ponies,low,relief){
   const team=ponies.map((pony,i)=>{
     const side=i?1:-1,dusk=i===1;
     const pivot=group(coach);pivot.add(pony.root);
-    // A conservative bind-space sphere covers every drawing pose.
-    pony.meshes[0].frustumCulled=true;
-    pony.meshes[0].boundingSphere=new T.Sphere(V(0,.5,0),1.03);
     const wings=flightFeathers(pony.root,{low,phase:i*.89});
     const knot=regalia(pony,dusk);
     const collar=group(pony.root);

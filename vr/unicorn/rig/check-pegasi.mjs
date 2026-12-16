@@ -75,6 +75,8 @@ for(const id of ['dawn','dusk']){
   }
   let maxReach=0,minClearance=10,folded=0,maxDistortion=1,minimumRatio=1,lowest=2;
   const limbs=[...wing.skeleton.bones].filter(b=>/_(Elbow|Carpus|Finger)$/.test(b.name));
+  let margin=Infinity;
+  for(const skin of [wing,body,curls])assert(skin.frustumCulled&&skin.boundingSphere);
   const drifts=[];
   const traces=[];
   for(let frame=0;frame<160;frame++){
@@ -88,6 +90,13 @@ for(const id of ['dawn','dusk']){
     const bounds=new T.Box3();
     for(let i=0;i<wing.geometry.attributes.position.count;i++){
       wing.getVertexPosition(i,p);bounds.expandByPoint(p);
+      margin=Math.min(margin,wing.boundingSphere.radius-p.distanceTo(wing.boundingSphere.center));
+    }
+    for(const skin of [body,curls]){
+      const {center,radius}=skin.boundingSphere;
+      for(let i=0;i<skin.geometry.attributes.position.count;i+=frame%4?19:1){
+        margin=Math.min(margin,radius-skin.getVertexPosition(i,p).distanceTo(center));
+      }
     }
     const half=horse.height*Math.max(-bounds.min.x,bounds.max.x);
     // The carriage moves into wide lanes before spreading. Use the
@@ -116,6 +125,8 @@ for(const id of ['dawn','dusk']){
     }
     for(const i of feet)lowest=Math.min(lowest,body.getVertexPosition(i,p).y*horse.height);
   }
+  console.log(id,'minimum frustum margin in metres',margin*horse.height);
+  assert(margin>.03,'skin escaped its visibility bound');
   console.log(id,{maxReach,minClearance,folded,maxDistortion,minimumRatio,lowest,seam:seam.size});
   if(process.argv[2])console.table(traces.map(t=>t.map(n=>n.toFixed(3))));
   assert(Math.max(...drifts)<1e-6,'joint drift');

@@ -5,7 +5,7 @@ import {Inlay,pendant,repeat,gold,champagne,pearl,teal,lake,rose,iris} from './o
 import {driftingPetals,butterflies} from './gardens.js?v=vista25';
 import {sites,gardenRandom,hedgerows} from './estate-plan.js?v=vista25';
 import {magicArch} from './wonders.js?v=opal5';
-import {garlands} from './rosettes.js?v=vista25';
+import {garlands} from './rosettes.js?v=glass26';
 import {bouquets,leafTile} from './estate-plants.js?v=vista25';
 
 const {PI,cos,sin,hypot,abs,min,max}=Math;
@@ -53,7 +53,7 @@ function roseArc(root,low){
     }
   }
   rails.finish(root,false);
-  buds.finish();
+  buds.finish(true);
   const drift=group(root),rain=driftingPetals(drift,low?170:380,5.22,V());
   drift.scale.z=2.33;
   return (t,age)=>{
@@ -252,7 +252,7 @@ function maze(root,low){
   glow.ring('gilt',gold,0,3.01,zGate,.433,.031);
   glow.rod('gilt',gold,V(0,3.45,zGate),V(0,3.72,zGate),.027);
   glow.gem(0xb88dfd,0,3.01,zGate,.134,.164,.104);
-  gate.finish();
+  gate.finish(true);
   glow.turn('stone',pearl,0,0,0,[[1.25,-.19],[1.27,.26],[.71,.38],[.42,1.52],[.31,1.77],[.81,1.94],[.818,2.1],[0,2.12]],28);
   for(let j=0;j<4;j++)glow.ring('gilt',gold,0,2.96,0,.959,.052,[.38,j*.74,.21]);
   glow.bead('light',0xffdd86,0,2.96,0,.49);

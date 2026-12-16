@@ -20,7 +20,13 @@ The carriage has [a pearl shell](opal-coach.js), crystal lanterns, a hinged door
 
 Step down at the [sky dock](https://amysterling.org/vr/unicorn/?place=dock), follow your guide and open the double doors. Ring the bells in the [hall](https://amysterling.org/vr/unicorn/?place=castle). In the [royal garden](https://amysterling.org/vr/unicorn/?place=garden), make a wish at the fountain or choose an arch.
 
+Look up as you cross the bridge. The [windows](palace-glass.js) have blue and lilac petals worked into the glass. The two horses beside the rose window are [carved from Dawn and Dusk](tools/guardians.mjs) in flight. You’ll see them again if you turn back at the garden gate.
+
+[![The two Pegasi in gold on either side of the rose window](palace-crest.webp)](https://amysterling.org/vr/unicorn/?place=doors)
+
 ### A walk through the royal garden
+
+[![The royal garden above the clouds, with the avenue from the sky dock to the lookout](garden-vista.webp)](https://amysterling.org/vr/unicorn/?place=garden&garden=above)
 
 [See the whole garden from above](https://amysterling.org/vr/unicorn/?place=garden&garden=above). Drag to turn the island or look straight down. Find the glasshouse between the two lakes and trace the avenue from the castle to Cloud Lookout. **Done** brings you down to the fountain.
 
@@ -205,6 +211,8 @@ npm exec --yes --package=esbuild@0.25.12 -- node tools/pack.mjs --check
 ```
 
 With the local server running, `node rig/check-delivery.cjs` verifies the compact copy against the modules, interrupts Maribel’s download and checks the fallback when the combined script is unavailable.
+
+Run `node rig/check-guardians.mjs` to check that the shallow relief fits both palace walls. `node rig/check-rose-arches.mjs` follows the colours and positions of the roses as you turn, zoom and switch between a single camera and a headset. On the approach, `node rig/check-pegasi.mjs` checks that the flying team’s bounds enclose their coats, manes and spread feathers.
 
 For the live rigs, start with `node rig/check-motion.mjs`, `node rig/check-pegasi.mjs` and `node rig/check-ondine.mjs` from this directory. `node rig/check-koi.mjs` checks both levels of detail, the swimming paths and clearances under the lily pads. `node rig/check-lens.mjs` covers slopes, the hive and the sightline when two friends nuzzle. `node rig/check-score.mjs` checks the waltz and celesta synthesis. The [recovery tests](rig/check-recovery.cjs) deliberately interrupt downloads and switch destinations to check the last map choice and the disposal of decoded artwork.
 

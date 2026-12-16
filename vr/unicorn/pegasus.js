@@ -64,7 +64,14 @@ export async function pegasus(loader,id){
   root.traverse(m=>{
     if(!m.isSkinnedMesh)return;
     m.castShadow=m.receiveShadow=true;
-    m.frustumCulled=false;
+    // A bind-pose estimate misses the raised wrist and the ends of
+    // the primaries. These local bounds contain the whole motion,
+    // including the tail in flight. The test samples every wing vertex.
+    const wing=m.name==='FlightPlumage';
+    m.boundingSphere=wing
+      ?new T.Sphere(new T.Vector3(0,.62,-.13),1.49)
+      :new T.Sphere(new T.Vector3(0,.5,0),m.name==='Tresses'?1.14:1.03);
+    m.frustumCulled=true;
     if(m.material.map)m.material.map.anisotropy=4;
     meshes.push(m);
   });

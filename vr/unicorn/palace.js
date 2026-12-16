@@ -1,12 +1,13 @@
 import * as T from 'three';
-import {estateGardens} from './estate.js?v=vista25';
+import {spireLight,embroidery,gallery,stonePair} from './palace-glass.js?v=glass26';
+import {estateGardens} from './estate.js?v=glass26';
 import {branchWalks} from './wayfinding.js?v=vista25';
 import {onGardenWalk,gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPortal} from './estate-plan.js?v=vista25';
 export {palaceFloor,gardenPortal,arches};
-import {sightlines} from './sightlines.js';
+import {sightlines} from './sightlines.js?v=glass26';
 import {terraces} from './terraces.js?v=vista25';
 import {bells} from './palace-magic.js?v=opal5';
-import {gateGarden} from './palace-roses.js?v=vista25';
+import {gateGarden} from './palace-roses.js?v=glass26';
 import {fountain} from './fountain.js?v=vista25';
 import {courtLight,candlelight} from './sunlight.js?v=vista25';
 import {tours} from './tours.js?v=peacock15';
@@ -145,6 +146,9 @@ function bridge(root,low){
 // around. A single tower can therefore serve the approach and the garden.
 function spires(root,low){
   const b=new Inlay(low);
+  // These little stones never come within arm's reach. The cut on
+  // a window bead needs fewer facets than a hand-sized carriage lamp.
+  const bead=new T.OctahedronGeometry(1,1);
   b.turn('stone',pearl,0,0,0,[[2.53,-2],[2.53,.64],[2.294,.94],[2.147,1.48],[2.07,7.68],[2.37,8.2],[2.52,8.52],[2.52,8.86],[2.21,9.13],[1.87,9.46],[1.87,11.57],[2.1,11.7],[2.14,12.14],[0,12.14]],32);
   for(const [y,r] of [[.84,2.38],[1.48,2.153],[7.62,2.08],[8.2,2.36],[8.85,2.51],[9.31,2.061],[11.78,2.12]])
     b.turn('gilt',gold,0,y,0,[[r-.12,-.082],[r+.08,-.061],[r+.08,.061],[r-.12,.082]],28);
@@ -155,10 +159,13 @@ function spires(root,low){
       const high=h>9?.86:1.74;
       const panel=(theta,depth,size)=>face(r+depth,h+size*high*sin(theta),size*w*cos(theta));
       // Only the exterior of an inlaid window can be seen.
-      b.cloth('pane',j%3===2?teal:blue,(u,v)=>panel(u*TAU,.031+.09*(1-v*v),v),16,2,true);
-      b.cloth('gilt',gold,(u,v)=>panel(u*TAU,.068,.94+.158*v),16,1,true);
-      b.block('gilt',champagne,...face(r+.124,h).toArray(),.052,high*2,.029,[0,a,0]);
-      b.block('gilt',champagne,...face(r+.124,h).toArray(),w*2,.053,.026,[0,a,0]);
+      const sides=low?20:32;
+      b.cloth('pane',j%3===2?teal:blue,(u,v)=>panel(u*TAU,.031+.09*(1-v*v),v),sides,3,true);
+      b.cloth('gilt',gold,(u,v)=>panel(u*TAU,.068+.05*sin(PI*v),.94+.158*v),sides,2,true);
+      b.piece(bead,'crystal',rose,face(r+.129,h),[0,a,0],V(w*.151,w*.211,.071));
+      for(const k of [-1,1]){
+        b.piece(bead,'crystal',champagne,face(r+.128,h+k*high*1.044),[0,a,0],V(w*.177,w*.416,.065));
+      }
     }
     const x=2.31*sin(a),z=2.31*cos(a);
     b.turn('stone',pearl,x,7.31,z,[[.155,0],[.28,.76],[.28,1.62],[.224,1.743],[.157,2.22],[0,2.71]],8);
@@ -175,7 +182,10 @@ function spires(root,low){
   b.bead('gilt',gold,0,18.18,0,.284,.323,.284);
   b.rod('gilt',gold,V(0,18.26,0),V(0,20,0),.074,.034);
   b.cloth('silk',pink,(u,v)=>V(u*1.61,18.9+v*.83*(1-u*.65)+.134*sin(u*TAU),.18*sin(5*u)),12,2);
-  repeat(root,b.finish(root,false),towers);
+  bead.dispose();
+  const parts=b.finish(root,false),sway=spireLight(parts);
+  repeat(root,parts,towers);
+  return sway;
 }
 
 const doorWidth=2.8;
@@ -281,7 +291,7 @@ function doorsAt(root,low){
   });
 }
 
-function palaceHall(outer,root,low){
+function palaceHall(outer,root,low,guardians){
   const b=new Inlay(low);
   threshold(b,gateZ,1);threshold(b,exitZ,-1);
   // A continuous barrel vault with open clerestories. Transverse ribs run
@@ -300,7 +310,10 @@ function palaceHall(outer,root,low){
       b.strand(mat,color,w,t=>V(4.902*cos(t*PI),4.92+(mat==='gilt'?5.36:5.52)*sin(PI*t),z),34);
     for(let i=1;i<10;i++)b.gem(i%2?teal:rose,4.9*cos(i*PI/10),4.88+5.172*sin(i*PI/10),z,.118,.263,.127);
   }
-  b.finish(outer,false);
+  if(guardians){
+    gallery(b,gateZ+.61,1);gallery(b,exitZ-.61,-1);
+  }
+  embroidery(b.finish(outer,false));
   const column=new Inlay(true);
   column.turn('stone',pearl,0,0,0,[[.55,0],[.569,.127],[.427,.242],[.397,.525],[.382,.706],[.267,.873],[.281,4.24],[.436,4.38],[.525,4.721],[.603,4.848],[.602,5.054],[0,5.064]],16);
   for(const [h,r] of [[.19,.491],[.62,.391],[.864,.316],[4.33,.417],[4.75,.553],[5.04,.598]])
@@ -461,9 +474,11 @@ function skyline(root){
 
 export function palace(parent,assets,low){
   const dock=group(parent),hall=group(parent),court=group(parent),turrets=group(parent);
-  paving(parent);bridge(dock,low);spires(turrets,low);gateGarden(dock,low);
+  paving(parent);bridge(dock,low);gateGarden(dock,low);
+  const pennons=spires(turrets,low);
   const interior=group(hall);
-  const doors=palaceHall(hall,interior,low),ring=bells(interior);
+  const guardian=stonePair(hall,assets.guardians);
+  const doors=palaceHall(hall,interior,low,assets.guardians),ring=bells(interior);
   const gardens=garden(court,assets,low);
   const estate=estateGardens(parent,assets,low);
   const shrubs=[],rnd=dice(123);
@@ -481,7 +496,7 @@ export function palace(parent,assets,low){
   if(assets.stone)courtLight(parent,assets.stone);
   const trim=sightlines(parent);
   function update(t,open,wish,local,camera,moment){
-    trim(camera);
+    trim(camera,local);pennons(t);guardian?.(local);
     island?.(t,local);
     const high=local.y>75,distance=hypot(local.x,local.z+40,high?local.y:0);
     if(open>.015)estate.update(t,local,camera,moment);else estate.root.visible=false;
