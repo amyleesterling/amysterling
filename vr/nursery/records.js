@@ -9,7 +9,7 @@ const entries=[
  [150,'Plant eater with a small beak and leaf-shaped teeth.','Walked on four legs and browsed low plants.','Two staggered rows of plates lined the back. Tiny channels in the bone once carried blood vessels.'],
  [67,'Plant eater that cropped low vegetation.','Walked on four legs.','Bones in the skin formed armor. Stiff tail bones supported a heavy club. The tree strike here is an imagined demonstration.'],
  [75,'Plant eater with hundreds of tightly packed teeth.','Could walk on two or four legs.','Air passages looped through the crest. Models suggest deep adult calls and higher notes from the young. We imagined the voices you hear.'],
- [190,'Predator with curved, serrated teeth.','Walked and ran on two legs.','The two thin crests on its skull may have been for display. Fossils give us no evidence of a neck frill or venom.'],
+ [190,'Predator with curved, serrated teeth.','Walked and ran on two legs.','Fossils show two thin crests on its skull. They may have helped it show off. The colorful neck fan is our invention. No fossil shows one.'],
  [120,'Plant eater with a sharp, parrot-like beak.','Youngsters likely used four legs. Adults walked on two.','One fossil preserves long bristles along the tail. Other finds include groups of youngsters buried together.'],
  [67,'Likely ate mostly plants. Its full menu is uncertain.','Moved on two legs, with a long balancing tail.','Some domes show healed injuries. Scientists still debate whether these dinosaurs clashed head-on as they do here.'],
  [151,'Plant eater that could reach high branches.','Walked on four legs, with longer legs in front.','Its name means “arm lizard.” High shoulders helped lift the neck, so it could reach leaves above other plant eaters.'],

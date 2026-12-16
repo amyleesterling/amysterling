@@ -7,6 +7,7 @@ import {glance} from './browsing.js?v=herd1';
 import {curiosity} from './peek.js?v=herd1';
 import {swing} from './timber.js?v=scale1';
 import {perch} from './perch.js';
+import {collar} from './ruff.js?v=crest1';
 import {riverside} from './riverside.js?v=herd1';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
@@ -24,7 +25,7 @@ const cues=[
  'Watch the little swimmers trade splashes.',
  'Watch the tail club. Can the calves copy that swing?',
  'Listen for the long crest call. Which little one answers first?',
- 'Watch for a dragonfly landing on those long fingers.',
+ 'Watch the neck fan open. We imagined this display. Both head crests are real.',
  'Which little beak peeks around the tree first?',
  'Watch a visitor race in for a playful headbutt.',
  'Watch the calf study you and check back with Mom.',
@@ -33,7 +34,7 @@ const cues=[
  'Watch the youngster try a dip and shake off the water.',
  'Count the little sails as the big one turns toward you.',
  'Can you count the six little striped tails?',
- 'Watch the youngster copy the dive and bank.'
+ 'Follow the gliders from the rock to the branch across the road.'
 ];
 export function familyLife(scene,i){
  const {root,tick}=scene;
@@ -45,6 +46,7 @@ export function familyLife(scene,i){
  const insect=[1,8,16].includes(i)?dragonfly(root):null;
  const insectTarget=insect?.root;
  const perchGame=i===8?perch(cast[0],insect):null;
+ const flourish=i===8?collar(cast[0]):null;
  if(insect&&i===16)insectTarget.scale.setScalar(.44);
  const axis=new T.Vector3(),q=new T.Quaternion(),basis=new T.Quaternion(),point=new T.Vector3();
  const saved=[],voices=scene.voices??[],replyToVisitor=scene.chirp;
@@ -172,17 +174,7 @@ export function familyLife(scene,i){
            break;
          }
          case 17:{
-           lift=.22*pulse(beat-2,2);yaw=.21*sin(age*.84-j*.68);pitch=.14*b;note+=2;
-           if(ford.active&&actor===ford.lead){
-             const fold=ease((age-3.02)/1.19);
-             const flare=pulse(age-2.37,1.04);
-             lift=0;
-             for(const arm of [-1,1]){
-               const side=arm>0?'R':'L';
-               turn(side+'Wing',0,arm*.77*fold,arm*(.42*flare-.16*fold));
-               turn(side+'WingTip',0,arm*.52*fold,0);
-             }
-           }
+           yaw=.131*sin(age*1.93-j*.68);pitch=.095*b;note+=2;
            break;
          }
        }
@@ -219,6 +211,7 @@ export function familyLife(scene,i){
      turn('Neck',pitch*.33,yaw*.35,0);
      turn('UpperNeck',pitch*.32,yaw*.33,roll*.29);
      turn('Skull',pitch*.35,yaw*.32,roll*.71);
+     if(flourish&&!kid)flourish(age,turn,eye,voices,t-called,ford.active);
      if(forage&&!ford.active)forage(age,turn);
      if(look&&!ford.active)look(age,eye,turn,listen);
      if(display&&!ford.active)display(age,turn,listen);
@@ -237,7 +230,7 @@ export function familyLife(scene,i){
    for(const p of saved){p.bone.quaternion.copy(p.rest);p.used=false}
    saved.length=0;
    ford?.restore();
-   tick.call(scene,t,dt,f,eye);
+   tick.call(scene,t,dt,f,eye,ford?.active);
    ford?.tick(t);
    if(start==null)return;
    const age=max(0,t-start);

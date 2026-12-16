@@ -9,6 +9,8 @@ import {trail,approach,ringtails} from './trails.js?v=herd1';
 import {footwork} from './footwork.js?v=herd1';
 import {brace,timber} from './timber.js?v=scale1';
 import {streamGame} from './stream.js?v=herd1';
+import {glider} from './gliding.js?v=crest1';
+import {roost} from './roost.js?v=crest1';
 import * as T from 'three';
 import {group,shadow} from '../cretaceous/field.js';
 const {sin,cos,PI}=Math;
@@ -64,7 +66,7 @@ function clutch(root,x,z){
 export async function crossing(root,load,spec){
  const {key,adult:[height],young:[baby,bx,bz]}=spec;
  const models=await Promise.all([key,key+'kid'].map(k=>load('assets/rigs/'+k)));
- const ticks=[],mixers=[];
+ const ticks=[],mixers=[],flyers=[];
  if(key==='psitta')await hideaway(root,load);
  const effect=key==='anky'?await timber(root,load):key==='pachy'?greeting(root):null;
  const marsh=pondId(key),bed=marsh?groundIn(root):null;
@@ -93,7 +95,6 @@ export async function crossing(root,load,spec){
      actor.rotation.y=yaw;
      const gait=walk?.(actor,t);
      const clipTime=path?path(actor,t,stride):(t-delay)*(k?.224:.149);
-     if(fly){shade.position.y=.009-actor.position.y;shade.material.opacity=.16}
      game?.restore?.();
      // The Blender clip supplies head, arms and tail, with a continuous
      // clock so they don't snap when switching from walking to watching.
@@ -105,19 +106,21 @@ export async function crossing(root,load,spec){
        shade.material.opacity=.52*(1-Math.min(1,(game?.hop?.()??0)*6));
      }
      if(gait)plant(actor,gait,key==='deino'?feedingBend(t,k):key==='anky'&&!k?brace(t):game?.drop?.()??0);
-     else if(!fly)for(const [b,bind] of pins)b.quaternion.copy(bind);
+     else for(const [b,bind] of pins)b.quaternion.copy(bind);
      game?.pose?.(t);
      if(game?.hop){actor.position.y+=game.hop();shade.position.y=.01-game.hop()}
    });
  }
  if(fly){
-   for(let j=0;j<2;j++)animal(j,j?baby:height,0,0,0,0,0,(actor,t)=>{
-     const dive=(1-Math.cos(.84*t-.68*j))*.5;
-     const a=.64*t+2.5*j-.86+.24*sin(t-.7*j);
-     actor.position.set(2.72*sin(a),2.14+.68*j+.27*cos(a*2)-1.24*dive,1.48*cos(a));
-     actor.rotation.set(.12*sin(a*2),Math.atan2(2.72*cos(a),-1.48*sin(a)),.48*sin(a)+.21*sin(t*1.9),'YXZ');
-     return t*.68+.28*j;
-   });
+   const shade=await roost(root,load,models);
+   for(let j=0;j<2;j++){
+     const model=copy(models[j].scene),actor=group(root);
+     model.scale.setScalar(j?baby:height);actor.add(model);
+     actor.name=j?'Glider chick':'Glider adult';
+     actor.userData.young=!!j;
+     const bird=glider(root,model,actor,j,shade);
+     flyers.push(bird);ticks.push(bird.tick);
+   }
  }else if(chase){
    animal(0,height,0,0,0,0,0);
    animal(1,baby,0,0,0,0,0);
@@ -170,7 +173,9 @@ export async function crossing(root,load,spec){
  if(pool?.step)ticks.push(pool.step);
  let start;
  const reset=t=>{start=t};
- return {root,effect:pool?.sound??effect,reflect:pool?.reflect,arrive:reset,settle:reset,tick(t){for(const f of ticks)f(start==null?0:t-start)},
+ const flutters=(_,voices)=>{for(const bird of flyers)bird.effect(voices)};
+ return {root,effect:fly?flutters:pool?.sound??effect,reflect:pool?.reflect,arrive:reset,settle:reset,
+   tick(t,_,__,eye,atRiver){for(const f of ticks)f(start==null?0:t-start,atRiver)},
    dispose(){
      pool?.dispose();
      mixers.forEach(m=>m.stopAllAction());
@@ -181,6 +186,7 @@ export async function crossing(root,load,spec){
      root.traverse(m=>{
        if(m.userData.darner)return;
        if(m.skeleton)resources.add(m.skeleton);
+       if(m.material?.map?.isDataTexture||m.name==='Glider bough')resources.add(m.material.map);
        if(m.isInstancedMesh)resources.add(m);
        if(m.material)resources.add(m.material);
        if(m.geometry&&!m.material?.map?.isCanvasTexture)resources.add(m.geometry);

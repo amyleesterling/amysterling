@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {irises} from './irises.js?v=lid2';
+import {pattern} from './coats.js?v=crest1';
+import {irises} from './irises.js?v=crest1';
 
 // Shade directly on the photographed iris in bind space. The eyelids can
 // occlude it, and even a very large head tilt cannot detach a corneal shell.
@@ -63,21 +64,80 @@ const fragment=`
    return mix(base,eye,wet*(1.-smoothstep(1.5,2.7,abs(d.x)/radii.y)));
  }
 `;
+// Both detail levels of the blue male have an unusually deep, asymmetric
+// scan under each brow. Bring the lid bed forward *within the skull skin*.
+// Compress only depth along each socket's normal, so the UVs and weights
+// stay continuous when he lowers his head. No separate eyeball meshes.
+function lids(mesh,eyes){
+ const {geometry:g}=mesh,p=g.attributes.position,n=g.attributes.normal;
+ const affected=[],v=new T.Vector3();
+ const slope=.49,cos=1/Math.hypot(1,slope),sin=cos*slope;
+ for(const [j,center] of eyes.entries()){
+   const sign=j?-1:1;
+   for(let i=0;i<p.count;i++){
+     if(Math.abs(p.getY(i)-center.y)>.044||Math.abs(p.getZ(i)-center.z)>.062)continue;
+     v.fromBufferAttribute(p,i).sub(center);
+     const d=cos*sign*v.x+sin*v.z;
+     if(d<-.018||d>.034)continue;
+     const r=Math.hypot(cos*v.z-sin*sign*v.x,1.17*v.y);
+     const fall=1-T.MathUtils.smoothstep(r,.012,.039);
+     if(!fall)continue;
+     const depth=.029-.006*T.MathUtils.smoothstep(r,0,.021);
+     const shift=Math.max(0,depth-d)*fall*.94;
+     if(!shift)continue;
+     p.setXYZ(i,p.getX(i)+cos*sign*shift,p.getY(i),p.getZ(i)+sin*shift);
+     affected.push(i);
+   }
+   center.addScaledVector(new T.Vector3(cos*sign,0,sin),.027);
+ }
+ // Quest stores positions, normals and joint indices in a single interleaved
+ // buffer. Keep the authored normals everywhere outside the two sockets.
+ g.deleteAttribute('normal');
+ g.computeVertexNormals();
+ for(const i of affected){
+   v.fromBufferAttribute(g.attributes.normal,i);
+   n.setXYZ(i,v.x,v.y,v.z);
+ }
+ g.setAttribute('normal',n);
+ n.needsUpdate=p.needsUpdate=true;
+}
+// The source colour map also has a second bright, pupil-like mark on
+// the wall of each orbit. Match it to the surrounding turquoise scales.
+const maskOrbit=`
+ vec3 offset=lensPoint-(lensPoint.x>-.009?eyeR:eyeL);
+ float orbit=length(offset*vec3(.84,1.51,.87));
+ if(orbit<.055){
+   vec3 c=diffuseColor.rgb;
+   float yellow=smoothstep(.26,.58,c.r/max(.001,c.g));
+   float cheek=1.-smoothstep(.011,.022,offset.y);
+   float mask=yellow*cheek*(1.-smoothstep(.041,.054,orbit));
+   vec3 scale=vec3(.012,.13,.119)*(.42+min(.73,c.b*3.+c.g));
+   diffuseColor.rgb=mix(c,scale,mask);
+   float along=(offset.z-.49*sign(lensPoint.x+.009)*offset.x)*.898;
+   vec2 lid=vec2(along,offset.y+.16*along);
+   float opening=length(lid/vec2(.019,.014));
+   float rim=1.-smoothstep(.88,1.22,opening);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.027,.013,.012),rim*.84);
+ }
+`;
 export function wetEyes(model,name){
  const anchors=irises[name];
  if(!anchors)return;
- const surface=model.getObjectByProperty('isSkinnedMesh',true).material;
+ const mesh=model.getObjectByProperty('isSkinnedMesh',true),surface=mesh.material;
  const right=new T.Vector3().fromArray(anchors),left=new T.Vector3().fromArray(anchors,5);
  const axis=right.clone().sub(left).normalize();
  if(name==='amber')return binocular(model,right,left,axis);
+ const male=name==='cobalt';
+ const paint=pattern(name);
+ if(male){lids(mesh,[right,left]);axis.set(1,0,0)}
  const gold=['amber','cobalt','sorrel','dilo','pachy','spino','cinnamon'].includes(name);
  const iris=new T.Color(gold?0xc58336:0x81502c);
  surface.onBeforeCompile=s=>{
    s.uniforms.eyeR={value:right};s.uniforms.eyeL={value:left};
    s.uniforms.eyeLine={value:axis};
-   s.uniforms.socketSlope={value:name==='honey'?Math.tan(31*Math.PI/180):0};
+   s.uniforms.socketSlope={value:male?.49:name==='honey'?Math.tan(31*Math.PI/180):0};
    s.uniforms.irisColor={value:iris};
-   s.uniforms.aperture={value:new T.Vector4(anchors[3],anchors[4],anchors[8],anchors[9])};
+   s.uniforms.aperture={value:male?new T.Vector4(.015,.013,.015,.013):new T.Vector4(anchors[3],anchors[4],anchors[8],anchors[9])};
    s.vertexShader=varyings+s.vertexShader.replace('#include <project_vertex>',`
      #include <project_vertex>
      lensPoint=position;
@@ -88,9 +148,10 @@ export function wetEyes(model,name){
      outgoingLight=cornea(outgoingLight);
      #include <opaque_fragment>
    `);
+   if(male||paint)s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+paint+(male?maskOrbit:''));
  };
- // One shader program for all of the dinosaurs, including herd members.
- surface.customProgramCacheKey=()=> 'wet-eye-2';
+ // Share the program across all the other families.
+ surface.customProgramCacheKey=()=>male||paint?name+'-display-1':'wet-eye-2';
 }
 
 // Amber's two scans have quite different eyelid slopes. Give the skull

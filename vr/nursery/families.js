@@ -1,13 +1,13 @@
 import {seaFamily} from './passage.js?v=herd1';
 import {landing} from './landing.js?v=herd1';
 import {standalone,modelPath} from './quality.js?v=zoo1';
-import {wetEyes} from './eyes.js?v=sand1';
+import {wetEyes} from './eyes.js?v=crest1';
 import {footwork} from './footwork.js?v=herd1';
-import {familyLife} from './life.js?v=sand1';
+import {familyLife} from './life.js?v=crest1';
 import {roadZ,bearing} from './route.js?v=tidal1';
-import {stops} from './directory.js?v=tidal1';
+import {stops} from './directory.js?v=crest1';
 export {stops};
-import {crossing} from './crossing.js?v=herd1';
+import {crossing} from './crossing.js?v=crest1';
 import {raptors} from './raptors.js?v=herd1';
 import {duration,greeting} from './reunion.js?v=sand1';
 import {gaitFor} from './legs.js?v=cobalt1';
@@ -20,10 +20,11 @@ import {group,V,shadow,smooth} from '../cretaceous/field.js';
 const loader=new GLTFLoader();
 export const load=async name=>{
  const bill=/\/deino(kid)?$/.test(name),fan=/\/theri(kid)?$/.test(name);
+ const glide=/\/micro(kid)?$/.test(name);
  const titan=/\/(patago|argentino|dread)$/.test(name);
- const full=name+'.glb'+(titan?'?v=hide2':fan?'?v=fan1':bill?'?v=bill1':name.endsWith('/brachio')?'?v=browse1':name.endsWith('/spino')?'?v=scale1':/(sorrel|pip|fern)$/.test(name)?'?v=fold2':/(amber|cobalt)$/.test(name)?'?v=roar1':/(dilo|theri)(kid)?$/.test(name)?'?v=wrist1':/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':'');
+ const full=name+'.glb'+(glide?'?v=crest1':titan?'?v=hide2':fan?'?v=fan1':bill?'?v=bill1':name.endsWith('/brachio')?'?v=browse1':name.endsWith('/spino')?'?v=scale1':/(sorrel|pip|fern)$/.test(name)?'?v=fold2':/(amber|cobalt)$/.test(name)?'?v=roar1':/(dilo|theri)(kid)?$/.test(name)?'?v=wrist1':/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':'');
  const path=modelPath(name);
- const model=await (path===name?loader.loadAsync(full):loader.loadAsync(path+'.glb'+(titan?'?v=hide2':'?v=skin3')).catch(()=>loader.loadAsync(full)));
+ const model=await (path===name?loader.loadAsync(full):loader.loadAsync(path+'.glb'+(glide?'?v=crest1':titan?'?v=hide2':'?v=skin3')).catch(()=>loader.loadAsync(full)));
  // Cap the decoded surface maps on phones before the first GPU upload.
  if(standalone||matchMedia('(pointer:coarse)').matches||innerWidth<700){
    const seen=new Set();

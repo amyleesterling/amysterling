@@ -10,7 +10,7 @@ models = dict(crest=11, chick=15, runner=11, stripe=15, frill=17, calf=21,
 
 
 for key in 'stego anky para dilo psitta pachy brachio maia theri deino spino sino micro'.split():
-    count=22 if key in ('theri','dilo') else 14 if key=='micro' else 26 if key in ('stego','anky','maia','brachio') else 20
+    count=22 if key in ('theri','dilo') else 26 if key in ('stego','anky','maia','brachio') else 20
     models[key]=models[key+'kid']=count
 
 models['brachio']=32
@@ -64,7 +64,12 @@ def verify(name, count):
         clip=doc['animations'][0]
         tracked={channel['target']['node'] for channel in clip['channels']}
         assert set(bones)<=tracked, name
-        if count==14:feet={'LWing','RWing','LHind','RHind'}
+        if name in ('micro','microkid'):
+            feet={'LWing','RWing','LHind','RHind','LFoot','RFoot'}
+            for side in 'LR':
+                for parts in [('Thigh','Shin','Foot'),('Wing','Elbow','WingTip')]:
+                    chain=[next(i for i in bones if doc['nodes'][i]['name']==side+part) for part in parts]
+                    assert all(b in doc['nodes'][a]['children'] for a,b in zip(chain,chain[1:]))
         if count in (26,32):feet.update({'ForeLFoot','ForeRFoot'})
     assert {'Skull','UpperNeck','Tail'} | feet <= names, name
     if name=='brachio':

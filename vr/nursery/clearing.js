@@ -8,6 +8,9 @@ import {roadZ} from './route.js?v=tidal1';
 // Heights below 20 cm are fine ground cover. Reserve extra width for fronds.
 export function largeGlade(x,z,margin=0){
  if(meadowView(x,z,margin)||waterClear(x,z,margin)||clearance(x,z,margin))return true;
+ // Both rock shelves, the two landing boughs and the aerial corridor.
+ const span=roadZ(17)-z;
+ if(span>1.9-margin&&span<9.1+margin&&x>-10.3-margin&&x<4.9+margin)return true;
  // Project the Brachiosaurus and calf onto the ground in metres.
  // Her tail passes over the bank and her head sweeps across the other
  // side of the clearing. Apply the clearance to neighbouring cells too.

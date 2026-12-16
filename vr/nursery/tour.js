@@ -1,10 +1,10 @@
 import {address,href,flag,requestedId} from './links.js?v=meadow1';
-import {record} from './records.js?v=tidal1';
+import {record} from './records.js?v=crest1';
 import {route,pullouts,badgeNo,slot} from './route.js?v=tidal1';
 import * as T from 'three';
 import {offerVR} from '../enter.js';
 const $=s=>document.querySelector(s);
-import {additions} from './floodplain.js?v=tidal1';
+import {additions} from './floodplain.js?v=crest1';
 const stops=[
  ['crest','China','Corythoraptor','One chick is still wearing its eggshell. Can you find the tiny crest on the other one?',
  'A tall hollow crest survives on a skull from southern China. Related dinosaurs have been found brooding eggs. The blue feathers and this family scene are imagined.','A blue crested dinosaur beside two chicks and a nest of eggs'],

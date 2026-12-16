@@ -10,7 +10,7 @@ import {V,C,smooth,halo,shadow} from '../cretaceous/field.js';
 import {steps} from './steps.js?v=herd1';
 import {body,duplicate} from './wildlife.js?v=herd1';
 import {pterosaur} from './soaring.js?v=herd1';
-import {wetEyes} from './eyes.js?v=zoo1';
+import {wetEyes} from './eyes.js?v=crest1';
 import {meadow,meadowRoad} from './meadow.js?v=flight1';
 import {range} from './scenic.js?v=flight1';
 import {ready,disposeScene,economical,seed} from './landscape.js?v=flight1';

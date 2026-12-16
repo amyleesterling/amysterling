@@ -72,7 +72,40 @@ export function impacts(ctx){
    }
    return buffer;
  }
+ // Air pushed by a downstroke, then the finer hiss of passing primaries.
+ // The gliding bird is nearest the listener partway through the pass.
+ function feathers(sweep){
+   const buffer=make(sweep?.72:.44,sweep?[]:[
+     [0,.26,.112,109,.44,630],[.034,.24,.091,185,.88,1620],
+     [.138,.173,.048,212,.92,3790],[.189,.194,.032,328,.93,3110]
+   ]);
+   const out=buffer.getChannelData(0);
+   let high=0,mid=0,low=0;
+   for(let j=0;j<out.length;j++){
+     const u=j/out.length,t=j/sr;
+     const curl=Math.sin(Math.PI*u);
+     const crest=sweep?curl**2.7:curl*(1-u)**2*3.1;
+     high+=(Math.random()*2-1-high)*(1-Math.exp(-6.28*(3600-1900*u)/sr));
+     mid+=(high-mid)*(1-Math.exp(-6.28*(397+426*crest)/sr));
+     low+=(mid-low)*(1-Math.exp(-6.28*152/sr));
+     const ripple=.78+.16*Math.sin(151*t+3*Math.cos(19*t))+.06*Math.cos(313*t);
+     out[j]+=crest*((mid-low)*(sweep?.47:.58)+(high-mid)*ripple*(sweep?.094:.158));
+   }
+   return buffer;
+ }
  const sounds={
+   // Both feet find the perch, then a last shiver of feathers.
+   perch:make(.38,[
+     [0,.23,.103,176,.46,840],[.009,.108,.084,709,.78,4210],
+     [.037,.14,.073,274,.59,1340],[.051,.086,.065,617,.86,3620],
+     [.093,.23,.043,322,.98,2180],[.183,.188,.031,235,.94,2950]
+   ]),
+   // A dry fan opening in quick succession, from the inner ribs out.
+   unfurl:make(.54,[
+     [0,.15,.058,126,.89,1010],[.038,.2,.081,157,.9,2070],
+     [.082,.23,.092,227,.94,3840],[.142,.22,.068,304,.88,3410],
+     [.234,.26,.041,311,.96,1350]
+   ]),
    // Two brittle snaps and the lighter pieces falling onto the nest.
    shell:make(.34,[
      [0,.063,.21,928,.84,7400],[.024,.088,.15,537,.75,5100],
@@ -104,6 +137,7 @@ export function impacts(ctx){
    ])
  };
  return (kind,pan,rate=1)=>{
+   if((kind==='wing'||kind==='glide')&&!sounds[kind])sounds[kind]=feathers(kind==='glide');
    if((kind==='patter'||kind==='wade')&&!sounds[kind])sounds[kind]=water(kind==='patter');
    if(kind==='spill'&&!sounds[kind])sounds[kind]=pour();
    const source=ctx.createBufferSource();

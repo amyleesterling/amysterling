@@ -2,13 +2,13 @@ import {sward,flats} from './sward.js?v=zoo1';
 import {meadowView} from './herds.js?v=tidal1';
 import {waterClear} from './basin.js?v=tidal1';
 import {standalone,modelPath} from './quality.js?v=zoo1';
-import {largeGlade} from './clearing.js?v=tidal1';
+import {largeGlade} from './clearing.js?v=crest1';
 import {route,stopZ,bearing} from './route.js?v=tidal1';
-import {additions} from './floodplain.js?v=tidal1';
+import {additions} from './floodplain.js?v=crest1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {C,V,TAU,group,rand,Garden,meshes,batch} from '../cretaceous/field.js';
-import {understory} from './understory.js?v=tidal1';
+import {understory} from './understory.js?v=crest1';
 import {crown} from '../cretaceous/botany.js?v=forest1';
 const {sin,cos,abs}=Math;
 

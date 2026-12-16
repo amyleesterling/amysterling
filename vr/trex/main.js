@@ -2,11 +2,11 @@ import * as T from 'three';
 import {cockpit} from '../nursery/cockpit.js?v=herb1';
 import {headset} from '../nursery/headset.js?v=family1';
 import {standalone} from '../nursery/quality.js?v=zoo1';
-import {fieldGuide} from '../nursery/fieldguide.js?v=herb1';
-import {record} from '../nursery/records.js?v=tidal1';
+import {fieldGuide} from '../nursery/fieldguide.js?v=crest1';
+import {record} from '../nursery/records.js?v=crest1';
 import {gestures} from '../nursery/zoom.js';
-import {soundscape} from '../nursery/sound.js?v=sand1';
-import {encounter,rex,spec} from './encounter.js?v=sand1';
+import {soundscape} from '../nursery/sound.js?v=crest1';
+import {encounter,rex,spec} from './encounter.js?v=crest1';
 import {moments,places,shortcuts,requested,bookmark} from './moments.js?v=1';
 
 const $=selector=>document.querySelector(selector);

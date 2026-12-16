@@ -1,4 +1,4 @@
-import {outings,isOuting,enabled,excursion} from './outings.js?v=flight1';
+import {outings,isOuting,enabled,excursion} from './outings.js?v=crest1';
 import {vehicleInput} from './vehicle-input.js?v=flight1';
 import {fieldNote} from './fieldnotes.js?v=herb1';
 import {address,href,requestedId,slug} from './links.js?v=meadow1';
@@ -6,22 +6,22 @@ import {steer} from './road.js?v=flight1';
 import {wayside} from './wayside.js?v=flight1';
 import {habitat} from './reserve.js?v=deep1';
 import {atlas} from './atlas.js?v=flight1';
-import {cabinOffset,lookHeight,seatHeight,seatYaw,fieldOfView,roadLens} from './seating.js?v=tidal1';
+import {cabinOffset,lookHeight,seatHeight,seatYaw,fieldOfView,roadLens} from './seating.js?v=crest1';
 import {standalone} from './quality.js?v=zoo1';
-import {fieldGuide} from './fieldguide.js?v=herb1';
-import {record} from './records.js?v=tidal1';
+import {fieldGuide} from './fieldguide.js?v=crest1';
+import {record} from './records.js?v=crest1';
 import {route,slot,roadZ,inletZ,seaward,together,stopNo,badgeNo,pullouts,sameStop,shoulder,jeepRange,eyeLine,seatOffset} from './route.js?v=tidal1';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=calf1';
-import {valley,bank} from './valley.js?v=herd1';
+import {valley,bank} from './valley.js?v=crest1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=herd1';
 import {chapters} from './tide.js?v=herd1';
-import {soundscape} from './sound.js?v=flight1';
+import {soundscape} from './sound.js?v=crest1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=calf1';
-import {build,stops,load} from './families.js?v=sand1';
+import {build,stops,load} from './families.js?v=crest1';
 import {cockpit} from './cockpit.js?v=herb1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -230,9 +230,8 @@ function place(mode,point,publish=true){
  if(mode==='baby'){
    if(!coast)loaded[i].settle(t);
    if(spec().key){
-     const fly=spec().key==='micro';
-     target=local(fly?0:x,fly?1.62:h*.64,fly?0:z);
-     rig.position.copy(local(fly?0:x,fly?1.38:Math.max(xr()?1:.38,h*.85),fly?5.9:z+Math.max(1.52,h*3.24)));
+     target=local(x,h*.64,z);
+     rig.position.copy(local(x,Math.max(xr()?1:.38,h*.85),z+Math.max(1.52,h*3.24)));
      if(!['pachy','stego','micro','maia','quetzal','spino'].includes(spec().key)){
        follow=!xr()&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
        target=local(0,h*.62,z);
@@ -294,6 +293,19 @@ function place(mode,point,publish=true){
    const range=distance/Math.sqrt(root.scale.x);
    rig.position.copy(local(-range*(coast ? .48 : .74),seated/root.scale.y,range*.58));
  }
+ if(i===17&&['jeep','baby','side'].includes(mode)){
+   const pan=!xr()&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const z=roadZ(i);
+   if(mode==='side'||(!pan&&mode==='baby')){
+     rig.position.set(-2.79,1.74,z+3.94);target.set(-2.43,3.76,z-5.3);
+   }else if(mode==='baby'){
+     rig.position.set(-2.72,2.31,z-1.81);target.set(.92,3.76,z-6.72);
+     follow='gliders';
+   }else{
+     target.set(pan||xr()?1.52:-2.45,3.91,z-5.54);
+     if(pan)follow='gliders';
+   }
+ }
  if(point)rig.position.copy(point).y=coast?1.46:seated;
  if(mode==='walk'||mode==='trail'){
    began=t;crack=Infinity;
@@ -302,7 +314,7 @@ function place(mode,point,publish=true){
  angle=Math.atan2(rig.position.x-target.x,rig.position.z-target.z);
  radius=Math.hypot(rig.position.x-target.x,rig.position.z-target.z);
  aim();
- if(mode==='jeep'){rig.rotation.y=jeepYaw(i);pitch-=.044}
+ if(mode==='jeep'&&i!==17){rig.rotation.y=jeepYaw(i);pitch-=.044}
  if(mode==='trail'||mode==='walk'){
    rig.rotation.y=root.rotation.y;pitch=mode==='trail'?.042:.108;
  }
@@ -871,7 +883,27 @@ renderer.setAnimationLoop(()=>{
  }
  // A stationary tripod pans after the lead youngster. Rebase the orbit
  // as it moves so the first manual drag takes over without snapping.
- if(follow&&view==='baby'&&!coast&&!xr()&&!busy){
+ if(follow==='gliders'&&!xr()&&!busy){
+   // Keep the seat fixed. In Baby view watch the second launch. Otherwise
+   // leave both gliders in frame, until the visitor takes over by dragging.
+   const chick=loaded[i].lead;
+   const focus=chick.getObjectByName('Skull').getWorldPosition(V());
+   const body=chick.getWorldPosition(V());
+   let altitude=body.y;
+   if(view==='jeep'){
+     const adult=loaded[i].root.getObjectByName('Glider adult');
+     altitude=Math.max(altitude,adult.getWorldPosition(body).y);
+     const head=adult.getObjectByName('Skull').getWorldPosition(V());
+     focus.lerp(head,.59);
+     // Leave room for the long tail as the nearer animal banks.
+     focus.x+=.24*(body.x-head.x);
+   }
+   focus.y+=(view==='jeep'?.73:.32)*smooth(altitude,3.48,3.97)-.14;
+   target.lerp(focus,1-Math.exp(-dt*9.6));
+   angle=Math.atan2(rig.position.x-target.x,rig.position.z-target.z);
+   radius=Math.hypot(rig.position.x-target.x,rig.position.z-target.z);
+   aim();camera.rotation.x=pitch;
+ }else if(follow&&view==='baby'&&!coast&&!xr()&&!busy){
    const lead=loaded[i].lead;
    if(lead){
      const focus=lead.getWorldPosition(V());
