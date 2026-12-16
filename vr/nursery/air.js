@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {slot,stopZ,inletZ} from './route.js?v=tidal1';
 import {dragonfly} from './darner.js';
 import {V,texture,halo,rand} from '../cretaceous/field.js';
 
@@ -31,10 +32,18 @@ export function air(scene,time){
  const beam=new T.CylinderGeometry(.22,1,16,14,1,true);
  const axis=V(-11,14,6).normalize();
  for(let k=0;k<18;k++){
-   const z=-26*k;
+   const z=stopZ(k);
    for(let j=0;j<10;j++){
+     if(k<2||k===4||k===5||k===11&&j%3!==0)continue;
      const m=new T.Mesh(beam,sunbeam),w=rand(.27,1.21);
      m.position.set(2+j*1.59,0,z-6-5*Math.sin(j*3.69+k));if(j<3)m.position.set(5.3+j*.87,0,z-4.85-(k%5)*1.6);
+     // Put shafts beyond the two tallest silhouettes. At the Jeep
+     // these clearings open to the sky, with shade near the far bank.
+     if(k===slot(7)||k===slot(14)){
+       m.position.x-=9;
+     }else if(k===slot(11)||k===slot(15)){
+       m.position.z-=13;
+     }
      m.position.addScaledVector(axis,7.1);
      m.quaternion.setFromUnitVectors(V(0,1,0),axis);m.scale.set(w,1,w);
      scene.add(m);shafts.push(m);
@@ -60,6 +69,7 @@ export function air(scene,time){
      f.m.position.x=f.x+2.4*Math.sin(t*.117+i);
      f.m.material.opacity=.26*T.MathUtils.smoothstep(d,9,17);f.m.visible=d<48;
    }
+   pollen.visible=Math.abs(z-inletZ)>10;
    pollen.position.set(1.2*Math.sin(t*.27),.23*Math.sin(t*.86),z+1.4*Math.cos(t*.32));
    for(const [i,fly] of flies.entries()){
      const a=t*(.67+i*.14)+i*2.1,base=-26*Math.round((-z-4)/26);

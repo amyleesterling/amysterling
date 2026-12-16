@@ -1,0 +1,258 @@
+@font-face{font-family:Field;src:url(assets/brand/regular.woff2) format("woff2");font-style:normal;font-weight:650;font-display:swap}
+@font-face{font-family:Zoo;src:url(assets/brand/body.woff2) format("woff2");font-style:normal;font-weight:400 850;font-display:swap}
+#stops{
+ --paper:#fffbef;--pine:#123c34;--text:#43574b;--amber:#ffd780;--line:#17473725;
+ --back:#f6f1e2;--shade:#14382f0a;--flags:#fffdf2;--card:#fffef6;--tint:#fff1bf;
+ --side:clamp(310px,27vw,426px);--bar:clamp(57px,9dvh,82px);--base:clamp(35px,5.6dvh,55px);
+ --width:min(96vw,calc((96dvh - var(--bar) - var(--base)) * 1.5 + var(--side)),2010px);
+ inset:0;margin:auto;padding:0;width:var(--width);max-width:100vw;max-height:100dvh;
+ background:var(--paper);color:var(--pine);border:0;border-radius:19px;
+ box-shadow:0 22px 95px #0008;overflow:hidden;
+ font:500 16px/1.4 Zoo,system-ui,sans-serif;
+}
+#stops[open]{display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:var(--bar) auto}
+#stops::backdrop{background:#011512c4;backdrop-filter:blur(7px)}
+#stops button{transition:background-color .16s,color .16s,border-color .16s,box-shadow .17s;cursor:pointer;color:inherit;font-family:inherit}
+#stops button:focus-visible{outline:3px solid var(--pine);outline-offset:2px;z-index:2}
+#stops svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.map-heading{grid-column:1/-1;display:flex;align-items:center;gap:clamp(13px,1.8vw,32px);padding:0 clamp(12px,1.6vw,29px);border-bottom:1px solid var(--line)}
+.map-heading .park-logo{display:block;height:76%;width:auto}
+#stops h2{margin:0;border-left:1px solid var(--line);padding-left:clamp(13px,1.8vw,32px);font:650 clamp(21px,1.9vw,31px)/1.08 Field,Georgia,serif;letter-spacing:-.04em}
+#stops .leave-map{width:41px;min-height:41px;padding:0;display:grid;place-content:center;flex:none;background:transparent;border:1px solid var(--line)}
+#stops .leave-map:hover{background:var(--back)}
+.paper-switch{display:flex;align-items:center;background:var(--back);gap:2px;padding:4px;border-radius:50px;margin-left:auto}
+#stops .paper-switch button{display:flex;align-items:center;justify-content:center;border:0;font-size:14px;min-height:36px;gap:6px;padding:0 14px;background:transparent;color:var(--text);font-weight:680}
+#stops .paper-switch svg{width:17px;height:17px}
+#stops .paper-switch button:hover{background:var(--shade)}
+#stops .paper-switch [aria-pressed=true]{color:var(--paper);background:var(--pine)}
+.park-drawing{position:relative;background:var(--back);min-width:0}
+.park-sheet{position:relative;width:100%;aspect-ratio:3/2;container-type:inline-size}
+.park-sheet canvas{width:100%;height:100%;display:block}
+.park-areas{position:absolute;inset:0}
+#stops .park-zone{
+ position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;
+ background:var(--flags);border:2px solid transparent;padding:.32em .83em .32em .35em;
+ touch-action:manipulation;gap:.45em;min-height:34px;
+ color:var(--pine);font:650 clamp(13px,1.67cqw,26px)/1.1 Field,Georgia,serif;
+ box-shadow:0 2px 2px #261c0430,0 4px 15px #122e2652;
+ letter-spacing:-.02em;white-space:nowrap;
+}
+#stops .park-zone::before{content:"";position:absolute;inset:-8px -6px}
+#stops .park-zone[aria-pressed=true]{
+ background:var(--biome);border-color:#fffff5;color:#fff;
+ box-shadow:0 2px 4px #16352966,0 0 0 5px #ffffef63,0 5px 15px #122e2645;
+}
+#stops .park-zone:focus-visible{outline:3px solid #123c34;outline-offset:2px;box-shadow:0 0 0 7px #ffffefcf}
+#stops .short-tour{font:740 clamp(11px,1.3cqw,19px)/1.15 Zoo,system-ui;letter-spacing:0}
+#stops .biome{background:var(--biome);color:white;display:grid;place-items:center;width:1.65em;height:1.65em;border-radius:50%;flex:none}
+#stops .biome svg{width:68%;height:68%;stroke-width:2.1}
+#stops .park-zone[aria-pressed=true] .biome{background:#fffaf0;color:var(--biome)}
+.map-key{height:var(--base);display:flex;align-items:center;gap:22px;color:var(--text);font-size:14px;padding:0 22px}
+.map-key span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.map-key .here{font-weight:700}
+#stops .here svg{width:24px;height:24px;fill:var(--amber);stroke:#103531;stroke-width:1.6}
+.map-key i{width:28px;height:3px;border-top:3px dashed currentColor}
+.map-key .instruction{margin-left:auto}
+.map-panel{display:flex;flex-direction:column;position:relative;contain:size;min-height:0;box-shadow:-6px 0 18px #1a240e10}
+.zoo-details{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-color:#b6cfb666 transparent;scrollbar-width:thin;padding:0 clamp(16px,1.65vw,31px) 13px}
+.zone-name{padding:clamp(19px,3.3vh,42px) 0 14px}
+.map-label,.headcount{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:820;letter-spacing:.1em;text-transform:uppercase}
+#stops .map-label .biome{width:30px;height:30px}
+.map-label{color:var(--biome)}
+#stops h3{font:650 clamp(28px,2.65vw,42px)/1.05 Field,Georgia,serif;letter-spacing:-.04em;color:var(--pine);margin:11px 0 0}
+#stops .zone-name p{font:500 clamp(14px,1.06vw,17px)/1.45 Zoo,system-ui;margin:10px 0 8px;color:var(--text)}
+.headcount{font-size:11px;margin-bottom:10px}
+.headcount::after{content:"";flex:1;height:1px;background:var(--line)}
+.residents{display:grid;gap:8px}
+#stops .roster{display:flex;align-items:center;gap:12px;width:100%;text-align:left;overflow:hidden;
+ padding:12px 10px 12px 6px;border:1px solid var(--line);background:var(--card);
+ color:var(--pine);border-radius:12px;white-space:normal;min-height:78px}
+#stops .roster[aria-current]{background:var(--tint)}
+#stops .plate{display:block;flex:none;width:32%;aspect-ratio:624/314;
+ background:url(assets/animals.webp) no-repeat;
+ background-size:300% 600%;background-position:calc(var(--column)*50%) calc(var(--row)*20%);
+ filter:drop-shadow(0 3px 1px #412d172d)}
+#stops .plate.flyer{background:url(assets/brand/quetzal.webp) center/contain no-repeat}
+#stops .plate.giant{background-image:url(assets/titans.webp);background-size:300% 100%}
+#stops .roster em{display:block;font:650 clamp(12px,.91vw,14px)/1.15 Zoo,system-ui;color:var(--text);margin-top:4px}
+#stops .roster b{font:650 clamp(16px,1.2vw,19px)/1.14 Zoo,system-ui;letter-spacing:-.031em;overflow-wrap:anywhere}
+#stops .roster svg{margin-left:auto;width:18px}
+#stops button.roster:is(:hover,:focus-visible){border-color:var(--biome);background:var(--tint)}
+#stops .side-trip{background:var(--pine);color:var(--paper);display:flex;align-items:center;justify-content:space-between;font-weight:700;margin-top:5px}
+#stops .side-trip:hover{background:var(--amber);color:#103531}
+.biome-index{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding:18px 24px}
+#stops .index-icon{border:0;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--biome) 13%,#fffff2);min-height:44px;box-shadow:inset 0 -4px var(--biome);padding:3px 1px 5px}
+#stops .index-icon:is([aria-pressed=true],:hover){box-shadow:0 0 0 2px var(--biome),inset 0 -4px var(--biome);background:#fffce6}
+#stops .index-icon .plate{width:94%;max-width:70px}
+@media(prefers-reduced-motion:no-preference){
+ #stops .roster .plate{animation:arrive .24s ease-out}
+ @keyframes arrive{from{opacity:.2;transform:translateX(7px)}}
+}
+#stops[data-paint="model"]{--back:#e4f4ef;--paper:#f9fffc;--tint:#daf5e5;--pine:#0b4847;--flags:#fff}
+#stops[data-paint="model"] .park-zone{border-radius:9px;font-family:Zoo,system-ui;font-weight:800}
+#stops[data-paint="model"] .park-zone::after{content:"";position:absolute;top:100%;width:.9em;height:.9em;background:inherit;
+ transform:translateY(-40%) rotate(45deg);border-right:inherit;border-bottom:inherit;border-top:0;border-left:0;pointer-events:none}
+#stops[data-paint="night"]{--paper:#092337;--back:#001a2a;--pine:#ffefc8;--text:#c9e6e2;--line:#9fcac33a;--shade:#ffffeb16;--flags:#072537f5;--card:#173e4c;--tint:#255566}
+#stops[data-paint="night"] .map-label{color:#f6e19d}
+#stops[data-paint="night"] .park-zone{border:1.5px solid #ffe8a9c2;letter-spacing:0}
+#stops[data-paint="night"] .park-zone[aria-pressed=true]{background:#fff1c6;color:#0b2834}
+#stops[data-paint="night"] .park-zone[aria-pressed=true] .biome{background:var(--biome);color:#fff}
+#stops[data-paint="night"] .roster .plate{filter:drop-shadow(0 2px 5px #fff3ac47)}
+#stops[data-paint="night"] .index-icon[aria-pressed=true]{outline:2px solid var(--pine);outline-offset:2px}
+@media(max-width:1230px),(max-height:790px){
+ #stops{--side:clamp(281px,27vw,339px);--width:min(98vw,calc((98dvh - var(--bar) - var(--base)) * 1.5 + var(--side)))}
+ #stops .roster{padding:8px 7px;gap:6px;min-height:65px}
+ #stops .roster b{font-size:15px}
+ .zoo-details{padding:0 15px 12px}
+ .zone-name{padding:15px 0 6px}
+ #stops h3{font-size:28px}
+ .biome-index{padding:11px 14px;gap:6px}
+ .map-key{font-size:12px;padding-inline:13px;gap:12px}
+ .map-heading .park-logo{height:73%}
+}
+@media(max-width:1050px),(max-height:677px){
+ #stops{--side:clamp(252px,29vw,288px);--bar:53px;--base:32px;--width:min(99vw,calc((99dvh - var(--bar) - var(--base)) * 1.5 + var(--side)))}
+ #stops .paper-switch button{font-size:12px;padding-inline:10px;min-height:33px}
+ .map-key .instruction{display:none}
+ #stops .roster{min-height:53px;padding:6px 5px}
+ #stops .roster b{font-size:14.5px}
+ #stops .plate{width:27%}
+ #stops .roster em{font-size:11px}
+ #stops .zone-name p{font-size:13px;margin:6px 0;line-height:1.35}
+ #stops .map-label,.headcount{font-size:10.5px}
+ #stops .map-label .biome{height:22px;width:22px}
+ #stops h3{font-size:24px;margin-top:7px}
+ .zoo-details{padding:0 12px 10px}
+ .zone-name{padding-top:12px}
+ .headcount{margin-bottom:6px}
+ .biome-index{padding:8px 12px;gap:6px}
+ #stops .index-icon{min-height:31px}
+}
+@media(max-width:840px),(max-height:520px){
+ #stops .paper-switch button span,.biome-index{display:none}
+ #stops .paper-switch button{min-height:35px;width:40px}
+ #stops{--side:clamp(227px,31vw,260px);border-radius:11px}
+ .residents{gap:5px}
+ #stops .roster svg{width:14px}
+ #stops .roster b{font-size:14px}
+ #stops .roster{padding-inline:3px}
+ #stops .map-label{font-size:9.5px}
+ #stops .leave-map{width:36px;min-height:36px}
+ .map-key{font-size:11px}
+}
+@container(max-width:670px){
+ #stops .park-zone{font-size:clamp(11px,2.1cqw,14px);max-width:30%;min-height:28px;padding:.24em .56em .24em .27em;gap:.32em;line-height:1.03;white-space:normal;text-wrap:balance;border-width:1px}
+ #stops .park-zone[data-key=valley]{left:16%!important}
+ #stops .park-zone[data-key=submarine]{left:16%!important}
+ #stops .park-zone[data-key=garden]{max-width:35%;top:30%!important}
+ #stops .short-tour{font-size:clamp(10px,1.7cqw,12px)}
+}
+@container(max-width:470px){
+ #stops .park-zone{width:28%;min-height:30px;font-size:clamp(10px,2.95cqw,13px);border-radius:9px}
+ #stops .park-zone[aria-pressed=true]{box-shadow:0 0 0 2px #ffffeec2,0 3px 4px #15311344}
+ #stops .park-zone .biome{width:1.52em;height:1.52em}
+ #stops .park-zone[data-key=garden]{width:31%;font-size:clamp(9.8px,2.63cqw,11px)}
+ #stops .park-zone::before{inset:-2px}
+ #stops .park-zone[data-key=valley]{top:49%!important}
+ #stops .short-tour{font-size:10.5px;min-height:26px}
+}
+@media(max-height:430px) and (orientation:landscape){
+ #stops{--bar:46px;--base:26px}
+ .zone-name{padding:9px 0 3px}
+ #stops .zone-name p{font-size:12px}
+ #stops h3{font-size:21px}
+ #stops .roster{min-height:46px}
+ #stops .roster b{font-size:13.5px}
+ #stops .roster em{font-size:10.5px;margin-top:1px}
+}
+@media(max-width:930px) and (max-aspect-ratio:6/5),(max-width:650px) and (min-height:440px){
+ #stops{--width:min(100vw,88dvh);--bar:56px;--base:32px;max-height:99dvh;overflow:auto}
+ #stops[open]{display:flex;flex-direction:column}
+ .map-heading{position:sticky;top:0;z-index:3;flex:none;background:var(--paper);height:var(--bar);padding-inline:12px;gap:8px}
+ #stops h2{font-size:19px}
+ .park-drawing{flex:none}
+ .map-panel{contain:none;min-height:auto}
+ .zoo-details{overflow:visible;padding:0 clamp(12px,4vw,27px) 14px}
+ #stops .roster{min-height:55px;padding:5px 10px;gap:13px}
+ #stops .roster b{font-size:16.5px}
+ #stops .roster svg{width:19px}
+ #stops .roster em{font-size:12px}
+ #stops .roster .plate{width:min(27%,105px)}
+ #stops .zone-name p{font-size:14px;margin:6px 0 5px}
+ #stops h3{font-size:27px;margin-top:4px}
+ #stops .map-label{font-size:10px}
+ .zone-name{padding-top:13px}
+ .map-key{justify-content:space-between;font-size:12px}
+ .biome-index{display:none}
+}
+@media(max-width:580px){
+ #stops h2{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(100%);padding:0}
+ .map-heading .park-logo{height:auto;width:min(46vw,179px)}
+ #stops .paper-switch button{min-height:34px;width:35px}
+}
+@media(max-width:379px){
+ .map-heading{padding:0 7px;gap:5px}
+ #stops .paper-switch button{min-height:32px;width:32px}
+ #stops .roster{min-height:49px;gap:8px}
+ #stops .zone-name p{font-size:13px}
+ #stops .roster b{font-size:15px}
+ #stops .side-trip{min-height:40px;margin:0}
+}
+
+#stops{--base:clamp(45px,6dvh,60px)}
+.map-key .instruction{margin-left:auto;font-size:13px}
+.map-switch{display:flex;margin-left:auto;border-radius:25px;background:var(--shade);padding:3px}
+#stops .map-switch button{padding:0 13px;min-height:31px;border:0;border-radius:25px;font:700 13px/1 Zoo,system-ui;background:transparent}
+#stops .map-switch [aria-pressed=true]{color:var(--paper);background:var(--pine)}
+.park-animals{position:absolute;inset:0}
+.park-areas{pointer-events:none}
+.park-areas button{pointer-events:auto}
+#stops[data-markers=labels] .park-animals{display:none}
+#stops .park-animal{
+ position:absolute;display:grid;place-items:center;touch-action:manipulation;
+ min-height:max(34px,8.1cqw);padding:0;background:transparent;border:none;border-radius:26%;
+ transform:translate(-50%,-50%);overflow:visible;
+}
+#stops .park-animal .plate{
+ width:103%;pointer-events:none;transform-origin:center;transition:transform .18s;
+ filter:drop-shadow(0 1px 1px #fffadd) drop-shadow(0 -1px .75px #fffdf5) drop-shadow(0 3px 2px #271d0aa6);
+}
+#stops .park-animal.lit .plate{
+ filter:drop-shadow(0 1.4px 1px #fff) drop-shadow(0 -1.4px .75px #fff) drop-shadow(0 4px 3px #42200da6) drop-shadow(0 0 6px #fff7cb);
+}
+#stops .park-animal:is(:hover,:focus-visible){z-index:2}
+#stops .park-animal:is(:hover,:focus-visible) .plate{transform:scale(1.19) translateY(-4%);filter:drop-shadow(0 2px 1px #fff) drop-shadow(0 -2px 1px #fff) drop-shadow(0 5px 6px #142c23)}
+#stops[data-markers=animals] .park-zone{font-size:clamp(13px,1.57cqw,24px);min-height:26px;padding-block:.25em}
+#stops[data-markers=animals] .park-zone::before{inset:-1px -4px}
+#stops[data-markers=animals] .park-zone:is([data-key=prairie],[data-key=canyon],[data-key=coast]){top:5.7%!important}
+#stops[data-markers=animals] .park-zone:is([data-key=bluffs],[data-key=lagoon],[data-key=valley]){top:33%!important}
+#stops[data-markers=animals] .park-zone[data-key=valley]{left:15%!important}
+#stops[data-markers=animals] .park-zone:is([data-key=delta],[data-key=grove],[data-key=meadow]){top:64.7%!important}
+#stops[data-markers=animals] .park-zone[data-key=garden]{top:27.7%!important;left:32%!important}
+#stops[data-markers=animals] .short-tour{font:700 clamp(10px,1.12cqw,18px)/1.1 Zoo,system-ui;letter-spacing:0}
+@container(max-width:710px){
+ #stops[data-markers=animals] .park-zone{font-size:clamp(11px,2.2cqw,15px);height:clamp(21px,5.15cqw,31px);min-height:0;padding:2px 7px;max-width:32.5%;width:auto;white-space:nowrap}
+ #stops[data-markers=animals] .park-zone .biome{display:none}
+ #stops[data-markers=animals] .park-zone[data-key=garden]{top:26.9%!important;font:700 clamp(10px,1.8cqw,13px)/1 Zoo,system-ui}
+ #stops[data-markers=animals] .park-zone[data-key=valley]{left:16.8%!important}
+ #stops[data-markers=animals] .park-zone:is([data-key=bluffs],[data-key=lagoon],[data-key=valley]){top:34.7%!important}
+ #stops[data-markers=animals] .park-animal[data-region=bluffs],#stops[data-markers=animals] .park-animal[data-region=lagoon]{translate:0 1.8cqw}
+}
+@container(max-width:455px){
+ #stops[data-markers=animals] .park-zone{font-size:clamp(9.8px,2.87cqw,13px);padding-inline:4px;letter-spacing:-.025em}
+ #stops[data-markers=animals] .park-zone[data-key=garden]{font-size:clamp(8.7px,2.43cqw,11px)}
+}
+@media(max-width:1220px),(max-height:730px){.map-key .instruction{display:none}}
+@media(max-width:900px),(max-height:600px){
+ #stops{--base:41px}
+ #stops .map-switch button{padding-inline:11px;font-size:12px;min-height:29px}
+ #stops .map-key{gap:9px;padding-inline:8px}
+ #stops .map-key span{gap:4px}
+ #stops .map-key i{width:17px}
+}
+@media(max-width:389px){
+ #stops .map-key{font-size:11px}
+ #stops .map-switch button{padding-inline:7px;font-size:11.5px}
+ #stops .map-key span:first-child{display:none}
+}
+#stops .park-animal:is([data-species="3"],[data-species="8"],[data-species="18"],[data-species="17"]) .plate{scale:-1 1}

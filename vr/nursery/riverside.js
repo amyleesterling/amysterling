@@ -1,16 +1,16 @@
 import * as T from 'three';
 import {V,smooth} from '../cretaceous/field.js';
-import {bank,floor,waterline} from './riverbed.js?v=pads1';
-import {course,passage,footwork,turnAngle} from './footwork.js?v=pads1';
-import {pace} from './trails.js?v=pads1';
-import {roadZ} from './route.js';
+import {bank,floor,waterline} from './riverbed.js?v=tidal1';
+import {course,passage,footwork,turnAngle} from './footwork.js?v=herd1';
+import {pace} from './trails.js?v=herd1';
+import {roadZ} from './route.js?v=tidal1';
 
 const {sin,cos,atan2,min,max}=Math;
 const clamp=T.MathUtils.clamp;
 
 // A detour uses the very same youngster as the clearing. Restore the
 // mixer's last pose before it runs again, including on replay and exit.
-function remember(nodes){
+export function remember(nodes){
  // Preserve yaw beyond a quarter turn. A quaternion round trip may
  // express the same facing as a half-roll plus a reversed Euler yaw.
  const poses=nodes.map(n=>[n,n.position.clone(),n.isBone?n.quaternion.clone():n.rotation.clone(),n.visible]);
@@ -82,13 +82,13 @@ function walker(root,actor,end,eye,adult=false){
 
 export function riverside(scene,i,cast){
  const {root}=scene;
- const lead=scene.riverGuest??cast[1];
+ const lead=cast[1];
  const height=lead.scale.y*lead.children[0].scale.y*root.scale.y;
  const z=roadZ(i)-6.25,x=bank(z)+.035;
  const distance=1.07+1.79*height;
  const eye=V(x+.53*distance,clamp(height*.71,.57,1.46),z+.85*distance);
  const target=V(x,height*.55+waterline,z);
- const walkers=[walker(root,lead,V(x,0,z),eye)];
+ const walkers=i===17?[]:[walker(root,lead,V(x,0,z),eye)];
  if(i===0)walkers.push(walker(root,cast[0],V(bank(z-1.97)-.5,0,z-1.97),eye,true));
  let start=null;
  return {
@@ -101,11 +101,18 @@ export function riverside(scene,i,cast){
      if(start==null)return;
      for(const a of walkers)a.move(t-start);
      if(i===17){
-       // The glider passes over a much smaller, grounded contemporary.
-       const a=t-start;
-       const v=cast[1];
-       v.position.copy(root.worldToLocal(V(x+1.35*sin(a*.82),1.28+.46*cos(1.64*a),z-1.5+.54*cos(.82*a))));
-       v.rotation.y=atan2(1.35*cos(.82*a),-.54*sin(.82*a))-root.rotation.y;
+       // Approach over the bank, flare, then settle. The glider has
+       // winged hind limbs rather than the terrestrial walking rig.
+       const a=t-start,forward=smooth(a,0,3.1),remaining=1-forward;
+       const height=smooth(a,0,3.19);
+       const dx=.53,dz=.85,side=.49*sin(forward*2*Math.PI)*remaining;
+       const endX=x-.43,endZ=z+.2;
+       const ground=floor(endX,endZ);
+       lead.position.copy(root.worldToLocal(V(endX-3.97*dx*remaining+dz*side,
+         ground+1.46*(1-height),endZ-3.97*dz*remaining-dx*side)));
+       lead.rotation.set(.18*remaining-.22*(smooth(a,2.07,2.72)-smooth(a,2.72,3.17)),
+         atan2(dx,dz)-root.rotation.y+.43*remaining*cos(forward*2*Math.PI),
+         -.23*remaining*sin(forward*2*Math.PI),'YXZ');
      }
    }
  };

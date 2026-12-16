@@ -6,18 +6,18 @@ import {clone} from './SkeletonUtils.js'
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const models=new Map(),pending=new Map(),lods=new WeakMap()
 const residents=['lady','official','captain']
-const market=['lady','official','baker','porter','sailor','captain','steward','bread','fruit','figs','wheat','nilotic','onions','catch','coffer','urn']
-const voyage=[...residents,'guard','guardred','lotuslady','porter','sailor','baker','steward','bread','figs','wheat','nilotic','lion','urn','fruit','onions']
+const market=['grainseller','dockworker','lady','official','baker','porter','sailor','captain','steward','bread','fruit','figs','wheat','nilotic','onions','catch','coffer','urn']
+const voyage=['dockworker',...residents,'guard','guardred','lotuslady','porter','sailor','baker','steward','bread','figs','wheat','nilotic','lion','urn','fruit','onions']
 const bakers=['baker','lady','sailor','porter','official','fruit','wheat','bread','nilotic']
-const shore=['sailor','captain','wheat','nilotic','fruit','figs','bread','onions']
-const royal=['menkaure','throne','queen','lotuslady','steward','guard','guardred','bearer','plume','falcon','coffer','cat','urn','lion','lotus','shelves']
+const shore=['flutist','sailor','captain','wheat','nilotic','fruit','figs','bread','onions']
+const royal=['harpist','flutist','menkaure','throne','queen','lotuslady','steward','guard','guardred','bearer','plume','falcon','coffer','cat','urn','lion','lotus','shelves']
 
 // Prefer the smaller textures on phones and standalone headsets. Animation
 // and geometry are identical, so switching the texture budget cannot alter a pose.
 const quality=new URLSearchParams(location.search).get('quality')
 export const compact=quality==='light'||quality!=='full'&&(matchMedia('(any-pointer: coarse)').matches||navigator.maxTouchPoints>0||navigator.deviceMemory<=4)
 const lightAssets=new Set([...market,...royal,...voyage,...shore,...bakers])
-const compactSheets=new Set('sky bark clouds leaves materials palm-n procession meadow path block tile meadow-n path-n tile-n block-n ashlar-Diffuse ashlar-Rough ashlar-nor_gl limestone blocks'.split(' '))
+const compactSheets=new Set('aswan sky bark clouds leaves materials palm-n procession meadow path block tile meadow-n path-n tile-n block-n ashlar-Diffuse ashlar-Rough ashlar-nor_gl limestone blocks'.split(' '))
 export function surfaceURL(url){
  if(!compact)return url
  const name=url.replace('estate/','').replace(/\.(jpg|webp)$/,'')
@@ -32,7 +32,7 @@ function decode(model){
   if(!o.isMesh)return
   o.castShadow=o.receiveShadow=true
   o.userData.sharedAsset=true
-  o.material.map.anisotropy=4
+  if(o.material.map)o.material.map.anisotropy=4
   o.material.normalScale?.setScalar(.67)
   o.material.envMapIntensity=o.isSkinnedMesh?1.48:1.82
   const {lodIndex,lodCount}=o.userData
@@ -101,13 +101,13 @@ export function shelfCopy(name){
  return holder
 }
 export async function prepareModels(stop){
- const names=({4:['lady','porter','official','sailor','bread','captain'],5:[...residents,...royal],6:[...residents,...royal],7:shore,8:market,9:bakers,10:['bread'],12:voyage})[stop]??[]
+ const names=({3:['coffer','jackal','urn','blooms'],4:['horizon','lady','porter','official','sailor','bread','captain'],5:[...residents,...royal],6:[...residents,...royal],7:shore,8:market,9:bakers,10:['bread'],12:voyage})[stop]??[]
  active=new Set(names);recent=[]
  const jobs=names.filter(n=>!models.has(n))
  if(jobs.length){
   const veil=document.getElementById('veil')
   const label=document.createElement('div'),text=document.createElement('span'),bar=document.createElement('progress')
-  label.className='preparing';text.textContent=({4:'Visiting the Sphinx…',7:'On the riverbank…',8:'Opening the market…',9:'Visiting the baker…',10:'Returning to Maker Station…',12:'Getting the boats ready…'})[stop]??'Opening the royal court…'
+  label.className='preparing';text.textContent=({3:'Lighting the chamber…',4:'Visiting the Sphinx…',7:'On the riverbank…',8:'Opening the market…',9:'Visiting the baker…',10:'Returning to Maker Station…',12:'Getting the boats ready…'})[stop]??'Opening the royal court…'
   bar.max=jobs.length;bar.value=0
   label.append(text,bar)
   veil.replaceChildren(label)

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore the Baby Dinosaur Zoo map. Choose a habitat, meet its residents and ride the Jeep through the park.">
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/brand/touch.png">
+<title>Zoo map · Baby Dinosaur Zoo</title>
+<link rel="stylesheet" href="ride.css?v=herb1">
+<link rel="stylesheet" href="atlas.css?v=hatch2">
+
+<style>
+ body{min-height:100dvh;background:radial-gradient(ellipse at 53% 33%,#497057,#0d2a28)}
+ #stops::backdrop{background:transparent}
+</style>
+<body>
+<noscript><a style="color:ivory" href="guide.html">Illustrated field guide</a></noscript>
+<dialog id="stops"></dialog>
+<script type="module">
+ import {atlas} from './atlas.js?v=deep1';
+ import {stops} from './directory.js?v=tidal1';
+ import {outings,enabled} from './outings.js?v=horizon1';
+ import {href} from './links.js?v=meadow1';
+ const dialog=document.querySelector('dialog');
+ const query=new URLSearchParams(location.search);
+ let active=true;
+ function visit(suffix){
+   active=false;
+   location.assign('./'+suffix);
+ }
+ const open=atlas(dialog,stops,id=>visit(href(id)),{
+   standalone:true,items:enabled,
+   go:(key,chapter)=>visit(href(outings[key].home)+'&view='+key+(chapter?'&scene='+encodeURIComponent(chapter):''))
+ });
+ dialog.addEventListener('close',()=>{if(active)visit('')});
+ window.addEventListener('pageshow',()=>{active=true;if(!dialog.open)open(5,null,query.get('area'))});
+</script>
+</body></html>

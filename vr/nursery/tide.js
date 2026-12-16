@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {smooth,V} from '../cretaceous/field.js';
-import {footwork,course,passage} from './footwork.js?v=shore2';
-import {steps} from './steps.js';
-import {pace} from './trails.js?v=pads1';
-import {strand} from './coastground.js';
+import {footwork,course,passage} from './footwork.js?v=herd1';
+import {steps} from './steps.js?v=herd1';
+import {pace} from './trails.js?v=herd1';
+import {strand} from './coastground.js?v=roar1';
 
 const path=new T.CatmullRomCurve3([
  V(.48,0,-1.46),V(-2.35,0,-1.46),V(-4.2,0,-3.7),V(-4.7,0,-7.6),
@@ -13,7 +13,7 @@ const path=new T.CatmullRomCurve3([
 const pulse=(u,a,b,c,d)=>smooth(u,a,b)-smooth(u,c,d);
 const {sin,atan2}=Math;
 export const chapters={call:0,rest:4.5,swim:19,visit:31.8};
-export function tide(mom,speak){
+export function tide(mom){
  const {root,skin,shade,tail,tip}=mom;
  const skull=skin.getObjectByName('Skull');
  const sound={head:V(),body:V(),chick:V(),pepper:V(),time:0};
@@ -67,7 +67,6 @@ export function tide(mom,speak){
    tail.rotation.y+=.24*swim*sin(phase*2*Math.PI);
    tip.rotation.y+=.33*swim*sin(phase*2*Math.PI-1.24);
    shade.visible=bed<.12;shade.material.opacity=.57+rest*.28;
-   speak(call);
    sound.time=clock;sound.wet=wet;sound.phase=phase;
    skull.getWorldPosition(sound.head);root.getWorldPosition(sound.body);
    return {pos,dir,wet,swim,rest};

@@ -1,6 +1,15 @@
+import {footsteps,musicBox} from './garden-sound.js?v=duet23';
+import {narrator} from './narrator.js?v=duet23';
+import {score} from './procession-music.js?v=lily18';
 // One listener, a softly filtered water loop, and short-lived positional voices.
 export function chimes() {
- let ctx,out,water,stream,enabled=true;
+ let clop,box,noise,duet;
+ let ctx,out,water,stream,shoreline,music,voice,enabled=true,aloud=false,interrupted=false,caption='';
+ function speak(){
+   if(!ctx)return;
+   if(!voice&&aloud)voice=narrator(ctx,out);
+   voice?.say(enabled&&aloud&&!interrupted?caption:'');
+ }
  function source(pos){
    const p=ctx.createPanner();
    p.panningModel='equalpower';p.refDistance=3;p.rolloffFactor=.7;
@@ -9,14 +18,18 @@ export function chimes() {
  function unlock(){
    if(!enabled||!window.AudioContext)return;
    if(!ctx){
-     ctx=new AudioContext();out=ctx.createGain();out.gain.value=.36;out.connect(ctx.destination);
+     ctx=new AudioContext();out=ctx.createGain();out.gain.value=interrupted?0:.36;out.connect(ctx.destination);
      const b=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=b.getChannelData(0);
      for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+     noise=b;
+     if(ctx.createStereoPanner)music=score(ctx,out,b);
      const n=ctx.createBufferSource(),f=ctx.createBiquadFilter();
      water=ctx.createGain();water.gain.value=0;stream=f;f.frequency.value=900;
-     n.buffer=b;n.loop=true;n.connect(f).connect(water).connect(source({x:-4,y:1,z:-9}));n.start();
+     shoreline=source({x:-4,y:1,z:-9});
+     n.buffer=b;n.loop=true;n.connect(f).connect(water).connect(shoreline);n.start();
    }
    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+   speak();
  }
  function sing(pos,hz,notes=[1,1.5,2],vol=.16){
    if(!enabled||!ctx)return;
@@ -27,6 +40,26 @@ export function chimes() {
      g.gain.exponentialRampToValueAtTime(.0001,t+.87);o.connect(g).connect(p);o.start(t);o.stop(t+.9);
      o.onended=()=>{o.disconnect();g.disconnect();if(i===notes.length-1)p.disconnect()};
    });
+ }
+ // Two high notes from the chicks, a longer whistle, then the family answers.
+ function chirp(pos,call){
+   if(!ctx||!enabled)return;
+   const notes=[
+     [[0,2130,.108],[.11,2560,.106]],
+     [[0,792,.305],[.063,1197,.21]],
+     [[0,935,.19],[.106,1737,.123],[.207,2310,.094]]
+   ][call];
+   for(const [delay,f,length] of notes){
+     const t=ctx.currentTime+delay,p=source(pos),o=ctx.createOscillator(),g=ctx.createGain();
+     o.frequency.setValueAtTime(f*.8,t);
+     o.frequency.exponentialRampToValueAtTime(f*1.44,t+.44*length);
+     o.frequency.exponentialRampToValueAtTime(f*.97,t+length);
+     g.gain.setValueAtTime(.0001,t);
+     g.gain.linearRampToValueAtTime(f>1500?.058:.081,t+length*.21);
+     g.gain.exponentialRampToValueAtTime(.0001,t+length);
+     o.connect(g).connect(p);o.start(t);o.stop(t+length+.005);
+     o.onended=()=>{o.disconnect();g.disconnect();p.disconnect()};
+   }
  }
  function quack(pos){
    if(!ctx||!enabled)return;
@@ -40,12 +73,50 @@ export function chimes() {
  }
  function listen(camera,place){
    if(!ctx||!enabled)return;
+   if(place!=='journey')music?.mute();
    const m=camera.matrixWorld.elements,l=ctx.listener;
    l.setPosition(m[12],m[13],m[14]);l.setOrientation(-m[8],-m[9],-m[10],m[4],m[5],m[6]);
-   const amount=place==='grove'?.45:place==='lagoon'?.3:.08;
-   if(water.gain.value!==amount)water.gain.value=amount;
-   stream.frequency.value=place==='lagoon'?310:1100;
+   const shore=place==='shore',dive=place==='lagoon',time=ctx.currentTime;
+   // Let the wash rise over a broad arc in front of the listener.
+   const swell=.5-.5*Math.cos(time*1.32+.63*Math.sin(time*.41));
+   if(shore)shoreline.setPosition(m[12]+2.7*Math.sin(time*.56),-.18,Math.min(-11,m[14]-1));
+   else if(dive)shoreline.setPosition(m[12]+1,m[13]+1.6,m[14]-2);
+   else shoreline.setPosition(-4,1,-9);
+   const amount=shore?.34+.33*swell:place==='grove'?.45:dive?.22:.08;
+   water.gain.setTargetAtTime(amount,time,.16);
+   stream.frequency.setTargetAtTime(dive?246+43*swell:shore?672+swell*846:1100,time,.27);
  }
- function toggle(){enabled=!enabled;unlock();if(out)out.gain.setTargetAtTime(enabled?.36:0,ctx.currentTime,.02);return enabled}
- return {unlock,sing,quack,listen,toggle};
+ function hoof(i,x,z,y,originZ){
+   if(!enabled||interrupted||!ctx)return;
+   clop??=footsteps(ctx,source,noise,originZ);
+   clop(i,x,z,y);
+ }
+ function lullaby(time,play=false){
+   if(time===undefined){box?.dispose();box=null;return}
+   if(!ctx||!enabled||interrupted)return;
+   box??=musicBox(ctx,out,'assets/garden-lullaby.mp3');
+   box.update(time,play);
+ }
+ function rainbow(time,play=false){
+   if(time===undefined){duet?.dispose();duet=null;return}
+   if(!ctx||!enabled||interrupted)return;
+   duet??=musicBox(ctx,out,'assets/rainbow-duet.mp3');
+   duet.update(time,play);
+ }
+ function volume(){
+   duet?.mute(!enabled||interrupted);
+   box?.mute(!enabled||interrupted);
+   if(out)out.gain.setTargetAtTime(enabled&&!interrupted?.36:0,ctx.currentTime,.02);
+ }
+ function toggle(){enabled=!enabled;unlock();volume();speak();return enabled}
+ function journey(phase,age,cart){
+   if(enabled&&cart)music?.update(phase,age,cart);else music?.mute();
+ }
+ return {unlock,sing,chirp,quack,listen,toggle,journey,hoof,lullaby,rainbow,
+   get enabled(){return enabled},get reading(){return aloud},
+   read(){aloud=!aloud;if(aloud&&!enabled)toggle();else unlock();speak();return aloud},
+   caption(text){caption=text;speak()},
+   quiet(value){if(value===interrupted)return;interrupted=value;volume();speak()},
+   jaw(){return enabled&&aloud&&!interrupted?voice?.jaw()||0:0}
+ };
 }

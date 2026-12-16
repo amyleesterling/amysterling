@@ -1,4 +1,4 @@
-import {course,passage,turnAngle} from './footwork.js?v=pads1';
+import {course,passage,turnAngle} from './footwork.js?v=herd1';
 import * as T from 'three';
 
 const smooth=T.MathUtils.smoothstep;

@@ -170,8 +170,10 @@ function body(parts){
  tube.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(tube.attributes.position.count*3).fill(.91),3))
  parts.push(tube)
 }
-export function carve(){
- const parts=[];head(parts);body(parts)
+export function carve(fallback=false){
+ const parts=[]
+ if(fallback)head(parts)
+ body(parts)
  const geo=mergeGeometries(parts)
  geo.computeBoundingBox()
  return geo

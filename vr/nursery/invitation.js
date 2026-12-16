@@ -1,5 +1,5 @@
-import {course,passage,footwork} from './footwork.js?v=pads1';
-import {pace} from './trails.js?v=pads1';
+import {course,passage,footwork} from './footwork.js?v=herd1';
+import {pace} from './trails.js?v=herd1';
 import {smooth} from '../cretaceous/field.js';
 
 // Start behind the nest, catch the visitor's eye, then take a few steps

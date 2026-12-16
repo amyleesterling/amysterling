@@ -1,7 +1,9 @@
 import {MathUtils} from 'three';
 const {sin,cos,max,abs,exp}=Math;
 export function strand(x,z){
- const depth=max(0,-z-2.65-.28*sin(x));
+ // During a pivot the outside claw reaches z = -3.42. Keep the bank
+ // level under the entire pad, including the shore mesh interpolation.
+ const depth=max(0,-z-3.91-.15*sin(x));
  return -.154*depth-.53*max(0,depth-2);
 }
 // The shell bed and the walking strip are level. Broad ripples give way

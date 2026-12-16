@@ -1,7 +1,8 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="assets/rex.svg">
-<title>Little Giants · A baby dinosaur tour</title>
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/brand/touch.png">
+<title>Field guide · Baby Dinosaur Zoo</title>
 <style>
 *{box-sizing:border-box}body{background:#091b1a;color:#fffce9;margin:0;font:16px/1.45 system-ui}
 main{min-height:100svh;display:flex;align-items:center;justify-content:center;background:linear-gradient(0deg,#132b25,#071310)}
@@ -16,12 +17,64 @@ p{max-width:560px;margin:.4em 0}section{margin-right:auto;text-shadow:0 1px 6px 
 nav{display:flex;gap:8px;white-space:nowrap}details{max-width:500px;font-size:15px}summary{cursor:pointer;color:#ffe2a1}
 @media(max-aspect-ratio:1/1),(max-height:520px){main{display:block}header,footer{position:static;padding:16px 5vw;background:none}footer{align-items:start;flex-direction:column;gap:18px}img{max-height:66svh}button,a{padding:10px 12px}h1{font-size:34px}}
 details a{padding:0;border:none;text-decoration:underline;background:none;color:#ffde94}
+details .compare{font:600 15px system-ui;background:none;border:0;padding:5px 0;text-decoration:underline;color:#ffde94}
+details .compare:hover,details a:hover{background:none;color:#fff}
+#lengths{width:min(94vw,990px);max-width:none;max-height:92dvh;box-sizing:border-box;
+ padding:0 clamp(15px,3vw,36px) 20px;background:#faf8f0;color:#113b37;
+ border:none;border-radius:20px;box-shadow:0 10px 80px #02151393;overscroll-behavior:contain}
+#lengths::backdrop{background:#011612bb}
+#lengths form{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1;
+ background:#faf8f0;padding:12px 0 9px;border-bottom:1px solid #c7d3c8}
+#lengths h2{margin:0;font:normal clamp(23px,4vw,40px)/1 Georgia;letter-spacing:-.04em}
+#lengths form button{width:44px;height:44px;padding:0;font-size:24px;line-height:1;color:#173e37;border:1px solid #a1baad;background:#eaf0e7}
+#lengths form button:hover{background:#d1e6d9}
+#lengths p{max-width:none;font-size:15px;margin-block:12px}
+#profiles{display:grid;grid-template-columns:var(--long) var(--short);align-items:end;gap:18px 5%}
+#profiles article{min-width:0;--span:var(--second)}
+#profiles article:first-child{grid-row:span 2;--span:var(--first)}
+#profiles .ruler{position:relative;width:calc(100% * var(--metres) / var(--span));overflow:hidden;border-bottom:1px solid #4c8e7e;padding-bottom:9px;
+ background:linear-gradient(to right,#36776267 1px,transparent 1px) 0 100%/calc(100% / var(--metres)) 6px repeat-x}
+#profiles .ruler::after{content:"";position:absolute;bottom:0;right:0;height:6px;border-right:1px solid #4c8e7e}
+#profiles img{max-height:none}
+#profiles a{display:flex;align-items:baseline;justify-content:space-between;gap:0 8px;flex-wrap:wrap;
+ color:#113b37;padding:7px 0 4px;border:0;border-radius:0;background:none;font:clamp(18px,2.2vw,24px) Georgia}
+#profiles a:hover,#profiles a:focus-visible{text-decoration:underline}
+#profiles span{font:600 14px system-ui;color:#176852;white-space:nowrap}
+#lengths .credit{border-top:1px solid #c7d3c8;margin:17px 0 0;padding-top:12px;font-size:13px;color:#376253}
+@media(max-width:735px) and (orientation:portrait){
+ #profiles{grid-template-columns:1fr;gap:12px}
+ #profiles article{--span:var(--first)}
+ #lengths p{font-size:14px}
+ #lengths .credit{margin-top:11px}
+}
+@media(max-height:740px) and (max-width:735px) and (orientation:portrait){
+ #lengths{max-height:96dvh;padding-bottom:12px}
+ #lengths form{padding:5px 0}
+ #lengths p{margin-block:8px}
+ #profiles{gap:8px}
+ #profiles a{padding-top:4px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #lengths{max-height:96dvh;padding-bottom:10px}
+ #lengths form{padding:5px 0}
+ #lengths p{font-size:13px;margin:6px 0}
+ #lengths .credit{margin:6px 0 0;padding-top:6px}
+ #profiles{gap:6px 4%;max-width:149dvh;margin-inline:auto}
+ #profiles a{font-size:16px;padding:3px 0 0}
+ #profiles span{font-size:13px}
+}
 </style>
 <main><figure>
-<header><a href="./">← Jeep tour</a><button id="voice" hidden>Listen</button><button id="vr" hidden>Enter VR</button></header>
+<header><img src="assets/brand/reverse.svg?v=hatch2" style="width:min(30vw,207px);height:auto;filter:drop-shadow(0 1px 3px #041815aa)" alt="Baby Dinosaur Zoo"><a href="./">← Jeep tour</a><button id="voice" hidden>Listen</button><button id="vr" hidden>Enter VR</button></header>
 <img alt="Stegosaurus family" src="portraits/stego.webp">
 <footer><section aria-live="polite"><small></small><h1></h1><p></p><details><summary>What do fossils tell us?</summary><div></div></details></section>
 <nav><button id="back">← Back</button><button id="next">Next family →</button></nav></footer>
 </figure></main>
+<dialog id="lengths" aria-labelledby="size-heading">
+<form method="dialog"><h2 id="size-heading">Three giants, one scale</h2><button autofocus aria-label="Close size comparison">×</button></form>
+<p>From snout to tail, Spinosaurus may have been about two metres longer than T. rex.</p>
+<div id="profiles"></div>
+<p class="credit">Each tick marks one metre. Tap a name for the Natural History Museum’s estimate. Sizes in the Jeep tour can vary.</p>
+</dialog>
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
-<script type="module" src="tour.js?v=visor1"></script></html>
+<script type="module" src="tour.js?v=meadow1"></script></html>

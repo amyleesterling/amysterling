@@ -1,101 +1,336 @@
+import {drawPark,mapPick,artwork} from './reserve.js?v=deep1';
 import * as T from 'three';
-import {drawRecord} from './fieldguide.js?v=wing1';
+import {drawRecord} from './fieldguide.js?v=herb1';
 
+// Coordinates shared by the printed labels, the raycaster and the dwell bar.
+// At 1.5 m each action is at least 23 x 17 cm. Even while loading the
+// session control stays fixed in the upper right of the console.
+const W=1440,header=180,row=180,exitX=1200,exitTime=2000;
+const depth=1.5,tilt=.507,top=.265,px=1.5/W;
+const light=0xffe3a1;
+const overlay={transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false};
+const forward=new T.Vector3(0,0,-1);
 export function cockpit(renderer,rig,selectAction,landing,visit){
- function display(w,h,width,x,y,z){
+ const xr=renderer.xr,stand=new T.Group();
+ rig.add(stand);
+ function display(w,h,width){
    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
    const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
-   const plane=new T.Mesh(new T.PlaneGeometry(width,width*h/w),new T.MeshBasicMaterial({
-     map:tex,depthTest:false,depthWrite:false,transparent:true,fog:false,toneMapped:false
-   }));
-   plane.position.set(x,y,z);plane.renderOrder=500;plane.visible=false;rig.add(plane);
+   tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;
+   const plane=new T.Mesh(new T.PlaneGeometry(width,width*h/w),new T.MeshBasicMaterial({...overlay,map:tex}));
+   plane.renderOrder=1010;plane.visible=false;stand.add(plane);
    return {plane,ctx:canvas.getContext('2d'),tex};
  }
- const {plane:panel,ctx,tex}=display(1440,224,1.08,0,-.97,-1.15);
- panel.rotation.x=-.69;
- const card=display(1100,1060,1.04,-.38,-.06,-1.44);
- card.plane.rotation.y=.21;
- card.plane.renderOrder=501;
+ const {plane:panel,ctx,tex}=display(W,header+row*2,W*px);
+ panel.rotation.x=-tilt;
+ const bar=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({...overlay,color:0x83ffea}));
+ bar.renderOrder=1012;bar.visible=false;stand.add(bar);bar.rotation.x=-tilt;
+ const card=display(1100,1060,1.04);
+ card.plane.position.set(-.36,.107,-1.49);card.plane.rotation.y=.21;
  const atlas=new Image();
- let keys=[],hover=-1,last=-Infinity,info=null,rows=1,cols=1;
+ let parkImage;
+ let plan=null,station=-1,origin=-1;
+ function repaint(){
+   if(!plan||station<0)return;
+   drawPark(plan.ctx,parkImage,station,origin);
+   plan.tex.needsUpdate=true;
+ }
+ function showMap(index,here){
+   if(index>=0&&!plan){
+     plan=display(1650,1100,1.56);
+     plan.plane.position.set(0,.11,-1.64);
+     plan.plane.name='Jeep route';
+     parkImage=artwork(repaint);
+   }
+   if(!plan)return;
+   station=index;origin=here;
+   plan.plane.visible=index>=0;
+   card.plane.visible=!!info&&index<0;
+   repaint();
+ }
+ let buttons=[],info=null,H=header,lights='',ending=false,exitFailed=false;
+ let lookStart=null,gripTimer=0,previous=0,active=false;
  function guide(data){
    if(info)dismiss();else updateGuide(data);
  }
  function updateGuide(data){
    if(info?.id===data.id)return;
    info=data;
-   card.plane.visible=!!info;
+   card.plane.visible=!!info&&station<0;
    if(!info)return;
-   if(!atlas.src)atlas.src='assets/profiles.webp';
+   if(!atlas.src)atlas.src='assets/profiles.webp?v=ruler1';
    drawRecord(card.ctx,info,atlas);card.tex.needsUpdate=true;
+   if(info.image&&!info.image.complete)info.image.addEventListener('load',()=>{
+     if(info===data){drawRecord(card.ctx,info,atlas);card.tex.needsUpdate=true}
+   },{once:true});
  }
  atlas.onload=()=>{if(info){drawRecord(card.ctx,info,atlas);card.tex.needsUpdate=true}};
  function dismiss(){info=null;card.plane.visible=false}
- renderer.xr.addEventListener('sessionend',dismiss);
- function draw(){
-   ctx.fillStyle='#0a2722';ctx.fillRect(0,0,1440,224);
-   ctx.textAlign='center';ctx.fillStyle='#ffe0a0';ctx.font='bold 44px sans-serif';
-   ctx.fillText(panel.name,720,57);
-   const w=1440/cols,h=136/rows;
-   keys.forEach(([id,label],i)=>{
-     const x=w*(i%cols),y=83+h*Math.floor(i/cols);
-     const bright=id==='next'||id==='follow';
-     ctx.fillStyle=hover===i?'#fff':bright?'#ffda81':'#23483e';
-     ctx.fillRect(x+5,y,w-10,h-6);
-     ctx.fillStyle=hover===i||bright?'#10231d':'white';
-     ctx.font='bold '+(rows===1?38:32)+'px sans-serif';ctx.fillText(label,x+w*.5,y+h*.56+6,w-19);
+ function slide(mesh,x,y){
+   mesh.position.set(x*px,-depth*Math.sin(tilt)+y*Math.cos(tilt),-depth*Math.cos(tilt)-y*Math.sin(tilt));
+ }
+ function layout(title,list){
+   panel.name=title;
+   const rows=Math.ceil(list.length/6);
+   const cols=Math.ceil(list.length/(rows||1));
+   H=header+row*rows;
+   // The upper edge stays in place when Explore expands or the Jeep moves.
+   panel.scale.y=H/(header+2*row);
+   slide(panel,0,top-H*px/2);
+   buttons=[{key:'exit',x:exitX,y:0,w:W-exitX,h:header}];
+   list.forEach(([key,label],i)=>{
+     const line=Math.floor(i/cols);
+     const w=W/Math.min(cols,list.length-line*cols);
+     buttons.push({key,label,x:w*(i%cols),y:header+line*row,w,h:row});
    });
+   lights='';
+   for(const pad of pads)pad.last=null;
+   draw();
+ }
+ function box(x,y,w,h,r,color){
+   ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=color;ctx.fill();
+ }
+ function draw(){
+   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,ctx.canvas.height);
+   ctx.scale(1,ctx.canvas.height/H);
+   box(0,0,W,H,44,'#062421f7');
+   ctx.textAlign='left';ctx.fillStyle='#fff4d6';ctx.font='bold 49px sans-serif';
+   ctx.fillText(panel.name||'Baby Dinosaurs',38,77,exitX-58);
+   ctx.font='34px sans-serif';ctx.fillStyle='#b4eee6';
+   const hint=exitFailed?'Try the door again or open the headset menu':
+     ending?'Leaving the safari…':lights.includes('|exit|')?'Select the door or look at it for 2 seconds to leave':
+     'Aim the dot and press the trigger or pinch';
+   ctx.fillText(hint,38,134,exitX-60);
+   ctx.textAlign='center';
+   for(const {key,label,x,y,w,h} of buttons){
+     const lit=lights.includes('|'+key+'|'),exit=key==='exit',gold=key==='next'||key==='follow';
+     if(exit){
+       // The outline is deliberately small. Keep the surrounding space
+       // part of its hit area for a shaky controller or a hands-free exit.
+       ctx.save();ctx.translate(x+w/2,y+h/2);
+       ctx.strokeStyle=lit?'#83ffea':'#d3ece5';
+       ctx.lineWidth=lit?9:7;ctx.lineCap='round';ctx.lineJoin='round';
+       ctx.beginPath();
+       ctx.moveTo(2,-19);ctx.lineTo(2,-35);ctx.lineTo(-34,-35);
+       ctx.lineTo(-34,35);ctx.lineTo(2,35);ctx.lineTo(2,19);
+       ctx.moveTo(-11,0);ctx.lineTo(36,0);
+       ctx.moveTo(19,-17);ctx.lineTo(36,0);ctx.lineTo(19,17);
+       ctx.stroke();ctx.restore();
+       continue;
+     }
+     box(x+8,y+8,w-16,h-16,32,lit?'#f5fff8':gold?'#ffdc86':'#24554e');
+     ctx.fillStyle=lit||gold?'#082922':'white';
+     ctx.font='bold 48px sans-serif';ctx.fillText(label,x+w/2,y+h/2+16,w-30);
+   }
    tex.needsUpdate=true;
  }
- const ray=new T.Raycaster(),ctrl=[];
- for(let i=0;i<2;i++){
-   const c=renderer.xr.getController(i),hand=renderer.xr.getHand(i);
-   rig.add(c,hand);
-   const laser=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,0,-1)]),new T.LineBasicMaterial({color:0xffdc80}));
-   c.add(laser);ctrl.push({c,laser});
-   function select(){
-     if(!c.visible||performance.now()-last<320)return;
-     last=performance.now();
-     const hit=aim(c,laser);
-     if(hit.close)return dismiss();
-     if(hit.key)selectAction(hit.key);
-     else if(hit.point)visit(hit.point);
+ async function leave(){
+   const session=xr.getSession();
+   if(!session||ending)return;
+   ending=true;exitFailed=false;draw();
+   try{await session.end()}
+   catch{
+     if(xr.getSession()===session){ending=false;exitFailed=true;lookStart=null;draw()}
    }
-   c.addEventListener('select',select);hand.addEventListener('pinchstart',select);
-   c.addEventListener('squeeze',()=>info?dismiss():selectAction('cycle'));
  }
- function aim(c,laser){
+ const ray=new T.Raycaster(),pads=[],head=new T.Vector3(),orientation=new T.Quaternion(),look=new T.Vector3();
+ // Keep the console stable during a reach. Recenter it on broad turns,
+ // including turning around on the beach. Never tilt it away from a gaze.
+ function position(now){
+   const frame=xr.getFrame?.(),pose=frame?.getViewerPose(xr.getReferenceSpace());
+   if(pose){
+     head.copy(pose.transform.position);orientation.copy(pose.transform.orientation);
+   }else{
+     const cam=xr.getCamera();head.copy(cam.position);orientation.copy(cam.quaternion);
+   }
+   look.copy(forward).applyQuaternion(orientation);
+   const yaw=Math.atan2(-look.x,-look.z);
+   const delta=T.MathUtils.euclideanModulo(yaw-stand.rotation.y+Math.PI,Math.PI*2)-Math.PI;
+   if(!active){stand.rotation.y=yaw;stand.position.copy(head);active=true}
+   else{
+     const ease=1-Math.exp(-Math.min(100,now-previous)*.012);
+     if(Math.abs(delta)>.72&&Math.abs(look.y)<.94)turning=true;
+     if(turning){
+       stand.rotation.y+=delta*ease;
+       if(Math.abs(delta)<.04)turning=false;
+     }
+     if(head.distanceToSquared(stand.position)>.015)stand.position.lerp(head,ease);
+   }
+   previous=now;
+   stand.updateWorldMatrix(true,true);
+ }
+ let turning=false;
+ function readPanel(){
+   const hit=ray.intersectObject(panel,false)[0];
+   if(!hit)return;
+   const x=hit.uv.x*W,y=(1-hit.uv.y)*H;
+   const button=buttons.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
+   return {key:button?.key,distance:hit.distance};
+ }
+ function gaze(now){
+   ray.ray.origin.copy(head).applyMatrix4(rig.matrixWorld);
+   ray.ray.direction.copy(look).transformDirection(rig.matrixWorld);
+   if(readPanel()?.key!=='exit'||ending){
+     lookStart=null;bar.visible=false;return false;
+   }
+   lookStart??=now;
+   const amount=Math.min(1,(now-lookStart)/exitTime);
+   const width=(W-exitX-46)*amount;
+   bar.visible=true;bar.scale.set(width*px,.015,1);
+   slide(bar,exitX-W/2+23+width/2,top-155*px);
+   if(amount===1)leave();
+   return true;
+ }
+ function aim(c){
    c.updateWorldMatrix(true,false);
    ray.ray.origin.setFromMatrixPosition(c.matrixWorld);
-   ray.ray.direction.set(0,0,-1).transformDirection(c.matrixWorld);
-   const close=info&&ray.intersectObject(card.plane)[0];
-   if(close){laser.scale.z=close.distance;return {close:true}}
-   const hit=ray.intersectObject(panel)[0],point=hit||info?null:landing(ray.ray);
-   laser.scale.z=hit?.distance??(point?point.distanceTo(ray.ray.origin):.25);
-   const y=hit?(1-hit.uv.y)*224:-1;
-   const index=y>=83&&y<219?Math.floor((y-83)*rows/136)*cols+Math.floor(hit.uv.x*cols):-1;
-   return {index,key:keys[index]?.[0],point};
- }
- return {
-   guide,dismiss,updateGuide,get reading(){return !!info},
-   set(title,list){
-     keys=list;panel.name=title;
-     rows=keys.length>6?2:1;cols=Math.max(1,Math.ceil(keys.length/rows));
-     panel.scale.y=rows===1?1:1.44;
-     draw();
-   },
-   tick(){
-     panel.visible=renderer.xr.isPresenting;
-     if(!panel.visible)return;
-     panel.updateWorldMatrix(true,false);
-     if(info)card.plane.updateWorldMatrix(true,false);
-     let current=-1,point;
-     for(const {c,laser} of ctrl)if(c.visible){
-       const h=aim(c,laser);if(h.key)current=h.index;
-       if(h.point)point=h.point;
-     }
-     if(current!==hover){hover=current;draw()}
-     if(current<0)return point;
+   ray.ray.direction.copy(forward).transformDirection(c.matrixWorld);
+   const hit=readPanel();
+   if(hit)return hit;
+   if(station>=0){
+     const hit=ray.intersectObject(plan.plane,false)[0];
+     if(!hit)return {};
+     const index=mapPick(1500*hit.uv.x,1000*(1-hit.uv.y));
+     return {key:index!=null?'station'+index:null,distance:hit.distance};
    }
+   if(info){
+     const close=ray.intersectObject(card.plane,false)[0];
+     return close?{key:'close',distance:close.distance}:{};
+   }
+   // A near miss on the dashboard mustn't move the visitor.
+   const local=panel.worldToLocal(ray.ray.origin.clone());
+   const direction=ray.ray.direction.clone().transformDirection(panel.matrixWorld.clone().invert());
+   if(direction.z<0&&local.z>0){
+     local.addScaledVector(direction,-local.z/direction.z);
+     if(Math.abs(local.x)<.84&&Math.abs(local.y)<.399)return {};
+   }
+   const point=landing(ray.ray);
+   return point?{point,distance:point.distanceTo(ray.ray.origin)}:{};
  }
+ function fire(pad){
+   if(ending||!xr.isPresenting||!pad.c.visible||!panel.visible)return;
+   const now=performance.now();
+   if(now-pad.fired<280)return;
+   stand.updateWorldMatrix(true,true);
+   let hit=aim(pad.c);
+   // Use the last visible dot when pressing the trigger nudges the hand.
+   // Only hold the same target within a small angular tolerance.
+   if(pad.last&&now-pad.last.at<145&&pad.last.key!==hit.key&&
+      pad.direction.dot(ray.ray.direction)>.9992&&
+      ray.ray.origin.distanceToSquared(pad.origin)<.0036)hit=pad.last;
+   if(!hit.key&&!hit.point)return;
+   pad.fired=now;
+   if(hit.key==='exit')leave();
+   else if(hit.key==='close')dismiss();
+   else if(hit.key)selectAction(hit.key);
+   else visit(hit.point);
+ }
+ const beam=new T.CylinderGeometry(.0023,.0033,1,6).rotateX(-Math.PI/2).translate(0,0,-.5);
+ const dot=new T.SphereGeometry(1,12,8);
+ function marker(parent,geo,color,order,opacity=1){
+   const o=new T.Mesh(geo,new T.MeshBasicMaterial({...overlay,color,opacity}));
+   o.renderOrder=order;parent.add(o);return o;
+ }
+ for(let i=0;i<2;i++){
+   const c=xr.getController(i),hand=xr.getHand(i);
+   rig.add(c,hand);
+   const laser=marker(c,beam,light,1013,.82);
+   const rim=marker(c,dot,0x06231c,1014),tip=marker(c,dot,light,1015);
+   const pad={c,laser,hand,rim,tip,last:null,fired:-Infinity,ended:-Infinity,origin:new T.Vector3(),direction:new T.Vector3()};
+   pads.push(pad);
+   // The native target ray is fresh on selectstart. Three's pinchstart
+   // runs BEFORE its target-ray update, so defer that fallback to tick.
+   c.addEventListener('selectstart',()=>{
+     pad.native=true;pad.pending=false;
+     if(!pad.used)fire(pad);
+   });
+   c.addEventListener('select',()=>{
+     if(!pad.native&&!pad.used&&performance.now()-pad.ended>100)fire(pad);
+     pad.native=false;
+   });
+   c.addEventListener('selectend',()=>{
+     // Runtimes can send select after selectend. A long press must not
+     // select again on the newly opened menu when the trigger is released.
+     pad.native=false;pad.ended=performance.now();
+   });
+   hand.addEventListener('pinchstart',()=>{
+     if(!pad.native)pad.pending=true;
+   });
+   hand.addEventListener('pinchend',()=>{pad.pending=pad.used=false});
+   c.addEventListener('squeezestart',()=>{
+     pad.grip=true;
+     if(pads.every(p=>p.grip)){
+       for(const p of pads)p.paired=true;
+       clearTimeout(gripTimer);gripTimer=setTimeout(leave,1200);
+     }
+   });
+   c.addEventListener('squeeze',()=>{
+     if(!pad.paired&&!ending){if(station>=0)selectAction('closeMap');else if(info)dismiss();else selectAction('cycle')}
+   });
+   c.addEventListener('squeezeend',()=>{
+     clearTimeout(gripTimer);pad.grip=pad.paired=false;
+   });
+   c.addEventListener('disconnected',()=>reset(pad));
+ }
+ function reset(pad){
+   clearTimeout(gripTimer);pad.grip=pad.paired=pad.pending=pad.native=pad.used=false;
+   pad.fired=pad.ended=-Infinity;pad.last=null;
+   pad.laser.visible=pad.rim.visible=pad.tip.visible=false;
+ }
+ function resetConsole(){
+   for(const pad of pads)reset(pad);
+   active=turning=ending=exitFailed=panel.visible=bar.visible=false;
+   lights='';lookStart=null;dismiss();showMap(-1);
+ }
+ xr.addEventListener('sessionend',resetConsole);
+ xr.addEventListener('sessionstart',()=>{
+   resetConsole();draw();
+   xr.getSession()?.addEventListener('visibilitychange',()=>{
+     lookStart=null;bar.visible=false;
+     for(const pad of pads)reset(pad);
+   });
+ });
+ return {
+   guide,dismiss,updateGuide,showMap,leave,get reading(){return !!info},
+   set:layout,
+   tick(now=performance.now()){
+     panel.visible=xr.isPresenting;
+     if(!panel.visible)return;
+     position(now);
+     const visible=xr.getSession()?.visibilityState;
+     if(visible&&visible!=='visible'){
+       lookStart=null;bar.visible=false;
+       for(const pad of pads)reset(pad);
+       return;
+     }
+     let lit=gaze(now)?'|exit|':'',point;
+     for(const pad of pads){
+       const {c,hand,laser,tip,rim}=pad;
+       if(!c.visible){pad.last=null;pad.pending=false;continue}
+       if(pad.pending){
+         pad.pending=false;
+         if(hand.joints['index-finger-tip']?.visible&&hand.joints['thumb-tip']?.visible){
+           pad.used=true;fire(pad);
+         }
+       }
+       const hit=aim(c);
+       pad.last=hit.key?{key:hit.key,at:now}:null;
+       pad.direction.copy(ray.ray.direction);pad.origin.copy(ray.ray.origin);
+       if(hit.key)lit+='|'+hit.key+'|';
+       if(hit.point)point=hit.point;
+       laser.visible=true;
+       laser.scale.z=hit.distance??1.13;
+       laser.material.opacity=hit.key?.93:.5;
+       rim.visible=tip.visible=!!hit.distance;
+       if(hit.distance){
+         rim.position.z=tip.position.z=-hit.distance;
+         const r=Math.min(.047,Math.max(.011,hit.distance*.0115));
+         rim.scale.setScalar(r*1.35);tip.scale.setScalar(r);
+         tip.material.color.setHex(hit.key?0x52ffdf:light);
+       }
+     }
+     if(lit!==lights){lights=lit;draw()}
+     if(!lit)return point;
+   }
+ };
 }

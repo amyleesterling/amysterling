@@ -1,7 +1,7 @@
-// In a desktop browser console on /vr/nursery/ run await import('./check_families.js').
+// In a desktop browser console on /vr/nursery/ run await import('./check_families.js?v=herd1').
 // Exercise the actual rigs without adding the test actors to the visible tour.
-import {build,stops} from './families.js?v=call1';
-import {route} from './route.js';
+import {build,stops} from './families.js?v=herd1';
+import {route} from './route.js?v=tidal1';
 import {Vector3} from 'three';
 
 const eye=new Vector3();
@@ -20,8 +20,9 @@ for(const id of route){
      if(j===15)scene.chirp(t);
      scene.tick(t,.1,Infinity,eye);
      scene.root.updateMatrixWorld(true);
-     if(j>15&&j<35)replies+=scene.voices.length;
-     if(j>52)ambient+=scene.voices.length;
+     const calls=scene.voices.filter(v=>!v.sound).length;
+     if(j>15&&j<35)replies+=calls;
+     if(j>52)ambient+=calls;
      if(!j)origin.copy(lead.position);
      range=Math.max(range,origin.distanceTo(lead.position));
      for(const a of actors){

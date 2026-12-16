@@ -5,7 +5,15 @@ body{margin:0;background:#102726;color:ivory;font:16px/1.45 system-ui;overflow:h
 #world:active{cursor:grabbing}
 header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:clamp(12px,3vh,34px) 3vw;pointer-events:none;text-shadow:0 2px 8px #061c19a3}
 header{top:0;background:linear-gradient(#03151270,transparent)}
-header span{white-space:nowrap;font:italic clamp(19px,2.4vw,28px) Georgia}
+.zoo-brand{width:min(clamp(154px,22vw,234px),max(145px,25vh));flex-shrink:1}
+.zoo-brand img{display:block;width:100%;filter:drop-shadow(0 1px 1px #031e1ed9) drop-shadow(0 1px 6px #0c211ba8)}
+.tools #map-tool{border-radius:0;position:relative}
+.tools #map-tool::before{content:"";position:absolute;top:25%;height:50%;width:1px;background:#f5fff342;left:0}
+.tools #map-tool:hover{color:ivory}
+.tools{flex:none}
+@media(max-width:560px){header{gap:4px}.zoo-brand{max-width:140px} .tools #map-tool{padding-inline:9px}.tools #map-tool svg{width:16px}}
+@media(max-width:455px){.zoo-brand{width:44px}}
+@media(max-width:360px){.zoo-brand{width:35px}header .tools>a,header .tools #map-tool{gap:5px}}
 footer{bottom:0;background:linear-gradient(transparent,#031813d9);align-items:end;padding-top:9vh}
 button,header a{pointer-events:auto;cursor:pointer;border-radius:32px;border:1px solid #fff5;padding:0 18px;min-height:44px;color:ivory;background:#0b2926e8;text-decoration:none;font:600 15px system-ui;white-space:nowrap}
 button:hover,button[aria-pressed=true]{background:ivory;color:#143531}
@@ -29,14 +37,14 @@ svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:
 #next:hover,#follow:hover{background:ivory}
 #back{display:none}
 body:has(#field-card[open]) #back:not([disabled]){display:block}
-body:has(#field-card[open]) section{display:none}
+body:has(#field-card[open]) footer section{display:none}
 body:has(#field-card[open]) footer{justify-content:flex-end}
 #follow:not([hidden])~#next{color:ivory;background:#0b2926e8;border-color:#fff6}
 #scale{position:fixed;top:max(72px,12vh);right:3vw;z-index:2;padding:9px 14px}
 small{font:bold 12px system-ui;letter-spacing:.15em;text-transform:uppercase;color:#ffe3a8}
 h1{font:normal clamp(34px,4.15vw,70px)/1.02 Georgia;letter-spacing:-.04em;margin:6px 0 0}
 #tip{margin:6px 0 0;font-size:14px}
-aside{position:fixed;left:50%;top:max(76px,16vh);transform:translateX(-50%);border-radius:22px;background:#102621ec;padding:10px 20px;text-align:center;white-space:nowrap}
+aside{position:fixed;left:50%;top:max(76px,16vh);transform:translateX(-50%);border-radius:22px;background:#102621ec;padding:10px 20px;text-align:center;max-width:92vw;width:max-content;white-space:normal}
 dialog{max-width:min(92vw,510px);max-height:90dvh;border:none;border-radius:22px;padding:24px;background:#f9f6e7;color:#16332e;overscroll-behavior:contain}
 dialog::backdrop{background:#051b1a5e}
 form{float:right}
@@ -51,12 +59,14 @@ summary{cursor:pointer}
 #expedition button{font-size:14px;padding-inline:14px;flex:auto;border-color:#cfede756}
 #expedition button:not(:hover):not([aria-pressed=true]){background:#e1fff10b}
 #moments{display:contents}
-.tour{margin-top:22px;border-top:1px solid #d1fdff43;padding-top:14px}
+#expedition #motion{display:flex;width:100%;align-items:center;justify-content:space-between;margin:12px 0 3px;padding:4px 2px;background:none;color:ivory;border:none;border-radius:6px}
+#motion span{width:40px;height:23px;padding:3px;background:#6a827e;border-radius:20px}
+#motion span::after{content:"";display:block;width:17px;height:17px;border-radius:50%;background:ivory}
+#motion[aria-checked=true] span{background:#ffda85}
+#motion[aria-checked=true] span::after{margin-left:auto;background:#0c302e}
+.tour{margin-top:4px;border-top:1px solid #d1fdff43;padding-top:14px}
 #expedition .tour button{border:none;background:none;padding:0 8px}
 #expedition .tour button:hover{background:#e1fff120;color:ivory}
-#stops div{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));clear:both}
-#stops div button{text-align:left;font-size:14px;padding:11px;white-space:pre}
-#stops div button[aria-pressed=true]{background:#ffda81;color:#16332e}
 @media(max-width:1040px),(max-height:580px){
  #tip{display:none}
  .actions{gap:6px}
@@ -81,20 +91,19 @@ summary{cursor:pointer}
 }
 @media(max-width:380px){
  header{gap:5px}
- header span{font-size:17px}
+
  .tools a,.tools #sound,.tools #vr{padding-inline:9px;font-size:12px;min-width:38px}
  #follow:not([hidden])~button,.actions #follow{padding-inline:7px;font-size:11px}
  #expedition{padding:18px}
  #expedition button{padding-inline:9px;font-size:13px}
 }
-@media(max-width:365px){header .tools a svg{display:none}}
-@media(max-width:355px){header span{font-size:15px}}
-@media(max-width:345px){header:has(#vr:not([aria-haspopup])) span{display:none}header{justify-content:flex-end}header span{margin-right:auto}}
+@media(max-width:350px){header .tools a svg{display:none}}
 @media(max-height:490px) and (orientation:landscape){
  header,footer{padding:9px 2vw}
  footer{flex-direction:row;align-items:end}
- header span,body:has(#field-card[open]) footer section{display:none}
- header,footer .actions{margin-left:auto;justify-content:flex-end}
+ body:has(#field-card[open]) footer section{display:none}
+ footer .actions{margin-left:auto;justify-content:flex-end}
+ .zoo-brand{width:min(25vw,135px)}
  footer .actions button{font-size:12px;min-height:38px;padding-inline:11px}
  footer section{margin-right:auto}
  h1{font-size:23px}
@@ -112,6 +121,7 @@ summary{cursor:pointer}
  box-shadow:0 14px 45px #00161363,inset 0 0 24px #40ffde19;backdrop-filter:blur(14px);overscroll-behavior:contain;
  font-size:15px;line-height:1.42;scrollbar-width:thin
 }
+#field-card[open]{overflow-y:auto;scrollbar-color:#8bdad46e transparent}
 #field-card form{position:absolute;right:11px;top:10px}
 #field-card button{display:grid;place-content:center;width:40px;height:40px;padding:0;background:#73efea10;color:var(--aqua);border-color:#80e4ce8f;font:24px/1 system-ui}
 #field-card button:hover{background:#acf5e5;color:#073030}
@@ -120,10 +130,19 @@ summary{cursor:pointer}
 #field-card figure{position:relative;margin:10px 0 12px;
  background-image:linear-gradient(#73efea15 1px,transparent 1px),linear-gradient(90deg,#73efea15 1px,transparent 1px);
  background-size:21px 21px;border-block:1px solid #87cfc94d;overflow:hidden}
-.scan{background:url(assets/profiles.webp) no-repeat;background-size:300% 600%;width:min(100%,29vh,280px);aspect-ratio:504/208;
+.scan{background:url(assets/profiles.webp?v=ruler1) no-repeat;background-size:300% 600%;width:min(100%,29vh,280px);aspect-ratio:504/208;
  margin:6px auto;filter:drop-shadow(0 0 10px #23ddf350)}
 #field-card figure::before,#field-card figure::after{content:"+";position:absolute;top:40%;left:0;font:16px monospace;color:#9df2dc}
 #field-card figure::after{left:auto;right:0}
+#field-card figcaption{
+ display:flex;align-items:center;justify-content:center;gap:7px;padding:0 7px 7px;
+ font:600 13px/1.2 system-ui;font-variant-numeric:tabular-nums;color:var(--aqua)
+}
+#field-card figcaption::before,#field-card figcaption::after{
+ content:"";flex:1;height:9px;opacity:.76;border-left:1px solid;
+ background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat
+}
+#field-card figcaption::after{transform:rotate(180deg)}
 #field-card strong,#field-card time{display:block}
 #field-card strong{color:#ffdd92;font-size:16px}
 #field-card .era{height:6px;margin:11px 0 16px;position:relative;background:linear-gradient(90deg,#71d8db65 40.6%,transparent 40.6% 41.8%,#8eeabc72 41.8%);border-radius:9px}
@@ -131,7 +150,12 @@ summary{cursor:pointer}
 #field-card dl{margin:0 0 14px;display:grid;grid-template-columns:max-content 1fr;gap:10px 15px}
 #field-card dd{margin:0}
 #field-card dt{color:var(--aqua);font-weight:600}
-#field-card a{display:block;border-top:1px solid #73efea45;color:#ffdf9c;font-weight:600;text-decoration:none;padding:12px 0 1px}
+.guide-links{display:flex;align-items:center;gap:6px;justify-content:space-between;border-top:1px solid #73efea45;padding-top:6px}
+#field-card a{display:block;color:#ffdf9c;font-weight:600;text-decoration:none}
+#field-card #guide-map{display:flex;align-items:center;gap:6px;width:auto;padding-inline:10px;font:600 14px system-ui;border-color:#73efea40}
+#guide-map svg{width:17px}
+@media(max-width:400px),(max-height:490px){.guide-links a{font-size:13px}#field-card #guide-map{font-size:12px;padding-inline:6px}}
+@media(max-width:350px){#guide-map svg{display:none}}
 #field-card a:hover{text-decoration:underline}
 @media(prefers-reduced-motion:no-preference){
  #field-card[open]{animation:illuminate .25s ease-out}
@@ -163,11 +187,10 @@ summary{cursor:pointer}
  body:has(#field-card[open]) footer{justify-content:flex-end;padding:0 3vw max(10px,2dvh)}
  body:has(#field-card[open]) :is(#back,#next){min-height:44px;padding-inline:17px;font-size:14px}
  #field-card{max-height:calc(100dvh - 136px)}
- #field-card[open]{overflow-y:auto}
  #field-card small{display:block;margin-right:32px}
 }
 @media(max-width:650px) and (orientation:portrait){
- #field-card{inset:auto 3vw max(64px,10dvh);max-height:57dvh}
+ #field-card{inset:auto 3vw max(64px,10dvh);max-height:62dvh}
  #field-card figure{width:min(42%,155px);float:right;margin:10px 0 9px 8px}
  #field-card strong{margin-top:12px}
  #field-card .era{clear:both}
@@ -175,6 +198,9 @@ summary{cursor:pointer}
 @media(max-height:490px) and (orientation:landscape){
  #field-card{inset:2vh auto auto 2vw;max-height:96dvh;width:min(51vw,355px)}
  #field-card figure{width:41%}
+}
+@media(max-height:490px),(max-width:650px) and (orientation:portrait){
+ #field-card figcaption{font-size:11px;gap:3px;padding:0 2px 5px;text-align:center}
 }
 @media(prefers-reduced-motion:no-preference){
  #field-card .era::before{transition:left .6s ease-in-out}
@@ -184,3 +210,49 @@ body:has(#field-card[open]) :is(footer small,footer h1,#tip){display:none}
 @media(min-width:651px) and (min-height:691px){
  #field-card{max-height:calc(100dvh - clamp(66px,11vh,105px) - 83px)}
 }
+
+@media(min-width:651px) and (min-height:691px) and (max-height:814px){
+ #field-card{padding:14px 17px;line-height:1.32;font-size:14px}
+ #field-card figure{margin:7px 0 8px}
+ #field-card h2{font-size:30px;margin:6px 0 0}
+ #field-card .scan{width:min(84%,205px)}
+ #field-card dl{gap:7px 12px;margin-bottom:8px}
+}
+/* Side trips keep the same compact control strip as the Jeep. */
+body.on-tour #back{display:block}
+body.on-tour #hold{min-width:78px}
+body.on-tour #tip{max-width:44em}
+body.on-tour h1{font-size:clamp(31px,3.85vw,66px)}
+#farewell{position:fixed;inset:0;pointer-events:none;text-align:center;color:#fff9dc;
+ background:linear-gradient(#051f24bd,transparent 63%);padding-top:11vh;
+ text-shadow:0 2px 10px #062514bb,0 4px 60px #2c3014}
+#farewell span{display:inline-block;font:italic 500 clamp(74px,16vh,198px)/1 Georgia,serif;letter-spacing:-.068em}
+#farewell span:after{content:"";display:block;width:78%;margin:.08em auto 0;
+ height:.018em;border-radius:50%;background:linear-gradient(90deg,transparent,#ffdf88,transparent)}
+body.finished footer section{visibility:hidden}
+body.finished #farewell~footer{justify-content:center}
+@media(max-width:830px){
+ body.on-tour footer{flex-wrap:wrap;gap:9px}
+ body.on-tour footer .actions{margin-left:auto}
+ body.on-tour h1{font-size:clamp(25px,5.96vw,35px)}
+}
+@media(max-width:630px){
+ body.on-tour footer .actions{margin:0}
+ body.on-tour .actions button{padding-inline:14px}
+}
+@media(max-width:380px){
+ body.on-tour .actions button{padding-inline:10px}
+}
+@media(max-height:490px){
+ #farewell{padding-top:6vh}
+ #farewell span{font-size:17.5vh}
+}
+body.booking #back{display:block}
+
+@media(max-width:650px) and (orientation:portrait){
+ body.on-tour #field-card{max-height:37dvh}
+ body.on-tour #field-card form{position:sticky;top:0;float:right;right:0;z-index:1}
+ body.on-tour #field-card form button{background:#10393b}
+}
+body.on-tour #farewell{z-index:0}
+body.on-tour header{z-index:2}

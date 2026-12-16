@@ -1,8 +1,8 @@
 // Run from the console at /vr/nursery/. Verify the actual animated heads
 // through a narrow mobile frustum and check that replay restores the family.
-import {build,stops} from './families.js?v=call1';
-import {route} from './route.js';
-import {record} from './records.js';
+import {build,stops} from './families.js?v=herd1';
+import {route} from './route.js?v=tidal1';
+import {record} from './records.js?v=tidal1';
 import {PerspectiveCamera,Vector3} from 'three';
 
 for(const id of route){
@@ -10,8 +10,12 @@ for(const id of route){
  try{
    const eye=new Vector3(0,1.4,0);
    const sample=t=>{scene.tick(t,.05,Infinity,eye);scene.root.updateMatrixWorld(true)};
-   const head=(scene.riverGuest??scene.lead).getObjectByName('Skull');
+   const head=scene.lead.getObjectByName('Skull');
    if(!data.age||!data.diet||!data.movement||!data.fossil)throw Error('Missing record '+id);
+   if(id===0?data.length!==null:!data.length)throw Error('Missing or speculative length '+id);
+   if(id===15&&(data.length!=='10.8 m (35 ft)'||data.measure!=='Wingspan'))throw Error('Quetzalcoatlus wingspan');
+   if(id===18&&data.length!=='14 m (46 ft)')throw Error('Spinosaurus length');
+   if(id===11&&data.length!=='22 m (72 ft)')throw Error('Brachiosaurus length');
    scene.arrive(0);sample(.2);
    if(id===3){
      const nest=scene.root.getObjectByName('Forest nest');

@@ -1,3 +1,4 @@
+import {standalone} from './quality.js?v=zoo1';
 import * as T from 'three';
 
 const {sin,cos,PI,exp,sqrt}=Math;
@@ -53,13 +54,22 @@ function patch(frame,material,name,n,m,sample,flex){
  mesh.name=name;mesh.frustumCulled=false;frame.add(mesh);
  if(moving.length){
    const temp=new T.Vector3();
+   // In a headset, rotate the bind normals with the lining. Avoid
+   // recalculating tens of thousands of face normals on the main thread.
+   const normal=g.attributes.normal;
+   if(standalone)for(const item of moving)item.n=temp.fromBufferAttribute(normal,item.k).clone();
    flex.push(angle=>{
-     for(const {k,p,weight} of moving){
+     for(const {k,p,weight,n} of moving){
        temp.copy(p).applyAxisAngle(along,angle).lerp(p,1-weight);
        v.setXYZ(k,temp.x,temp.y,temp.z);
+       if(standalone){
+         temp.copy(n).applyAxisAngle(along,angle*weight);
+         normal.setXYZ(k,temp.x,temp.y,temp.z);
+       }
      }
      v.needsUpdate=true;
-     g.computeVertexNormals();
+     if(standalone)normal.needsUpdate=true;
+     else g.computeVertexNormals();
    });
  }
  return mesh;
@@ -67,14 +77,14 @@ function patch(frame,material,name,n,m,sample,flex){
 
 // An arcade runs around the rounded tip as well as along the sides.
 // The dentary crowns sit inside the maxillary row when the jaw closes.
-function arcade(parent,sign,{section,tip},enamel){
+function arcade(parent,sign,{section,tip},enamel,male){
  const upper=sign===-1,perHalf=upper?15:13;
  const profile=[[1,-.22],[1,0],[.95,.27],[.76,.56],[.51,.79],[.22,.955],[.10,.991],[0,1]];
- const tooth=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),14);
+ const tooth=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),standalone?9:14);
  const v=tooth.attributes.position,color=[];
  for(let i=0;i<v.count;i++){
    const u=v.getY(i),a=Math.atan2(v.getX(i),v.getZ(i));
-   const c=new T.Color('#a5754b').lerp(new T.Color('#e1cca5'),ramp(u,-.21,.65));
+   const c=new T.Color('#71391f').lerp(new T.Color('#e3cfac'),ramp(u,-.19,.625));
    c.multiplyScalar((.89+.065*sin(a*8+u*.4)+.045*sin(a*15))*(1-.18*ramp(u,.78,1)));
    color.push(c.r,c.g,c.b);
    v.setZ(i,v.getZ(i)-.987*u*u);
@@ -87,19 +97,20 @@ function arcade(parent,sign,{section,tip},enamel){
    const arc=[];
    for(let j=0;j<=90;j++){
      const h=j/90,z=mix(.177,tip,1-(1-h)**1.78),{x,y,w,rise}=section(z);
-     const offset=upper?.749:.639;
+     const offset=upper?(male?.813:.749):.639;
      arc.push(new T.Vector3(x+side*offset*w,y+rise*side*offset,z-(upper?.015:.021)*h*h));
    }
    const line=new T.CatmullRomCurve3(arc);
    for(let i=0;i<perHalf;i++){
      const u=(i+.45)/perHalf;
-     const size=(.53+.49*bell((u-.5)/.34))*(1+.09*sin(21*i+side));
-     const width=(upper?.00723:.0068)*size;
+     const size=(.53+.49*bell((u-.5)/.34))*(1+.105*sin(21*i+side));
+     const wear=male?1-.093*cos(i*7.34)+.056*sin(9.3*i+side):1;
+     const width=(upper?.00723:.0068)*size*(male?.986:1);
      dummy.position.copy(line.getPointAt(u)).sub(parent.origin);
      dummy.position.y-=sign*.001;
      dummy.rotation.set(-sign*(.075+.18*u+.049*sin(i*7)),0,
        (upper?PI:0)+side*sign*(.06+.05*cos(i*11)));
-     dummy.scale.set(width,(upper?.032:.021)*size,width*1.12);
+     dummy.scale.set(width,(upper?.032:.021)*size*wear*(male?1.085:1),width*1.12);
      dummy.updateMatrix();teeth.setMatrixAt(n++,dummy.matrix);
    }
  }
@@ -110,9 +121,32 @@ function arcade(parent,sign,{section,tip},enamel){
 
 export function mouth(skin,map,relief){
  const jaw=skin.getObjectByName('Jaw'),skull=jaw.parent;
- const {seam,yaw,roll,hinge,flex:[start,end]}=jaw.userData;
+ const {seam,yaw,roll,hinge,cobalt:male,flex:[start,end]}=jaw.userData;
  const basis=new T.Quaternion().setFromEuler(new T.Euler(0,yaw,roll,'YXZ'));
  const axis=along.clone().applyQuaternion(basis);
+ if(male){
+   // Replace the pale baked tooth row with the adjoining pebbled lip
+   // surface. Sample in bind space to avoid sliding during the roar.
+   const mesh=skin.getObjectByProperty('isSkinnedMesh',true);
+   const material=mesh.material,eyes=material.onBeforeCompile;
+   material.onBeforeCompile=(s,renderer)=>{
+     eyes(s,renderer);
+     s.vertexShader='attribute float _lip; varying float mouthLine;\n'+s.vertexShader.replace(
+       '#include <begin_vertex>', '#include <begin_vertex>\n mouthLine=_lip;');
+     s.fragmentShader='varying float mouthLine;\n'+s.fragmentShader.replace('#include <map_fragment>', `
+       #include <map_fragment>
+       if(mouthLine>.002){
+         vec3 p=lensPoint*331.;
+         vec3 q=p+.52*sin(p.yzx*.54)+.29*sin(p.zxy*1.9);
+         float grain=.71+.11*cos(q.x*2.9)+.13*sin(q.y*2.5+q.z)+.09*cos(q.z*2.2+q.x);
+         float intensity=clamp(dot(diffuseColor.rgb,vec3(.24,.58,.18)),0.,.19);
+         vec3 lip=vec3(.134,.083,.059)*(grain+intensity);
+         diffuseColor.rgb=mix(diffuseColor.rgb,lip, smoothstep(.01,.87,mouthLine));
+       }
+     `);
+   };
+   material.customProgramCacheKey=()=> 'cobalt-mouth-1';
+ }
  const contour=contours(seam),{tip,section,rows}=contour;
  const sections=rows.map(section),flex=[],crowns=[];
  map.colorSpace=T.SRGBColorSpace;
@@ -128,23 +162,24 @@ export function mouth(skin,map,relief){
  const upper=mount(skull),lower=mount(jaw);
  for(const sign of [-1,1]){
    const bottom=sign===1;
-   patch(upper,tissue,bottom?'Mouth floor':'Ridged palate',32,rows.length-1,(s,t,i,j)=>{
+   patch(upper,tissue,bottom?'Mouth floor':'Ridged palate',standalone?16:32,rows.length-1,(s,t,i,j)=>{
      const z=rows[j],{x,y,w,rise}=sections[j];
      const a=s*2-1,b=Math.abs(a),f=1-a*a;
      const fossa=f*ramp(z,.119,.186)*(1-ramp(z,tip-.044,tip));
      const rugae=.0016*(.5+.5*cos(578*z-7*b))*fossa;
      const edge=Math.min((1-b)*w,tip-z);
      const lip=sin(PI*Math.min(1,edge/.009))*.0018;
-     const rim=bell((b-(bottom?.66:.77))/.15)*.0046*ramp(z,.15,.19)*ramp(w,0,.023)*ramp(edge,0,.005);
+     const rim=bell((b-(bottom?.66:male?.79:.77))/.15)*(male?.0078:.0046)*ramp(z,.15,.19)*ramp(w,0,.023)*ramp(edge,0,.005);
      const offset=rim+lip-(bottom?.005:.012)*fossa+rugae;
      const ambient=(.073+.74*ramp(z,.179,.316))*(.48+.5*b);
      return [x+a*w,y+a*rise+sign*offset,z,edge<.005?'#8d5031':b>.59?'#9b4944':'#703437',ambient,
        .5+(x+a*w)*5,z*5,bottom?ramp(z,start,end):0];
    },flex);
-   const row=arcade(bottom?lower:upper,sign,contour,enamel);
+   const row=arcade(bottom?lower:upper,sign,contour,enamel,male);
    const positions=row.geometry.attributes.position;
    const enamelY=Float32Array.from({length:positions.count},(_,i)=>positions.getY(i));
-   crowns.push({positions,enamelY,row});
+   const enamelZ=Float32Array.from({length:positions.count},(_,i)=>positions.getZ(i));
+   crowns.push({positions,enamelY,enamelZ,row});
  }
  // A wide tongue with a low central furrow, anchored to the floor and
  // tapering into a rounded tip just inside the front teeth.
@@ -170,28 +205,42 @@ export function mouth(skin,map,relief){
    },flex);
  }
  patch(upper,tissue,'Pharynx',30,14,(s,t)=>{
-   const a=s*2-1,z=.126+.035*a*a,{x,y,w,rise}=section(z);
-   return [x+w*a,y+rise*a+.006*(1-2*t),z,'#56232a',.082+.21*a*a,s,t*.35,
+   // The outside column shares its position and jaw weight with the
+   // trailing edge of each lip fold. Otherwise the dark throat cuts
+   // through the cheek as a straight seam in a profile view.
+   const a=s*2-1,crease=sin(PI*t),z=.126+(.043-.005*crease)*a*a;
+   const {x,y,w,rise}=section(z);
+   const inset=crease*a*a*(.081+.016*sin(25*t));
+   return [x+w*a*(1-inset),y+rise*a+.006*(1-2*t)*(1-a*a),z,'#56232a',.082+.21*a*a,s,t*.35,
      t*ramp(z,start,end)];
  },flex);
  let last=-1;
  return open=>{
+   // A gait update can restore the skeleton between two identical gape
+   // values. Reapply the hinge every frame, even on a sustained note.
+   const angle=open*(male?.607:.398);
+   jaw.quaternion.setFromAxisAngle(axis,angle);
    if(last===open)return;
    last=open;
-   const angle=open*.398;
-   jaw.quaternion.setFromAxisAngle(axis,angle);
    lower.visible=upper.visible=open>.002;
    if(!upper.visible)return;
    // Light falls away behind the outer lip as the aperture narrows.
    const exposure=.09+.91*ramp(open,0,.6);
    tissue.color.setScalar(exposure);enamel.color.setScalar(exposure);
+   // Keep the sky from reflecting between nearly closed lips.
+   tissue.roughness=1-.555*ramp(open,.18,.63);
+   enamel.roughness=1-.69*ramp(open,.12,.48);
    for(const update of flex)update(angle);
    // The sealed scan has no space inside the lips for overlapping tooth
    // rows. Mask the buried portion of each crown as the lips come together.
-   for(const {positions,enamelY,row} of crowns){
-     const limit=Math.min(1,open*3.8);
-     row.visible=limit>.02;
-     for(let i=0;i<positions.count;i++)positions.setY(i,Math.min(limit,enamelY[i]));
+   for(const {positions,enamelY,enamelZ,row} of crowns){
+     const limit=ramp(open,.05,male?.414:.32);
+     row.visible=limit>.016;
+     for(let i=0;i<positions.count;i++){
+       const y=Math.min(limit,enamelY[i]);
+       positions.setY(i,y);
+       positions.setZ(i,enamelZ[i]+.987*(enamelY[i]**2-y*y));
+     }
      positions.needsUpdate=true;
    }
  };

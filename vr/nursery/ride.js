@@ -1,37 +1,57 @@
-import {fieldGuide} from './fieldguide.js?v=wing1';
-import {record} from './records.js';
-import {route,slot,roadZ} from './route.js';
+import {outings,isOuting,enabled,excursion} from './outings.js?v=horizon1';
+import {fieldNote} from './fieldnotes.js?v=herb1';
+import {address,href,requestedId,slug} from './links.js?v=meadow1';
+import {steer} from './road.js?v=tidal1';
+import {wayside} from './wayside.js?v=deep1';
+import {habitat} from './reserve.js?v=deep1';
+import {atlas} from './atlas.js?v=deep1';
+import {cabinOffset,lookHeight,seatHeight,seatYaw,fieldOfView,roadLens} from './seating.js?v=tidal1';
+import {standalone} from './quality.js?v=zoo1';
+import {fieldGuide} from './fieldguide.js?v=herb1';
+import {record} from './records.js?v=tidal1';
+import {route,slot,roadZ,inletZ,seaward,together,stopNo,badgeNo,pullouts,sameStop,shoulder,jeepRange,eyeLine,seatOffset} from './route.js?v=tidal1';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
-import {headset} from './headset.js?v=land2';
-import {valley,bank} from './valley.js?v=shore2';
-import {trailSeconds,trailSeat,walkSeat} from './promenade.js';
-import {chapters} from './tide.js?v=shore2';
-import {soundscape} from './sound.js?v=call1';
+import {headset} from './headset.js?v=meadow1';
+import {valley,bank} from './valley.js?v=herd1';
+import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=herd1';
+import {chapters} from './tide.js?v=herd1';
+import {soundscape} from './sound.js?v=herb1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
-import {createJeep} from './jeep.js?v=forest1';
-import {build,stops} from './families.js?v=call1';
-import {cockpit} from './cockpit.js?v=shore2';
+import {createJeep} from './jeep.js?v=herd1';
+import {build,stops,load} from './families.js?v=herd1';
+import {cockpit} from './cockpit.js?v=herb1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
 rig.add(camera);
 let renderer;
-try{renderer=new T.WebGLRenderer({canvas,antialias:true})}
+try{renderer=new T.WebGLRenderer({canvas,antialias:!standalone})}
 catch(error){
  status('3D unavailable. Open Field guide.');
  throw error;
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.12:1.5));
-const weather=valley(scene,renderer),car=createJeep(scene);
+const weather=valley(scene,renderer),car=createJeep(scene),markers=wayside(scene,stops);
 const ring=new T.Mesh(new T.RingGeometry(.17,.21,40),new T.MeshBasicMaterial({color:0xffdd84,side:T.DoubleSide}));
 ring.rotation.x=-Math.PI/2;scene.add(ring);
 const veil=new T.Mesh(new T.SphereGeometry(.23,16,10),new T.MeshBasicMaterial({color:0x071914,transparent:true,depthTest:false,side:T.BackSide,fog:false}));
 veil.renderOrder=1000;rig.add(veil);
+let outing=null,afterFade=null;
 let i=route[0],t=0,crack=Infinity,view='jeep',busy=true,trip=null,fade=null,angle=0,radius=0,pitch=0;
-const query=new URLSearchParams(location.search), landMode=query.get('mode')==='land', galleryPreview=query.get('preview')==='1';
-let instant=landMode||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const query=new URLSearchParams(location.search), galleryPreview=query.get('preview')==='1';
+// Viewpoints never change the travel preference. Old gallery links
+// that used mode=land can still use the Jeep on this and later stops.
+let instant=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let preference=query.get('travel');
+if(!preference)try{preference=sessionStorage.getItem('nursery.travel')}catch{}
+if(preference==='drive'||preference==='instant')instant=preference==='instant';
+function switchDrive(){
+ instant=!instant;
+ try{sessionStorage.setItem('nursery.travel',instant?'instant':'drive')}catch{}
+ sync();
+}
 if(galleryPreview)document.head.insertAdjacentHTML('beforeend','<style>header,footer,aside,#scale{visibility:hidden!important}</style>');
 let target=V(),pointer=null,hover=null;
 let coast=false,follow=false,exploring=false,began=0;
@@ -42,26 +62,49 @@ const spec=()=>stops[i];
 // While driving, show the incoming record after passing the halfway point.
 // Failed loads and cancelled clicks never change the active field guide.
 function guideStop(){
+ if(outing){
+   const id=outing.data.id;
+   return {id,spec:stops[id],page:fieldNote(id),section:outing.name};
+ }
  const id=trip?.approaching?trip.k:i;
  return {id,spec:stops[id],approaching:id!==i};
 }
 const guide=fieldGuide($('header a'),guideStop);
+function guideRecord(){
+ const g=guideStop();
+ return g.page??record(g.id,g.spec);
+}
 function refreshGuide(){
  guide.refresh();
- if(dash.reading)dash.updateGuide(record(guideStop().id,guideStop().spec));
+ if(dash.reading)dash.updateGuide(guideRecord());
 }
-let invited=false;
-function get(k){
- return cache[k]??=build(k).then(obj=>{
+let invited=false,routePage=-1;
+const number=badgeNo;
+async function get(k){
+ await Promise.all(together(k).map(loadOne));
+ return loaded[k];
+}
+function showFamily(k){
+ const active=k==null?[]:together(k);
+ loaded.forEach((o,j)=>{o.root.visible=active.includes(j)});
+}
+function loadOne(k){
+ return cache[k]??=build(k,weather.ocean).then(obj=>{
    loaded[k]=obj;obj.root.visible=false;scene.add(obj.root);obj.root.updateMatrixWorld(true);return obj;
  }).catch(e=>{cache[k]=null;throw e});
 }
 function status(msg=''){$('aside').hidden=!msg;$('aside').textContent=msg}
 function sync(){
- $('header a').href='guide.html?stop='+(slot(i)+1);
- $('#explore').disabled=$('#choose').disabled=busy;
- const title=(slot(i)+1)+' / '+stops.length+'   ·   '+spec().title;
- $('small').textContent='Stop '+String(slot(i)+1).padStart(2,'0')+' / '+stops.length+'   ·   '+spec().place;
+ $('header a').href='guide.html'+href(i);
+ $('#map-tool').disabled=$('#guide-map').disabled=$('#explore').disabled=$('#choose').disabled=busy;
+ $('#hold').hidden=!outing;$('#explore').hidden=!!outing;
+ $('#back').textContent=booking?'Cancel':outing?'← Jeep':'←';
+ $('#back').setAttribute('aria-label',booking?'Cancel side trip':outing?'Back to Jeep':'Previous stop');
+ $('#back').disabled=!booking&&busy;
+ document.body.classList.toggle('booking',!!booking);
+ if(outing)return syncVisit();
+ const title=stopNo(i)+' / '+pullouts.length+'   ·   '+spec().title;
+ $('small').textContent='Stop '+number(i)+' / '+pullouts.length+'   ·   '+habitat(i).name;
  $('h1').textContent=$('h3').textContent=spec().title;
  $('#fact').textContent=spec().fact;
  const tips={
@@ -71,42 +114,66 @@ function sync(){
    river:'Tap the sand to move  ·  Explore to walk with the family'
  };
  $('#tip').textContent=coast&&tips[view]?tips[view]:
-   view==='river'?(i===17?'A little Psittacosaurus joins the gliders  ·  River to replay':'Watch the water’s edge  ·  Tap River to replay the walk'):
+   view==='river'?(i===18?'Watch the smaller sail · Tap Shore to replay':i===15?'Watch the pair touch down · Tap Landing to replay':i===17?'Watch the young glider come in to land  ·  River to replay':'Watch the water’s edge  ·  Tap River to replay the walk'):
    view==='jeep'?(loaded[i]?.hint??'Pinch or scroll to zoom'):'Drag to orbit  ·  Open Explore to return';
- $('#next').textContent=slot(i)===stops.length-1?'Restart ↻':'Next stop →';
- $('#previous').disabled=$('#back').disabled=busy||slot(i)===0;
- $('#river').textContent=i===3?'Beach':'River';
+ const pull=sameStop(i,route[slot(i)+1]);
+ $('#next').textContent=slot(i)===stops.length-1?'Finale →':pull?'Pull forward →':'Next stop →';
+ $('#previous').disabled=busy||slot(i)===0;
+ $('#back').disabled=!booking&&$('#previous').disabled;
+ $('#river').textContent=i===3?'Beach':i===18?'Shore':i===15?'Landing':'River';
  $('#baby').textContent=i===3?'Play':i===4?'Chicks':'Baby';
  $('#moments').hidden=!coast;
- $('#jeep').textContent=coast?'Exit beach':'Jeep';
+ $('#jeep').textContent=coast?'Back to Jeep':'Jeep';
  $('#walk').setAttribute('aria-pressed',String(view==='walk'));
  $('#hatch').hidden=i!==3||coast;
  $('#follow').hidden=!invited||coast||busy||i!==3||view==='hatch';
  $('#hatch').setAttribute('aria-pressed',String(view==='hatch'));
- $('#motion').textContent=instant?'Travel · Instant':'Travel · Drive';
+ $('#motion').setAttribute('aria-checked',String(!instant));
  const list=[];
  for(const id of ['jeep','baby','side','river'])$('#'+id).setAttribute('aria-pressed',String(id===view));
  $('#chirp').hidden=busy||!loaded[i];
  if(exploring){
    for(const id of ['jeep','baby','side','river','chirp','hatch']){
      const button=$('#'+id);
-     if(!button.hidden)list.push([id,button.textContent]);
+     if(!button.hidden)list.push([id,id==='jeep'&&coast?'Jeep':button.textContent]);
    }
    if(coast)list.push(['walk','Walk'],['call','Call'],['rest','Rest'],['swim','Swim'],['visit','Dad']);
-   list.push(['motion',instant?'Instant':'Drive'],['explore','Done']);
+   if(!coast){
+     list.push(['motion',instant?'Drive off':'Drive on']);
+     for(const [id,trip] of Object.entries(outings))list.push([id,trip.button]);
+   }
+   list.push(['route','Map'],['explore','Done']);
  }else{
    list.push(['guide','Guide'],['sound',$('#sound').getAttribute('aria-pressed')==='true'?'Mute':'Sound'],['explore','Explore']);
    if(!$('#follow').hidden)list.push(['follow','Follow']);
    if(slot(i)>0)list.push(['back','Back']);
-   list.push(['next',slot(i)===stops.length-1?'Restart':'Next']);
+   list.push(['next',slot(i)===stops.length-1?'Finale':pull?'Roll ahead':'Next']);
  }
- $('#next').disabled=busy;
- dash.set(busy?$('aside').textContent:title,busy?[]:list);
+ if(trip){
+   $('#next').textContent=trip.skipping?'Arriving…':'Skip drive →';
+   const shown=trip.approaching?trip.k:i;
+   $('small').textContent='Stop '+number(shown)+' / '+pullouts.length+'  ·  '+habitat(shown).name;
+   $('h1').textContent=stops[shown].title;
+   $('#tip').textContent='Jeep route  ·  Destination '+number(trip.goal)+'  ·  '+stops[trip.goal].title;
+
+ }
+ $('#next').disabled=busy&&(!trip||trip.skipping);
+ if(!busy&&routePage>=0&&xr()){
+   const k=route[routePage];
+   dash.showMap(routePage,slot(i));
+   dash.set(number(k)+'  ·  '+stops[k].title+'  ·  '+habitat(k).name,[
+     ['prevPin','←'],['nextPin','→'],['goPin',k===i?'Here':instant?'Visit':'Drive'],['closeMap','Done']]);
+   return;
+ }
+ dash.showMap(-1);
+ dash.set(busy?$('aside').textContent:title,busy?(booking?[['back','Cancel']]:trip&&!trip.skipping?[['next','Skip drive']]:[]):list);
 }
 // Give the calf room on the left without pulling back from the adult.
+// For the very low chicks, use the passenger sightline over the open
+// door instead of looking across the empty seat and the rear-view mirror.
+const roadView=id=>roadLens(id,stops[id],camera.aspect);
 function jeepYaw(stop){
- const inset=stop===2 ? .24 : stop===3 ? .15 : 0;
- return -.64+inset;
+ return seatYaw(stop,camera.aspect,xr(),stops[stop].distance);
 }
 function aim(){
  const d=target.clone().sub(rig.position);
@@ -129,7 +196,14 @@ function rideAlong(){
    if(!busy&&!fade&&t-began>=trailSeconds)jump('river');
  }
 }
-function place(mode,point){
+function locationView(mode){
+   if(i===3){
+     if(mode==='river'||mode==='ground'&&coast)return 'beach';
+     if(mode==='baby')return 'play';
+   }
+   return mode==='ground'?'jeep':mode;
+}
+function place(mode,point,publish=true){
  if(i!==3&&view==='river'&&mode!=='river')loaded[i].settle(t);
  if(coast&&i===3&&view==='trail'&&mode!=='jeep')loaded[3].arrive(t);
  clearZoom();view=mode;follow=false;keys.clear();
@@ -140,21 +214,25 @@ function place(mode,point){
  const local=(x,y,z)=>root.localToWorld(V(x,y,z));
  const [h,x,z]=young;
  car.visible=mode==='jeep'||mode==='trail';
- car.position.set(0,0,roadZ(i));car.rotation.y=0;
- target=local(0,adult[0]*.43,0);
- if(spec().key==='micro')target=local(0,1.8,0);
- if(spec().key==='brachio')target=local(0,4.58,0);
- if(mode==='jeep')rig.position.set(0,1.93,car.position.z);
+ car.position.set(shoulder(i)+cabinOffset(i),0,roadZ(i));car.rotation.set(0,0,0);
+ target=local(0,lookHeight(spec()),0);
+ if(mode==='jeep')rig.position.set(eyeLine(i),seatHeight,car.position.z);
  if(mode==='baby'){
    if(!coast)loaded[i].settle(t);
    if(spec().key){
      const fly=spec().key==='micro';
      target=local(fly?0:x,fly?1.62:h*.64,fly?0:z);
      rig.position.copy(local(fly?0:x,fly?1.38:Math.max(xr()?1:.38,h*.85),fly?5.9:z+Math.max(1.52,h*3.24)));
-     if(!['pachy','stego','micro','maia'].includes(spec().key)){
+     if(!['pachy','stego','micro','maia','quetzal','spino'].includes(spec().key)){
        follow=!xr()&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
        target=local(0,h*.62,z);
        rig.position.copy(local(0,Math.max(xr()?1:.46,h*.95),z+Math.max(2.15,h*(follow?3.18:4.15))));
+     }
+     if(i===15){
+       target=local(-2.18,.92,2.64);rig.position.copy(local(-2.05,1.07,5.81));
+     }
+     if(i===18){
+       target=local(0,.65,3.6);rig.position.copy(local(0,1.23,11.2));
      }
      if(spec().key==='pachy'){
        target=local(0,.68,0);rig.position.copy(local(0,1.23,5.7));
@@ -187,8 +265,8 @@ function place(mode,point){
    }
  }
  if(mode==='hatch'){
-   target=local(-1.24,.49,1.94);
-   rig.position.copy(xr()?local(-1.54,1.25,3.65):local(-1.48,.718,2.54));crack=t;
+   target=local(-1.24,.424,2.02);
+   rig.position.copy(xr()?local(-1.54,1.25,3.65):local(-1.48,.603,2.79));crack=t;
  }
  if(mode==='river'&&i===3){
    loaded[i].arrive(t);crack=Infinity;
@@ -204,8 +282,7 @@ function place(mode,point){
  const seated=Math.min(.68,adult[0]*root.scale.y*.55);
  if(mode==='side'){
    const range=distance/Math.sqrt(root.scale.x);
-   rig.position.copy(local(-range*(coast ? .48 : .74),(landMode?1.12:seated)/root.scale.y,range*.58));
-   if(landMode){target=local(0,Math.max(.55,adult[0]*.30),.55);}
+   rig.position.copy(local(-range*(coast ? .48 : .74),seated/root.scale.y,range*.58));
  }
  if(point)rig.position.copy(point).y=coast?1.46:seated;
  if(mode==='walk'||mode==='trail'){
@@ -220,30 +297,40 @@ function place(mode,point){
    rig.rotation.y=root.rotation.y;pitch=mode==='trail'?.042:.108;
  }
  hover=null;resize();sync();
+ if(publish&&!busy&&!galleryPreview)address(i,spec().title,locationView(mode));
 }
 function resize(){
  if(xr())return;
+ if(outing){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);return}
+ const prior=view==='jeep'&&!trip?jeepYaw(i):0;
  camera.aspect=innerWidth/innerHeight;
- camera.fov=Math.min(93,Math.max(view==='jeep'?47:52,2*Math.atan(.49/camera.aspect)*180/Math.PI));
- if(spec().key==='brachio'&&view==='jeep')camera.fov=Math.max(61,camera.fov);
+ if(view==='jeep'&&!trip)rig.rotation.y+=jeepYaw(i)-prior;
+ camera.fov=view==='jeep'?roadView(i):fieldOfView(spec().key,camera.aspect,false);
  camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
 }
 function blink(fn){fade={start:t,fn}}
 function jump(mode,p){
+ if(outing)return;
  if(!busy&&!fade&&(mode!=='hatch'||i===3)){
    const replay=mode==='jeep'&&view==='jeep';
    if(replay)invited=false;
    blink(()=>{place(mode,p);if(replay)loaded[i].arrive(t)});
  }
 }
-function arrive(k){
- invited=false;i=k;trip=null;busy=false;crack=Infinity;loaded[i].arrive(t);
+function arrive(k,push=true){
+ const continuing=trip&&!trip.skipping&&trip.goal!==k;
+ const goal=trip?.goal,heading=rig.rotation.y;
+ const pull=trip?.pull&&!trip.skipping;
+ invited=false;i=k;trip=null;busy=false;crack=Infinity;
+ // A short roll must never rewind the family in view.
+ if(!pull)for(const j of together(i))loaded[j].arrive(t);
  car.position.z=roadZ(i);
- loaded.forEach((o,j)=>o.root.visible=j===i);
- status();place(landMode?'side':'jeep');refreshGuide();
- // Retain only neighboring new stops on memory-constrained phones.
+ showFamily(i);
+ status();place('jeep',null,false);refreshGuide();
+ if(!continuing&&!galleryPreview&&push)address(k,spec().title,'',true);
+ // Keep only the current stop in headset memory after each drive.
  loaded.forEach((o,j)=>{
-   if(Math.abs(slot(j)-slot(i))<=1)return;
+   if(together(i).includes(j))return;
    scene.remove(o.root);
    if(o.dispose)o.dispose();
    else{
@@ -260,27 +347,59 @@ function arrive(k){
    }
    delete loaded[j];delete cache[j];
  });
-
+ if(continuing){
+   if(xr())rig.rotation.y=heading;
+   travel(goal,true);
+ }
 }
-async function travel(k){
- if(!Number.isInteger(k)||k<0||busy||fade)return;
+// The map keeps a destination, not a teleport point. Only one pair of
+// families needs to be on screen at once, even on the full park drive.
+function nextLeg(from,to){
+ return route[slot(from)+Math.sign(slot(to)-slot(from))];
+}
+function roadMessage(){
+ return 'Driving to '+number(trip.goal)+' · '+stops[trip.goal].title;
+}
+async function travel(goal,rolling=false,restart=false){
+ if(!stops[goal]||i===goal||busy||fade)return;
  busy=true;window.speechSynthesis?.cancel();
- status('Finding '+stops[k].title+'…');sync();
+ const drive=!instant&&!restart,k=drive?nextLeg(i,goal):goal;
+ if(!loaded[k])status('Finding '+stops[k].title+'…');sync();
  try{
+   const bay=drive&&seaward(i,k);
    await get(k);
-   const drive=!instant&&slot(k)===slot(i)+1;
    function start(){
      if(!drive)return arrive(k);
-     status('Driving to '+stops[k].title+'…');place('jeep');
-     loaded[k].settle();loaded[k].root.visible=true;trip={start:t,k,pitch};
+     if(view!=='jeep')place('jeep',null,false);else clearZoom();
+     const pull=sameStop(i,k);
+     if(!pull)for(const j of together(k))loaded[j].settle();
+     const {distance}=stops[k],scale=loaded[k].root.scale.y;
+     const endPitch=Math.atan2(lookHeight(stops[k])*scale-seatHeight,jeepRange(k,distance))-.044;
+     const yaw=Math.atan2(Math.sin(rig.rotation.y),Math.cos(rig.rotation.y));
+     trip={start:t,k,goal,rolling,pitch,yaw,endPitch,bay,pull,seconds:bay?(i===7||k===7?10.9:7.6):pull?3.94:6.5};
+     status(roadMessage());sync();
    }
-   if(drive&&view==="jeep"&&Math.abs(rig.rotation.y-jeepYaw(i))<.01)start();else blink(start);
+   if(drive&&view==='jeep')start();else blink(start);
  }catch(e){
    console.error(e);busy=false;status('Connection lost. Try again.');sync();
  }
 }
+async function skipDrive(){
+ if(!trip||trip.skipping||fade)return;
+ const {goal}=trip;
+ trip.skipping=true;
+ status('Finding '+stops[goal].title+'…');sync();
+ try{
+   await get(goal);
+   blink(()=>arrive(goal));
+ }catch(e){
+   console.error(e);
+   // The next visible stop is already available, even offline.
+   blink(()=>{arrive(trip.k);status('Connection lost. Stopped at '+spec().title+'.')});
+ }
+}
 function landing(ray){
- if(busy||fade||view==='trail'||(!coast&&view==='river'))return;
+ if(outing||busy||fade||view==='trail'||(!coast&&view==='river'))return;
  const hit=ray.intersectPlane(ground,V());
  if(!hit||hit.distanceTo(rig.position)>19)return;
  if(coast){
@@ -321,33 +440,172 @@ window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());
 let soundChosen=false;
 function firstSound(e){
- if(!soundChosen&&!e.target.closest?.('#sound,a')&&e.isTrusted)actions.sound();
+ if(!soundChosen&&!e.target.closest?.('#sound')&&e.isTrusted)actions.sound();
 }
 for(const event of ['click','pointerup','keydown'])window.addEventListener(event,firstSound,true);
+// A side trip temporarily borrows the Jeep, camera and XR dashboard.
+// Return them before disposing of the independent habitat's resources.
+let booking=null;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function tourOptions(){
+ return {aspect:camera.aspect,renderer,car,xr:xr(),reduced:reduced.matches};
+}
+function release(){
+ if(!outing)return;
+ scene.add(car,rig);outing.dispose();outing=null;
+ clearZoom();
+ document.body.classList.remove('on-tour','finished');
+ $('#farewell').hidden=true;
+}
+function cancelBooking(){
+ if(!booking)return;
+ booking=null;busy=false;status();sync();
+}
+async function visit(key,chapter='',push=true){
+ if(busy||fade||!isOuting(key))return;
+ if(key===outing?.key)return seek(()=>outing.restart(chapter));
+ const ticket=booking={};
+ busy=true;routePage=-1;exploring=false;
+ window.speechSynthesis?.cancel();
+ const label='Opening '+outings[key].name;
+ status(label+'…');sync();
+ try{
+   const prepared=await excursion(key,load,chapter);
+   if(ticket!==booking){prepared.dispose();return}
+   const enter=()=>{
+     if(ticket!==booking){prepared.dispose();return}
+     booking=null;release();clearZoom();
+     if(view!=='jeep')place('jeep',null,false);
+     keys.clear();follow=false;hover=null;ring.visible=false;
+     outing=prepared;outing.scene.add(car,rig);
+     outing.update(0,tourOptions());
+     busy=false;status();sync();refreshGuide();
+     if(!galleryPreview)address(i,outing.name,key,push,outing.chapter);
+   };
+   if(push)blink(enter);else enter();
+ }catch(error){
+   if(ticket!==booking)return;
+   console.error(error);cancelBooking();status('Could not open '+outings[key].name+'. Try again.');
+   if(!push&&!galleryPreview)address(i,spec().title);
+ }
+}
+function backToRoad(goal=i,restart=false){
+ if(busy||fade||!outing)return;
+ blink(()=>{
+   release();
+   const stay=goal===i;
+   arrive(i,stay);
+   if(!stay){
+     // Wait until the blink releases the navigation guard.
+     afterFade=()=>travel(goal,false,restart);
+   }
+ });
+}
+function seek(fn){
+ if(busy||fade||!outing)return;
+ blink(()=>{
+   clearZoom();outing.yaw=outing.pitch=0;fn();
+ });
+}
+function hold(){
+ if(!outing||busy||fade)return;
+ if(outing.over)return outing.key==='finale'?backToRoad(route[0],true):seek(()=>outing.restart());
+ outing.pause();sync();
+}
+function syncVisit(){
+ const {name,data,over,index,chapterCount,paused,last}=outing;
+ const finale=over&&outing.key==='finale';
+ const play=finale?'Start over':paused?'Play':'Pause';
+ $('#hold').hidden=over&&!finale;
+ const next=last?'Replay ↻':'Next →';
+ document.body.classList.add('on-tour');
+ document.body.classList.toggle('finished',finale);
+ $('small').textContent=name+'    ·    '+(index+1)+' / '+chapterCount;
+ $('h1').textContent=data.title;$('#tip').textContent=data.hint;
+ $('#hold').textContent=play;$('#hold').disabled=busy;
+ $('#next').textContent=next;$('#next').disabled=busy;
+ $('#follow').hidden=true;
+ const controls=[['guide','Guide'],['sound',$('#sound').getAttribute('aria-pressed')==='true'?'Mute':'Sound'],
+   ['back','Jeep'],...($('#hold').hidden?[]:[['hold',play]]),['next',last?'Replay':'Next']];
+ dash.showMap(-1);
+ dash.set(busy?$('aside').textContent:finale?'Fin':data.title,busy?[['back','Cancel']]:controls);
+}
+// Leave the visitor's zoom untouched. Reframe only the scripted camera
+// while a record covers the left (or, in portrait, lower) part of the view.
+function frameBesideGuide(dt,shot){
+ const card=$('#field-card');
+ const low=innerWidth<=650&&innerHeight>=innerWidth;
+ const showing=card.open&&camera.zoom===1;
+ const fraction=showing?(low?.37:Math.min(.44,390/innerWidth)):0;
+ const w=reduced.matches?1:1-Math.exp(-dt*8);
+ outing.gutter+=(fraction-outing.gutter)*w;
+ const offset=Math.atan(Math.tan(shot.fov*Math.PI/360)*outing.gutter*(low?1:camera.aspect));
+ rig.rotation.y=shot.yaw+outing.yaw+(low?0:offset);
+ pitch=T.MathUtils.clamp(shot.pitch+outing.pitch-(low?offset:0),-1.39,1.39);
+ camera.position.set(0,0,0);camera.rotation.set(pitch,0,0);
+ if(camera.fov!==shot.fov){camera.fov=shot.fov;camera.updateProjectionMatrix()}
+}
+function playVisit(dt){
+ const opts=tourOptions();
+ const changed=outing.update(fade||busy||$('#stops').open||document.hidden?0:dt,opts);
+ const shot=outing.data;
+ if(changed){
+   sync();refreshGuide();
+   if(!galleryPreview)address(i,outing.name,outing.key,false,outing.chapter);
+ }
+ rig.position.copy(shot.position);
+ if(xr()){
+   rig.rotation.y=0;
+   rig.position.y=shot.eyeLevel??1.62;
+ }else{
+   frameBesideGuide(dt,shot);
+ }
+ const sign=$('#farewell');
+ sign.hidden=!shot.fin||xr();
+ if(shot.fin)sign.style.opacity=shot.fin;
+ veil.position.copy(camera.position);
+ dash.tick();
+ audio.tick(xr()?renderer.xr.getCamera():camera,5,bank,false,null,outing.paused||busy||fade||$('#stops').open?null:shot.voices,outing.paused?0:shot.drive,outing.key);
+ renderer.render(outing.scene,camera);
+}
 const menu=$('#expedition');
-const actions={guide:()=>dash.guide(record(i,spec())),explore:()=>{
+const actions={
+ route:()=>{if(!busy){routePage=slot(i);sync()}},
+ closeMap:()=>{routePage=-1;sync()},
+ prevPin:()=>{routePage=(routePage+route.length-1)%route.length;sync()},
+ nextPin:()=>{routePage=(routePage+1)%route.length;sync()},
+ goPin:()=>{const k=route[routePage];actions.closeMap();travel(k)},
+ guide:()=>dash.guide(guideRecord()),explore:()=>{
  if(xr()){exploring=!exploring;sync()}
  else menu.showModal();
-},follow:()=>jump(matchMedia('(prefers-reduced-motion: reduce)').matches?'river':'trail'),chirp:()=>{if(!busy)loaded[i]?.chirp(t)},sound:()=>{
+},follow:()=>jump(instant?'river':'trail'),chirp:()=>{if(!busy)loaded[i]?.chirp(t)},sound:()=>{
    soundChosen=true;
    try{
      const active=audio.toggle();
      $('#sound').setAttribute('aria-pressed',String(active));
      $('#sound').title=active?'Mute sound':'Turn on sound';sync();
    }catch{$('#sound').title='Audio unavailable'}
- },next:()=>travel(route[(slot(i)+1)%route.length]),back:()=>travel(route[slot(i)-1]),motion:()=>{instant=!instant;sync()},
- cycle:()=>jump(view==='jeep'?'baby':view==='baby'?'side':'jeep')};
+ },next:()=>{
+   if(outing)return seek(()=>outing.next());
+   if(trip)return skipDrive();
+   if(slot(i)===route.length-1)return visit('finale');
+   travel(route[slot(i)+1]);
+ },back:()=>booking?cancelBooking():outing?backToRoad():travel(route[slot(i)-1]),hold,motion:switchDrive,
+ cycle:()=>outing?hold():jump(view==='jeep'?'baby':view==='baby'?'side':'jeep')};
+for(const key of Object.keys(outings))actions[key]=()=>visit(key);
 for(const id of ['jeep','baby','side','river','hatch','walk'])actions[id]=()=>jump(id);
 // Keep both pads in frame while Cobalt crosses the sand. The tripod stays
 // still. Only the lens pans, and any drag hands control to the visitor.
 function frameDad(){
  const root=loaded[3].root;
  const fraction=follow==='father'?smooth(t-began,0,5.4):1;
- target.copy(root.localToWorld(seat.set(mix(-6.25,-.28,fraction),2.03,-.57)));
+ const lift=follow==='father'?.55*(smooth(t-began,1.42,2.98)-smooth(t-began,4.1,5.4)):0;
+ target.copy(root.localToWorld(seat.set(mix(-6.25,-.28,fraction),2.03+lift,-.57)));
  aim();
 }
 function replay(key){
- place('river');
+ place('river',null,false);
+ if(!galleryPreview)address(i,spec().title,key);
  loaded[3].arrive(t-chapters[key]);
  if(key==='visit'){
    const root=loaded[3].root;
@@ -368,12 +626,15 @@ for(const key of Object.keys(chapters))actions[key]=()=>{
  if(!busy&&!fade&&coast){if(xr())blink(()=>replay(key));else replay(key)}
 };
 const dash=cockpit(renderer,rig,key=>{
- if(exploring&&key!=='explore'){exploring=false;sync()}
+ if(key.startsWith('station')&&routePage>=0){
+   routePage=Number(key.slice(7));sync();return;
+ }
+ if(exploring&&key!=='explore'&&key!=='motion'){exploring=false;sync()}
  actions[key]();
 },landing,p=>jump('ground',p));
 for(const [id,fn] of Object.entries(actions))if($('#'+id))$('#'+id).onclick=fn;
 menu.addEventListener('click',e=>{
- if(e.target.closest('button[id]'))menu.close();
+ if(e.target.closest('button[id]:not(#motion)'))menu.close();
  if(e.target===menu){
    const r=menu.getBoundingClientRect();
    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close();
@@ -388,8 +649,12 @@ $('#listen').onclick=()=>{
 window.addEventListener('pagehide',()=>window.speechSynthesis?.cancel());
 window.onkeydown=e=>{
  if(e.defaultPrevented||document.querySelector('dialog:modal')||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.key==='Escape'&&xr()){dash.leave();return}
+ if(e.key==='Escape'&&(booking||outing)){actions.back();return}
+ if(outing&&e.code==='Space'&&!e.repeat&&!e.target.closest?.('a,button')){e.preventDefault();hold();return}
  if(e.key==='Escape'&&coast){actions.jeep();return}
  if(coast&&['w','a','s','d'].includes(e.key.toLowerCase()))keys.add(e.key.toLowerCase());
+ if(e.key.toLowerCase()==='m'&&!e.repeat&&!busy&&!xr())openMap(i,document.activeElement);
  if(e.key==='ArrowRight')actions.next();
  if(e.key==='ArrowLeft')actions.back();
 };
@@ -400,14 +665,17 @@ function cast(e){
 const clearZoom=gestures(canvas,camera,()=>busy||fade||xr(),{
  start(e){
  follow=false;
- pointer={x:e.clientX,y:e.clientY,yaw:rig.rotation.y,angle,pitch};hover=null;
+ pointer={x:e.clientX,y:e.clientY,yaw:outing?.yaw??rig.rotation.y,angle,pitch:outing?.pitch??pitch};hover=null;
 },
  move(e){
  if(!pointer){if(e.pointerType==='mouse')hover=cast(e);return}
  const dx=(e.clientX-pointer.x)/camera.zoom,dy=(e.clientY-pointer.y)/camera.zoom;
  if(Math.hypot(dx,dy)*camera.zoom>6)pointer.moved=true;
  if(!pointer.moved)return;
- if(view==='jeep'||view==='river'||(coast&&['ground','walk','trail'].includes(view))){
+ if(outing){
+   outing.yaw=pointer.yaw-dx*.005;
+   outing.pitch=T.MathUtils.clamp(pointer.pitch-dy*.004,-1.28,1.28);
+ }else if(view==='jeep'||view==='river'||(coast&&['ground','walk','trail'].includes(view))){
    rig.rotation.y=pointer.yaw-dx*.005;
    pitch=T.MathUtils.clamp(pointer.pitch-dy*.004,-1.28,1.28);
  }else{
@@ -425,15 +693,23 @@ const clearZoom=gestures(canvas,camera,()=>busy||fade||xr(),{
 });
 canvas.onpointerleave=()=>hover=null;
 window.onresize=()=>{if(!xr()){clearZoom();resize()}};resize();
-renderer.xr.addEventListener('sessionstart',()=>{guide.dismiss();follow=false;clearZoom();audio.setVisible(true)});
-renderer.xr.addEventListener('sessionend',()=>{exploring=false;sync();audio.setVisible(onscreen)});
-headset(renderer,()=>{resize();if(!busy)place(view==='jeep'&&!landMode?'jeep':'side')},()=>slot(i)+1);
+renderer.xr.addEventListener('sessionstart',()=>{
+ guide.dismiss();follow=false;hover=null;clearZoom();audio.setVisible(true);
+ // Reopen at a readable seat height if the spectator was on the ground.
+ if(!busy&&view==='ground')rig.position.y=Math.max(1.1,rig.position.y);
+ sync();
+});
+renderer.xr.addEventListener('sessionend',()=>{routePage=-1;exploring=false;sync();audio.setVisible(onscreen)});
+headset(renderer,()=>{resize();if(!busy&&!outing)place(view==='jeep'?'jeep':'side')},()=>slug(i));
 let onscreen=true;
 new IntersectionObserver(([entry])=>{onscreen=entry.isIntersecting;audio.setVisible(onscreen||xr())}).observe(canvas);
 // Navigation stays available even if a mobile GPU loses the WebGL context.
+// Keep a way out independent of drawing the 3D console.
+window.addEventListener('pagehide',()=>{if(xr())dash.leave()});
 function recover(){
+ if(xr())dash.leave();
  const a=document.createElement('a');
- a.href='./?stop='+(slot(i)+1)+(landMode?'&mode=land':'');a.textContent='Reload at the Jeep';a.style.color='white';
+ a.href='./'+href(i);a.textContent='Reload at the Jeep';a.style.color='white';
  status('3D paused. ');$('aside').append(a);
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();recover()});
@@ -441,30 +717,65 @@ canvas.addEventListener('webglcontextrestored',()=>location.reload());
 const clock=new T.Clock();
 renderer.setAnimationLoop(()=>{
  if(!onscreen&&!xr()&&document.hidden){clock.getDelta();return}
- const dt=Math.min(.5,clock.getDelta());t+=dt;
+ if(xr()&&renderer.xr.getSession()?.visibilityState==='hidden'){clock.getDelta();return}
+ const dt=Math.min(xr()?.075:.5,clock.getDelta());t+=dt;
  if(fade){
    const u=(t-fade.start)/.36;
    if(u>=.5&&fade.fn){fade.fn();fade.fn=null}
-   if(u>=1)fade=null;
+   if(u>=1){fade=null;const then=afterFade;afterFade=null;then?.()}
    veil.material.opacity=Math.max(0,1-Math.abs(2*u-1));
  }
  veil.visible=!!fade;
- if(trip){
-   const u=Math.min(1,(t-trip.start)/5.6),f=smooth(u),bend=Math.sin(Math.PI*u)**2;
-   rig.position.z=car.position.z=-26*(slot(i)+f);
-   if(!xr()){
-     rig.rotation.y=mix(jeepYaw(i),jeepYaw(trip.k),f)*(1-bend);
-     pitch=mix(trip.pitch,-.12,bend);
+ if(outing){playVisit(dt);return}
+ if(trip&&!trip.skipping){
+   const u=Math.min(1,(t-trip.start)/trip.seconds),bend=trip.pull?0:Math.sin(Math.PI*u)**2;
+   const bay=trip.bay;
+   // Match the end and start velocities at a through stop. The middle
+   // of the estuary stretch remains slow enough to see the smaller sail.
+   const p=smooth(u)+.28*u*(1-u)*((trip.rolling?1-u:0)-(trip.goal!==trip.k?u:0));
+   const f=p;
+   if(!trip.fetched&&trip.goal!==trip.k&&!standalone&&!xr()&&u>.48){
+     trip.fetched=true;
+     get(nextLeg(trip.k,trip.goal)).catch(()=>{});
    }
-   if(u>=.5&&u<1&&!trip.approaching){trip.approaching=true;refreshGuide()}
+   // Each side of the bend belongs to one enclosure. The swimmers at
+   // the inlet have their own stretch of water between two headlands.
+   if(!trip.pull)showFamily(f<(bay&&i===18?.62:.39)?i:trip.k);
+   rig.position.z=car.position.z=mix(roadZ(i),roadZ(trip.k),f);
+   const look=steer(rig,car,rig.position.z,mix(cabinOffset(i),cabinOffset(trip.k),f),bend,mix(seatOffset(i),seatOffset(trip.k),f));
+   if(!xr()){
+     // A small suspension movement is confined to the visible hood.
+     // Keep the seat steady, particularly in a headset.
+     rig.rotation.y=mix(mix(trip.yaw,jeepYaw(trip.k),f),look,bend);
+     pitch=mix(mix(trip.pitch,trip.endPitch,f),-.12,bend);
+     if(bay){
+       const near=i===18?1-smooth(u,.1,.67):smooth(u,.28,.93);
+       const center=-Math.atan2(12-rig.position.x,rig.position.z-inletZ);
+       const start=-Math.atan2(12-eyeLine(i),roadZ(i)-inletZ);
+       const difference=Math.atan2(Math.sin(trip.yaw-start),Math.cos(trip.yaw-start));
+       rig.rotation.y=mix(rig.rotation.y,center+(i===18?difference*(1-smooth(u,0,.28)):0),near);
+       pitch=mix(pitch,i===18?trip.pitch:trip.endPitch,near);
+     }
+     // Ease into the higher view of the long neck as the Jeep turns.
+     // Compute both limits with the current aspect if a phone rotates.
+     const from=roadView(i),to=roadView(trip.k);
+     if(from!==to){
+       camera.fov=mix(from,to,f);
+       camera.updateProjectionMatrix();
+     }
+   }
+   if(u>=(bay&&i===18?.62:.5)&&u<1&&!trip.approaching){trip.approaching=true;sync();refreshGuide()}
    if(u===1)arrive(trip.k);
  }
  if(coast&&(view==='trail'||view==='walk'))rideAlong();
  onFoot(dt);
  if(!xr()){camera.position.set(0,0,0);camera.rotation.set(pitch,0,0)}
  veil.position.copy(camera.position);
- weather(t,rig.position.x,rig.position.z,view==='jeep'?null:target,trip?trip.k:i,view==='river'&&!coast);
- loaded.forEach(o=>{if(o.root.visible)o.tick(t,dt,t-crack,rig.position)});
+ markers(t,rig.position.x,rig.position.z);
+ weather(t,rig.position.x,rig.position.z,view==='jeep'?null:target,trip?.bay&&loaded[18]?.root.visible?18:trip?trip.k:i,view==='river'&&!coast);
+ loaded.forEach(o=>{
+   if(o.root.visible)o.tick(t,dt,t-crack,rig.position);
+ });
  if(i===3&&!coast&&!busy&&!invited&&view!=='hatch'&&loaded[3]?.leaving){
    invited=true;sync();
  }
@@ -507,35 +818,48 @@ renderer.setAnimationLoop(()=>{
  }
  const p=dash.tick()??(!xr()&&hover);
  ring.visible=!!p&&!busy&&!fade;if(p)ring.position.copy(p);
- audio.tick(xr()?renderer.xr.getCamera():camera,i,bank,coast?loaded[3].sound:null,i===4?loaded[i]?.cycle:null,busy?null:loaded[i]?.voices);
+ audio.tick(xr()?renderer.xr.getCamera():camera,i,bank,coast?loaded[3].sound:null,i===4?loaded[i]?.cycle:null,busy?null:loaded[i]?.voices,
+   trip?4*smooth((t-trip.start)/trip.seconds)*(1-smooth((t-trip.start)/trip.seconds)):
+   view==='trail'?.54*(smooth(t-began,.55,2.4)-smooth(t-began,15.8,trailSeconds)):0);
+ if(loaded[18]?.root.visible)loaded[18].reflect(renderer,camera);
+ else loaded[i]?.reflect?.(renderer,camera,!busy&&!trip&&view!=='river');
  renderer.render(scene,camera);
 });
-const picker=$('#stops');
-route.forEach((k,n)=>{
- const {title}=stops[k];
- const btn=document.createElement('button');
- btn.textContent=String(n+1).padStart(2,'0')+'   '+title;
- btn.onclick=()=>{picker.close();if(i!==k)travel(k)};
- $('#stops div').append(btn);
-});
-$('#choose').onclick=()=>{
- [...picker.querySelectorAll('div button')].forEach((btn,k)=>btn.setAttribute('aria-pressed',route[k]===i));
- picker.showModal();
-};
+const openMap=atlas($('#stops'),stops,id=>{
+ if(outing)backToRoad(id);
+ else if(i!==id)travel(id);
+},{items:enabled,go:visit,active:()=>outing?.key},()=>!instant);
+$('#choose').onclick=()=>openMap(i,$('#explore'));
+for(const id of ['#map-tool','#guide-map'])$(id).onclick=()=>openMap(i,$(id));
 sync();
-const requested=Number(query.get('stop'));
-const first=route[Number.isInteger(requested)&&requested>=1&&requested<=route.length?requested-1:0];
-get(first).then(()=>{
- arrive(first);
- if(first!==3&&query.get('view')==='river')place('river');
- if(first>=5&&query.get('view')==='baby')place('baby');
- if(first===4&&query.get('view')==='chicks')place('baby');
- if(first===3){
-   const mode=new Map([['hatch','hatch'],['beach','river'],['walk','walk'],['trail','trail'],['play','baby']]).get(query.get('view'));
-   if(mode)place(mode);
-   else if(Object.hasOwn(chapters,query.get('view')))replay(query.get('view'));
+async function restorePage(params){
+ release();
+ const mode=params.get('view');
+ const first=isOuting(mode)&&!params.has('stop')?outings[mode].home:requestedId(params);
+ const o=await get(first);
+ if(first===3&&(['beach','walk','trail'].includes(mode)||Object.hasOwn(chapters,mode))){
+   await Promise.race([o.prepareCoast(),new Promise(resolve=>setTimeout(resolve,4200))]);
  }
-}).catch(e=>{
+ arrive(first,false);
+ let selection='jeep';
+ if(mode==='side'||mode==='baby'||mode==='river')selection=mode;
+ if(first===4&&mode==='chicks')selection='baby';
+ if(first===3)selection=({play:'baby',beach:'river',walk:'walk',trail:'trail',hatch:'hatch'})[mode]??selection;
+ if(isOuting(mode))await visit(mode,params.get('scene'),false);
+ else if(first===3&&Object.hasOwn(chapters,mode))replay(mode);
+ else if(selection!=='jeep'&&typeof selection==='string')place(selection);
+ else if(!galleryPreview)address(first,spec().title);
+ if(params.has('guide'))guide.open();else guide.dismiss();
+ if(params.has('map'))openMap(i,$('#explore'),params.get('map'));
+}
+// A browser history traversal restores the bookmarked family and view
+// directly. The Next button and zoo map keep their normal Jeep rides.
+addEventListener('popstate',()=>{
+ if(busy||fade||xr()){location.reload();return}
+ $('dialog:modal')?.close();busy=true;sync();
+ restorePage(new URLSearchParams(location.search)).catch(()=>location.reload());
+});
+restorePage(query).catch(e=>{
  console.error(e);status('Could not load the family. ');
  const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>location.reload();$('aside').append(retry);
 });

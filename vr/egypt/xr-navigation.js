@@ -2,13 +2,15 @@
 // Keep a stable bearing during small head motions so targets stay easy to hit.
 import * as T from './three.module.min.js'
 
-export function createNavigation(rig,{action,destination,previous,next,exit,changeView,ride}){
+import {design,freeJewel,necklace,palette} from './jewels.js?v=14'
+
+export function createNavigation(rig,{toggleSound,soundOn,action,destination,previous,next,exit,stepBack,changeView,ride,viewLabel='View'}){
  const root=new T.Group(),bar=new T.Group()
  rig.add(root);root.add(bar)
  bar.position.set(0,-.57,-1.48)
  bar.rotation.x=-.35
  let buttons=[]
- let tag,expires=0,turnStart=null,initial=true
+ let tag,subtitle,sound,expires=0,turnStart=null,initial=true
  function tile(text,sub,width,height,gold){
   const c=document.createElement('canvas')
   c.width=Math.round(width*1400);c.height=Math.round(height*1400)
@@ -26,14 +28,27 @@ export function createNavigation(rig,{action,destination,previous,next,exit,chan
  }
  function add(text,sub,width,fn,gold=false){
   const mesh=tile(text,sub,width,.146,gold)
-  mesh.userData.click=fn
+  mesh.name=text;mesh.userData.click=fn
+  if(stepBack&&fn===stepBack)mesh.userData.stepBack=true
   buttons.push(mesh)
  }
- add(exit?'Exit VR':'← Back','',.244,previous)
- if(changeView)add(ride?.label||'View','',ride ? .278 : .22,changeView)
- add(action+(action==='Next'?' →':''),action==='Play again'?'':destination,.322,next,true)
- let x=-buttons.reduce((v,b)=>v+b.geometry.parameters.width+.028,-.028)/2
- for(const b of buttons){
+ add(exit?'Exit VR':stepBack?'Previous':'← Back','',.244,previous)
+ if(changeView)add(ride?.buttons.secondary||viewLabel,'',ride||viewLabel.length>5 ? .278 : .22,changeView)
+ if(stepBack)add('Step back','',.302,stepBack)
+ const split=buttons.length
+ if(ride)add(ride.buttons.primary,ride.buttons.sub,.354,next,true)
+ else add(action+(action==='Next'?' →':''),action==='Play again'?'':destination,.322,next,true)
+ const soundTitle=()=>soundOn()?'Mute':'Sound'
+ if(toggleSound){
+  add(soundTitle(),'',.218,toggleSound)
+  sound=buttons.at(-1)
+ }
+ // Keep the central line of sight clear for low market jars and ground
+ // targets. A pinch at a jar must not hit Next at the same depression angle.
+ const widthOf=group=>group.reduce((v,b)=>v+b.geometry.parameters.width+.028,-.028)
+ let x=stepBack?-.29-widthOf(buttons.slice(0,split)):-widthOf(buttons)/2
+ for(const [i,b] of buttons.entries()){
+  if(stepBack&&i===split)x=.29
   const w=b.geometry.parameters.width
   b.position.x=x+w/2;x+=w+.028
  }
@@ -109,12 +124,98 @@ export function createNavigation(rig,{action,destination,previous,next,exit,chan
   }
   view(0)
  }
+ // Readable, head-height notes use the same projection and target row
+ // as the inspection viewer. No DOM overlays are required in a headset.
+ function profile(info,close,act,hear){
+  closeStudy()
+  for(const b of buttons)b.visible=false
+  buttons=[]
+  const card=tile('','',1.052,.613,false)
+  bar.remove(card);root.add(card)
+  card.position.set(0,.026,-1.43)
+  const c=card.material.map.image,g=c.getContext('2d'),w=c.width,h=c.height
+  g.clearRect(0,0,w,h)
+  g.beginPath();g.roundRect(6,6,w-12,h-12,44)
+  g.fillStyle='#062630f5';g.strokeStyle='#7fe7e0';g.lineWidth=5;g.fill();g.stroke()
+  g.textAlign='left'
+  g.font='bold 34px Arial';g.fillStyle='#a7fbf4';g.fillText(info.source.toUpperCase(),74,92,w-152)
+  g.font='bold 74px Georgia';g.fillStyle='#ffdc93';g.fillText(info.title,74,193,w-152)
+  g.font='48px Arial';g.fillStyle='#f5ffff'
+  let line='',y=304
+  for(const word of info.body.split(' ')){
+   if(g.measureText(line+word).width>w-162){g.fillText(line,74,y);line='';y+=68}
+   line+=word+' '
+  }
+  g.fillText(line,74,y)
+  if(info.phrase){
+   g.fillStyle='#a7fbf4';g.font='bold 44px Arial'
+   g.fillText(info.phrase.reading,74,h-134,w-152)
+   g.fillStyle='#ffdc93';g.fillText(info.phrase.meaning,74,h-73,w-152)
+   add('Hear','Egyptian',.29,hear)
+  }
+  card.material.map.needsUpdate=true
+  inspection={remove:()=>remove(card)}
+  if(act)add(info.label,'',.363,()=>{close();act()})
+  add('Done','',.246,close,true)
+  let left=-widthOf(buttons)/2
+  for(const b of buttons){
+   const w=b.geometry.parameters.width
+   b.position.x=left+w/2;left+=w+.028
+  }
+ }
+ function beads(){
+  closeStudy()
+  for(const mesh of buttons)mesh.visible=false
+  buttons=[]
+  const work=design()
+  let object=null
+  function refresh(message){
+   if(object)freeJewel(object)
+   object=necklace(work.beads,true)
+   object.position.set(0,.059,-.914);object.scale.setScalar(1.17)
+   object.traverse(m=>{m.castShadow=false;m.receiveShadow=false})
+   root.add(object)
+   if(tag)remove(tag)
+   tag=tile(message||(!work.beads.length?'Choose a bead to start':work.full?'Ready to keep':work.beads.length+' / 24   ·   Repeat to finish'),'',.96,.093,false)
+   tag.position.y=.338;expires=Infinity
+  }
+  inspection={remove(){if(object)freeJewel(object)}}
+  for(let i=0;i<palette.length;i++){
+   const [name,color]=palette[i]
+   add(name,'',.211,()=>{if(work.full)return refresh('Use Undo or Clear to change it');work.add(i);refresh()})
+   const button=buttons.at(-1)
+   button.position.set((i-2.5)*.229,.18,0)
+   const canvas=button.material.map.image,g=canvas.getContext('2d')
+   g.fillStyle='#'+color.toString(16).padStart(6,'0')
+   g.strokeStyle='#ffedbb';g.lineWidth=2
+   g.beginPath();g.roundRect(canvas.width*.23,canvas.height*.73,canvas.width*.54,canvas.height*.152,16);g.fill();g.stroke()
+   button.material.map.needsUpdate=true
+  }
+  for(const [label,method] of [['Undo','undo'],['Clear','clear'],['Repeat','repeat']]){
+   add(label,'',.214,()=>{work[method]();refresh()})
+  }
+  add('Keep it','',.258,()=>{
+   if(!work.beads.length)return refresh('Choose a bead first')
+   work.save();refresh('Saved for Maker Station')
+  },true)
+  add('Done','',.21,closeStudy)
+  for(let j=6;j<buttons.length;j++)buttons[j].position.x=(j-8)*.256
+  refresh()
+ }
  function remove(mesh){
   mesh.removeFromParent();mesh.geometry.dispose();mesh.material.map.dispose();mesh.material.dispose()
  }
  const facing=new T.Vector3()
  return {
+  working(working){root.visible=!working},
   update(camera,now,controllers,raycaster){
+   if(!root.visible)return
+   if(sound&&sound.name!==soundTitle()){
+    const spare=tile(soundTitle(),'',.218,.146,false)
+    sound.material.map.dispose();sound.material.dispose()
+    sound.material=spare.material;sound.name=soundTitle()
+    spare.removeFromParent();spare.geometry.dispose()
+   }
    if(tag&&now>=expires){remove(tag);tag=null}
    root.position.copy(camera.position)
    facing.set(0,0,-1).applyQuaternion(camera.quaternion)
@@ -135,34 +236,45 @@ export function createNavigation(rig,{action,destination,previous,next,exit,chan
     if(hit)hit.object.scale.setScalar(1.07)
    }
   },
-  study,closeStudy,
+  study,closeStudy,profile,beads,
   get inspecting(){return !!inspection},
+  hover(raycaster){if(!root.visible)return null;return raycaster.intersectObjects(buttons,false)[0]},
   select(raycaster){
+   if(!root.visible)return false
    const hit=raycaster.intersectObjects(buttons,false)[0]
    if(!hit)return !!inspection
    hit.object.userData.click()
    return true
   },
-  sailing(label,destination){
+  sailing({primary,sub:caption,secondary}){
    if(!ride||inspection)return
-   for(const [b,text,sub,gold] of [[buttons[1],label,'',false],[buttons[2],'Next →',destination,true]]){
+   for(const [b,text,sub,gold] of [[buttons[1],secondary,'',false],[buttons[2],primary,caption,true]]){
     const replacement=tile(text,sub,b.geometry.parameters.width,.146,gold)
     b.material.map.dispose();b.material.dispose()
-    b.material=replacement.material
+    b.material=replacement.material;b.name=text
     replacement.removeFromParent();replacement.geometry.dispose()
    }
+  },
+  subtitle(line){
+   if(subtitle){remove(subtitle);subtitle=null}
+   if(tag)tag.position.y=stepBack||line?-.172:.155
+   if(!line||inspection)return
+   subtitle=tile(line.meaning,line.name+'   ·   '+(line.unavailable?'Audio unavailable':line.reading),1.12,.15,false)
+   subtitle.name='Egyptian translation'
+   subtitle.position.y=.17
   },
   message(text){
    if(inspection)return
    if(tag)remove(tag)
    tag=tile(text,'',.76,.115,false)
-   tag.position.y=.155
+   tag.position.y=stepBack||subtitle?-.172:.155
    expires=performance.now()+2800
   },
   dispose(){
    closeStudy()
    for(const b of buttons)remove(b)
    if(tag)remove(tag)
+   if(subtitle)remove(subtitle)
    root.removeFromParent()
   }
  }

@@ -1,5 +1,5 @@
-import {footwork,turnAngle} from './footwork.js?v=call1';
-import {steps} from './steps.js';
+import {footwork,turnAngle} from './footwork.js?v=herd1';
+import {steps} from './steps.js?v=herd1';
 import {smooth,mix} from '../cretaceous/field.js';
 import {cycles} from './leap.js?v=giants1';
 

@@ -1,9 +1,10 @@
 import * as T from './three.module.min.js'
-import {masonry,seedRandom,TAU,patch} from './masonry.js?v=12'
-import {orchard} from './orchard.js?v=12'
-import {courtPeople} from './attendants.js?v=12'
-import {artisan} from './workshop.js?v=12'
-import {relics} from './relics.js?v=12'
+import {masonry,seedRandom,TAU,patch} from './masonry.js?v=14'
+import {baking} from './baking.js?v=14'
+import {orchard} from './orchard.js?v=14'
+import {courtPeople} from './attendants.js?v=14'
+import {artisan} from './workshop.js?v=14'
+import {relics} from './relics.js?v=14'
 const {PI,cos,sin}=Math
 
 // A fictional open baking yard. Rows of clay bedja bowls and ash beds are
@@ -28,9 +29,13 @@ export function bakery(scene,tools){
   obj.scale.setScalar(k);obj.position.set(x,y,z);obj.rotation.y=turn
   scene.add(obj)
   const [w,h,d]=obj.extent.map(q=>q*k)
-  ao(x,y,z,1.58*w,1.57*d)
+  const shadow=tools.shade(x,y,z,1.58*w,1.57*d);scene.add(shadow)
   const hit=pick(x,y+h/2,z,Math.max(w,.21),Math.max(h,.098)+(fn?.14:0),Math.max(d,.23),item.title,item.detail,fn)
-  if(!fn)hit.userData.relic=item.index
+  if(!fn){
+   hit.userData.relic=item.index
+   tools.stock(hit,obj,shadow,{fine:true})
+  }
+  return {object:obj,hit,shadow}
  }
  // Partially screened courtyard and market lane behind the baker.
  box('sand',0,-.23,-13,218,.46,226)
@@ -102,7 +107,7 @@ export function bakery(scene,tools){
  box('reedmat',0,.855,-3.543,3.794,.027,.898)
  box('indigo',0,.684,-3.076,3.771,.326,.043)
  for(let j=0;j<2;j++)m.box('teak',0,.204,-3.543+(j-.5)*.598,3.648,.108,.085)
- display('bread',0,.87,-3.537,.814,.018,advance)
+ const basket=display('bread',0,.87,-3.537,.814,.018,advance)
  display('honey',-.827,.87,-3.674,.382,.267)
  display('scoop',-1.061,.87,-3.328,.684,-.24)
  display('fruit',-1.441,.87,-3.636,.456,.81)
@@ -160,18 +165,20 @@ export function bakery(scene,tools){
  m.finish('Bakehouse')
  const staff=courtPeople(scene,texture,[
    [0,-4.313,.027,1.073,'baker',2],
-   [-3.848,-5.374,.431,.983,'lady',0],[3.098,-6.584,-.449,1.013,'sailor',3],
+   [-3.848,-5.374,.431,.983,'lady',0,0,'miller'],[3.098,-6.584,-.449,1.013,'sailor',3],
    [-1.229,-8.853,.275,.992,'porter',2],[.9,-13.323,-.234,1.013,'official',1]
  ],ao,block,pick,false)
  light(-.271,2.271,-2.15,3.34,4.54,0xffe7c0)
  const heat=new T.PointLight(0xff781c,1.91,2.825)
  heat.position.set(x,.956,z+.178);scene.add(heat)
+ const demo=baking(scene,tools,staff.people[0],basket)
  const foliage=plants.finish()
  // Motions use world time so disabled animation leaves a complete still scene.
  let last=-1
- return {update(t,pos,r){
-  staff(t,pos);foliage(t,pos)
+ return {demo,update(t,pos,r,force,cast=t,dt=0){
+  staff(cast,pos);foliage(t,pos)
+  if(demo.active)demo.animate(dt)
   heat.intensity=1.591+.15*sin(13.44*t)+.237*cos(4.24*t)
-  if(t-last>.47){last=t;r.shadowMap.needsUpdate=true}
+  if(force||cast-last>.42||demo.playing){last=cast;r.shadowMap.needsUpdate=true}
  },dispose:foliage.dispose}
 }

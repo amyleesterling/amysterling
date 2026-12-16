@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {smooth} from '../cretaceous/field.js';
-import {course,passage,turnAngle} from './footwork.js?v=pads1';
-import {pace} from './trails.js?v=pads1';
+import {course,passage,turnAngle} from './footwork.js?v=herd1';
+import {pace} from './trails.js?v=herd1';
 
 // +Z faces the Jeep. The calf takes a wider path behind the hind feet.
 export const strides=[.55,.82,.65];

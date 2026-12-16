@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {irises} from './irises.js';
+import {irises} from './irises.js?v=zoo1';
 
 // Shade directly on the photographed iris in bind space. The eyelids can
 // occlude it, and even a very large head tilt cannot detach a corneal shell.

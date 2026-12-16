@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1b1e">
+<title>Voices of Giza · Sophie’s Time Machine</title>
+<meta name="description" content="Meet ten people from a virtual visit to ancient Egypt. Hear the potter, baker and King Menkaure, learn a word and play it again slowly.">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../title.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="guide.css?v=21">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
+ <symbol viewBox="0 0 24 24" id="arrow"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol viewBox="0 0 24 24" id="play"><path d="M6 4.5q0-1.8 1.6-.9l13 7.5q1.6.9 0 1.8l-13 7.5q-1.6.9-1.6-.9z" fill="currentColor" stroke="none"/></symbol>
+ <symbol viewBox="0 0 24 24" id="stop"><rect x="5" y="5" width="14" height="14" rx="2" stroke="none" fill="currentColor"/></symbol>
+</svg>
+<header>
+ <a href="../"><svg class="back" aria-hidden="true"><use href="#arrow"/></svg>Ancient Egypt</a>
+ <h1>Voices of Giza</h1>
+ <button id="tour" type="button"><svg aria-hidden="true"><use href="#play"/></svg><span>Play all</span></button>
+</header>
+<main>
+ <article>
+  <figure>
+   <img id="portrait" alt="" width="544" height="680" fetchpriority="high">
+   <figcaption><span id="where"></span><h2 id="name"></h2></figcaption>
+  </figure>
+  <section aria-label="Egyptian phrase">
+   <div class="counter">
+    <span id="number"></span><span class="rule"></span>
+    <button class="round" type="button" id="previous" aria-label="Previous voice"><svg class="back"><use href="#arrow"/></svg></button>
+    <button class="round" type="button" id="next" aria-label="Next voice"><svg><use href="#arrow"/></svg></button>
+   </div>
+   <div id="words" aria-live="polite" aria-atomic="true">
+    <h3 id="reading"></h3>
+    <p id="meaning"></p>
+   </div>
+   <div class="controls">
+    <button id="listen" type="button"><svg aria-hidden="true"><use href="#play"/></svg><span>Listen</span></button>
+    <button type="button" id="slow" aria-pressed="false" aria-label="Slow playback to three quarters speed"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19a10 10 0 1 1 16 0M12 13l-5-5"/><circle cx="12" cy="13" r="1.1" fill="currentColor"/></svg>Slower</button>
+    <a id="visit" href="../?stop=king">Visit in 3D <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+   </div>
+   <div id="error" role="status"></div>
+   <aside><div><span id="sign" aria-hidden="true"></span><span id="word"></span></div><p id="story"></p></aside>
+  </section>
+ </article>
+ <nav aria-label="Choose a speaker" id="people"></nav>
+ <footer>
+  <strong>How did Egyptian sound?</strong>
+  These are imagined voices. Egyptian writing often leaves out vowels, so we use a modern way of reading the words aloud. The king’s greeting comes from a <a href="https://www.britishmuseum.org/collection/object/Y_EA567" target="_blank" rel="noopener">later inscription</a>. His voice, the market conversations and the gift exchange were created for this story.
+  <a href="https://github.com/amyleesterling/amysterling/blob/main/vr/egypt/HANDOFF.md#voices-of-giza" target="_blank" rel="noopener">Words and sources ↗</a>
+ </footer>
+ <noscript>Turn on JavaScript to choose a speaker or <a href="menkaure.mp3">hear the king’s greeting</a>.</noscript>
+</main>
+<audio id="voice" preload="none" playsinline></audio>
+<script type="module" src="guide.js?v=21"></script>
+</body>
+</html>

@@ -1,6 +1,51 @@
 # Preparing and checking a unicorn
 
-The browser reads the rigged GLBs directly. These tools are only for artists and developers changing a mesh. Run them in a separate staging directory. Each command below assumes `VALE` points to the absolute path of the repository’s vr/unicorn directory.
+The browser loads the rigged GLBs and animates them in [raspberry.js](../raspberry.js). Run the following checks from `vr/unicorn`. Only the asset preparation steps need a staging directory.
+
+### Checking the live rig
+
+With Node 24, run both checks against the site files.
+
+```sh
+node rig/check.mjs
+node rig/check-motion.mjs
+```
+
+The first checks the shipped assets and joint paths. The second loads all seventeen detailed skins through the game’s loader, omitting images and materials in memory. It checks the live weights, positions of skinned sole vertices during walking, galloping and turns, support during a fast pivot, a paused frame and each animal’s rest gestures. It also checks the coach pair in flight when those files are present.
+
+The stretch check measures triangle edges in six poses. It ignores edges shorter than 0.003 times standing height and flags any remaining edge that exceeds 2.5 times its rest length. This catches abrupt weighting errors. Inspect the face, hair, limb bends and coat seams in motion as well.
+
+With Playwright and Chromium installed, serve the repository root on port 8000 and run the browser test. Set `VALE_URL` to the full game directory URL with a trailing slash for another server, or `CHROMIUM` to a local Chromium executable.
+
+```sh
+node rig/check-herd.cjs
+```
+
+This renders the nine habitats’ residents, checks treats and leaps, and exercises ten visiting animals through both levels of detail. For each of the seven pairs, the reported gaps estimate contact in three poses by projecting skinned head vertices onto a grid perpendicular to their approach. Negative values indicate overlap in the same grid cell. This is a coarse check. Look closely at the horns and muzzles when adjusting either pose.
+
+### Tuning movement and expression
+
+- [skin.js](skin.js) refines the weights once when a model loads. Keep the soles rigid. The pastern, shoulder, hip and throat transitions use the supplied joint order and bind positions. Keep four normalized influences per vertex. The GLBs and editable Blender clips retain their original weights.
+- [gait.js](../gait.js) solves a fixed chain per limb. Supply `track` in the coordinate system where a print should stay still. Advance `cycle` by distance divided by `height * stride(run)`. Include the arc through a pivot. Each step accounts for the actual change in heading and position. Long frames use intermediate steps for the prints. The spine lowers if an extended leg would exceed its reach. For sustained flight, raise both `tuck` and `air` from zero to one.
+- [manners.js](manners.js) controls pace, step height, blink timing, idle gestures and head angles. `rest` measures seconds since stopping. `pause` fades the gesture out. Browsing and feeding stay within the neck’s range. [herd.js](../herd.js) brings the treat to the lip and positions the pairs for their different touches.
+- [lids.js](lids.js) shades the two lids and curved lash directly on each painted eye. Its projection coordinates use the centered mesh in thousandths of standing height. When replacing a head, fit each side separately and check the depth gate against the forelock. Inspect open, half closed and closed eyes from both sides and the front.
+
+### Asset preparation
+
+Set `VALE` to the absolute path of the repository’s `vr/unicorn` directory. Work in a separate staging directory.
+
+### Maribel
+
+Download the maribel artifact from [the Golden Blossom run](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938) into models/maribel. Copy compress.mjs into a clean staging directory with the dependencies below. The main coat is retained at 2048 px. The shoulder and face transforms in pose.py use separate frames so her head can turn freely while walking. The flower follows the head. Her gaze, eyelids and jaw use the surface of the original model.
+
+```sh
+node compress.mjs maribel
+python3 "$VALE/rig/pose.py" maribel
+python3 "$VALE/rig/bind.py" maribel
+node "$VALE/rig/animate.mjs"
+```
+
+Inspect animated/maribel.glb from both sides, then check the runtime expressions in the invitation and at the garden.
 
 ### Sprinkles and Soft models
 
@@ -34,4 +79,32 @@ Run `node rig/distance.mjs` from vr/unicorn with glTF Transform core, extensions
 
 Each landmarks entry gives game height, body center Z, base of neck Z, poll Z and Y, lip XYZ, tail root Z, the four leg landmarks, eye Y and Z and center X. Coordinates are in standing heights, measured from the bottom and the rear, with +Y up and +Z forward. Leg entries contain X, proximal Z, knee or hock Z and distal Z, in left front, right front, left hind and right hind order. Keep facial landmark values in raspberry.js aligned with this file.
 
-The editable Blender files contain the deformation skeleton and two actions. The live game adds the mouth, eyelids, duck and doughnuts, wing fans and interaction effects. Keep those separate when editing the skin.
+The editable Blender files contain the deformation skeleton and two actions. The live game adds the mouth, eyelids, duck, doughnuts and interaction effects. Keep those separate when editing a unicorn skin.
+
+### Dawn, Dusk and the pearl coach
+
+The two Pegasi are independent files in [assets/coach](../assets/coach), derived from the Vale's Solstice and Vesper anatomy. Each has a new coat, forelock and a feathered flight rig. The folded rest pose, rising shoulders, elbow, wrist, finger, primary flight feathers and flexible tips are part of the skinned asset. Each GLB contains Flight and Unfurl clips. The game uses the same controller to set the phases of the beat and the transition into a glide. The two diamond collars and tail ribbons are fitted separately.
+
+From vr/unicorn, use Node 24, NumPy, SciPy and Pillow to rebuild the pair locally. Supply a working directory for the intermediate texture and geometry data.
+
+```sh
+python3 rig/pegasus-coats.py /tmp/skies
+python3 rig/pegasus-maps.py /tmp/skies
+node rig/build-pegasi.mjs /tmp/skies
+node rig/check-pegasi.mjs
+```
+
+With the site running and Playwright installed, set VALE_URL to the local /vr/unicorn/ URL and run `node rig/check-coach.cjs`. This loads both flight skins, samples the gap at the wingtips on departure and arrival and checks the wheel motion, moving door and camera path. Run `node rig/check-journey.cjs` for voice, simulated headset and navigation checks. The coach itself is built from [parametric surfaces](../opal-coach.js). Rebuild the door carving separately using `node tools/herald.mjs` with glTF Transform core and meshoptimizer available.
+## Lark over the islands
+
+Lark has no wings. The original file also had two folded wings welded under the mane and along the hips. [The refit](lark.py) removes both, fills the four joins with a weighted skin and extends the three texture maps without shrinking the old UV islands. The new wings on the carriage horses are independent of Lark.
+
+```sh
+git show 0835e3131f:vr/unicorn/assets/lark.glb > /tmp/folded.glb
+python3 rig/lark.py /tmp/folded.glb assets/lark.glb
+node rig/check-motion.mjs
+node rig/check-ribbon.mjs
+node rig/check-soar.mjs
+```
+
+Run these from vr/unicorn. Rebuild the coach seal with `node tools/herald.mjs` if Lark’s shape changes. The skin test checks all 127 joins while walking and in flight. The route test measures the camera path from five grazing positions, in two aspect ratios.

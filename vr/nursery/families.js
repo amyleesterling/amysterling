@@ -1,23 +1,31 @@
-import {wetEyes} from './eyes.js';
-import {footwork} from './footwork.js?v=shore2';
-import {familyLife} from './life.js?v=call1';
-import {roadZ} from './route.js';
-import {additions} from './floodplain.js';
-import {crossing} from './crossing.js?v=wing1';
-import {raptors} from './raptors.js';
-import {duration,greeting} from './reunion.js?v=pads1';
+import {seaFamily} from './passage.js?v=herd1';
+import {landing} from './landing.js?v=herd1';
+import {standalone,modelPath} from './quality.js?v=zoo1';
+import {wetEyes} from './eyes.js?v=zoo1';
+import {footwork} from './footwork.js?v=herd1';
+import {familyLife} from './life.js?v=herd1';
+import {roadZ,bearing} from './route.js?v=tidal1';
+import {stops} from './directory.js?v=tidal1';
+export {stops};
+import {crossing} from './crossing.js?v=herd1';
+import {raptors} from './raptors.js?v=herd1';
+import {duration,greeting} from './reunion.js?v=herd1';
 import {gaitFor} from './legs.js?v=cobalt1';
-import {encounter,strides} from './arrival.js?v=pads1';
+import {encounter,strides} from './arrival.js?v=herd1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=call1';
+import {royal} from './royal.js?v=herd1';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
-const load=async name=>{
- const model=await loader.loadAsync(name+'.glb'+(name.endsWith('/amber')?'?v=call1':/(dilo|theri)(kid)?$/.test(name)?'?v=wrist1':/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':''));
+export const load=async name=>{
+ const bill=/\/deino(kid)?$/.test(name),fan=/\/theri(kid)?$/.test(name);
+ const titan=/\/(patago|argentino|dread)$/.test(name);
+ const full=name+'.glb'+(titan?'?v=hide2':fan?'?v=fan1':bill?'?v=bill1':name.endsWith('/brachio')?'?v=browse1':name.endsWith('/spino')?'?v=scale1':/(sorrel|pip|fern)$/.test(name)?'?v=fold2':/(amber|cobalt)$/.test(name)?'?v=roar1':/(dilo|theri)(kid)?$/.test(name)?'?v=wrist1':/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':'');
+ const path=modelPath(name);
+ const model=await (path===name?loader.loadAsync(full):loader.loadAsync(path+'.glb'+(titan?'?v=hide2':'?v=skin3')).catch(()=>loader.loadAsync(full)));
  // Cap the decoded surface maps on phones before the first GPU upload.
- if(matchMedia('(pointer:coarse)').matches||innerWidth<700){
+ if(standalone||matchMedia('(pointer:coarse)').matches||innerWidth<700){
    const seen=new Set();
    model.scene.traverse(m=>{
      if(!m.material)return;
@@ -93,22 +101,15 @@ function sculpt(parent,model,name,stride,height,x,z,yaw,young=false){
  };
 }
 
-export const stops=[
- {title:'Corythoraptor',place:'China',pair:['crest','chick'],adult:[1.76,.66,0,-1.14],young:[.61,-.68,.83,.83],distance:4.5,
- fact:'Look at the crest above the mother’s beak. A fossil skull from southern China preserves a hollow crest. Relatives of this dinosaur have been found sitting over eggs.'},
- {title:'Ornithomimus',place:'Canada',pair:['runner','stripe'],adult:[2.02,.86,-.12,-1.28],young:[.92,-.76,1.06,1.08],distance:5.65,
- fact:'Look for feathers on the long arms. Fossils from Alberta preserve feathers on young and adult Ornithomimus. Adults had wing-like forelimbs.'},
- {title:'Triceratops',scale:1.5,place:'United States',pair:['frill','calf'],adult:[3,1.46,-.5,-1.19],young:[1.15,-1.27,1.59,.94],distance:8.65,
- fact:'Tap Baby to replay the nuzzle. Compare the little horns above the calf’s eyes with the mother’s horns. Young skulls show how the horns changed shape as Triceratops grew.'},
- {title:'Tyrannosaurus rex',scale:1.5,place:'North America',adult:[4.05],young:[.98,1.26,1.7],distance:10.8,
- fact:'Watch Cinnamon chase a dragonfly and Pepper hop onto a rock. Tap Hatch to meet Honey or Beach to join Amber and her family at the water’s edge. We know very little about Tyrannosaurus nests. The egg, the hatchling and the mother watching over them are imagined.'},
- {title:'Velociraptor',place:'Mongolia',adult:[1.15],young:[.365,-.23,.71],distance:4.62,
- fact:'Watch Pip open both wings for balance. Can you spot Fern jumping a moment later? Quill knobs on a Velociraptor forearm from Mongolia show that long feathers attached there. We imagined their colors and how the chicks might practice together.'},...additions
-];
-export async function build(i){
+export async function build(i,ocean){
+ if(i===18)return seaFamily(placeFamily(i,stops[i]),load,ocean);
+ if(i===15){
+   const root=placeFamily(i,stops[i]);
+   return landing(root,load);
+ }
  const scene=familyLife(await encounterScene(i),i);
  // The second chick stays in the clearing while the lead chick visits the river.
- if(i!==0||new URLSearchParams(globalThis.location?.search).get('mode')!=='land')return scene;
+ if(i!==0)return scene;
  const spec=stops[i],lane=group(scene.root,1.30,0,.47);
  lane.name='Hatchling sibling';
  lane.scale.setScalar(.85);
@@ -124,26 +125,24 @@ export async function build(i){
  };
  return scene;
 }
-async function encounterScene(i){
- const spec=stops[i],root=new T.Group(),ticks=[];
+function placeFamily(i,spec){
+ const root=new T.Group();
  // Keep feet, props and joint targets in the same local space. The Jeep
  // and the visitor stay at world scale, including in WebXR.
- const scale=spec.scale??({stego:1.48,anky:1.45,brachio:1.25,spino:1.36,sino:1.58}[spec.key]??1.38);
+ const scale=spec.scale??({quetzal:1,stego:1.48,anky:1.45,brachio:1.25,spino:1,sino:1.58}[spec.key]??1.38);
  root.scale.setScalar(scale);
+ root.rotation.y=-bearing(i);
+ root.position.set(Math.sin(bearing(i))*spec.distance,0,roadZ(i)-Math.cos(bearing(i))*spec.distance);
+ return root;
+}
+async function encounterScene(i){
+ const spec=stops[i],root=placeFamily(i,spec),scale=root.scale.y,ticks=[];
  if(spec.pair){
    const models=await Promise.all(spec.pair.map(k=>load('assets/rigs/'+k)));
    ticks.push(sculpt(root,models[0],spec.pair[0],strides[i],...spec.adult),sculpt(root,models[1],spec.pair[1],strides[i],...spec.young,true));
  }
- root.rotation.y=-.64;
- root.position.set(Math.sin(.64)*spec.distance,0,roadZ(i)-Math.cos(.64)*spec.distance);
  if(spec.key){
    const scene=await crossing(root,load,spec);
-   if(i===17){
-     const visitor=group(root),guest=await load('assets/rigs/psittakid');
-     visitor.add(guest.scene);guest.scene.scale.setScalar(.39);
-     visitor.visible=false;visitor.userData.young=true;
-     scene.riverGuest=visitor;
-   }
    return scene;
  }
  if(i===4)return raptors(root,load);

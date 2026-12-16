@@ -1,4 +1,6 @@
-import {rexGlade} from './clearing.js';
+import {waterClear} from './basin.js?v=tidal1';
+import {standalone} from './quality.js?v=zoo1';
+import {largeGlade} from './clearing.js?v=tidal1';
 import * as T from 'three';
 import {texture,rand,batch,C,TAU,V,Garden} from '../cretaceous/field.js';
 const {sin,cos,PI}=Math;
@@ -28,11 +30,11 @@ function pinnae(){
  tex.anisotropy=4;return tex;
 }
 function rosette(){
- const p=[],uv=[],idx=[];
+ const p=[],uv=[],idx=[],steps=standalone?3:5;
  for(let j=0;j<10;j++){
    const a=j*2.4,h=.19+j*.065,len=rand(.65,1.1)*(1-.055*j);
-   for(let k=0;k<=5;k++){
-     const t=k/5,r=t*len,y=t*h+sin(PI*t)*.27;
+   for(let k=0;k<=steps;k++){
+     const t=k/steps,r=t*len,y=t*h+sin(PI*t)*.27;
      for(const side of [-1,1]){
        const w=side*.205*len;
        p.push(cos(a)*r-sin(a)*w,y+side*.032*t,sin(a)*r+cos(a)*w);
@@ -93,11 +95,12 @@ export function understory(time,floor,bank){
      const x=2.46+(j*7.41)%11,z=z0-16-7*(.5+.5*cos(2.43*j));
      beds.push([x,0,z,1.1+.84*cos(j*3.4),j,'#8daf62']);
    }
-   batch(near,geo,mat,beds.filter(([x,,z,h])=>h<.34||!rexGlade(x,z,h*.55)));
+   batch(near,geo,mat,beds.filter(([x,,z,h],k)=>(!standalone||k%3!==0)&&(h<.41&&!waterClear(x,z)||!largeGlade(x,z,h*.55))));
    // Scattered dry magnoliid leaves and twigs near the animals' feet.
    for(let j=0;j<86;j++){
      const [x,z]=local(rand(-width-1,width+1),rand(-2.9,3.1));
      const len=rand(.072,.21),a=rand(0,TAU);
+     if(waterClear(x,z))continue;
      const base=V(x,floor(x,z)+.006,z);
      if(j%6===0){
        leaf.stem(base,base.clone().add(V(.32*sin(a),.012,.32*cos(a))),.013,.004,'#392b20','#735332',4);

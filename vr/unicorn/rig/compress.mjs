@@ -9,8 +9,9 @@ for (const id of process.argv.slice(2)) {
  doc.createExtension(EXTTextureWebP).setRequired(true);
  const mat=doc.getRoot().listMaterials()[0];
  for (const t of doc.getRoot().listTextures()){
-  const n=t===mat.getBaseColorTexture()?1536:768;
-  t.setImage(await sharp(t.getImage()).resize(n,n).webp({quality:n===1536?90:78}).toBuffer()).setMimeType('image/webp');
+  const base=t===mat.getBaseColorTexture(),hero=id==='maribel';
+  const n=hero?(base?2048:1536):(base?1536:768);
+  t.setImage(await sharp(t.getImage()).resize(n,n).webp({quality:hero?(base?95:87):(base?90:78)}).toBuffer()).setMimeType('image/webp');
  }
  await io.write('unposed/'+id+'.glb',doc);
 }

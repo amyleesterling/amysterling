@@ -1,22 +1,7 @@
 // Shapes are interpretive. All lengths are metres. The host batches by material.
 import * as T from './three.module.min.js'
 const pi=Math.PI
-export function calcite(){
- const c=document.createElement('canvas')
- c.width=c.height=512
- const ctx=c.getContext('2d'),im=ctx.createImageData(512,512)
- let seed=302
- for(let y=0;y<512;y++)for(let x=0;x<512;x++){
-  const a=2*pi*x/512,t=y+15*Math.sin(a+y*.018)+7*Math.sin(2*a-y*.04)+2*Math.cos(5*a+y*.08)
-  seed=seed*16807%2147483647
-  const v=.48+.16*Math.sin(t*.13)+.12*Math.cos(t*.31)+.23*Math.pow(Math.abs(Math.sin(t*.07)),14)+.03*Math.sin(t*1.31)+.06*seed/2147483647
-  im.data.set([153+112*v,88+168*v,32+218*v,255],4*(512*y+x))
- }
- ctx.putImageData(im,0,0)
- const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
- return map
-}
-export function objects({shape,box,ring,oval,rod,ao,pick}){
+export function objects({shape,box,ring,oval,rod,ao,pick,lot=f=>f()}){
  function turn(k,x,y,z,profile){
   const path=profile.map(p=>new T.Vector2(...p))
   const g=new T.LatheGeometry(path,48)
@@ -24,6 +9,12 @@ export function objects({shape,box,ring,oval,rod,ao,pick}){
   const uv=g.attributes.uv
   for(let j=0;j<uv.count;j++)uv.setY(j,path[j%path.length].y/.49+.01)
   shape(g,k,x,y,z)
+ }
+ // Broad penumbra under the shoulder and a tighter patch at the foot.
+ // Both are in the same batch and lift away with this individual item.
+ function under(x,y,z,r,foot){
+  ao(x+.12*r,y,z-.04*r,r*3.71,r*3.31,.0015)
+  ao(x,y,z,foot*3.68,foot*3.68,.00175)
  }
  function vessel(x,y,z,h,k='honey',style=0){
   const r=h*[.45,.33,1.26,.58][style]
@@ -33,7 +24,7 @@ export function objects({shape,box,ring,oval,rod,ao,pick}){
    [[0,0],[.39,0],[.44,.07],[.45,.13],[.65,.27],[.84,.49],[.97,.8],[1,.96],[.99,1],[.95,1],[.92,.84],[.79,.55],[.62,.35],[.36,.21],[0,.18]],
    [[0,0],[.71,0],[.73,.09],[.56,.15],[.58,.45],[.7,.81],[.8,.9],[.85,.92],[.85,.99],[.57,1],[.53,.95],[.42,.45],[0,.15]]]
   turn(k,x,y,z,profiles[style].map(([u,v])=>[r*u,h*v]))
-  ao(x,y,z,r*3.4,r*3.4)
+  under(x,y,z,r,r*profiles[style][1][0])
   if(style===0){
    rod(k,x,y+h,z,r*.83,h*.043,r*.74)
    oval(k,x,y+h*1.055,z,h*.102,h*.06,h*.102)
@@ -54,7 +45,7 @@ export function objects({shape,box,ring,oval,rod,ao,pick}){
   shape(new T.TubeGeometry(spout,18,.014,14,false),'bronze',x,y,z)
   ring('bronze',x,y+.323,z,.069,.004)
   for(let i=0;i<4;i++)ring(i===2?'electrum':'bronze',x,y+.263+i*.01,z,.051,.003)
-  ao(x,y,z,.46,.46)
+  under(x,y,z,.128,.086)
   pick(x+.04,y+.16,z,.33,.34,.25,'Copper ewer','Follow the spout from the shoulder up to the lip. The water would come out in a thin stream. Can you find the matching basin?')
  }
  function jewels(x,y,z){
@@ -91,7 +82,7 @@ export function objects({shape,box,ring,oval,rod,ao,pick}){
   for(const [r,b] of [[.14,.0018],[.143,.0014],[.149,.004]])
    shape(new T.TorusGeometry(r,b,8,64).scale(1.053,.97,1),'electrum',x,y+.368,z,-.17,.18)
 
-  ao(x,y,z,.21,.21)
+  under(x,y,z,.079,.064)
   pick(x,y+.28,z,.32,.51,.06,'Polished mirror','A polished metal disc can reflect your face. Look for a similar shape in a later mirror from the Middle Kingdom.')
  }
  function cuffs(x,y,z){
@@ -102,23 +93,33 @@ export function objects({shape,box,ring,oval,rod,ao,pick}){
     const a=i*pi/12
     box(i%2?'lapis':'glaze',u+.057*Math.sin(a),y+.027,v+.057*Math.cos(a),.011,.022,.003,a)
    }
-   ao(u,y,v,.17,.17)
+   under(u,y,v,.062,.059)
   }
   pick(x+.05,y+.034,z-.05,.23,.09,.23,'Inlaid bracelets','Tiny pieces of colored stone fit side by side in these imagined bracelets. Find the rows of beads in the later museum example.')
  }
+ const handle=(make,options)=>(...args)=>lot(()=>make(...args),options)
+ const ware=handle(vessel),jug=handle(ewer),bangles=handle(cuffs)
  function courtTable(x,z){
   const y=.862
-  box('oat',x,.855,z,1.74,.012,.832)
-  jewels(x,y,z+.09)
-  mirror(x,y,z-.289)
-  ewer(x-.339,y,z-.247)
-  vessel(x+.31,y,z-.248,.347)
-  vessel(x+.543,y,z-.094,.31,'glaze',1)
-  vessel(x-.55,y,z-.013,.394,'honey',1)
-  vessel(x-.428,y,z+.142,.164,'honey',3)
-  cuffs(x+.404,y,z+.271)
-  vessel(x-.699,y,z+.23,.104,'bronze',2)
-  vessel(x+.685,y,z+.21,.103,'electrum',2)
+  const cloth=new T.BoxGeometry(1.826,.011,.832,30,1,14)
+  const p=cloth.attributes.position
+  for(let i=0;i<p.count;i++){
+   const u=p.getX(i),v=p.getZ(i)
+   const curl=.0026*Math.sin(57*u+7*v)*Math.sin(18*v)*Math.abs(u)**8
+   p.setXYZ(i,u+.003*Math.cos(27*v),p.getY(i)+curl,v+.002*Math.sin(28*u))
+  }
+  cloth.computeVertexNormals()
+  shape(cloth,'flax',x,.856,z)
+  handle(jewels,{beads:true})(x,y,z+.09)
+  handle(mirror)(x,y,z-.289)
+  jug(x-.364,y,z-.274)
+  ware(x+.317,y,z-.276,.347)
+  ware(x+.543,y,z-.094,.31,'glaze',1)
+  ware(x-.564,y,z-.028,.394,'honey',1)
+  ware(x-.428,y,z+.142,.164,'honey',3)
+  bangles(x+.404,y,z+.271)
+  ware(x-.699,y,z+.23,.104,'bronze',2)
+  ware(x+.685,y,z+.21,.103,'electrum',2)
  }
- return {vessel,ewer,cuffs,courtTable}
+ return {vessel:ware,ewer:jug,cuffs:bangles,courtTable}
 }

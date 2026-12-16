@@ -2,9 +2,105 @@
 
 [Play](https://amysterling.org/vr/unicorn/) · [Embedded collection](https://amysterling.org/vr/?world=unicorn) · [Shared VR guide and Meshy workflow](../README.md)
 
-[![Raspberry Mango and Coco together in the meadow](vale-preview.jpg)](https://amysterling.org/vr/unicorn/?place=meadow)
+[![Maribel by the lake, waiting to invite you to the kingdom](vale-preview.jpg)](https://amysterling.org/vr/unicorn/)
 
-## Exploring for unicorns · December 15, 2026
+[Meet Maribel](https://amysterling.org/vr/unicorn/) · [Go to the royal garden](https://amysterling.org/vr/unicorn/?place=garden) · [Walk with Maribel](https://amysterling.org/vr/unicorn/?place=garden&garden=walk) · [Take the Butterfly tour](https://amysterling.org/vr/unicorn/?place=garden&garden=flight) · [Meet the seventeen residents](#seventeen-residents-across-nine-realms)
+
+## The royal journey
+
+Princess Maribel greets you by the water. Tap her for a rainbow. Her [Golden Blossom sculpt](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938) has its own walking rig, bow, blink and speaking pose. You can still find Princess Sprinkles and her duck in [Cherryblossom Court](https://amysterling.org/vr/unicorn/?friend=sprinkles).
+
+[Call the carriage](https://amysterling.org/vr/unicorn/) and meet [Dawn and Dusk](https://amysterling.org/vr/unicorn/?place=coach). **Climb aboard** and choose **Take off**. Use **Pause** or **Skip flight** at any time. **Outside view** in the browser follows the team over the lake and through the clouds. Use **Read aloud** to hear the guide. The captions and sound controls work separately. The spoken lines are local synthetic recordings made with Kokoro.
+
+The carriage has [a pearl shell](opal-coach.js), crystal lanterns, a hinged door and retracting stairs. The carved seal on the door is [Lark](tools/herald.mjs) in mid-leap. The two Pegasi have their own [flight rigs](rig/pegasus-flight.js) and the bows follow their tail bones. Lark is a wingless unicorn on [Ribbon Isles](https://amysterling.org/vr/unicorn/?friend=lark).
+
+| The royal carriage | Over the lake | Landing at the castle |
+| --- | --- | --- |
+| [![Dawn and Dusk walk up with the pearl coach](pearl-coach.webp)](https://amysterling.org/vr/unicorn/?place=coach) | [![The team flies through the clouds](dawn-and-dusk.webp)](https://amysterling.org/vr/unicorn/?place=seated) | [![The glass towers and sky dock through the carriage window](sky-dock.webp)](https://amysterling.org/vr/unicorn/?place=arrived) |
+
+Step down at the [sky dock](https://amysterling.org/vr/unicorn/?place=dock), follow your guide and open the double doors. Ring the bells in the [hall](https://amysterling.org/vr/unicorn/?place=castle). In the [royal garden](https://amysterling.org/vr/unicorn/?place=garden), make a wish at the fountain or choose an arch.
+
+Look up as you cross the bridge. The [windows](palace-glass.js) have blue and lilac petals worked into the glass. The two horses beside the rose window are [carved from Dawn and Dusk](tools/guardians.mjs) in flight. You’ll see them again if you turn back at the garden gate.
+
+[![The two Pegasi in gold on either side of the rose window](palace-crest.webp)](https://amysterling.org/vr/unicorn/?place=doors)
+
+### A walk through the royal garden
+
+[![The royal garden above the clouds, with the avenue from the sky dock to the lookout](garden-vista.webp)](https://amysterling.org/vr/unicorn/?place=garden&garden=above)
+
+[See the whole garden from above](https://amysterling.org/vr/unicorn/?place=garden&garden=above). Drag to turn the island or look straight down. Find the glasshouse between the two lakes and trace the avenue from the castle to Cloud Lookout. **Done** brings you down to the fountain.
+
+Two little chicks can’t fall asleep. [Walk with Maribel](https://amysterling.org/vr/unicorn/?place=garden&garden=walk) to find their lullaby in the rustling cherry trees, the bluebells and the harps. Turn on **Read aloud** to hear her story. The loop covers 1.19 km in about ten minutes of walking. She waits at each of the eleven stops so you can play as long as you like.
+
+**Skip to stop** takes you straight to the next activity. **Walk on** continues the story. During the walk, use **Garden map** to join Maribel at any stop. In VR or with reduced motion enabled, she waits for a tap to take you between stops. You can also [go straight to bedtime](https://amysterling.org/vr/unicorn/?place=garden&garden=walk&at=bedtime). Press **Play lullaby** and watch how the mother uses her wing.
+
+Meet Dawn and Dusk again at [Cloud Lookout on the walk](https://amysterling.org/vr/unicorn/?place=garden&garden=walk&at=clouds). Tap **Make a rainbow**. Look for the rose bow as the flute starts, then the blue bow when the horn answers. The rainbows take 3.6 seconds to appear and the flight lasts 36 seconds. **Pause** holds the flight and the music. **Walk on** takes you to the next stop whenever you like. On a [visit of your own](https://amysterling.org/vr/unicorn/?place=garden&garden=clouds) the view stays wide. In VR, look up to follow the horses.
+
+Start the [Butterfly tour](https://amysterling.org/vr/unicorn/?place=garden&garden=flight) at the fountain for a 1.32 km aerial loop over eleven garden landmarks and sixteen patterned flower beds. **Next view** takes you straight to the next stop. **Land here** puts you on the ground with that stop’s activity. With reduced motion, the views stay still. Entering VR during the tour lands you at the current stop and leaves your head in control. Run `node rig/check-butterfly.mjs` for route checks.
+
+Use **Garden map** at the fountain or **Explore → Garden map** anywhere. Choose **Walk with Maribel** or **Butterfly tour** here. Pick a number or a name to travel, tap the ground to step forward, or walk with WASD or the arrow keys. Hold Shift for a faster walk. Press M in the garden for the map. In VR, use **Garden** on the travel sign. For a walk, take either gold-edged path between the three arches. The paths fork behind the cherry trees. Twelve [butterfly signs](wayfinding.js) have arrows and numbers to match the map. Tap a name on either side to travel there. To leave the garden on a guided trail, step up to an arch or press **Choose a trail** at the fountain.
+
+Follow [Rose Walk](https://amysterling.org/vr/unicorn/?place=garden&garden=roses) into a shower of petals, watch spring snow fall in the [orchard](https://amysterling.org/vr/unicorn/?place=garden&garden=cherries), and whistle to the koi on the bridge over [Water Lily Lake](https://amysterling.org/vr/unicorn/?place=garden&garden=lilies). Wake the butterflies in the [glasshouse](https://amysterling.org/vr/unicorn/?place=garden&garden=glass) and listen to seven flower bells in [Bluebell Wood](https://amysterling.org/vr/unicorn/?place=garden&garden=bells). Just beyond the bells, take the side path to [Peacock Glade](https://amysterling.org/vr/unicorn/?place=garden&garden=peacock). Tap **Fan the feathers** or the peacock himself. Listen for the chicks answering him as they hop after their mother.
+
+Farther north, follow the lights through the [Lavender Maze](https://amysterling.org/vr/unicorn/?place=garden&garden=maze), play a waltz on the [Music Lawn](https://amysterling.org/vr/unicorn/?place=garden&garden=music), and float a lantern on [Starlight Pool](https://amysterling.org/vr/unicorn/?place=garden&garden=stars). The last path runs to [Cloud Lookout](https://amysterling.org/vr/unicorn/?place=garden&garden=clouds). Make a double rainbow and follow the path back, or choose **To the fountain**.
+
+At [Water Lily Lake](https://amysterling.org/vr/unicorn/?place=garden&garden=lilies), look over the bridge rail. **Call the koi** brings the fish closer. [Four coat patterns](koi.js) distinguish the schools as they follow the shifting current. Try to find the golden one before they swim away. Maribel has a different reply to each of the ten garden activities beyond the fountain.
+
+[The plan](estate-plan.js) sets the terrain, paths, landmarks, collision boundaries and map. Run `node rig/check-garden.mjs` to flood-fill the accessible area from the palace exit at 25 cm intervals. The castle hall, deep water and solid obstacles are excluded. `node rig/check-paving.mjs` checks a clear 1.5 m walkway along the centre of all twenty avenues, including the two bends around the maze. The original court in `67569f5` had about 559 m². The expanded garden has about 73,600 m² of connected walking space, about 132 times the size of the original. Run `node rig/check-peafowl.mjs` to check the walking rigs, fan span and feet at both levels of detail. `node rig/check-peacock-border.mjs` samples moving stems alongside the path and checks that both adults and the chicks stay in view. [The cherry trees](sakura.js) use the Cretaceous garden’s bark texture. Curved petals, flower beds and butterfly wings are built here in 3D.
+
+### The three guided trails
+
+| Trail | Stops | Keepsake |
+| --- | --- | --- |
+| [Petal](https://amysterling.org/vr/unicorn/?trail=petals) | Cloudberry Meadow, Rainbow Shore, Honeybee Hollow | Rose |
+| [Snowbell](https://amysterling.org/vr/unicorn/?trail=snow) | Cherryblossom Court, Aurora Fjord, Wildrose Falls | Snowflake |
+| [Starlight](https://amysterling.org/vr/unicorn/?trail=stars) | Starlight Grotto, Pearl Lagoon, Ribbon Isles | Star |
+
+Every stop has an optional encounter. Try all three on a trail to earn a keepsake that appears above the fountain. This device remembers encounters in `vale.tourStars` if storage is available. **Play** opens the full activity bar and **End tour** leaves you in that habitat. Use **Explore** for direct visits and to return to the invitation. Old place and friend links still work.
+
+On a headset the sign to your left has flight controls, story stops, guided trails, individual places and narration. **Go to castle** avoids the flight. The seated flight moves the origin and leaves the headset in charge of gaze. The guided walks become stationary stops. The browser follows the reduced-motion preference and offers **Arrive instantly** or **Play flight**. Physical headset comfort and performance still need testing.
+
+The [tracked listener](headset.js) averages the two local eye positions before applying the current observer transform. Run `node rig/check-headset.mjs` for the head movement tests. [The sign check](rig/check-sign.cjs) also verifies the destination seen after a controller selection or pinch using an unparented stereo camera. These simulations do not measure physical comfort or frame rate inside a headset.
+
+The [stereo visibility test](stereo-view.js) takes in everything either eye can see, including the outside edge of a canted display. Both eyes share the resulting flower and tree lists. During a tracking interruption, the engine keeps the complete set. Run `node rig/check-stereo-view.mjs` to test 3,024 head poses and `node rig/check-stereo-gardens.cjs` with the local server for the eleven garden stops and all nine realms.
+
+## Take a picture
+
+Tap the camera or choose **Explore → Camera**. On a keyboard press **C**. Even in mid-flight, the world waits while you frame a shot. Drag to look around, pinch to zoom or use the slider. On a keyboard, use the arrows and + or −. **Reset** restores your original view.
+
+In the royal garden, choose **Whole garden** to lift the camera high above the palace. Drag to orbit at 1×. Zoom in and drag to move across the paths, waterfalls and flower beds. **My view** returns the camera to where you were standing or flying.
+
+**Take photo** gives you a preview. Tap **Save photo** for a PNG without the controls, or **Retake** to change the framing. Choose **Done** to return to the same moment. Photos stay on your device. The camera uses the 3D scene to render up to 3840 pixels on the long edge on desktop and 2560 on small or touch displays, within the device’s graphics budget. The camera is available outside VR.
+
+## Local maps
+
+Open **Map** beside **Explore** or press **M**. You can also find the map inside **Explore**. Each map uses the same height and obstacle data as walking and teleportation. Select a number or a name, walk to the next stop, or choose **Next stop**. The headset sign has a **Local map** under **Explore → Places**. Hold **Shift** to walk faster on a keyboard.
+
+- In [Cloudberry Meadow](https://amysterling.org/vr/unicorn/?place=meadow), gather [golden cloudberries](https://amysterling.org/vr/unicorn/?place=meadow&spot=berries), jump with the lambs, call [the swan family](https://amysterling.org/vr/unicorn/?place=meadow&spot=swans), ring for jam tarts, launch balloons or [paint a sunrise](https://amysterling.org/vr/unicorn/?place=meadow&spot=paint). Run `node rig/check-meadow.mjs` to check the birds, lambs and 25,863 m² of connected ground.
+- At [Cherryblossom Court](https://amysterling.org/vr/unicorn/?place=court), follow the spiral up the [pagoda](https://amysterling.org/vr/unicorn/?place=court&spot=pagoda), meet the [Jade River dragon](https://amysterling.org/vr/unicorn/?place=court&spot=dragon), float lanterns at the moon gate and cross to Crane Island. Run `node rig/check-court.mjs` for the 41-joint dragon, the bridges and 30,507 m² of connected ground.
+- Cross the rose bridge at [Aurora Fjord](https://amysterling.org/vr/unicorn/?place=frost), walk into the [ice palace](https://amysterling.org/vr/unicorn/?place=frost&spot=palace), wake the reindeer or play the [aurora harp](https://amysterling.org/vr/unicorn/?place=frost&spot=lights). There are 25,178 m² of connected snow and ice. Use `node rig/check-frost.mjs` to check bridge alignment, trails and landmarks.
+- At [Wildrose Falls](https://amysterling.org/vr/unicorn/?place=grove), find Thistledown, walk [behind the water](https://amysterling.org/vr/unicorn/?place=grove&spot=veil), call trout out of the rapids or visit the [fox family](https://amysterling.org/vr/unicorn/?place=grove&spot=den). Five footbridges connect 16,833 m² of paths and banks. Check each crossing and all seven stops with `node rig/check-wildrose.mjs`.
+- On [Rainbow Shore](https://amysterling.org/vr/unicorn/?place=shore), follow a line of scallop shells to [Nereid’s Inlet](https://amysterling.org/vr/unicorn/?place=shore&spot=inlet). Visit Pepper at the [Starfish Pools](https://amysterling.org/vr/unicorn/?place=shore&spot=pools), light the beacon, wave to the skippers, make a rainbow at the spring and spin the windmill. All seven stops connect by land.
+- From Nereid, choose **Dive to Pearl Lagoon** to meet [Ondine](https://amysterling.org/vr/unicorn/?place=lagoon). Choose **Swim along** for a two-minute ride past [Nacre Hall](https://amysterling.org/vr/unicorn/?place=lagoon&spot=hall), a giant pearl, two coral gates, the rays and [Moonbell Grotto](https://amysterling.org/vr/unicorn/?place=lagoon&spot=grotto). **To the shore** returns to Nereid. The older link `?place=lagoon&friend=nereid` now opens her inlet.
+- From [Starlight Grotto](https://amysterling.org/vr/unicorn/?place=grotto), visit the [Singing Stones](https://amysterling.org/vr/unicorn/?place=grotto&spot=echo). Tap a crystal, use keys 1–7 or let Prism play a tune. Walk over Starfall Bridge and visit the waterfall, the orrery and Glowcap Grove.
+- Walk into [Honey Lantern Hall](https://amysterling.org/vr/unicorn/?place=hollow&spot=hive), pour tea for the bees, send a dandelion seed on a journey or play the [Bluebell Choir](https://amysterling.org/vr/unicorn/?place=hollow&spot=bells) by tapping flowers or pressing keys 1–7. `node rig/check-hollow.mjs` checks the seven stops across 20,138 m² of Honeybee Hollow.
+- Follow [Lark](https://amysterling.org/vr/unicorn/?place=sky) along her ribbon of light. The [Kite Festival](https://amysterling.org/vr/unicorn/?place=sky&spot=kites), [balloon carousel](https://amysterling.org/vr/unicorn/?place=sky&spot=carousel) and [Rose Pavilion](https://amysterling.org/vr/unicorn/?place=sky&spot=rose) are connected to her pasture by rainbow bridges. The flight lasts about two minutes.
+
+The shore, lagoon and grotto have about 23,450 m², 13,755 m² and 13,305 m² of connected walkable area respectively, measured at one-metre intervals. Ribbon Isles has 6,236 m² sampled on a half-metre grid. The measurements count accessible floor and exclude walls, deep water and scenery beyond the walking limits. Run `node rig/check-coast.mjs`, `node rig/check-reef.mjs`, `node rig/check-starcave.mjs` and `node rig/check-swim.mjs`. For Ribbon Isles, run `node rig/check-ribbon.mjs` and `node rig/check-soar.mjs`. With the site running, `node rig/check-regions.cjs` visits each location and uses its activity. The shore uses the shared Poly Haven CC0 Sand 01 texture and normals, palm bark and botanical atlas from the Egypt project, and the nursery’s Coastal Cliff 02.
+
+### Ride to a landmark
+
+Choose **Trail ride** with a grown unicorn, **Fly with Lark** or **Swim along**. You can also open **Play** while on a guided trail. Drag to turn the camera. **Pause** holds the view. **Next view** moves forward to a marked point. **Visit stop** takes you to the named activity on foot. **Dismount** brings you back to the clearing. Opening a map holds your place on the route. When the device requests reduced motion, each ride begins at a stationary view and waits for you to choose **Resume** or **Next view**.
+
+Raspberry, Sprinkles and Solstice travel circuits of about 375, 495 and 460 metres. Briar passes behind the waterfall, Cherry and Honeybee ride through the hive and the Grotto circuit passes the orrery. Rainbow Shore has two routes. Rainbow Sprout and Cloudberry take the path to the lighthouse. Nereid starts at the inlet and turns towards the boats.
+
+[The orbit camera](lens.js) checks the terrain between you and your unicorn. While riding into and out of Honey Lantern Hall, the camera eases back behind your mount to clear the two doorways. Your chosen viewing angle returns outside. Run `node rig/check-lens.mjs` to test the camera against the terrain and the actual walls of the hive.
+
+[The route follower](gallop.js) slows down before tight bends. Each hoof uses the local ground normal and its own stationary contact point. The [other unicorn](outings.js) steps aside when a route crosses its patch. Run `node rig/check-trail-rides.mjs`, `node rig/check-scenic.mjs` and `node rig/check-departures.mjs` to measure the skinned soles, camera clearance and separation. Use `node rig/check-excursions.cjs` with the site running to exercise the controls.
+
+[Ondine’s skin](rig/build-ondine.py) joins the forequarters of Nereid’s sculpt to a new tail with a continuous row of 77 seam vertices. Her 42 joints include twelve along the tail, independent flukes, pectoral fins and two forelegs. [Swim and Dive](rig/animate-ondine.mjs) use the same joint motion as the game. Run `node rig/check-ondine.mjs` to check the seam and the fin and hoof clearances.
+
+## Exploring for unicorns
 
 [![The rose bridge at Aurora Fjord](rose-bridge.jpg)](https://amysterling.org/vr/unicorn/?place=frost)
 
@@ -26,7 +122,7 @@ Use [the Drive reference folder](https://drive.google.com/drive/folders/1HnFQn34
 
 [![Cherry Blossom and Honeybee](honeybee-hollow.jpg)](https://amysterling.org/vr/unicorn/?place=hollow)
 
-Rainbow Shore and Honeybee Hollow are new visits within the existing meadow and woodland habitats. They reuse the scenery with different views and flowers, loading the resident pair first. The Meadow welcome and prior links remain available. A direct friend link puts that friend closest to the visitor, except for hidden foals. Keep the resident order stable for saved bonds. In herd.js, nuzzle offsets use the muzzle in each facing frame. Check a touch from both sides before adjusting.
+The meadow and earlier links remain available. A direct friend link puts that friend closest to the visitor, except for hidden foals. Keep the resident order stable for saved bonds. In herd.js, nuzzle offsets use the muzzle in each facing frame. Check a touch from both sides before adjusting.
 
 [Meshy job and original GLBs](https://github.com/amyleesterling/the-animal-game/actions/runs/49585485937) · [Reference images](https://github.com/amyleesterling/the-animal-game/tree/0779c7c4888e80e86c8e1514ffc599f2abb28e18/references). All five jobs consumed 30 credits each, bringing the expansion total to 690. The current source archive for these five is Cloudberry-Soft-Rigs.zip. For a rebuild, follow [rig preparation](rig/README.md).
 
@@ -36,7 +132,7 @@ To check the loading screen, pause GLB requests and rotate the phone. The castle
 
 Raspberry Mango and Coco now use companion sculpts in the style of Princess Sprinkles. Their public friend IDs, treats and saved friendship stay the same. The new files are `sunberry.glb` and `cococurl.glb`. The earlier models remain in the repository. Each habitat now wraps separate front and rear views with an overlap at the sides. The lake shares the sky’s sight lines and the waves fade toward the horizon. Test by dragging a complete circle in either direction. Distant scenery is panoramic and the foreground is 3D.
 
-All 16 active unicorn GLBs contain skinned meshes and looping Walk and Gallop clips. Each rig has 28 joints. The front leg chain runs from shoulder through elbow, carpus and fetlock to hoof. The hind chain runs from hip through stifle, hock and fetlock to hoof. The game solves those same chains live for variable speed, turns and jumps. Hoof shadows share one instanced draw. On the home circuit each foot keeps a world contact during steady stance. Turns, slopes, landings and abrupt speed changes still merit visual checks.
+The sixteen land unicorns and Princess Maribel have skinned bodies, 28 joints each and looping Walk and Gallop clips. The front leg chain runs from shoulder through elbow, carpus and fetlock to hoof. The hind chain runs from hip through stifle, hock and fetlock to hoof. The game solves those same chains live for variable speed, turns and jumps. Hoof shadows share one instanced draw. On the home circuit each foot keeps a world contact during steady stance. Turns, slopes, landings and abrupt speed changes still merit visual checks.
 
 See [rig preparation and regression tests](rig/README.md). Match the model revision and its script imports together. The renderer expects an embedded skin. A raw unrigged Meshy file cannot go directly into the active assets directory.
 
@@ -46,24 +142,24 @@ See [rig preparation and regression tests](rig/README.md). Match the model revis
 
 **[Meet Princess Sprinkles](https://amysterling.org/vr/unicorn/?friend=sprinkles)** and try Pet with sound on. A duck has taken up residence in the crown. The three doughnuts spin up her horn and the duck does a little aerial ballet. She also eats a pink one. Mallow is the miniature pony in the peach curls.
 
-Select **Trail ride** with Sprinkles or Solstice to gallop a roughly 110 m loop. Dismount returns to the clearing. On foot, cross the rainbow footbridge and walk through the rose arch, or tap the opening to travel directly. The arch connects two separately loaded, roughly 55 m wide shores. XR visitors can select the opening or teleport under it. The floating palace is scenery. The distant mountain villages, high falls and cliffs are painted into the panoramas.
+On foot, cross the rainbow footbridge and walk through the rose arch, or tap its opening to travel between Cherryblossom Court and Aurora Fjord. XR visitors can select the opening or teleport under it. The main royal journey has its own landable castle. The distant mountain villages are painted into the panoramas.
 
 [![Solstice and Pip in Aurora Fjord, in-game](aurora.jpg)](https://amysterling.org/vr/unicorn/?place=frost)
 
 
-## Sixteen friends across nine stops
+## Seventeen residents across nine realms
 
 | Destination | Residents | Try this |
 | --- | --- | --- |
 | [Cloudberry Meadow](https://amysterling.org/vr/unicorn/?place=meadow) | Raspberry Mango and Coco | Pet both to compare their magic. Turn on Moonlight and Paint light. |
-| [Rainbow Shore](https://amysterling.org/vr/unicorn/?place=shore) | Rainbow Sprout and Cloudberry | Pet Sprout for a double rainbow or Cloudberry for stars. |
+| [Rainbow Shore](https://amysterling.org/vr/unicorn/?place=shore) | Rainbow Sprout, Cloudberry and Nereid | Pet Sprout for a double rainbow, Cloudberry for stars or Nereid for bubbles. |
 | [Honeybee Hollow](https://amysterling.org/vr/unicorn/?place=hollow) | Cherry Blossom and Honeybee | Watch blossoms fall and feed Honeybee a peach. |
 | [Cherryblossom Court](https://amysterling.org/vr/unicorn/?place=court) | Princess Sprinkles and Mallow | Feed a doughnut, pet Mallow and watch the petals spiral. |
 | [Aurora Fjord](https://amysterling.org/vr/unicorn/?place=frost) | Solstice and Pip | Try Explore → Nuzzle. Give Pip a blueberry and pet Solstice beneath the aurora. |
 | [Wildrose Falls](https://amysterling.org/vr/unicorn/?place=grove) | Briar and Thistledown | Look behind pink flowers on the right, tap the foal or choose Find foal. Open Explore and choose Nuzzle. |
 | [Starlight Grotto](https://amysterling.org/vr/unicorn/?place=grotto) | Vesper and Prism | Pet Vesper for falling stars, then listen to Prism’s chord. |
-| [Pearl Lagoon](https://amysterling.org/vr/unicorn/?place=lagoon) | Nereid | Swim along, offer a sea grape and watch the bubbles. |
-| [Ribbon Isles](https://amysterling.org/vr/unicorn/?place=sky) | Lark | Walk or teleport across two rainbow bridges. Fly with Lark follows a 22-second loop in the browser. |
+| [Pearl Lagoon](https://amysterling.org/vr/unicorn/?place=lagoon) | Ondine | Swim along, offer a sea grape and watch the bubbles. |
+| [Ribbon Isles](https://amysterling.org/vr/unicorn/?place=sky) | Lark | Explore eight islands over nine bridges. **Fly with Lark** follows a 593 m loop through the clouds. |
 
 **Explore** changes habitats and shows the selected friend’s story. Walking, jumping, food breaks, play and meetings also happen on their own. Pair friendships grow through tag and nuzzles. Watch for the second friend to respond to a pat once they have bonded. The foal discovery and pair progress live in local storage under `vale.daisy` and `vale.bond.*`. Storage is optional. The URL accepts a place or a friend ID such as `?friend=prism`.
 
@@ -71,11 +167,14 @@ Drag to orbit, pinch or scroll to zoom. Tap the ground to stand there, then drag
 
 **Quest** uses the existing local reference space. Use the controller trigger on a unicorn to greet, grip to leap and A/X to change friends. Hold the trigger away from the landing area to paint. Point at the mint ring and select to teleport. Hold up an open hand to greet, bring fingertips near a head to pet or aim and pinch to feed. The sign on the left travels to the next habitat and offers pet, feed, leap, friend and lighting controls. The sign moves with the teleport origin. Ride and automatic camera motion are browser-only for comfort.
 
+If the browser interrupts 3D rendering, the game pauses until the picture returns. If no WebGL 2 context is available, the page offers a retry and a link to the VR gallery. The [graphics check](rig/check-graphics.cjs) forces a loss and restoration at the lake, verifies the player’s location and samples the rendered image before and after.
+
 ## Code map
 
 - [meadow.js](meadow.js) loads a destination into a new group while the old one stays available. It disposes old GPU resources after success. Keep the shared Three.js import map. Reuse [enter.js](../enter.js) for XR entry.
-- [atlas.js](atlas.js) owns character and habitat data. [herd.js](herd.js) handles spacing, independent pace, animation phases, delayed bites, play and the family encounter. [magic.js](magic.js) builds the feather fans and spell particles. [chimes.js](chimes.js) uses positional Web Audio sources.
-- [kingdom.js](kingdom.js) handles the panorama, animated lake, flower beds and time of day. [habitats.js](habitats.js) defines geometry, landing limits and the flight spline. The sky islands, bridges, nearby waterfall, crystals and kelp have geometry. Distant palaces and the forest canopy are generated panoramas. Destinations load separately. [Poly Haven grass](https://polyhaven.com/a/grass_ground) and [moss rocks](https://polyhaven.com/a/rock_moss_set_01) are CC0. The magnolia is a shared [Little Giants model](https://github.com/amyleesterling/the-animal-game/tree/little-giants-forest-v1).
+- [atlas.js](atlas.js) owns character and habitat data. [herd.js](herd.js) handles spacing, independent pace, animation phases, delayed bites, play and the family encounter. [magic.js](magic.js) builds the spell particles. [chimes.js](chimes.js) uses positional Web Audio sources.
+- [realms.js](realms.js) loads only the selected landscape. [chart.js](chart.js) draws the relief map. [landmarks.js](landmarks.js) supplies the spoken lines for optional activities.
+- [kingdom.js](kingdom.js) handles the panorama, animated lake, flower beds and time of day. [ribbon-layout.js](ribbon-layout.js) defines the islands, landing limits and flight spline. The sky islands, bridges, nearby waterfall, crystals and kelp have geometry. Distant palaces and the forest canopy are generated panoramas. Destinations load separately. [Poly Haven grass](https://polyhaven.com/a/grass_ground) and [moss rocks](https://polyhaven.com/a/rock_moss_set_01) are CC0. The magnolia is a shared [Little Giants model](https://github.com/amyleesterling/the-animal-game/tree/little-giants-forest-v1).
 - [raspberry.js](raspberry.js) binds facial animation and accessories to the GLB armature. [gait.js](gait.js) solves all four limbs using their bind lengths and the gait phase. [rig/check.mjs](rig/check.mjs) validates the deployed meshes and motion. The original Coco-only [runtime](meshy-unicorn.js) is preserved for reference.
 
 - [ranges.js](ranges.js) owns the large terrain, rainbow deck, trail ride, rose gate and prop loading. Keep terrain and landing queries aligned. The arch crossing is explicit on foot and by ray. The ride passes behind it. The instanced trees use camera frustum checks on flat screens. Both eyes see the same stand in XR.
@@ -83,7 +182,9 @@ Drag to orbit, pinch or scroll to zoom. Tap the ground to stand there, then drag
 
 ## Assets and accounting
 
-The rig revision used 90 additional Meshy credits. The [first Coco study](https://github.com/amyleesterling/the-animal-game/actions/runs/49576354143) cost 30 and is archived. The [matched character pair](https://github.com/amyleesterling/the-animal-game/actions/runs/49577156347) cost 60. See the [animation-style references](https://github.com/amyleesterling/the-animal-game/tree/63648158f280e4db85f99e45ef4d0c2001478afe/references). Total for the three expansions is 540 credits. The Blender source archive is Cloudberry-Vale-Character-Rigs.zip. It contains the previous 12 armatures, the animated GLBs and the three new source models.
+The royal journey used 30 Meshy credits for [Maribel](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938). Dawn, Dusk and Ondine were built here from existing horse anatomy, with new geometry, materials, skeletons and motion. The coach, gardens, extra landscapes and their inhabitants used no additional Meshy jobs.
+
+The earlier rig revision used 90 additional Meshy credits. The [first Coco study](https://github.com/amyleesterling/the-animal-game/actions/runs/49576354143) cost 30 and is archived. The [matched character pair](https://github.com/amyleesterling/the-animal-game/actions/runs/49577156347) cost 60. See the [animation-style references](https://github.com/amyleesterling/the-animal-game/tree/63648158f280e4db85f99e45ef4d0c2001478afe/references). The three earlier expansions cost 540 credits in total. The Blender source archive is Cloudberry-Vale-Character-Rigs.zip. It contains the previous 12 armatures, the animated GLBs and the three new source models.
 
 
 The project’s M10 precedent used Meshy 7.5 for shape and Meshy 7 for textures. The first six original generated references went through the same GitHub environment using 2K PBR and a 58,000 triangle target per model. Each successful log recorded 30 credits, 180 total for the first expansion. Another nine successful jobs cost 270 credits for the court and fjord, bringing these two expansions to 450 credits. This excludes Coco and Raspberry Mango. The nine masters and turnarounds are archived together as Cloudberry-Vale-Royal-Originals.zip. No API key belongs in this project. Preserve the outputs before the 90-day Actions expiry on March 15, 2027. Use the assets under the owner’s Meshy terms.
@@ -98,13 +199,36 @@ The project’s M10 precedent used Meshy 7.5 for shape and Meshy 7 for textures.
 
 [prepare-royal.mjs](prepare-royal.mjs) reproduces the nine historical pre-rig GLBs offline. In a separate working directory, unzip the originals into `models/<id>/<id>.glb`, create an empty `assets` directory, copy the script there alongside both directories and run `node prepare-royal.mjs`. Tested with Node 24, glTF Transform core, functions and extensions 4.5.1, meshoptimizer 1.2.0 and sharp 0.35.6. It reorients the Sprinkles portrait into her walking pose, preserves the horse topology and reduces the scenery and duck. Prop albedo maps are 1024 px, the duck uses 512 px. Other maps are half the albedo resolution.
 
-Unicorn runtime files embed WebP at 1536 px for albedo and 768 px for the other maps. Use glTF Transform and Sharp to re-encode with quality 90 and 78 respectively. Keep coordinates unchanged. The character art and environment plates were generated for Cloudberry Vale.
+Most of the first-generation unicorn runtime files embed WebP at 1536 px for albedo and 768 px for the other maps. Use glTF Transform and Sharp to re-encode with quality 90 and 78 respectively. Keep coordinates unchanged. The character art and environment plates were generated for Cloudberry Vale.
 
 ## Verification and next work
 
-Serve the repository root with `python3 -m http.server 8000`. Open [the local scene](http://localhost:8000/vr/unicorn/). The optional [smoke test](smoke.cjs) needs Playwright and Chromium. Run `node vr/unicorn/smoke.cjs` from an environment with those installed. The static site needs no build.
+Serve the repository root with `python3 -m http.server 8000`. Open [the local scene](http://localhost:8000/vr/unicorn/). The optional [smoke test](smoke.cjs) needs Playwright and Chromium. Run `node vr/unicorn/smoke.cjs` from an environment with those installed. Local HTTP reads the source modules directly. The public HTTPS page uses [a compact copy](cloudberry.min.js) to cut down on requests. Add `?packed` locally or `?modules` on HTTPS to try the other loader.
 
-Desktop Chromium and emulated touch checks cover all nine stops, the family meeting, food, spells, lighting, zoom, riding and flight. A separate Chromium run checked the crown, a full trail ride, crossing the arch, terrain heights, pinch zoom and rotating from the court in portrait to the fjord in landscape. The path was sampled from twelve starting angles. Controller and hand events were simulated. Lower detail reduces foliage, pixel ratio and shadow work on small or coarse-pointer devices. One resident group and up to two visitors animate. Measure actual Quest frame timing, memory, controller and hand accuracy, and comfort before raising budgets. On real phones check hot reloads, rotation, audio and tab resume. Inspect hoof sliding at turns, collisions during social encounters, blink alignment, and folded wing transitions. Inspect branch occlusion when orbiting on a trail ride. Check foot placement on steep slopes and build a landable palace courtyard next.
+Before publishing script changes, run these commands in `vr/unicorn` and commit the generated script and its new URL in `index.html` with your edits.
+
+```sh
+npm exec --yes --package=esbuild@0.25.12 -- node tools/pack.mjs
+npm exec --yes --package=esbuild@0.25.12 -- node tools/pack.mjs --check
+```
+
+With the local server running, `node rig/check-delivery.cjs` verifies the compact copy against the modules, interrupts Maribel’s download and checks the fallback when the combined script is unavailable.
+
+Run `node rig/check-guardians.mjs` to check that the shallow relief fits both palace walls. `node rig/check-rose-arches.mjs` follows the colours and positions of the roses as you turn, zoom and switch between a single camera and a headset. On the approach, `node rig/check-pegasi.mjs` checks that the flying team’s bounds enclose their coats, manes and spread feathers.
+
+Run `node rig/check-return.cjs` to make four round trips through Rainbow Shore, Pearl Lagoon and the royal garden. Chromium draws a small WebGL frame at each destination. The test compares resource counts after the first loop and checks for references to departed worlds after garbage collection.
+
+For the live rigs, start with `node rig/check-motion.mjs`, `node rig/check-pegasi.mjs` and `node rig/check-ondine.mjs` from this directory. `node rig/check-koi.mjs` checks both levels of detail, the swimming paths and clearances under the lily pads. `node rig/check-lens.mjs` covers slopes, the hive and the sightline when two friends nuzzle. `node rig/check-score.mjs` checks the waltz and celesta synthesis. The [recovery tests](rig/check-recovery.cjs) deliberately interrupt downloads and switch destinations to check the last map choice and the disposal of decoded artwork.
+
+The [walking route](garden-walk.js) and [story](walk-lines.js) share stop IDs with the map. `node rig/check-garden-walk.mjs` checks the sightlines and turns. `node rig/check-garden-steps.mjs` samples Maribel’s skinned hooves on the path, ramps and bridges. `node rig/check-peafowl-bedtime.mjs` checks the sleeping family’s clearance at both detail levels. With the local scene running, `node rig/check-stroll.cjs` exercises the phone controls, audio pause, replay and reduced motion. [The Garden’s Lullaby](assets/garden-lullaby.mp3) is an original arrangement of the royal waltz. [The synthesis script](tools/garden-lullaby.py) uses NumPy, SciPy and FFmpeg.
+
+Run `node rig/check-skyline.mjs` to test the overhead framing at 2,016 angles and viewport shapes. `node rig/check-estate-distance.mjs` checks the eight [distant landmarks](estate-distance.js) against the near views. With the server running, `node rig/check-panorama.cjs` checks the mobile PNG and returns to five different points of the garden, including the Butterfly tour and bedtime.
+
+With the server running, `node rig/check-camera.cjs` checks the [camera](camera.js) on a phone viewport and a desktop, including the saved PNG, animation clock and the original view after a retake. `node rig/check-herd-motion.mjs` checks interruptions during a nuzzle, Thistledown coming out of hiding and hoof positions as visitors switch between levels of detail.
+
+[Dawn and Dusk](assets/rainbow-duet.mp3) pairs the flute and horn in [an original score](tools/rainbow-duet.py). Run `node rig/check-lookout-flight.mjs` to measure the skinned wings against each other, the rail and the rainbow. `node rig/check-lookout-lens.mjs` checks the featured horse across ten screen proportions. `node rig/check-duet.cjs` verifies the sound cues, pauses, replay, early exit and reuse of the same rigs back at the carriage.
+
+Desktop Chromium and emulated touch checks cover all nine stops, the family meeting, food, spells, lighting, zoom, riding and flight. A separate Chromium run checked the crown, a full trail ride, crossing the arch, terrain heights, pinch zoom and rotating from the court in portrait to the fjord in landscape. The path was sampled from twelve starting angles. Controller and hand events were simulated. Lower detail reduces foliage, pixel ratio and shadow work on small or coarse-pointer devices. One resident group and up to two visitors animate. Measure actual Quest frame timing, memory, controller and hand accuracy, and comfort before raising budgets. On real phones check hot reloads, rotation, audio and tab resume. Inspect hoof sliding at turns, collisions during social encounters, blink alignment, and folded wing transitions. Inspect branch occlusion when orbiting on a trail ride. Check foot placement on steep slopes and step through the palace and garden from both directions.
 
 ## Superseded meadow models
 

@@ -9,6 +9,21 @@ def transform(id,q):
  # Coordinates are measured in standing heights. Retain a rigid skull through
  # the face and horn, distributing the correction over the base of the neck.
  x,y,z=q.T
+ if id=='maribel':
+  # Her original portrait looks back across the left shoulder. Rotate the
+  # standing pony into the gait frame, then carry the whole muzzle, ears,
+  # flower and horn as a single unit, blending the turn through the mane.
+  body=Rotation.from_euler('y',-.596)
+  center=np.array([.064,0,.459])
+  eyes=np.array([[.057,.757,.701],[.175,.792,.738]])
+  axis=eyes[1]-eyes[0]
+  square=Rotation.align_vectors([[1.,0,0]],[axis/np.linalg.norm(axis)])[0]
+  face=Rotation.from_euler('yxz',[-.058,.012,.009])*square
+  pos=body.apply(q-center)
+  offset=body.apply(eyes.mean(0)-center)
+  w=smooth((y-.382)/.289)*smooth((pos[:,2]+.205)/.219)
+  delta=Rotation.from_rotvec(w[:,None]*(face*body.inv()).as_rotvec())
+  return delta.apply(pos-offset)+offset+w[:,None]*([-.006,.776,.255]-offset)
  if id=='sprinkles':
   ang=-.847
   base=np.array([.155,.5,.356]);head=np.array([.163,.758,.45])

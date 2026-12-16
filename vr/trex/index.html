@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-compact-touch>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#082f2b">
+<title>The T. rex family · Amy Sterling</title>
+<meta name="description" content="Hatch Honey, chase a dragonfly with Cinnamon and Pepper, and hear Amber and Cobalt call across the water. A 3D encounter for phone, desktop and VR.">
+<meta property="og:title" content="The T. rex family">
+<meta property="og:image" content="https://amysterling.org/vr/images/worlds/cretaceous.webp">
+<link rel="canonical" href="https://amysterling.org/vr/trex/">
+<!-- The shared scene loaders resolve models and textures relative to the nursery. -->
+<base href="../nursery/">
+<link rel="icon" type="image/svg+xml" href="assets/rex.svg">
+<link rel="preload" as="image" href="../images/worlds/cretaceous.webp">
+<link rel="stylesheet" href="ride.css?v=herb1">
+<link rel="stylesheet" href="../trex/family.css?v=1">
+<script type="importmap">
+{"imports":{
+  "three":"../cretaceous/assets/three.module.js",
+  "./quality.js?v=zoo1":"./quality.js?v=compact1",
+  "./woodland.js?v=tidal1":"./woodland.js?v=grove1"
+}}
+</script>
+</head>
+<body class="loading">
+<canvas id="world" aria-label="The T. rex family in 3D. Drag to look around. Tap the ground to move. Pinch or scroll to zoom."></canvas>
+<div id="arrival">
+ <div>
+  <h1>The T. rex family</h1>
+  <p role="status">Finding Amber and the little ones…</p>
+  <progress aria-label="Loading the family"></progress>
+  <button id="retry" onclick="location.reload()" hidden>Try again</button>
+  <noscript>Turn on JavaScript to visit the family in 3D.</noscript>
+ </div>
+</div>
+<header>
+ <nav id="places" aria-label="Places">
+  <button data-go="forest" aria-pressed="true">Forest</button>
+  <button data-go="beach">Beach</button>
+  <button data-go="meadow">Meadow</button>
+ </nav>
+ <div class="tools">
+  <a id="guide" href="guide.html?stop=tyrannosaurus-rex" aria-label="Field guide" title="Field guide">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Field guide</span>
+  </a>
+  <button id="sound" aria-label="Sound" title="Turn on sound" aria-pressed="false">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5Z"/><path class="on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg>
+   <span>Sound off</span>
+  </button>
+  <button id="pause" aria-label="Pause" title="Pause" aria-keyshortcuts="Space">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14"/><path class="play" d="M7 4v16l13-8z"/></svg>
+  </button>
+  <button id="vr" aria-label="VR setup">VR</button>
+ </div>
+</header>
+<button id="scale" hidden aria-label="Reset zoom"></button>
+<aside role="status" hidden></aside>
+<footer>
+ <section id="caption" aria-live="polite" aria-atomic="true">
+  <small><svg aria-hidden="true" viewBox="0 0 28 26"><path d="M12 9C9 0 13-1 15 1s1 6 2 9c7-9 11-6 8-1-1 3-5 4-5 9 1 9-13 9-13 2 0-4-7-8-6-12 1-3 6-2 9 3z"/></svg>The T. rex family</small>
+  <h2>Amber’s nest</h2>
+  <p>Chirp and listen for Cinnamon and Pepper.</p>
+ </section>
+ <div class="actions" role="group" aria-label="Family moments">
+  <button data-go="hatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l4 2 3-4 4 4 3-4 4 2a9 9 0 0 1-18 0ZM12 6V2M7 7 4 4m13 3 3-3"/></svg>Hatch</button>
+  <button data-go="play">Play</button>
+  <button data-go="follow">Follow</button>
+  <button data-go="visit" hidden>Dad</button>
+  <button data-go="swim" hidden>Swim</button>
+  <button data-go="call" hidden>Call</button>
+  <button data-go="chirp">Chirp</button>
+  <button data-go="beach" hidden>Skip ride</button>
+  <button data-go="meadow" hidden>Run again</button>
+  <button data-go="chicks" hidden>Little ones</button>
+  <button id="more" aria-haspopup="dialog" aria-controls="family-menu" title="More views and help">More<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+ </div>
+</footer>
+<button id="reveal" aria-label="Show controls" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></svg></button>
+<dialog id="family-menu" aria-labelledby="explore-title">
+ <form method="dialog"><button aria-label="Close menu">×</button></form>
+ <h2 id="explore-title">Explore</h2>
+ <h3>In the forest</h3>
+ <nav><button data-go="jeep">Jeep</button><button data-go="side">Side</button><button data-go="play">Play</button><button data-go="hatch">Hatch</button><button data-go="follow">Follow to beach</button></nav>
+ <h3>At the beach</h3>
+ <nav><button data-go="beach">Beach</button><button data-go="walk">Walk with them</button><button data-go="pups">Youngsters</button><button data-go="shore">Side</button><button data-go="call">Call</button><button data-go="rest">Rest</button><button data-go="swim">Swim</button><button data-go="visit">Dad</button></nav>
+ <h3>Across the meadow</h3>
+ <nav><button data-go="meadow">Amber &amp; Cobalt</button><button data-go="chicks">Little ones</button></nav>
+ <nav class="settings">
+  <button id="reset">Reset view</button><button id="hide" aria-keyshortcuts="h">Hide controls</button>
+  <button id="help">How to play</button>
+ </nav>
+</dialog>
+<dialog id="helpbox" aria-labelledby="help-title">
+ <form method="dialog"><button>Close</button></form>
+ <h2 id="help-title">Meet the family</h2>
+ <p>Choose <b>Play</b> to follow Cinnamon and Pepper as they chase a dragonfly. <b>Hatch</b> brings you close to Honey’s egg. Try <b>Chirp</b> and wait for the little ones to answer.</p>
+ <p><b>Follow</b> takes you down to the sea with Amber. Or go straight to <b>Beach</b>. Watch Dad greet both youngsters. In the <b>Meadow</b>, listen for the two adults calling to each other.</p>
+ <p>Tap a place or a moment again to replay it. Drag to look around. Pinch or scroll to zoom. Tap open ground to move, or use W, A, S and D on the beach. Tap the sound button to mute or restore the calls and water.</p>
+ <p>Use the arrow keys to change places, Space to pause and H to hide or show controls. In VR, point and pinch or press the trigger, squeeze a grip to change views, and select the door to leave. Stay seated during the ride.</p>
+ <p id="fact"></p><button id="listen" hidden>Listen</button>
+ <details><summary>Credits</summary>
+ <p>Created by Amy Sterling. The colors, sounds, eggs and family behavior are imagined. The models use OpenAI images and Meshy with original rigging and animation. Built with <a href="../cretaceous/assets/THREE-LICENSE.txt">Three.js</a>.</p>
+ <p><a href="https://polyhaven.com/license">Poly Haven CC0</a> scans include ferns, bark, conifer needles, forest soil, mud, leaf litter, fallen timber, river gravel, mossy stones, coastal cliffs, rocks and sand. Typefaces are Fraunces and DM Sans.</p>
+ </details>
+</dialog>
+<dialog id="field-card" aria-labelledby="animal-name">
+ <form method="dialog"><button aria-label="Close field guide">×</button></form>
+ <small></small><h2 id="animal-name"></h2>
+ <figure><div class="scan" aria-hidden="true"></div><figcaption></figcaption></figure>
+ <strong></strong><time></time><div class="era" aria-hidden="true"><span>Jurassic <span style="padding:0">Cretaceous</span></span></div>
+ <dl><dt>Diet</dt><dd class="diet"></dd><dt>Movement</dt><dd class="movement"></dd><dt>Fossil clue</dt><dd class="fossil"></dd><dt>Fossil site</dt><dd class="find"></dd></dl>
+ <div class="guide-links"><a href="guide.html?stop=tyrannosaurus-rex">Full illustrated guide</a></div>
+</dialog>
+<dialog id="headset" aria-labelledby="xr-title">
+ <form method="dialog"><button>Close</button></form><h2 id="xr-title">Play in VR</h2>
+ <p role="status"></p><p>Open this page in a headset browser, choose <b>Enter VR</b> and allow headset access. Point and pinch or press the trigger to choose a view. To leave, select the door or look at it for two seconds.</p>
+ <p><a target="_top">Open the T. rex family directly ↗</a></p>
+ <button id="recheck">Check again</button> <button id="copy">Copy link</button>
+</dialog>
+<script type="module" src="../trex/main.js?v=1" onerror="
+ document.querySelector('#arrival p').textContent='The family could not load. Check your connection and try again.';
+ document.querySelector('progress').hidden=true;
+ document.querySelector('#retry').hidden=false;
+"></script>
+</body>
+</html>

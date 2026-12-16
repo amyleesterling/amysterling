@@ -3,9 +3,9 @@
 import * as T from './three.module.min.js'
 import {RoundedBoxGeometry} from './RoundedBoxGeometry.js'
 import {mergeGeometries} from './merge.js'
-import {seedRandom,patch} from './masonry.js?v=12'
-import {object3D,shelfCopy} from './models.js?v=12'
-import {sculptures} from './relics.js?v=12'
+import {seedRandom,patch} from './masonry.js?v=14'
+import {object3D,shelfCopy} from './models.js?v=14'
+import {sculptures} from './relics.js?v=14'
 const {PI,cos,sin,abs,pow,sqrt}=Math,tau=2*PI
 const v=(...a)=>new T.Vector3(...a)
 const lerp=T.MathUtils.lerp,up=v(0,1,0)

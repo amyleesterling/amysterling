@@ -30,7 +30,7 @@ export function riverSurface(scene,fleet=null,level=0,gardens=level!==0){
  const u={traffic:{value:Array.from({length:3},()=>new T.Vector4())},clock:{value:0},waves:{value:ripples()},image:{value:target.texture},vp:{value:new T.Matrix4()},
     animal:{value:new T.Vector4()},craft:{value:new T.Vector4()},reflecting:{value:0}}
  if(gardens){u.animal.value.set(999,999,1,0);u.craft.value.set(999,999,1,0)}
- const mesh=new T.Mesh(new T.PlaneGeometry(gardens?500:420,gardens?180:240).rotateX(-Math.PI/2),new T.ShaderMaterial({
+ const mesh=new T.Mesh(new T.PlaneGeometry(gardens?500:420,gardens?180:fleet?540:240).rotateX(-Math.PI/2),new T.ShaderMaterial({
  defines:fleet?{VOYAGE:1}:gardens?{POOLS:1}:{},uniforms:u,vertexShader:`
  varying vec3 p;
  void main(){
@@ -93,7 +93,11 @@ export function riverSurface(scene,fleet=null,level=0,gardens=level!==0){
    if(reflecting>.5)reflected=texture2D(image,clamp(v,.002,.998)).rgb;
    vec3 body=mix(vec3(.007,.054,.079),vec3(.073,.27,.219),a.z*.93+r.y*.7);
    #if !defined(VOYAGE) && !defined(POOLS)
-   body=mix(body,vec3(.26,.239,.096),.74*smoothstep(-3.,2.,p.z));
+   float shallows=smoothstep(-3.,1.95,p.z+.36*sin(p.x*2.11)+.32*cos(p.x));
+   float caustics=pow(max(0.,1.-abs(sin(a.z*1.84+c.z*1.63+5.21*r.y))),4.);
+   body=mix(body,vec3(.194,.195,.071)*(.81+caustics*.41),.83*shallows);
+   float fringe=smoothstep(1.28,2.67,abs(p.x))*smoothstep(-.88,.75,p.z);
+   body*=1.-.46*fringe;
    #endif
    #ifdef POOLS
    vec2 pool=vec2(abs(abs(p.x)-13.375)-9.725,abs(delta.y)-mix(10.,11.,row));
@@ -111,7 +115,7 @@ export function riverSurface(scene,fleet=null,level=0,gardens=level!==0){
    col+=vec3(.66,.72,.57)*exp(-abs(bow-.216-.06*sin(clock*4.))*33.)*.77;
    #ifdef POOLS
    col+=vec3(.68,.72,.7)*spray*(.26+.4*a.z+abs(r.x));
-   float glint=max(dot(refl,normalize(vec3(.7,.79,.85))),0.);
+   float glint=max(dot(refl,normalize(vec3(.285,1.,.47))),0.);
    #else
    float glint=max(dot(refl,normalize(vec3(-.196,.234,-1.))),0.);
    #endif
@@ -124,7 +128,7 @@ export function riverSurface(scene,fleet=null,level=0,gardens=level!==0){
    gl_FragColor=vec4(col,1.);
    #include <colorspace_fragment>
  }`}))
- mesh.position.set(0,level,gardens?94:-37);scene.add(mesh)
+ mesh.position.set(0,level,gardens?94:fleet?102:-37);scene.add(mesh)
  const up=new T.Vector3(0,1,0),dir=new T.Vector3(),plane=new T.Plane(),clip=new T.Vector4(),corner=new T.Vector4()
  let last=-Infinity
  function update(t,croc,ship){

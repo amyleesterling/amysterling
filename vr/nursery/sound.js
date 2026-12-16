@@ -1,16 +1,21 @@
+import {soundGarden} from './garden-sounds.js?v=herb1';
+import {submerged} from './sub-audio.js?v=deep1';
+import {animalAudio} from './animal-audio.js?v=herd1';
+import {reedCalls} from './crestsound.js?v=zoo3';
+import {impacts} from './impacts.js?v=shell1';
 import {canopyCalls} from './canopy.js';
-import {additions} from './floodplain.js';
-import {surf} from './surf.js?v=shore2';
+import {additions} from './floodplain.js?v=tidal1';
+import {surf} from './surf.js?v=deep1';
 import * as T from 'three';
 
 // All sources, including the imagined animal calls, are generated locally.
-export function soundscape(){
- let prev=null,song;
- let ctx,master,forest,coast,atSea=false,river,canopy,next=0,trill=0,visible=true,enabled=false;
+export function soundscape({familyOnly=false}={}){
+ let prev=null,song,foley,crests,rolling,motor,animals,rpm=0;
+ let ctx,master,forest,coast,sub,atSea=false,river,canopy,next=0,trill=0,visible=true,enabled=false;
  const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
- function source(x,y,z,reach){
+ function source(x,y,z,reach,pan='HRTF'){
    const p=ctx.createPanner();
-   p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=reach;p.rolloffFactor=1.15;
+   p.panningModel=pan;p.distanceModel='inverse';p.refDistance=reach;p.rolloffFactor=1.15;
    p.setPosition(x,y,z);p.connect(forest);return p;
  }
  function bed(out,center,band,level,speed){
@@ -47,7 +52,15 @@ export function soundscape(){
    ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;
    master.connect(ctx.destination);
    forest=ctx.createGain();forest.connect(master);coast=surf(ctx,master);
+   rolling=ctx.createGain();rolling.gain.value=0;rolling.connect(master);
+   bed(rolling,164,.8,.15,.14);bed(rolling,790,1.1,.048,.11);
+   motor=ctx.createOscillator();motor.type='triangle';motor.frequency.value=45;
+   const idle=ctx.createGain();idle.gain.value=.056;
+   motor.connect(idle).connect(rolling);motor.start();
+   animals=animalAudio(ctx,master);
    song=canopyCalls(ctx,source);
+   if(!familyOnly)crests=reedCalls(ctx,forest,source);
+   foley=impacts(ctx);
    // Diffuse stereo foliage continues even far from the bank.
    for(const side of [-1,1]){
      const pan=ctx.createStereoPanner();pan.pan.value=.78*side;pan.connect(forest);
@@ -59,7 +72,37 @@ export function soundscape(){
    bed(canopy,980,.64,.081,.16);bed(canopy,4800,.91,.038,.51);
  }
  function call(z,i,voice){
-   const p=voice?source(voice.pos.x,voice.pos.y,voice.pos.z,6):source((Math.random()>.5?1:-1)*(7+Math.random()*8),1.7,z-9+Math.random()*16,5);
+   if(voice?.pond)return soundGarden(ctx,source,position,voice);
+   if(voice?.crest)return crests?.call(voice);
+   if(voice?.sound==='step'){
+     const {pos,mass}=voice;
+     const light=mass<2;
+     if(pos.distanceToSquared(position)>(light?700:2250))return;
+     const pan=source(pos.x,.15,pos.z,light?3.9:11,'equalpower');
+     return foley(light?'rustle':'step',pan,voice.rate??(.94+.13*Math.random())*(light?1.09:mass>4?.79:1));
+   }
+   if(voice?.sound==='farewell'){
+     const {pos}=voice;
+     const pan=source(pos.x,.88,pos.z,5);
+     // A short, rising two-note contact call from the last calf.
+     for(const [offset,seconds,note] of [[0,.22,432],[.25,.38,517]]){
+       for(let j=1;j<=4;j++){
+         const tone=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+.018+offset;
+         tone.frequency.setValueAtTime(note*j*.67,start);
+         tone.frequency.exponentialRampToValueAtTime(note*j,start+.06);
+         tone.frequency.exponentialRampToValueAtTime(note*j*(offset?.62:.89),start+seconds);
+         gain.gain.setValueAtTime(.0001,start);
+         gain.gain.exponentialRampToValueAtTime(.089/(j*j),start+.032);
+         gain.gain.exponentialRampToValueAtTime(.0001,start+seconds);
+         tone.connect(gain).connect(pan);tone.start(start);tone.stop(start+seconds+.03);
+         if(offset&&j===4)tone.onended=()=>pan.disconnect();
+       }
+     }
+     return;
+   }
+   const p=voice?source(voice.pos.x,voice.pos.y,voice.pos.z,6,voice.sound==='patter'?'equalpower':'HRTF'):
+     source((Math.random()>.5?1:-1)*(7+Math.random()*8),1.7,z-9+Math.random()*16,5);
+   if(voice?.sound)return foley(voice.sound,p,voice.rate);
    if(voice){p.disconnect();p.connect(master)}
    const hz=(voice?.pitch??1)*([520,340,103,67,620][i]??additions[i-5].hz)*(.91+Math.random()*.21);
    const duration=voice?(voice.pitch>1?.31:i===7?1.57:.73):(hz>240)?.39:1.94;
@@ -82,14 +125,24 @@ export function soundscape(){
  document.addEventListener('visibilitychange',sync);
  return {
    setVisible(v){visible=v;sync()},
+   // A phone may interrupt the context while another app is in front.
+   // The next gesture can resume it without changing the mute preference.
+   resume(){if(enabled&&ctx?.state!=='running')ctx.resume().catch(()=>{})},
    toggle(){
      if(!ctx)init();
-     ctx.resume();enabled=!enabled;sync();
+     enabled=!enabled;
+     if(enabled)ctx.resume().catch(()=>{});
+     sync();
      if(enabled)next=ctx.currentTime+.8;
      return enabled;
    },
-   tick(cam,index,bank,beach=false,cycle=null,voices=null){
+   tick(cam,index,bank,beach=false,cycle=null,voices=null,drive=0,outing=''){
      if(!enabled||!visible||!ctx||document.hidden)return;
+     if(Math.abs(drive-rpm)>.014||(!drive&&rpm)){
+       rpm=drive;
+       motor.frequency.setTargetAtTime(45+26*drive,ctx.currentTime,.09);
+       rolling.gain.setTargetAtTime(drive,ctx.currentTime,.08);
+     }
      cam.getWorldPosition(position);cam.getWorldQuaternion(orientation);
      forward.set(0,0,-1).applyQuaternion(orientation);up.set(0,1,0).applyQuaternion(orientation);
      const l=ctx.listener,z=position.z;
@@ -110,17 +163,29 @@ export function soundscape(){
          bird.onended=()=>p.disconnect();
        }
      }
-     if(voices)for(const voice of voices)call(z,index,voice);
+     const dive=outing==='submarine';
+     if(dive&&!sub)sub=submerged(ctx,master,bed);
+     sub?.(dive,position.y);
+     const away=dive||!!beach;
+     crests?.background(index,away);
+     animals(outing==='finale'?outing:index===3&&!dive,voices);
+     if(voices)for(const voice of voices)if(!voice.clip)call(z,index,voice);
      prev=cycle;
      coast(beach);
-     if(atSea!==!!beach){
-       atSea=!!beach;forest.gain.setTargetAtTime(atSea?0:1,ctx.currentTime,.08);
+     if(atSea!==away){
+       atSea=away;forest.gain.setTargetAtTime(atSea?0:1,ctx.currentTime,.08);
      }
-     if(beach)return;
-   song(position);
-     river.setPosition(bank(z)+1,.1,z-1.7);canopy.setPosition(-3.8,4,z+1);
+     if(away)return;
+     song(position);
+     // The garden has a fixed cascade across the pond.
+     if(outing==='garden'){
+       river.refDistance=9;river.setPosition(1,.1,-44.17);
+     }else{
+       river.refDistance=4;river.setPosition(bank(z)+1,.1,z-1.7);
+     }
+     canopy.setPosition(-3.8,4,z+1);
      if(ctx.currentTime>=trill){chorus(z);trill=ctx.currentTime+2.4+Math.random()*3.73}
-     if(ctx.currentTime>=next){call(z,index);next=ctx.currentTime+(index===7?2.6:5.5)+Math.random()*6}
+     if(!outing&&index!==7&&index!==3&&ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
    }
  };
 }

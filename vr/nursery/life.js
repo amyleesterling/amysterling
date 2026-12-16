@@ -1,30 +1,37 @@
+import {scoop} from './bill.js?v=tidal1';
+import {clawDisplay} from './fan.js?v=herd1';
+import {bugle} from './bugle.js?v=zoo3';
+import {drink} from './marsh.js?v=herd1';
+import {glance} from './browsing.js?v=herd1';
+import {curiosity} from './peek.js?v=herd1';
+import {swing} from './timber.js?v=scale1';
 import {perch} from './perch.js';
-import {riverside} from './riverside.js?v=pads1';
+import {riverside} from './riverside.js?v=herd1';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
 
 const {sin,cos,max}=Math;
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
 const pulse=(t,width=1)=>ease(t/(width*.28))*ease((width-t)/(width*.33));
-const periods=[9,8,14,12,8,20,16,17.5,9.5,12,8,15,13,12.5,12.5,13.5,7.5,10];
+const periods=[9,8,14,12,8,20,16,24,9.5,24,24,15,13,20,12.5,13.5,7.5,10];
 const cues=[
  'Watch the little crest bow and wait for a reply.',
  'Who spots the dragonfly first?',
  'Watch the calf ask for another nose rub.',
  'Listen for the little ones calling Amber.',
- 'Watch the chicks check in after jump practice.',
+ 'Watch Pip fold his wings and Sorrel leap over the clearing.',
  'Watch the little swimmers trade splashes.',
- 'Who can swing their tail like Mom?',
- 'Listen for a high call and a deep echo.',
+ 'Watch the tail club. Can the calves copy that swing?',
+ 'Listen for the long crest call. Which little one answers first?',
  'Watch for a dragonfly landing on those long fingers.',
- 'Follow the little beaks down the line.',
- 'Watch the leader slow down to tease the pursuer.',
+ 'Which little beak peeks around the tree first?',
+ 'Watch a visitor race in for a playful headbutt.',
  'Watch the calf study you and check back with Mom.',
  'Look for a new face in each nest.',
- 'Watch the little one copy those long arms.',
+ 'Watch the parent fan out its claws. Can the little one copy that?',
  'Watch the youngster try a dip and shake off the water.',
- 'Follow the two sails chasing a dragonfly.',
- 'Watch for a flash of striped tails as the insect turns.',
+ 'Count the little sails as the big one turns toward you.',
+ 'Can you count the six little striped tails?',
  'Watch the youngster copy the dive and bank.'
 ];
 export function familyLife(scene,i){
@@ -34,21 +41,25 @@ export function familyLife(scene,i){
    root.children.filter(a=>a.getObjectByName('Skull'));
  const ford=i===3?null:riverside(scene,i,cast);
  if(ford)scene.river=t=>{called=previous=-Infinity;start=t;return ford.visit(t)};
- const insect=[1,8,15,16].includes(i)?dragonfly(root):null;
+ const insect=[1,8,16].includes(i)?dragonfly(root):null;
  const insectTarget=insect?.root;
  const perchGame=i===8?perch(cast[0],insect):null;
  if(insect&&i===16)insectTarget.scale.setScalar(.44);
  const axis=new T.Vector3(),q=new T.Quaternion(),basis=new T.Quaternion(),point=new T.Vector3();
- const saved=[],voices=[];
+ const saved=[],voices=scene.voices??[],replyToVisitor=scene.chirp;
+ const calls=i===7?bugle(cast):null;
  let start,called=-Infinity,previous=-Infinity;
  scene.lead=cast[1];scene.hint=cues[i];scene.voices=voices;
  for(const method of ['arrive','settle']){
    const original=scene[method];
    scene[method]=t=>{ford?.leave();start=t;called=previous=-Infinity;original.call(scene,t)};
  }
- scene.chirp=t=>{if(t-called>1.6)called=t};
+ scene.chirp=t=>{if(t-called>1.6){called=t;replyToVisitor?.(t)}};
  const players=cast.map((actor,j)=>{
    const kid=actor.userData.young??(j>0&&j!==4);
+   const display=i===13?clawDisplay(actor,cast[kid?0:1],kid):null;
+   const forage=i===14?scoop(actor,kid):null;
+   const look=i===11?glance(actor,cast[kid?0:1],kid):null;
    const bones={};
    actor.traverse(b=>{if(b.isBone)bones[b.name]={bone:b,rest:new T.Quaternion(),used:false}});
    function turn(name,x,y,z){
@@ -70,13 +81,13 @@ export function familyLife(scene,i){
      const cycle=age%periods[i],n=j-1;
      const delay=kid?.17+.22*(n%4):1.18;
      const reply=t-called-delay;
-     const listen=pulse(reply,2.1);
+     const listen=i===7&&!kid?0:pulse(reply,2.1)*(i===11&&!kid?.16:1);
      const chirping=t-called<3.6;
      const beat=cycle-delay;
      const a=pulse(beat,1.35),b=pulse(beat-2.5,1.6);
      // Look across at a moving playmate, not a fixed point on the stage.
      // sin(bearing) lets a head return smoothly as the target passes behind.
-     if(j===0&&i>=5&&i!==10&&i!==17){
+     if(j===0&&i>=5&&i!==7&&i!==10&&i!==11&&i!==13&&i!==17){
        const partner=cast[2]?.userData.young&&i!==12?cast[2]:cast[1];
        cast[1].getWorldPosition(point);
        if(partner!==cast[1])point.lerp(partner.getWorldPosition(axis),.5+.5*sin(age*.88));
@@ -98,12 +109,15 @@ export function familyLife(scene,i){
          case 4: roll=(j===2?-1:1)*.26*pulse(beat-4,1.42);note+=4;break;
          case 5: pitch=(kid?.18:.29)*b;yaw=.2*sin(.63*age)*a;tail=.16*b;break;
          case 6:{
-           const wag=pulse(beat-11.2,3.2);
-           tail=.4*wag*sin(beat*4.6);yaw=-tail*.59;pitch=.19*wag;note+=11.2;break;
+           swing(age,j,turn);
+           const watch=pulse(cycle-4.8,2.13);
+           pitch=-.13*watch;
+           yaw=kid?-.21*watch:0;
+           note+=4.96;break;
          }
          case 7:{
-           const song=pulse(beat-12.6,2.75);
-           pitch=-.34*song;roll=.08*song*sin(8*beat);note+=12.6;break;
+           if(!ford.active||actor!==ford.lead)drink(age,j,kid,turn);
+           calls(j,age,turn,voices,previous-t+age,t-called,ford.active);note=Infinity;break;
          }
          case 8:{
            const hold=ford.active?0:perchGame.reach(age,turn,kid);
@@ -113,29 +127,58 @@ export function familyLife(scene,i){
            note+=3.73;break;
          }
          case 9:{
-           const peck=beat-7.15-.17*j;
-           pitch=.49*(pulse(peck,.63)+pulse(peck-.83,.57));tail=.22*b;note+=7.15+.17*j;break;
+           if(!ford.active)curiosity(cycle,j,turn);
+           const peck=cycle-15.28-.15*j;
+           pitch=.42*(pulse(peck,.54)+pulse(peck-.57,.43));
+           tail=.16*sin(3.97*beat);
+           note=[8.3,7.5,9.76,8.51,10.33][j];break;
          }
-         case 10: yaw=(kid?.27:-.37)*a;roll=.24*b;pitch=-.18*a;tail=.21*b;break;
-         case 11: pitch=(kid?.32:.42)*pulse(beat-9.5,3.7);yaw=.17*sin(.53*age);roll=-.21*a;note+=9.5;break;
+         case 10:{
+           const notice=pulse(cycle-2.57,2.49);
+           yaw=kid?.28*notice:-.29*notice;
+           pitch=kid?-.24*pulse(cycle-6.32,.84):-.18*notice;
+           tail=.16*b+.25*sin((cycle-6.38)*8.1)*pulse(cycle-6.31,1.02);
+           roll=.22*pulse(cycle-7.4,1.47)*(j===2?-1:1);
+           note=[3.85,6.98,8.22][j];break;
+         }
+         case 11:{
+           const peek=age%30;
+           if(kid){
+             pitch=.27*pulse(peek-6.91,3.8)-.71*pulse(peek-12.18,5.8);
+             yaw=.17*sin(.53*age)+.69*pulse(peek-12.26,4.64);
+             roll=.27*pulse(peek-7.35,2.17)-.17*pulse(peek-9.57,1.69);
+           }
+           note+=kid?7.28:9.5;break;
+         }
          case 12:{
            const nest=Math.floor((j-2)/7),peek=cycle-1.65-nest*2.1-(j%7)*.13;
            pitch=kid?-.38*pulse(peek,1.17):.27*pulse(cycle-1,10);
            yaw=kid?.27*sin(clock*.56):.3*sin(.39*age);
            note=j===0?10:j>=2&&(j-2)%7===0?2.3+nest*2.1:Infinity;break;
          }
-         case 13:{
-           const reach=pulse(cycle-(kid?7.86:6.25),3.2);
-           lift=.68*reach;pitch=-.29*reach;roll=.16*reach;note=kid?8.6:7;break;
+         case 13: note=kid?7.42:4.02;break;
+         case 14: note=kid?(age%25<12.5?11.83:9.66):9.73;break;
+         case 16:{
+           const dart=pulse((age+4.5-.16*(j%3))%4.5-3.01,1.45);
+           pitch=-.28*b+.31*dart;roll=.19*a+.13*dart*(j%2?1:-1);
+           tail=.33*sin(5*beat)*a+.15*dart;
+           if(!chirping&&j>2)note=Infinity;
+           break;
          }
-         case 14:{
-           const dip=cycle-(kid?8.75:7);
-           pitch=.53*pulse(dip,1.84);roll=.23*sin(19*dip)*pulse(dip-1.73,1.26);
-           note=kid?10.6:8.85;break;
+         case 17:{
+           lift=.22*pulse(beat-2,2);yaw=.21*sin(age*.84-j*.68);pitch=.14*b;note+=2;
+           if(ford.active&&actor===ford.lead){
+             const fold=ease((age-3.02)/1.19);
+             const flare=pulse(age-2.37,1.04);
+             lift=0;
+             for(const arm of [-1,1]){
+               const side=arm>0?'R':'L';
+               turn(side+'Wing',0,arm*.77*fold,arm*(.42*flare-.16*fold));
+               turn(side+'WingTip',0,arm*.52*fold,0);
+             }
+           }
+           break;
          }
-         case 15: pitch=.31*b-.21*a;tail=.19*sin(2*beat)*b;yaw=.21*sin(age*1.65);break;
-         case 16: tail=.39*sin(5*beat)*a;pitch=-.3*b;roll=.19*a;break;
-         case 17: lift=.22*pulse(beat-2,2);yaw=.21*sin(age*.84-j*.68);pitch=.14*b;note+=2;break;
        }
        roll+=.044*sin(clock)+.047*pulse((age+j*.59)%3,.55);
        pitch+=.041*cos(clock*.74);
@@ -157,6 +200,10 @@ export function familyLife(scene,i){
        pitch+=listen*(-.17+.085*sin(reply*7));
        tail+=.16*listen*sin(9*reply);
      }
+     if(i===10&&!kid&&cycle>5.75&&cycle<7.12){
+       const free=1-pulse(cycle-5.75,1.37);
+       pitch*=free;yaw*=free;roll*=free;
+     }
      if(protectedPose){yaw*=.4;roll*=.48;pitch*=.46;tail=0}
      if(lift)for(const side of ['L','R']){
        turn(side+(i===17?'Wing':'Arm'),-lift,0,(side==='L'?1:-1)*lift*.38);
@@ -166,10 +213,13 @@ export function familyLife(scene,i){
      turn('Neck',pitch*.33,yaw*.35,0);
      turn('UpperNeck',pitch*.32,yaw*.33,roll*.29);
      turn('Skull',pitch*.35,yaw*.32,roll*.71);
+     if(forage&&!ford.active)forage(age,turn);
+     if(look&&!ford.active)look(age,eye,turn,listen);
+     if(display&&!ford.active)display(age,turn,listen);
      turn('Tail',0,tail*.65,0);
      turn('TailTip',0,tail*.55,0);
      const when=chirping?called+delay+.47:t-cycle+note;
-     if(previous<when&&when<=t&&t-when<.55&&(!chirping||j<4)){
+     if(i!==7&&i!==3&&previous<when&&when<=t&&t-when<.55&&(!chirping||j<4)){
        const pos=(bones.Skull?.bone??actor).getWorldPosition(new T.Vector3());
        voices.push({pos,pitch:kid?1.74+.17*(j%3):.91});
      }
@@ -193,6 +243,9 @@ export function familyLife(scene,i){
      players[j](t,age,eye);
      if(!j&&perchGame&&!ford.active)perchGame.land(t,age);
    }
+   // A visitor's chirp can turn the neck again after the scripted pose.
+   if(i===3)for(const voice of voices)voice.key.getWorldPosition(voice.pos);
+   scene.effect?.(age,voices,ford?.active);
    previous=t;
  };
  return scene;

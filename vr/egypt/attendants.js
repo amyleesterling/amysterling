@@ -1,5 +1,8 @@
 import * as T from './three.module.min.js'
-import {modelCopy,object3D} from './models.js?v=12'
+import {personHit} from './roles.js?v=14'
+import {playPose} from './performance.js?v=14'
+import {performanceInstrument} from './instruments.js?v=14'
+import {modelCopy,object3D} from './models.js?v=14'
 
 const {sin,cos,PI,max,min,abs,sqrt}=Math
 const v=(...a)=>new T.Vector3(...a),q=()=>new T.Quaternion()
@@ -81,7 +84,7 @@ function arm(j,side){
   }
   if(tilt)hand.o.quaternion.multiply(turn(pz,tilt))
  }
- return {apply,side,hand:hand.o,carry,idle,stand,wave,greet,fold,grip,seated}
+ return {apply,pose,side,hand:hand.o,carry,idle,stand,wave,greet,fold,grip,seated}
 }
 
 export function visitor(texture,role,phase=0,tone=0){
@@ -89,6 +92,9 @@ export function visitor(texture,role,phase=0,tone=0){
  const name=roleModel[role]||role
  const model=modelCopy(name)||modelCopy(['queen','host','lotuslady','steward'].includes(role)?'lady':'official')
  group.name='Court · '+role
+ group.userData.job=role;group.userData.tone=tone
+ group.stridePose=()=>{}
+ group.motion=()=>{}
  group.wave=()=>{}
  group.setDetail=()=>{}
  if(!model)return group
@@ -96,6 +102,18 @@ export function visitor(texture,role,phase=0,tone=0){
  group.add(model)
  group.setDetail=model.setDetail
  group.hands=arms.map(a=>a.hand)
+ const play=playPose(j),instrument=performanceInstrument(role,group,j,arms)
+ group.stridePose=play.stride
+ group.motion=play.sample
+ group.worldHand=(idx,target)=>arms[idx].hand.getWorldPosition(target)
+ group.guideHands=(goals,weight=1)=>{
+  for(let i=0;i<2;i++){
+   const a=arms[i],s=a.side,g=goals[i]
+   if(!g)continue
+   const pose=a.pose(g[0],v(.59*s,-.9,-.91),g[1]||v(-.46*s,.09,1),g[2]||v(0,1,0))
+   a.apply(a.idle,pose,weight)
+  }
+ }
  const seated=role==='menkaure',fan=role==='bearer'||role==='bearer2',guard=role.startsWith('guard'),queen=role==='queen'
  const holding=role==='helper'||role==='porter'&&tone===2
  const goods=holding?object3D('bread'):null
@@ -123,84 +141,102 @@ export function visitor(texture,role,phase=0,tone=0){
   group.stride=step.getClip().duration
  }
  const rest=(k,x,y,z)=>{const a=j[k];if(a)a.o.quaternion.copy(a.bind).multiply(orient(x,y,z))}
- group.wave=(t,strength=0)=>{
-  const u=t+phase*2.37,idle=sin(u*1.49),nod=sin(.763*u),turn=cos(.613*u)
-  const welcome=ease(sin(.674*u),.096,.858)
-  const scribe=role==='scribe'
-  const posture=guard?.23:fan?.45:seated?.32:.88
-  rest('Spine',.009*idle*posture,.027*turn*posture,.015*nod*posture)
-  rest('Spine1',.016*nod*posture,.033*sin(.971*u)*posture,0)
-  rest('Spine2',.008*idle,.014*turn,0)
-  rest('Neck',.013*idle,.036*turn,0)
-  rest('Head',.023*idle+.019*nod+(scribe?.27+.112*welcome:queen?.052:.037),turn*(guard?.105:seated?.096:.17)+.039*sin(1.718*u),.022*sin(u)*posture)
-  if(goods)goods.position.y=.964+.009*idle
+ const salute=arms[0].pose(v(-.41,1.443,.369),v(-.9,-.76,-.69),v(-.09,.89,.55),v(.79,-.13,.82))
+ group.wave=(t,strength=0,acting='',look=1)=>{
+  const u=t+phase*2.37,idle=sin(u*1.49),nod=sin(.763*u),glance=cos(.613*u)
+  const welcome=ease(sin(.674*u),.096,.858),leaving=acting==='leave',onBoat=acting==='crew'
+  const scribe=role==='scribe',music=!!instrument
+  const posture=guard?.48:fan?.55:seated?.52:music?.29:1
+  // Set a complete base pose before blending a new clip or a visitor action.
+  for(const k of ['LeftShoulder','RightShoulder','Hips'])rest(k,0,0,0)
+  rest('Spine',.019*idle*posture,.044*glance*posture,.018*nod*posture)
+  rest('Spine1',.026*nod*posture,.042*sin(.971*u)*posture,.016*glance*posture)
+  rest('Spine2',.012*idle,.018*glance,0)
+  rest('Neck',.023*idle,.041*glance,0)
+  const head=leaving?.325-.39*look:scribe?.27+.172*welcome:role==='harpist'?.264:role==='flutist'?.062:queen?.064:.037
+  rest('Head',.039*idle+.027*nod+head,glance*(guard?.241:seated?.155:onBoat||leaving||music?.062:.213)+.051*sin(1.718*u),.039*sin(u)*posture)
+  if(goods)goods.position.set(.018*glance,.965+.016*idle,.338+.014*nod)
   for(const a of arms){
-   const side=a.side,preferred=tone%2===0?1:-1
-   const gesture=side===preferred
-   if(goods){a.apply(a.carry,a.carry,0);continue}
-   if(seated){a.apply(a.seated,a.seated,0);continue}
-   if(fan&&side===(tone===2?1:-1)){a.apply(a.grip,a.grip,0);continue}
-   if(guard){a.apply(a.stand,a.idle,.053+.049*sin(u+side));continue}
-   if(queen||role==='steward'){
-    a.apply(a.fold,a.greet,side===-1?.19+.38*welcome:.03+.027*nod);continue
+   const side=a.side,preferred=tone%2===0?1:-1,gesture=side===preferred
+   if(goods){a.apply(a.carry,a.greet,.046+.036*idle);continue}
+   if(seated){
+    const lift=side<0?strength:.093*welcome
+    a.apply(a.seated,side<0?salute:a.greet,lift,side<0?.192*sin(4.5*t)*lift:0);continue
    }
-   if(strength>0&&gesture){
-    a.apply(a.idle,a.wave,strength,.293*strength*sin(5.94*u))
+   if(fan&&side===(tone===2?1:-1)){a.apply(a.grip,a.grip,0);continue}
+   if(leaving||onBoat||acting==='dock'){
+    // A closed arm at the berth and a continuous shoulder-to-elbow lift.
+    if(gesture)a.apply(a.stand,a.wave,strength,.376*strength*sin(5.44*u))
+    else a.apply(a.stand,a.idle,.38+.29*sin(u*1.14+side))
+    continue
+   }
+   if(guard){
+    a.apply(a.stand,a.fold,side<0?.67*ease(sin(.524*u),.5,1):.027+.022*sin(u+side))
+   }else if(queen||role==='steward'){
+    a.apply(a.fold,a.greet,side===-1?.11+.704*welcome:.051+.048*nod)
+   }else if(strength>0&&gesture){
+    a.apply(a.idle,a.wave,strength,.318*strength*sin(5.94*u))
    }else if(scribe||role==='lotuslady'&&gesture){
-    a.apply(a.fold,a.greet,.25+.112*sin(2.33*u+side))
+    a.apply(a.fold,a.greet,.395+.263*sin(2.33*u+side))
    }else if(gesture&&!fan){
-    a.apply(a.idle,a.greet,.087+.56*welcome)
-   }else a.apply(a.stand,a.idle,.62+.28*sin(u*.934+side))
+    a.apply(a.idle,a.greet,.044+.718*welcome)
+   }else a.apply(a.stand,a.idle,.5+.46*sin(u*.934+side))
   }
+  if(music){
+   if(role==='harpist')play.gesture('sway',u*.88,.21,2,4)
+   else play.gesture('agree',u,.21,1,3)
+   instrument(t)
+  }else if(!acting&&!goods&&!fan&&!seated){
+   if(guard)play.gesture('look',u,.84,5,5)
+   else if(role==='grainseller')play.gesture('sell',u,.96,1)
+   else if(role==='steward')play.gesture('bow',u,.75,8)
+   else if(role==='dockworker')play.gesture('wave',u,.84,7)
+   else if(role==='baker'||role==='sailor'||role==='woman')play.gesture('chat',u,.82,4)
+   else if(role==='official'||role==='lady')play.gesture('listen',u,.84,4)
+   else play.gesture('agree',u,.68,4,5)
+  }
+ }
+ group.bending=(t,bend)=>{
+  group.wave(t,0,'work')
+  rest('Spine',.05*bend,.01*sin(t*2),0)
+  rest('Spine1',.05*bend,0,0)
+  rest('Spine2',.03*bend,0,0)
+  rest('Head',.513*bend+.024*sin(t*3),.293*sin(.54*t)*bend,0)
  }
  group.wave(0)
  return group
 }
 
 
-const captions={
- baker:['A baker','Giza’s bakers made bread in pottery molds. A busy bakery needed grain, water, fuel and many pairs of hands.'],
- sailor:['A sailor','The river connected villages. Wooden boats carried goods like grain, pottery and stone.'],
- porter:['A porter','People carried goods between boats, storerooms and market stalls.'],
- helper:['Basket carrier','At Giza archaeologists found a town with bakeries and grain stores, a short walk south of the Sphinx.'],
- queen:['The queen','Look for the cobra on the queen’s brow and the beads over her gown. A sculpture from Giza shows a royal woman beside Menkaure. Her identity is uncertain. We imagined her clothing and her court.'],
- guard:['Palace guard','This guard watches the royal approach. Can you spot the golden falcon on the belt? We imagined a court uniform in the colors of blue stone and gold.'],
- guardred:['Guard of the court','Look at the wings spread across the collar. We imagined the guards wearing the colors of ochre and lapis.'],
- scribe:['The royal scribe','A scribe counted deliveries and wrote them down. Can you find both red ink and black ink on his table?'],
- woman:['A visitor to Giza','Can you find the colored stones around her neck? The rows of beads make a broad collar.'],
- lotuslady:['The queen’s companion','Look for flowers in her hair. In paintings Egyptian guests often hold a water lily close to their noses.'],
- steward:['Keeper of the queen’s linen','Palace storerooms held folded cloth and fine garments. Spot the red pattern on this attendant’s sash.'],
- bearer:['A fan bearer','See how the light plumes sway? An attendant could send a breeze over the king with the long handle.'],
- official:['An official','The royal household needed people to keep track of supplies, organize workers and welcome visitors.'],
- captain:['A boat captain','The river brought people and goods from far away. Can you find the boat landing?']
-}
 export function courtPeople(scene,texture,entries,ao,block,pick,patrol=true){
- const people=entries.map(([x,z,turn,size,role,tone,y=0],i)=>{
+ const people=entries.map(([x,z,turn,size,role,tone,y=0,assignment],i)=>{
   const p=visitor(texture,role,i*.73,tone)
   scene.add(p);p.position.set(x,y,z);p.scale.setScalar(size);p.rotation.y=turn
   ao(x,y,z,1.19,.77)
   for(const s of [-1,1])ao(x+s*.11*Math.cos(turn),y+.002,z+.036-s*.11*Math.sin(turn),.343,.514)
   block(x,z,.53,.45)
-  const [title,body]=captions[role==='bearer2'?'bearer':role==='porter'&&tone===2?'helper':role==='lady'?'woman':role]||captions.official
-  pick(x,y+.94,z,.54,1.87,.5,title,body)
+  p.userData.assignment=assignment
+  personHit(pick,p,x,y+.94,z)
   return p
  })
  const walkers=!patrol?[]:[[-9.99,'official',.43,-22],[9.99,'guardred',.12,-22],[-28.1,'bearer',.22,38],[1.43,'official',.106,24],[-1.47,'bearer',.57,51]].map(([x,name,phase,z],i)=>{
   const actor=visitor(texture,name,i)
   if(!actor.walk)return
   scene.add(actor)
-  return {actor,x,z,phase,name}
+  if(z>0)actor.userData.assignment='gardener'
+  const hit=personHit(pick,actor,x,.94,z,.65,1.881,.54)
+  return {actor,x,z,phase,name,hit}
  }).filter(Boolean)
- return (t,pos)=>{
+ const animate=(t,pos)=>{
   for(const p of people){
    const d=p.position.distanceTo(pos)
    p.visible=d<65
    if(p.visible){
     p.setDetail(d<(patrol?6:5.74))
-    if(d<30)p.wave(t)
+    if(d<22||p.lastPose===undefined||Math.abs(t-p.lastPose)>.108){p.wave(t);p.lastPose=t}
    }
   }
-  for(const {actor,x,z,phase,name} of walkers){
+  for(const {actor,x,z,phase,name,hit} of walkers){
    // Long, narrow loops with rounded turns. Feet keep moving through the bend.
    const a=(t*1.14+phase*48)%48
    const loop=r=>{
@@ -211,9 +247,12 @@ export function courtPeople(scene,texture,entries,ao,block,pick,patrol=true){
    }
    const [u,w,h]=loop(a)
    actor.position.set(u,(z>0?-2.23:.005)-(name==='guardred'?.002:.022),w);actor.rotation.y=h
+   if(hit)hit.position.set(u,actor.position.y+.936,w)
    const d=actor.position.distanceTo(pos)
    actor.visible=d<48
    if(actor.visible){actor.setDetail(d<9);actor.walk(t*.96+phase)}
   }
  }
+ animate.people=people
+ return animate
 }

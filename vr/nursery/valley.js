@@ -1,8 +1,15 @@
+import {geology} from './geology.js?v=tidal1';
+import {lane} from './road.js?v=tidal1';
+import {cove} from './passage.js?v=herd1';
+import {inletZ} from './route.js?v=tidal1';
+import {waterClear} from './basin.js?v=tidal1';
+import {riverMaps} from './wetland.js?v=zoo3';
+import {standalone} from './quality.js?v=zoo1';
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';
-import {woodland} from './woodland.js?v=shore2';
+import {woodland} from './woodland.js?v=grove1';
 import {impressions} from './tracks.js';
-import {air} from './air.js?v=wing1';
+import {air} from './air.js?v=tidal1';
 
 const {sin,cos,abs}=Math;
 const textures=new T.TextureLoader();
@@ -10,23 +17,34 @@ function tile(url,color=true){
  const tex=textures.load(url);
  if(color)tex.colorSpace=T.SRGBColorSpace;
  tex.wrapS=tex.wrapT=T.RepeatWrapping;
- tex.anisotropy=4;
+ tex.anisotropy=standalone?2:4;
  return tex;
 }
-import {bank,floor} from './riverbed.js?v=pads1';
+import {bank,floor} from './riverbed.js?v=tidal1';
 export {bank,floor};
 // Two scanned surfaces share a tangent frame. Break up the boundary between
 // leafy humus and exposed sediment with the same mask for colour and relief.
 function terrain(scene,time){
- const geo=new T.PlaneGeometry(88,510,106,624);
- geo.rotateX(-Math.PI/2);geo.translate(6,0,-224);
- const p=geo.attributes.position,colors=[];
+ const geo=new T.PlaneGeometry(88,536,standalone?90:122,standalone?454:656);
+ geo.rotateX(-Math.PI/2);geo.translate(6,0,-237);
+ const p=geo.attributes.position,colors=[],silt=[],cut=[],land=[];
  for(let j=0;j<p.count;j++){
    const x=p.getX(j),z=p.getZ(j),d=x-bank(z);
-   p.setY(j,floor(x,z));
+   const elevation=floor(x,z);
+   cut.push(x-lane(z));
+   p.setY(j,elevation);
+   // The strand is wet silt and gravel. Keep the forest floor and the
+   // dry road clear of the repeating patches of reflected sky here.
+   const south=-z+.76*cos(x*.61)+.64*sin(x*.95);
+   const band=(a,b)=>smooth(south,a-6,a+6)*(1-smooth(south,b-5,b+6));
+   land.push(1-smooth(south,35,49),band(43,92),band(92,147),band(222,305));
+   silt.push(waterClear(x,z,.55)?1:0);
    const shade=(1-.56*smooth(abs(x),6,18))*(1-.44*smooth(d,-1,0))*(.9+.1*sin(x*2+z));
    colors.push(shade,shade,shade);
  }
+ geo.setAttribute('zones',new T.Float32BufferAttribute(land,4));
+ geo.setAttribute('lateral',new T.Float32BufferAttribute(cut,1));
+ geo.setAttribute('strand',new T.Float32BufferAttribute(silt,1));
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.94,map:tile('assets/forest_ground_04_diff.webp'),
   normalMap:tile('assets/forest_ground_04_nor_gl.webp',false),normalScale:new T.Vector2(.71,.71)});
@@ -39,11 +57,11 @@ function terrain(scene,time){
  mat.onBeforeCompile=s=>{
    Object.assign(s.uniforms,{mud:{value:mud},prints:{value:prints},sunrise:{value:sunrise}});
    Object.assign(s.uniforms,{time,litter:{value:litter},relief:{value:relief},grain:{value:grain}});
-   s.vertexShader='varying vec2 ground;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n ground=position.xz;');
-   s.fragmentShader=`varying vec2 ground;
+   s.vertexShader='attribute vec4 zones;varying vec4 biome;attribute float strand,lateral;varying float shore,crossTrack;varying vec2 ground;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n biome=zones;ground=position.xz;shore=strand;crossTrack=lateral;');
+   s.fragmentShader=`varying vec4 biome;varying vec2 ground;varying float shore,crossTrack;
    uniform sampler2D litter,relief,grain,mud,prints,sunrise;
    float track(vec2 q){
-     float stop=clamp(floor((q.y+6.)/26.),0.,17.);
+     float stop=clamp(floor((q.y+6.)/26.),0.,18.);
      float size=stop<.5?.66:stop==5.?.42:stop<1.5?.48:stop<2.5?.62:stop<3.5?.74:.29;
      float gap=size*1.64;
      float z=q.y-stop*26.;
@@ -61,13 +79,18 @@ function terrain(scene,time){
    `+s.fragmentShader.replace('#include <map_fragment>',`
      vec2 q=ground*vec2(1.,-1.);
      vec2 uvA=q*.32,uvB=q*.47;
-     float road=1.-smoothstep(.95,2.3,abs(q.x)+.22*sin(q.y*.7));
+     float across=abs(crossTrack-.041*sin(q.y*1.16));
+     float grit=mottling(q*5.69)-.48;
+     float road=1.-smoothstep(1.24,1.93,across+grit*.96+.073*sin(q.y*1.73));
+     float groove=1.-smoothstep(.073,.195,abs(across-.815)+.073*grit);
+     float tread=1.-smoothstep(.025,.314,abs(sin(q.y*19.+abs(across-.81)*7.35)));
+     float chevron=groove*tread;
      float fern=smoothstep(.36,.68,mottling(q*1.58)+.14-.38*road);
      float shade=smoothstep(.31,.61,mottling(q+vec2(5.+.08*sin(time*.68),1.2)));
      vec3 light=mix(vec3(.38,.48,.52),vec3(1.35,1.2,.95),shade);
      float bed=mottling(q*.65+vec2(9.7,1.4))+.06*sin(q.x*3.+q.y);
      float wet=smoothstep(.42,.71,bed+.11*road);
-     float station=clamp(floor((q.y+6.)/26.),0.,17.);
+     float station=clamp(floor((q.y+6.)/26.),0.,18.);
      float range=station<.5?9.6:station==5.?4.5:station<1.5?5.65:station<2.5?8.65:station<3.5?10.8:4.62;
      vec2 local=q-vec2(.597*range,station*26.+.802*range);
      vec2 basin=mat2(.802,.597,-.597,.802)*local;
@@ -75,10 +98,39 @@ function terrain(scene,time){
      float pool=max(smoothstep(.727,.782,bed+.085*road),
         1.-smoothstep(.6,.69,hollow+.44*(mottling(q*2.4)-.5)));
      wet=max(wet,smoothstep(.03,.83,pool));
-     float mark=track(q);
+     float arid=biome.z;
+     float prairie=biome.x;
+     float gravel=biome.w;
+     float coast=biome.y;
+     pool*=1.-shore;
+     pool*=1.-max(arid,max(gravel*.64,prairie*.79));
+     wet*=1.-max(arid,max(gravel*.37,prairie*.34));
+     pool*=1.-road*.96;
+     wet=mix(wet,.83,shore);
+     float mark=mix(track(q),.502,shore);
      float depth=clamp((.502-mark)*2.,0.,1.);
      vec3 dirt=mix(texture2D(map,uvA).rgb,texture2D(litter,uvB).rgb,fern);
      dirt=mix(dirt,texture2D(mud,q*.43).rgb*1.68,wet*.81);
+     float sand=1.-smoothstep(11.5,15.8,abs(q.y+${inletZ.toFixed(2)}));
+     float seaEdge=smoothstep(1.74,3.4,q.x+1.5*mottling(q)-.83)*sand;
+     vec3 mudflat=texture2D(litter,uvA*.72).rgb*vec3(1.85,1.58,1.23)+vec3(.08,.052,.023);
+     dirt=mix(dirt,mudflat,shore*.92);
+     dirt=mix(dirt,vec3(.296,.19,.096)+texture2D(mud,q*.39).rgb*.74,seaEdge);
+     // Blend complete surface bands along the drive. Reuse the same
+     // material samplers on Quest, including the sand, tracks and litter.
+     vec3 dry=vec3(.134,.044,.023)+mudflat*vec3(.91,.678,.491);
+     dirt=mix(dirt,dry*(.71+.62*bed),arid);
+     dirt=mix(dirt,mix(dirt*vec3(1.04,1.33,.77),mudflat*vec3(1.17,1.07,.83),.47*bed+.11),coast);
+     dirt=mix(dirt,(vec3(.077,.084,.063)+dirt*vec3(.94,.86,.92))*(.58+bed*.84),gravel);
+     vec3 wild=mix(vec3(.15,.166,.029),vec3(.328,.258,.052),smoothstep(.267,.58,bed+grit));
+     dirt=mix(dirt,(wild*(.67+grit)+dirt*1.29),prairie*(1.-shore*.65));
+     float verdant=smoothstep(423.,449.,q.y);
+     dirt*=mix(vec3(1.),vec3(.7,1.22,.91),verdant);
+     light=mix(light,vec3(1.21,1.13,.942),max(arid,prairie)*.62);
+     vec3 wheelpath=(texture2D(litter,ground*.34).rgb+vec3(.064,.046,.017))*vec3(1.57,1.59,1.49);
+     wheelpath=mix(wheelpath,dry*.94,arid);
+     wheelpath*=.94+grit*.56+.21*cos(1.9*across-1.84)-.34*groove-.22*chevron;
+     dirt=mix(dirt,wheelpath,.91*road);
      diffuseColor.rgb*=light*dirt*(.49+mark)*(1.-depth*.46);
      vec3 reflected=reflect(-normalize(vViewPosition),normalize(vNormal));
      vec2 specUv=vec2(.49+.22*reflected.x,.54+.19*reflected.y+.009*sin(q.y*17.+time));
@@ -93,19 +145,23 @@ function terrain(scene,time){
      bump.xy*=normalScale;
      vec2 slope=vec2(track(q+vec2(.009,0.))-mark,track(q+vec2(0.,.009))-mark);
      bump.xy-=slope*2.5;
+     bump.xy+=vec2(-.36*sign(across-.815)*sign(crossTrack)*groove,.24*chevron);
      bump.xy*=1.-water*.95;
      normal=normalize(tbn*bump);
    `);
  };
- add(scene,geo,mat,false,true);
- // After rotation the first row is at z = -479. Derive the stride and
+ const path=add(scene,geo,mat,false,true);
+ // After rotation the first row is at z = -505. Derive the stride and
  // direction from the mesh so culling tracks the Jeep at both ends.
  // Draw only the area within fog range, including the ground behind the Jeep.
  const rows=geo.parameters.heightSegments, stride=geo.parameters.widthSegments*6;
  const first=p.getZ(0),last=p.getZ(p.count-1);
- return z=>{
+ return (z,visible)=>{
+   path.visible=visible;
+   if(!visible)return;
    const row=Math.round((z-first)*rows/(last-first));
-   const start=Math.max(0,row-114),end=Math.min(rows,row+114);
+   const span=standalone?68:114;
+   const start=Math.max(0,row-span),end=Math.min(rows,row+span);
    geo.setDrawRange(stride*start,stride*(end-start));
  };
 }
@@ -113,9 +169,7 @@ function terrain(scene,time){
 // The distant landscape is projected at infinity. Only the river samples its
 // reflection, with shorter and more closely spaced ripples at grazing angles.
 function river(scene,time){
- const pebbles=tile('assets/river_small_rocks.webp');
- const panorama=textures.load('../cretaceous/assets/sunrise.png');
- panorama.colorSpace=T.SRGBColorSpace;
+ const {pebbles,panorama}=riverMaps();
  function surface(water){
   return new T.ShaderMaterial({uniforms:{mist:{value:scene.fog.color},panorama:{value:panorama},pebbles:{value:pebbles},time},
    side:water?T.FrontSide:T.BackSide,depthWrite:water,defines:water?{RIVER:1}:{},
@@ -124,10 +178,15 @@ function river(scene,time){
    fragmentShader:`varying vec3 point;uniform vec3 mist;uniform sampler2D panorama,pebbles;uniform float time;
     void main(){
       vec3 d=normalize(point-cameraPosition);
-      float a=atan(d.x,-d.z),u=.5+.46*sin(a*.97);
+      // Reflect the panorama at its two edges. Uniform angular spacing
+      // keeps trees from smearing across the sky when visitors look back.
+      float a=atan(d.x,-d.z),u=1.-abs(mod(.5+a*.318309886,2.)-1.);
       float v=.34+asin(clamp(d.y,-1.,1.))*.96;
       #ifdef RIVER
        vec2 p=point.xz;
+       // The rolling sea takes the place of the river in the estuary.
+       float tide=p.y - ${inletZ.toFixed(2)};
+       if(abs(tide+.59*sin(p.x*.53))<10.35+.282*p.x+.33*(cos(tide*.81)+.46*sin(1.71*tide+.16*p.x)+.17*cos(tide*3.37)))discard;
        vec2 curl=texture2D(pebbles,p*.041+vec2(.0,time*.012)).rg;
        vec2 flow=p+.57*curl+vec2(sin(p.y*3.1+time),cos(p.x*4.6+time))*.065;
        float f=sin(flow.x*8.+flow.y*19.-time*1.1+sin(p.y*4.))+sin(flow.y*34.+time*1.3)*sin(p.x*4.+time*.72);
@@ -159,7 +218,7 @@ function river(scene,time){
        col=mix(bottom,col,.11+.78*fresnel);
        col+=vec3(1.,.78,.47)*smoothstep(1.52,2.85,f+r)*.13*smoothstep(.03,.18,-d.y);
       #else
-       col=mix(col,vec3(.22,.46,.64),smoothstep(.86,1.18,v));
+       col=mix(col,vec3(.22,.46,.64),smoothstep(.875,1.0,v));
       #endif
 
       #ifdef RIVER
@@ -172,12 +231,12 @@ function river(scene,time){
     }`});
  }
  const sky=add(scene,new T.SphereGeometry(150,36,22),surface(false),false,false);
- const water=add(scene,new T.PlaneGeometry(21,510),surface(true),false,false);
- water.rotation.x=-Math.PI/2;water.position.set(23,-.085,-224);
- return sky;
+ const water=add(scene,new T.PlaneGeometry(21,536),surface(true),false,false);
+ water.rotation.x=-Math.PI/2;water.position.set(23,-.085,-237);
+ return {sky,water};
 }
 
-export function valley(scene,renderer){
+export function valley(scene,renderer,focusZ){
  const time={value:0};
  scene.fog=new T.FogExp2(0xd1d6c0,.026);
  const sun=new T.DirectionalLight(0xffe1a4,3.08);
@@ -185,23 +244,31 @@ export function valley(scene,renderer){
  sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=2.5;sun.shadow.normalBias=.018;sun.shadow.bias=-.00022;
  scene.add(sun,sun.target,new T.HemisphereLight(0xe6f5ff,0xd9b79b,1.69));
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
- const sky=river(scene,time);
- const ground=terrain(scene,time);
- const animate=woodland(scene,floor,bank,tile,time),haze=air(scene,time);
+ const {sky,water}=river(scene,time);
+ const ground=terrain(scene,time),inlet=focusZ==null?cove(scene):null,ridges=geology(scene,time);
+ const animate=woodland(scene,floor,bank,tile,time,focusZ),haze=air(scene,time);
  const climates=[
-   [0xd1d6c0,.026],[0xf4d8ac,.022],[0xc3d8bd,.028],[0xe3c7a3,.023],
-   [0xf3c197,.020],[0xb3d3ce,.034],[0xabc3ad,.031],[0xe5cfb2,.023],
-   [0xffca91,.019],[0xf5d8ab,.021],[0xe6b08d,.024],[0xabc5cc,.033],
+   [0xf7cea6,.023],[0xe3e3b4,.017],[0xc3d8bd,.028],[0xe3c7a3,.023],
+   [0xffd0ac,.017],[0xe7ebc2,.021],[0xabc3ad,.031],[0xe5cfb2,.023],
+   [0xd8d7c6,.025],[0xe1e8d8,.023],[0xd8d0bb,.023],[0xabc5cc,.033],
    [0xf7daa2,.022],[0xb0cfbe,.038],[0x9abdb8,.034],[0xbad9de,.024],
-   [0xf8c78c,.028],[0x9fb7cf,.041],[0xbfe3ef,.016]
+   [0x91c7b8,.044],[0x93b5ba,.049],[0xbfe3ef,.016]
  ].map(([hex,d])=>[new T.Color(hex),d]);
- return (t,x,z,target,station=0,ford=false)=>{
+ function change(t,x,z,target,station=0,ford=false){
+   inlet?.show(t,x,z);ridges(x,z);
    const [color,density]=climates[x>150?18:station];
    scene.fog.color.lerp(color,.08);
    scene.fog.density+=(density-scene.fog.density)*.08;
    time.value=t;
-   ground(z);sky.position.set(x,1.7,z);
+   // The bounding spheres of the long terrain strips reach the beach.
+   // They should never be submitted there, especially in stereo.
+   water.visible=x<150;ground(z,water.visible);sky.position.set(x,1.7,z);
+   // In stereo keep the bone-following foot and body contact shadows
+   // and skip the extra shadow pass over the entire valley.
+   sun.castShadow=renderer.shadowMap.enabled=!standalone&&!renderer.xr.isPresenting;
    sun.target.position.set(x,0,z-3);sun.position.set(x-11,14,z+3);
    animate(t,x,z,target,ford);haze(t,x,z);
- };
+ }
+ change.ocean=inlet?.ocean;
+ return change;
 }
