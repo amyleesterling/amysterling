@@ -1,6 +1,6 @@
-import {herd} from './herd.js?v=trail1';
-import {raspberry} from './raspberry.js?v=trail1';
-import {sightings} from './trails.js?v=trail1';
+import {herd} from './herd.js?v=castle1';
+import {raspberry} from './raspberry.js?v=castle1';
+import {sightings} from './trails.js?v=castle1';
 
 // A visitor has one position, stride clock, snack and personality. Only the
 // skinned mesh changes. Keep the low model attached for the return journey.

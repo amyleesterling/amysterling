@@ -4,6 +4,22 @@
 
 [![Raspberry Mango and Coco together in the meadow](vale-preview.jpg)](https://amysterling.org/vr/unicorn/?place=meadow)
 
+## The royal journey
+
+[Call the carriage](https://amysterling.org/vr/unicorn/) and meet Lark and Prism. **Climb aboard** and choose **Take off**. Use **Pause** or **Skip flight** at any time. **Outside view** in the browser follows the team over the lake and through the clouds. Use **Read aloud** to hear the guide. The captions and sound controls work separately. The spoken lines are local synthetic recordings made with Kokoro.
+
+Step down at the [sky dock](https://amysterling.org/vr/unicorn/?place=dock), follow your guide and open the double doors. Ring the bells in the [hall](https://amysterling.org/vr/unicorn/?place=castle). In the [royal garden](https://amysterling.org/vr/unicorn/?place=garden), make a wish at the fountain or choose an arch.
+
+| Trail | Stops | Keepsake |
+| --- | --- | --- |
+| [Petal](https://amysterling.org/vr/unicorn/?trail=petals) | Cloudberry Meadow, Rainbow Shore, Honeybee Hollow | Rose |
+| [Snowbell](https://amysterling.org/vr/unicorn/?trail=snow) | Cherryblossom Court, Aurora Fjord, Wildrose Falls | Snowflake |
+| [Starlight](https://amysterling.org/vr/unicorn/?trail=stars) | Starlight Grotto, Pearl Lagoon, Ribbon Isles | Star |
+
+Every stop has an optional encounter. Try all three on a trail to earn a keepsake that appears above the fountain. This device remembers encounters in `vale.tourStars` if storage is available. **Play** opens the full activity bar and **End tour** leaves you in that habitat. Use **Explore** for direct visits and to return to the invitation. Old place and friend links still work.
+
+On a headset the sign to your left has flight controls, story stops, guided trails, individual places and narration. **Go to castle** avoids the flight. The seated flight moves the origin and leaves the headset in charge of gaze. The guided walks become stationary stops. The browser follows the reduced-motion preference and offers **Arrive instantly** or **Play flight**. Physical headset comfort and performance still need testing.
+
 ## Exploring for unicorns · December 15, 2026
 
 [![The rose bridge at Aurora Fjord](rose-bridge.jpg)](https://amysterling.org/vr/unicorn/?place=frost)
@@ -46,7 +62,7 @@ See [rig preparation and regression tests](rig/README.md). Match the model revis
 
 **[Meet Princess Sprinkles](https://amysterling.org/vr/unicorn/?friend=sprinkles)** and try Pet with sound on. A duck has taken up residence in the crown. The three doughnuts spin up her horn and the duck does a little aerial ballet. She also eats a pink one. Mallow is the miniature pony in the peach curls.
 
-Select **Trail ride** with Sprinkles or Solstice to gallop a roughly 110 m loop. Dismount returns to the clearing. On foot, cross the rainbow footbridge and walk through the rose arch, or tap the opening to travel directly. The arch connects two separately loaded, roughly 55 m wide shores. XR visitors can select the opening or teleport under it. The floating palace is scenery. The distant mountain villages, high falls and cliffs are painted into the panoramas.
+Select **Trail ride** with Sprinkles or Solstice to gallop a roughly 110 m loop. Dismount returns to the clearing. On foot, cross the rainbow footbridge and walk through the rose arch, or tap the opening to travel directly. The arch connects two separately loaded, roughly 55 m wide shores. XR visitors can select the opening or teleport under it. The remote palaces on those two shores are scenery. The royal journey has its own landable castle. The distant mountain villages, high falls and cliffs are painted into the panoramas.
 
 [![Solstice and Pip in Aurora Fjord, in-game](aurora.jpg)](https://amysterling.org/vr/unicorn/?place=frost)
 
@@ -104,7 +120,7 @@ Unicorn runtime files embed WebP at 1536 px for albedo and 768 px for the other 
 
 Serve the repository root with `python3 -m http.server 8000`. Open [the local scene](http://localhost:8000/vr/unicorn/). The optional [smoke test](smoke.cjs) needs Playwright and Chromium. Run `node vr/unicorn/smoke.cjs` from an environment with those installed. The static site needs no build.
 
-Desktop Chromium and emulated touch checks cover all nine stops, the family meeting, food, spells, lighting, zoom, riding and flight. A separate Chromium run checked the crown, a full trail ride, crossing the arch, terrain heights, pinch zoom and rotating from the court in portrait to the fjord in landscape. The path was sampled from twelve starting angles. Controller and hand events were simulated. Lower detail reduces foliage, pixel ratio and shadow work on small or coarse-pointer devices. One resident group and up to two visitors animate. Measure actual Quest frame timing, memory, controller and hand accuracy, and comfort before raising budgets. On real phones check hot reloads, rotation, audio and tab resume. Inspect hoof sliding at turns, collisions during social encounters, blink alignment, and folded wing transitions. Inspect branch occlusion when orbiting on a trail ride. Check foot placement on steep slopes and build a landable palace courtyard next.
+Desktop Chromium and emulated touch checks cover all nine stops, the family meeting, food, spells, lighting, zoom, riding and flight. A separate Chromium run checked the crown, a full trail ride, crossing the arch, terrain heights, pinch zoom and rotating from the court in portrait to the fjord in landscape. The path was sampled from twelve starting angles. Controller and hand events were simulated. Lower detail reduces foliage, pixel ratio and shadow work on small or coarse-pointer devices. One resident group and up to two visitors animate. Measure actual Quest frame timing, memory, controller and hand accuracy, and comfort before raising budgets. On real phones check hot reloads, rotation, audio and tab resume. Inspect hoof sliding at turns, collisions during social encounters, blink alignment, and folded wing transitions. Inspect branch occlusion when orbiting on a trail ride. Check foot placement on steep slopes and step through the palace and garden from both directions.
 
 ## Superseded meadow models
 

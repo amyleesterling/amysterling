@@ -1,6 +1,38 @@
 # Preparing and checking a unicorn
 
-The browser reads the rigged GLBs directly. These tools are only for artists and developers changing a mesh. Run them in a separate staging directory. Each command below assumes `VALE` points to the absolute path of the repository’s vr/unicorn directory.
+The browser loads the rigged GLBs and animates them in [raspberry.js](../raspberry.js). Run the following checks from `vr/unicorn`. Only the asset preparation steps need a staging directory.
+
+### Checking the live rig
+
+With Node 24, run both checks against the site files.
+
+```sh
+node rig/check.mjs
+node rig/check-motion.mjs
+```
+
+The first checks the shipped assets and joint paths. The second loads all sixteen detailed skins through the game’s loader, omitting images and materials in memory. It checks the live weights, positions of skinned sole vertices during walking, galloping and turns, support during a fast pivot, a paused frame and each animal’s rest gestures. It also checks the coach pair in flight when those files are present.
+
+The stretch check measures triangle edges in six poses. It ignores edges shorter than 0.003 times standing height and flags any remaining edge that exceeds 2.5 times its rest length. This catches abrupt weighting errors. Inspect the face, hair, limb bends and coat seams in motion as well.
+
+With Playwright and Chromium installed, serve the repository root on port 8000 and run the browser test. Set `VALE_URL` to the full game directory URL with a trailing slash for another server, or `CHROMIUM` to a local Chromium executable.
+
+```sh
+node rig/check-herd.cjs
+```
+
+This renders the nine habitats’ residents, checks treats and leaps, and exercises ten visiting animals through both levels of detail. For each of the seven pairs, the reported gaps estimate contact in three poses by projecting skinned head vertices onto a grid perpendicular to their approach. Negative values indicate overlap in the same grid cell. This is a coarse check. Look closely at the horns and muzzles when adjusting either pose.
+
+### Tuning movement and expression
+
+- [skin.js](skin.js) refines the weights once when a model loads. Keep the soles rigid. The pastern, shoulder, hip and throat transitions use the supplied joint order and bind positions. Keep four normalized influences per vertex. The GLBs and editable Blender clips retain their original weights.
+- [gait.js](../gait.js) solves a fixed chain per limb. Supply `track` in the coordinate system where a print should stay still. Advance `cycle` by distance divided by `height * stride(run)`. Include the arc through a pivot. Each step accounts for the actual change in heading and position. Long frames use intermediate steps for the prints. The spine lowers if an extended leg would exceed its reach. For sustained flight, raise both `tuck` and `air` from zero to one.
+- [manners.js](manners.js) controls pace, step height, blink timing, idle gestures and head angles. `rest` measures seconds since stopping. `pause` fades the gesture out. Browsing and feeding stay within the neck’s range. [herd.js](../herd.js) brings the treat to the lip and positions the pairs for their different touches.
+- [lids.js](lids.js) shades the two lids and curved lash directly on each painted eye. Its projection coordinates use the centered mesh in thousandths of standing height. When replacing a head, fit each side separately and check the depth gate against the forelock. Inspect open, half closed and closed eyes from both sides and the front.
+
+### Asset preparation
+
+Set `VALE` to the absolute path of the repository’s `vr/unicorn` directory. Work in a separate staging directory.
 
 ### Sprinkles and Soft models
 

@@ -1,6 +1,13 @@
+import {narrator} from './narrator.js';
+import {score} from './procession-music.js?v=castle1';
 // One listener, a softly filtered water loop, and short-lived positional voices.
 export function chimes() {
- let ctx,out,water,stream,enabled=true;
+ let ctx,out,water,stream,music,voice,enabled=true,aloud=false,interrupted=false,caption='';
+ function speak(){
+   if(!ctx)return;
+   if(!voice&&aloud)voice=narrator(ctx,out);
+   voice?.say(enabled&&aloud&&!interrupted?caption:'');
+ }
  function source(pos){
    const p=ctx.createPanner();
    p.panningModel='equalpower';p.refDistance=3;p.rolloffFactor=.7;
@@ -12,11 +19,13 @@ export function chimes() {
      ctx=new AudioContext();out=ctx.createGain();out.gain.value=.36;out.connect(ctx.destination);
      const b=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=b.getChannelData(0);
      for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+     if(ctx.createStereoPanner)music=score(ctx,out,b);
      const n=ctx.createBufferSource(),f=ctx.createBiquadFilter();
      water=ctx.createGain();water.gain.value=0;stream=f;f.frequency.value=900;
      n.buffer=b;n.loop=true;n.connect(f).connect(water).connect(source({x:-4,y:1,z:-9}));n.start();
    }
    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+   speak();
  }
  function sing(pos,hz,notes=[1,1.5,2],vol=.16){
    if(!enabled||!ctx)return;
@@ -40,12 +49,22 @@ export function chimes() {
  }
  function listen(camera,place){
    if(!ctx||!enabled)return;
+   if(place!=='journey')music?.mute();
    const m=camera.matrixWorld.elements,l=ctx.listener;
    l.setPosition(m[12],m[13],m[14]);l.setOrientation(-m[8],-m[9],-m[10],m[4],m[5],m[6]);
    const amount=place==='grove'?.45:place==='lagoon'?.3:.08;
    if(water.gain.value!==amount)water.gain.value=amount;
    stream.frequency.value=place==='lagoon'?310:1100;
  }
- function toggle(){enabled=!enabled;unlock();if(out)out.gain.setTargetAtTime(enabled?.36:0,ctx.currentTime,.02);return enabled}
- return {unlock,sing,quack,listen,toggle};
+ function toggle(){enabled=!enabled;unlock();if(out)out.gain.setTargetAtTime(enabled?.36:0,ctx.currentTime,.02);speak();return enabled}
+ function journey(phase,age,cart){
+   if(enabled&&cart)music?.update(phase,age,cart);else music?.mute();
+ }
+ return {unlock,sing,quack,listen,toggle,journey,
+   get enabled(){return enabled},get reading(){return aloud},
+   read(){aloud=!aloud;if(aloud&&!enabled)toggle();else unlock();speak();return aloud},
+   caption(text){caption=text;speak()},
+   quiet(value){interrupted=value;speak()},
+   jaw(){return enabled&&aloud&&!interrupted?voice?.jaw()||0:0}
+ };
 }

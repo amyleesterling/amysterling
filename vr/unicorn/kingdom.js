@@ -1,5 +1,6 @@
-import {meadowHeight} from './trails.js?v=trail1';
-import {wide,hill,trail,canopyLight} from './ranges.js?v=trail1';
+import {softGrass} from './boughs.js';
+import {meadowHeight} from './trails.js?v=castle1';
+import {wide,hill,trail,canopyLight} from './ranges.js?v=castle1';
 import * as T from 'three';
 import {V,Garden,rand,halo,TAU,texture,add,batch,C} from '../cretaceous/field.js';
 
@@ -91,9 +92,9 @@ export function kingdom(scene,day,night,grass,place,low,reverse){
  }
  land.setAttribute('color',new T.Float32BufferAttribute(colors,3));land.computeVertexNormals();
  grass.wrapS=grass.wrapT=T.RepeatWrapping;grass.repeat.set(broad?23:meadow?16:sea?17:7,broad?23:meadow?16:sea?15:6);grass.anisotropy=4;
- add(scene,land,new T.MeshStandardMaterial({color:sea?0x77dbe8:cave?0x9483f7:0xffffff,map:grass,vertexColors:true,bumpMap:grass,bumpScale:.035}));
- const flowers=new Garden(),leaves=new Garden(),dust=[],hues=place==='hollow'?['#fff099','#ffc342','#ff8aa3','#fff9d9','#ffb941']:shore?['#85dbff','#b791ff','#ffaadd','#fff1fc','#87acff']:['#ff9dba','#fff4de','#f6bfff','#9c88ff','#ffcd59'];
- for(let i=0;i<(broad?(low?440:900):low?740:1450);i++){
+ add(scene,land,new T.MeshStandardMaterial({color:sea?0x77dbe8:cave?0x706ad9:skyland?0xb6f4ac:0xffffff,map:grass,vertexColors:true,bumpMap:grass,bumpScale:.035}));
+ const flowers=new Garden(),leaves=new Garden(),dust=[],patches=[],hues=place==='hollow'?['#fff099','#ffc342','#ff8aa3','#fff9d9','#ffb941']:shore?['#85dbff','#b791ff','#ffaadd','#fff1fc','#87acff']:['#ff9dba','#fff4de','#f6bfff','#9c88ff','#ffcd59'];
+ for(let i=0;!sea&&i<(broad?(low?440:900):low?740:1450);i++){
    const near=!broad||i%3,rad=meadow?(i%3?8:15):near?7:24;
    const x=rand(-rad,rad),z=rand(-rad,rad)-5,y=height(x,z);
    if(broad&&trail(x,z)>.6)continue;
@@ -101,14 +102,19 @@ export function kingdom(scene,day,night,grass,place,low,reverse){
    if(y<-.06)continue;
    const edge=T.MathUtils.smoothstep(Math.hypot(x,(z+5)*1.18),3.45,4.8);
    const h=rand(.05,.14)+rand(.06,.33)*edge,base=V(x,y-.008,z);
-   for(let j=0;j<(low?3:5);j++)leaves.blade(base,j*2.4,h*.73,h*rand(.34,.94),h*.21,h*.057,'#295631','#9bce5a',3);
+   if(!cave)patches.push([x,y,z,h*(edge>.6?1.52:1.05)]);
+   for(let j=0;j<(low?2:4);j++)leaves.blade(base,j*2.4,h*.73,h*rand(.34,.94),h*.21,h*.057,cave?'#136085':'#295631',cave?'#70eedb':'#9bce5a',3);
    if(i%2||(!edge&&i%5))continue;
    const top=V(x,y+h,z);leaves.stem(base,top,.006,.003,'#49846b','#aacd68',4);
    const color=hues[Math.floor(4.99*(.5+.5*sin(x*2+cos(z)+rand(-1,1))))];
    for(let j=0;j<6;j++)flowers.blade(top,j*TAU/6,.048+h*.11,h*.073,.026,.029,'#ffbe38',color,4);
    if(i%4===0)dust.push(x,y+h+.03,z);
  }
- if(!frost){leaves.build(scene).visible=!sea;flowers.build(scene,false,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,emissive:0x38152e})).visible=!sea;}
+ const breeze=patches.length?softGrass(scene,patches,low):null;
+ if(!frost&&!sea){
+   leaves.build(scene);
+   flowers.build(scene,false,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,emissive:cave?0x984ebb:0x38152e}));
+ }
  const points=new T.BufferGeometry();points.setAttribute('position',new T.Float32BufferAttribute(dust,3));
  const glow=new T.Points(points,new T.PointsMaterial({size:.39,map:halo([[0,1],[.28,.37],[1,0]]),color:0xffc8fd,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
  scene.add(glow);
@@ -117,6 +123,7 @@ export function kingdom(scene,day,night,grass,place,low,reverse){
  const coords=motes.geometry.attributes.position;
  const color=new T.Color(),mix=(obj,a,b,u)=>obj.color.set(a).lerp(color.set(b),u);
  return (t,blend,eye)=>{
+   breeze?.(t);
    dome.position.copy(eye);water.position.x=eye.x;water.position.z=eye.z;uniforms.time.value=t;uniforms.blend.value=blend;
    if(frost)uniforms.blend.value=0;
    mix(sun,0xffeaca,0xa2bdff,blend);mix(ambient,0xe9faff,0x859bec,blend);

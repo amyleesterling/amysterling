@@ -1,37 +1,93 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#352457">
 <title>Cloudberry Vale · The unicorn kingdoms</title>
-<link rel="stylesheet" href="vale.css?v=4">
-<canvas aria-label="Cloudberry Vale. Drag to turn, pinch or scroll to zoom, tap a unicorn to say hello or the ground to travel."></canvas>
-<aside></aside>
+<meta name="description" content="Fly with Princess Sprinkles to a castle in the clouds. Explore the royal garden and meet sixteen unicorn friends in this 3D and WebXR story.">
+<link rel="stylesheet" href="vale.css?v=castle1">
+<link rel="preload" as="font" type="font/woff2" href="../nursery/assets/brand/regular.woff2" crossorigin>
+</head>
+<body data-mode="loading">
+<svg id="art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="m16.4 7.6-2.9 5.9-5.9 2.9 2.9-5.9Z"/><circle cx="12" cy="12" r=".66"/></symbol>
+ <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+ <symbol id="stars" viewBox="0 0 28 28"><path d="M11 3c.6 7.9 1.5 10.4 9.5 11C12.6 14.6 11.7 17 11 25 10.4 17 9.5 14.7 1.5 14 9.5 13.4 10.4 10.8 11 3Z" fill="currentColor" stroke="none"/><path d="M22 2v8m-4-4h8M21 20v5m-2.5-2.5h5"/></symbol>
+ <symbol id="crown" viewBox="0 0 78 34">
+  <path d="M2 25c4-7 14 8 25 0M76 25c-4-7-14 8-25 0M25 11l4 13q10-3 20 0l4-13q-8 11-14-5-6 16-14 5Zm5 17q9-3 18 0"/>
+  <path d="m39 0 2 3-2 3-2-3Zm0 13 2 3-2 3-2-3Z" fill="currentColor"/>
+  <circle cx="24" cy="9.4" r="1.7"/><circle cx="54" cy="9.4" r="1.7"/>
+ </symbol>
+</svg>
+<canvas aria-label="Cloudberry Vale. Drag to turn, pinch or scroll to zoom. Tap a unicorn to greet her. In the castle, tap the floor or use arrow keys to walk."></canvas>
+<aside aria-hidden="true"></aside>
 <header>
- <a href="../" target="_top" aria-label="Back to VR worlds">← <span>Worlds</span></a>
- <button id="map">✧ Explore</button>
- <button id="audio" aria-label="Sound" aria-pressed="true">♫</button>
- <button id="light">Moonlight</button><button hidden id="vr">Enter VR</button>
+ <a href="../" target="_top" aria-label="Back to VR worlds" title="Back to VR worlds"><svg><use href="#right"/></svg><span>Worlds</span></a>
+ <button id="map" disabled aria-haspopup="dialog"><svg><use href="#compass"/></svg>Explore</button>
+ <button hidden id="voice" aria-label="Read aloud" title="Have Princess Sprinkles read the captions aloud" aria-pressed="false">
+  <svg viewBox="0 0 24 24"><path d="M4 5.5A16 16 0 0 1 12 7a16 16 0 0 1 8-1.5v13c-3-.1-5.3.4-8 1.5-2.7-1.1-5-1.6-8-1.5ZM12 7v13M7 10l2 .4m-2 3 2 .4m6-3.4 2-.4m-2 3.8 2-.4"/></svg>
+  <span>Read aloud</span>
+ </button>
+ <button id="audio" aria-label="Sound" aria-pressed="true" title="Sound">
+  <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="loud" d="M15.5 8Q19 12 15.5 16M18.5 5Q25 12 18.5 19"/><path class="quiet" d="m16 9 6 6m-6 0 6-6"/></svg>
+ </button>
+ <button hidden id="light" title="Moonlight"><svg class="moon" viewBox="0 0 24 24"><path d="M9 3a9 9 0 0 0 12 12A9.5 9.5 0 1 1 9 3Z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2.1 2.1m9.8 9.8L19 19M5 19l2.1-2.1m9.8-9.8L19 5"/></svg><span>Moonlight</span></button><button hidden id="vr">Enter VR</button>
 </header>
-<section>
+<section id="heading">
+ <svg class="royal" viewBox="0 0 78 34"><use href="#crown"/></svg>
  <small id="chapter">Cloudberry Vale</small>
- <h1>Cloudberry Meadow</h1>
+ <h1>Cloudberry Vale</h1>
 </section>
 <main>
+ <div id="storybook" hidden>
+   <div id="speaker"><i></i><small>Princess Sprinkles</small><i></i></div>
+   <div id="line" role="status"></div>
+   <div id="progress" hidden><div></div></div>
+   <div id="journey-actions">
+     <button hidden id="pause"></button>
+     <button hidden id="extra"></button>
+     <button id="forward" class="gold" hidden><svg class="stars"><use href="#stars"/></svg><span></span><svg><use href="#right"/></svg></button>
+     <button hidden id="skip"></button>
+     <button hidden id="return">Recenter</button>
+   </div>
+ </div>
+ <div id="trail" hidden>
+   <div id="trail-name"><i></i><small id="count"></small><i></i></div>
+   <div id="hint" role="status"></div>
+   <div class="actions">
+     <button id="moment" class="gold"></button><button id="continue"></button>
+     <button id="activities" aria-controls="playbar" aria-expanded="false">Play</button>
+     <button id="leave">End tour</button>
+   </div>
+ </div>
  <p role="status">Finding the herd…</p>
- <nav hidden>
+ <nav hidden id="playbar" aria-label="Unicorn activities">
   <button id="switch">Pick Coco</button><button id="call">Greet</button><button id="pet">Pet</button>
   <button id="eat">Feed</button><button id="jump">Cloud leap</button>
   <button id="ride">Ride</button><button id="paint" aria-pressed="false">Paint light</button><button id="reset">Recenter</button>
  </nav>
 </main>
+<div id="crossing" hidden>
+ <div role="status"></div>
+ <div class="actions" hidden><button class="gold" id="retry">Try again</button><button id="stay">Stay here</button></div>
+</div>
 <dialog id="atlas" aria-labelledby="title">
- <form method="dialog"><button aria-label="Close">×</button></form>
+ <form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12m-12 0L18 6"/></svg></button></form>
  <small>Cloudberry Vale</small><h2 id="title">Where to next?</h2>
+ <div id="stations" class="actions">
+  <button data-station="welcome">Invitation</button><button data-station="coach">Carriage</button>
+  <button data-station="dock">Sky dock</button><button data-station="castle">Castle</button><button data-station="garden">Garden</button>
+ </div>
+ <article hidden><strong id="name"></strong><div id="about"></div><button id="play">Play tag</button> <button id="meet">Nuzzle</button></article>
+ <h3>Guided trails</h3>
+ <div id="paths"></div>
+ <h3>Visit a friend</h3>
  <div id="routes"></div>
- <article><strong id="name"></strong><div id="about"></div><button id="play">Play tag</button> <button id="meet">Nuzzle</button></article>
  <div id="seen"></div>
- <footer>Tap the ground to travel. The rose arch connects Cherryblossom Court and Aurora Fjord. Drag to turn. Pinch or scroll to zoom. Use WASD or the arrow keys to walk. In VR, aim at the ground or the travel sign and select. Pinch to feed.</footer>
+ <footer>Drag to turn and pinch or scroll to zoom. On foot, tap the ground or walk with WASD or the arrows. The rose arch connects Cherryblossom Court and Aurora Fjord. In VR, use the sign and select the mint ring to teleport. Pinch to feed.</footer>
 </dialog>
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
-<script type="module" src="meadow.js?v=gallery2"></script>
+<script type="module" src="meadow.js?v=castle1"></script>
+</body>
 </html>

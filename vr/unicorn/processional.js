@@ -1,0 +1,185 @@
+// Coordinates along the royal route. +Y is up, forward travel is -Z.
+// Camera poses in the palace are relative to the stop, so we can enter the
+// exact same space on a direct link or after the full approach.
+import * as T from 'three';
+import {lines} from './dialogue.js';
+import {V} from '../cretaceous/field.js';
+import {elevation,altitude,routeLength} from './horizon.js';
+
+const {smoothstep:s,clamp,lerp}=T.MathUtils;
+const {sin,cos,PI}=Math;
+export const dockOrigin=V(0,altitude,-routeLength);
+export const seatedEye=V(0,2.152,.354);
+export const sections={
+  welcome: {title:'Cloudberry Vale',line:lines.welcome,action:'Call the carriage',next:'entrance'},
+  entrance:{title:'The royal carriage',line:lines.entrance,duration:7.8,next:'coach'},
+  coach:   {title:'The royal carriage',line:lines.coach,action:'Climb aboard',next:'board'},
+  board:   {title:'The royal carriage',duration:5.2,next:'seated'},
+  seated:  {title:'The royal carriage',line:lines.seated,action:'Take off',next:'flight'},
+  flight:  {title:'Rainbow crossing',duration:39,next:'arrived'},
+  arrived: {title:'The sky dock',line:lines.arrived,action:'Step down',next:'step'},
+  step:    {title:'The sky dock',duration:3.64,next:'dock'},
+  dock:    {title:'The sky dock',line:lines.dock,action:'Follow Sprinkles',next:'walk'},
+  walk:    {title:'The sky dock',duration:8.3,next:'doors'},
+  doors:   {title:'The castle gates',line:lines.doors,action:'Open the doors',next:'enter'},
+  enter:   {title:'The hall of wishes',duration:9.9,next:'castle'},
+  castle:  {title:'The hall of wishes',line:lines.castle,action:'To the garden',next:'stroll'},
+  stroll:  {title:'The royal garden',duration:11.4,next:'garden'},
+  garden:  {title:'The royal garden',line:lines.garden,action:'Choose a trail'}
+};
+export const stations=['dock','doors','castle','garden'];
+export const shortcuts=['welcome','coach','seated','arrived',...stations];
+export const journeyStart=key=>shortcuts.includes(key);
+export const atPalace=phase=>['arrived','step','dock','walk','doors','enter','castle','stroll','garden'].includes(phase);
+
+// Integral of a smooth cubic velocity ramp. There is a true constant-speed
+// middle, flat contact at the two ends, and no deceleration snap.
+export function travel(t,duration,start,end){
+  const total=duration-(start+end)*.5;
+  const integral=u=>u*u*u*(1-.5*u);
+  if(t<=0)return 0;
+  if(t>=duration)return 1;
+  if(t<start)return start*integral(t/start)/total;
+  if(t>duration-end)return 1-end*integral((duration-t)/end)/total;
+  return (t-.5*start)/total;
+}
+export function coachAt(phase,t){
+  const arriving=phase==='entrance',flying=phase==='flight',there=atPalace(phase);
+  const duration=sections[phase].duration;
+  const d=there?routeLength:flying?routeLength*travel(t,duration,6.5,8.5):0;
+  const approach=phase==='welcome'?0:arriving?travel(t,duration,.76,1.68):1;
+  // Lark and Prism move into separate lanes before the feathers open.
+  // At touchdown the sequence runs in reverse. Yaw follows the lane tangent.
+  const lanes=x=>s(x,.9,12.1)*(1-s(x,204,218));
+  const formation=lanes(d);
+  const steer=Math.atan2(2.1*(lanes(d+.1)-lanes(d-.1)),.2);
+  const spread=s(d,6.9,16.4)*(1-s(d,194,210));
+  const air=s(d,6,14)*(1-s(d,194,208));
+  const speed=arriving?10.8*s(t,0,.76)*(1-s(t,duration-1.68,duration))/(duration-1.22)
+    :flying?routeLength*s(t,0,6.5)*(1-s(t,duration-8.5,duration))/(duration-7.5):0;
+  const open=arriving?s(t,duration-.96,duration):phase==='board'?1-s(t,duration-1.26,duration):phase==='seated'?0:flying?s(t,duration-.94,duration):1;
+  return {z:10.8*(1-approach)-d,y:elevation(d),distance:d+approach*10.8,speed,air,open,spread,formation,steer,d};
+}
+
+// The hostess turns first, walks to her next mark and waits for the visitor.
+// Her step clock is driven by actual travelled metres in journey.js.
+const faces=[
+  [2.79,-3.68,-.16],[2.46,1.39,1.96],[2.71,-4.18,-.248],
+  [1.18,-14.9,-.61],[1.09,-27.88,-.52],[3.45,-47.12,-.41]
+];
+const route={
+  welcome:[0],entrance:[0,1],coach:[1],board:[1],seated:[1],flight:[1],
+  arrived:[2],step:[2],dock:[2],walk:[2,3],doors:[3],enter:[3,4],castle:[4],stroll:[4,5],garden:[5]
+};
+function face(a,b,t){return a+Math.atan2(sin(b-a),cos(b-a))*t}
+export function guideAt(phase,t){
+  const [start,to]=route[phase],a=faces[start],b=faces[to]||a;
+  const duration=sections[phase].duration||1;
+  const delay=phase==='enter'?1.63:.62,end=duration-.93;
+  const u=to?travel(t-delay,end-delay,.74,.94):0;
+  const walk=to?s(t,delay,delay+.74)*(1-s(t,end-.94,end)):0;
+  const yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);
+  const heading=to?face(face(a[2],yaw,s(t,delay-.61,delay+.33)),b[2],s(t,end-.38,duration)):a[2];
+  const p=V(lerp(a[0],b[0],u),0,lerp(a[1],b[1],u));
+  if(phase==='stroll'){
+    // Wait until the archway is clear before stepping to the path's edge.
+    p.x=lerp(a[0],b[0],s(u,.39,.933));
+  }
+  if(atPalace(phase))p.add(dockOrigin);
+  return {p,heading,walk};
+}
+
+const view=(x,y,z,X,Y,Z,fov)=>({pos:V(x,y,z),aim:V(X,Y,Z),fov});
+const blend=(a,b,u)=>({pos:a.pos.lerp(b.pos,u),aim:a.aim.lerp(b.aim,u),fov:lerp(a.fov,b.fov,u)});
+// Interpolate angles along the short arc. Blending two targets at very
+// different distances made the view whip round near the carriage window.
+function turn(a,b,u){
+  const look=v=>{
+    const f=v.aim.clone().sub(v.pos);
+    return [Math.atan2(f.x,-f.z),Math.atan2(f.y,Math.hypot(f.x,f.z))];
+  };
+  const [ha,va]=look(a),[hb,vb]=look(b);
+  const h=face(ha,hb,u),v=lerp(va,vb,u);
+  const pos=a.pos.lerp(b.pos,u);
+  return {pos,aim:pos.clone().add(V(sin(h)*cos(v),sin(v),-cos(h)*cos(v))),fov:lerp(a.fov,b.fov,u)};
+}
+export function framing(phase,t,aspect,cart,outside){
+  const narrow=clamp((1.54-aspect)/1.09,0,1);
+  const portrait=s(narrow,.45,1);
+  const wideFov=2*Math.atan(Math.tan(PI*32/180)/aspect)*180/PI;
+  const seated=()=>view(0,2.152,.354,0,2.06,-8,clamp(wideFov,48,99));
+  const welcome=()=>view(5.58+narrow*.27,1.28,.55+narrow*.46,2.79,1.16,-3.68,49+portrait*6);
+  const coach=()=>view(8.98-4.29*narrow,2.79-.19*narrow,-10.18-3.84*narrow,.78+.22*narrow,1.61,-2.79-1.42*narrow,35+narrow*35);
+  const dock=()=>view(2.826,1.64,1.18,1.13+portrait*.54,1.26,-6.25,59+narrow*14);
+  const doors=()=>view(.38,1.61,-9.41,.09+portrait*.57,1.59,-17.05,59+narrow*15);
+  const hall=()=>view(-.24,1.62,-22.22,.33+portrait*.5,1.49,-29.66,62+narrow*12);
+  const garden=()=>view(3.29,1.73,-41.46+narrow*.92,1.98+.32*narrow,1.49,-50.29,clamp(2*Math.atan(.96/aspect)*180/PI,53,80));
+  const seat=seated();
+  const cabinSide=()=>view(2.52,1.71,.061,0,1.86,-.01,61+portrait*15);
+  let v;
+  switch(phase){
+    case 'welcome':return welcome();
+    case 'entrance':{
+      const u=s(t,0,6.93),crane=sin(PI*u);
+      v=blend(welcome(),coach(),u);
+      v.pos.x+=(2.13+3.11*narrow)*crane;
+      v.pos.y+=.94*crane;
+      v.aim.x-=.86*crane;
+      v.aim.z+=3.27*crane;
+      v.fov+=5*crane;
+      return v;
+    }
+    case 'coach':return coach();
+    case 'board':{
+      if(t<3.12){
+        const u=travel(t,3.12,.78,1.03);
+        v=blend(coach(),cabinSide(),u);
+        v.pos.x+=1.17*sin(u*PI);
+        return v;
+      }
+      return turn(cabinSide(),seat,s(t,3.12,5.2));
+    }
+    case 'seated':return seat;
+    case 'flight':{
+      const above=cart.air;
+      if(outside){
+        // Pass from a view of their faces to a view over their shoulders.
+        // Orbit only in the optional flat-screen camera, keeping the horizon level.
+        const arc=lerp(-.808,.615,s(t,6.37,23)),radius=13.92+7.54*narrow;
+        const centre=-2.86-1.37*above;
+        v=view(radius*cos(arc),3.32+2.16*above,centre+radius*sin(arc),0,1.754,centre,38+narrow*36);
+      }else{
+        v=seat;
+        const slope=(elevation(cart.d+5)-elevation(cart.d))/5;
+        v.aim.y+=clamp(slope*2.56,-.54,1.15)+.34*s(cart.d,150,194)*(1-s(cart.d,203,220));
+      }
+      const offset=V(0,cart.y,cart.z);
+      v.pos.add(offset);v.aim.add(offset);return v;
+    }
+    case 'arrived':v=seat;break;
+    case 'step':{
+      const outside=view(2.51,1.72,.06,5,1.48,-1.34,63+portrait*6);
+      v=t<2.04?turn(seat,outside,s(t,0,2.04)):turn(outside,dock(),s(t,2.04,3.64));
+      break;
+    }
+    case 'dock':v=dock();break;
+    case 'walk':{
+      const u=travel(t-.49,7.8,1.7,2.26);
+      v=blend(dock(),doors(),u);
+      // Stay outside the right wing and let the team clear the foreground.
+      v.pos.x=lerp(2.826,.38,s(u,.55,1))+.27*sin(PI*u);
+      break;
+    }
+    case 'doors':v=doors();break;
+    case 'enter':v=blend(doors(),hall(),travel(t-1.98,7.92,2.1,1.93));break;
+    case 'castle':v=hall();break;
+    case 'stroll':{
+      const u=travel(t-.61,10.79,1.88,2.12);
+      v=blend(hall(),garden(),u);
+      const curve=lerp(-.24,3.29,s(u,.49,1))-v.pos.x;
+      v.pos.x+=curve;v.aim.x+=.73*curve;break;
+    }
+    case 'garden':v=garden();break;
+  }
+  v.pos.add(dockOrigin);v.aim.add(dockOrigin);return v;
+}

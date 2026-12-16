@@ -1,0 +1,118 @@
+// A local-space camera lets us check origin changes, gaze and ray targets
+// independently of a headset. This cannot measure tracking or comfort.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--autoplay-policy=no-user-gesture-required']});
+ try{
+   const p=await browser.newPage(),errors=[];
+   p.on('pageerror',e=>errors.push(e.message));
+   p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
+   await p.route('**/journey-check',route=>route.fulfill({contentType:'text/html',
+     body:'<script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>'}));
+   await p.goto(new URL('journey-check',base).href);
+   const result=await p.evaluate(async()=>{
+     const T=await import('three'),{GLTFLoader}=await import('../cretaceous/assets/GLTFLoader.js');
+     const {journey}=await import('./journey.js');
+     const {dockOrigin,seatedEye,coachAt}=await import('./processional.js');
+     const {arches}=await import('./palace.js');
+     const {chimes}=await import('./chimes.js'),{narrator}=await import('./narrator.js');
+     const {lines,recording}=await import('./dialogue.js');
+     const V=(...args)=>new T.Vector3(...args),test=(pass,why)=>{if(!pass)throw Error(why)};
+     const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+     const ctx=new AudioContext();
+     await ctx.resume();
+     for(const [id,text] of Object.entries(lines)){
+       test(recording(text)===id,'caption mismatch '+id);
+       const url='assets/voice/'+id+'.mp3';
+       const buffer=await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
+       const data=buffer.getChannelData(0);
+       let power=0;
+       for(let i=0;i<data.length;i+=8)power+=data[i]**2;
+       test(buffer.duration<5&&buffer.duration>1&&power*8/data.length>.001,'unexpected audio '+url);
+     }
+     const voice=narrator(ctx,ctx.destination);
+     await voice.say(lines.welcome);
+     let peak=0;
+     for(let i=0;i<44&&peak<.2;i++){
+       await delay(30);peak=Math.max(peak,voice.jaw());
+     }
+     test(peak>=.2&&peak<=1,'no speech reached the mouth');
+     await Promise.all([voice.say(lines.coach),voice.say(lines.castle),voice.say('')]);
+     await delay(70);test(voice.jaw()===0,'old line audible after skipping');
+     await ctx.close();
+     const sound=chimes();
+     sound.unlock();sound.caption(lines.welcome);sound.read();
+     await delay(320);sound.toggle();
+     test(!sound.enabled&&sound.jaw()===0,'mute');
+     sound.toggle();sound.read();
+     const scene=new T.Scene(),observer=new T.Group(),head=new T.PerspectiveCamera(80,1,.04,400);
+     const eye=new T.PerspectiveCamera(62,1.55,.04,400),keys=new Set();
+     head.rotation.set(-.18,.47,.03,'YXZ');const desired=head.quaternion.clone();
+     head.position.set(.03,.07,-.055);
+     scene.add(observer);observer.add(head);
+     let active=true,page,progress,chosen=false,arch=-1;
+     const story=await journey(scene,{
+       loader:new GLTFLoader(),textures:new T.TextureLoader(),eye,observer,keys,
+       xr:()=>active?head:null,sound,low:true,reduced:false,preview:false,
+       dispose:g=>g.removeFromParent(),present:p=>{page=p},guide:i=>{arch=i},
+       progress:x=>{progress=x},choose:()=>{chosen=true},prizes:[true,true,true]
+     });
+     function frame(dt=0){story.frame(dt);scene.updateMatrixWorld(true)}
+     async function action(key,phase){
+       story.command(key);
+       for(let i=0;i<600&&story.phase!==phase;i++)await delay(25);
+       test(story.phase===phase,'expected '+phase+' got '+story.phase);
+       frame();
+       test(head.quaternion.angleTo(desired)<1e-5,'head rotation changed');
+     }
+     function cast(x,y,z,a,b,c){
+       const from=V(x,y,z).add(dockOrigin),to=V(a,b,c).add(dockOrigin);
+       return new T.Raycaster(from,to.sub(from).normalize());
+     }
+     await story.launch('welcome');frame();
+     test(page.text===lines.welcome,'missing invitation');
+     await action('primary','entrance');
+     const watching=observer.position.clone();frame(3);
+     test(observer.position.equals(watching),'forced pan during entrance');
+     await action('skip','coach');await action('primary','seated');
+     test(observer.position.equals(seatedEye)&&observer.rotation.y===0,'wrong seat');
+     await action('primary','flight');
+     for(let i=0;i<192;i++)frame(.1);
+     const cart=coachAt('flight',19.2),expected=seatedEye.clone().add(V(0,cart.y,cart.z));
+     test(observer.position.distanceTo(expected)<.001,'lost the carriage');
+     await action('pause','flight');const before=progress;frame(3.3);
+     test(page.paused&&progress===before&&observer.position.distanceTo(expected)<.001,'pause');
+     await action('pause','flight');await action('skip','arrived');
+     test(observer.position.distanceTo(seatedEye.clone().add(dockOrigin))<.001,'wrong dock');
+     await action('primary','dock');
+     test(!story.ground(cast(3,1.5,1,12,0,-2).ray),'landing past the railing');
+     story.select(cast(3,1.5,1,3,0,-7.42));frame();
+     test(page.free&&Math.abs(head.getWorldPosition(V()).z-dockOrigin.z+7.42)<.001,'teleport');
+     await action('primary','doors');
+     test(!story.ground(cast(0,1.5,-10,0,0,-23).ray),'jumped a closed door');
+     story.select(cast(-1.2,2,-12,-1.2,2,-18));frame();
+     test(story.phase==='castle','door did not open');
+     await action('primary','garden');await action('primary','garden');
+     test(chosen,'trail menu');
+     story.select(cast(0,1.7,-44,0,1.7,-51));frame(.1);
+     test(page.text===lines.wish&&arch===-1,'fountain selected a hidden portal');
+     for(const [i,[x,z,yaw]] of arches.entries()){
+       for(const y of [1.7,3.55]){
+         arch=-1;
+         story.select(cast(x+3*Math.sin(yaw),y,z+3*Math.cos(yaw),x,y,z));
+         test(arch===i,'arch or label did not select trail '+i);
+       }
+     }
+     active=false;observer.position.set(0,0,0);observer.rotation.y=0;story.onXR();frame();
+     await story.go('castle');frame();
+     keys.add('w');
+     for(let i=0;i<121;i++)frame(.05);
+     test(story.phase==='garden'&&page.free,'failed to walk from hall to garden');
+     story.stop();
+     return {recordings:Object.keys(lines).length,arches:arches.length,flightSeconds:19.2};
+   });
+   assert.deepEqual(errors,[]);console.log('Audio, simulated head, walking and ray checks passed',result);
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

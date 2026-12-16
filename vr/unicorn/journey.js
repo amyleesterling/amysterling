@@ -1,0 +1,374 @@
+import * as T from 'three';
+import {V,shadow,group} from '../cretaceous/field.js';
+import {raspberry} from './raspberry.js?v=castle1';
+import {stride} from './gait.js?v=castle1';
+import {Inlay,champagne,pearl} from './ornaments.js';
+import {spell} from './magic.js?v=castle1';
+import {friends} from './atlas.js?v=castle1';
+import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js';
+import {procession} from './carriage.js';
+import {lines} from './dialogue.js';
+import {sightlines} from './sightlines.js';
+import {orchard} from './gardens.js';
+import {palace,palaceFloor,gardenPortal} from './palace.js';
+import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js';
+
+const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,PI,abs}=Math;
+
+function regent(pony){
+  const ring=new Inlay(),p=V(.007,.094,.137);
+  for(let j=0;j<8;j++){
+    const a=j*PI/4,x=p.x+.059*sin(a),z=p.z+.059*cos(a);
+    ring.bead('enamel',pearl,x,p.y,z,.012);
+    ring.strand('gilt',champagne,.006,t=>V(p.x+.059*sin(a+PI/4*t),p.y+.027*sin(t*PI),p.z+.059*cos(a+PI/4*t)),12);
+  }
+  ring.bead('enamel',0x41d5ee,p.x,p.y,p.z+.058,.018,.024,.012);
+  ring.finish(pony.head,false);
+  const coat=pony.meshes[0].material,program=coat.onBeforeCompile;
+  coat.customProgramCacheKey=()=>'vale-regent';
+  coat.onBeforeCompile=shader=>{
+    program(shader);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      vec3 eyePos=(vSculpt-vec3(sign(vSculpt.x)*63.,750.,254.))/vec3(34.,24.,36.);
+      float iris=(1.-smoothstep(.86,1.28,length(eyePos)))*smoothstep(.006,.048,diffuseColor.r-diffuseColor.b);
+      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.r*vec3(.041,.83,1.87),iris);
+    `);
+  };
+}
+function hostess(parent,pony,sound){
+  const pivot=group(parent);
+  pivot.add(pony.root);
+  regent(pony);
+  const magic=spell(parent,'sprinkles',friends.sprinkles);
+  const shade=shadow(parent,0,.01,0,1.54,2.55,.75);
+  const feet=pony.meshes[0].skeleton.bones.filter(b=>b.name.endsWith('_Hoof')).map(bone=>({
+    bone,patch:shadow(parent,0,.012,0,.47,.47,.8)
+  }));
+  let cycle=0,cast=-40,wave=-40;
+  const mouth=V(),here=V();
+  function greet(t,pet=false){
+    if(t-wave<.61)return;
+    if(pet)cast=t;
+    wave=t;
+    sound.sing(pivot.position,523,[1,1.25,1.5,2],.104);
+  }
+  function update(t,dt,phase,age,eye){
+    const {p,heading,walk}=guideAt(phase,age);
+    const distance=p.distanceTo(pivot.position);
+    const da=heading-pivot.rotation.y;
+    const arc=.46*pony.height*abs(Math.atan2(sin(da),cos(da)));
+    const step=distance<.89&&dt>0?Math.min(distance+arc,3.2*dt):0;
+    const speed=step/Math.max(dt,.001);
+    const run=s(speed,1.45,3.4);
+    cycle+=step/(pony.height*stride(run));
+    pivot.position.copy(p);pivot.rotation.y=heading;
+    const yaw=Math.atan2(eye.x-p.x,eye.z-p.z)-heading;
+    const turn=clamp(Math.atan2(sin(yaw),cos(yaw)),-.44,.44)*(1-walk);
+    const pat=s(t-cast,0,.42)*(1-s(t-cast,1.11,1.98));
+    const bow=Math.max(s(t-wave,0,.62)*(1-s(t-wave,.92,1.83)),phase==='welcome'?.74*s(age,0,.68)*(1-s(age,.84,1.5)):0);
+    pony.update(t,{walk:Math.max(walk,Math.min(1,speed/.34)),cycle,turn,run,track:pivot,rest:step?0:age,bow,pet:pat});
+    const jaw=pony.meshes[0].morphTargetInfluences;
+    jaw[0]=Math.max(jaw[0],sound.jaw());
+    pony.mouth.getWorldPosition(mouth);magic(t-cast,mouth);
+    const floor=p.y+(atPalace(phase)?.044:0);
+    shade.position.copy(p);shade.position.y=floor+.003;shade.rotation.z=heading;
+    for(const {bone,patch} of feet){
+      bone.getWorldPosition(here);
+      patch.position.copy(here);patch.position.y=floor+.006;
+      patch.material.opacity=.84*(1-s(here.y-p.y,.078,.232));
+    }
+  }
+  return {update,greet,meshes:pony.meshes,pivot};
+}
+
+// Two asynchronous loads after the invitation. A failed later load is
+// retryable without replacing the stage in which the guest is standing.
+export async function journey(root,{loader,textures,sound,eye,observer,xr,low,reduced,keys,dispose,
+    present,choose,guide,progress,preview,prizes=[],reward=-1}){
+  const [pony,assets]=await Promise.all([
+    raspberry(loader,'sprinkles'),loadScenery(loader,textures)
+  ]);
+  const hostessGroup=group(root),host=hostess(hostessGroup,pony,sound);
+  const lawn=group(root),meadow=orchard(lawn,assets,low),sky=horizon(root,assets,low);
+  const trimOrchard=sightlines(lawn);
+  const realm=group(root,0,altitude,-routeLength),car=group(root),islands=group(root);
+  assets.sky.mapping=T.EquirectangularReflectionMapping;
+  let running=true,phase='welcome',age=0,t=0,paused=false,outside=false,open=0,wish=-20;
+  let crew,castle,crewLoad,castleLoad,request=0,pending='',failure='',lastLine='',free=false;
+  const cameraPos=V(),visitor=V(),spot=V(),rayHit=V(),lastEye=V();
+  let yaw=0,pitch=0,lens=1,shot,cart=coachAt('welcome',0),trailSign=-1;
+  function wantCrew(){
+    if(!crewLoad)crewLoad=Promise.all([raspberry(loader,'lark',false,'assets/coach/'),raspberry(loader,'prism',false,'assets/coach/')])
+      .then(ponies=>{
+        if(!running){for(const p of ponies)dispose(p.root);return}
+        crew=procession(car,ponies,low);
+      }).catch(err=>{crewLoad=null;throw err});
+    return crewLoad;
+  }
+  function wantCastle(){
+    if(!castleLoad)castleLoad=Promise.all([
+      sculpt(loader,'coach/gate'),sculpt(loader,'coach/palace'),colors(textures,'court'),colors(textures,'grotto'),textures.loadAsync('../egypt/limestone.jpg'),
+      sculpt(loader,'coastal_cliff_02','../nursery/assets/')
+    ]).then(([gate,fort,court,grotto,stone,cliff])=>{
+      if(!running){dispose(gate);dispose(fort);dispose(cliff);court.dispose();grotto.dispose();stone.dispose();return}
+      // Only the satellites use the distant island mesh. The island we
+      // descend onto, the doors, covered hall and garden are walkable.
+      const towers=[[-24,17,-86,24],[29,29,-123,28],[-27,24,-166,21],[43,9,-241,29],[-36,6,-262,26]];
+      for(const [x,y,z,h] of towers){
+        const model=fort.clone();model.position.set(x,y,z);model.scale.setScalar(h);
+        islands.add(model);
+      }
+      castle=palace(realm,{...assets,gate,stone,cliff,prizes,views:[assets.day,court,grotto]},low);
+    }).catch(err=>{castleLoad=null;throw err});
+    return castleLoad;
+  }
+  function description(){
+    const section=sections[phase],moving=!!section.duration;
+    const board=phase==='coach',flying=phase==='flight',garden=phase==='garden',hall=phase==='castle';
+    let line=section.line||'';
+    if(flying)line=age<5?lines.takeoff:age<13?lines.lake:age<21?lines.crossing:age<30?lines.tower:lines.landing;
+    if(garden&&reward>=0&&age<7)line=[lines.rose,lines.snowflake,lines.star][reward];
+    if(garden&&t-wish<4.8)line=lines.wish;
+    if(hall&&t-wish<4.8)line=lines.bells;
+    if(garden&&trailSign>=0)line=[lines.flowers,lines.winter,lines.crystals][trailSign];
+    const waiting=pending&&!failure;
+    const instant=phase==='seated'&&reduced&&!xr();
+    const returning=phase==='doors'&&open>.9;
+    return {phase,title:section.title,
+      text:failure?'The path didn’t load. We can try again.':waiting?(pending==='entrance'?'Calling Lark and Prism…':'Finding the castle…'):line,
+      primary:failure?'Try again':waiting?'':garden&&trailSign>=0?'Take this trail':instant?'Arrive instantly':returning?'Enter the hall':section.action||'',
+      extra:pending?'':instant?'Play flight':flying&&!xr()?(outside?'Inside view':'Outside view'):board?'Pet Sprinkles':hall?'Ring the bells':garden?'Make a wish':'',
+      skip:waiting?'':moving?(flying?'Skip flight':'Skip ahead'):!atPalace(phase)?'Go to castle':'',
+      pause:moving&&!waiting,paused,free};
+  }
+  function announce(){
+    const page=description();lastLine=page.text;
+    if(running)present(page);
+  }
+  function reset(){
+    keys.clear();free=false;yaw=pitch=0;lens=1;trailSign=-1;
+  }
+  function start(key,keepPosition=false){
+    pending=failure='';
+    if(!keepPosition)reset();
+    if(phase==='garden')reward=-1;
+    phase=key;age=0;paused=false;outside=false;wish=-20;
+    if(key==='castle'||key==='garden'||key==='stroll')open=1;
+    else if(key!=='enter'&&!keepPosition)open=0;
+    cart=coachAt(phase,age);
+    if(xr()&&!keepPosition)snapXR();
+    announce();progress(0);
+    if(phase==='entrance'||phase==='board')sound.sing(visitor,523,[1,1.25,1.5,2]);
+    if(phase==='flight')sound.sing(visitor,392,[1,1.25,1.5,2,2.5,3]);
+    if(phase==='arrived')sound.sing(visitor,587,[2,1.5,1.25,1],.13);
+    if(phase==='enter'||phase==='castle')chord();
+  }
+  async function go(key){
+    if(!running||pending===key)return;
+    const ticket=++request;
+    if(key==='welcome'){start(key);return}
+    const needsCastle=atPalace(key)||key==='flight';
+    if(!crew||needsCastle&&!castle){
+      pending=key;failure='';announce();
+      try{
+        await Promise.all([wantCrew(),needsCastle?wantCastle():null]);
+      }catch(e){
+        if(!running||request!==ticket)return;
+        console.error(e);
+        failure=key;pending='';announce();return;
+      }
+    }
+    if(running&&request===ticket)start(key);
+  }
+  function chord(){
+    const p=visitor.clone();p.y+=1;
+    sound.sing(p,392,[1,1.25,1.5,2,2.5,1.5,2],.136);
+    sound.sing(p,196,[1.25,1.5,2,1.5],.085);
+  }
+  function primary(){
+    if(failure){go(failure);return}
+    if(pending)return;
+    if(phase==='garden'){
+      if(trailSign>=0)guide(trailSign);else choose();
+      return;
+    }
+    let next=sections[phase].next;
+    if(phase==='doors'&&open>.9)next='castle';
+    // Never pan or walk the headset on the guest's behalf. The seated
+    // flight is opt-in even when other movement goes straight to its end.
+    if(reduced||xr()){
+      if(next==='flight'&&reduced&&!xr())next='arrived';
+      else if(next!=='flight'&&next!=='entrance'&&sections[next].duration)next=sections[next].next;
+    }
+    go(next);
+    if(phase==='entrance'||crew)wantCastle().catch(()=>{});
+  }
+  function command(which){
+    if(which==='primary')primary();
+    if(which==='pause'&&sections[phase].duration){paused=!paused;announce()}
+    if(which==='skip'&&!pending)go(sections[phase].duration?sections[phase].next:'dock');
+    if(which==='extra'&&!pending){
+      if(phase==='seated'&&reduced&&!xr()){go('flight');return}
+      if(phase==='flight'){outside=!outside;reset();announce()}
+      if(phase==='coach')host.greet(t,true);
+      if(phase==='garden'||phase==='castle'){chord();wish=t;announce()}
+    }
+    if(which==='reset'){
+      reset();if(xr())snapXR();announce();
+    }
+  }
+
+  // At a stable stop, walking or teleporting through an open threshold
+  // changes the guide's next instruction without moving the visitor.
+  function moveTo(x,z){
+    if(!stations.includes(phase))return false;
+    const localZ=z+routeLength;
+    if(palaceFloor(x,localZ,open)===null)return false;
+    // The landing ray may not jump a closed door.
+    if(open<.87&&localZ< -17.36)return false;
+    const first=!free;
+    if(xr()){
+      xr().getWorldPosition(lastEye);
+      observer.position.x+=x-lastEye.x;observer.position.z+=z-lastEye.z;observer.position.y=altitude+1.51;
+    }else{
+      if(first){
+        const e=new T.Euler().setFromQuaternion(eye.quaternion,'YXZ');
+        yaw=e.y;pitch=e.x;
+      }
+      spot.set(x,altitude+1.55,z);
+    }
+    free=true;
+    const before=trailSign;trailSign=gardenPortal(x,localZ);
+    if(localZ< -36.6&&phase!=='garden')start('garden',true);
+    else if(localZ<=-17.36&&localZ> -35.85&&phase!=='castle')start('castle',true);
+    else if(localZ> -17.36&&localZ< -10.8&&phase!=='doors')start('doors',true);
+    else if(localZ> -9.14&&phase!=='dock')start('dock',true);
+    else if(first||before!==trailSign)announce();
+    return true;
+  }
+  function walk(dt){
+    if(!stations.includes(phase)||!keys.size)return;
+    const key=(a,b)=>Number(keys.has(a)||keys.has(b));
+    const x=key('d','arrowright')-key('a','arrowleft'),z=key('w','arrowup')-key('s','arrowdown');
+    const length=Math.hypot(x,z);
+    if(!length)return;
+    const start=free?spot:cameraPos;
+    const angle=free?yaw:new T.Euler().setFromQuaternion(eye.quaternion,'YXZ').y;
+    const pace=2.77*dt/length;
+    const dx=(cos(angle)*x-sin(angle)*z)*pace,dz=(-sin(angle)*x-cos(angle)*z)*pace;
+    if(!moveTo(start.x+dx,start.z+dz)&&!moveTo(start.x+dx,start.z))moveTo(start.x,start.z+dz);
+  }
+  function ground(ray){
+    if(!stations.includes(phase)||ray.direction.y>=-.002)return null;
+    const d=(altitude-ray.origin.y)/ray.direction.y;
+    if(d<.36||d>24)return null;
+    ray.at(d,rayHit);const z=rayHit.z+routeLength;
+    if(open<.87&&z< -17.36||palaceFloor(rayHit.x,z,open)===null)return null;
+    return rayHit;
+  }
+  function select(ray){
+    if(pending)return;
+    if(hostessGroup.visible&&ray.intersectObjects(host.meshes,false).length){
+      host.greet(t,true);return;
+    }
+    if(phase==='coach'&&ray.intersectObject(car,true).length){primary();return}
+    if(phase==='doors'&&open<.12&&ray.intersectObjects(castle.doors,true).length){primary();return}
+    if(phase==='garden'){
+      // Use the first visible surface so a wish cannot select the arch
+      // behind the crystal. Each plaque shares its portal's destination.
+      const hit=ray.intersectObjects(castle.targets,false)[0];
+      if(hit){
+        const route=hit.object.userData.route;
+        if(route===undefined)command('extra');else guide(route);
+        return;
+      }
+    }
+    if(phase==='castle'&&ray.ray.direction.y>.18){command('extra');return}
+    const g=ground(ray.ray);if(g)moveTo(g.x,g.z);
+  }
+  function snapXR(){
+    const p=observer.position;
+    observer.rotation.y=0;
+    if(['seated','flight','arrived'].includes(phase))p.copy(seatedEye).add(V(0,cart.y,cart.z));
+    else if(phase==='welcome')p.set(2.79,1.51,.21);
+    else if(!atPalace(phase)){
+      // Change the origin once on accepting the invitation, leaving the
+      // head free to look from Sprinkles to the approaching team.
+      p.set(7.26,1.51,-8.6);observer.rotation.y=2.34;
+    }
+    else{
+      const ends={step:'dock',walk:'doors',enter:'castle',stroll:'garden'};
+      p.copy(framing(ends[phase]||phase,0,1.6,cart,false).pos);p.y=altitude+1.51;
+    }
+  }
+  function directCamera(dt){
+    if(xr()){
+      if(phase==='flight')observer.position.copy(seatedEye).add(V(0,cart.y,cart.z));
+      xr().getWorldPosition(visitor);return;
+    }
+    shot=framing(phase,age,eye.aspect,cart,outside);
+    if(reduced&&phase==='entrance')shot=framing('coach',0,eye.aspect,cart,false);
+    cameraPos.copy(shot.pos);
+    walk(dt);
+    if(free){
+      eye.position.copy(spot);eye.rotation.set(pitch,yaw,0,'YXZ');
+    }else{
+      eye.position.copy(shot.pos);eye.lookAt(shot.aim);
+      eye.rotation.reorder('YXZ');eye.rotation.y+=yaw;eye.rotation.x+=pitch;
+    }
+    const fov=free?64:shot.fov;
+    if(abs(eye.fov-fov)>.001||eye.zoom!==lens){eye.fov=fov;eye.zoom=lens;eye.updateProjectionMatrix()}
+    eye.updateWorldMatrix(true,false);
+    visitor.copy(eye.position);
+  }
+  function frame(delta){
+    const dt=paused||pending?0:delta;
+    t+=dt;age+=dt;
+    const {duration,next}=sections[phase];
+    if(duration){
+      if(age>=duration)start(next);
+      else progress(age/duration);
+    }
+    if(phase==='enter')open=s(age,.29,2.47);
+    cart=coachAt(phase,age);
+    directCamera(dt);
+    const d=cart.d;
+    lawn.visible=d<61;
+    if(lawn.visible){meadow(t);trimOrchard(xr()?null:eye)}
+    car.visible=!!crew&&phase!=='welcome'&&visitor.z> -routeLength-20;
+    if(car.visible)crew.pose(t,cart);
+    islands.visible=d>41;
+    if(islands.visible)islands.position.y=.56*sin(t*.51);
+    realm.visible=!!castle&&d>66;
+    if(realm.visible){
+      lastEye.copy(visitor).sub(dockOrigin);
+      castle.update(t,open,s(t-wish,0,.8)*(1-s(t-wish,2.7,4.8)),lastEye,xr()?null:eye);
+    }
+    hostessGroup.visible=phase!=='flight'&&phase!=='seated'&&phase!=='arrived'&&(phase!=='step'||age>1.3);
+    if(hostessGroup.visible)host.update(t,dt,phase,age,visitor);
+    sky(t,visitor,d,outside&&!xr());
+    sound.journey(phase,age,dt>0?cart:null);
+    if(!pending&&description().text!==lastLine)announce();
+    if(preview&&phase==='welcome'&&age>3.26&&crew)start('entrance');
+  }
+  return {
+    environment:assets.sky,frame,command,select,ground,go,
+    get phase(){return phase},
+    get interactive(){return stations.includes(phase)},
+    get canTurn(){return !sections[phase].duration||phase==='flight'},
+    get view(){return {yaw,pitch,lens}},
+    look(h,v,k=lens){
+      yaw=h;pitch=clamp(v,-1.01,1.01);lens=clamp(k,.8,2.87);
+    },
+    onXR(){reset();outside=false;if(xr())snapXR();announce()},
+    async launch(key){
+      if(!shortcuts.includes(key))key='welcome';
+      if(key!=='welcome')await Promise.all([wantCrew(),atPalace(key)?wantCastle():null]);
+      start(key);
+      if(key==='welcome')wantCrew().catch(()=>{});
+      else wantCastle().catch(()=>{});
+    },
+    stop(){running=false;keys.clear();sound.journey()}
+  };
+}

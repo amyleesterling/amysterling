@@ -1,0 +1,43 @@
+import {recording} from './dialogue.js';
+
+// Captions work without audio. An opt-in reader shares the main sound
+// switch and context, and never requests a recording before a user gesture.
+export function narrator(ctx,out){
+  const meter=ctx.createAnalyser(),level=ctx.createGain();
+  meter.fftSize=256;level.gain.value=1.26;
+  meter.connect(level).connect(out);
+  const samples=new Uint8Array(meter.fftSize);
+  let source,request,current,lastClip,decoded;
+  async function say(text){
+    const key=recording(text);
+    if(current===key)return;
+    request?.abort();current=key;
+    if(source){source.stop();source.disconnect();source=null}
+    if(!key)return;
+    const ticket=new AbortController();request=ticket;
+    try{
+      if(key!==lastClip){
+        const response=await fetch('assets/voice/'+key+'.mp3',{signal:ticket.signal});
+        if(!response.ok)throw Error('Audio unavailable');
+        const next=await ctx.decodeAudioData(await response.arrayBuffer());
+        if(ticket.signal.aborted)return;
+        decoded=next;lastClip=key;
+      }
+      const clip=ctx.createBufferSource();
+      clip.buffer=decoded;source=clip;clip.connect(meter);
+      clip.onended=()=>{clip.disconnect();if(source===clip)source=null};
+      clip.start();
+    }catch(e){
+      if(!ticket.signal.aborted){current=undefined;console.warn('Could not read this caption aloud.',e)}
+    }
+  }
+  // Keep the small jaw morph inside its existing range.
+  function jaw(){
+    if(!source)return 0;
+    meter.getByteTimeDomainData(samples);
+    let energy=0;
+    for(const value of samples)energy+=(value-128)**2;
+    return Math.min(1,Math.sqrt(energy/samples.length)*.048);
+  }
+  return {say,jaw};
+}

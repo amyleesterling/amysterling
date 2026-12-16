@@ -1,30 +1,10 @@
+export {flightFeathers} from './plumage.js?v=castle1';
 import * as T from 'three';
-import {V,TAU,Garden,texture} from '../cretaceous/field.js';
+import {wonder} from './wonders.js';
+import {V,TAU,texture} from '../cretaceous/field.js';
 const {sin,cos}=Math;
-// Separate articulated fans of flight feathers extend from the folded wing coverts.
-export function flightFeathers(root){
- const wings=[-1,1].map(side=>{
-   const fan=new Garden();
-   for(let row=0;row<3;row++)for(let j=0;j<15;j++){
-     const u=j/14,span=(1-row*.24)*(.74+.15*sin(u*Math.PI));
-     fan.grid(4,9,(s,v)=>{
-       const breadth=(s-.5)*.17*Math.pow(sin(Math.PI*v),.64);
-       const a=.95-u*1.16;
-       const x=.021+.17*u+.19*v+span*v*cos(a)+breadth*sin(a);
-       const z=-.29+.33*u-span*v*sin(a)+breadth*cos(a)-.25*v*v-.061*v*sin(j*5.6);
-       const y=.022*row+.12*sin(v*Math.PI)+.024*sin(s*Math.PI)-.03*(1-u);
-       return [V(x*side,y,z),new T.Color(0xffc678).lerp(new T.Color(0xfff9ed),s*.5+v*.5)];
-     });
-   }
-   const wing=fan.build(root,false);wing.position.set(side*.045,.585,.103);return wing;
- });
- return (t,k)=>wings.forEach((wing,i)=>{
-   wing.visible=k>.01;wing.scale.set(k,k,k);
-   wing.rotation.z=(i?1:-1)*(.21+.59*sin(t*4.5));
- });
-}
-
 export function spell(group,id,spec){
+ const casting=wonder(group,id);
  const rainbow=id==='sprout'||id==='lark'||id==='raspberry'||id==='sprinkles',stars=id==='vesper',bubbles=id==='nereid';
  const sprite=texture(64,64,c=>{
    c.fillStyle='white';c.strokeStyle='white';c.lineWidth=3;
@@ -41,9 +21,10 @@ export function spell(group,id,spec){
    col.toArray(colors,3*j);
  }
  g.setAttribute('position',new T.BufferAttribute(xyz,3));g.setAttribute('color',new T.BufferAttribute(colors,3));
- const fx=new T.Points(g,new T.PointsMaterial({size:bubbles?.14:.094,map:sprite,transparent:true,vertexColors:true,depthWrite:false}));
+ const fx=new T.Points(g,new T.PointsMaterial({size:bubbles?.221:.147,map:sprite,transparent:true,vertexColors:true,depthWrite:false}));
  group.add(fx);fx.frustumCulled=false;
- return (age,pos)=>{
+ return (age,pos,centre=pos,eye)=>{
+   casting?.(age,centre,eye);
    fx.visible=age>=0&&age<3;if(!fx.visible)return;
    fx.material.opacity=Math.min(1,age*5,3-age);fx.position.copy(pos);
    for(let i=0;i<90;i++){
