@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {add,batch,texture,V,C,TAU,smooth,mix} from '../cretaceous/field.js';
-import {terrain,tile,seed,bloom,fernBank,treeLine,evergreen,economical,daylight} from './landscape.js?v=meadow1';
+import {terrain,tile,seed,bloom,fernBank,treeLine,evergreen,economical,daylight} from './landscape.js?v=herb1';
 
 const {abs,sin,cos,sqrt,pow,min,max}=Math;
 const river=(x,back)=>-6.92*(1-smooth(x,-48,-26))+(back?-37.19-.52*max(x,0)-5.28*smooth(x,3,18)-1.54*sin(.16*x+2)

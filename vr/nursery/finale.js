@@ -11,8 +11,8 @@ import {steps} from './steps.js?v=herd1';
 import {body,duplicate} from './wildlife.js?v=herd1';
 import {pterosaur} from './soaring.js?v=herd1';
 import {wetEyes} from './eyes.js?v=zoo1';
-import {meadow,meadowRoad} from './meadow.js?v=herd1';
-import {ready,disposeScene,economical,seed} from './landscape.js?v=meadow1';
+import {meadow,meadowRoad} from './meadow.js?v=herb1';
+import {ready,disposeScene,economical,seed} from './landscape.js?v=herb1';
 
 const {PI,sin,cos,min,max,abs,atan2}=Math;
 const right=PI/2,left=-right;

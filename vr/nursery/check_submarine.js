@@ -2,8 +2,8 @@
 // moving observation bubble, water surface and instanced outcrops.
 import * as T from 'three';
 import {load} from './families.js?v=herd1';
-import {create} from './submarine.js?v=herd1';
-import {bed} from './pelagic.js?v=deep1';
+import {create} from './submarine.js?v=herb1';
+import {bed} from './pelagic.js?v=herb1';
 const stage=await create({load});
 const opts={car:{},aspect:16/9,xr:false};
 const swimmers=stage.scene.children.filter(m=>/^(elasmo|mosa)/.test(m.name));

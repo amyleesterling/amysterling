@@ -43,11 +43,11 @@ export function daylight(scene,garden=false){
  const rim=new T.DirectionalLight(0xffce8f,garden?1.43:1.28);
  rim.position.set(-5,2.6,-9);scene.add(rim);
  const mat=new T.ShaderMaterial({
-   uniforms:{vista:{value:tile(garden?'../cretaceous/assets/sunrise.png':'assets/dawn.webp')}},
+   uniforms:{enclosed:{value:garden?1:0},vista:{value:tile(garden?'../cretaceous/assets/sunrise.png':'assets/dawn.webp')}},
    side:T.BackSide,depthWrite:false,
    vertexShader:`varying vec3 ray;void main(){
      ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-   }`,fragmentShader:`varying vec3 ray;uniform sampler2D vista;
+   }`,fragmentShader:`varying vec3 ray;uniform sampler2D vista;uniform float enclosed;
    void main(){
      vec3 d=normalize(ray);
      float t=.516+.391*atan(d.x,-d.z);
@@ -59,6 +59,7 @@ export function daylight(scene,garden=false){
      float sun=clamp(dot(d,normalize(vec3(-.53,.32,-1.))),0.,1.);
      sky=mix(sky,vec3(.96,.51,.31),.34*pow(1.-smoothstep(.06,.44,d.y),1.6));
      sky+=vec3(1.,.53,.13)*(.56*pow(sun,82.)+.89*pow(sun,1150.)+3.5*pow(sun,7450.));
+     sky=mix(sky,vec3(.57,.74,.56),enclosed*(1.-smoothstep(.09,.31,d.y)));
      gl_FragColor=vec4(sky,1.);
      #include <tonemapping_fragment>
      #include <colorspace_fragment>
@@ -74,13 +75,15 @@ export function daylight(scene,garden=false){
  };
 }
 
-export function terrain(scene,cx,cz,width,length,step,floor,paint,scale,soil='assets/brown_mud_leaves_01_diff.webp'){
+export function terrain(scene,cx,cz,width,length,step,floor,paint,scale,soil='assets/brown_mud_leaves_01_diff.webp',grid=null){
  const n=Math.ceil(width/step),m=Math.ceil(length/step);
  const geo=new T.PlaneGeometry(width,length,n,m);geo.rotateX(-Math.PI/2);geo.translate(cx,0,cz);
  const {position,uv}=geo.attributes,colors=[];
  for(let i=0;i<position.count;i++){
-   const x=position.getX(i),z=position.getZ(i),h=floor(x,z);
-   position.setY(i,h);paint(x,z,h).toArray(colors,3*i);
+   const x=grid?cx+grid.x(position.getX(i)-cx):position.getX(i);
+   const z=grid?cz+grid.z(position.getZ(i)-cz):position.getZ(i);
+   const h=floor(x,z);
+   position.setXYZ(i,x,h,z);paint(x,z,h).toArray(colors,3*i);
    uv.setXY(i,(x+.17*sin(z*1.4))/scale,(z+.21*cos(x*.75))/scale);
  }
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
@@ -104,7 +107,7 @@ export function evergreen(scene,positions){
 
 export function fernBank(scene,time,level,patches,bushes=[],palms=[]){
  const sprouts=[],leaves=[],tall=[];
- const place=(array,target)=>{for(const [x,z,s,yaw,color] of array)target.push([x,level(x,z)-.015,z,s,yaw,color])};
+ const place=(array,target)=>{for(const [x,z,s,yaw,color,y=level(x,z)] of array)target.push([x,y-.015,z,s,yaw,color])};
  place(patches,sprouts);place(bushes,leaves);place(palms,tall);
  if(sprouts.length)sward(time)(scene,sprouts);
  const green=new T.MeshStandardMaterial({vertexColors:true,roughness:.84,side:T.DoubleSide});

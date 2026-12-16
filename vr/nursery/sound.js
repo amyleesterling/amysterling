@@ -1,3 +1,4 @@
+import {soundGarden} from './garden-sounds.js?v=herb1';
 import {submerged} from './sub-audio.js?v=deep1';
 import {animalAudio} from './animal-audio.js?v=herd1';
 import {reedCalls} from './crestsound.js?v=zoo3';
@@ -71,6 +72,7 @@ export function soundscape(){
    bed(canopy,980,.64,.081,.16);bed(canopy,4800,.91,.038,.51);
  }
  function call(z,i,voice){
+   if(voice?.pond)return soundGarden(ctx,source,position,voice);
    if(voice?.crest)return crests.call(voice);
    if(voice?.sound==='step'){
      const {pos,mass}=voice;
@@ -170,7 +172,13 @@ export function soundscape(){
      }
      if(away)return;
      song(position);
-     river.setPosition(bank(z)+1,.1,z-1.7);canopy.setPosition(-3.8,4,z+1);
+     // The garden has a fixed cascade across the pond.
+     if(outing==='garden'){
+       river.refDistance=9;river.setPosition(1,.1,-44.17);
+     }else{
+       river.refDistance=4;river.setPosition(bank(z)+1,.1,z-1.7);
+     }
+     canopy.setPosition(-3.8,4,z+1);
      if(ctx.currentTime>=trill){chorus(z);trill=ctx.currentTime+2.4+Math.random()*3.73}
      if(!outing&&index!==7&&index!==3&&ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
    }

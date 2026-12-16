@@ -16,10 +16,12 @@ export function fieldGuide(link,current){
    if(shown===id)return;
    shown=id;
    text('h2',title);text('strong',period);text('time',date);
-   text('figcaption',data.length?(id===15?'Wingspan ≈ ':page?data.measure+' ≈ ':'≈ ')+data.length:'Length uncertain');
-   card.querySelector('figure').setAttribute('aria-label',data.length?'Estimated '+data.measure.toLowerCase()+' '+data.length:'Body length uncertain');
+   text('figcaption',data.caption??(data.length?(id===15?'Wingspan ≈ ':page?data.measure+' ≈ ':'≈ ')+data.length:'Length uncertain'));
+   card.querySelector('figure').setAttribute('aria-label',data.caption??(data.length?'Estimated '+data.measure.toLowerCase()+' '+data.length:'Body length uncertain'));
    const site=page?null:locality(id);
    text('.find',data.site??(site.place+' · '+site.formation));
+   text('dt:first-child',data.plant?'Look for':'Diet');
+   text('dt:nth-of-type(2)',data.plant?'Growth':'Movement');
    text('.diet',diet);text('.movement',movement);text('.fossil',fossil);
    const source=card.querySelector('a');
    source.href=page?data.link:'guide.html'+href(id);
@@ -93,9 +95,9 @@ export function drawRecord(ctx,data,atlas){
  ctx.font='bold 42px sans-serif';ctx.fillStyle='#ffdf9d';ctx.fillText(period,56,268);
  ctx.font='36px sans-serif';ctx.fillStyle='#fffef2';ctx.fillText(date,56,325,490);
  ctx.font='bold 34px sans-serif';ctx.fillStyle='#93eadd';
- ctx.fillText(data.length?data.measure+' ≈ '+data.length:'Length uncertain',56,380,490);
+ ctx.fillText(data.caption??(data.length?data.measure+' ≈ '+data.length:'Length uncertain'),56,380,490);
  let y=438;
- for(const [label,content] of [['Diet',diet],['Movement',movement],['Fossil clue',fossil]]){
+ for(const [label,content] of [[data.plant?'Look for':'Diet',diet],[data.plant?'Growth':'Movement',movement],['Fossil clue',fossil]]){
    ctx.font='bold 36px sans-serif';ctx.fillStyle='#93eadd';ctx.fillText(label,56,y);
    ctx.font='37px sans-serif';ctx.fillStyle='#ffffff';
    let row='';

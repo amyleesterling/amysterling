@@ -121,6 +121,7 @@ summary{cursor:pointer}
  box-shadow:0 14px 45px #00161363,inset 0 0 24px #40ffde19;backdrop-filter:blur(14px);overscroll-behavior:contain;
  font-size:15px;line-height:1.42;scrollbar-width:thin
 }
+#field-card[open]{overflow-y:auto;scrollbar-color:#8bdad46e transparent}
 #field-card form{position:absolute;right:11px;top:10px}
 #field-card button{display:grid;place-content:center;width:40px;height:40px;padding:0;background:#73efea10;color:var(--aqua);border-color:#80e4ce8f;font:24px/1 system-ui}
 #field-card button:hover{background:#acf5e5;color:#073030}
@@ -186,7 +187,6 @@ summary{cursor:pointer}
  body:has(#field-card[open]) footer{justify-content:flex-end;padding:0 3vw max(10px,2dvh)}
  body:has(#field-card[open]) :is(#back,#next){min-height:44px;padding-inline:17px;font-size:14px}
  #field-card{max-height:calc(100dvh - 136px)}
- #field-card[open]{overflow-y:auto}
  #field-card small{display:block;margin-right:32px}
 }
 @media(max-width:650px) and (orientation:portrait){
@@ -211,6 +211,13 @@ body:has(#field-card[open]) :is(footer small,footer h1,#tip){display:none}
  #field-card{max-height:calc(100dvh - clamp(66px,11vh,105px) - 83px)}
 }
 
+@media(min-width:651px) and (min-height:691px) and (max-height:814px){
+ #field-card{padding:14px 17px;line-height:1.32;font-size:14px}
+ #field-card figure{margin:7px 0 8px}
+ #field-card h2{font-size:30px;margin:6px 0 0}
+ #field-card .scan{width:min(84%,205px)}
+ #field-card dl{gap:7px 12px;margin-bottom:8px}
+}
 /* Side trips keep the same compact control strip as the Jeep. */
 body.on-tour #back{display:block}
 body.on-tour #hold{min-width:78px}

@@ -2,10 +2,10 @@
 // off-screen family members. Run in the tour with import('./check_finale.js').
 import * as T from 'three';
 import {visitors} from './goodbye.js?v=herd1';
-import {create} from './finale.js?v=herd1';
+import {create} from './finale.js?v=herb1';
 import {createJeep} from './jeep.js?v=herd1';
 import {load} from './families.js?v=herd1';
-import {streamMargin} from './meadow.js?v=herd1';
+import {streamMargin} from './meadow.js?v=herb1';
 
 const stage=await create({load});
 const car=createJeep(new T.Group());

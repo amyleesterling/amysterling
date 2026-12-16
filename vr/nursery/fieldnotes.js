@@ -1,3 +1,4 @@
+import {herbarium} from './herbarium.js?v=herb1';
 // Lengths describe the zoo reconstructions. These giants are known from
 // incomplete skeletons, and published estimates differ.
 const giants=[
@@ -34,6 +35,7 @@ const pages=new Map([...giants,...swimmers].map(([id,title,age,period,length,sit
  date:'About '+age+' million years ago',link:'https://doi.org/'+doi,
  scan:'assets/brand/'+id+'-scan.webp'
 }]));
+for(const [id,plant] of herbarium)pages.set(id,plant);
 export function fieldNote(id){
  const data=pages.get(id);
  if(data?.scan&&!data.image){data.image=new Image();data.image.src=data.scan}
