@@ -59,7 +59,12 @@ export async function encounter(renderer,rig,camera,audio){
      const {create}=await import('../nursery/finale.js?v=run1');
      meadow=await create({load,rexOnly:true});
    }
-   if(place==='beach')await family.prepareCoast();
+   if(place==='beach'){
+     // Give the optional coastal textures the same head start as the tour.
+     let timer;
+     try{await Promise.race([family.prepareCoast(),new Promise(resolve=>{timer=setTimeout(resolve,4200)})])}
+     finally{clearTimeout(timer)}
+   }
  }
  function start(next){
    key=next;started=time;elapsed=0;onFoot=false;
@@ -84,13 +89,13 @@ export async function encounter(renderer,rig,camera,audio){
        rig.position.set(eyeLine(rex),seatHeight,roadZ(rex));
        aim.copy(local(0,spec.adult[0]*.43,0));look();
        yaw=seatYaw(rex,camera.aspect,xr(),spec.distance);pitch-=.044;break;
-     case 'forest':angle(-.08,1.3,8.7,0,1.67,.5);break;
+     case 'forest':angle(-.08,1.3,camera.aspect<.65?9.08:8.7,camera.aspect<.65?-.22:0,1.67,.5);break;
      case 'side':angle(-6.52,.55,5.11,0,1.65,0);break;
      case 'hatch':angle(-1.48,xr()?1.25:.603,xr()?3.65:2.79,-1.24,.424,2.02);break;
      case 'play':angle(.036,xr()?1.1:.58,track?6.56:7.28,.65,.73,1.75);break;
      case 'swim':angle(0,2.42,3.42,.1,.55,-9.6);break;
      case 'visit':angle(-2.65,1.26/root.scale.y,8.17,track?-6.25:-1.34,2.03,-.57);break;
-     case 'pups':angle(0,.63,6.66,0,.82,1.15);break;
+     case 'pups':angle(0,.63,camera.aspect<.75?8.42:6.66,0,.82,1.15);break;
      case 'shore':angle(-4.23,.55,5.11,0,1.74,0);break;
      case 'follow':case 'walk':
        yaw=root.rotation.y;pitch=key==='follow'?.042:.108;break;
@@ -185,8 +190,9 @@ export async function encounter(renderer,rig,camera,audio){
      const shot=meadow.tick(age,dt,{aspect:camera.aspect,renderer,car,xr:xr(),reduced:reduced.matches});
      rig.position.copy(shot.position);
      if(xr())rig.position.y=1.62;
-     yaw=(reduced.matches?0:shot.yaw)+yawOffset;pitch=shot.pitch+pitchOffset;
-     lens(reduced.matches?Math.max(shot.fov,57):shot.fov);
+     yaw=(reduced.matches?0:shot.yaw)+yawOffset;
+     pitch=(reduced.matches?0:shot.pitch)+pitchOffset;
+     lens(reduced.matches?Math.max(57,fieldOfView(null,camera.aspect,false)):shot.fov);
      voices=shot.voices;
    }else{
      const crack=key==='hatch'?elapsed:age-.7;
@@ -204,5 +210,6 @@ export async function encounter(renderer,rig,camera,audio){
    return run?meadow.scene:forest;
  }
  return {prepare,start,resize,frame,drag,move,landing,chirp:()=>family.chirp(time),
+   get moment(){return run?(age>=meadow.cues[1]?'chicks':'meadow'):key},
    get arrived(){return key==='follow'&&elapsed>=trailSeconds}};
 }

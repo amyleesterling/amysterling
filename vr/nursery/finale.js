@@ -254,11 +254,21 @@ export async function create({load,rexOnly=false}){
      +.042*run-.098*fade(t,18.1,19.2,25.4,27)-.034*young-.043*paradeShot-.082*final;
    const [a,b]=chicks.map(c=>c.actor.position);
    const pan=atan2(-a.x-b.x,-a.z-b.z);
-   const yaw=-.008-.23*first+.24*glide*Math.tanh((t-17)*1.82)
+   let yaw=-.008-.23*first+.24*glide*Math.tanh((t-17)*1.82)
      -.273*run*Math.tanh((t-29.43)*.54)-.21*wide*fade(t,4.1,5.85,6.19,8.21)
      +young*clamp(.84+.16*wide)*Math.max(-.47,Math.min(.47,pan));
-   const fov=48+4*glide-6*fade(t,5,10,13,14.7)-12*run-24*young-9*fade(t,6.1,8.6,13.4,14.8)
+   let fov=48+4*glide-6*fade(t,5,10,13,14.7)-12*run-24*young-9*fade(t,6.1,8.6,13.4,14.8)
      +wide*(27-15*young)+(-4+14*wide+13*narrow)*final;
+   if(rexOnly&&!xr&&!reduced){
+     // A phone held upright sees only a fraction of the crossing. Follow
+     // each adult through its call, then widen to pick up both youngsters.
+     const portrait=1-smooth(aspect,.56,1.38);
+     const bearing=({actor:{position:p}})=>atan2(-p.x-1.3,-p.z);
+     const parents=T.MathUtils.lerp(bearing(amber),bearing(cobalt),smooth(t,27.48,29.65));
+     const focus=T.MathUtils.lerp(parents,pan,smooth(t,30.97,32.68));
+     yaw+=portrait*(focus-yaw);
+     fov+=portrait*(5+16*fade(t,27.22,28.46,29.06,30.12)+26*fade(t,30.83,31.88,32.06,33.22));
+   }
    return {id,title,hint,voices,position:camera,pitch,yaw,fov,drive:1.81*road*(1-road),fin:smooth(t,66.72,68.98)};
  }
  await ready(scene);

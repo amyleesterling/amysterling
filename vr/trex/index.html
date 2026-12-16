@@ -30,7 +30,7 @@
   <h1>The T. rex family</h1>
   <p role="status">Finding Amber and the little ones…</p>
   <progress aria-label="Loading the family"></progress>
-  <button id="retry" hidden>Try again</button>
+  <button id="retry" onclick="location.reload()" hidden>Try again</button>
   <noscript>Turn on JavaScript to visit the family in 3D.</noscript>
  </div>
 </div>
@@ -83,7 +83,7 @@
  <h3>In the forest</h3>
  <nav><button data-go="jeep">Jeep</button><button data-go="side">Side</button><button data-go="play">Play</button><button data-go="hatch">Hatch</button><button data-go="follow">Follow to beach</button></nav>
  <h3>At the beach</h3>
- <nav><button data-go="beach">Beach</button><button data-go="walk">Walk with them</button><button data-go="pups">Young</button><button data-go="shore">Side</button><button data-go="call">Call</button><button data-go="rest">Rest</button><button data-go="swim">Swim</button><button data-go="visit">Dad</button></nav>
+ <nav><button data-go="beach">Beach</button><button data-go="walk">Walk with them</button><button data-go="pups">Youngsters</button><button data-go="shore">Side</button><button data-go="call">Call</button><button data-go="rest">Rest</button><button data-go="swim">Swim</button><button data-go="visit">Dad</button></nav>
  <h3>Across the meadow</h3>
  <nav><button data-go="meadow">Amber &amp; Cobalt</button><button data-go="chicks">Little ones</button></nav>
  <nav class="settings">
@@ -118,6 +118,10 @@
  <p><a target="_top">Open the T. rex family directly ↗</a></p>
  <button id="recheck">Check again</button> <button id="copy">Copy link</button>
 </dialog>
-<script type="module" src="../trex/main.js?v=1"></script>
+<script type="module" src="../trex/main.js?v=1" onerror="
+ document.querySelector('#arrival p').textContent='The family could not load. Check your connection and try again.';
+ document.querySelector('progress').hidden=true;
+ document.querySelector('#retry').hidden=false;
+"></script>
 </body>
 </html>

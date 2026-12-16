@@ -75,7 +75,17 @@ check(before.distanceTo(rig.position)>.4,'keyboard movement');
 for(const id of ['meadow','chicks']){
  camera.aspect=.46;
  const scene=await start(id);
- run(13);
+ check(world.moment===id,'wrong opening chapter');
+ if(id==='meadow'){
+   for(const [name,seconds] of [['amber',1.1],['cobalt',3.1],['pepper',3.1]]){
+     run(seconds);
+     const p=scene.getObjectByName(name).position.clone().project(camera);
+     check(Math.abs(p.x)<1&&Math.abs(p.y)<1&&p.z<1,'portrait missed '+name);
+   }
+   check(world.moment==='chicks','missed the little runners');
+   run(5.7);
+   check(world.moment==='meadow','did not replay the run');
+ }else run(13);
  heard('amber','cobalt','cinnamon','pepper','step');
  check(!scene.getObjectByName('patago')&&!scene.getObjectByName('quetzal'),'loaded another family');
 }

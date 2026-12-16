@@ -17,7 +17,7 @@ rig.add(camera);
 const audio=soundscape({familyOnly:true});
 const keys=new Set(),ray=new T.Raycaster();
 let renderer,world,dash,paused=false,muted=true,chosen=false,exploring=false;
-let key=requested(params),busy=true,hidden=false,resetClock=true;
+let key=requested(params),caption=key,busy=true,hidden=false,resetClock=true;
 const xr=()=>renderer?.xr.isPresenting;
 const card=record(rex,spec);
 const guide=fieldGuide($('#guide'),()=>({id:rex,spec,section:'Field notes'}));
@@ -25,14 +25,14 @@ const areas={forest:'Forest',beach:'Beach',meadow:'Meadow'};
 const names={...areas,jeep:'Jeep',side:'Side',hatch:'Hatch',play:'Play',follow:'Follow',walk:'Walk',pups:'Young',
  shore:'Side',call:'Call',rest:'Rest',swim:'Swim',visit:'Dad',chicks:'Little ones',chirp:'Chirp'};
 function draw(){
- const [place,title,hint]=moments[key];
+ const [place,title,hint]=moments[caption];
  const choices=shortcuts[key==='follow'?'follow':place];
  $('#caption h2').textContent=title;
  $('#caption p').textContent=hint;
  for(const button of document.querySelectorAll('[data-go]')){
    const id=button.dataset.go;
    if(button.closest('.actions'))button.hidden=!choices.includes(id);
-   if(id!=='chirp')button.setAttribute('aria-pressed',String(button.closest('#places')?id===place:id===key));
+   if(id!=='chirp')button.setAttribute('aria-pressed',String(button.closest('#places')?id===place:id===caption));
    button.disabled=busy;
  }
  $('#more').disabled=busy;
@@ -69,6 +69,7 @@ function toggleSound(){
 }
 function unlock(e){
  if(!e.isTrusted||e.target.closest?.('#sound'))return;
+ if(e.type==='keydown'&&(e.ctrlKey||e.altKey||e.metaKey||['Tab','Shift','Escape'].includes(e.key)))return;
  if(!chosen)toggleSound();
  else if(!muted)audio.resume();
 }
@@ -87,6 +88,7 @@ function notice(message=''){
  if(message)noticeTimer=setTimeout(()=>notice(),4000);
 }
 function clean(value){
+ if(value)guide.dismiss();
  hidden=value;document.body.classList.toggle('clean',hidden);
  $('#reveal').hidden=!hidden;
 }
@@ -100,18 +102,17 @@ function fail(message,error){
  $('progress').hidden=true;
  $('#retry').hidden=false;
 }
-$('#retry').onclick=()=>location.reload();
 async function go(next){
  if(busy||!Object.hasOwn(moments,next))return;
  notice();
  busy=true;keys.clear();exploring=false;
  const wait=setTimeout(()=>{
-   status.hidden=false;status.textContent=next==='meadow'||next==='chicks'?'Finding the meadow…':'Finding the shore…';
+   status.hidden=false;status.textContent='Finding the '+moments[next][0]+'…';
    draw();visibility();
  },220);
  try{
    await world.prepare(next);
-   world.start(next);key=next;clearZoom();bookmark(key);
+   world.start(next);caption=key=next;clearZoom();bookmark(key);
    paused=false;
  }catch(error){
    console.error(error);notice('Could not open this view. Try it again.');
@@ -208,6 +209,7 @@ function frame(now){
  const dt=paused||busy||resetClock?0:Math.min((now-previous)/1000,xr()?.075:.18);
  previous=now;resetClock=false;
  const scene=world.frame(dt,keys);
+ if(caption!==world.moment){caption=world.moment;draw()}
  const p=dash.tick()??(!xr()&&hover);
  if(ring.parent!==scene)scene.add(ring);
  ring.visible=!!p&&!busy;
@@ -235,7 +237,7 @@ async function boot(){
  T.DefaultLoadingManager.onProgress=(_,done,total)=>{bar.value=Math.max(bar.value,.95*done/total)};
  world=await encounter(renderer,rig,camera,audio);
  try{await world.prepare(key)}
- catch(error){console.warn(error);key='forest';notice('Try the other view again when the connection improves.')}
+ catch(error){console.warn(error);caption=key='forest';notice('Try the other view again when the connection improves.')}
  world.start(key);bookmark(key);
  T.DefaultLoadingManager.onProgress=undefined;
  bar.value=1;
