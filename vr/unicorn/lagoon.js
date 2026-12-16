@@ -56,7 +56,9 @@ export function migration(friend,clock=0){
    tick.time=sec;tick.cruising=cruising;tick.travel=t;
    return t>=end;
  }
- tick.duration=end;tick.time=0;tick.cruising=0;tick.travel=0;
+ tick.duration=end;
+ tick.pointAt=t=>point(t<end/2?ramp(t):duration-ramp(end-t));
+ tick.time=0;tick.cruising=0;tick.travel=0;
  tick.follow=(camera,angle,pitch,distance,aim)=>{
    // Place the camera along the path too. Tangent offsets alone cut
    // across rock on inside bends and can put the viewer in a column.

@@ -51,14 +51,15 @@ export function forager(slot,spots=patches[slot]){
      if(turn*remaining>0)yaw+=Math.sign(turn)*Math.min(Math.abs(remaining),Math.abs(turn)*dt);
      pace=0;
    },
-   step(dt,speed,hurry,neighbor){
+   step(dt,speed,hurry,neighbor,destination){
      if(rest>0&&!hurry){if(speed>0){rest-=dt;if(rest<=0)rest=-1}turn=pace=0;return 0}
-     if(rest!==0){
+     if(rest!==0&&!destination){
        const choices=spots.map((p,i)=>i).filter(i=>i!==aim&&Math.hypot(spots[i][0]-pos.x,spots[i][1]-pos.z)>.8);
        aim=choices[Math.floor(Math.random()*choices.length)]??(aim+1)%spots.length;
        rest=0;
      }
-     const dx=spots[aim][0]-pos.x,dz=spots[aim][1]-pos.z,d=Math.hypot(dx,dz);
+     const [a,b]=destination||spots[aim];
+     const dx=a-pos.x,dz=b-pos.z,d=Math.hypot(dx,dz);
      if(d<.065){rest=2.4+Math.random()*5.6;pace=0;return 0}
      const angle=wrap(Math.atan2(dx,dz)-yaw);
      // Roll the shoulder into a turn and slow down before the new heading.

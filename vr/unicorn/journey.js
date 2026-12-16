@@ -154,6 +154,9 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(!keepPosition)reset();
     if(phase==='garden'){reward=-1;moment=null}
     phase=key;age=0;paused=false;outside=false;wish=-20;
+    // A direct garden visit doesn't need the flight team. When someone
+    // walks back into the hall, prepare it before they reach the dock.
+    if(!crew&&keepPosition&&key!=='garden')wantCrew().catch(()=>{});
     if(key==='castle'||key==='garden'||key==='stroll')open=1;
     else if(key!=='enter'&&!keepPosition)open=0;
     cart=coachAt(phase,age);
@@ -167,12 +170,13 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   async function go(key){
     if(!running||pending===key)return;
     const ticket=++request;
-    if(key==='welcome'){start(key);return}
+    if(key==='welcome'){start(key);wantCrew().catch(()=>{});return}
     const needsCastle=atPalace(key)||key==='flight';
-    if(!crew||needsCastle&&!castle){
+    const needsCrew=key!=='garden'&&key!=='stroll';
+    if(needsCrew&&!crew||needsCastle&&!castle){
       pending=key;failure='';announce();
       try{
-        await Promise.all([wantCrew(),needsCastle?wantCastle():null]);
+        await Promise.all([needsCrew?wantCrew():null,needsCastle?wantCastle():null]);
       }catch(e){
         if(!running||request!==ticket)return;
         console.error(e);
@@ -497,7 +501,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     },
     async launch(key){
       if(!shortcuts.includes(key))key='welcome';
-      if(key!=='welcome')await Promise.all([wantCrew(),atPalace(key)?wantCastle():null]);
+      if(key!=='welcome')await Promise.all([key==='garden'?null:wantCrew(),atPalace(key)?wantCastle():null]);
       start(key);
       if(key==='welcome')wantCrew().catch(()=>{});
       else wantCastle().catch(()=>{});

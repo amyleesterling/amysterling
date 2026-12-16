@@ -54,7 +54,13 @@ Open **Map** beside **Explore** or press **M**. You can also find the map inside
 
 The shore, lagoon and grotto have about 23,450 m², 13,755 m² and 13,305 m² of connected walkable area respectively, measured at one-metre intervals. Ribbon Isles has 6,236 m² sampled on a half-metre grid. The measurements count accessible floor and exclude walls, deep water and scenery beyond the walking limits. Run `node rig/check-coast.mjs`, `node rig/check-reef.mjs`, `node rig/check-starcave.mjs` and `node rig/check-swim.mjs`. For Ribbon Isles, run `node rig/check-ribbon.mjs` and `node rig/check-soar.mjs`. With the site running, `node rig/check-regions.cjs` visits each location and uses its activity. The shore uses the shared Poly Haven CC0 Sand 01 texture and normals, palm bark and botanical atlas from the Egypt project, and the nursery’s Coastal Cliff 02.
 
-**Trail ride** takes Raspberry, Sprinkles and Solstice on circuits of about 375, 495 and 460 metres. Drag to look around. Choose **Dismount** to return at any point. [The route follower](gallop.js) slows down before tight bends. Each hoof uses the local ground normal and its own stationary contact point. `node rig/check-trail-rides.mjs` measures the skinned soles on the actual trails, and checks camera clearance at two viewing distances.
+### Ride to a landmark
+
+Choose **Trail ride** with a grown unicorn, **Fly with Lark** or **Swim along**. You can also open **Play** while on a guided trail. Drag to turn the camera. **Pause** holds the view. **Next view** moves forward to a marked point. **Visit stop** takes you to the named activity on foot. **Dismount** brings you back to the clearing. Opening a map holds your place on the route. When the device requests reduced motion, each ride begins at a stationary view and waits for you to choose **Resume** or **Next view**.
+
+Raspberry, Sprinkles and Solstice travel circuits of about 375, 495 and 460 metres. Briar passes behind the waterfall, Cherry and Honeybee ride through the hive and the Grotto circuit passes the orrery. Rainbow Shore has two routes. Rainbow Sprout and Cloudberry take the path to the lighthouse. Nereid starts at the inlet and turns towards the boats.
+
+[The route follower](gallop.js) slows down before tight bends. Each hoof uses the local ground normal and its own stationary contact point. The [other unicorn](outings.js) steps aside when a route crosses its patch. Run `node rig/check-trail-rides.mjs`, `node rig/check-scenic.mjs` and `node rig/check-departures.mjs` to measure the skinned soles, camera clearance and separation. Use `node rig/check-excursions.cjs` with the site running to exercise the controls.
 
 [Ondine’s skin](rig/build-ondine.py) joins the forequarters of Nereid’s sculpt to a new tail with a continuous row of 77 seam vertices. Her 42 joints include twelve along the tail, independent flukes, pectoral fins and two forelegs. [Swim and Dive](rig/animate-ondine.mjs) use the same joint motion as the game. Run `node rig/check-ondine.mjs` to check the seam and the fin and hoof clearances.
 
@@ -100,12 +106,12 @@ See [rig preparation and regression tests](rig/README.md). Match the model revis
 
 **[Meet Princess Sprinkles](https://amysterling.org/vr/unicorn/?friend=sprinkles)** and try Pet with sound on. A duck has taken up residence in the crown. The three doughnuts spin up her horn and the duck does a little aerial ballet. She also eats a pink one. Mallow is the miniature pony in the peach curls.
 
-Select **Trail ride** with Sprinkles or Solstice to gallop a roughly 110 m loop. Dismount returns to the clearing. On foot, cross the rainbow footbridge and walk through the rose arch, or tap the opening to travel directly. The arch connects two separately loaded, roughly 55 m wide shores. XR visitors can select the opening or teleport under it. The remote palaces on those two shores are scenery. The royal journey has its own landable castle. The distant mountain villages, high falls and cliffs are painted into the panoramas.
+On foot, cross the rainbow footbridge and walk through the rose arch, or tap its opening to travel between Cherryblossom Court and Aurora Fjord. XR visitors can select the opening or teleport under it. The main royal journey has its own landable castle. The distant mountain villages are painted into the panoramas.
 
 [![Solstice and Pip in Aurora Fjord, in-game](aurora.jpg)](https://amysterling.org/vr/unicorn/?place=frost)
 
 
-## Sixteen friends across nine stops
+## Seventeen residents across nine realms
 
 | Destination | Residents | Try this |
 | --- | --- | --- |

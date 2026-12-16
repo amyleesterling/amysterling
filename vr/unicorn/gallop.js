@@ -68,13 +68,16 @@ export function trailRide(f,clock,region){
  // Move toward a profile on selected open overlooks. Pin each cue
  // to a sight in the landscape, independent of the starting pose.
  const views=Object.entries(region.rideViews||{}).map(([id,[degrees,lead,reach,lift=0]])=>{
-   const [x,z]=region.sites.find(m=>m.id===id).entry;
+   const site=region.sites.find(m=>m.id===id);
+   const [x,z]=site.entry;
    let distance=Infinity,center=0;
    for(const [i,p]of points.entries()){
      const r=(p.x-x)**2+(p.z-z)**2;
      if(r<distance){distance=r;center=meter[i]}
    }
-   return {center:center-lead,turn:degrees*PI/180,reach,lift};
+   const station=clamp(center-lead,0,length);
+   const j=meter.findIndex(m=>m>=station);
+   return {site,at:inTime+time[j],center:station,turn:degrees*PI/180,reach,lift};
  });
  const behind=new T.Vector3(),sight=new T.Vector3();
  function ride(age){
@@ -145,5 +148,11 @@ export function trailRide(f,clock,region){
    aim.add(sight).sub(sight.set(.57*sin(angle),0,.57*cos(angle)));
  };
  ride.distance=0;ride.duration=duration;ride.lengthMeters=length;
+ ride.stops=views.slice().sort((a,b)=>a.at-b.at);
+ ride.start=inTime;
+ // The grazing partner stays clear of the outgoing and returning lanes.
+ // Include any mid-ride pass through the home clearing as well.
+ const [x,z]=region.ridePoints[0];
+ ride.lanes=points.filter((p,i)=>i%2===0&&hypot(x-p.x,z-p.z)<9.25);
  return ride;
 }

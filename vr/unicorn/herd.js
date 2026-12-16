@@ -1,4 +1,4 @@
-import {forager} from './trails.js?v=silk8';
+import {forager} from './trails.js?v=canter14';
 import {stride} from './gait.js?v=swan13';
 import {treat} from './treats.js?v=opal5';
 import {crown} from './crown.js?v=castle1';
@@ -140,10 +140,16 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      const near=visitor&&race<.1&&Math.hypot(target.x-here.x,target.z-here.z)<5.25;
      const speed=still||near?0:moving?1.34:j<2.55?1.14:pony.pace*(.51+.086*sin(t*.73+i*3.4)+race*1.49);
      const scripted=moving&&following;
+     const waiting=rider>=0&&!moving&&following?.aside;
      prev.copy(pivot.position);
      const buddy=friends[1-i];
      if(!meet&&!f.hidden&&!(t-f.reveal<2.8)&&!scripted){
-       if(near&&!still&&j>=2.55)f.route.watch(dt,target);
+       if(waiting){
+         // Step to one side, then watch the departure from the grass.
+         const [a,b]=waiting;
+         if(Math.hypot(a-here.x,b-here.z)>.081)f.route.step(dt,1.29,true,null,waiting);
+         else f.route.watch(dt,buddy.route.pos);
+       }else if(near&&!still&&j>=2.55)f.route.watch(dt,target);
        else f.route.step(dt,speed,moving||race>.1||j<2.55,buddy&&!buddy.hidden?buddy.route.pos:null);
      }
      pivot.position.copy(here);
@@ -178,7 +184,7 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      const arc=.46*pony.height*Math.abs(wrap(yaw-f.yaw));
      const travel=dt>0&&!scripted?Math.min(distance+arc,dt*3.2):0;
      const pace=dt>0?travel/dt:0;
-     f.run=damp(f.run,s(dt>0?distance/dt:0,.83,1.93),7,dt);
+     f.run=damp(f.run,s(dt>0&&!scripted?distance/dt:0,.83,1.93),7,dt);
      f.walk=damp(f.walk,Math.min(1,pace/.34),14,dt);
      f.cycle+=travel/(pony.height*stride(f.run));
      const walk=id==='ondine'?0:f.walk*(1-pulse(j,.37,.68,2.04,2.41));
@@ -198,7 +204,7 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      pivot.rotation.set(-slope-.31*sin(phase*TAU),yaw,bank,'YXZ');
      pivot.position.y=floor+lift*(pony.height*.69);
      if(id==='ondine')pivot.position.y+=.38+.19*sin(t*1.8);
-     shade.position.set(pivot.position.x,floor+.001,pivot.position.z);shade.rotation.z=yaw;
+     shade.position.set(pivot.position.x,floor+.001,pivot.position.z);shade.rotation.set(-PI/2,0,yaw);
      if(visitor){shade.rotation.set(-slope,yaw,bank,'YXZ');shade.rotateX(-PI/2)}
      shade.material.opacity=id==='ondine'?.28-.21*lift:.67-.51*lift;
      if(id==='ondine')shade.position.y=-.045;

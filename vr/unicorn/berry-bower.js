@@ -2,7 +2,7 @@ import * as T from 'three';
 import {V,C,TAU,Garden,group} from '../cretaceous/field.js';
 import {Inlay} from './ornaments.js?v=opal5';
 import {wicker,gingham,tiedBow} from './weavers.js?v=swan13';
-import {bushes,basket,height} from './cloudberry-plan.js?v=swan13';
+import {bushes,basket,height} from './cloudberry-plan.js?v=canter14';
 import {rng,s,lerp} from './upland-plan.js?v=swan13';
 const {sin,cos,PI,hypot,max,abs}=Math;
 const yellow=0xffa51b;

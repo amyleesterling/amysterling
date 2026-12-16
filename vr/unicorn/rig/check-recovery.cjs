@@ -7,15 +7,26 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
  const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']});
  try{
    const p=await b.newPage({hasTouch:true,viewport:{width:360,height:732}});
-   const errors=[],missing=new Set();
+   const errors=[],missing=new Set(),loaded=new Set();
+   p.setDefaultTimeout(75000);
    p.on('pageerror',e=>errors.push(e.message));
    await p.route('**/meadow.js*',async route=>{
      const response=await route.fetch();
-     const body=(await response.text()).replace('r.setAnimationLoop(()=>{','void (()=>{');
+     const body=(await response.text()).replace('r.setAnimationLoop(()=>{','void (()=>{').replace('const start=params.',`
+       window.walkHome=()=>{
+         for(const [key,frames] of [['a',16],['s',44]]){
+           keys.add(key);
+           for(let i=0;i<frames;i++)story.frame(.05);
+           keys.clear();
+         }
+         return story.phase;
+       };
+       const start=params.`);
      await route.fulfill({response,body});
    });
    await p.route('**/*.glb*',route=>{
      const key=new URL(route.request().url()).pathname.split('/assets/').pop();
+     loaded.add(key);
      if(missing.has(key))return route.fulfill({status:503,body:'Offline for test'});
      return route.continue();
    });
@@ -42,10 +53,16 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await click('#stay');assert.equal(await $('#moment').innerText(),'Again');
    await click('#continue');await ready('#retry');missing.clear();await click('#retry');
    await ready('#moment');assert.equal(await $('#moment').innerText(),'Find the rainbow');
-   missing.add('coach/palace.glb');
+   loaded.clear();missing.add('coach/palace.glb');
    await click('#map');await click('[data-station=garden]');await ready('#retry');
    missing.clear();await click('#retry');await page('garden');
    assert(await $('#forward').isVisible());
+   for(const id of ['dawn','dusk'])assert(!loaded.has('coach/'+id+'.glb'),'unnecessary team in garden');
+   const arrivals=['dawn','dusk'].map(id=>p.waitForRequest('**/coach/'+id+'.glb*'));
+   assert.equal(await p.evaluate(()=>window.walkHome()),'castle');
+   await Promise.all(arrivals);
+   await click('#map');await click('[data-station=coach]');await page('coach');
+   for(const id of ['dawn','dusk'])assert(loaded.has('coach/'+id+'.glb'),'missing team in carriage');
    assert.deepEqual(errors,[]);
    console.log('Recovered from unavailable invitation, Pegasus, two residents and palace');
  }finally{await b.close()}

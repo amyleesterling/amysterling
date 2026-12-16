@@ -9,7 +9,7 @@ import {den} from './wildrose-den.js?v=falls11';
 import {mill} from './wildrose-mill.js?v=falls11';
 import {crossings} from './wildrose-crossings.js?v=falls11';
 import {woods} from './wildrose-woods.js?v=falls11';
-import {cascades} from './wildrose-waterfalls.js?v=falls11';
+import {cascades} from './wildrose-waterfalls.js?v=canter14';
 
 export async function prepareFalls(loader,textures){
   const [fir,river,bark]=await Promise.all([

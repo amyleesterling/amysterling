@@ -6,7 +6,20 @@
 <meta name="theme-color" content="#352457">
 <title>Cloudberry Vale · The unicorn kingdoms</title>
 <meta name="description" content="Fly with Princess Maribel to a castle in the clouds. Explore the royal garden and meet unicorns, Pegasi and a mer-horse in this 3D and WebXR story.">
-<link rel="stylesheet" href="vale.css?v=wings10">
+<link rel="stylesheet" href="vale.css?v=canter14">
+<link rel="modulepreload" href="../cretaceous/assets/three.module.js">
+<script>
+{
+ const params=new URLSearchParams(location.search);
+ const place=params.get('place');
+ if(!params.has('friend')&&!params.has('trail')&&(!place||['garden','welcome','coach','seated','arrived','dock','doors','castle'].includes(place))){
+   const sculpt=document.createElement('link');
+   sculpt.rel='preload';sculpt.as='fetch';sculpt.crossOrigin='anonymous';
+   sculpt.href='assets/maribel.glb?v=castle1';
+   document.head.append(sculpt);
+ }
+}
+</script>
 <link rel="preload" as="font" type="font/woff2" href="../nursery/assets/brand/regular.woff2" crossorigin>
 </head>
 <body data-mode="loading">
@@ -79,11 +92,17 @@
      <button id="go-back">Recenter</button>
    </div>
  </div>
+ <div id="outride" hidden>
+   <div id="view-name" role="status"></div>
+   <div id="ride-progress" role="progressbar" aria-label="Ride progress" aria-valuenow="0"><div></div></div>
+ </div>
  <p role="status">Finding the herd…</p>
  <nav hidden id="playbar" aria-label="Unicorn activities">
   <button id="switch">Pick Coco</button><button id="call">Greet</button><button id="pet">Pet</button>
   <button id="eat">Feed</button><button id="jump">Cloud leap</button>
   <button id="dive" hidden>Dive to Pearl Lagoon</button>
+  <button id="hold" hidden>Pause</button><button id="next-view" hidden>Next view</button>
+  <button id="alight" hidden class="gold">Visit stop</button>
   <button id="ride">Ride</button><button id="paint" aria-pressed="false">Paint light</button><button id="reset">Recenter</button>
  </nav>
 </main>
@@ -114,6 +133,6 @@
  <footer>Drag to turn and pinch or scroll to zoom. On foot, tap the ground or walk with WASD or the arrows. Hold Shift to go faster. Press M for a local map. The rose arch connects Cherryblossom Court and Aurora Fjord. In VR, use the sign and select the mint ring to teleport. Pinch to feed.</footer>
 </dialog>
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
-<script type="module" src="meadow.js?v=cloud13c"></script>
+<script type="module" src="meadow.js?v=canter14"></script>
 </body>
 </html>

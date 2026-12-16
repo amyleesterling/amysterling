@@ -3,18 +3,17 @@ import {sites} from './estate-plan.js?v=opal5';
 import {gardenMap} from './estate-map.js?v=opal5';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pearl7';
-import {trailRide} from './gallop.js?v=swan13';
-import {prepareRegion,safeFloor} from './realms.js?v=cloud13c';
-import {journey} from './journey.js?v=swan13';
+import {routesFor,outing} from './outings.js?v=canter14';
+import {prepareRegion,safeFloor} from './realms.js?v=canter14';
 import {journeyStart,shortcuts} from './processional.js?v=swan13';
 import {tours,routeFor,nextStop,album} from './tours.js?v=pearl7';
-import {visitors} from './visitors.js?v=cloud13c';
-import {sightings} from './trails.js?v=silk8';
+import {visitors} from './visitors.js?v=canter14';
+import {sightings} from './trails.js?v=canter14';
 import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=cloud13c';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {kingdom} from './kingdom.js?v=cloud13c';
-import {herd} from './herd.js?v=cloud13c';
+import {herd} from './herd.js?v=canter14';
 
 import {raspberry} from './raspberry.js?v=swan13';
 import {offerVR} from '../enter.js';
@@ -72,7 +71,7 @@ const target=V(),look=V(),spot=V(),step=V(),head=V(),aimPoint=V(),focusPoint=V()
 const params=new URLSearchParams(location.search);
 const preview=params.get('preview')==='1';
 if(preview)document.head.insertAdjacentHTML('beforeend','<style>header,section,main,aside,#crossing{visibility:hidden!important}</style>');
-let attraction=null,region=null,tour=null,selected=0,place,pair,world,animate,detail,busy=false,zoom=0,lens=1,walk=false,ride=false,fly=-40,found=false;
+let attraction=null,region=null,tour=null,selected=0,place,pair,world,animate,detail,busy=false,zoom=0,lens=1,walk=false,ride=false,found=false;
 try{found=localStorage.getItem('vale.daisy')==='yes'}catch{}
 let guests=[],guest=null,story=null,storyPanel=null,trail=null,encountered=false;
 const keepsakes=album();
@@ -146,8 +145,9 @@ function labels(){
  $('#switch').textContent=other?.hidden?'Find foal':'Pick '+(other?.id==='sprinkles'?'Sprinkles':other?.id==='raspberry'?'Raspberry':other?.id==='sprout'?'Sprout':other?.id==='sakurabloom'?'Cherry':other?.spec.name||'');
  $('#eat').textContent='Feed '+f.spec.food;
  $('#jump').textContent=place==='lagoon'?'Dolphin leap':'Cloud leap';
- $('#ride').hidden=!!guest||!!f.spec.baby||f.id==='coco'||!!f.spec.mini;
- for(const id of ['call','pet','eat','jump'])$('#'+id).hidden=ride&&(place==='sky'||wide(place)||!!region?.ride);
+ $('#ride').hidden=!!guest||!!f.spec.baby||f.id==='coco'||!!f.spec.mini||!region?.ride;
+ showRide(ride);
+ for(const id of ['call','pet','eat','jump'])$('#'+id).hidden=ride;
  $('#ride').textContent=ride?'Dismount':wide(place)||region?.ridePoints?'Trail ride':place==='sky'?'Fly with Lark':place==='lagoon'?'Swim along':'Ride';
  $('#ride').setAttribute('aria-pressed',ride);
  $('#name').textContent=f.spec.name+'  ·  '+f.spec.breed;
@@ -168,8 +168,14 @@ function homeXR(){
 function center(keepPosition=false){
  if(story){story.command('reset');return}
  showLandmark(null);guest=null;
- if(tour){tour.stop?.();current().shade.visible=true;tour=null}
- yaw=0;pitch=.07;focus=-30;notice=0;paint=walk=ride=false;fly=-40;zoom=0;lens=1;
+ if(tour){
+   const f=current();tour.stop?.();
+   f.shade.visible=true;f.pivot.position.copy(f.route.pos);f.yaw=f.route.yaw;
+   f.pivot.rotation.set(0,f.yaw,0,'YXZ');focusPoint.copy(f.route.pos);
+   tour=null;
+   if(!busy)guided();
+ }
+ yaw=0;pitch=.07;focus=-30;notice=0;paint=walk=ride=false;zoom=0;lens=1;
  $('#paint').setAttribute('aria-pressed',false);labels();if(keepPosition!==true)homeXR();
  if(!busy&&!preview&&location.search.includes('spot='))history.replaceState(null,'','?place='+place+(selected===2?'&friend=nereid':'')+(trail?'&trail='+trail.id:''));
 }
@@ -190,7 +196,7 @@ function pick(i){
 }
 function act(kind){
  if(!pair||busy||story)return;
- if(ride&&(place==='sky'||wide(place)||region?.ride))center();
+ if(ride)center();
  if(!guest&&(kind==='meet'||kind==='play'))center();
  interact(kind);
  if(!guest&&kind==='pet'){
@@ -267,7 +273,7 @@ async function visit(key,friend,path=null,marker){
    const biome=buildRegion?.(next,{grass,low:low||xr(),sky:day,gem,tree,rocks,sound,props});
    const extras=biome?.tick||(()=>{});
    const weather=props?range(next,key,props,low||xr(),biome?.height):null;
-   if(biome?.ridePoints)biome.ride=(f,clock)=>trailRide(f,clock,biome);
+   if(biome)routesFor(biome,key);
    const residents=herd(next,ponies,ids,sound,found,props);
    story?.stop();story=null;storyPanel=null;trail=path;encountered=false;
    document.body.dataset.mode='friends';delete document.body.dataset.stage;
@@ -312,6 +318,7 @@ function showStory(panel){
  const atStop=site>0&&!panel.tour;
  storyPanel=panel;
  syncReading(paused||free&&!atStop?'':text);
+ if(ride)showRide(false);
  document.body.dataset.mode='journey';document.body.dataset.stage=phase;
  document.body.classList.remove('guided','playing');
  document.body.classList.toggle('roaming',free);
@@ -353,6 +360,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
+   const {journey}=await import('./journey.js?v=canter14');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -613,13 +621,50 @@ function crossSea(){
  else visit('lagoon','ondine');
 }
 $('#dive').onclick=crossSea;
+function showRide(inSaddle){
+ document.body.classList.toggle('riding',inSaddle);
+ for(const id of ['outride','hold','next-view','alight'])$('#'+id).hidden=!inSaddle;
+ if(inSaddle){
+   $('#hold').textContent=tour.held?'Resume':'Pause';
+   const bar=$('#ride-progress');
+   bar.replaceChildren(bar.firstElementChild,...tour.stops.map(v=>{
+     const marker=document.createElement('i');
+     marker.style.left=(100*v.at/tour.duration)+'%';return marker;
+   }));
+   renderRide();
+ }
+}
+function renderRide(){
+ const fraction=tour.elapsed/tour.duration,stop=tour.stopAt();
+ const bar=$('#ride-progress');
+ bar.firstElementChild.style.transform='scaleX('+fraction+')';
+ const value=Math.round(100*fraction);
+ if(value!==tour.percent){tour.percent=value;bar.setAttribute('aria-valuenow',value)}
+ if(tour.lastSite!==stop.site){
+   $('#view-name').textContent=stop.site.title;
+   $('#alight').setAttribute('aria-label','Visit '+stop.site.title);
+   tour.lastSite=stop.site;
+ }
+}
+function toggleHold(){
+ if(!tour)return;
+ tour.held=!tour.held;
+ $('#hold').textContent=tour.held?'Resume':'Pause';
+}
+$('#hold').onclick=toggleHold;
+$('#next-view').onclick=()=>{
+ if(!tour)return;
+ tour.next();yaw=0;pitch=.13;lens=1;renderRide();
+};
+$('#alight').onclick=()=>{if(tour)jumpToLandmark(tour.stopAt().site)};
 $('#ride').onclick=()=>{
  if(ride){center();return}
- center();ride=true;pitch=.13;labels();idle();
- if(region?.ride){
-   fly=t;tour=region.ride(current(),t);
-   current().flight=current().eating=current().cast=-40;
- }
+ if(busy||!region?.ride)return;
+ center();ride=true;pitch=.13;
+ const f=current();
+ tour=outing(region,f,pair.friends[1-selected],t,reduced);
+ f.flight=f.eating=f.cast=-40;
+ syncReading('');labels();idle();
 };
 const surface=(x,z)=>region?safeFloor(region,x,z):null;
 function go(p){
@@ -630,7 +675,7 @@ function go(p){
    r.xr.getCamera().getWorldPosition(head);
    observer.position.x+=p.x-head.x;observer.position.z+=p.z-head.z;observer.position.y=1.45+p.y;
  }else{
-   walk=true;ride=false;fly=-40;pitch=0;spot.copy(p);lens=1;labels();idle();
+   walk=true;ride=false;pitch=0;spot.copy(p);lens=1;labels();idle();
  }
 }
 const floorPt=V();
@@ -664,6 +709,7 @@ function touchRegion(){
 function tap(e){
  aim(e);
  if(story){story.select(ray);return}
+ if(tour)return;
  const i=hitFriend();
  if(i>=pair.friends.length){pick(i);return}
  if(i>=0){const hidden=pair.friends[i].hidden;pick(i);if(!hidden)act('greet');return}
@@ -715,6 +761,12 @@ addEventListener('keydown',e=>{
    return;
  }
  if(e.key==='Escape')center();
+ if(tour){
+   if(!e.repeat&&e.key===' '&&e.target===document.body){e.preventDefault();toggleHold()}
+   if(!e.repeat&&e.key==='ArrowRight'){e.preventDefault();$('#next-view').click()}
+   if(e.key.toLowerCase()==='m')showMap(true);
+   return;
+ }
  if(['echo','bells','lights'].includes(attraction?.id)&&region?.note&&/^[1-7]$/.test(e.key)&&!e.repeat){
    localSound(region.note(Number(e.key)-1,t));return;
  }
@@ -923,15 +975,19 @@ r.setAnimationLoop(()=>{
    story.frame(travelText||bookPage||atlas.open?0:dt);
    sound.listen(immersive()||eye,'journey');r.render(scene,eye);return;
  }
- t+=dt;night=damp(night,Number(dark),2.7,dt);
+ const rate=tour&&(tour.held||travelText||bookPage||atlas.open)?0:dt;
+ t+=rate;night=damp(night,Number(dark),2.7,dt);
  if(t>notice&&!busy)idle();
  if(xr()){gestures(dt);r.xr.getCamera().getWorldPosition(target)}
  else eye.getWorldPosition(target);
- pair.tick(t,dt,target,night,ride?selected:-1,!!tour);
- if(tour){if(tour(t-fly,current()))center()}
+ pair.tick(t,rate,target,night,ride?selected:-1,tour);
+ if(tour){
+   if(tour.advance(rate))center();
+   else renderRide();
+ }
  if(!xr()){camera(dt,pair.flight(t,selected));eye.getWorldPosition(target)}
  for(const g of guests){
-   g.update(t,dt,target,night);
+   g.update(t,rate,target,night);
    if((walk||xr())&&!busy&&!ride){
      const d=Math.hypot(g.f.pivot.position.x-target.x,g.f.pivot.position.z-target.z);
      if(guest===g&&d>6.1&&t-g.f.flight>2.75){guest=null;labels();idle()}

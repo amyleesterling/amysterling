@@ -38,6 +38,12 @@ export function soar(friend,light){
    return age>=duration;
  }
  ride.duration=duration;ride.distance=0;
+ // The outbound and returning lanes pass both small pastures.
+ // Show each once, at a bend where the island faces both camera sizes.
+ ride.stops=[['mill',11.1],['springs',29],['carousel',40.6],['rose',59.1],
+   ['kites',77.5],['petal',93.8],['berry',114.27]].map(([id,at])=>({
+   site:islesSites.find(site=>site.id===id),at
+ }));
  ride.follow=(camera,angle,pitch,radius,aim)=>{
    // Swing out for a profile view on the long bends. Leave headroom to
    // look behind, and clear the steepest landing even with a phone camera.

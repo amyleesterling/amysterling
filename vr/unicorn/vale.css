@@ -48,8 +48,8 @@ button.gold,#forward{color:#492434;border:1px solid #fff3b0;background:linear-gr
 #forward .stars{width:23px;height:23px;color:#8e4929}
 #forward svg:last-child{margin-left:3px}
 #skip{font-size:14px;background:#2e184091}
-#progress{height:3px;width:min(55vw,400px);margin:12px auto 16px;border-radius:3px;background:#160d35a6;box-shadow:0 0 0 1px #fff5}
-#progress div{height:100%;background:var(--gold);box-shadow:0 1px 8px #ffd391;transform-origin:left;border-radius:inherit}
+#progress,#ride-progress{height:3px;width:min(55vw,400px);margin:12px auto 16px;border-radius:3px;background:#160d35a6;box-shadow:0 0 0 1px #fff5}
+#progress div,#ride-progress div{height:100%;background:var(--gold);box-shadow:0 1px 8px #ffd391;transform-origin:left;border-radius:inherit}
 .roaming #speaker,.roaming #line{display:none}
 #trail{margin:0 auto 2px}
 #trail-name{display:flex;align-items:center;justify-content:center;gap:12px}
@@ -137,7 +137,7 @@ footer{color:#dfd4f4;font-size:13px;margin-top:14px}
  p{font-size:12px}main{bottom:9px}header{top:7px}header button,header a{min-height:37px;padding:7px 10px}
  #storybook{padding:0}#line{font-size:18px;margin-bottom:9px}
  #journey-actions button,#journey-actions #forward{min-height:39px;padding:7px 14px;font-size:14px}
- #progress{margin:4px auto 9px}#trail{margin-bottom:7px}#hint{font-size:16px}#trail .actions button{min-height:35px}
+ #progress,#ride-progress{margin:4px auto 9px}#trail{margin-bottom:7px}#hint{font-size:16px}#trail .actions button{min-height:35px}
  .guided p,.guided.playing section,.guided.playing #hint,.guided.playing #trail-name{display:none}
 }
 @media(max-width:720px) and (orientation:landscape){header a span,#chapter{display:none}section{top:48px}}
@@ -309,4 +309,24 @@ header:has(:is(#area-map,#garden-flight):not([hidden])) #map{margin-right:0}
 }
 @media(max-width:370px){
   #garden-flight span{display:none}
+}
+
+/* Keep the view clear during a ride, even in an active guided trail. */
+body.riding :is(#trail,main p,#switch,#paint,#reset){display:none}
+body.riding nav{display:flex;flex-wrap:nowrap}
+#view-name{font:normal clamp(22px,1.75vw,32px)/1.2 var(--serif);text-shadow:0 2px 8px #211332,0 1px 4px #211332}
+#ride-progress{position:relative;max-width:310px}
+#ride-progress i{position:absolute;width:7px;height:7px;top:50%;background:#fff5dd;border:1px solid #eaac5e;transform:translate(-50%,-50%) rotate(45deg)}
+@media(max-width:760px){
+ body.riding nav button{padding:8px 12px;font-size:14px}
+}
+@media(max-width:488px){
+ body.riding nav button{padding:8px 6px;font-size:13px;flex:auto}
+}
+@media(max-width:347px){
+ body.riding nav{display:grid;grid-template-columns:repeat(2,minmax(0,128px))}
+}
+@media(max-height:480px){
+ #view-name{font-size:18px}
+ body.riding nav button{font-size:13px;min-height:34px;padding:6px 10px}
 }

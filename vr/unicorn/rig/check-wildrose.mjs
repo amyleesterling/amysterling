@@ -60,6 +60,8 @@ globalThis.document={createElement(tag){
   assert.equal(tag,'canvas');return {getContext:()=>ctx};
 }};
 const {prepareFalls}=await import('../wildrose.js');
+const {trailRide}=await import('../gallop.js');
+const {ways,views}=await import('../scenic-ways.js');
 const V=(...p)=>new T.Vector3(...p);
 const terrain=()=>({scene:new T.Group().add(new T.Mesh(new T.SphereGeometry(1,15,8),
   new T.MeshStandardMaterial({map:new T.Texture()})))});
@@ -85,6 +87,39 @@ function check(low){
   }
   for(const [x,z] of [[2.68,-7.09],[-1.48,-3.61],...sites.filter(q=>q.id!=='rapids').map(q=>q.entry)]){
     assert(error(find('Woodland trails'),x,z)<.106,'floor mismatch at '+[x,z]);
+  }
+  // Check against the actual transformed extents of the cliff pieces.
+  // Decorative stones must leave room for a mounted unicorn and camera.
+  const pos=V(),size=V(),rotation=new T.Quaternion(),box=new T.Box3(),stone=new T.Matrix4(),supports=[];
+  region.tick(.2,V(-13,8,-64),null,0);
+  for(const id of ['Spring cliffs','Grotto vault','Mossy steps']){
+    const obj=find(id);
+    for(let j=0;j<obj.count;j++){
+      obj.getMatrixAt(j,stone);stone.decompose(pos,rotation,size);
+      box.min.set(-1,-1,-1);box.max.set(1,1,1);box.applyMatrix4(stone);
+      supports.push(box.clone());
+      for(let x=-27;x<=-3;x+=.5){
+        const y=floor(x,-64);
+        if(box.max.y<y+.3||box.min.y>y+3.7)continue;
+        assert(x<box.min.x-.88||x>box.max.x+.88||box.max.z< -65||box.min.z> -63,
+          id+' crowds the passage at '+[x,-64]+' from '+pos.toArray());
+      }
+    }
+  }
+  const f={pivot:new T.Group(),id:'briar',yaw:.89,pony:{height:2.42,update(){}}};
+  f.pivot.position.set(-1.48,0,-3.61);
+  const mounted=trailRide(f,0,{...region,height:ground,ridePoints:ways.grove,rideViews:views.grove});
+  const eye=new T.PerspectiveCamera(),aim=V(),test=V();
+  for(let t=48;t<61;t+=.075){
+    mounted(t);
+    aim.copy(f.pivot.position);aim.y+=.64*f.pony.height;
+    mounted.follow(eye,f.yaw+.08,.13,low?6.81:5.65,aim);
+    for(let k=0;k<=16;k++){
+      test.lerpVectors(eye.position,aim,k/16);
+      for(const piece of supports){
+        if(piece.distanceToPoint(test)<.297)throw Error('blocked riding view at '+t+' from '+test.toArray()+' with '+piece.getCenter(pos).toArray());
+      }
+    }
   }
   let gap=0;
   for(const [i,q] of spans.entries()){

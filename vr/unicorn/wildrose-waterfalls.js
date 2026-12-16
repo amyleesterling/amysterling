@@ -36,15 +36,21 @@ function cliffs(parent,{rocks,low}){
     const pieces=Math.max(4,Math.floor(w*1.24));
     for(let j=0;j<pieces;j++){
       const u=(j+.5)/pieces-.5,r=rand(.74,1.17),k=w/pieces;
-      const point=local(f,w*u,grotto?h-2.11:h*.38,-1.81+rand(-.37,.28));
-      stone(point.x,point.y,point.z,k*1.43,grotto?2.06:h*.58+r,2.021,a+rand(-.21,.21),0x96c7b4,j%3);
+      const sideFall=i===3||i===4;
+      const point=local(f,w*u,grotto?h-2.11:h*.38,(sideFall?-.69:-1.81)+rand(-.37,.28));
+      stone(point.x,point.y,point.z,k*1.43,grotto?2.06:h*.58+r,sideFall?1.05:2.021,a+rand(-.21,.21),0x96c7b4,j%3);
     }
     for(const sign of [-1,1]){
       for(let j=0;j<(grotto?6:3);j++){
         const scale=j===0?1.23:rand(.43,1.16);
         const width=grotto?2.667:min(2.24,w*.44);
-        const c=local(f,sign*(w*.49+width*.681),h*.247+.26,j*.51-1.44);
-        stone(c.x,c.y,c.z,width*scale,h*.71*scale,width*1.18,a+rand(-.47,.47),0xb8c4a9);
+        // Keep the lumpy backs of the stone columns out of the passage.
+        // The real rock extends well beyond the rounded pool footprint.
+        const support=grotto||i===3||i===4;
+        const c=local(f,sign*(w*.49+width*.681),h*.247+.26,j*.51-(support?.17:1.44));
+        const angle=rand(-.47,.47);
+        stone(c.x,c.y,c.z,width*scale,h*.71*scale,support?width*.47:width*1.18,
+          a+angle*(support?.26:1),0xb8c4a9);
       }
     }
     if(i===6||i===7)continue;
@@ -55,13 +61,13 @@ function cliffs(parent,{rocks,low}){
     }
   }
   for(const k of [-1,0,1]){
-    stone(spring+6.13*k,9.249,-71.204,4.872,5.293,3.919,k*.12,0x6d8a89,0);
-    stone(spring+k*6.01,14.43,-65.71,6.238,4.317,4.881,k*.097,0x83a89c,1);
+    stone(spring+6.13*k,9.254,-73.61,4.872,6.914,3.517,k*.12,0x6d8a89,0);
+    stone(spring+k*6.01,17.43,-65.71,6.238,4.317,4.881,k*.097,0x83a89c,1);
     stone(spring+k*5.88,15.88,-64.11,5.417,3.607,3.371,k*.17,0x819e95);
   }
   for(let i=0;i<15;i++){
     const x=spring+rand(-7.81,7.81),z=rand(-67.56,-60.47);
-    stone(x,12.12,z,rand(.41,1.21),rand(1.13,2.91),rand(.51,.91),rand(0,PI),0x6b9283,0);
+    stone(x,15.71,z,rand(.41,1.21),rand(1.13,2.91),rand(.51,.91),rand(0,PI),0x6b9283,0);
   }
   stone(-53,5.54,-29.81,8.16,6.64,4.82,0,0xacc9bc);
   // Source spring supporting the millrace. The final sluice board sits
