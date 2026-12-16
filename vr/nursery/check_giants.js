@@ -1,7 +1,7 @@
 // Measure the skinned, in-scene animals from the Jeep. The rest mesh
 // alone won't catch a moving head crossing a phone's screen edge.
 import {Vector3,PerspectiveCamera} from 'three';
-import {build,stops} from './families.js?v=tidal1';
+import {build,stops} from './families.js?v=deep1';
 import {seatHeight,seatYaw,lookHeight,roadLens} from './seating.js?v=tidal1';
 import {roadZ,eyeLine,jeepRange} from './route.js?v=tidal1';
 import {largeGlade} from './clearing.js?v=tidal1';

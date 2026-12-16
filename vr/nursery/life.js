@@ -46,7 +46,7 @@ export function familyLife(scene,i){
  const perchGame=i===8?perch(cast[0],insect):null;
  if(insect&&i===16)insectTarget.scale.setScalar(.44);
  const axis=new T.Vector3(),q=new T.Quaternion(),basis=new T.Quaternion(),point=new T.Vector3();
- const saved=[],voices=[];
+ const saved=[],voices=scene.voices??[],replyToVisitor=scene.chirp;
  const calls=i===7?bugle(cast):null;
  let start,called=-Infinity,previous=-Infinity;
  scene.lead=cast[1];scene.hint=cues[i];scene.voices=voices;
@@ -54,7 +54,7 @@ export function familyLife(scene,i){
    const original=scene[method];
    scene[method]=t=>{ford?.leave();start=t;called=previous=-Infinity;original.call(scene,t)};
  }
- scene.chirp=t=>{if(t-called>1.6)called=t};
+ scene.chirp=t=>{if(t-called>1.6){called=t;replyToVisitor?.(t)}};
  const players=cast.map((actor,j)=>{
    const kid=actor.userData.young??(j>0&&j!==4);
    const display=i===13?clawDisplay(actor,cast[kid?0:1],kid):null;
@@ -219,7 +219,7 @@ export function familyLife(scene,i){
      turn('Tail',0,tail*.65,0);
      turn('TailTip',0,tail*.55,0);
      const when=chirping?called+delay+.47:t-cycle+note;
-     if(i!==7&&previous<when&&when<=t&&t-when<.55&&(!chirping||j<4)){
+     if(i!==7&&i!==3&&previous<when&&when<=t&&t-when<.55&&(!chirping||j<4)){
        const pos=(bones.Skull?.bone??actor).getWorldPosition(new T.Vector3());
        voices.push({pos,pitch:kid?1.74+.17*(j%3):.91});
      }
@@ -243,6 +243,8 @@ export function familyLife(scene,i){
      players[j](t,age,eye);
      if(!j&&perchGame&&!ford.active)perchGame.land(t,age);
    }
+   // A visitor's chirp can turn the neck again after the scripted pose.
+   if(i===3)for(const voice of voices)voice.key.getWorldPosition(voice.pos);
    scene.effect?.(age,voices,ford?.active);
    previous=t;
  };

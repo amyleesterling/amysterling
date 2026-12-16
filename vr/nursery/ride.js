@@ -1,10 +1,10 @@
-import {outings,isOuting,enabled,excursion} from './outings.js?v=meadow1';
-import {fieldNote} from './fieldnotes.js?v=meadow1';
+import {outings,isOuting,enabled,excursion} from './outings.js?v=deep1';
+import {fieldNote} from './fieldnotes.js?v=deep1';
 import {address,href,requestedId,slug} from './links.js?v=meadow1';
 import {steer} from './road.js?v=tidal1';
-import {wayside} from './wayside.js?v=tidal1';
-import {habitat} from './reserve.js?v=tidal1';
-import {atlas} from './atlas.js?v=hatch2';
+import {wayside} from './wayside.js?v=deep1';
+import {habitat} from './reserve.js?v=deep1';
+import {atlas} from './atlas.js?v=deep1';
 import {cabinOffset,lookHeight,seatHeight,seatYaw,fieldOfView,roadLens} from './seating.js?v=tidal1';
 import {standalone} from './quality.js?v=zoo1';
 import {fieldGuide} from './fieldguide.js?v=meadow1';
@@ -14,14 +14,14 @@ import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=meadow1';
 import {valley,bank} from './valley.js?v=tidal1';
-import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=tidal1';
-import {chapters} from './tide.js?v=tidal1';
-import {soundscape} from './sound.js?v=meadow1';
+import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=deep1';
+import {chapters} from './tide.js?v=deep1';
+import {soundscape} from './sound.js?v=deep1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops,load} from './families.js?v=tidal1';
-import {cockpit} from './cockpit.js?v=meadow1';
+import {build,stops,load} from './families.js?v=deep1';
+import {cockpit} from './cockpit.js?v=deep1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
@@ -440,7 +440,7 @@ window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());
 let soundChosen=false;
 function firstSound(e){
- if(!soundChosen&&!e.target.closest?.('#sound,a')&&e.isTrusted)actions.sound();
+ if(!soundChosen&&!e.target.closest?.('#sound')&&e.isTrusted)actions.sound();
 }
 for(const event of ['click','pointerup','keydown'])window.addEventListener(event,firstSound,true);
 // A side trip temporarily borrows the Jeep, camera and XR dashboard.
@@ -509,24 +509,26 @@ function seek(fn){
 }
 function hold(){
  if(!outing||busy||fade)return;
- if(outing.over)return backToRoad(route[0],true);
+ if(outing.over)return outing.key==='finale'?backToRoad(route[0],true):seek(()=>outing.restart());
  outing.pause();sync();
 }
 function syncVisit(){
  const {name,data,over,index,chapterCount,paused,last}=outing;
- const play=over?'Start over':paused?'Play':'Pause';
+ const finale=over&&outing.key==='finale';
+ const play=finale?'Start over':paused?'Play':'Pause';
+ $('#hold').hidden=over&&!finale;
  const next=last?'Replay ↻':'Next →';
  document.body.classList.add('on-tour');
- document.body.classList.toggle('finished',over);
+ document.body.classList.toggle('finished',finale);
  $('small').textContent=name+'    ·    '+(index+1)+' / '+chapterCount;
  $('h1').textContent=data.title;$('#tip').textContent=data.hint;
  $('#hold').textContent=play;$('#hold').disabled=busy;
  $('#next').textContent=next;$('#next').disabled=busy;
  $('#follow').hidden=true;
  const controls=[['guide','Guide'],['sound',$('#sound').getAttribute('aria-pressed')==='true'?'Mute':'Sound'],
-   ['back','Jeep'],['hold',play],['next',last?'Replay':'Next']];
+   ['back','Jeep'],...($('#hold').hidden?[]:[['hold',play]]),['next',last?'Replay':'Next']];
  dash.showMap(-1);
- dash.set(busy?$('aside').textContent:over?'Fin':data.title,busy?[['back','Cancel']]:controls);
+ dash.set(busy?$('aside').textContent:finale?'Fin':data.title,busy?[['back','Cancel']]:controls);
 }
 // Leave the visitor's zoom untouched. Reframe only the scripted camera
 // while a record covers the left (or, in portrait, lower) part of the view.
@@ -563,7 +565,7 @@ function playVisit(dt){
  if(shot.fin)sign.style.opacity=shot.fin;
  veil.position.copy(camera.position);
  dash.tick();
- audio.tick(xr()?renderer.xr.getCamera():camera,5,bank,false,null,shot.voices,outing.paused?0:shot.drive,outing.key);
+ audio.tick(xr()?renderer.xr.getCamera():camera,5,bank,false,null,outing.paused||busy||fade||$('#stops').open?null:shot.voices,outing.paused?0:shot.drive,outing.key);
  renderer.render(outing.scene,camera);
 }
 const menu=$('#expedition');

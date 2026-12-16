@@ -1,14 +1,16 @@
+import {submerged} from './sub-audio.js?v=deep1';
+import {animalAudio} from './animal-audio.js?v=deep1';
 import {reedCalls} from './crestsound.js?v=zoo3';
 import {impacts} from './impacts.js?v=meadow1';
 import {canopyCalls} from './canopy.js';
 import {additions} from './floodplain.js?v=tidal1';
-import {surf} from './surf.js?v=roar1';
+import {surf} from './surf.js?v=deep1';
 import * as T from 'three';
 
 // All sources, including the imagined animal calls, are generated locally.
 export function soundscape(){
- let prev=null,song,foley,crests,rolling,motor,rpm=0;
- let ctx,master,forest,coast,atSea=false,river,canopy,next=0,trill=0,visible=true,enabled=false;
+ let prev=null,song,foley,crests,rolling,motor,animals,rpm=0;
+ let ctx,master,forest,coast,sub,atSea=false,river,canopy,next=0,trill=0,visible=true,enabled=false;
  const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
  function source(x,y,z,reach,pan='HRTF'){
    const p=ctx.createPanner();
@@ -54,6 +56,7 @@ export function soundscape(){
    motor=ctx.createOscillator();motor.type='triangle';motor.frequency.value=45;
    const idle=ctx.createGain();idle.gain.value=.056;
    motor.connect(idle).connect(rolling);motor.start();
+   animals=animalAudio(ctx,master);
    song=canopyCalls(ctx,source);
    crests=reedCalls(ctx,forest,source);
    foley=impacts(ctx);
@@ -153,18 +156,23 @@ export function soundscape(){
          bird.onended=()=>p.disconnect();
        }
      }
-     crests.background(index,beach);
-     if(voices)for(const voice of voices)call(z,index,voice);
+     const dive=outing==='submarine';
+     if(dive&&!sub)sub=submerged(ctx,master,bed);
+     sub?.(dive,position.y);
+     const away=dive||!!beach;
+     crests.background(index,away);
+     animals(index===3||outing==='finale',voices);
+     if(voices)for(const voice of voices)if(!voice.clip)call(z,index,voice);
      prev=cycle;
      coast(beach);
-     if(atSea!==!!beach){
-       atSea=!!beach;forest.gain.setTargetAtTime(atSea?0:1,ctx.currentTime,.08);
+     if(atSea!==away){
+       atSea=away;forest.gain.setTargetAtTime(atSea?0:1,ctx.currentTime,.08);
      }
-     if(beach)return;
+     if(away)return;
      song(position);
      river.setPosition(bank(z)+1,.1,z-1.7);canopy.setPosition(-3.8,4,z+1);
      if(ctx.currentTime>=trill){chorus(z);trill=ctx.currentTime+2.4+Math.random()*3.73}
-     if(!outing&&index!==7&&ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
+     if(!outing&&index!==7&&index!==3&&ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
    }
  };
 }

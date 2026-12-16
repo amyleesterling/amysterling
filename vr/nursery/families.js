@@ -3,7 +3,7 @@ import {landing} from './landing.js?v=tidal1';
 import {standalone,modelPath} from './quality.js?v=zoo1';
 import {wetEyes} from './eyes.js?v=zoo1';
 import {footwork} from './footwork.js?v=roar1';
-import {familyLife} from './life.js?v=tidal1';
+import {familyLife} from './life.js?v=deep1';
 import {roadZ,bearing} from './route.js?v=tidal1';
 import {stops} from './directory.js?v=tidal1';
 export {stops};
@@ -14,7 +14,7 @@ import {gaitFor} from './legs.js?v=cobalt1';
 import {encounter,strides} from './arrival.js?v=tidal1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=tidal1';
+import {royal} from './royal.js?v=deep1';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();

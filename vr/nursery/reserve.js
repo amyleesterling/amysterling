@@ -36,7 +36,7 @@ export const sideTrips=[
  {key:'garden',name:'Cretaceous Garden',terrain:'Botanical walk',special:'garden',color:'#bd4963',sign:[349,334],
   note:'Walk among tree ferns, cycads and conifers. Follow the dragonflies to a pond of water lilies.'},
  {key:'submarine',name:'Submarine',terrain:'Open ocean',special:'submarine',color:'#194281',sign:[160,928],
-  note:'Dive below the river mouth to meet two giant marine reptiles and their young.'}
+  note:'Follow the long neck of Elasmosaurus. Then dive deeper to see Mosasaurus and its sweeping tail. Both were marine reptiles.'}
 ];
 export const lengths=[37.5,35,26];
 export const titans=['Patagotitan','Argentinosaurus','Dreadnoughtus'];

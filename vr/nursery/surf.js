@@ -42,23 +42,6 @@ export function surf(ctx,master){
    src.stop(t+duration+.01);
    src.onended=()=>{src.disconnect();voice.disconnect();env.disconnect()};
  }
- function rumble(pos,d){
-   const out=at(pos,17);
-   note(out,'noise',0,d,250,610,154,.35);
-   note(out,'noise',.12,d*.79,116,177,80,.46);
-   for(let i=1;i<=6;i++){
-     const k=i*(.986+Math.random()*.028);
-     note(out,i===1?'triangle':'sine',.04,d*.96,50*k,77*k,36*k,.155/i);
-   }
-   note(out,'noise',d*.51,d*.58,1320,860,250,.098);
- }
- function peep(pos){
-   const out=at(pos);
-   for(let i=0;i<2;i++){
-     note(out,'sine',i*.19,.22,640,1060-i*210,480,.049);
-     note(out,'noise',i*.19,.2,1600,2800,930,.073);
-   }
- }
  function impact(pos,wet,level){
    const out=at(pos,16);
    note(out,'sine',0,.47,82,49,31,.15*level,.045);
@@ -69,51 +52,16 @@ export function surf(ctx,master){
      note(out,'noise',.08,1.24,1200,480,200,.28*wet);
    }
  }
- // The call is a local recording of the synthesis in roar.py. Decode it
- // once, independently of the render loop. Seek or fade when replaying.
- let clip,loading,voice;
- const start=33.92;
- function silence(){
-   if(!voice)return;
-   voice.amp.gain.setTargetAtTime(0,ctx.currentTime,.018);
-   voice.src.stop(ctx.currentTime+.11);
-   voice=null;
- }
- function cobalt(point,age){
-   if(!loading){
-     loading=fetch(new URL('assets/cobalt-call.mp3',import.meta.url))
-       .then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b))
-       .then(buffer=>{clip=buffer}).catch(()=>{clip=null});
-   }
-   if(age<0||age>4.2){silence();return}
-   if(voice&&Math.abs(ctx.currentTime-voice.time-age)>.29)silence();
-   if(!voice&&clip&&age<clip.duration-.09){
-     const src=ctx.createBufferSource(),amp=ctx.createGain(),out=at(point,19);
-     src.buffer=clip;amp.gain.value=.82;
-     src.connect(amp).connect(out);
-     voice={src,out,amp,time:ctx.currentTime-age};
-     src.onended=()=>{
-       if(voice?.src===src)voice=null;
-       src.disconnect();amp.disconnect();out.disconnect();
-     };
-     src.start(ctx.currentTime,age);
-   }
-   if(voice)voice.out.setPosition(point.x,point.y,point.z);
- }
  let last=-1,foot=-1,father=-1,active=false;
  return state=>{
    if(active!==!!state){
      active=!!state;bus.gain.setTargetAtTime(active?1:0,ctx.currentTime,.09);
      last=-1;foot=father=-1;
    }
-   if(!state){silence();return}
-   const {time:u,head,body,chick,pepper,wet,phase}=state;
+   if(!state)return;
+   const {time:u,head,body,chick,wet,phase}=state;
    if(u<last||u-last>.6){last=u-.04;foot=father=-1}
    const cross=x=>last<x&&u>=x;
-   cobalt(state.cobaltHead,u-start);
-   if(!clip&&cross(start+.46))rumble(state.cobaltHead,2.74);
-   if(cross(.94)||cross(9.34)||cross(24.04))rumble(head,u<4?2.28:1.81);
-   if(cross(3.4)||cross(10.97)||cross(26.43)||cross(36.3)||cross(44.2)||cross(58.67))peep(chick);
    if(cross(6.85))impact(body,0,1.26);
    if(cross(11.95))note(at(head),'noise',0,1.23,330,720,265,.26);
    const step=Math.floor(phase*2);
@@ -121,9 +69,8 @@ export function surf(ctx,master){
    if(father>=0&&state.cobaltStep>father)impact(state.cobaltPosition,0,1.14);
    father=state.cobaltStep;
    if(cross(19.6)||cross(31.8))impact(body,1,.32);
-   // Shell-bed scuffs and answering peeps replace the forest landing cues.
+   // Shell-bed scuffs replace the forest landing cues.
    if(cross(4.5)||cross(17.4)||cross(31.2))note(at(chick),'noise',0,.31,750,1440,540,.074);
-   if(cross(6.4)||cross(21.4)||cross(35.2)||cross(40.5)||cross(57.4))peep(pepper);
    foot=step;last=u;
  };
 }

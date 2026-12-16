@@ -49,7 +49,7 @@ function promenade(j,h){
  for(const mark of marks[j])mark[2]+=j===1?1.02:j===2?.86:0;
  return steps(marks[j],h,j?.48:.55);
 }
-export function familyWalk(mom,red,dark,dad,speak,sound){
+export function familyWalk(mom,red,dark,dad,sound){
  const pos=V(),dir=V();
  const actors=[mom,red,dark].map((a,j)=>{
    const plant=footwork(a.skin),approach=descent(j,a.skin.scale.y),stroll=promenade(j,a.skin.scale.y);
@@ -72,7 +72,7 @@ export function familyWalk(mom,red,dark,dad,speak,sound){
    };
  });
  return (trail,t,age)=>{
-   dad.root.visible=false;speak(0);
+   dad.root.visible=false;
    for(const draw of actors)draw(trail,t,age);
    sound.time=61+age;sound.wet=0;
    mom.gaze[2].getWorldPosition(sound.head);mom.root.getWorldPosition(sound.body);

@@ -95,7 +95,7 @@ export function beachPlay(root,red,dark,dad,sound,roar){
    dad.pose(t,-.39*(1-2*turn),.14+.06*sin(t*.93),.074*sin(t),at.phase,at.motion);
    // Brace on the last stride, inhale, then answer the little ones in
    // two voiced pulses. The head settles before the first nose rub.
-   const breath=pulse(u,33.37,34.22,34.3,34.77);
+   const breath=pulse(u,33.92,34.22,34.3,34.77);
    const swell=pulse(u,34.26,34.82,36.31,37.14);
    const turnToUs=pulse(u,33.12,34.77,36.27,37.18);
    const call=pulse(u,34.34,34.85,35.25,35.76)

@@ -1,7 +1,7 @@
 // Follow both real coastal rigs through entire landings, feeding dips,
 // open-water turns and submerged strokes. Run from the ride console.
 import {Vector3} from 'three';
-import {build} from './families.js?v=tidal1';
+import {build} from './families.js?v=deep1';
 import {line} from './basin.js?v=tidal1';
 import {floor} from './riverbed.js?v=tidal1';
 

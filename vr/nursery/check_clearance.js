@@ -5,9 +5,9 @@
 import {Box3,Group,Vector3,Matrix4} from 'three';
 import {route,slot,roadZ,eyeLine,together} from './route.js?v=tidal1';
 import {steer} from './road.js?v=tidal1';
-import {build,stops} from './families.js?v=tidal1';
+import {build,stops} from './families.js?v=deep1';
 import {createJeep} from './jeep.js?v=forest1';
-import {trailSeat,trailSeconds} from './promenade.js?v=tidal1';
+import {trailSeat,trailSeconds} from './promenade.js?v=deep1';
 import {cabinOffset} from './seating.js?v=tidal1';
 
 const car=createJeep(new Group()),rig=new Group();

@@ -1,6 +1,6 @@
 // Run from the console at /vr/nursery/. Verify the actual animated heads
 // through a narrow mobile frustum and check that replay restores the family.
-import {build,stops} from './families.js?v=tidal1';
+import {build,stops} from './families.js?v=deep1';
 import {route} from './route.js?v=tidal1';
 import {record} from './records.js?v=tidal1';
 import {PerspectiveCamera,Vector3} from 'three';

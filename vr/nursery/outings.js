@@ -1,6 +1,8 @@
 // Each side trip owns its landscape and clock. The visitor retains their
 // return stop and their chosen sound, map and field guide settings.
 export const outings={
+ submarine:{name:'Submarine',button:'Submarine',home:18,area:'submarine',
+   open:()=>import('./submarine.js?v=deep1')},
  finale:{name:'Giants’ Meadow',button:'Finale',home:17,area:'meadow',
    open:()=>import('./finale.js?v=meadow1')}
 };

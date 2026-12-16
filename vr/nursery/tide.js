@@ -13,7 +13,7 @@ const path=new T.CatmullRomCurve3([
 const pulse=(u,a,b,c,d)=>smooth(u,a,b)-smooth(u,c,d);
 const {sin,atan2}=Math;
 export const chapters={call:0,rest:4.5,swim:19,visit:31.8};
-export function tide(mom,speak){
+export function tide(mom){
  const {root,skin,shade,tail,tip}=mom;
  const skull=skin.getObjectByName('Skull');
  const sound={head:V(),body:V(),chick:V(),pepper:V(),time:0};
@@ -67,7 +67,6 @@ export function tide(mom,speak){
    tail.rotation.y+=.24*swim*sin(phase*2*Math.PI);
    tip.rotation.y+=.33*swim*sin(phase*2*Math.PI-1.24);
    shade.visible=bed<.12;shade.material.opacity=.57+rest*.28;
-   speak(call);
    sound.time=clock;sound.wet=wet;sound.phase=phase;
    skull.getWorldPosition(sound.head);root.getWorldPosition(sound.body);
    return {pos,dir,wet,swim,rest};

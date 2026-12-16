@@ -17,8 +17,20 @@ const giants=[
   'The large skeleton included both a thigh bone and an upper arm bone. Growth marks suggest it was still growing.',
   '10.1038/srep06196']
 ];
-const pages=new Map(giants.map(([id,title,age,period,length,site,diet,movement,fossil,doi])=>[id,{
- id,title,age,period,length,site,diet,movement,fossil,measure:'Model length',place:'Argentina',
+const swimmers=[
+ ['elasmo','Elasmosaurus',81,'Late Cretaceous','11.1 m (36 ft)','Kansas, USA · Pierre Shale',
+  'It likely caught fish and squid-like animals with its slender teeth.',
+  'This marine reptile swam with four flippers. It had to surface for air.',
+  'Its neck had 72 small bones. A swimming simulation suggests the front pair of flippers did most of the work.',
+  '10.1371/journal.pcbi.1004605','North America'],
+ ['mosa','Mosasaurus',68,'Late Cretaceous','14.1 m (46 ft)','Limburg, Netherlands · Maastricht Formation',
+  'A marine lizard with large teeth for catching other sea animals.',
+  'Its tail swept sideways. Its paddles helped it steer.',
+  'A fossil of a related mosasaur has the outline of a two-lobed tail. It inspired the tail you see here.',
+  '10.1038/ncomms3423','Europe']
+];
+const pages=new Map([...giants,...swimmers].map(([id,title,age,period,length,site,diet,movement,fossil,doi,place='Argentina'])=>[id,{
+ id,title,age,period,length,site,diet,movement,fossil,measure:'Model length',place,
  date:'About '+age+' million years ago',link:'https://doi.org/'+doi,
  scan:'assets/brand/'+id+'-scan.webp'
 }]));

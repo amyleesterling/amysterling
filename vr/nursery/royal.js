@@ -1,11 +1,12 @@
+import {rexChorus} from './chorus.js?v=deep1';
 import {siblings} from './siblings.js?v=tidal1';
-import {familyWalk} from './promenade.js?v=tidal1';
+import {familyWalk} from './promenade.js?v=deep1';
 import {dragonfly} from './darner.js';
 import {invitation} from './invitation.js?v=tidal1';
 import {plumage} from './plumage.js?v=zoo1';
-import {beachPlay,watch} from './family_beach.js?v=tidal1';
+import {beachPlay,watch} from './family_beach.js?v=deep1';
 import {leap} from './leap.js?v=giants1';
-import {tide} from './tide.js?v=tidal1';
+import {tide} from './tide.js?v=deep1';
 import {mouth} from './mouth.js?v=zoo1';
 import * as T from 'three';
 import {group,V,shadow,smooth,mix,meshes} from '../cretaceous/field.js';
@@ -95,7 +96,7 @@ export async function royal(root,load){
  const mom=actor(root,amber,'Amber',4.05,.65);
  const speak=mouth(mom.skin,lining,relief),invite=invitation(mom);
  const roar=mouth(dad.skin,lining,relief);roar(0);
- const scene=tide(mom,speak);
+ const scene=tide(mom);
  // Project the two pads separately. A single shadow under the pelvis
  // cannot show which foot is carrying her weight during a turn.
  const pads=['HindLToes','HindRToes'].map(name=>({
@@ -105,12 +106,14 @@ export async function royal(root,load){
  const dark=actor(root,pepper,'Pepper',1.06,.51);
  const [logY,rockY,log,stone]=playground(root,rocks,wood,red,dark);
  const shorePlay=beachPlay(root,red,dark,dad,scene.sound,roar);
- const walk=familyWalk(mom,red,dark,dad,speak,scene.sound);
+ const walk=familyWalk(mom,red,dark,dad,scene.sound);
  const viewer=V();
  const fly=dragonfly(root);
 
  const nursery=group(root);nursery.name='Forest nest';
- const hatch=hatchery(nursery,eggs.scene,actor(nursery,honey,'Honey',1.48,.47));
+ const little=actor(nursery,honey,'Honey',1.48,.47);
+ const hatch=hatchery(nursery,eggs.scene,little);
+ const calls=rexChorus(mom,red,dark,little,dad,speak);
  const beach=shoreline(root,rocks,wood);
  const home=V(10.8*Math.sin(.64),0,-78-10.8*Math.cos(.64));
  let promenade=null,start=0,onBeach=false,leaving=false;
@@ -161,7 +164,7 @@ export async function royal(root,load){
    });
    used.forEach(item=>item.dispose());
  }
- return {root,coast,prepareCoast:beach.prepare,dispose,excursion(mode,t){promenade=mode;start=t},get leaving(){return leaving},sound:scene.sound,settle(t){if(t===undefined)coast(false);start=t??Infinity},arrive(t){promenade=null;start=t;leaving=false},tick(t,dt,sinceCrack,eye){
+ return {root,coast,voices:calls.voices,chirp:calls.chirp,prepareCoast:beach.prepare,dispose,excursion(mode,t){calls.reset();promenade=mode;start=t},get leaving(){return leaving},sound:scene.sound,settle(t){calls.reset();if(t===undefined)coast(false);start=t??Infinity},arrive(t){calls.reset();promenade=null;start=t;leaving=false},tick(t,dt,sinceCrack,eye){
    const age=Math.max(0,t-start);
    leaving=!onBeach&&age>5.15;
    if(!onBeach&&age>2.5)beach.prepare();
@@ -171,7 +174,6 @@ export async function royal(root,load){
    else if(onBeach)wake=scene.animate(t,age);
    else{
      scene.reset();
-     speak(.72*(smooth(age,3.8,4.4)-smooth(age,4.7,5.53)));
      invite(t,age);
    }
    if(!promenade)watch(mom,viewer,t,age,onBeach,wake?.rest);
@@ -187,7 +189,9 @@ export async function royal(root,load){
    if(onBeach)fly(t,null);
    else forestPlay(t,age);
    // Honey stretches above the rim to watch. Preserve the original Hatch replay.
-   if(!onBeach)hatch(t,Number.isFinite(sinceCrack)?sinceCrack:age-.7);
+   const crack=Number.isFinite(sinceCrack)?sinceCrack:age-.7;
+   if(!onBeach)hatch(t,crack);
+   calls.tick(t,age,onBeach,!!promenade,crack);
    if(onBeach){
      red.root.getWorldPosition(scene.sound.chick);
      dark.root.getWorldPosition(scene.sound.pepper);
