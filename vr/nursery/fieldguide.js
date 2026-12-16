@@ -1,3 +1,4 @@
+import {locality} from './habitats.js?v=atlas1';
 import {record} from './records.js?v=ruler1';
 import {slot} from './route.js?v=atlas1';
 
@@ -16,6 +17,8 @@ export function fieldGuide(link,current){
    text('h2',title);text('strong',period);text('time',date);
    text('figcaption',data.length?'≈ '+data.length:'Length uncertain');
    card.querySelector('figure').setAttribute('aria-label',data.length?'Estimated body length '+data.length:'Body length uncertain');
+   const site=locality(id);
+   text('.find',site.place+' · '+site.formation);
    text('.diet',diet);text('.movement',movement);text('.fossil',fossil);
    card.querySelector('a').href='guide.html?stop='+(slot(id)+1);
    card.querySelector('.scan').style.backgroundPosition=(id%3)*50+'% '+Math.floor(id/3)*20+'%';

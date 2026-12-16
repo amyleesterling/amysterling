@@ -1,5 +1,5 @@
 import {drink} from './marsh.js?v=atlas1';
-import {investigate} from './lagoon.js?v=atlas1';
+import {investigate} from './lagoon.js?v=zoo1';
 import {glance} from './browsing.js?v=atlas1';
 import {curiosity} from './peek.js?v=atlas1';
 import {swing} from './timber.js?v=scale1';

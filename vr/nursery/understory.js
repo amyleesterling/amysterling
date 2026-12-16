@@ -1,6 +1,6 @@
 import {waterClear} from './basin.js?v=atlas1';
-import {standalone} from './quality.js?v=atlas1';
-import {largeGlade} from './clearing.js?v=atlas1';
+import {standalone} from './quality.js?v=zoo1';
+import {largeGlade} from './clearing.js?v=zoo1';
 import * as T from 'three';
 import {texture,rand,batch,C,TAU,V,Garden} from '../cretaceous/field.js';
 const {sin,cos,PI}=Math;
@@ -95,7 +95,7 @@ export function understory(time,floor,bank){
      const x=2.46+(j*7.41)%11,z=z0-16-7*(.5+.5*cos(2.43*j));
      beds.push([x,0,z,1.1+.84*cos(j*3.4),j,'#8daf62']);
    }
-   batch(near,geo,mat,beds.filter(([x,,z,h],k)=>(!standalone||k%3!==0)&&(h<.34&&!waterClear(x,z)||!largeGlade(x,z,h*.55))));
+   batch(near,geo,mat,beds.filter(([x,,z,h],k)=>(!standalone||k%3!==0)&&(h<.41&&!waterClear(x,z)||!largeGlade(x,z,h*.55))));
    // Scattered dry magnoliid leaves and twigs near the animals' feet.
    for(let j=0;j<86;j++){
      const [x,z]=local(rand(-width-1,width+1),rand(-2.9,3.1));

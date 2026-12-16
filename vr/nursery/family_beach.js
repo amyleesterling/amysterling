@@ -2,7 +2,7 @@ import * as T from 'three';
 import {V,smooth,mix,shadow} from '../cretaceous/field.js';
 import {footwork} from './footwork.js?v=roar1';
 import {steps} from './steps.js?v=atlas1';
-import {shellBank} from './shells.js?v=atlas1';
+import {shellBank} from './shells.js?v=zoo1';
 
 const {sin,cos,PI}=Math;
 const pulse=(u,a,b,c,d)=>smooth(u,a,b)-smooth(u,c,d);

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {water,metres} from './currents.js?v=atlas1';
+import {water,metres} from './currents.js?v=zoo1';
 import {line} from './basin.js?v=atlas1';
 import {MathUtils} from 'three';
 import {steps} from './steps.js?v=atlas1';

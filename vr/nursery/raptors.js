@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {group,shadow} from '../cretaceous/field.js';
-import {plumage} from './plumage.js?v=atlas1';
+import {plumage} from './plumage.js?v=zoo1';
 import {footwork} from './footwork.js?v=roar1';
 import {steps} from './steps.js?v=atlas1';
 import {remember} from './riverside.js?v=atlas1';

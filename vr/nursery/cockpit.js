@@ -1,6 +1,6 @@
-import {drawPark,mapPick} from './reserve.js?v=atlas1';
+import {drawPark,mapPick,artwork} from './reserve.js?v=zoo1';
 import * as T from 'three';
-import {drawRecord} from './fieldguide.js?v=atlas1';
+import {drawRecord} from './fieldguide.js?v=zoo1';
 
 // Coordinates shared by the printed labels, the raycaster and the dwell bar.
 // At 1.5 m each action is at least 23 x 17 cm. Even while loading the
@@ -27,7 +27,8 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
  bar.renderOrder=1012;bar.visible=false;stand.add(bar);bar.rotation.x=-tilt;
  const card=display(1100,1060,1.04);
  card.plane.position.set(-.36,.107,-1.49);card.plane.rotation.y=.21;
- const atlas=new Image(),parkImage=new Image();
+ const atlas=new Image();
+ let parkImage;
  let plan=null,station=-1,origin=-1;
  function repaint(){
    if(!plan||station<0)return;
@@ -36,11 +37,10 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
  }
  function showMap(index,here){
    if(index>=0&&!plan){
-     plan=display(1600,800,1.75);
-     plan.plane.position.set(0,.012,-1.64);
+     plan=display(1650,1100,1.56);
+     plan.plane.position.set(0,.11,-1.64);
      plan.plane.name='Jeep route';
-     parkImage.onload=repaint;
-     parkImage.src='assets/park.webp';
+     parkImage=artwork(repaint);
    }
    if(!plan)return;
    station=index;origin=here;
@@ -187,7 +187,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
    if(station>=0){
      const hit=ray.intersectObject(plan.plane,false)[0];
      if(!hit)return {};
-     const index=mapPick(1000*hit.uv.x,500*(1-hit.uv.y));
+     const index=mapPick(1500*hit.uv.x,1000*(1-hit.uv.y));
      return {key:index!=null?'station'+index:null,distance:hit.distance};
    }
    if(info){

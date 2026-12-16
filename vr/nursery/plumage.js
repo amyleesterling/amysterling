@@ -1,4 +1,4 @@
-import {standalone} from './quality.js?v=atlas1';
+import {standalone} from './quality.js?v=zoo1';
 import * as T from 'three';
 
 // Each patch samples the skin beneath it and shares its four bone weights.

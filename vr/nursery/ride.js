@@ -1,25 +1,26 @@
+import {neighbors} from './neighbors.js?v=zoo1';
 import {steer} from './road.js?v=atlas1';
-import {wayside} from './wayside.js?v=atlas1';
-import {locality} from './habitats.js?v=atlas1';
-import {atlas} from './atlas.js?v=atlas1';
-import {sailing,cruise,crossingTime} from './passage.js?v=atlas1';
-import {lookHeight,seatHeight,seatYaw,fieldOfView} from './seating.js?v=atlas1';
-import {standalone} from './quality.js?v=atlas1';
-import {fieldGuide} from './fieldguide.js?v=atlas1';
+import {wayside} from './wayside.js?v=zoo1';
+import {habitat} from './reserve.js?v=zoo1';
+import {atlas} from './atlas.js?v=zoo1';
+import {sailing,cruise,crossingTime} from './passage.js?v=zoo1';
+import {lookHeight,seatHeight,seatYaw,fieldOfView} from './seating.js?v=zoo1';
+import {standalone} from './quality.js?v=zoo1';
+import {fieldGuide} from './fieldguide.js?v=zoo1';
 import {record} from './records.js?v=ruler1';
 import {route,slot,roadZ,inletZ,seaward} from './route.js?v=atlas1';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=door1';
-import {valley,bank} from './valley.js?v=atlas1';
+import {valley,bank} from './valley.js?v=zoo1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=atlas1';
 import {chapters} from './tide.js?v=atlas1';
 import {soundscape} from './sound.js?v=atlas1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=forest1';
-import {build,stops,load} from './families.js?v=atlas1';
-import {cockpit} from './cockpit.js?v=atlas1';
+import {build,stops,load} from './families.js?v=zoo1';
+import {cockpit} from './cockpit.js?v=zoo1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
@@ -71,6 +72,7 @@ let invited=false,routePage=-1;
 const number=id=>String(slot(id)+1).padStart(2,'0');
 function get(k){
  return cache[k]??=build(k).then(obj=>{
+   obj.neighbors=neighbors(scene,load,k);
    loaded[k]=obj;obj.root.visible=false;scene.add(obj.root);obj.root.updateMatrixWorld(true);return obj;
  }).catch(e=>{cache[k]=null;throw e});
 }
@@ -79,7 +81,7 @@ function sync(){
  $('header a').href='guide.html?stop='+(slot(i)+1);
  $('#explore').disabled=$('#choose').disabled=busy;
  const title=(slot(i)+1)+' / '+stops.length+'   ·   '+spec().title;
- $('small').textContent='Stop '+String(slot(i)+1).padStart(2,'0')+' / '+stops.length+'   ·   '+spec().place;
+ $('small').textContent='Stop '+String(slot(i)+1).padStart(2,'0')+' / '+stops.length+'   ·   '+habitat(i).name;
  $('h1').textContent=$('h3').textContent=spec().title;
  $('#fact').textContent=spec().fact;
  const tips={
@@ -122,11 +124,11 @@ function sync(){
  if(trip){
    $('#next').textContent=trip.skipping?'Arriving…':'Skip drive →';
    const shown=trip.approaching?trip.k:i;
-   $('small').textContent='Stop '+number(shown)+' / '+stops.length+'  ·  '+stops[shown].place;
+   $('small').textContent='Stop '+number(shown)+' / '+stops.length+'  ·  '+habitat(shown).name;
    $('h1').textContent=stops[shown].title;
    $('#tip').textContent='Jeep route  ·  Destination '+number(trip.goal)+'  ·  '+stops[trip.goal].title;
    if(trip.atSea){
-     $('small').textContent='Coastal drive  ·  North Africa';
+     $('small').textContent='Reed Lagoon  ·  Coastal drive';
      $('h1').textContent='Spinosaurus';
      $('#tip').textContent='Look for the smaller sail close to shore';
      status();
@@ -136,7 +138,7 @@ function sync(){
  if(!busy&&routePage>=0&&xr()){
    const k=route[routePage];
    dash.showMap(routePage,slot(i));
-   dash.set(number(k)+'  ·  '+stops[k].title+'  ·  '+locality(k).habitat,[
+   dash.set(number(k)+'  ·  '+stops[k].title+'  ·  '+habitat(k).name,[
      ['prevPin','←'],['nextPin','→'],['goPin',k===i?'Here':instant?'Visit':'Drive'],['closeMap','Done']]);
    return;
  }
@@ -287,7 +289,7 @@ function arrive(k){
  // Keep only the current stop in headset memory after each drive.
  loaded.forEach((o,j)=>{
    if(Math.abs(slot(j)-slot(i))<=(standalone||xr()?0:1))return;
-   scene.remove(o.root);
+   scene.remove(o.root);o.neighbors?.dispose();
    if(o.dispose)o.dispose();
    else{
      const used=new Set();
@@ -608,7 +610,10 @@ renderer.setAnimationLoop(()=>{
  veil.position.copy(camera.position);
  markers(t,rig.position.x,rig.position.z);
  weather(t,rig.position.x,rig.position.z,view==='jeep'?null:target,trip?.bay&&trip.bay.root.visible?18:trip?trip.k:i,view==='river'&&!coast);
- loaded.forEach(o=>{if(o.root.visible)o.tick(t,dt,t-crack,rig.position)});
+ loaded.forEach(o=>{
+   if(o.root.visible)o.tick(t,dt,t-crack,rig.position);
+   o.neighbors?.tick(t,rig.position,o.root.visible);
+ });
  if(i===3&&!coast&&!busy&&!invited&&view!=='hatch'&&loaded[3]?.leaving){
    invited=true;sync();
  }
@@ -659,7 +664,7 @@ renderer.setAnimationLoop(()=>{
  renderer.render(scene,camera);
 });
 const openMap=atlas($('#stops'),stops,id=>{if(i!==id)travel(id)},null,()=>!instant);
-$('#choose').onclick=()=>openMap(i,false,$('#explore'));
+$('#choose').onclick=()=>openMap(i,$('#explore'));
 sync();
 const requested=Number(query.get('stop'));
 const first=route[Number.isInteger(requested)&&requested>=1&&requested<=route.length?requested-1:0];
@@ -671,7 +676,7 @@ get(first).then(async o=>{
    await Promise.race([o.prepareCoast(),new Promise(resolve=>setTimeout(resolve,4200))]);
  }
  arrive(first);
- if(query.has('map'))openMap(i,query.get('map')==='fossils',$('#explore'));
+ if(query.has('map'))openMap(i,$('#explore'),query.get('map'));
  if(view==='side')place('side');
  if(first!==3&&view==='river')place('river');
  if(first>=5&&query.get('view')==='baby')place('baby');

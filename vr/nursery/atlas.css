@@ -1,182 +1,121 @@
-/* Both layers share the same time filters and selected family. */
-#stops {
- --ink:#f9f7e4; --gold:#ffdd89; --pool:#0d3936; --edge:#89c6ac40;
- inset:0;padding:0;margin:auto;width:min(96vw,1370px);height:min(93dvh,850px);
- max-width:100vw;max-height:100dvh;background:#0b2b2a;color:var(--ink);overflow:auto;
- box-shadow:0 20px 95px #0008;border:1px solid #a4dfc577;
+#stops{
+ --paper:#fff7df;--pine:#092f2a;--gold:#ffdf90;--line:#f0e4af45;
+ --side:clamp(320px,25vw,390px);--width:min(96vw,calc(140dvh + var(--side)),1910px);
+ inset:0;margin:auto;padding:0;width:var(--width);max-width:100vw;max-height:100dvh;
+ background:#0c332e;color:var(--paper);border:1px solid #fff2cd5c;border-radius:21px;
+ box-shadow:0 20px 95px #0008;overflow:hidden;
 }
-#stops[open]{display:flex;flex-direction:column}
-#stops::backdrop{background:#031514bd;backdrop-filter:blur(6px)}
-#stops button,#stops select{transition:background-color .16s,color .16s,border-color .16s;cursor:pointer}
-#stops button:focus-visible,#stops select:focus-visible{outline:3px solid var(--gold);outline-offset:1px;z-index:10}
-.map-top{display:flex;gap:24px;align-items:center;padding:14px 18px 14px 26px;border-bottom:1px solid var(--edge);background:linear-gradient(100deg,#14423c,#0c322f 66%)}
-.map-brand{flex:auto}
-.map-label,.date-line,.index-head b,.map-source,.route-key{font:bold 11px/1.35 system-ui;letter-spacing:.13em;text-transform:uppercase}
-.map-label{color:var(--gold)}
-#stops h2{font:normal clamp(30px,2.55vw,41px)/1.1 Georgia;margin:2px 0 0;letter-spacing:-.035em}
+#stops[open]{display:grid;grid-template-columns:minmax(0,1fr) var(--side)}
+#stops::backdrop{background:#031514c9;backdrop-filter:blur(5px)}
+#stops button{transition:background-color .16s,color .16s,border-color .16s;cursor:pointer}
+#stops button:focus-visible{outline:3px solid var(--gold);outline-offset:1px;z-index:2}
+.park-drawing{position:relative;background:#30493a;min-width:0}
+.park-sheet{position:relative;width:100%;aspect-ratio:3/2}
+.park-sheet canvas{width:100%;height:100%;display:block}
+.park-areas{position:absolute;inset:0}
+#stops .park-zone{
+ position:absolute;width:30%;height:24%;transform:translate(-50%,-81%);border-radius:12%;
+ background:transparent;border:none;padding:0;min-height:0;touch-action:manipulation;
+}
+#stops .park-zone:hover{background:radial-gradient(ellipse closest-side,#ffeb832e,transparent)}
+#stops .park-zone:focus-visible{outline:3px solid white;box-shadow:0 0 0 5px #1b2814}
+#stops .short-tour{width:24%;height:10%;transform:translate(-48%,-50%)}
+.map-panel{
+ display:flex;flex-direction:column;position:relative;contain:size;min-height:0;
+ background:radial-gradient(ellipse 100% 90% at left top,#15554a,transparent),#092f2a;
+ box-shadow:-5px 0 18px #1a240e45;
+}
+.map-heading{display:flex;align-items:center;justify-content:space-between;padding:clamp(15px,2.4vh,28px) 20px 11px 24px}
+.map-label{font:bold 11px/1.4 system-ui;letter-spacing:.115em;text-transform:uppercase;color:var(--gold)}
+#stops h2,#stops h3{font:normal 44px/1.05 Georgia,serif;letter-spacing:-.037em;color:var(--paper);margin:3px 0 0}
 #stops .leave-map{padding:0;width:42px;min-height:42px;font:24px system-ui;flex:none}
-.layers,.map-selects{display:flex;gap:7px}
-.layers{padding:4px;border:1px solid var(--edge);background:#041e1dbd;border-radius:27px;gap:1px}
-#stops .layers button{padding-inline:18px;min-height:36px;font-size:14px;border:0;background:none}
-#stops .layers button[aria-pressed=true]{color:#092d2a;background:var(--ink)}
-#stops .layers button:not([aria-pressed=true]):hover{background:#fff2;color:white}
-#stops select{appearance:none;border:1px solid #c2ecd759;border-radius:24px;padding:0 30px 0 15px;color:var(--ink);font:600 14px system-ui;
- background:#123b36 url("data:image/svg+xml,%3Csvg width='11' height='7' viewBox='0 0 11 7' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m1 1 4.5 4.5L10 1' fill='none' stroke='%23ffda83' stroke-width='1.7'/%3E%3C/svg%3E") no-repeat right 13px center;
- min-height:42px}
-#stops option:disabled{color:#79a09b}
-#stops .atlas-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,23vw,318px);min-height:494px;flex:1}
-.map-main{display:grid;grid-template-rows:minmax(0,1fr) auto}
-.world-sheet{background:radial-gradient(ellipse,#23534a,#092324);container-type:size;display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden}
-.earth{width:min(100cqw,200cqh);aspect-ratio:2;background-size:100% 100%;position:relative}
-#stops[data-layer=park] .earth{background-image:url(assets/park.webp)}
-#stops[data-layer=finds] .earth{background-image:url(assets/finds.webp)}
-.earth::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 32px #021b184d}
-#stops[data-layer=finds] :is(.park-pins,.route-key),#stops[data-layer=park] :is(.fossil-pins,.map-source,.rose){display:none}
-.map-source,.route-key{position:absolute;left:0;bottom:0;margin:0;background:#02201fe6;padding:7px 11px;color:#d3eae3;font-size:10px;letter-spacing:.07em;border-radius:0 9px 0 0;pointer-events:none}
-.map-source span{color:#a3c7bd}
-.earth svg.rose{position:absolute;color:#f3e3a5;bottom:6%;right:3%;width:7%;height:auto;stroke-width:1}
-.park-pins,.fossil-pins,.map-spot,.earth svg.leader,.earth svg.safari-line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.earth svg.safari-line{filter:drop-shadow(0 2px 2px #2e1b08a6)}
-.earth svg.leader{color:#d9e6b8;stroke-width:1.2;filter:drop-shadow(0 1px 1px #001815)}
-.find-dot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);background:#153c32;border-radius:50%;width:7px;height:7px;border:1.3px solid #fffdfa}
-.marked .find-dot{background:#fcaa27;outline:2px solid #183d32;z-index:2}
-.marked svg.leader{stroke:var(--gold);stroke-width:2.4}
-#stops .earth button{pointer-events:auto;position:absolute;left:var(--left);top:var(--top);transform:translate(-50%,-50%);min-height:0;
- padding:0;background:radial-gradient(ellipse at 55% 30%,#fff9d8,#ddc894);color:#082522;
- border:2px solid #f9f7e2;border-radius:50%;width:clamp(40px,min(6.65cqw,13.3cqh),72px);aspect-ratio:1;box-shadow:0 0 0 2.5px #0b2b29,0 4px 8px 3px #00130977}
-#stops .earth button[aria-pressed=true],#stops .earth button:not([disabled]):hover{
- border-color:#153631;background:radial-gradient(#fff1be,#ffcd5c);z-index:4;
- box-shadow:0 0 0 3px #ffda82,0 0 0 5px #0e342fce,0 4px 12px 5px #0d170996}
-#stops .earth button[disabled]{opacity:.3;cursor:default;filter:grayscale(.77)}
-#stops .earth b{position:absolute;top:-10%;right:-23%;display:grid;place-items:center;
- background:#0b3936;color:#fff;border:1px solid #eadaac;border-radius:50%;width:clamp(21px,2.8cqw,27px);aspect-ratio:1;
- font:bold clamp(11px,1.53cqw,14px)/1 system-ui}
-#stops .earth [aria-pressed=true] b{background:var(--gold);color:#0b2824;border-color:#023e31}
-#stops .earth button[aria-current=location]::before{content:"You";position:absolute;bottom:-18%;left:50%;transform:translateX(-50%);
- padding:3px 9px;background:#053832;color:white;font:700 11px/1 system-ui;letter-spacing:.02em;border-radius:10px;border:1px solid #f6e7b9;z-index:3}
-#stops .earth button.detour{padding-inline:clamp(7px,1.2cqw,13px);color:#103534;aspect-ratio:auto;width:auto;padding-block:7px;border-radius:23px;font-size:13px;background:var(--gold)}
-.pin-name{position:absolute;bottom:-1.34em;left:50%;transform:translateX(-50%);padding:3px 8px;border:1px solid #a6c9b34d;border-radius:6px;
- background:#082824eb;color:var(--ink);font:bold clamp(10px,1.43cqw,14px)/1.15 system-ui}
-.marked .pin-name{color:#16342a;background:var(--gold)}
-.mini{display:grid;position:absolute;inset:0;place-items:center;border-radius:50%;overflow:hidden}
-.plate{display:block;aspect-ratio:624/314;width:100%;background:url(assets/animals.webp) no-repeat;
- background-size:300% 600%;background-position:calc(var(--column) * 50%) calc(var(--row) * 20%);
- filter:drop-shadow(1px 4px 2px #31190f26)}
-.mini .plate{width:96%;transform:scale(1.49) translateX(13.5%)}
-#stops .index-wrap{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--edge)}
-.index-head{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:2px 17px;border-bottom:1px solid var(--edge)}
-.index-head b{color:#b6d1bc}
-#stops .clear-area{font-size:12px;color:var(--gold);background:none;min-height:38px;border:none;padding:0}
-#stops .clear-area:hover{text-decoration:underline}
-.species-index{overflow:auto;overscroll-behavior:contain;scrollbar-color:#497069 transparent;scrollbar-width:thin;padding:4px 7px;position:relative;flex:1}
-#stops .species-index button{background:none;display:flex;align-items:center;padding:10px;gap:12px;border:none;border-radius:10px;width:100%;text-align:left}
-#stops .species-index button:not([aria-pressed=true]):hover{background:#ebfffa15;color:var(--ink)}
-#stops .species-index button em{font:700 12px system-ui;letter-spacing:.045em;opacity:.75}
-#stops .species-index button strong{font:normal clamp(17px,1.34vw,20px)/1.16 Georgia;letter-spacing:-.02em}
-#stops .species-index button span span{display:block;font-weight:450;font-size:12px;opacity:.8;margin-top:2px}
-#stops .species-index button[aria-pressed=true]{color:#132d24;background:var(--gold)}
-.species-info{display:grid;align-items:center;grid-template-columns:23% minmax(0,1fr) auto;gap:16px;background:#faf5de;
- padding:21px 22px;color:#10322c;position:relative}
-.species-info .taxon{display:flex;flex-direction:column;gap:5px}
-.species-info h3{font:normal clamp(27px,2.33vw,38px)/1.02 Georgia;letter-spacing:-.045em;margin:1px 0 3px}
-.date-line{letter-spacing:.064em;color:#397562}
-.site-tag{font-size:14px;font-weight:720;line-height:1.3}
-.site-tag span{color:#a57d42}
-.species-info small{color:#446b5d;letter-spacing:.045em;font-size:10.5px}
-.species-info p{font:normal 14px/1.36 system-ui;margin:0 0 3px}
-#stops .visit{font-size:14px;display:flex;gap:9px;align-items:center;padding:0 18px;background:#134e42;color:var(--ink)}
-#stops .visit:hover{background:#187660}
-#stops .visit span{font-size:20px}
-@media(max-width:1110px){
- .map-top{gap:12px;padding:12px 16px}
- #stops .layers button{padding-inline:12px}
- #stops select{font-size:13px;padding-left:10px}
- .species-info{grid-template-columns:26% 1fr;gap:8px 18px;padding:14px 16px}
- .map-picture{grid-column:1;grid-row:1;align-self:end}
- .species-info .taxon{grid-column:2;grid-row:1/3}
- #stops .visit{grid-column:1;grid-row:2;align-self:start;justify-self:center;min-height:39px;font-size:13px;padding-inline:12px}
- .species-info p{font-size:13px}
- .date-line{font-size:10px}
+.map-key{display:flex;align-items:center;gap:17px;color:#ebefd9;font:bold 13px/1 system-ui;
+ border-bottom:1px solid var(--line);padding:0 0 15px;margin:0 21px}
+.map-key .compass{stroke:var(--gold);fill:none;color:var(--gold)}
+.map-key span{display:flex;align-items:center;gap:6px}
+.map-key i{width:25px;height:3px;border-top:3px dashed var(--gold)}
+.map-key span svg{color:var(--gold)}
+.zoo-details{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-color:#b6cfb666 #06251e;padding:0 20px 18px}
+.zone-name{padding:clamp(16px,2.5vh,32px) 4px 6px}
+.zone-name .map-label{font-size:10.5px;letter-spacing:.09em}
+.zone-name .map-label span{padding:0 .15em}
+#stops h3{font-size:clamp(30px,2.15vw,37px);margin:6px 0 9px}
+#stops .zone-name p{font:15px/1.43 system-ui;margin:5px 0 12px;color:#e2ead6}
+.residents{display:grid;gap:9px}
+#stops .roster{display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+ padding:13px 13px 13px 8px;border:2px solid transparent;color:#153f35;
+ background:var(--paper);border-radius:13px;white-space:normal;min-height:76px}
+#stops .plate{display:block;flex:none;width:26%;aspect-ratio:624/314;
+ background:url(assets/animals.webp) no-repeat;
+ background-size:300% 600%;background-position:calc(var(--column)*50%) calc(var(--row)*20%);
+ filter:drop-shadow(0 3px 2px #412d1740)}
+#stops .plate.giant{background-image:url(assets/titans.webp);background-size:300% 100%}
+.roster em{display:block;font:700 10px/1.25 system-ui;letter-spacing:.08em;text-transform:uppercase;color:#326654;margin-bottom:4px}
+#stops .roster b{font:normal clamp(18px,1.36vw,22px)/1.12 Georgia,serif;letter-spacing:-.025em;overflow-wrap:anywhere}
+#stops .roster strong{margin-left:auto;font:23px/1 system-ui}
+#stops button.roster:is(:hover,:focus-visible){border-color:#ffd365;background:#ffe298}
+#stops button.roster[aria-current]{background:#ffe298}
+#stops .side-trip{border-color:#e2c373;background:#ffe298;color:#133e35}
+#stops .side-trip:hover{background:ivory}
+@media(max-width:1160px),(max-height:720px){
+ #stops{--side:clamp(268px,28vw,322px);--width:min(99vw,calc(147dvh + var(--side)))}
+ .map-heading{padding:11px 13px 7px 16px}
+ #stops h2{font-size:32px}
+ .map-key{margin:0 15px;padding:0 0 8px;gap:13px;font-size:12px}
+ .compass{height:33px;width:29px}
+ .zoo-details{padding:0 12px 12px}
+ .zone-name{padding:14px 3px 4px}
+ #stops .map-label{font-size:9px}
+ #stops h3{font-size:26px;margin:2px 0 8px}
+ #stops .zone-name p{font-size:13px;margin-bottom:8px}
+ .residents{gap:6px}
+ #stops .roster{padding:9px 8px;gap:6px;min-height:61px}
+ #stops .roster em{font-size:9px}
+ #stops .roster b{font-size:17px}
 }
-@media(max-width:920px){
- #stops{width:100vw;height:100dvh;border:0;border-radius:0}
- #stops .atlas-layout{grid-template-columns:minmax(0,1fr) 219px}
- .map-top{gap:8px;padding:9px 12px}
- #stops h2{font-size:26px}.map-label{font-size:10px}
- #stops .layers button{font-size:12px;padding-inline:8px}
- #stops .map-selects select{font-size:12px;min-height:40px;padding-right:24px;background-position:right 9px center}
- #stops .species-index button{padding:8px 6px;gap:8px}
- .species-info .taxon{gap:3px}
- .species-info h3{font-size:25px}
- .site-tag{font-size:13px}
+@media(max-width:920px) and (orientation:landscape),(max-height:430px){
+ #stops{--side:clamp(216px,31vw,270px);border-radius:12px}
+ #stops .map-heading{padding:6px 10px}
+ #stops .map-heading .map-label,.compass{display:none}
+ #stops h2{font-size:27px}
+ #stops .leave-map{width:36px;min-height:36px}
+ .map-key{padding-bottom:5px;gap:10px;font-size:11px}
+ .zone-name{padding-top:10px}
+ #stops .zone-name p{font-size:12px;line-height:1.35;margin-bottom:6px}
+ #stops .zone-name .map-label{font-size:8px}
+ #stops h3{font-size:23px;margin:4px 0}
+ .zoo-details{padding-inline:8px}
+ #stops .roster{padding:6px 5px;min-height:50px}
+ #stops .roster b{font-size:16px}
+ #stops .roster strong{font-size:17px}
+ #stops .map-label{font-size:9px}
 }
-@media(max-width:776px),(max-height:470px){
- .map-label,.map-source span,.route-key,.pin-name{display:none}
- .map-top{display:grid;grid-template-columns:1fr auto 41px;position:sticky;z-index:6;top:0;gap:8px 5px}
- .map-brand{display:none}
- .map-selects{justify-self:end;gap:5px}
- .species-info{padding:12px;gap:8px}
- #stops .species-index button strong{font-size:16px}
- #stops .index-head{min-height:40px}
- .index-head b{font-size:10px}
- .map-source{font-size:9px;padding:4px 6px}
- #stops .earth button.detour{font-size:11px;padding:4px 7px}
- #stops .earth button{width:clamp(34px,7.2cqw,43px)}
- #stops .earth button[aria-current=location]::before{font-size:10px;padding:2px 6px}
- #stops .earth b{font-size:10px;width:18px}
+@media(max-width:920px) and (max-aspect-ratio:6/5),(max-width:650px) and (min-height:430px){
+ #stops{--width:min(100vw,82dvh);border-radius:14px;max-height:99dvh;overflow:auto}
+ #stops[open]{display:flex;flex-direction:column}
+ .park-sheet{flex:none}
+ .park-drawing{flex:none;margin-top:60px}
+ .map-panel{position:static;contain:none;min-height:auto}
+ #stops .map-heading{position:absolute;inset:0 0 auto;display:flex;height:60px;padding:0 13px 0 16px;background:#0f3e36}
+ #stops .map-heading .map-label{display:none}
+ #stops h2{font-size:28px;margin:0}
+ .map-key{position:absolute;right:50px;top:0;height:60px;border:0;padding:0;gap:4px;align-items:start;flex-direction:column;justify-content:center;font-size:11px}
+ .compass{display:none}
+ .map-key i{width:14px}
+ .map-key span svg{height:14px}
+ .zone-name{padding:16px 4px 6px}
+ .zone-name .map-label{font-size:10px}
+ #stops h3{font-size:28px;margin:3px 0}
+ #stops .zone-name p{font-size:14px}
+ .zoo-details{overflow:visible}
+ #stops .roster{padding:8px 12px;gap:12px;min-height:58px}
+ #stops .roster b{font-size:19px}
+ #stops .plate{width:73px}
+ #stops .roster strong{font-size:21px}
 }
-@media(max-width:670px){
- #stops .atlas-layout{display:flex;flex-direction:column;min-height:auto}
- .map-top{grid-template-columns:1fr 40px;gap:7px;padding:10px 13px;background:#0b3430}
- #stops .map-selects{grid-column:1/3;grid-row:2;width:100%;gap:8px}
- #stops select{width:45%;flex:auto;min-width:0}
- #stops #biome{width:55%}
- .layers{justify-self:start}
- #stops .layers button{font-size:14px;padding-inline:17px}
- .map-main{display:block}
- .world-sheet{width:100%;aspect-ratio:2}
- .species-info{padding:14px;grid-template-columns:1fr auto;gap:8px 12px}
- .species-info .taxon{display:contents}
- .date-line{grid-row:1;grid-column:1/3}
- .species-info h3{grid-row:2;grid-column:1/3;margin:0;font-size:27px}
- .map-picture{position:absolute;right:10px;top:14px;width:23%;max-height:61px;display:none}
- .site-tag{grid-row:3;grid-column:1/3}
- .species-info p{grid-column:1/3;margin:0;font-size:13px}
- .species-info small{line-height:1.15}
- #stops .visit{grid-column:2;grid-row:5;margin:0;align-self:center}
- #stops .index-wrap{overflow:visible;min-height:auto;flex-direction:column}
- #stops .species-index{flex:none;overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px}
- #stops .species-index button{padding:9px 6px;white-space:normal;gap:6px}
- #stops .species-index button strong{font-size:clamp(13.6px,3.73vw,19px);overflow-wrap:anywhere}
- #stops .species-index button span span{font-size:11px}
- #stops .species-index button em{font-size:10px}
- .index-head b{font-size:12px}
- #stops .earth button::after{content:"";position:absolute;inset:-5px}
- #stops .earth button[aria-current=location]::before{display:none}
-}
-@media(max-width:366px){#stops .earth button{width:29px}#stops .earth button.detour{font-size:10px;padding:3px 5px}}
-@media(min-width:671px) and (max-height:590px){
- #stops{width:100vw;height:100dvh;border:none;border-radius:0}
- #stops .atlas-layout{min-height:352px;grid-template-columns:minmax(0,1fr) 213px}
- .species-info{grid-template-columns:1fr auto;gap:10px;padding:10px 12px}
- .species-info p,.species-info small,.map-picture,.pin-name{display:none}
- .species-info .taxon{grid-column:1;grid-row:1}
- #stops .visit{grid-column:2;grid-row:1;align-self:center}
- .species-info h3{font-size:23px;margin:0}
- .map-top{padding:6px 12px}
- #stops .earth button{width:clamp(34px,6cqw,41px)}
- .map-source{padding:3px 6px;font-size:9px}
-}
-@media(prefers-reduced-motion:reduce){#stops *{transition:none!important}}
-
-
-@container (max-width:710px) {
- #stops .earth button.detour{font-size:11px;padding:6px 9px}
- .pin-name{font-size:10px}
-}
-@container (max-width:460px) {
- #stops .earth button.detour{font-size:10.5px;padding:4px 6px}
-}
-@container (max-width:360px) {
- #stops .earth button.detour{font-size:10px;padding-inline:4px}
+@media(max-height:680px) and (orientation:portrait){
+ .zone-name{padding-top:10px}
+ #stops .roster{padding-block:4px;min-height:49px}
+ #stops .roster b{font-size:17px}
+ #stops .zone-name p{margin-block:3px;font-size:12px}
 }

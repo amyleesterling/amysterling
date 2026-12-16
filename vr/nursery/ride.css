@@ -29,7 +29,7 @@ svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:
 #next:hover,#follow:hover{background:ivory}
 #back{display:none}
 body:has(#field-card[open]) #back:not([disabled]){display:block}
-body:has(#field-card[open]) section{display:none}
+body:has(#field-card[open]) footer section{display:none}
 body:has(#field-card[open]) footer{justify-content:flex-end}
 #follow:not([hidden])~#next{color:ivory;background:#0b2926e8;border-color:#fff6}
 #scale{position:fixed;top:max(72px,12vh);right:3vw;z-index:2;padding:9px 14px}

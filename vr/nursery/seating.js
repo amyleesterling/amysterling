@@ -4,10 +4,10 @@ import {MathUtils} from 'three';
 import {bearing} from './route.js?v=atlas1';
 export const seatHeight=1.93;
 export function lookHeight({key,adult}){
- return key==='micro'?1.8:key==='brachio'?5.03:key==='spino'?1.98:adult[0]*.43;
+ return key==='micro'?1.59:key==='sino'?1.02:key==='psitta'?.64:key==='maia'?1.55:key==='brachio'?5.03:key==='spino'?1.98:adult[0]*.43;
 }
 export function fieldOfView(key,aspect,seated){
- const base=seated?(key==='brachio'?67:47):52;
+ const base=seated?(key==='brachio'?67:key==='maia'?53:49):52;
  return Math.min(93,Math.max(base,2*Math.atan(.49/aspect)*180/Math.PI));
 }
 export function seatYaw(stop,aspect,headset=false){

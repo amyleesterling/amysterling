@@ -1,8 +1,8 @@
-import {stations} from './reserve.js?v=atlas1';
+import {stations} from './reserve.js?v=zoo1';
 // Exercise the real raycaster without requiring a headset or a WebGL context.
-// From the safari page console, run await import('./check_cockpit.js?v=atlas1').
+// From the safari page console, run await import('./check_cockpit.js?v=zoo1').
 import * as T from 'three';
-import {cockpit} from './cockpit.js?v=atlas1';
+import {cockpit} from './cockpit.js?v=zoo1';
 
 const V=(...v)=>new T.Vector3(...v);
 const equal=(actual,want)=>{
@@ -58,7 +58,7 @@ for(const [index,[x,y]] of stations.entries()){
  dash.showMap(index,6);
  const plane=consoleRoot.getObjectByName('Jeep route');
  tick();
- const pin=plane.localToWorld(V((x/100-.5)*1.75,(.5-y/100)*.875,0));
+ const pin=plane.localToWorld(V((x/100-.5)*1.56,(.5-y/100)*1.04,0));
  c.position.copy(pose.position).add(V(side?.19:-.18,-.31,-.18));
  c.quaternion.setFromUnitVectors(V(0,0,-1),rig.worldToLocal(pin).sub(c.position).normalize());
  tick();trigger(side);equal(hits.pop(),'station'+index);

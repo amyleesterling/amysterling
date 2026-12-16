@@ -1,10 +1,10 @@
 // Follow the surface of the snout and the feet for two visits. Use the
 // vertices near the pads so a frozen ankle with sliding toes fails too.
 import {Vector3} from 'three';
-import {build} from './families.js?v=atlas1';
-import {seatHeight} from './seating.js?v=atlas1';
+import {build} from './families.js?v=zoo1';
+import {seatHeight} from './seating.js?v=zoo1';
 import {roadZ} from './route.js?v=atlas1';
-import {largeGlade} from './clearing.js?v=atlas1';
+import {largeGlade} from './clearing.js?v=zoo1';
 
 const assert=(ok,label)=>{if(!ok)throw Error(label)};
 const scene=await build(11),{root}=scene,eye=new Vector3(0,seatHeight,roadZ(11));

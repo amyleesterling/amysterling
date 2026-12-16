@@ -2,8 +2,8 @@ import * as T from 'three';
 import {group,texture,batch} from '../cretaceous/field.js';
 import {route,stopZ} from './route.js?v=atlas1';
 import {grade,lane,heading,bridgeZ,bridgeX} from './road.js?v=atlas1';
-import {water} from './currents.js?v=atlas1';
-import {locality} from './habitats.js?v=atlas1';
+import {water} from './currents.js?v=zoo1';
+import {habitat} from './reserve.js?v=zoo1';
 
 function lumber(){
  let seed=43197;
@@ -41,7 +41,7 @@ function signAtlas(stops){
      c.fillStyle='#fff8e0';c.font='bold 36px Georgia';
      c.fillText(stops[id].title,125,71,348);
      c.fillStyle='#edd38a';c.font='600 20px sans-serif';
-     c.fillText(locality(id).habitat.toUpperCase(),126,107,295);
+     c.fillText(habitat(id).name.toUpperCase(),126,107,295);
      c.beginPath();c.moveTo(456,89);c.lineTo(478,100);c.lineTo(456,110);c.fill();
      for(const x of [18,494])for(const y of [20,129]){
        c.fillStyle='#b29763';c.beginPath();c.arc(x,y,4,0,Math.PI*2);c.fill();

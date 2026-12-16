@@ -1,4 +1,4 @@
-import {standalone} from './quality.js?v=atlas1';
+import {standalone} from './quality.js?v=zoo1';
 import * as T from 'three';
 
 const {sin,cos,PI,exp,sqrt}=Math;

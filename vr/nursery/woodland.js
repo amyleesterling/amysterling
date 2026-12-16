@@ -1,12 +1,14 @@
+import {sward,flats} from './sward.js?v=zoo1';
+import {meadowView} from './herds.js?v=zoo1';
 import {waterClear} from './basin.js?v=atlas1';
-import {standalone,modelPath} from './quality.js?v=atlas1';
-import {largeGlade} from './clearing.js?v=atlas1';
+import {standalone,modelPath} from './quality.js?v=zoo1';
+import {largeGlade} from './clearing.js?v=zoo1';
 import {route,stopZ,bearing} from './route.js?v=atlas1';
 import {additions} from './floodplain.js?v=atlas1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {C,V,TAU,group,rand,Garden,meshes,batch} from '../cretaceous/field.js';
-import {understory} from './understory.js?v=atlas1';
+import {understory} from './understory.js?v=zoo1';
 import {crown} from '../cretaceous/botany.js?v=forest1';
 const {sin,cos,abs}=Math;
 
@@ -49,7 +51,7 @@ function shoots(g,x,y,z,h){
  }
 }
 export function woodland(scene,floor,bank,tile,time){
- const scatter=understory(time,floor,bank);
+ const scatter=understory(time,floor,bank),cover=sward(time);
  const loader=new GLTFLoader(),zones=[];
  const bark=tile('../cretaceous/assets/bark_brown_02.jpg');bark.repeat.set(1.5,5);
  const wood=new T.MeshStandardMaterial({map:bark,bumpMap:bark,bumpScale:.095});
@@ -81,11 +83,18 @@ export function woodland(scene,floor,bank,tile,time){
  // Repeat the riverbank in short sections so distant plants can leave the draw list.
  for(let n=-1;n<=route.length;n++){
    const i=route[n]??n;
+   const prairie=n<=1,coast=n===2||n===3,canyon=n===4||n===5;
+   const high=n===11||n===12,jungle=n>=16,lagoon=n===6||n===7;
+   const arid=canyon||prairie;
+   const basalt=n>=8&&n<=10;
    const z0=stopZ(n),far=group(scene),near=group(scene),close=group(scene);
    zones.push({z:z0-5,far,near,close});
    const stems=[],canopy=[],trees=[],cycads=[],patches=[[],[],[],[]],stones=[],debris=[],roots=new Garden();
    const forest=(x,z,h,w)=>{
-     if(largeGlade(x,z,w*2.5+1.35))return;
+     if(arid||largeGlade(x,z,w*2.5+1.35))return;
+     if((lagoon||coast)&&Math.sin(z*14+x*3)>-.23)return;
+     if(high){h*=1.6;w*=1.52}
+     if(jungle){h*=.86;w*=1.16}
      const y=floor(x,z);
      stems.push([x,y+h*.5-.28,z,[w,h,w],rand(0,TAU),'#948675']);
      canopy.push([x,y,z,[h*.21,h,h*.21],rand(0,TAU),C('#71956c').lerp(C('#ebdfaa'),rand())]);
@@ -99,9 +108,9 @@ export function woodland(scene,floor,bank,tile,time){
      const x=j<17?rand(-23,-6):bank(z)+rand(15,25);
      forest(x,z,rand(10,23),rand(.21,.72));
    }
-   const fern=(x,z,s,j)=>!largeGlade(x,z,s*.45)&&patches[j%4].push([x,floor(x,z)-.022,z,s,rand(0,TAU),j%3?'#d5f59b':'#a5d689']);
+   const fern=(x,z,s,j)=>!canyon&&!largeGlade(x,z,s*.45)&&patches[j%4].push([x,floor(x,z)-.022,z,s*(prairie?.73:1),rand(0,TAU),prairie?'#fff89a':jungle?'#7acc93':j%3?'#d5f59b':'#a5d689']);
    const rock=(x,z,s)=>(s<.22&&!waterClear(x,z)||!largeGlade(x,z,s*.6))&&stones.push([x,floor(x,z)-.05*s,z,s,rand(0,TAU),'#b7be9a']);
-   const palm=(x,z,s,tall)=>!largeGlade(x,z,s*1.75)&&(tall?trees:cycads).push([x,floor(x,z)-.035,z,[s,s*rand(.89,1.13),s],rand(0,TAU),rand()>.48?'#e3db9f':'#8ab899']);
+   const palm=(x,z,s,tall)=>!(arid&&tall)&&!largeGlade(x,z,s*1.75)&&(tall?trees:cycads).push([x,floor(x,z)-.035,z,[s,s*rand(.89,1.13)*(jungle?1.48:1),s],rand(0,TAU),rand()>.48?'#e3db9f':'#8ab899']);
    for(let j=0;j<6;j++){
      const z=z0+rand(-17,-13),x=rand(3.2,13.4);
      if(i!==1||j===0)forest(x,z,rand(9,19),rand(.22,.64));
@@ -132,12 +141,12 @@ export function woodland(scene,floor,bank,tile,time){
      }
    }
    // Keep landmarks behind the animals and out of the Jeep corridor.
-   const dry=[4,8,9,10].includes(i),marsh=[5,7,14,15].includes(i);
+   const dry=canyon||basalt,marsh=[5,7,14,15].includes(i);
    if(i>=4&&i<18)for(let k=0;k<16;k++){
      const [x,z]=local((k/15-.5)*(width*2+2),-rand(5.2,7.8));
      if(x<2||x>14.2)continue;
      const y=floor(x,z);
-     if(dry&&k%2===0)stones.push([x,y-.2,z,[rand(2,4),rand(1.4,5.6),2],rand(0,TAU),i===8?'#c57849':'#dbaf78']);
+     if(dry&&k%2===0&&!meadowView(x,z,2))stones.push([x,y-.2,z,[rand(1,2.6),rand(.6,2.6),1.54],rand(0,TAU),canyon?'#ffad70':'#b09e9a']);
      if(marsh&&!waterClear(x,z,.3))shoots(roots,x,y-.05,z,rand(.76,1.75));
      if([11,13,17].includes(i)&&k%3===0)forest(x,z,rand(17,25),rand(.51,.77));
      if([6,12,16].includes(i)&&k%3===0)palm(x,z,rand(1.3,2.1),true);
@@ -199,7 +208,7 @@ export function woodland(scene,floor,bank,tile,time){
      }
    }
    // A belt of younger trees along the opposite shore breaks up the skyline.
-   for(let j=0;j<11;j++){
+   for(let j=0;!arid&&j<11;j++){
      const z=z0-17+j*2.31;
      const x=bank(z)+15+1.1*cos(j*8),y=floor(x,z),h=7+3*sin(j*5);
      if(waterClear(x,z,1.9))continue;
@@ -212,7 +221,7 @@ export function woodland(scene,floor,bank,tile,time){
      if(x>2.3||x< -2.35)forest(x,z,19+5*sin(2.73*j),.46+.21*sin(j*.74));
    }
    // Fill the gap between stops without narrowing the vehicle corridor.
-   for(let j=0;j<12;j++){
+   for(let j=0;!arid&&j<12;j++){
      const x=2.65+(j*7.67)%11,z=z0-18.4-4*(.5+.5*cos(2.47*j));
      if(largeGlade(x,z,1.74))continue;
      const h=9+4*sin(j*4.19+i);
@@ -222,10 +231,10 @@ export function woodland(scene,floor,bank,tile,time){
    if(i>=0&&i<18){
      const places=[[],[],[]];
      function specimen(k,x,z,h,rotation){
-       if(largeGlade(x,z,h*.52))return;
+       if(arid&&(k!==2||prairie)||largeGlade(x,z,h*.52))return;
        if(x>1.85&&x<14.7||x< -2.25)places[k].push([x,floor(x,z)-.036*h,z,h,rotation,'#f2ebce']);
      }
-     if(![6,9,10].includes(i))specimen(0,...local(width+.71,-2.96),3.7+i*.24,.46+i);
+     if(!arid&&![6,9,10].includes(i))specimen(0,...local(width+.71,-2.96),3.7+i*.24,.46+i);
      specimen(0,-3.6,z0-7.4,5.4,-.7);
      specimen(1,...local(-width-.54,-2.54),1.87,-.55);
      specimen(1,...local(width+.37,-1.18),1.27,-1.04);
@@ -240,13 +249,15 @@ export function woodland(scene,floor,bank,tile,time){
      const x=bank(z)+(j%2===0?-.34:14.9)+.19*cos(4.8*j);
      rock(x,z,.56+.31*cos(3.53*j));
    }
-   scatter(near,close,z0,local,width,i);
+   if(!canyon)scatter(near,close,z0,local,width,i);
+   if(arid||lagoon)flats(cover,near,z0,floor,prairie,canyon,(x,z)=>largeGlade(x,z,.04));
+   if(canyon)for(const p of stones)p[5]='#ff8848';
    roots.build(near);
-   batch(far,trunk,wood,stems,true);
-   batch(far,branch,needles,canopy);
+   if(stems.length)batch(far,trunk,wood,stems,true);
+   if(canopy.length)batch(far,branch,needles,canopy);
    if(trees.length)batch(near,fronds[0],green,trees,true);
    if(cycads.length)batch(close,fronds[1],green,cycads,true);
-   ferns.then(ms=>ms.forEach((m,k)=>batch(close,m.geometry,m.material,patches[k],true)));
+   if(!canyon)ferns.then(ms=>ms.forEach((m,k)=>batch(close,m.geometry,m.material,patches[k],true)));
    rocks.then(ms=>ms.forEach((m,k)=>{
      const geo=m.geometry.clone();geo.computeBoundingBox();const box=geo.boundingBox,c=box.getCenter(V()),size=box.getSize(V());
      geo.translate(-c.x,-box.min.y,-c.z);const s=1/Math.max(size.x,size.z);geo.scale(s,s,s);

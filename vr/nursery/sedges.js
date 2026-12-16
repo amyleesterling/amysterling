@@ -2,7 +2,7 @@ import * as T from 'three';
 import {V,C,Garden,TAU} from '../cretaceous/field.js';
 import {line,depth,rim} from './basin.js?v=atlas1';
 import {roadZ} from './route.js?v=atlas1';
-import {standalone} from './quality.js?v=atlas1';
+import {standalone} from './quality.js?v=zoo1';
 
 // Emergent rushes, fertile spikes, floating leaves and early flowers.
 // Grow the beds on patches of shallow silt, with an open approach for

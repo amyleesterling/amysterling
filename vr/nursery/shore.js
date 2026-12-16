@@ -1,5 +1,5 @@
-import {standalone} from './quality.js?v=atlas1';
-import {cove} from './cove.js?v=atlas1';
+import {standalone} from './quality.js?v=zoo1';
+import {cove} from './cove.js?v=zoo1';
 import {sandHeight} from './coastground.js?v=roar1';
 import {impressions} from './tracks.js';
 import * as T from 'three';

@@ -1,14 +1,15 @@
+import {geology} from './geology.js?v=zoo1';
 import {lane} from './road.js?v=atlas1';
-import {cove} from './passage.js?v=atlas1';
+import {cove} from './passage.js?v=zoo1';
 import {inletZ} from './route.js?v=atlas1';
 import {waterClear} from './basin.js?v=atlas1';
-import {riverMaps} from './wetland.js?v=atlas1';
-import {standalone} from './quality.js?v=atlas1';
+import {riverMaps} from './wetland.js?v=zoo1';
+import {standalone} from './quality.js?v=zoo1';
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';
-import {woodland} from './woodland.js?v=atlas1';
+import {woodland} from './woodland.js?v=zoo1';
 import {impressions} from './tracks.js';
-import {air} from './air.js?v=atlas1';
+import {air} from './air.js?v=zoo1';
 
 const {sin,cos,abs}=Math;
 const textures=new T.TextureLoader();
@@ -26,7 +27,7 @@ export {bank,floor};
 function terrain(scene,time){
  const geo=new T.PlaneGeometry(88,536,standalone?90:122,standalone?454:656);
  geo.rotateX(-Math.PI/2);geo.translate(6,0,-237);
- const p=geo.attributes.position,colors=[],silt=[],cut=[];
+ const p=geo.attributes.position,colors=[],silt=[],cut=[],land=[];
  for(let j=0;j<p.count;j++){
    const x=p.getX(j),z=p.getZ(j),d=x-bank(z);
    const elevation=floor(x,z);
@@ -34,10 +35,14 @@ function terrain(scene,time){
    p.setY(j,elevation);
    // The strand is wet silt and gravel. Keep the forest floor and the
    // dry road clear of the repeating patches of reflected sky here.
+   const south=-z+.76*cos(x*.61)+.64*sin(x*.95);
+   const band=(a,b)=>smooth(south,a-6,a+6)*(1-smooth(south,b-5,b+6));
+   land.push(1-smooth(south,35,49),band(43,92),band(92,147),band(222,305));
    silt.push(waterClear(x,z,.55)?1:0);
    const shade=(1-.56*smooth(abs(x),6,18))*(1-.44*smooth(d,-1,0))*(.9+.1*sin(x*2+z));
    colors.push(shade,shade,shade);
  }
+ geo.setAttribute('zones',new T.Float32BufferAttribute(land,4));
  geo.setAttribute('lateral',new T.Float32BufferAttribute(cut,1));
  geo.setAttribute('strand',new T.Float32BufferAttribute(silt,1));
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
@@ -52,8 +57,8 @@ function terrain(scene,time){
  mat.onBeforeCompile=s=>{
    Object.assign(s.uniforms,{mud:{value:mud},prints:{value:prints},sunrise:{value:sunrise}});
    Object.assign(s.uniforms,{time,litter:{value:litter},relief:{value:relief},grain:{value:grain}});
-   s.vertexShader='attribute float strand,lateral;varying float shore,crossTrack;varying vec2 ground;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n ground=position.xz;shore=strand;crossTrack=lateral;');
-   s.fragmentShader=`varying vec2 ground;varying float shore,crossTrack;
+   s.vertexShader='attribute vec4 zones;varying vec4 biome;attribute float strand,lateral;varying float shore,crossTrack;varying vec2 ground;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n biome=zones;ground=position.xz;shore=strand;crossTrack=lateral;');
+   s.fragmentShader=`varying vec4 biome;varying vec2 ground;varying float shore,crossTrack;
    uniform sampler2D litter,relief,grain,mud,prints,sunrise;
    float track(vec2 q){
      float stop=clamp(floor((q.y+6.)/26.),0.,18.);
@@ -93,7 +98,13 @@ function terrain(scene,time){
      float pool=max(smoothstep(.727,.782,bed+.085*road),
         1.-smoothstep(.6,.69,hollow+.44*(mottling(q*2.4)-.5)));
      wet=max(wet,smoothstep(.03,.83,pool));
+     float arid=biome.z;
+     float prairie=biome.x;
+     float gravel=biome.w;
+     float coast=biome.y;
      pool*=1.-shore;
+     pool*=1.-max(arid,max(gravel*.64,prairie*.79));
+     wet*=1.-max(arid,max(gravel*.37,prairie*.34));
      pool*=1.-road*.96;
      wet=mix(wet,.83,shore);
      float mark=mix(track(q),.502,shore);
@@ -105,7 +116,19 @@ function terrain(scene,time){
      vec3 mudflat=texture2D(litter,uvA*.72).rgb*vec3(1.85,1.58,1.23)+vec3(.08,.052,.023);
      dirt=mix(dirt,mudflat,shore*.92);
      dirt=mix(dirt,vec3(.296,.19,.096)+texture2D(mud,q*.39).rgb*.74,seaEdge);
+     // Blend complete surface bands along the drive. Reuse the same
+     // material samplers on Quest, including the sand, tracks and litter.
+     vec3 dry=vec3(.134,.044,.023)+mudflat*vec3(.91,.678,.491);
+     dirt=mix(dirt,dry*(.71+.62*bed),arid);
+     dirt=mix(dirt,mix(dirt*vec3(1.04,1.33,.77),mudflat*vec3(1.17,1.07,.83),.47*bed+.11),coast);
+     dirt=mix(dirt,(vec3(.077,.084,.063)+dirt*vec3(.94,.86,.92))*(.58+bed*.84),gravel);
+     vec3 wild=mix(vec3(.15,.166,.029),vec3(.328,.258,.052),smoothstep(.267,.58,bed+grit));
+     dirt=mix(dirt,(wild*(.67+grit)+dirt*1.29),prairie*(1.-shore*.65));
+     float verdant=smoothstep(423.,449.,q.y);
+     dirt*=mix(vec3(1.),vec3(.7,1.22,.91),verdant);
+     light=mix(light,vec3(1.21,1.13,.942),max(arid,prairie)*.62);
      vec3 wheelpath=(texture2D(litter,ground*.34).rgb+vec3(.064,.046,.017))*vec3(1.57,1.59,1.49);
+     wheelpath=mix(wheelpath,dry*.94,arid);
      wheelpath*=.94+grit*.56+.21*cos(1.9*across-1.84)-.34*groove-.22*chevron;
      dirt=mix(dirt,wheelpath,.91*road);
      diffuseColor.rgb*=light*dirt*(.49+mark)*(1.-depth*.46);
@@ -222,17 +245,17 @@ export function valley(scene,renderer){
  scene.add(sun,sun.target,new T.HemisphereLight(0xe6f5ff,0xd9b79b,1.69));
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  const {sky,water}=river(scene,time);
- const ground=terrain(scene,time),inlet=cove(scene);
+ const ground=terrain(scene,time),inlet=cove(scene),ridges=geology(scene,time);
  const animate=woodland(scene,floor,bank,tile,time),haze=air(scene,time);
  const climates=[
-   [0xd1d6c0,.026],[0xf4d8ac,.022],[0xc3d8bd,.028],[0xe3c7a3,.023],
-   [0xf3c197,.020],[0xb3d3ce,.034],[0xabc3ad,.031],[0xe5cfb2,.023],
-   [0xffca91,.019],[0xf5d8ab,.021],[0xe6b08d,.024],[0xabc5cc,.033],
+   [0xf7cea6,.023],[0xe3e3b4,.017],[0xc3d8bd,.028],[0xe3c7a3,.023],
+   [0xffd0ac,.017],[0xe7ebc2,.021],[0xabc3ad,.031],[0xe5cfb2,.023],
+   [0xd8d7c6,.025],[0xe1e8d8,.023],[0xd8d0bb,.023],[0xabc5cc,.033],
    [0xf7daa2,.022],[0xb0cfbe,.038],[0x9abdb8,.034],[0xbad9de,.024],
-   [0xf8c78c,.028],[0x9fb7cf,.041],[0xbfe3ef,.016]
+   [0x91c7b8,.044],[0x93b5ba,.049],[0xbfe3ef,.016]
  ].map(([hex,d])=>[new T.Color(hex),d]);
  function change(t,x,z,target,station=0,ford=false){
-   inlet.show(t,x,z);
+   inlet.show(t,x,z);ridges(x,z);
    const [color,density]=climates[x>150?18:station];
    scene.fog.color.lerp(color,.08);
    scene.fog.density+=(density-scene.fog.density)*.08;

@@ -2,10 +2,10 @@
 // Keep the bay itself in the valley when visitors are looking back.
 import * as T from 'three';
 import {group,meshes,V,smooth} from '../cretaceous/field.js';
-import {water} from './currents.js?v=atlas1';
+import {water} from './currents.js?v=zoo1';
 import {inletZ} from './route.js?v=atlas1';
-import {standalone} from './quality.js?v=atlas1';
-import {silhouettes} from './wetland.js?v=atlas1';
+import {standalone} from './quality.js?v=zoo1';
+import {silhouettes} from './wetland.js?v=zoo1';
 const {sin,cos,PI}=Math;
 export const crossingTime=18.5;
 

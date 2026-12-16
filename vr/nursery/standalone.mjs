@@ -13,7 +13,7 @@ const {irises}=await import(pathToFileURL(join(assets,'..','irises.js')));
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);
 await simplify.ready;
 await mkdir(join(assets,'mobile'),{recursive:true});
-const budgets={amber:25700,cobalt:25600,pepper:12300,cinnamon:12300,honey:8450,
+const budgets={argentino:13300,patago:13500,dread:10500,amber:25700,cobalt:25600,pepper:12300,cinnamon:12300,honey:8450,
  dead_tree_trunk:2470,rock_moss_set_01:440,
  buttress:3200,magnolia:4600,cycad:5300,field_fern:510,
  maia:13600,maiakid:3490,therikid:8500,theri:14600,micro:11000,microkid:8200,

@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {metres,water} from './currents.js?v=atlas1';
-import {sedges} from './sedges.js?v=atlas1';
-import {spray} from './spill.js?v=atlas1';
+import {metres,water} from './currents.js?v=zoo1';
+import {sedges} from './sedges.js?v=zoo1';
+import {spray} from './spill.js?v=zoo1';
 import {line,depth} from './basin.js?v=atlas1';
 import {floor} from './riverbed.js?v=atlas1';
 

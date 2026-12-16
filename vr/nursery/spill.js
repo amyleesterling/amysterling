@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {line} from './basin.js?v=atlas1';
-import {standalone} from './quality.js?v=atlas1';
+import {standalone} from './quality.js?v=zoo1';
 
 const {sin,cos,hypot,min,max,sqrt}=Math;
 const V=()=>new T.Vector3();

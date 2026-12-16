@@ -34,6 +34,7 @@ export function air(scene,time){
  for(let k=0;k<18;k++){
    const z=stopZ(k);
    for(let j=0;j<10;j++){
+     if(k<2||k===4||k===5||k===11&&j%3!==0)continue;
      const m=new T.Mesh(beam,sunbeam),w=rand(.27,1.21);
      m.position.set(2+j*1.59,0,z-6-5*Math.sin(j*3.69+k));if(j<3)m.position.set(5.3+j*.87,0,z-4.85-(k%5)*1.6);
      // Put shafts beyond the two tallest silhouettes. At the Jeep

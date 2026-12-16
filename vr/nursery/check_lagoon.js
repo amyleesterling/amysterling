@@ -4,10 +4,10 @@ import {floor} from './riverbed.js?v=atlas1';
 // The adult should turn, pause and lean close without slipping or
 // swimming through the young. Ripples originate where each foot lands.
 import {Vector3} from 'three';
-import {build,stops} from './families.js?v=atlas1';
-import {seatHeight} from './seating.js?v=atlas1';
+import {build,stops} from './families.js?v=zoo1';
+import {seatHeight} from './seating.js?v=zoo1';
 import {roadZ} from './route.js?v=atlas1';
-import {largeGlade} from './clearing.js?v=atlas1';
+import {largeGlade} from './clearing.js?v=zoo1';
 
 const assert=(ok,s)=>{if(!ok)throw Error(s)};
 const scene=await build(15),{root}=scene,eye=new Vector3(0,seatHeight,roadZ(15));

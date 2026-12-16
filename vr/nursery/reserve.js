@@ -1,105 +1,123 @@
 import {route} from './route.js?v=atlas1';
 
-// The property is a wayfinding illustration, not a scale drawing. Points
-// follow the road in visitor order and avoid placing a land stop in a bay.
-export const stations=[
- [12,14],[24,25],[36.5,14.7],[52,21.6],[66,12.5],[80,18.4],
- [93,31.5],[78.7,47.7],[59.6,33.4],[44.6,42.6],[31.3,53.2],[17.3,41],
- [7.5,63.6],[18,88],[30.5,72.7],[42,60.6],[61.1,77],[73.6,64.1]
+// One illustrated zoo property. All positions refer to the same 1500 × 1000
+// survey, including the points a visitor can select with a headset controller.
+// Each animal is [horizontal center, feet, width, facing right].
+export const grounds=[
+ {key:'prairie',name:'Fern Prairie',terrain:'Fern plain & creek',sign:[235,205],
+  animals:[[147,167,249,1],[351,144,176]],
+  note:'Look for the quick runners along the creek and the rows of orange plates above the ferns.'},
+ {key:'coast',name:'Amber Coast',terrain:'Coastal forest',sign:[718,222],
+  animals:[[556,175,226,1],[870,189,268]],
+  note:'The Triceratops family browses above the cove. Follow Amber and her youngsters down to the sand.'},
+ {key:'canyon',name:'Red Rock Canyon',terrain:'Desert & oasis',sign:[1232,196],
+  animals:[[1112,158,234,1],[1332,146,218]],
+  note:'Two feathered families shelter below the sandstone cliffs. Look for the bright blue crest by the oasis.'},
+ {key:'lagoon',name:'Reed Lagoon',terrain:'Freshwater marsh',sign:[1170,545],
+  animals:[[1273,469,248],[1058,505,241,1]],
+  note:'Listen for the crested herd beyond the reeds. The coast road curves past a pair of Spinosaurus on the way to the bluffs.'},
+ {key:'bluffs',name:'Basalt Bluffs',terrain:'Rocky woodland',sign:[696,558],
+  animals:[[838,463,199],[697,518,166,1],[551,473,195,1]],
+  note:'Three families share these rocky paths. Watch for a flash of red crest and a whole brood hiding among the trees.'},
+ {key:'valley',name:'Conifer Valley',terrain:'Redwood forest',sign:[240,532],
+  animals:[[337,488,262,1],[121,493,214,1]],
+  note:'Look up to find the long neck among the treetops, then down to see Maiasaura hatchlings around their nests.'},
+ {key:'delta',name:'Sailfin Delta',terrain:'Tidal river & sandbars',sign:[255,842],
+  animals:[[146,799,195,1],[286,748,195],[375,813,210]],
+  note:'Where the river meets the sea, look for long claws, a broad bill and an enormous sail above the water.'},
+ {key:'grove',name:'Glider Grove',terrain:'Misty rainforest',sign:[730,849],
+  animals:[[616,806,226,1],[840,788,240]],
+  note:'Watch the forest floor for striped tails. Above them, a four-winged glider slips between the branches.'},
+ {key:'meadow',name:'Giants’ Meadow',terrain:'Flowering meadow',sign:[1225,849],special:'finale',
+  animals:[[1103,757,240,1],[1348,732,287],[1221,812,237]],
+  note:'Three giant plant eaters from Patagonia. Their bones tell us how long they might have grown. No one has found a complete skeleton of any of the three.'}
 ];
-const roads=[
- 'C185 65 178 162 240 125','S302 59 365 73.5','S443 133 520 108',
- 'S579 42 660 62.5','S728 42 800 92','C842 128 968 108 930 157.5',
- 'S874 213 787 238.5','C700 269 642 261 627 237 S668 172 596 167',
- 'S550 139 508 154 S487 193 446 213','C398 229 388 295 313 266',
- 'S235 186 173 205','C91 226 35 244 75 318','S58 453 180 440',
- 'S239 334 305 363.5','C373 398 351 298 420 303',
- 'C437 305 457 304 472 318 L552 356 Q576 367 611 385',
- 'C700 413 641 331 736 320.5'
+export const sideTrips=[
+ {key:'garden',name:'Cretaceous Garden',terrain:'Botanical walk',special:'garden',sign:[223,322],
+  note:'Walk among tree ferns, cycads and conifers. Follow the dragonflies to a pond of water lilies.'},
+ {key:'submarine',name:'Submarine',terrain:'Open ocean',special:'submarine',sign:[154,945],
+  note:'Dive below the river mouth to meet two giant marine reptiles and their young.'}
 ];
-export const detours={
- garden:[8.1,32,'Garden','M240 125 Q207 169 81 160'],
- submarine:[46,87.2,'Submarine','M420 303 C413 369 457 379 460 436'],
- finale:[88.4,81,'Finale','M736 320.5 C774 373 818 345 884 405']
-};
-const road='M120 70 '+roads.join(' ');
-export function plan(extra){
- // Each path begins at the end of the previous segment. Keep the
- // continuous SVG so smooth Bézier handles meet without kinks.
- const d=road;
- const trips=Object.keys(extra?.items??{});
- return `<svg class="safari-line" viewBox="0 0 1000 500" aria-hidden="true">
-   <path stroke="#3a261a" stroke-width="10" d="${d}"/>
-   <path stroke="#ffdfa1" stroke-width="6.3" d="${d}"/>
-   <path stroke="#53361f" stroke-width="1.65" stroke-dasharray="4 7" d="${d}"/>
-   <path stroke="#392318" stroke-width="15" d="M472 318 L552 356"/>
-   <path stroke="#ebbf73" stroke-width="12" stroke-dasharray="3 4" stroke-linecap="butt" d="M472 318 L552 356"/>
-   ${trips.map(k=>'<path stroke="#402814" stroke-width="5.5" d="'+detours[k][3]+'"/><path stroke="#fff3c7" stroke-width="3" d="'+detours[k][3]+'"/>').join('')}
-  </svg>`;
+export const lengths=[37.5,35,26];
+export const titans=['Patagotitan','Argentinosaurus','Dreadnoughtus'];
+const portraits=[];
+for(const area of grounds){
+ const start=portraits.length;
+ area.animals.forEach(([x,y,width,flip],i)=>{
+   const n=start+i;
+   portraits.push({id:route[n]??n,x,y,width,flip,area,n});
+ });
+ area.residents=portraits.slice(start);
 }
-export function parkPins(container,extra,rows,choice,selected,visit,detour){
- container.innerHTML=plan(extra);
- for(const [n,id] of route.entries()){
-   const [x,y]=stations[n];
-   const button=document.createElement('button');
-   const label=(n+1)+' · '+rows[id].title;
-   button.className='station';
-   button.dataset.id=id;
-   button.style.left=x+'%';button.style.top=y+'%';
-   button.title=label;
-   button.textContent=n+1;
-   button.disabled=!choice.includes(id);
-   button.setAttribute('aria-pressed',String(selected===id));
-   button.setAttribute('aria-label','Stop '+label);
-   button.onclick=()=>visit(id);
-   container.append(button);
+export const habitat=id=>portraits[route.indexOf(id)].area;
+export const stations=portraits.slice(0,route.length).map(({x,y,width})=>[x/15,(y-.215*width)/10]);
+export const stationNumber=n=>String(n+1).padStart(2,'0');
+export function artwork(redraw){
+ const image=new Image();image.onload=redraw;image.src='assets/property.webp';
+ return image;
+}
+function sign(ctx,area,selected,here,scale){
+ const [x,y]=area.sign;
+ if(area.key==='garden')scale=Math.min(scale,1.31);
+ const lit=area===selected;
+ ctx.save();ctx.translate(x,area.key==='garden'?y-14*(scale-1):y);ctx.scale(scale,scale);
+ ctx.font='bold 29px Georgia,serif';
+ const w=ctx.measureText(area.name).width+42+(area===here?27:0);
+ const w2=w/2;
+ ctx.beginPath();ctx.roundRect(-w2,-25,w,50,12);
+ ctx.shadowBlur=8;ctx.shadowOffsetY=5;ctx.shadowColor='#21160b9c';
+ ctx.fillStyle=lit?'#ffe091':'#102e25f5';ctx.fill();
+ ctx.shadowColor='transparent';ctx.lineWidth=lit?4:2.4;ctx.strokeStyle=lit?'#473319':'#fff0c8';ctx.stroke();
+ ctx.fillStyle=lit?'#142f24':'#fffdeb';
+ if(area===here){
+   const x=-w2+23;
+   ctx.fillStyle=lit?'#0c382b':'#ffdf83';
+   ctx.beginPath();ctx.moveTo(x,16);ctx.quadraticCurveTo(x-10,4,x-10,-3);
+   ctx.arc(x,-3,10,Math.PI,2*Math.PI);ctx.quadraticCurveTo(x+10,4,x,16);ctx.fill();
+   ctx.beginPath();ctx.arc(x,-3,4,0,Math.PI*2);ctx.fillStyle=lit?'#ffdf83':'#092f2a';ctx.fill();
+   ctx.fillStyle=lit?'#142f24':'#fffdeb';
  }
- for(const [key,name] of Object.entries(extra?.items??{})){
-   const [x,y,label]=detours[key];
-   const button=document.createElement('button');
-   button.className='detour';
-   button.style.left=x+'%';button.style.top=y+'%';
-   button.textContent=label;
-   button.setAttribute('aria-label',name);
-   button.onclick=()=>detour(key);
-   container.append(button);
- }
+ ctx.fillText(area.name,area===here?13.5:0,1);
+ ctx.restore();
 }
 
+export function renderPark(ctx,art,selected,here,extras,scale=1){
+ ctx.save();ctx.scale(ctx.canvas.width/1500,ctx.canvas.height/1000);
+ ctx.fillStyle='#345244';ctx.fillRect(0,0,1500,1000);
+ if(art.naturalWidth)ctx.drawImage(art,0,0,1500,1000);
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ const active=grounds.filter(area=>!area.special||extras[area.special]);
+ for(const area of [...active,...sideTrips.filter(a=>extras[a.special])]){
+   sign(ctx,area,selected,here,scale);
+ }
+ ctx.restore();
+}
 
-// The same station centers drive the headset drawing and both controllers.
-// Normalize to park coordinates before hit testing. The forgiving radius
-// is wider than the printed markers and never crosses a closer marker.
+// Headset users choose an individual animal. Calculate distances in
+// the plane of the physical map so both eyes and both hands agree.
 export function mapPick(x,y){
  let nearest=Infinity,result;
  for(const [j,[a,b]] of stations.entries()){
-   const d=Math.hypot(x-a*10,y-b*5);
-   if(d<nearest&&d<46){nearest=d;result=j}
+   const d=Math.hypot(x-a*15,y-b*10);
+   if(d<nearest&&d<99){nearest=d;result=j}
  }
  return result;
 }
 export function drawPark(ctx,art,selected,here){
- ctx.save();ctx.scale(ctx.canvas.width/1000,ctx.canvas.height/500);
- ctx.fillStyle='#073b36';ctx.fillRect(0,0,1000,500);
- if(art.naturalWidth)ctx.drawImage(art,0,0,1000,500);
- ctx.lineJoin=ctx.lineCap='round';
- const track=new Path2D(road);
- for(const [w,c] of [[14,'#433322'],[8,'#ffe8b0']]){
-   ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke(track);
- }
- ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.font='bold 30px sans-serif';
- for(const [j,[x,y]] of stations.entries()){
-   const lit=selected===j;
-   ctx.beginPath();ctx.arc(x*10,y*5,lit?33:26,0,2*Math.PI);
+ renderPark(ctx,art,portraits[selected].area,null,{finale:true});
+ ctx.save();ctx.scale(ctx.canvas.width/1500,ctx.canvas.height/1000);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 33px sans-serif';
+ for(const [j,[a,b]] of stations.entries()){
+   const lit=selected===j,x=a*15,y=b*10;
+   ctx.beginPath();ctx.arc(x,y,33,0,2*Math.PI);
    ctx.fillStyle=lit?'#ffda80':'#09322d';ctx.fill();
    ctx.strokeStyle=lit?'#10261a':'#fff5c8';ctx.lineWidth=3;ctx.stroke();
    if(j===here){
-     ctx.beginPath();ctx.arc(x*10,y*5,40,0,2*Math.PI);
+     ctx.beginPath();ctx.arc(x,y,40,0,2*Math.PI);
      ctx.lineWidth=7;ctx.strokeStyle='#0a3027';ctx.stroke();
      ctx.lineWidth=4;ctx.strokeStyle='#87ffe8';ctx.stroke();
    }
-   ctx.fillStyle=lit?'#11271e':'#fffce3';ctx.fillText(j+1,x*10,y*5+2);
+   ctx.fillStyle=lit?'#11271e':'#fffce3';ctx.fillText(j+1,x,y+2);
  }
  ctx.restore();
 }

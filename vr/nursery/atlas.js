@@ -1,194 +1,117 @@
-import {parkPins} from './reserve.js?v=atlas1';
-import {route,slot} from './route.js?v=atlas1';
-import {record} from './records.js?v=ruler1';
-import {locality,regions,biomes,project} from './habitats.js?v=atlas1';
+import {grounds,sideTrips,titans,lengths,habitat,stationNumber,artwork,renderPark} from './reserve.js?v=zoo1';
 
-const number=id=>String(slot(id)+1).padStart(2,'0');
-const icon=id=>'<i class="plate" style="--column:'+id%3+';--row:'+Math.floor(id/3)+'" aria-hidden="true"></i>';
+const icon=id=>'<i class="plate'+(id>=18?' giant':'')+'" style="--column:'+id%3+';--row:'+Math.floor(id%18/3)+'" aria-hidden="true"></i>';
+const compass=`<svg class="compass" width="38" height="45" viewBox="0 0 50 60" aria-hidden="true">
+ <circle cx="25" cy="35" r="17"/><path d="M25 11 29 31 48 35 29 39 25 57 21 39 2 35 21 31Z"/>
+ <path fill="currentColor" d="M25 11 25 35 21 31ZM25 35 29 31 48 35ZM25 35 29 39 25 57ZM25 35 21 39 2 35Z"/>
+ <text text-anchor="middle" x="25" y="10" stroke="none" fill="currentColor" font-size="11" font-weight="bold">N</text>
+</svg>`;
 
+// One button per habitat selects the whole community. The adjacent
+// roster is the only place that initiates travel and works without art.
 export function atlas(dialog,stops,go,extra,driving=()=>true){
  const $=s=>dialog.querySelector(s);
+ const extras=extra?.items??{finale:true};
+ const places=[...grounds,...sideTrips].filter(a=>!a.special||extras[a.special]);
+ const direct=!!extra?.standalone;
+ const title=id=>id>=18?titans[id-18]:stops[id].title;
  dialog.setAttribute('aria-labelledby','atlas-heading');
  dialog.innerHTML=`
-  <div class="map-top">
-    <div class="map-brand"><div class="map-label">Baby Dinosaurs</div><h2 id="atlas-heading">Habitat map</h2></div>
-    <div class="layers" role="group" aria-label="Choose a map">
-     <button id="park" aria-pressed="true">Jeep route</button>
-     <button id="finds" aria-pressed="false">Fossil sites</button>
-    </div>
-    <div class="map-selects">
-     <select id="era" aria-label="Geological period">
-      <option value="">All periods</option>
-      <option>Cretaceous</option>
-      <option>Jurassic</option>
-     </select>
-     <select id="biome" aria-label="Habitat">
-      <option value="">All habitats</option>
-      ${Object.entries(biomes).map(([key,name])=>'<option value="'+key+'">'+name+'</option>').join('')}
-     </select>
-    </div>
-    <button class="leave-map" aria-label="Close habitat map">×</button>
-  </div>
-  <div class="atlas-layout">
-   <div class="map-main">
-    <div class="world-sheet">
-     <div class="earth" role="group" aria-label="Fossil regions on a present-day map">
-      <div class="park-pins"></div>
-      <div class="fossil-pins"></div>
-      <svg aria-hidden="true" class="rose" viewBox="0 0 64 76">
-       <text x="32" y="11" text-anchor="middle" fill="currentColor" stroke="none">N</text>
-       <circle cx="32" cy="44" r="21"/>
-       <path d="M32 14 37 39 61 44 37 49 32 73 27 49 3 44 27 39Z"/>
-       <path fill="currentColor" d="M32 14 32 44 27 39ZM32 44 61 44 37 49ZM32 44 32 73 27 49ZM32 44 3 44 27 39Z"/>
-      </svg>
-     </div>
-     <p class="route-key">Jeep route · Illustrated park plan</p>
-     <p class="map-source">Fossil finds on today’s coastlines <span>· Relief by Natural Earth</span></p>
-    </div>
-    <div class="species-info" aria-live="polite" aria-atomic="true"></div>
+  <section class="park-drawing" aria-label="Illustrated zoo grounds">
+   <div class="park-sheet">
+    <canvas width="2100" height="1400" aria-hidden="true"></canvas>
+    <div class="park-areas" role="group" aria-label="Choose a habitat"></div>
    </div>
-   <div class="index-wrap">
-    <div class="index-head"><b>All stops</b><button class="clear-area" hidden>Show all</button></div>
-    <nav class="species-index" aria-label="Choose a dinosaur"></nav>
-
+  </section>
+  <section class="map-panel">
+   <div class="map-heading">
+    <div><div class="map-label">Baby Dinosaurs</div><h2 id="atlas-heading">Zoo map</h2></div>
+    <button class="leave-map" aria-label="Close zoo map">×</button>
    </div>
-  </div>
- `;
- const period=$('#era'),habitat=$('#biome'),index=$('.species-index'),pins=$('.fossil-pins');
- const rows=stops.map((spec,id)=>({...record(id,spec),...locality(id)}));
- const park=$('.park-pins'),earth=$('.earth');
- let current=0,selected=0,area='',here,finds=false;
- function changeLayer(value){
-   finds=value;
-   dialog.dataset.layer=value?'finds':'park';
-   earth.setAttribute('aria-label',value?'Fossil regions on a present-day map':'Jeep route through the park');
-   $('#park').setAttribute('aria-pressed',String(!value));
-   $('#finds').setAttribute('aria-pressed',String(value));
-   applyFilters();
+   <div class="map-key">${compass}<span><i aria-hidden="true"></i>Jeep route</span>
+    <span class="here"><svg width="14" height="20" viewBox="0 0 16 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 20Q0 10 0 8A8 8 0 1 1 16 8Q16 10 8 20M5 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg>You are here</span>
+   </div>
+   <div class="zoo-details" aria-live="polite" aria-atomic="true"></div>
+  </section>`;
+ const panel=$('.zoo-details'),sheet=$('.park-sheet'),canvas=$('canvas');
+ const ctx=canvas.getContext('2d');
+ let art,origin,area,focus,current;
+ function redraw(){
+   if(!dialog.open||!art)return;
+   const w=canvas.clientWidth;
+   const size=Math.min(1.5,Math.max(1,600/(w||900)));
+   renderPark(ctx,art,area,origin,extras,size);
  }
- const choice=()=>route.filter(id=>{
-   const r=rows[id];
-   return (!period.value||r.period.endsWith(period.value))&&(!habitat.value||r.biome===habitat.value);
- });
- function select(id,scroll=true){
-   const r=rows[id];
-   selected=id;
-   const card=$('.species-info');
-   const home=id===current;
-   card.innerHTML=`
-    <div class="map-picture">${icon(id)}</div>
-    <div class="taxon">
-     <div class="date-line">${r.period} · ${r.age} million years ago</div>
-     <h3>${r.title}</h3>
-     <div class="site-tag">${r.habitat} <span>·</span> ${r.place}</div>
-     <p>${r.note}</p>
-     <small>${r.formation}</small>
+ function select(a){
+   area=a;
+   for(const item of $('.park-areas').children){
+     item.setAttribute('aria-pressed',String(item.dataset.key===a.key));
+     if(item.dataset.key===origin?.key)item.setAttribute('aria-current','location');
+     else item.removeAttribute('aria-current');
+   }
+   redraw();
+   const guests=a.residents??[];
+   const range=a.special?(a.special==='finale'?'Titanosaurs':'Side trip'):'Stops '+stationNumber(guests[0].n)+'–'+stationNumber(guests.at(-1).n);
+   panel.innerHTML=`
+    <div class="zone-name">
+     <div class="map-label">${range} <span>·</span> ${a.terrain}</div>
+     <h3>${a.name}</h3>
+     <p>${a.note}</p>
     </div>
-    <button class="visit">${home?'Return to':driving()?'Drive to':'Visit'} stop ${number(id)} <span aria-hidden="true">→</span></button>`;
-   $('.visit').onclick=()=>{dialog.close();go(id)};
-   for(const item of index.querySelectorAll('button')){
-     const active=+item.dataset.id===id;
-     item.setAttribute('aria-pressed',String(active));
-     if(scroll&&active){
-       index.scrollTop=item.offsetTop-(index.clientHeight-item.offsetHeight)/2;
+    <div class="residents"></div>`;
+   const list=$('.residents');
+   const visit=()=>{dialog.close();extra.go(a.special)};
+   for(const {id,n} of guests){
+     const here=current===id&&!direct;
+     const action=direct?'Visit':here?'Return to':driving()?'Drive to':'Visit';
+     const row=document.createElement(a.special?'div':'button');
+     row.className='roster';
+     row.innerHTML=icon(id)+'<span>'+(a.special?'<em>About '+lengths[id-18]+' m</em>':'<em>'+action+' stop '+stationNumber(n)+'</em>')+'<b>'+title(id)+'</b></span>'+(a.special?'':'<strong aria-hidden="true">→</strong>');
+     if(!a.special){
+       row.dataset.id=id;
+       if(here)row.setAttribute('aria-current','location');
+       row.onclick=()=>{dialog.close();go(id)};
      }
+     list.append(row);
    }
-   for(const item of park.querySelectorAll('.station')){
-     item.setAttribute('aria-pressed',String(+item.dataset.id===id));
+   if(a.special&&extra?.go){
+     const target=document.createElement('button');
+     target.className='side-trip';
+     target.textContent={garden:'Walk the garden',submarine:'Board the submarine',finale:'Watch the finale'}[a.special]+' →';
+     target.onclick=visit;list.append(target);
    }
-   for(const item of pins.querySelectorAll('button')){
-     const active=item.dataset.key===r.key;
-     item.setAttribute('aria-pressed',String(active));
-     const dot=item.closest('.map-spot'),first=+item.dataset.first;
-     const node=active?r:rows[first],pos=project(node.lon,node.lat);
-     dot.style.setProperty('--x',pos[0]+'%');dot.style.setProperty('--y',pos[1]+'%');
-     const mark=dot.querySelector('line');
-     mark.setAttribute('x1',pos[0]+'%');mark.setAttribute('y1',pos[1]+'%');
-     dot.classList.toggle('marked',active);
-     item.querySelector('.mini').innerHTML=icon(node.id);
-   }
+   panel.scrollTop=0;
  }
- function showList(scroll=true){
-   const ids=choice().filter(id=>!area||rows[id].key===area);
-   index.replaceChildren();
-   $('.index-head b').textContent=(area?regions[area][0]:ids.length===18?'All stops':'Matches')+' · '+ids.length;
-   $('.clear-area').hidden=!(area||period.value||habitat.value);
-   for(const id of ids){
-     const r=rows[id],item=document.createElement('button');
-     item.type='button';item.dataset.id=id;
-     item.innerHTML='<em>'+number(id)+'</em><span><strong>'+r.title+'</strong><span>'+r.habitat+'</span></span>';
-     if(id===current)item.setAttribute('aria-current','location');
-     item.setAttribute('aria-label','Stop '+number(id)+' · '+r.title+' · '+r.habitat);
-     item.onclick=()=>{
-       select(id,false);
-       if(dialog.scrollTop>0){
-         dialog.scrollTop=0;
-         $('.visit').focus({preventScroll:true});
-       }
-     };
-     index.append(item);
-   }
-   if(!ids.includes(selected))selected=ids[0];
-   select(selected,scroll);
+ for(const a of places){
+   const item=document.createElement('button');
+   item.type='button';item.className='park-zone';item.dataset.key=a.key;
+   item.setAttribute('aria-controls','zoo-residents');
+   item.setAttribute('aria-label',a.name+(a.residents?' · '+a.residents.map(r=>title(r.id)).join(', '):''));
+   item.style.left=a.sign[0]/15+'%';
+   item.style.top=a.sign[1]/10+'%';
+   item.onclick=()=>select(a);
+   if(!a.residents)item.classList.add('short-tour');
+   $('.park-areas').append(item);
  }
- function applyFilters(){
-   area='';
-   for(const opt of habitat.options){
-     opt.disabled=!!opt.value&&!rows.some(r=>r.biome===opt.value&&r.period.endsWith(period.value));
-   }
-   if(habitat.selectedOptions[0]?.disabled)habitat.value='';
-   const all=choice();
-   pins.replaceChildren();park.replaceChildren();
-   if(!finds){
-     parkPins(park,extra,rows,all,selected,id=>select(id),key=>{dialog.close();extra.go(key)});
-     for(const b of park.querySelectorAll('.station')){
-       const id=Number(b.dataset.id);
-       b.innerHTML='<span class="mini">'+icon(id)+'</span><b>'+b.textContent+'</b>';
-       if(id===current)b.setAttribute('aria-current','location');
-     }
-     showList();
-     return;
-   }
-   for(const [key,[name,,,left,top]] of Object.entries(regions)){
-     const ids=all.filter(id=>rows[id].key===key);
-     if(!ids.length)continue;
-     const group=document.createElement('div');
-     group.className='map-spot';
-     group.style.setProperty('--left',left+'%');group.style.setProperty('--top',top+'%');
-     const first=ids.includes(3)?3:ids.includes(7)?7:ids[0];
-     const label=name+' · '+ids.map(id=>rows[id].title).join(', ');
-     group.innerHTML=`<svg class="leader" aria-hidden="true"><line x2="${left}%" y2="${top}%"/></svg>
-       <span class="find-dot"></span>
-       <button aria-label="${label}" title="${label}" data-key="${key}" data-first="${first}">
-        <span class="mini"></span>${ids.length>1?'<b>'+ids.length+'</b>':''}
-        <span class="pin-name">${name}</span>
-       </button>`;
-     group.querySelector('button').onclick=()=>{
-       if(area===key)selected=ids[(ids.indexOf(selected)+1)%ids.length];
-       else if(!ids.includes(selected))selected=first;
-       area=key;showList();
-     };
-     pins.append(group);
-   }
-   showList();
- }
- $('.clear-area').onclick=()=>{habitat.value=period.value='';applyFilters()};
- $('#park').onclick=()=>changeLayer(false);
- $('#finds').onclick=()=>changeLayer(true);
- period.onchange=habitat.onchange=applyFilters;
+ panel.id='zoo-residents';
+ // On small phones, let the browser render legible signs without
+ // stretching the geographic layout when the device is rotated.
+ const watch=new ResizeObserver(()=>{if(dialog.open)redraw()});
+ watch.observe(sheet);
  $('.leave-map').onclick=()=>dialog.close();
  dialog.addEventListener('click',e=>{
    if(e.target!==dialog)return;
    const b=dialog.getBoundingClientRect();
    if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();
  });
- dialog.addEventListener('close',()=>{here?.focus?.({preventScroll:true})});
- return (id,fossils=false,returnTo=null)=>{
-   current=selected=id;
-   here=returnTo??document.activeElement;
-   habitat.value=period.value='';
+ dialog.addEventListener('close',()=>{focus?.focus?.({preventScroll:true})});
+ return (id,returnTo=null,start=null)=>{
+   current=direct?null:id;origin=direct?null:habitat(id);
+   focus=returnTo??document.activeElement;
+   $('.here').hidden=direct;
+   art??=artwork(redraw);
    dialog.showModal();
-   changeLayer(fossils);
+   select(places.find(a=>a.key===start)??habitat(id));
    dialog.scrollTop=0;
    $('.leave-map').focus({preventScroll:true});
  };
