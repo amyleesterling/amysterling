@@ -1,0 +1,15 @@
+// Heights in inches. The chart uses the tall end of each catalog range.
+const plants = [
+['everton','Everton Tulip','tulip',12,12,'Early to mid-spring','As tall as a school ruler','Can you trace the white edge of a red petal with your finger?','double-peony-tulip-everton','A patch of red double tulips with white frilly edges','Everton'],
+['cream','Strawberry Cream Tulip','tulip',20,20,'Late spring','A ruler plus 8 inches','How many layers of pink petals can you spot?','double-peony-tulip-strawberry-cream','A hand holding a many-layered pink tulip','Strawberry Cream'],
+['king','Kingsblood Tulip','tulip',26,26,'Late spring','Just over two rulers','Which of our three tulips looks most like a cup?','_kingsblood_mayflowering_tulip','Bright red cup-shaped tulips growing on long stems','Kingsblood'],
+['tommies','Tommies Crocus','crocus',4,6,'Late winter to early spring','Up to half a ruler','Can you spot the tiny orange parts inside the purple flowers?','species-crocus-tommasinianus-tommies','Lilac crocuses with bright orange centers','Tommies'],
+['gold','Golden Yellow Crocus','crocus',4,6,'Early spring','Up to half a ruler','Would this giant crocus reach the top of your rain boot?','_golden_yellow_crocus','A cluster of golden-yellow crocuses','Golden Yellow'],
+['dwarf','Dwarf Daffodils','daffodil',6,12,'Mid-spring','Half a ruler to one ruler','Can you find a flower with a little trumpet in the middle?','dwarf-daffodil-mixture','A mix of yellow and white dwarf daffodils','Daffodils'],
+['pink','Pink Frosting Hyacinth','hyacinth',12,12,'Early to mid-spring','As tall as a school ruler','Is that one big flower or lots of little flowers?','_pink_frosting_fondant_hyacinth10','Pink Fondant hyacinths with many small bells','Pink Frosting'],
+['blue','Delft Blue Hyacinth','hyacinth',12,12,'Early to mid-spring','As tall as a school ruler','Can you count the little blue flowers on just one stem?','_delft_blue_hyacinth7','Blue hyacinths with star-shaped flowers','Delft Blue'],
+['neon','Neon Amaryllis','amaryllis',28,28,'Winter indoors','Two rulers plus 4 inches','The flower stalk can pop up first. Where are the leaves?','amaryllis-neon','Pink trumpet-shaped flowers streaked with white','Neon'],
+['heart','Bleeding Heart','heart',24,30,'Mid to late spring','Two to two and a half rulers','How many hearts are hanging from the top stem?','Dicentra_spectabilis','Rows of pink and white heart-shaped flowers','Bleeding Heart'],
+['sunflower','Maximilian Sunflower','sunflower',36,84,'Summer to fall','Up to seven rulers tall!','Would you need to look up to see the highest flower?','maximillian-sunflower','Tall stems with many yellow sunflowers against a blue sky','Sunflower']
+].map(([id,name,kind,min,max,season,comparison,question,slug,alt,short],i)=>({id,name,kind,min,max,season,comparison,question,slug,alt,short,i,
+ image:'images/'+id+'.webp',start:kind==='crocus'?'Corm':kind==='heart'||kind==='sunflower'?'Bare roots':'Bulb',height:id==='sunflower'?'3–7 feet':(min===max?max:min+'–'+max)+' inches'}))
