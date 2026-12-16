@@ -4,16 +4,19 @@ The browser loads the rigged GLBs and animates them in [raspberry.js](../raspber
 
 ### Checking the live rig
 
-With Node 24, run both checks against the site files.
+With Node 24, run these checks against the site files.
 
 ```sh
 node rig/check.mjs
 node rig/check-motion.mjs
+node rig/check-pony-flex.mjs
 ```
 
 The first checks the shipped assets and joint paths. The second loads all seventeen detailed skins through the game’s loader, omitting images and materials in memory. It checks the live weights, positions of skinned sole vertices during walking, galloping and turns, support during a fast pivot, a paused frame and each animal’s rest gestures. It also samples both eye masks and the muzzle, including the four lightweight visitor skins. All three regions should follow the head during a turn. The jaw still has its own morph target for chewing and speech.
 
 The stretch check compares the same triangle edges at rest and in eleven poses, including four points in a gallop, two in a walk and the full nuzzle. It samples one winding of shared edges at least 0.002 times standing height. It bounds peak stretch and compression, then counts edges above 160% or below 55% of their original length. Inspect the face, hair, limb bends and coat seams in motion as well.
+
+The third check watches Sprinkles and Mallow as they tuck their legs against their short bodies. It measures the area and facing direction of the skin around their knees, hocks and upper legs across 128 poses per pony. A patch that flips relative to its joints indicates a fold that the edge lengths alone can miss.
 
 With Playwright and Chromium installed, serve the repository root on port 8000 and run the browser test. Set `VALE_URL` to the full game directory URL with a trailing slash for another server, or `CHROMIUM` to a local Chromium executable.
 

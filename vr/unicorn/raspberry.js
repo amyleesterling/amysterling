@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {locomotion,stride} from './gait.js?v=silhouette28';
 import {eyelids,shapeLids} from './rig/lids.js?v=silhouette28';
-import {refineSkin} from './rig/skin.js?v=silhouette28';
+import {refineSkin} from './rig/skin.js?v=canter33';
 import {manner,paceOf} from './rig/manners.js?v=silhouette28';
 const {sin,cos}=Math,{smoothstep:s}=T.MathUtils;
 // Height and facial landmarks measured in the original normalized sculpt.

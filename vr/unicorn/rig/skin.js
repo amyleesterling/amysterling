@@ -27,6 +27,17 @@ export function refineSkin(geometry,skeleton,lip){
    for(let b=bone;b;b=b.parent)y+=b.position.y;
    return y;
  });
+ // The ponies with low hocks flex farther under a short barrel. Let the
+ // torso take some load above the knee as the legs tuck. A quadratic
+ // taper leaves the small weights at the boundary of the leg almost
+ // unchanged, including where the hindquarters meet the tail.
+ const compact=hinges.some(y=>y>0&&y<.20);
+ let support=0,returned=0;
+ function leg(joint,weight){
+   const share=support*weight*weight;
+   returned+=share;
+   add(joint,weight-share);
+ }
  // Track a fifth candidate as a cutoff. Fade the fourth influence as a
  // new joint takes its place to keep both sides of the boundary smooth.
  const joints=new Uint8Array(5),weights=new Float32Array(5);
@@ -58,6 +69,8 @@ export function refineSkin(geometry,skeleton,lip){
    // into the spine first, then breathe with the upper ribcage.
    weights.fill(0);
    let available=1,cannon=0,flex=0;
+   support=compact?.47*s(y,.156,.25)*(1-s(y,.43,.516)):0;
+   returned=0;
    const falloff=(1-s(y,short?.161:.164,short?.458:.5))*(1-.54*s(y,.367,.443)*s(z,shoulder-.06,shoulder+.015));
    for(let k=0;k<4;k++){
      const joint=j.getComponent(i,k);
@@ -67,14 +80,15 @@ export function refineSkin(geometry,skeleton,lip){
      const hinge=hinges[joint]?joint:hinges[joint+1]?joint+1:0;
      if(hinge&&y>=.156&&y<hinges[hinge]+.099&&(!cannon||cannon===hinge)){
        cannon=hinge;flex+=influence;
-     }else add(joint,influence);
+     }else if(hinge)leg(joint,influence);
+     else add(joint,influence);
    }
    // Divide the leg contribution around the carpus or hock, at the
    // height of this particular knee in the bind pose.
    if(cannon){
      const y0=hinges[cannon],upper=s(y,Math.max(.156,y0-.089),y0+.099);
-     add(cannon-1,flex*upper);add(cannon,flex*(1-upper));
-   }else if(available<.001)continue;
+     leg(cannon-1,flex*upper);leg(cannon,flex*(1-upper));
+   }else if(available<.001&&!returned)continue;
    // Let the tail spread out below the dock without pulling the hind legs.
    const limb=1-s(available,.1,.92),drape=1-s(y,.19,.54);
    const tail=available*(1-limb*drape)*(1-s(z,rear-.116-.044*drape,rear+.064+.145*drape));
@@ -95,7 +109,7 @@ export function refineSkin(geometry,skeleton,lip){
    const hair=s(y,.55,.76)*(1-s(z,poll-.17,poll-.036));
    const body=available*(1-neckShare),base=available*neckShare*(1-headShare);
    const chest=s(y,.426,.585);
-   add(spine,body*(1-chest));add(ribs,body*chest);
+   add(spine,body*(1-chest)+returned);add(ribs,body*chest);
    add(neck,base*(1-hair));add(crest,base*hair);add(head,available*neckShare*headShare);
    if(weights[4]>0){
      const edge=weights[4];

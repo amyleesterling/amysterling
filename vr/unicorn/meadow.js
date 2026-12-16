@@ -8,7 +8,7 @@ import {routesFor,outing} from './outings.js?v=silhouette28';
 import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=lilybells32';
 import {journeyStart,shortcuts} from './processional.js?v=nacre30';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
-import {visitors} from './visitors.js?v=ballet29';
+import {visitors} from './visitors.js?v=canter33';
 import {sightings} from './trails.js?v=photo24';
 import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=vista25';
 import * as T from 'three';
@@ -16,7 +16,7 @@ import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {kingdom} from './kingdom.js?v=vista25';
 import {herd} from './herd.js?v=ballet29';
 
-import {raspberry} from './raspberry.js?v=silhouette28';
+import {raspberry} from './raspberry.js?v=canter33';
 import {offerVR} from '../enter.js';
 import {photoCamera} from './camera.js?v=vista25';
 import {clearOrbit,familyView,familyWeight} from './lens.js?v=lily18';
@@ -402,7 +402,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=lilybells32');
+   const {journey}=await import('./journey.js?v=canter33');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),

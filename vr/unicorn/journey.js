@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,shadow,group} from '../cretaceous/field.js';
 import {pegasus} from './pegasus.js?v=silhouette28';
-import {raspberry} from './raspberry.js?v=silhouette28';
+import {raspberry} from './raspberry.js?v=canter33';
 import {highView,highCamera,fogEnd} from './estate-skyline.js?v=silhouette28';
 import {airshow,showLength,showLens} from './lookout.js?v=silhouette28';
 import {gardenStory} from './garden-story.js?v=vista25';
