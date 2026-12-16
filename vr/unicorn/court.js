@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {fans} from './court-fans.js?v=vista25';
-import {teaHouse} from './court-tea.js?v=vista25';
-import {cranes} from './court-cranes.js?v=vista25';
-import {dragon} from './court-dragon.js?v=vista25';
-import {river} from './court-river.js?v=vista25';
-import {pagoda} from './court-pagoda.js?v=vista25';
-import {rideViews,V,C,s,height,floor,clear,sites,routes,courtRide,orchard,bamboo} from './court-plan.js?v=vista25';
-import {land} from './court-land.js?v=vista25';
+import {fans} from './court-fans.js?v=petals36';
+import {teaHouse} from './court-tea.js?v=petals36';
+import {cranes} from './court-cranes.js?v=petals36';
+import {dragon} from './court-dragon.js?v=petals36';
+import {river} from './court-river.js?v=petals36';
+import {pagoda} from './court-pagoda.js?v=petals36';
+import {rideViews,V,C,s,height,floor,clear,sites,routes,courtRide,orchard,bamboo} from './court-plan.js?v=petals36';
+import {land} from './court-land.js?v=petals36';
 export {courtRide};
 
 const music=[

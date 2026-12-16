@@ -459,3 +459,132 @@ body:has(#snapshot[open]) :is(header,section,main,aside){visibility:hidden}
 
 
 [data-mode=loading] #camera{display:none}
+
+/* Maribel's enamel buttons and the folding story ribbon. */
+:root{
+ --filigree:linear-gradient(168deg,#fff8d5 4%,#ffd282 29%,#f7b852 54%,#fff2b1 80%,#ffcb88 98%);
+ --prism:linear-gradient(117deg,#ff98c8,#ffe6a7 24%,#9cfbdf 51%,#9addff 66%,#dcc3ff 84%,#ffb2e1);
+ --plum:linear-gradient(170deg,#633b91f5,#44235eef 54%,#352152f5);
+ --pearl:linear-gradient(170deg,#fff5fd 4%,#fef8ff 33%,#fae9ff 61%,#e7dcff);
+}
+body[data-mode=journey] aside{background:linear-gradient(180deg,#35165359,transparent 24%,transparent 82%,#311e4736)}
+body header :is(a,button,#map,#vr),body main :where(button,#skip):not(#story-bow),#atlas :is(#garden-map,#landmarks,#camera-map){
+ border-color:transparent;border-width:1.5px;
+ background:var(--plum) padding-box,var(--filigree) border-box;
+ box-shadow:inset 0 1px 0 #ffdeff66,inset 0 -3px 0 #2e14374a,0 2px 5px #270d4240;
+ text-shadow:0 1px 1px #4d1546;
+}
+body header #map svg{color:#ffdf8c}
+body header #vr{background:linear-gradient(#418cc2,#2d547f) padding-box,var(--filigree) border-box}
+body main #journey-actions button.gold,body main .actions button.gold,body main #forward,body header #voice[aria-pressed=true],
+body main :is(#paint,#ride,#activities)[aria-pressed=true]{
+ color:#5a2440;text-shadow:0 1px 0 #fffff0bd;
+ background:linear-gradient(180deg,#fff8dc,#ffe7a1 37%,#ffca75 96%) padding-box,var(--filigree) border-box;
+ box-shadow:inset 0 0 0 2px #fff4ccaf,0 2px #bd724a,0 4px 8px #48132830;
+}
+body :is(button,a):focus-visible{outline:3px solid #6ffff3;outline-offset:3px;box-shadow:0 0 0 6px #482166}
+body[data-mode=journey] #heading h1{
+ color:#fff8dc;text-shadow:0 2px #983c6b,0 3px 2px #863788,0 5px 12px #511556a0;
+}
+body[data-stage=welcome] .royal{
+ width:78px;height:45px;margin-bottom:1px;stroke:none;
+ background:url(assets/charms/rainbow.webp) center / contain no-repeat;
+}
+body[data-stage=welcome] .royal use{display:none}
+#storybook{
+ width:fit-content;max-width:100%;min-width:174px;position:relative;
+ transform:translate(var(--story-x,0),var(--story-y,0));
+ margin:0 auto;text-align:center;padding:0;
+}
+#story-bow{
+ position:absolute;z-index:3;top:-16px;right:-26px;
+ cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;
+ width:57px;height:50px;padding:0;min-height:0;border:none;
+ background:url(assets/charms/bow.webp) center / contain no-repeat;
+ filter:drop-shadow(0 3px 1.5px #8b23674d);box-shadow:none;
+ transform:rotate(13deg);
+}
+#story-bow:active{cursor:grabbing;transform:scale(1.08)}
+#storybook.tucked{width:70px;min-width:0;height:50px}
+#storybook.tucked>:not(#story-bow){display:none}
+#storybook.tucked #story-bow{top:0;right:4px;transform:none}
+#storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){
+ --pad:clamp(44px,4.2vw,58px);
+ border:2px solid transparent;border-radius:35px;
+ background:var(--pearl) padding-box,var(--filigree) border-box;
+ box-shadow:0 2px 0 #9e4a85,0 6px 23px #28085140,inset 0 0 0 2px #fff5d9,inset 0 0 0 4px #ffc9df;
+ padding:13px var(--pad) 16px;
+}
+#storybook:not(.tucked) #speaker{margin-bottom:3px;text-shadow:none}
+#speaker small{color:#973c74;letter-spacing:.14em}
+#speaker i{background:linear-gradient(90deg,transparent,#cc659c)}
+#speaker i:after{background:#d38547}
+body #storybook:has(#progress[hidden]) #line{
+ color:#552352;text-shadow:0 1px white;
+ font-size:clamp(19px,min(1.8vw,3.8vh),29px);margin:0 auto 12px;max-width:min(33em,75vw);
+}
+body #storybook:not(:has(#progress[hidden])) #line{font-size:clamp(18px,1.85vw,27px)}
+body #storybook:has(#progress:not([hidden])) #story-bow{
+  top:auto;bottom:1px;right:-50px;width:43px;height:42px;transform:none;
+}
+body #storybook:has(#progress:not([hidden])):not(.tucked){max-width:calc(100% - 94px)}
+body #storybook:has(#progress:not([hidden])).tucked #story-bow{right:10px}
+body #progress,body #ride-progress{height:5px;background:#462056cf;max-width:100%}
+body #progress div,body #ride-progress div{background:var(--prism);box-shadow:0 1px 7px #ffd1f5}
+body #journey-actions #forward .stars{display:none}
+body #journey-actions #forward:before{
+ content:'';display:block;width:41px;height:30px;margin-left:-6px;
+ background:url(assets/charms/heart.webp) center / contain no-repeat;
+}
+body:is([data-stage=seated],[data-stage=garden]) #journey-actions #forward:before{
+ background-image:url(assets/charms/rainbow.webp);
+}
+body #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){pointer-events:auto;cursor:grab;touch-action:none;user-select:none}
+#storybook:has(#speaker:not([hidden])):not(.tucked):before{
+ content:'';width:clamp(58px,6vw,81px);aspect-ratio:.95;position:absolute;
+ top:-25px;left:-28px;transform:rotate(-6deg);
+ background:url(assets/charms/maribel.webp) center / contain no-repeat;
+ filter:drop-shadow(0 3px 1.5px #8b23674d);
+}
+#storybook:not(.tucked):has(#progress[hidden]):has(#line:empty){max-width:calc(100% - 96px)}
+#storybook:not(.tucked):has(#progress[hidden]):has(#line:empty) #story-bow{top:0;right:-51px;width:44px;height:43px;transform:none}
+#atlas{border:2px solid #ffdc9d;box-shadow:inset 0 0 0 4px #f4bde855,0 10px 54px #1c0539a0}
+#atlas h2{color:#ffefd3}
+#atlas #title:before{content:'';display:inline-block;width:1.6em;height:1.1em;vertical-align:middle;background:url(assets/charms/rainbow.webp) center / contain no-repeat;margin-right:.28em}
+@media (min-width:921px) and (min-height:621px){
+ #storybook:not(.tucked):has(#speaker:not([hidden])){padding:12px 45px 18px 54px}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ body header :is(a,button):hover,body main button:hover{filter:brightness(1.14)}
+ #story-bow:hover{filter:brightness(1.025) drop-shadow(0 0 6px #fff9d9)}
+}
+@media (max-width:940px),(max-height:620px){
+ #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){
+   padding:10px 42px 13px;border-radius:29px;
+ }
+ #storybook:not(.tucked):has(#speaker:not([hidden])):before{width:55px;left:-12px;top:-26px}
+ #story-bow{width:47px;height:44px;right:-14px;top:-25px}
+ body #journey-actions button,body #journey-actions #forward{min-height:40px;padding-block:8px}
+ body #storybook:has(#progress[hidden]) #line{margin-bottom:8px;max-width:min(33em,74vw)}
+}
+@media (max-width:640px),(max-height:475px){
+ #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){
+   padding:12px 9px 12px;max-width:calc(100% - 10px);border-radius:24px;
+ }
+ body #storybook:has(#progress[hidden]) #line{font-size:clamp(15px,4.9vw,20px);max-width:min(29em,78vw)}
+ body #storybook:has(#progress[hidden]) #speaker{margin-bottom:3px}
+ #storybook:not(.tucked):has(#speaker:not([hidden])):before{left:-4px;top:-26px;width:49px}
+ #story-bow{width:44px;height:40px;right:-4px;top:-26px}
+ body #journey-actions #forward:before{display:none}
+ body #speaker i{max-width:7vw}
+ body #journey-actions #forward,body #journey-actions button{min-height:37px;max-width:100%}
+ #atlas #title:before{display:none}
+}
+@media (max-height:475px){
+ body #storybook:has(#progress[hidden]) #line{font-size:16px;margin:0 32px 6px}
+ #storybook:not(.tucked):has(#speaker:not([hidden])):before{display:none}
+ body #storybook:has(#progress:not([hidden])) #story-bow{bottom:-4px}
+ body #storybook:not(.tucked):has(#progress[hidden]):has(#line:not(:empty)){padding-block:6px 9px}
+ body #storybook:not(.tucked) #story-bow{top:-30px}
+ body #storybook:not(.tucked):has(#progress:not([hidden])) #story-bow{top:auto}
+}

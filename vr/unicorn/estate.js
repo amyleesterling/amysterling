@@ -6,14 +6,14 @@ import {skyline} from './estate-skyline.js?v=silhouette28';
 import {directions} from './wayfinding.js?v=vista25';
 import {wayposts,estate,sites,paths,plantings,hedgerows,gardenRandom,pillars,
   gardenSurface,waterline,inEstate} from './estate-plan.js?v=vista25';
-import {blossomTrees} from './sakura.js?v=vista25';
+import {blossomTrees} from './sakura.js?v=petals36';
 import {groves,meadowBeds} from './estate-plants.js?v=vista25';
 import {waterGardens} from './estate-water.js?v=silhouette28';
 import {parterres,coverMap} from './parterres.js?v=vista25';
 import {fireflies} from './fireflies.js?v=vista25';
 import {peacockBorder} from './peacock-border.js?v=vista25';
 import {peafowl} from './garden-peafowl.js?v=lullaby22';
-import {landmarks} from './estate-features.js?v=silhouette28';
+import {landmarks} from './estate-features.js?v=petals36';
 
 const {hypot,sin,cos,abs,PI,max}=Math;
 const {smoothstep:s}=T.MathUtils;

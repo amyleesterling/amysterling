@@ -6,18 +6,19 @@ import {highView,highCamera,fogEnd} from './estate-skyline.js?v=silhouette28';
 import {airshow,showLength,showLens} from './lookout.js?v=silhouette28';
 import {gardenStory} from './garden-story.js?v=vista25';
 import {maribelSteps} from './garden-steps.js?v=silhouette28';
-import {royalSteps} from './royal-steps.js?v=blossom35';
+import {royalSteps} from './royal-steps.js?v=petals36';
 import {spell} from './magic.js?v=pearl7';
-import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=blossom35';
+import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=petals36';
 import {procession} from './carriage.js?v=blossom35';
 import {lines} from './dialogue.js?v=lullaby22';
 import {sightlines} from './sightlines.js?v=optics27';
 import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=vista25';
 import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=vista25';
 import {swallowtail} from './swallowtail.js?v=vista25';
-import {orchard} from './gardens.js?v=vista25';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=blossom35';
-import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye,watchingEye,boardWalk,greetingLength} from './processional.js?v=blossom35';
+import {orchard} from './gardens.js?v=petals36';
+import {satellitePalaces} from './satellite-palaces.js?v=petals36';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=petals36';
+import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye,watchingEye,boardWalk,greetingLength} from './processional.js?v=petals36';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 
@@ -111,7 +112,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
   const realm=group(root,0,altitude,-routeLength),car=group(root),islands=group(root);
   assets.sky.mapping=T.EquirectangularReflectionMapping;
   let running=true,phase='welcome',age=0,t=0,paused=false,outside=false,open=0,wish=-20,lastBell=-20;
-  let playingSky=false,duet,crew,castle,crewLoad,castleLoad,request=0,pending='',failure='',lastLine='',free=false;
+  let playingSky=false,duet,crew,castle,companions,crewLoad,castleLoad,request=0,pending='',failure='',lastLine='',free=false;
   const cameraPos=V(),visitor=V(),spot=V(),rayHit=V(),lastEye=V();
   const fog=new T.Fog(0xffe5ee,520,980),day=new T.Color(0xffe5ee),evening=new T.Color(0x957ab1);
   let where=0,moment=null,flight=null,butterfly,frameFamily=false,stroll=null,guidePose;
@@ -130,19 +131,13 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
   }
   function wantCastle(){
     if(!castleLoad)castleLoad=Promise.all([
-      sculpt(loader,'coach/gate'),sculpt(loader,'coach/palace'),colors(textures,'court'),colors(textures,'grotto'),textures.loadAsync('../egypt/limestone.jpg'),
+      sculpt(loader,'coach/gate'),colors(textures,'court'),colors(textures,'grotto'),textures.loadAsync('../egypt/limestone.jpg'),
       sculpt(loader,'coastal_cliff_02','../nursery/assets/'),
       loader.loadAsync('assets/coach/guardians.glb').catch(()=>null)
-    ]).then(([gate,fort,court,grotto,stone,cliff,pair])=>{
+    ]).then(([gate,court,grotto,stone,cliff,pair])=>{
       const guardians=pair?.scene.getObjectByProperty('isMesh',true);
-      if(!running){if(pair)dispose(pair.scene);dispose(gate);dispose(fort);dispose(cliff);court.dispose();grotto.dispose();stone.dispose();return}
-      // Only the satellites use the distant island mesh. The island we
-      // descend onto, the doors, covered hall and garden are walkable.
-      const towers=[[-24,17,-86,24],[29,29,-123,28],[-27,24,-166,21],[43,9,-241,29],[-36,6,-262,26]];
-      for(const [x,y,z,h] of towers){
-        const model=fort.clone();model.position.set(x,y,z);model.scale.setScalar(h);
-        islands.add(model);
-      }
+      if(!running){if(pair)dispose(pair.scene);dispose(gate);dispose(cliff);court.dispose();grotto.dispose();stone.dispose();return}
+      companions=satellitePalaces(islands,{stone},low);
       castle=palace(realm,{...assets,gate,stone,cliff,guardians,prizes,views:[assets.day,court,grotto]},low);
     }).catch(err=>{castleLoad=null;throw err});
     return castleLoad;
@@ -711,7 +706,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
     const lift=garden?highView(visitor.y-altitude):0;
     fog.near=garden?(low?28:39)-lift*6:520;
     fog.far=garden?fogEnd(low,lift):980;
-    if(islands.visible)islands.position.y=.56*sin(t*.51);
+    if(islands.visible){islands.position.y=.56*sin(t*.51);companions?.(t,visitor,d)}
     realm.visible=!!castle&&d>66;
     if(realm.visible){
       lastEye.copy(visitor).sub(dockOrigin);

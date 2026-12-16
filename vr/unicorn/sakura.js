@@ -1,14 +1,22 @@
 import * as T from 'three';
+import {petalSilk,sprigs} from './cherry-sprigs.js?v=petals36';
 import {V,TAU,texture} from '../cretaceous/field.js';
 import {seed} from '../nursery/sward.js?v=zoo1';
 
 const {sin,cos,sqrt,PI,max,min,hypot}=Math;
-const cache=new WeakMap();
+const cache=new WeakMap(),spring=new WeakMap();
 
 // The cherry has an open vase habit. Every spray belongs to a particular
 // tip on the branching skeleton. The same tips define all three distances.
 export async function cherryBark(loader=new T.TextureLoader()){
-  const bark=await loader.loadAsync('../cretaceous/assets/bark_brown_02.jpg');
+  const [bark,sprays]=await Promise.all([
+    loader.loadAsync('../cretaceous/assets/bark_brown_02.jpg'),
+    loader.loadAsync('assets/spring.webp').catch(()=>null)
+  ]);
+  if(sprays){
+    sprays.anisotropy=8;sprays.colorSpace=T.SRGBColorSpace;
+    spring.set(bark,sprays);
+  }
   bark.wrapS=bark.wrapT=T.RepeatWrapping;
   bark.anisotropy=8;bark.colorSpace=T.SRGBColorSpace;
   return bark;
@@ -131,8 +139,8 @@ function wood(arms,level){
   const g=surface(),white=new T.Color();
   for(const {line,w,end,order,phase} of arms){
     if(order>3-level)continue;
-    const n=[[27,14,5,2],[18,9,3],[8,4],[4]][level][order];
-    const sides=[[17,9,5,3],[12,6,3],[7,4],[4]][level][order];
+    const n=[[33,16,6,2],[18,9,3],[8,4],[4]][level][order];
+    const sides=[[25,11,6,3],[18,8,4],[7,4],[4]][level][order];
     const f=line.computeFrenetFrames(n,false),offset=g.p.length/3;
     const length=line.getLength();
     for(let j=0;j<=n;j++){
@@ -143,8 +151,8 @@ function wood(arms,level){
         const norm=f.normals[j].clone().multiplyScalar(cos(a)).addScaledVector(f.binormals[j],sin(a));
         const point=p.clone().addScaledVector(norm,r);
         g.p.push(...point.toArray());g.n.push(...norm.toArray());
-        g.uv.push(k/sides*(order?1:2),phase+3.2*u*length);
-        white.setRGB(1.21,.883,.912).multiplyScalar(.81+.28*sin(a*4+phase+u*2.02)+.22*sin(u*7.3));
+        g.uv.push(k/sides*(order?max(.087,w*16):1),phase+3.42*u*length);
+        white.setRGB(1.02,.937,1.01).multiplyScalar(.82+.116*sin(a*4+phase+u*2.02)+.13*sin(u*7.3));
         g.c.push(...white.toArray());
         if(j&&k){
           const b=offset+j*(sides+1)+k;
@@ -160,31 +168,32 @@ function flowers(tips,level,variant){
   const g=surface(),r=seed(8520+variant);
   for(const {at,w,group} of tips){
     if(level>=2&&group>=6||level===3&&(group===1||group===4))continue;
-    const count=level===3?1:level?2:4;
+    const count=level===3?1:level===2?3:level===1?4:7;
     for(let k=0;k<count;k++){
-      const slot=Math.floor(r()*4),a=r()*TAU,b=level===3?(group%2?.43:1.31):(k===0?.84:r()-.58)*1.6;
-      const width=w*(level===3?1.71:level===2?1.41:level===1?1.17:.94)*(.78+.46*r());
-      const height=width*(.49+.38*r()),offset=g.p.length/3;
+      const slot=Math.floor(r()*4),a= r()*TAU,b=level===3?(group%2?.43:1.31):(k===0?.84:r()-.58)*1.6;
+      const width=w*(level===3?1.65:level===2?1.024:level===1?.773:.53)*(.78+.46*r());
+      const height=width*(.83+.179*r()),offset=g.p.length/3;
       const right=V(cos(a),0,-sin(a)),up=V(sin(a)*sin(b),cos(b),cos(a)*sin(b));
       const normal=V().crossVectors(right,up);
-      const centre=at.clone().addScaledVector(right,(r()-.5)*.42*width);
-      centre.y+=(r()-.54)*.38*height;
+      const centre=at.clone().addScaledVector(right,(r()-.5)*.53*w)
+        .addScaledVector(normal,(r()-.5)*.34*w);
+      centre.y+=(r()-.54)*.38*w;
       // Flower sprays grow above the lowest twigs. Keep their full width
       // even on the avenues, with the single blossoms hanging underneath.
       const rise=Math.abs(cos(b))*height*.5+Math.abs(sin(b))*width*.017;
       centre.y=max(centre.y,.415+rise);
-      const hue=.38+.51*(centre.y-.39)+.27*r()+.12*normal.y;
+      const hue=.33+.41*(centre.y-.39)+.295*r()+.088*normal.y;
       const radial=V(centre.x,.39+centre.y*.23,centre.z).normalize();
       if(normal.y<0)normal.multiplyScalar(-1);
       const spray=[[-.5,-.5,0],[.5,-.5,0],[.5,.5,-.017],[-.5,.5,0]];
-      if(level<3)spray.push([0,0,.17]);
+      if(level<3)spray.push([0,0,.093]);
       for(const [x,y,lift] of spray){
         const p=centre.clone().addScaledVector(right,x*width).addScaledVector(up,y*height).addScaledVector(normal,lift*width);
         const n=normal.clone().multiplyScalar(.37).addScaledVector(radial,.65).addScaledVector(right,x*.41).normalize();
         g.p.push(...p.toArray());g.n.push(...n.toArray());
         g.uv.push((x*.981+.5+slot%2)*.5,(y*.981+.5+(slot>>1))*.5);
         const light=hue*(.98+.41*y+.13*lift);
-        g.c.push(1.21*light,light*(.73+.2*slot/3),light*(.85+.19*slot/3));
+        g.c.push(1.25*light,light*(.727+.23*slot/3),light*(.86+.21*slot/3));
       }
       if(level===3)g.i.push(offset,offset+1,offset+2,offset,offset+2,offset+3);
       else for(let k=0;k<4;k++)g.i.push(offset+k,offset+(k+1)%4,offset+4);
@@ -193,35 +202,28 @@ function flowers(tips,level,variant){
   return g.geometry();
 }
 
-// Individual curved five-petalled flowers hang along the lower branches.
-function singles(tips){
-  const g=surface(),r=seed(9046);
-  for(const {at,w,group} of tips){
-    if(group<6||at.y> .887)continue;
-    const az=Math.atan2(at.x,at.z)+r()*1.8-.9;
-    const east=V(cos(az),0,-sin(az)),dir=V(sin(az),0,cos(az));
-    const size=.012+r()*.008;
-    const c=at.clone().addScaledVector(dir,.24*w);c.y-=.032+.04*r();
-    for(let j=0;j<5;j++){
-      const a=j*TAU/5,side=V().copy(east).multiplyScalar(-sin(a)),out=east.clone().multiplyScalar(cos(a));
-      side.y=cos(a);out.y=sin(a);
-      const base=g.p.length/3;
-      for(const [u,v,d] of [[0,0,0],[.52,-.38,.12],[.93,-.26,.26],[.87,0,.21],[.93,.26,.26],[.52,.38,.12],[.61,0,.046]]){
-        const p=c.clone().addScaledVector(side,size*v).addScaledVector(out,size*u).addScaledVector(dir,size*d);
-        g.p.push(...p.toArray());g.c.push(1,.194+.67*u,.158+.8*u);
-      }
-      for(let j=0;j<6;j++)g.i.push(base+j,base+(j+1)%6,base+6);
-    }
-  }
-  return g.geometry();
-}
-
 function resources(bark){
   if(cache.has(bark))return cache.get(bark);
   const woodMat=new T.MeshStandardMaterial({map:bark,bumpMap:bark,bumpScale:.018,vertexColors:true,roughness:.87});
+  woodMat.onBeforeCompile=s=>{
+    // Cherry bark has short silvery horizontal pores. Supersample the
+    // marks in UV space and let them fade below a pixel in either eye.
+    s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      vec2 uvB=vMapUv*vec2(18.,92.);
+      uvB.y+=.16*sin(uvB.x*2.1)+.09*sin(uvB.x*4.19);
+      uvB.x+=fract(sin(floor(uvB.y)*73.62)*137.93);
+      float pore=fract(sin(dot(floor(uvB),vec2(21.672,5.207)))*461.34);
+      vec2 local=fract(uvB)-.5;
+      float slit=length(local*vec2(2.7,7.64));
+      float lens=1.-smoothstep(.22,1.06,fwidth(uvB.y));
+      float lenticel=lens*(1.-smoothstep(.56,1.02,slit))*smoothstep(.63,.83,pore);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.439,.366),lenticel*.46);
+    `);
+  };
   const wind={value:0};
-  const petal=new T.MeshLambertMaterial({map:flowering(seed(33376)),vertexColors:true,alphaTest:.32,side:T.DoubleSide});
-  const open=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  const petal=new T.MeshLambertMaterial({map:spring.get(bark)||flowering(seed(33376)),vertexColors:true,alphaTest:.53,alphaToCoverage:true,side:T.DoubleSide});
+  const open=new T.MeshLambertMaterial({map:petalSilk(),vertexColors:true,side:T.DoubleSide});
   for(const mat of [petal,open]){
     mat.onBeforeCompile=s=>{
       s.uniforms.windTime=wind;
@@ -242,7 +244,7 @@ function resources(bark){
   const variants=[shape(0),shape(1)];
   const templates=variants.map(({arms,tips},variant)=>[0,1,2,3].map(level=>{
     const set=[[wood(arms,level),woodMat],[flowers(tips,level,variant),petal]];
-    if(!level)set.push([singles(tips),open]);
+    if(!level)set.push([sprigs(tips,surface(),variant),open]);
     return set;
   }));
   const store={templates,wind};cache.set(bark,store);return store;
@@ -279,9 +281,9 @@ export function blossomTrees(parent,bark,poses,low=false,skyline=false){
         const f=min(1,max(0,((x-eye.x)*dx+(z-eye.z)*dz)/max(.001,dx*dx+dz*dz)));
         if(hypot(x-eye.x-f*dx,z-eye.z-f*dz)<h*.56)continue;
       }
-      const range=d/h*(low?1.39:1);
+      const range=d/h*(low?1.12:1);
       const skylineOnly=skyline&&(eye?.y>75||d>(low?89:134));
-      const lod=skylineOnly?3:range<(tree.lod===0?3.6:3.17)?0:range<(tree.lod===2?6.2:7.15)?1:2;
+      const lod=skylineOnly?3:range<(tree.lod===0?2.05:1.84)?0:range<(tree.lod===2?6.2:7.15)?1:2;
       tree.lod=lod;
       for(const obj of variants[id][lod]){
         obj.setMatrixAt(obj.count,m);

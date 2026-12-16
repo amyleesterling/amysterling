@@ -5,16 +5,16 @@ import {gardenMap} from './estate-map.js?v=vista25';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pearl7';
 import {routesFor,outing} from './outings.js?v=silhouette28';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=lilybells32';
-import {journeyStart,shortcuts} from './processional.js?v=blossom35';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=petals36';
+import {journeyStart,shortcuts} from './processional.js?v=petals36';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
-import {visitors} from './visitors.js?v=canter33';
+import {visitors} from './visitors.js?v=petals36';
 import {sightings} from './trails.js?v=photo24';
-import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=vista25';
+import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=petals36';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=vista25';
-import {herd} from './herd.js?v=ballet29';
+import {kingdom} from './kingdom.js?v=petals36';
+import {herd} from './herd.js?v=petals36';
 
 import {raspberry} from './raspberry.js?v=canter33';
 import {offerVR} from '../enter.js';
@@ -26,6 +26,7 @@ import {stereoView} from './stereo-view.js?v=optics27';
 import {places,friends} from "./atlas.js?v=pearl7";
 import {chimes} from "./chimes.js?v=blossom35";
 import {sign,loadCharms} from './sign.js?v=blossom35';
+import {storyRibbon} from './story-ribbon.js?v=petals36';
 import {handGrab} from './hand-grab.js?v=blossom35';
 import {signMount} from './sign-mount.js?v=blossom35';
 import {V} from "../cretaceous/field.js";
@@ -357,6 +358,7 @@ const textButton=(id,label)=>{
  const b=$(id);b.hidden=!label;
  if(label)(b.querySelector('span')||b).textContent=label;
 };
+storyRibbon($('#storybook'),$('#story-bow'));
 function showStory(panel){
  attraction=null;$('#sight').hidden=true;
  const {phase,text,title,primary,extra,skip,pause,paused,free,site}=panel;
@@ -404,7 +406,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=blossom35');
+   const {journey}=await import('./journey.js?v=petals36');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),

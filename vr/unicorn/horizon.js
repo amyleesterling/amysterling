@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {cherryBark} from './sakura.js?v=vista25';
+import {cherryBark} from './sakura.js?v=petals36';
 import {V,TAU,group,add,texture,halo} from '../cretaceous/field.js';
 
 export const routeLength=222, altitude=34;
@@ -141,6 +141,21 @@ function banks(root,map,low){
     // The final cloud bank parts around the island and stays below the pier.
     const shore=s(-z,164,204);
     if(abs(x)<width*.59+14)y-=shore*(.35*width+11);
+    // Let the banks gather around the castle footings without drifting
+    // through their rooms. The diagonal spans cover a forward approach
+    // and the views through each side window, including the last pier.
+    const edge=abs(x);
+    if(edge>4){
+      const shelf=(cx,cy,cz)=>{
+        const f=Math.min(1,edge/cx);
+        const depth=abs(z-cz-21*(1-f));
+        const inside=(1-s(edge,cx,cx+.42*width))*(1-s(depth,13+10*(1-f),28+11*(1-f)));
+        const floor=cy+(1-f)*2.1-.228*width;
+        y-=inside*Math.max(0,y-floor);
+      };
+      if(x<0){shelf(26,37,-87);shelf(29,35,-165);shelf(49.5,29.7,-225.7)}
+      else{shelf(36,40,-125);shelf(50.2,29.6,-225.35)}
+    }
     clouds.push({x,y,z,width,tile:clouds.length%4,drift:rnd()*.25+.16,phase:rnd()*TAU});
   }
   for(let d=28;d<=319;d+=low?9:6){

@@ -1,14 +1,14 @@
 // Wildrose Falls. The falls and games are independent, so a visitor can
 // start the wheel and watch it from the opposite bank.
 import * as T from 'three';
-import {cherryBark} from './sakura.js?v=vista25';
+import {cherryBark} from './sakura.js?v=petals36';
 import {V,C,s,ground,floor,clear,routes,sites,cherries,firs} from './wildrose-plan.js?v=falls11';
 import {shores} from './wildrose-bank.js?v=falls11';
-import {arbor} from './wildrose-arbor.js?v=vista25';
+import {arbor} from './wildrose-arbor.js?v=petals36';
 import {den} from './wildrose-den.js?v=falls11';
-import {mill} from './wildrose-mill.js?v=vista25';
+import {mill} from './wildrose-mill.js?v=petals36';
 import {crossings} from './wildrose-crossings.js?v=falls11';
-import {woods} from './wildrose-woods.js?v=vista25';
+import {woods} from './wildrose-woods.js?v=petals36';
 import {cascades} from './wildrose-waterfalls.js?v=canter14';
 
 export async function prepareFalls(loader,textures){

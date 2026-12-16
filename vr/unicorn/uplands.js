@@ -2,7 +2,7 @@ import * as T from 'three';
 import {V,group,add,texture,TAU,Garden} from '../cretaceous/field.js';
 import {s,rng} from './upland-plan.js?v=swan13';
 import {bouquets,population} from './estate-plants.js?v=vista25';
-import {blossomTrees} from './sakura.js?v=vista25';
+import {blossomTrees} from './sakura.js?v=petals36';
 
 const {sin,cos,abs,PI,hypot,max,min,floor}=Math;
 const extent=224;

@@ -1,4 +1,4 @@
-import {wide} from './ranges.js?v=vista25';
+import {wide} from './ranges.js?v=petals36';
 import * as T from 'three';
 import {rand,halo,TAU,texture,add} from '../cretaceous/field.js';
 

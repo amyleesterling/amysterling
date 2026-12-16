@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {shadow} from '../cretaceous/field.js';
 import {Bed} from './hollow-botany.js?v=nectar1';
-import {V,C,PI,TAU,cos,sin,abs,s,height} from './frost-plan.js?v=vista25';
+import {V,C,PI,TAU,cos,sin,abs,s,height} from './frost-plan.js?v=petals36';
 
 const cinnamon=C(0xb06237),nut=C(0x784133),saddle=C(0x452733),ivory=C(0xffecd2),peach=C(0xe9877c);
 const ink=C(0x201625),amber=C(0xb55819),gold=C(0xffbc55),white=C(0xfffdf8),red=C(0xbb2544);

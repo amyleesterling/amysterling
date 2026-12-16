@@ -1,6 +1,6 @@
 // Tiled hips rise at each corner. The bracket arms support the broad
 // overhang of the roof, leaving the promenade open to the garden.
-import {V,C,TAU,sin,cos,PI,pow,lerp} from './court-plan.js?v=vista25';
+import {V,C,TAU,sin,cos,PI,pow,lerp} from './court-plan.js?v=petals36';
 export const red=0xbd2f23,wine=0x772229,ink=0x213242,teal=0x237876,blue=0x205273;
 export const gold=0xffc257,linen=0xffe6bc,stone=0xe2d0bd,cedar=0x602e21;
 export function lantern(b,x,y,z,r,plain=false){
