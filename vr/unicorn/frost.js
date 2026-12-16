@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {V,C,s,height,floor,clear,trees,birches,routes,sites} from './frost-plan.js?v=fjord12';
-import {lanterns} from './frost-lanterns.js?v=fjord12';
-import {lights} from './frost-lights.js?v=fjord12';
-import {forest} from './frost-powder.js?v=fjord12';
-import {keep} from './frost-keep.js?v=fjord12';
-import {skating} from './frost-skating.js?v=fjord12';
-import {seals} from './frost-seals.js?v=fjord12';
-import {palace} from './frost-palace.js?v=fjord12';
+import {rideViews,V,C,s,height,floor,clear,trees,birches,routes,sites,fjordRide} from './frost-plan.js?v=swan13';
+import {lanterns} from './frost-lanterns.js?v=swan13';
+import {lights} from './frost-lights.js?v=swan13';
+import {forest} from './frost-powder.js?v=swan13';
+import {keep} from './frost-keep.js?v=swan13';
+import {skating} from './frost-skating.js?v=swan13';
+import {seals} from './frost-seals.js?v=swan13';
+import {palace} from './frost-palace.js?v=swan13';
 
 const music=[
   [440,[1,1.25,1.5,2,2.5]],
@@ -53,5 +53,7 @@ export function frost(parent,options){
   }
   const woods=[...trees,...birches].map(([x,z,h])=>[x,z,.233*h,'#75b1c3']);
   const touch=(ray,t)=>grove.touch(ray,t)||aurora.touch(ray,t)||castle.touch(ray,t)||ice.touch(ray,t)||cove.touch(ray,t);
-  return {tick,perform,touch,note:aurora.pluck,sites,height,floor,clear,routes,trees:woods,bounds:[-109,-114,109,104],colors:['#27346e','#59bfdc','#c7f0ff']};
+  return {ridePoints:fjordRide,
+    rideViews,
+    tick,perform,touch,note:aurora.pluck,sites,height,floor,clear,routes,trees:woods,bounds:[-109,-114,109,104],colors:['#27346e','#59bfdc','#c7f0ff']};
 }

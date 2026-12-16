@@ -2,8 +2,8 @@
 // string and the band of aurora overhead, even outside the automatic song.
 import * as T from 'three';
 import {Inlay} from './ornaments.js?v=opal5';
-import {snowflake} from './frost-ice.js?v=fjord12';
-import {V,C,PI,TAU,sin,cos,s,clamp} from './frost-plan.js?v=fjord12';
+import {snowflake} from './frost-ice.js?v=swan13';
+import {V,C,PI,TAU,sin,cos,s,clamp} from './frost-plan.js?v=swan13';
 
 const lapis=0x28577b,milk=0xfff6dc,gold=0xffc56a,blue=0x3daabb;
 const strings=[0xff8468,0xffdb69,0xbcf18e,0x47e6bf,0x50d8ff,0x8b9bff,0xff90d7];

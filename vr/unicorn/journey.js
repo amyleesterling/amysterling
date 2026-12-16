@@ -1,19 +1,19 @@
 import * as T from 'three';
 import {V,shadow,group} from '../cretaceous/field.js';
-import {pegasus} from './pegasus.js?v=pearl7';
-import {raspberry} from './raspberry.js?v=silk8';
-import {stride} from './gait.js?v=castle1';
+import {pegasus} from './pegasus.js?v=swan13';
+import {raspberry} from './raspberry.js?v=swan13';
+import {stride} from './gait.js?v=swan13';
 import {spell} from './magic.js?v=pearl7';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=garden4';
-import {procession} from './carriage.js?v=pearl7';
-import {lines} from './dialogue.js?v=fjord12';
+import {procession} from './carriage.js?v=swan13';
+import {lines} from './dialogue.js?v=swan13';
 import {sightlines} from './sightlines.js';
 import {sites,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=opal5';
 import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=wings10';
 import {swallowtail} from './swallowtail.js?v=wings10';
 import {orchard} from './gardens.js?v=wings10';
 import {palace,palaceFloor,gardenPortal} from './palace.js?v=wings10';
-import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=fjord12';
+import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=swan13';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 

@@ -1,25 +1,26 @@
-import {lines} from './dialogue.js?v=fjord12';
+import {lines} from './dialogue.js?v=swan13';
 import {sites} from './estate-plan.js?v=opal5';
 import {gardenMap} from './estate-map.js?v=opal5';
-import {stopLine} from './landmarks.js?v=fjord12';
+import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pearl7';
-import {prepareRegion,safeFloor} from './realms.js?v=fjord12';
-import {journey} from './journey.js?v=fjord12';
-import {journeyStart,shortcuts} from './processional.js?v=fjord12';
+import {trailRide} from './gallop.js?v=swan13';
+import {prepareRegion,safeFloor} from './realms.js?v=swan13';
+import {journey} from './journey.js?v=swan13';
+import {journeyStart,shortcuts} from './processional.js?v=swan13';
 import {tours,routeFor,nextStop,album} from './tours.js?v=pearl7';
-import {visitors} from './visitors.js?v=fjord12';
-import {lawn,sightings} from './trails.js?v=silk8';
-import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=fjord12';
+import {visitors} from './visitors.js?v=swan13';
+import {sightings} from './trails.js?v=silk8';
+import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=swan13';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=fjord12';
-import {herd} from './herd.js?v=fjord12';
+import {kingdom} from './kingdom.js?v=swan13';
+import {herd} from './herd.js?v=swan13';
 
-import {raspberry} from './raspberry.js?v=silk8';
+import {raspberry} from './raspberry.js?v=swan13';
 import {offerVR} from '../enter.js';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=fjord12";
+import {chimes} from "./chimes.js?v=swan13";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
@@ -147,7 +148,7 @@ function labels(){
  $('#jump').textContent=place==='lagoon'?'Dolphin leap':'Cloud leap';
  $('#ride').hidden=!!guest||!!f.spec.baby||f.id==='coco'||!!f.spec.mini;
  for(const id of ['call','pet','eat','jump'])$('#'+id).hidden=ride&&(place==='sky'||wide(place)||!!region?.ride);
- $('#ride').textContent=ride?'Dismount':wide(place)?'Trail ride':place==='sky'?'Fly with Lark':place==='lagoon'?'Swim along':'Ride';
+ $('#ride').textContent=ride?'Dismount':wide(place)||region?.ridePoints?'Trail ride':place==='sky'?'Fly with Lark':place==='lagoon'?'Swim along':'Ride';
  $('#ride').setAttribute('aria-pressed',ride);
  $('#name').textContent=f.spec.name+'  ·  '+f.spec.breed;
  $('#about').textContent=f.spec.trait+'. Loves '+(({berry:'berries',peach:'peaches',mango:'mangoes',cherry:'cherries',blueberry:'blueberries',cloudberry:'cloudberries'})[f.spec.food]||f.spec.food+'s')+'. A gentle pat '+f.spec.spell+'.';
@@ -194,6 +195,7 @@ function act(kind){
  interact(kind);
  if(!guest&&kind==='pet'){
    if(place==='sky')region.tick.play('lark',t);
+   if(place==='court')region.perform('blossom',t);
    if(place==='frost')region.perform('crossing',t);
    if(place==='hollow')region.perform('meadow',t);
  }
@@ -261,10 +263,11 @@ async function visit(key,friend,path=null,marker){
      textures.loadAsync('assets/'+reverseArt(key)+'.webp'),prepareRegion(key,loader,textures)
    ]);
    for(const tex of [day,moon,grass,reverse])if(tex)tex.colorSpace=T.SRGBColorSpace;
-   const land=kingdom(next,day,moon||day,grass,key,low||xr(),reverse,!!buildRegion);
+   const land=kingdom(next,day,moon||day,key,low||xr(),reverse);
    const biome=buildRegion?.(next,{grass,low:low||xr(),sky:day,gem,tree,rocks,sound,props});
    const extras=biome?.tick||(()=>{});
    const weather=props?range(next,key,props,low||xr(),biome?.height):null;
+   if(biome?.ridePoints)biome.ride=(f,clock)=>trailRide(f,clock,biome);
    const residents=herd(next,ponies,ids,sound,found,props);
    story?.stop();story=null;storyPanel=null;trail=path;encountered=false;
    document.body.dataset.mode='friends';delete document.body.dataset.stage;
@@ -476,7 +479,7 @@ function jumpToLandmark(site){
    go(V(x,y,z));
    if(!xr()){
      yaw=Math.atan2(a-x,z-b);pitch=site.pitch??(place==='lagoon'?-.14:.019);
-     lens=site.lens??(eye.aspect<.82?.77:.79);
+     lens=eye.aspect<.68&&site.portraitLens?site.portraitLens:site.lens??(eye.aspect<.82?.77:.79);
    }
  }else homeXR();
  if(stopLine(place,site))showLandmark(site);
@@ -613,12 +616,12 @@ $('#dive').onclick=crossSea;
 $('#ride').onclick=()=>{
  if(ride){center();return}
  center();ride=true;pitch=.13;labels();idle();
- if(wide(place)||region?.ride){
-   fly=t;tour=region?.ride?region.ride(current(),t):excursion(current());
+ if(region?.ride){
+   fly=t;tour=region.ride(current(),t);
    current().flight=current().eating=current().cast=-40;
  }
 };
-const surface=(x,z)=>region?safeFloor(region,x,z):wide(place)?landAt(x,z):place==='meadow'?lawn(x,z):null;
+const surface=(x,z)=>region?safeFloor(region,x,z):null;
 function go(p){
  if(story)return;
  if(wide(place)&&inGate(p)){visit(otherSide(place));return}
@@ -686,7 +689,7 @@ canvas.onpointermove=e=>{
    if(!drag.span)story.look(drag.yaw+(e.x-drag.x)*.005,drag.pitch+(e.y-drag.y)*.004);
    return;
  }
- if(pointers.size>1){if(drag.span)lens=clamp(drag.lens*span()/drag.span,.75,3.5);return}
+ if(pointers.size>1){if(drag.span)lens=clamp(drag.lens*span()/drag.span,.54,3.5);return}
  if(paint){draw(e);return}
  yaw=drag.yaw+(e.x-drag.x)*.005;pitch=clamp(drag.pitch+(e.y-drag.y)*.004,walk?-.98:-.09,walk?1.05:.68);
 };
@@ -697,7 +700,7 @@ canvas.onpointerup=e=>{
 canvas.onpointercancel=canvas.onlostpointercapture=e=>{pointers.delete(e.pointerId);drag=null};
 canvas.onwheel=e=>{e.preventDefault();
  if(story){const v=story.view;if(story.canTurn)story.look(v.yaw,v.pitch,v.lens*Math.exp(-e.deltaY*.001));return}
- lens=clamp(lens*Math.exp(-e.deltaY*.001),.75,3.5)};
+ lens=clamp(lens*Math.exp(-e.deltaY*.001),.54,3.5)};
 addEventListener('keydown',e=>{
  if(atlas.open||xr()||(!pair&&!story)||busy||travelText)return;
  if(story){
@@ -924,7 +927,7 @@ r.setAnimationLoop(()=>{
  if(t>notice&&!busy)idle();
  if(xr()){gestures(dt);r.xr.getCamera().getWorldPosition(target)}
  else eye.getWorldPosition(target);
- pair.tick(t,dt,target,night,ride?selected:-1);
+ pair.tick(t,dt,target,night,ride?selected:-1,!!tour);
  if(tour){if(tour(t-fly,current()))center()}
  if(!xr()){camera(dt,pair.flight(t,selected));eye.getWorldPosition(target)}
  for(const g of guests){

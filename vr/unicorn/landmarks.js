@@ -1,6 +1,22 @@
 // Each site can be walked to, visited from the map or entered with a link.
 // These are the guide's spoken lines as well as the visible captions.
 export const stops={
+ meadow:{
+   berries:['Fill the basket','Look for golden berries among the leaves.'],
+   village:['Ring for breakfast','Can you smell the jam tarts baking?'],
+   swans:['Call the swans','How many little swans are there?'],
+   sheep:['Play leapfrog','How far can a cloud lamb jump?'],
+   paint:['Paint the sunrise','Raspberry left us her favorite paintbrush.'],
+   fair:['Launch the balloons','Which balloon will reach the castle first?']
+ },
+ court:{
+   pagoda:['Ring the temple bell','Climb up through three tiers of red and gold.'],
+   dragon:['Call the river dragon','Follow the ripples to meet her.'],
+   moon:['Make a wish','Set the little lanterns afloat.'],
+   cranes:['Join the dance','Watch the two cranes bow to each other.'],
+   tea:['Pour the tea','Which cup would Sprinkles pick?'],
+   fans:['Open the fans','Find the hidden blossoms.']
+ },
  frost:{
    palace:['Light the spires','Follow the snowflake inside the palace.'],
    skate:['Start the ice dance','Two puffins carve a figure eight.'],

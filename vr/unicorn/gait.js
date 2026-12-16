@@ -23,6 +23,7 @@ export function locomotion(bones,height=1){
  // Resolve a long frame in short steps so a print cannot miss the
  // entire swing, even if a scene load briefly stalls the renderer.
  const sample={position:{},rotation:{}};
+ const jointAngles=spine.rotation.clone(),hip=spine.quaternion.clone(),shoe=hip.clone();
  return function pose(state){
    const {track,cycle=0,tuck,swim}=state;
    const delta=cycle-lastCycle;
@@ -34,6 +35,7 @@ export function locomotion(bones,height=1){
        for(let k=1;k<count;k++){
          const u=k/count;
          sample.position.x=x+dx*u;sample.position.z=z+dz*u;
+         sample.rotation.x=track.rotation.x;sample.rotation.z=track.rotation.z;
          sample.rotation.y=yaw+da*u;partial.cycle=start+delta*u;
          solve(partial,true);
        }
@@ -41,7 +43,7 @@ export function locomotion(bones,height=1){
    }
    solve(state);
  };
- function solve({walk=0,cycle=0,tuck=0,run=0,graze=0,bank=0,slope=0,ground=0,track=null,mirror=1,terrain=null,
+ function solve({walk=0,cycle=0,tuck=0,run=0,graze=0,bank=0,slope=0,ground=0,track=null,mirror=1,terrain=null,trail=false,footprint,
                        air=0,swim=0,time=0,compress=0,paw=0,stepHeight=1},partial=false){
    const beat=cycle*2*PI;
    const bob=walk*((1-run)*(.004*cos(2*beat)-.005)+run*(.013*cos(beat-.4)-.006));
@@ -50,6 +52,10 @@ export function locomotion(bones,height=1){
    const x=track?.position.x,z=track?.position.z,yaw=track?.rotation.y;
    const planted=!!track&&tuck===0&&!swim;
    const S=planted?sin(yaw):0,C=planted?cos(yaw):1;
+   const fit=trail&&planted;
+   const cp=fit?cos(track.rotation.x):1,sp=fit?sin(track.rotation.x):0;
+   const cr=fit?cos(track.rotation.z):1,sr=fit?sin(track.rotation.z):0;
+   if(fit&&!partial)hip.setFromEuler(track.rotation).invert();
    const dx=tracking&&planted?(x-lastX)/height:0,dz=tracking&&planted?(z-lastZ)/height:0;
    const delta=cycle-lastCycle;
    const keep=planted&&tracking&&hypot(dx,dz)<.19&&delta>=0&&delta<.27;
@@ -72,7 +78,8 @@ export function locomotion(bones,height=1){
      // Zero foot velocity in world space through stance. At constant speed
      // the forward arc and its derivative agree across the cycle boundary.
      const lead=.5*contact-phase;
-     let forward=(lead+returning)*step*walk,side=0,twist=0;
+     let forward=(lead+returning)*step*walk,side=0,twist=0,relief=0;
+     const lateral=rest.x*cr,alongRest=rest.z*cp+mirror*rest.x*sr*sp;
      if(planted){
        // Predict the next contact from actual motion, including the longer
        // arc travelled by the outside limbs on a turn. Hold the last print
@@ -89,15 +96,15 @@ export function locomotion(bones,height=1){
          leg.spin+=(pivot/delta-leg.spin)*gain;
        }
        if(!keep){
-         leg.x=x+height*(mirror*rest.x*C+(rest.z+lead*leg.vz)*S);
-         leg.z=z+height*((rest.z+lead*leg.vz)*C-mirror*rest.x*S);
+         leg.x=x+height*(mirror*lateral*C+(alongRest+lead*leg.vz)*S);
+         leg.z=z+height*((alongRest+lead*leg.vz)*C-mirror*lateral*S);
          leg.yaw=yaw;
        }else if(phase<leg.phase){
          leg.x=leg.tipX;leg.z=leg.tipZ;leg.yaw=leg.tipYaw;
        }
        leg.phase=phase;
        const advance=returning*(1+lead);
-       const across=mirror*(returning*rest.x+advance*leg.vx),along=returning*rest.z+advance*leg.vz;
+       const across=mirror*(returning*lateral+advance*leg.vx),along=returning*alongRest+advance*leg.vz;
        let X=leg.x+returning*(x-leg.x)+height*(across*C+along*S);
        let Z=leg.z+returning*(z-leg.z)+height*(along*C-across*S);
        const toeYaw=leg.yaw+returning*wrap(yaw-leg.yaw)+advance*leg.spin;
@@ -110,12 +117,33 @@ export function locomotion(bones,height=1){
          X=leg.tipX+gain*(X-leg.tipX);Z=leg.tipZ+gain*(Z-leg.tipZ);
        }
        leg.tipX=X;leg.tipZ=Z;leg.tipYaw=toeYaw;
-       X=(X-x)/height;Z=(Z-z)/height;
-       side=limit(mirror*(X*C-Z*S)-rest.x,-.092,.092);
-       forward=limit(X*S+Z*C-rest.z,-.124,.124);
-       twist=limit(mirror*wrap(toeYaw-yaw),-.33,.33);
+       if(fit&&terrain&&!partial){
+         // The print is a world-space point on the sole. Solve for the
+         // ankle above it, and rotate the shoe independently of the body.
+         // Apply the full inverse frame, including roll and mirrored rigs.
+         const y0=terrain(X,Z)??track.position.y,d=.041*height;
+         const gx=((terrain(X+d,Z)??y0)-(terrain(X-d,Z)??y0))/(2*d);
+         const gz=((terrain(X,Z+d)??y0)-(terrain(X,Z-d)??y0))/(2*d);
+         const lift=rest.y/hypot(gx,1,gz);
+         const rx=(X-x)/height-gx*lift,rz=(Z-z)/height-gz*lift,ry=(y0-track.position.y)/height+lift;
+         const lateral=rx*C-rz*S,downhill=rx*S+rz*C,up=ry*cp+downhill*sp;
+         side=limit(mirror*(lateral*cr+up*sr)-rest.x,-.109,.109);
+         forward=limit(downhill*cp-ry*sp-rest.z,-.149,.149);
+         relief=limit(up*cr-lateral*sr-rest.y,-.065,.065);
+         const st=sin(toeYaw),ct=cos(toeYaw);
+         const pitch=-atan2(gx*st+gz*ct,1),roll=atan2((gx*ct-gz*st)*cos(pitch),1);
+         leg.orientation??=hip.clone();
+         const q=leg.orientation.copy(hip).multiply(shoe.setFromEuler(jointAngles.set(pitch,toeYaw,roll,'YXZ')));
+         q.y*=mirror;q.z*=mirror;
+       }else{
+         X=(X-x)/height;Z=(Z-z)/height;
+         side=limit(mirror*(X*C-Z*S)-rest.x,-.092,.092);
+         forward=limit(X*S+Z*C-rest.z,-.124,.124);
+         twist=limit(mirror*wrap(toeYaw-yaw),-.33,.33);
+       }
      }
      if(partial)continue;
+     if(footprint)footprint(i,phase,contact,leg);
      // A resting animal can paw with one foreleg. During sustained flight
      // let the hind legs trail and the leading pair exchange places.
      const tap=i===0?max(0,paw):i===1?max(0,-paw):0;
@@ -125,7 +153,8 @@ export function locomotion(bones,height=1){
      leg.dx=side;
      leg.dz=forward*(1-tuck)-f*.035*curl+.039*tap+suspended*((fore?.027:-.062)+.04*wave);
      let floor=ground+bank*(rest.x+side)+slope*(rest.z+leg.dz);
-     if(planted&&terrain){
+     if(fit)floor=relief;
+     else if(planted&&terrain){
        // A visitor already follows the terrain plane. Account only for
        // curvature left over underneath this particular planted sole.
        const pitch=track.rotation.x,roll=track.rotation.z;
@@ -165,7 +194,8 @@ export function locomotion(bones,height=1){
      parts[2].rotation.x=r2-r1;
      parts[3].rotation.x=r3-r2;
      parts[4].rotation.set(-r3,0,-roll,'XYZ');
-     parts[4].rotateY(leg.twist);
+     if(fit&&leg.orientation)parts[4].quaternion.multiply(leg.orientation);
+     else parts[4].rotateY(leg.twist);
      parts[4].rotateX(leg.pitch);
    }
  }

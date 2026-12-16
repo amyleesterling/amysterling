@@ -1,11 +1,9 @@
-import {softGrass} from './boughs.js?v=garden4';
-import {meadowHeight} from './trails.js?v=silk8';
-import {wide,hill,trail,canopyLight} from './ranges.js?v=fjord12';
+import {wide} from './ranges.js?v=swan13';
 import * as T from 'three';
-import {V,Garden,rand,halo,TAU,texture,add,batch,C} from '../cretaceous/field.js';
+import {rand,halo,TAU,texture,add} from '../cretaceous/field.js';
 
 const {sin,cos}=Math;
-export function kingdom(scene,day,night,grass,place,low,reverse,custom=false){
+export function kingdom(scene,day,night,place,low,reverse){
  const shore=place==='shore',meadow=place==='meadow'||shore;
  const broad=wide(place),frost=place==='frost';
  const sea=place==='lagoon',cave=place==='grotto',skyland=place==='sky';
@@ -94,68 +92,6 @@ export function kingdom(scene,day,night,grass,place,low,reverse,custom=false){
  const ambient=new T.HemisphereLight(0xfffaff,0xffceb0,1.72);
  const rim=new T.DirectionalLight(0xffc6ee,2.1);rim.position.set(3,5,-12);
  scene.add(sun,sun.target,ambient,rim);
- const animateField=custom?null:lawnFlowers();
- function lawnFlowers(){
- // A turf island with a level central lawn for planted hooves.
- const height=broad?hill:(x,z)=>{
-   const r=Math.hypot(x,(z+5)*1.22)+.54*sin(1.7*x+.54*z)+.36*sin(2*z);
-   if(meadow)return meadowHeight(x,z);
-   if(skyland&&r>6.35)return -.012-Math.pow(r-6.35,1.2)*1.65;
-   return -.012+T.MathUtils.smoothstep(r,4.2,6.1)*(.25+.15*cos(3*x+z))-.95*T.MathUtils.smoothstep(r,6.25,8.2);
- };
- const land=broad?new T.PlaneGeometry(72,72,low?132:182,low?132:182):new T.PlaneGeometry(meadow?44:21,meadow?44:18,low?64:100,low?58:86);land.rotateX(-Math.PI/2);land.translate(0,0,-5);
- const p=land.attributes.position,colors=[];
- for(let j=0;j<p.count;j++){
-   const x=p.getX(j),z=p.getZ(j);p.setY(j,height(x,z));
-   const light=.92+.26*sin(x+cos(3*z))+.14*cos(4*x+2*z);
-   if(broad){
-     const path=trail(x,z),v=canopyLight(x,z,frost)*(.88+.12*sin(x*.8+cos(z))+.08*cos(x+.8*z));
-     if(frost)colors.push(v-.26*path,v-.19*path,1);
-     else colors.push(.76*v+1.8*path,1.05*v+.26*path,.87*v+.63*path);
-   }else colors.push(.83*light,1.15*light,.93*light);
- }
- land.setAttribute('color',new T.Float32BufferAttribute(colors,3));land.computeVertexNormals();
- grass.wrapS=grass.wrapT=T.RepeatWrapping;grass.repeat.set(broad?23:meadow?16:7,broad?23:meadow?16:6);grass.anisotropy=4;
- add(scene,land,new T.MeshStandardMaterial({color:cave?0x706ad9:skyland?0xb6f4ac:0xffffff,map:grass,vertexColors:true,bumpMap:grass,bumpScale:.035}));
- const flowers=new Garden(),leaves=new Garden(),dust=[],patches=[],hues=place==='hollow'?['#fff099','#ffc342','#ff8aa3','#fff9d9','#ffb941']:['#ff9dba','#fff4de','#f6bfff','#9c88ff','#ffcd59'];
- for(let i=0;i<(broad?(low?440:900):low?740:1450);i++){
-   const near=!broad||i%3,rad=meadow?(i%3?8:15):near?7:24;
-   const x=rand(-rad,rad),z=rand(-rad,rad)-5,y=height(x,z);
-   if(broad&&trail(x,z)>.6)continue;
-   if(frost){if(i%6===0)dust.push(x,y+.04,z);continue}
-   if(y<-.06)continue;
-   const edge=T.MathUtils.smoothstep(Math.hypot(x,(z+5)*1.18),3.45,4.8);
-   const h=rand(.05,.14)+rand(.06,.33)*edge,base=V(x,y-.008,z);
-   if(!cave)patches.push([x,y,z,h*(edge>.6?1.52:1.05)]);
-   for(let j=0;j<(low?2:4);j++)leaves.blade(base,j*2.4,h*.73,h*rand(.34,.94),h*.21,h*.057,cave?'#136085':'#295631',cave?'#70eedb':'#9bce5a',3);
-   if(i%2||(!edge&&i%5))continue;
-   const top=V(x,y+h,z);leaves.stem(base,top,.006,.003,'#49846b','#aacd68',4);
-   const color=hues[Math.floor(4.99*(.5+.5*sin(x*2+cos(z)+rand(-1,1))))];
-   for(let j=0;j<6;j++)flowers.blade(top,j*TAU/6,.048+h*.11,h*.073,.026,.029,'#ffbe38',color,4);
-   if(i%4===0)dust.push(x,y+h+.03,z);
- }
- const breeze=patches.length?softGrass(scene,patches,low):null;
- if(!frost){
-   leaves.build(scene);
-   flowers.build(scene,false,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,emissive:cave?0x984ebb:0x38152e}));
- }
- const points=new T.BufferGeometry();points.setAttribute('position',new T.Float32BufferAttribute(dust,3));
- const glow=new T.Points(points,new T.PointsMaterial({size:.39,map:halo([[0,1],[.28,.37],[1,0]]),color:0xffc8fd,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
- scene.add(glow);
- const motes=new T.Points(points.clone(),new T.PointsMaterial({map:halo([[0,1],[.32,.87],[1,0]]),size:.053,transparent:true,depthWrite:false,color:0xffefaf}));
- scene.add(motes);
- const coords=motes.geometry.attributes.position;
- return (t,blend)=>{
-   breeze?.(t);
-   glow.material.opacity=.14+blend*.8;
-   for(let j=0;j<coords.count;j++){
-     const f=j*3;
-     coords.setXYZ(j,dust[f]+.33*sin(t*.5+j),dust[f+1]+.24+.96*(1+sin(j*7+t*.63)),dust[f+2]+.24*cos(t*.48+j));
-   }
-   coords.needsUpdate=true;
- };
- }
-
  const color=new T.Color(),mix=(obj,a,b,u)=>obj.color.set(a).lerp(color.set(b),u);
  return (t,blend,eye)=>{
    dome.position.copy(eye);water.position.x=eye.x;water.position.z=eye.z;uniforms.time.value=t;uniforms.blend.value=blend;
@@ -169,7 +105,6 @@ export function kingdom(scene,day,night,grass,place,low,reverse,custom=false){
    sun.target.position.set(snap(eye.x),snap(eye.y-1.6),snap(eye.z));
    sun.position.copy(sun.target.position);sun.position.x-=14;sun.position.y+=20;sun.position.z+=12;
    if(shore){rim.color.set(0x9ff6ff);ambient.groundColor.lerp(color.set(0xa4e6f9),.34)}
-   animateField?.(t,blend);
  };
 }
 

@@ -52,7 +52,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await click('#ride');assert((await step(29)).riding);await click('#ride');
    assert(!(await step()).riding);
    await click('#dive');assert.equal((await ready('shore')).friend,'nereid');
-   for(const place of process.argv.length>2?process.argv.slice(2):['shore','lagoon','grotto','sky','hollow','grove','frost']){
+   for(const place of process.argv.length>2?process.argv.slice(2):['shore','lagoon','grotto','sky','hollow','grove','frost','meadow','court']){
      const start=place==='shore'?await step():await goto(place);
      const ids=start.sites;
      assert(ids.length>=5,place+' needs landmarks');

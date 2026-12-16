@@ -1,10 +1,10 @@
 import {forager} from './trails.js?v=silk8';
-import {stride} from './gait.js?v=castle1';
+import {stride} from './gait.js?v=swan13';
 import {treat} from './treats.js?v=opal5';
 import {crown} from './crown.js?v=castle1';
 import * as T from 'three';
 import {V,shadow,TAU,halo} from '../cretaceous/field.js';
-import {cloud} from './kingdom.js?v=fjord12';
+import {cloud} from './kingdom.js?v=swan13';
 
 const {sin,cos,PI}=Math,{smoothstep:s,clamp,damp}=T.MathUtils;
 const pulse=(x,a,b,c,d)=>s(x,a,b)-s(x,c,d);
@@ -37,9 +37,9 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      friends:pair.friends.concat(mare),get bond(){return pair.bond},
      action(kind,i,t){if(i===2)inlet.action(kind,0,t);else pair.action(kind,i,t)},
      flight:(t,index)=>index===2?inlet.flight(t):pair.flight(t),
-     tick(t,dt,target,night,rider=-1){
-       pair.tick(t,dt,target,night,rider<2?rider:-1);
-       inlet.tick(t,dt,target,night,rider===2?0:-1);
+     tick(t,dt,target,night,rider=-1,following=false){
+       pair.tick(t,dt,target,night,rider<2?rider:-1,following);
+       inlet.tick(t,dt,target,night,rider===2?0:-1,following);
      }
    };
  }
@@ -107,7 +107,7 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
    }else f.greeting=t;
    sound.sing(f.pivot.position,f.spec.pitch,kind==='pet'?(f.id==='prism'?[1,1.25,1.5,2,2.5]:[1,1.5,2]):kind==='jump'?[1,2]:[1,1.25],.095);
  }
- function tick(t,dt,target,night,rider=-1){
+ function tick(t,dt,target,night,rider=-1,following=false){
    contacts.count=0;
    if(!visitor&&t>=next&&rider<0){
      const count=friends[1]?.hidden?1:friends.length;
@@ -139,7 +139,7 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      const here=f.route.pos;
      const near=visitor&&race<.1&&Math.hypot(target.x-here.x,target.z-here.z)<5.25;
      const speed=still||near?0:moving?1.34:j<2.55?1.14:pony.pace*(.51+.086*sin(t*.73+i*3.4)+race*1.49);
-     const scripted=moving&&['sprinkles','solstice','lark','ondine'].includes(id);
+     const scripted=moving&&following;
      prev.copy(pivot.position);
      const buddy=friends[1-i];
      if(!meet&&!f.hidden&&!(t-f.reveal<2.8)&&!scripted){
@@ -215,8 +215,9 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
      f.browse=damp(f.browse,forage?.82:0,3,dt);
      const look=clamp(wrap(turn),-.49,.49)*(.22+.74*bow+.21*(near?1:0))*(1-contact);
      f.look=damp(f.look,look,6,dt);
-     pony.update(t,{walk,cycle:f.cycle,tuck,compress,rest:f.rest,pause:f.pause,nuzzle:cuddle,brush,nestle,
-       track:scripted||id==='ondine'?null:pivot,terrain:visitor?.height,
+     // A trail ride supplies the final transform and a single continuous IK pass.
+     if(!scripted)pony.update(t,{walk,cycle:f.cycle,tuck,compress,rest:f.rest,pause:f.pause,nuzzle:cuddle,brush,nestle,
+       track:id==='ondine'?null:pivot,terrain:visitor?.height,
        swim:id==='ondine'?1-tuck:0,air:id==='lark'?tuck:0,
        graze:Math.max(graze,f.browse),savor:pulse(feed,2.12,2.32,2.49,2.94),bow,run:f.run,pet,turn:f.look});
      if(id!=='ondine'&&!scripted){

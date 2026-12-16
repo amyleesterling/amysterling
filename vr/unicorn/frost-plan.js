@@ -1,7 +1,7 @@
 // Aurora Fjord uses the original rose bridge, gate, grazing area and
 // orchard. Beyond them the snow opens into a much larger valley.
 import * as T from 'three';
-import {hill,landAt,orchards} from './ranges.js?v=fjord12';
+import {hill,landAt,orchards} from './ranges.js?v=swan13';
 
 export const {PI,sin,cos,hypot,sqrt,atan2,abs,max,min,pow}=Math;
 export const {smoothstep:s,lerp,clamp}=T.MathUtils;
@@ -32,6 +32,13 @@ export const routes=[
   [[46,17],[52,10],[66,14],[77,22],[74,36],[61,44],[47,54]],
   [[48,-51],[37,-51],[21,-45],[7,-34],[4,-36]],
   [[48,-51],[63,-51],[72,-46],[73,-31],[61,-24]]
+];
+export const fjordRide=[
+  [0,-5],[-6,-8],[-13,-10],[-20,-16],[-30,-26],[-37,-28],[-44,-36],[-34,-51],
+  [-14,-68],[7,-65],[23,-73],[40,-76],[48,-69],[48,-54],[48,-41],[48,-30],
+  [61,-24],[67,-12],[59,2],[46,17],[45,30],[38.3,34.5],[22,43],[7,44],
+  [-13,48],[-27,50],[-37,41],[-39,29],[-47,16],[-35,10],[-22,4],[-12,-3],
+  [0,-5]
 ];
 const roads=routes.flatMap(route=>route.slice(1).map(([a,b],j)=>{
   const [x,z]=route[j],dx=a-x,dz=b-z;
@@ -147,3 +154,4 @@ for(let i=0;i<645&&crags.length<39;i++){
   if(!vacant(x,z,r))continue;
   crags.push([x,z,r]);obstacles.push([x,z,r]);
 }
+export const rideViews={skate:[-31,4,16],lights:[43,4,18,.62],birches:[56,3,18],fort:[16,3,22],seals:[21,5,22]};

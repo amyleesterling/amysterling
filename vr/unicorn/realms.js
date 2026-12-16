@@ -2,7 +2,9 @@
 // terrain sampler for walking, headset landings, the map and visiting friends.
 export async function prepareRegion(place,loader,textures){
  switch(place){
-  case 'frost':return (await import('./frost.js?v=fjord12')).frost;
+  case 'meadow':return (await import('./cloudberry.js?v=swan13')).prepareMeadow(loader,textures);
+  case 'court':return (await import('./court.js?v=swan13')).court;
+  case 'frost':return (await import('./frost.js?v=swan13')).frost;
   case 'grove':return (await import('./wildrose.js?v=falls11')).prepareFalls(loader,textures);
   case 'hollow':return (await import('./hollow.js?v=nectar9')).hollow;
   case 'sky':return (await import('./skyways.js?v=silk8')).skyways;

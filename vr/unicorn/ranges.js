@@ -1,6 +1,5 @@
 import {blossomTrees,cherryBark} from './sakura.js?v=garden4';
 import {roseBridge} from './rosebridge.js?v=castle1';
-import {stride} from './gait.js?v=castle1';
 import * as T from 'three';
 import {V,batch,add,halo,TAU,rand} from '../cretaceous/field.js';
 
@@ -142,29 +141,5 @@ export function range(group,key,props,low,terrain=hill){
      v[j*3+2]=((j*9.157)%36)-18+.64*cos(t+j);
    }
    drift.attributes.position.needsUpdate=true;
- };
-}
-
-// Ease from the resident's current heading into a loop round the valley.
-export function excursion(friend){
- const p=friend.pivot.position.clone(),a=friend.yaw;p.y=0;
- const route=new T.CatmullRomCurve3([p,V(p.x+2*sin(a),0,p.z+2*cos(a)),
-   V(6,0,-6),V(13,0,-3),V(16.8,0,-6),V(13,0,-14.6),V(8,0,-20.8),
-   V(0,0,-23.6),V(-8,0,-20.7),V(-16,0,-10),V(-16,0,0),V(-10,0,7),
-   V(-2,0,10),V(3,0,7),V(2,0,1),V(0,0,-3),p.clone()]);
- route.arcLengthDivisions=600;
- const distance=route.getLength(),ahead=V(),behind=V();
- return (age,f)=>{
-   const u=Math.min(age*3.5/distance,1),m=f.pivot.position;
-   route.getPointAt(u,m);route.getPointAt(Math.min(1,u+.006),ahead);route.getPointAt(Math.max(0,u-.006),behind);
-   const y=hill(m.x,m.z)+.012,dy=hill(ahead.x,ahead.z)-hill(behind.x,behind.z);
-   f.yaw=Math.atan2(ahead.x-behind.x,ahead.z-behind.z);
-   const dx=.28*cos(f.yaw),dz=-.28*sin(f.yaw);
-   const bank=Math.atan2(hill(m.x+dx,m.z+dz)-hill(m.x-dx,m.z-dz),.56);
-   f.pivot.rotation.set(-Math.atan2(dy,ahead.distanceTo(behind)),f.yaw,bank,'YXZ');
-   const cycle=age*3.5/(f.pony.height*stride(1));
-   m.y=y;f.shade.visible=false;
-   f.pony.update(age,{walk:1,cycle,tuck:0,graze:0,bow:0,turn:0,run:1});
-   return u>=1;
  };
 }

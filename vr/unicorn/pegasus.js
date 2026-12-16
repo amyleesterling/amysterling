@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {wingPlan,rigWing} from './rig/pegasus-flight.js?v=team6';
-import {locomotion,stride} from './gait.js?v=castle1';
+import {locomotion,stride} from './gait.js?v=swan13';
 import {eyelids} from './rig/lids.js?v=blossom3';
 import {manner,paceOf} from './rig/manners.js?v=pearl7';
 
