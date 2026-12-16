@@ -18,7 +18,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        +`
        window.signState=()=>({mode:story?.phase||place,trail:trail?.id,page:bookPage?tab:'',busy,
          paused:storyPanel?.paused,reading:sound.reading,night:dark,friend:pair&&current().id,
-         ready:!!board.material.map,done:encountered});
+         site:storyPanel?.site,ready:!!board.material.map,done:encountered});
        window.pointSign=([x,y,pinch])=>{
          if(story)story.frame(.01);
          scene.updateMatrixWorld(true);
@@ -59,9 +59,14 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await point(.55,.56,{paused:true});
    await point(.5,.87,{mode:'arrived',paused:false});
    for(const mode of ['dock','doors','castle','garden'])await point(.55,.56,{mode});
+   await point(.5,.87,{page:'Garden'},true);
+   await point(.5,.27,{page:'',mode:'garden',site:2});
+   await point(.12,.87,{page:'',mode:'garden',site:3});
+   await point(.5,.87,{page:'Garden'});
+   await point(.83,.095,{page:'',mode:'garden',site:0});
    await point(.54,.58,{page:'Guides'},true);
    await point(.76,.09,{reading:false,page:'Guides'});
-   await point(.4,.89,{page:'Places'});
+   await point(.3,.89,{page:'Places'});
    await point(.54,.64,{mode:'lagoon',page:''});
    await point(.78,.85,{night:true},true);
    await point(.74,.12,{page:'Guides'});
@@ -73,7 +78,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await point(.13,.7,{friend:'pip'});
    await point(.87,.7,{page:'',mode:'frost'});
    await point(.72,.12,{page:'Guides'});
-   await point(.62,.9,{page:'Castle'});
+   await point(.5,.9,{page:'Castle'});
    await point(.2,.65,{mode:'castle',page:''});
    await point(.83,.85,{page:'Guides'});
    await point(.9,.89,{mode:'castle',page:''},true);

@@ -4,7 +4,7 @@ import {treat} from './treats.js';
 import {crown} from './crown.js?v=castle1';
 import * as T from 'three';
 import {V,shadow,TAU,halo} from '../cretaceous/field.js';
-import {cloud} from './kingdom.js?v=castle1';
+import {cloud} from './kingdom.js?v=garden4';
 
 const {sin,cos,PI}=Math,{smoothstep:s,clamp,damp}=T.MathUtils;
 const pulse=(x,a,b,c,d)=>s(x,a,b)-s(x,c,d);

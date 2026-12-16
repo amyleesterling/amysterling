@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {cherryBark} from './sakura.js?v=garden4';
 import {V,TAU,group,add,texture,halo} from '../cretaceous/field.js';
 
 export const routeLength=222, altitude=34;
@@ -22,7 +23,7 @@ export async function colors(textures,name){
 export async function loadScenery(loader,textures){
   const [sky,back,day,reverse,grass,tree,clouds]=await Promise.all([
     ...['sky','sky-back','highvale','kingdom','turf'].map(k=>colors(textures,k)),
-    sculpt(loader,'coach/sakura'),colors(textures,'billows')
+    cherryBark(textures),colors(textures,'billows')
   ]);
   return {sky,back,day,reverse,grass,tree,clouds};
 }
@@ -30,7 +31,7 @@ export async function loadScenery(loader,textures){
 function vault(root,assets){
   const uniforms={
     daylight:{value:assets.day},west:{value:assets.reverse},cloudsea:{value:assets.back},east:{value:assets.sky},
-    lift:{value:0},time:{value:0}
+    dusk:{value:0},lift:{value:0},time:{value:0}
   };
   const material=water=>new T.ShaderMaterial({
     side:water?T.FrontSide:T.BackSide,uniforms,depthWrite:water,
@@ -39,7 +40,7 @@ function vault(root,assets){
     void main(){vec4 p=modelMatrix*vec4(position,1.);point=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
     fragmentShader:`varying vec3 point;
     uniform sampler2D daylight,west,cloudsea,east;
-    uniform float lift,time;
+    uniform float lift,time,dusk;
     float wrapAngle(float x){return atan(sin(x),cos(x));}
     vec3 horizon(sampler2D front,sampler2D back,float a,float v,float r){
       float opposite=wrapAngle(a+3.14159265),u=.5+.269*a+.038*sin(a*2.);
@@ -63,6 +64,19 @@ function vault(root,assets){
       sky=mix(sky,vec3(.079,.33,.87),smoothstep(.79,1.,h));
       sky=mix(sky,vec3(.91,.721,.94),1.-smoothstep(-.29,.19,h));
       vec3 col=mix(day,sky,lift);
+      if(dusk>.001){
+        float glow=exp(-4.68*abs(phi-.046));
+        vec3 lavender=mix(vec3(.015,.014,.082),vec3(.601,.223,.313),glow);
+        lavender+=sky*vec3(.37,.24,.36)*(.24+.86*glow);
+        vec2 planet=vec2(300.*angle,347.*phi);
+        vec2 id=floor(planet),loc=fract(planet)-.5;
+        vec3 seed=fract(id.xyx*vec3(.1377,.1137,.1573));
+        seed+=dot(seed,seed.yzx+31.17);
+        float luma=fract((seed.x+seed.y)*seed.z);
+        float star=max(0.,1.-length(loc)*2.32)*smoothstep(.972,.992,luma);
+        lavender+=star*vec3(1.,.79,.93)*smoothstep(0.,.38,phi)*(.67+.33*sin(time+64.*luma));
+        col=mix(col,lavender,dusk);
+      }
       #ifdef RIVER
         col=mix(col,vec3(.026,.38,.515),lake*(.17+.54*smoothstep(.016,.41,-d.y)));
         col+=vec3(1.,.92,.71)*smoothstep(1.77,2.,f)*.23*lake;
@@ -75,7 +89,8 @@ function vault(root,assets){
   sky.renderOrder=-9;
   const water=add(root,new T.PlaneGeometry(514,514),material(true),false,false);
   water.rotation.x=-PI/2;water.position.y=-.29;
-  return (time,eye,distance)=>{
+  return (time,eye,distance,twilight)=>{
+    uniforms.dusk.value=twilight;
     sky.position.copy(eye);water.position.x=eye.x;water.position.z=eye.z;
     uniforms.lift.value=s(distance,19,56);uniforms.time.value=time;
     water.visible=distance<46;
@@ -135,8 +150,9 @@ function banks(root,map,low){
   return (t,eye,distance,outside)=>{
     // In the optional tracking shot keep the cloud deck just beyond the team.
     material.uniforms.clearance.value=outside?Math.hypot(eye.x,eye.z+distance+4)+1:0;
-    field.visible=distance>13;
-    material.uniforms.cloudFade.value=s(distance,13,29);
+    const clear=1-s(-eye.z-routeLength,10,32);
+    field.visible=distance>13&&clear>0;
+    material.uniforms.cloudFade.value=s(distance,13,29)*clear;
     material.uniforms.lake.value=1-s(distance,46,64);
     if(!field.visible)return;
     for(const c of clouds)c.depth=(c.x-eye.x)**2+(c.y-eye.y)**2+(c.z-eye.z)**2;
@@ -208,15 +224,17 @@ export function horizon(root,assets,low){
   });
   const silk=new T.Points(g,new T.PointsMaterial({size:.117,transparent:true,map:glint,color:0xffe591,depthWrite:false,blending:T.AdditiveBlending}));
   silk.frustumCulled=false;root.add(silk);
-  return (t,eye,distance,outside=false)=>{
-    dome(t,eye,distance);clouds(t,eye,distance,outside);ribbons(t,distance,outside);
+  return (t,eye,distance,outside=false,twilight=0)=>{
+    dome(t,eye,distance,twilight);clouds(t,eye,distance,outside);ribbons(t,eye.z< -routeLength-18?0:distance,outside);
     const y=elevation(distance),above=s(distance,9,32)*(1-s(distance,185,212));
     const z=distance>=routeLength?Math.min(eye.z-3,-routeLength):Math.min(-2,-distance);
     const hall=s(-z-routeLength,17,22)*(1-s(-z-routeLength,34,40));
-    sun.target.position.set(0,y,z);rim.target.position.copy(sun.target.position);
-    sun.position.set(9,y+16,z+9);rim.position.set(-6,y+6,z-9);
-    sun.intensity=2.17-.59*above;
-    ambient.intensity=1.37+.24*above+.19*hall;
+    const x=distance>=routeLength?eye.x:0;
+    sun.target.position.set(x,y,z);rim.target.position.copy(sun.target.position);
+    sun.position.set(x+9,y+16,z+9);rim.position.set(x-6,y+6,z-9);
+    sun.intensity=2.17-.59*above-1.72*twilight;
+    rim.intensity=1.55-.84*twilight;
+    ambient.intensity=1.37+.24*above+.19*hall-.98*twilight;
     silk.visible=above>0;
     if(silk.visible){
       silk.material.opacity=above;

@@ -1,12 +1,15 @@
 import * as T from 'three';
+import {estateGardens} from './estate.js?v=garden4';
+import {gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPortal} from './estate-plan.js?v=garden4';
+export {palaceFloor,gardenPortal,arches};
 import {sightlines} from './sightlines.js';
-import {terraces} from './terraces.js?v=blossom3';
+import {terraces} from './terraces.js?v=garden4';
 import {bells,wishes} from './palace-magic.js';
-import {courtLight,candlelight} from './sunlight.js';
+import {courtLight,candlelight} from './sunlight.js?v=garden4';
 import {tours} from './tours.js?v=castle1';
 import {V,TAU,group,add,texture,batch,halo} from '../cretaceous/field.js';
 import {Inlay,bloom,pendant,gold,champagne,pearl,rose,teal,lake,repeat} from './ornaments.js';
-import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens.js?v=blossom3';
+import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens.js?v=garden4';
 
 const {sin,cos,abs,hypot,sqrt,PI}=Math;
 const peach=0xf5c2bb,blush=0xe492a2,biscuit=0xfad5a5,shadow=0x9d5970,opal=0xf5f1ff,
@@ -14,41 +17,7 @@ const peach=0xf5c2bb,blush=0xe492a2,biscuit=0xfad5a5,shadow=0x9d5970,opal=0xf5f1
 const sides=[-1,1],towers=[[-6.58,0,-19,0,1],[6.58,0,-19,0,1],
  [-11.53,-1,-24,0,1.21],[11.53,-1,-24,0,1.21],
  [-9,0,-34,0,.91],[9,0,-34,0,.91],[0,9.83,-28,0,1.32]];
-const gateZ=-18,exitZ=-36,fountainZ=-51;
-export const arches=[[-9,-55,.64],[0,-61,0],[9,-55,-.64]];
-const hedges=[[-8.7,-39.7,4.6],[8.7,-39.7,4.7],[-12.1,-48.7,4.14],[12.1,-48.7,4.35],
-  [-6,-60,3.95],[6,-60,3.95],[-12.8,-56.3,4.05],[12.8,-56.3,4.3]];
 const pillars=[-19.07,-23.05,-27,-30.95,-34.93];
-export const gardenPortal=(x,z)=>arches.findIndex(([a,b])=>hypot(x-a,z-b)<1.55);
-
-// Metres relative to the carriage stop. All the level surfaces use y=0.
-// The same exclusions are used when walking, ray landing or teleporting.
-export function palaceFloor(x,z,doors=0){
-  const d=abs(x);
-  if(!Number.isFinite(x+z)||z>13.27||z< -64.7)return null;
-  if(z>gateZ+.62){
-    if(d>5.27&&(d>11.19||z> -7.94))return null;
-    if(z> -2&&z<2&&d<1.78)return null;
-    if(z< -3.34&&z> -6.79&&abs(d-1.04)<.84)return null;
-    if(d>3.83&&z< -16)return null;
-    if(d>4.65&&z> -9.12)return null;
-  }else if(z>=exitZ-.61){
-    if(z>gateZ-.65&&(d>2.42||doors<.87))return null;
-    if(z<exitZ+.63&&d>2.43)return null;
-    if(d>4.13||z>gateZ-3.02&&d>2.43)return null;
-  }else{
-    // The straight apron bridges the gap to the circular garden.
-    if(z> -40&&d<2.89)return 0;
-    if(hypot(x,(z-fountainZ)*1.02)>14.14||hypot(x,z-fountainZ)<2.98)return null;
-    for(const [a,b,h] of hedges)if(hypot(x-a,z-b)<h*.25)return null;
-    for(const [a,b,yaw] of arches){
-      const side=(x-a)*cos(yaw)-(z-b)*sin(yaw);
-      const along=(x-a)*sin(yaw)+(z-b)*cos(yaw);
-      if(abs(abs(side)-1.91)<.63&&abs(along)<.76)return null;
-    }
-  }
-  return 0;
-}
 
 function tileMap(){
   const rnd=dice(929);
@@ -461,8 +430,8 @@ function garden(root,assets,low){
     plots.push([x,-.026,z,rnd(.14,.634)]);
     if(i%23===1&&r>7)lilacs.push([x,0,z,rnd(.82,1.38),a]);
   }
-  const turf=wildflowers(root,plots,low);roses(root,lilacs,low);
-  const breeze=trees(root,assets.tree,hedges.map(([x,z,h])=>[x,-.096,z,h,rnd(0,TAU)]));
+  const turf=wildflowers(root,plots,low),beds=roses(root,lilacs,low);
+  const breeze=trees(root,assets.tree,hedges.map(([x,z,h])=>[x,-.096,z,h,rnd(0,TAU)]),low);
   const portals=[],glimmers=[];
   for(const [index,[x,z,yaw]] of arches.entries()){
     const arch=group(root,x,0,z);
@@ -502,8 +471,8 @@ function garden(root,assets,low){
   sparkle.frustumCulled=false;root.add(sparkle);
   const flutter=butterflies(root,6,V(0,1.264,-46.02),2.52),petals=driftingPetals(root,low?113:225,12,V(0,0,-50));
   const spray=fountain(root,low,assets.prizes||[]);
-  return {targets:[...portals,...spray.targets],update(t,wish){
-    flutter(t);petals(t);spray.update(t,wish);breeze(t);turf(t);
+  return {targets:[...portals,...spray.targets],update(t,wish,eye,camera){
+    flutter(t);petals(t);spray.update(t,wish);breeze(t,eye,camera);beds(t,eye,camera);turf(t);
     glimmers.forEach(([x,y,z],i)=>pos.setXYZ(i,x+.14*sin(t+i),(.33*t+y)%3.97,z));
     pos.needsUpdate=true;
   }};
@@ -515,32 +484,35 @@ export function palace(parent,assets,low){
   const interior=group(hall);
   const doors=palaceHall(hall,interior,low),ring=bells(interior);
   const gardens=garden(court,assets,low);
+  const estate=estateGardens(parent,assets,low);
   const shrubs=[],rnd=dice(123);
   for(const k of sides){
     for(let j=0;j<11;j++)shrubs.push([k*4.19,.017,-7.9-j*.67,rnd(.89,1.36),rnd(0,TAU)]);
     for(let j=0;j<6;j++)shrubs.push([k*(4.638+j),.017,-9.046,rnd(1.1,1.89),rnd(0,TAU)]);
   }
-  roses(dock,shrubs,low);
-  const sway=trees(dock,assets.tree,sides.flatMap(k=>[[k*7.925,.013,-11.4,4.582,.37],[k*9.18,.016,-16.75,3.66,.8]]));
+  const beds=roses(dock,shrubs,low);
+  const sway=trees(dock,assets.tree,sides.flatMap(k=>[[k*7.925,.013,-11.4,4.582,.37],[k*9.18,.016,-16.75,3.66,.8]]),low);
   const petals=driftingPetals(dock,98,9,V(0,0,-10));
   const glow=candlelight(parent);
   const island=assets.cliff?terraces(parent,assets):null;
   if(assets.stone)courtLight(parent,assets.stone);
   const trim=sightlines(parent);
-  function update(t,open,wish,local,camera){
+  function update(t,open,wish,local,camera,moment){
     trim(camera);
     island?.(t,local);
+    const distance=hypot(local.x,local.z+40);
+    if(open>.015)estate.update(t,local,camera,moment);else estate.root.visible=false;
     dock.visible=local.z> -38;
-    court.visible=local.z< -10&&open>.015;
+    court.visible=local.z< -10&&open>.015&&distance<110;
     // The tower crowns remain above the skyline throughout the approach.
     // The closed facade hides the arcade and chandeliers from the bridge.
     interior.visible=open>.001||local.z< -16||abs(local.x)>6;
-    turrets.visible=true;
-    if(dock.visible){petals(t);sway(t)}
-    if(interior.visible)ring(t,local.z> -36?wish:0);
+    turrets.visible=distance<165;hall.visible=distance<118;
+    if(dock.visible){petals(t);sway(t,local,camera);beds(t,local,camera)}
+    if(hall.visible&&interior.visible)ring(t,local.z> -36?wish:0);
     glow(t,wish);
-    if(court.visible)gardens.update(t,wish);
+    if(court.visible)gardens.update(t,wish,local,camera);
     doors.forEach((o,j)=>o.rotation.y=-sides[j]*open*PI*.487);
   }
-  return {update,targets:gardens.targets,doors};
+  return {update,targets:gardens.targets,features:estate.targets,doors};
 }

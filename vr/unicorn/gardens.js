@@ -1,15 +1,14 @@
 import * as T from 'three';
-import {V,TAU,add,batch,Garden,halo} from '../cretaceous/field.js';
-import {blossomTrees,softGrass} from './boughs.js';
-import {Inlay,bloom,repeat} from './ornaments.js';
+import {V,TAU,add,batch,Garden,halo,texture} from '../cretaceous/field.js';
+import {blossomTrees} from './sakura.js?v=garden4';
+import {softGrass} from './boughs.js?v=garden4';
+import {bouquets} from './estate-plants.js?v=garden4';
 
 const {sin,cos,PI,hypot,abs}=Math,{smoothstep:s}=T.MathUtils;
 export function dice(seed){
   return (lo=0,hi=1)=>lo+(hi-lo)*((seed=seed*16807%2147483647)-1)/2147483646;
 }
-export function trees(root,tree,poses){
-  const grove=batch(root,tree.geometry,tree.material,poses);
-  grove.geometry.computeBoundingSphere();
+export function trees(root,tree,poses,low){
   const o=new T.Object3D();
   const shade=new T.MeshBasicMaterial({map:halo([[0,.81],[.47,.69],[.88,.16],[1,0]]),color:0x351239,
     transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetUnits:-4,opacity:.47});
@@ -19,27 +18,11 @@ export function trees(root,tree,poses){
     o.position.set(x,Math.max(.019,y+.03),z);o.rotation.x=-PI/2;o.scale.set(2.48*h,2*h,1);
     o.updateMatrix();shadows.setMatrixAt(i,o.matrix);
   });
-  return blossomTrees(root,tree,poses);
+  return blossomTrees(root,tree,poses,low);
 }
 
-// A rose plant with whorls of recurved petals, multiplied along the edges
-// of the promenade. Small daisies below it use a lighter mesh.
 export function roses(root,poses,low){
-  const b=new Inlay(true);
-  for(let i=0;i<3;i++){
-    const x=i===1?.255:i===2?-.194:0,z=i===0?.18:-.087;
-    const h=.5+.237*sin(i*4.13);
-    b.rod('silk',0x355f3c,V(),V(x,h,z),.023,.009,5);
-    for(let j=0;j<5;j++){
-      const a=j*2.4+i*4,k=j/6;
-      b.cloth('silk',j%2?0x398368:0x28634c,(u,v)=>{
-        const w=.084*(2*u-1)*sin(PI*v);
-        return V(x*k+.29*v*sin(a)+w*cos(a),k*h+.12*v-.39*abs(w),z*k+.29*v*cos(a)-w*sin(a));
-      },2,2);
-    }
-    bloom(b,x,h,z,.178,[0xf73f77,0xffaaa1,0xff70aa][i],.6*sin(i));
-  }
-  repeat(root,b.finish(root,false),poses.map(([x,y,z,scale,yaw])=>[x,y,z,yaw,scale]));
+  return bouquets(root,poses.map((p,i)=>[...p,i%7<5?0:3]),low);
 }
 
 export function wildflowers(root,patches,low){
@@ -85,36 +68,70 @@ export function driftingPetals(root,n,radius,centre){
   };
 }
 
-// Wing spots and veins are modelled in the same rotating plane as each
-// half of the butterfly. Their loop crosses the princess's line of sight.
-export function butterflies(parent,n,origin,spread=1){
-  const b=new Inlay(true);
-  function lobe(x,z,w,d,c){
-    b.bead('silk',0x572855,x,0,z,w,.012,d);
-    b.bead('enamel',c,x,.004,z,w*.88,.014,d*.91);
-    for(let j=0;j<5;j++){
-      const a=-1.21+j*.56;
-      b.bead('enamel',0xfff1d6,x+.85*w*cos(a),.014,z+.78*d*sin(a),.009,.008,.012);
+// Separate mirrored wings hinge at the thorax. Each pair uses the same
+// painted veins and gold dust, with a different colour on the scales.
+let monarch;
+function wing(){
+  return monarch??=texture(512,512,c=>{
+    c.translate(9,262);
+    const r=dice(423);
+    function lobe(x,y,w,h,a){
+      c.save();c.translate(x,y);c.rotate(a);c.scale(w,h);
+      c.fillStyle='#2b1738';c.beginPath();c.ellipse(0,0,1,1,0,0,TAU);c.fill();c.clip();
+      c.strokeStyle='#3e2241';c.lineWidth=.03;
+      const wash=c.createLinearGradient(-1,0,.8,0);
+      wash.addColorStop(0,'#6b436e');wash.addColorStop(.39,'#fffaff');wash.addColorStop(1,'#f1a7cd');
+      for(let k=-3;k<4;k++){
+        const a=.57*k,x=.84*cos(a),y=.84*sin(a);
+        c.beginPath();c.moveTo(-.93,0);
+        c.quadraticCurveTo(.416*x,.61*y-.204,x+.141*sin(a),y-.141*cos(a));
+        c.quadraticCurveTo(x+.14*cos(a),y+.14*sin(a),x-.13*sin(a),y+.13*cos(a));
+        c.quadraticCurveTo(.47*x,.68*y+.183,-.93,0);
+        c.fillStyle=wash;c.fill();c.stroke();
+      }
+      for(let i=0;i<32;i++){
+        const a=i*TAU/32,radius=i%2?.019:.047;
+        c.fillStyle='#fff9d4';c.beginPath();c.arc(.93*cos(a),.93*sin(a),radius,0,TAU);c.fill();
+      }
+      c.restore();
     }
-  }
-  lobe(.095,.07,.094,.114,0xffb031);lobe(.078,-.043,.069,.067,0xff7946);
-  const template=b.finish(new T.Group(),false);
-  const flies=Array.from({length:n},(_,i)=>{
-    const root=new T.Group();parent.add(root);
-    const a=template.clone(),b=template.clone();b.scale.x=-1;root.add(a,b);
-    const size=i?.46:.63;root.scale.setScalar(size);
-    return {root,a,b};
+    lobe(167,93,182,123,.33);lobe(219,-88,248,133,-.464);
+    c.fillStyle='#311530';c.beginPath();c.ellipse(6,17,18,115,0,0,TAU);c.fill();
+    for(let k=0;k<843;k++){
+      c.fillStyle='#fff9e68c';c.fillRect(r(50,315),r(-106,93),1.9,1.9);
+    }
   });
-  return t=>flies.forEach(({root,a,b},i)=>{
-    const k=i*5.11+t*(.72+i*.057);
-    root.position.copy(origin);
-    root.position.x+=spread*(1.35*sin(k)+.27*cos(k*3.2));
-    root.position.y+=.44*cos(k*1.95)+.084*sin(9*k);
-    if(spread===1)root.position.y-=.286;
-    root.position.z+=spread*(.77*cos(k*2.17)+1.02*sin(k*.47));
-    root.rotation.set(.2*cos(k*1.95),Math.atan2(cos(k),-sin(k*2.17)),.23*sin(k*1.8));
-    a.rotation.z=.37+.79*sin(25*t+i*.98);b.rotation.z=-a.rotation.z;
-  });
+}
+export function butterflies(parent,n,origin,spread=1,scale=1){
+  const g=new T.PlaneGeometry(.236,.254,5,3);
+  g.translate(.118,0,0);g.rotateX(-Math.PI/2);
+  const p=g.attributes.position;
+  for(let i=0;i<p.count;i++)p.setY(i,.021*sin(PI*p.getX(i)/.236)+.24*p.getZ(i)*p.getX(i));
+  g.computeVertexNormals();
+  const flock=new T.InstancedMesh(g,new T.MeshLambertMaterial({map:wing(),alphaTest:.39,
+    side:T.DoubleSide,emissive:0x2d1305,emissiveIntensity:.39}),2*n);
+  parent.add(flock);flock.frustumCulled=false;
+  const root=new T.Object3D(),o=new T.Object3D(),mat=new T.Matrix4(),pos=V();
+  const colors=[0xffbd38,0x80ccff,0xf88da7,0xffca54,0xbf96ff,0x77ffd3];
+  for(let i=0;i<n*2;i++)flock.setColorAt(i,new T.Color(colors[Math.floor(i/2)%colors.length]));
+  return t=>{
+    for(let i=0;i<n;i++){
+      const k=i*5.11+t*(.72+i*.057);
+      pos.copy(origin);
+      pos.x+=spread*(1.35*sin(k)+.27*cos(k*3.2));
+      pos.y+=.44*cos(k*1.95)+.084*sin(9*k)+.161*spread*sin(k+i);
+      if(spread===1)pos.y-=.286;
+      pos.z+=spread*(.77*cos(k*2.17)+1.02*sin(k*.47));
+      root.position.copy(pos);
+      root.rotation.set(.2*cos(k*1.95),Math.atan2(cos(k),-sin(k*2.17)),.23*sin(k*1.8));
+      root.scale.setScalar(scale*(i?.5:.67));root.updateMatrix();
+      for(let j=0;j<2;j++){
+        o.rotation.set(0,j?0:PI,.37+.79*sin((19+i*.34)*t+i*.98));
+        o.updateMatrix();flock.setMatrixAt(i*2+j,mat.multiplyMatrices(root.matrix,o.matrix));
+      }
+    }
+    flock.instanceMatrix.needsUpdate=true;
+  };
 }
 
 export function orchard(root,{tree,grass},low){
@@ -142,7 +159,7 @@ export function orchard(root,{tree,grass},low){
   soil.setAttribute('color',new T.Float32BufferAttribute(rgb,3));soil.computeVertexNormals();
   grass.wrapS=grass.wrapT=T.RepeatWrapping;grass.repeat.set(12,13);grass.anisotropy=4;
   add(root,soil,new T.MeshStandardMaterial({map:grass,bumpMap:grass,bumpScale:.033,vertexColors:true}));
-  const wind=trees(root,tree,treesAt.map(([x,,z,h,r])=>[x,level(x,z)-.089,z,h,r]));
+  const wind=trees(root,tree,treesAt.map(([x,,z,h,r])=>[x,level(x,z)-.089,z,h,r]),low);
   const patches=[],shrubs=[];
   for(let i=0;i<(low?435:945);i++){
     const x=rnd(-9,9),z=rnd(-13,13),edge=s(abs(x),2.12,5.15);
@@ -156,8 +173,8 @@ export function orchard(root,{tree,grass},low){
     if(z>-2.8||x<1.81)continue;
     patches.push([x,level(x,z),z,rnd(.16,.38)]);
   }
-  roses(root,shrubs,low);const breeze=wildflowers(root,patches,low);
+  const beds=roses(root,shrubs,low),breeze=wildflowers(root,patches,low);
   const petals=driftingPetals(root,low?94:182,8,V(0,0,-1.5));
   const flutter=butterflies(root,4,V(5.43,1.16,-5.57),1.32);
-  return t=>{petals(t);flutter(t);wind(t);breeze(t)};
+  return (t,eye,camera)=>{petals(t);flutter(t);wind(t,eye,camera);beds(t,eye,camera);breeze(t)};
 }

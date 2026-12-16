@@ -1,4 +1,4 @@
-import {blossomTrees} from './boughs.js';
+import {blossomTrees,cherryBark} from './sakura.js?v=garden4';
 import {roseBridge} from './rosebridge.js?v=castle1';
 import {stride} from './gait.js?v=castle1';
 import * as T from 'three';
@@ -51,6 +51,7 @@ export async function loadRange(loader,key){
  if(!wide(key)&&key!=='sky')return null;
  const names=key==='sky'?['palace']:key==='court'?['palace','gate','sakura','duckling']:['gate','fir'];
  const props=await Promise.all(names.map(async name=>{
+   if(name==='sakura')return [name,await cherryBark()];
    const m=(await loader.loadAsync('assets/'+name+'.glb')).scene.getObjectByProperty('isMesh',true);
    const g=m.geometry;g.computeBoundingBox();
    const box=g.boundingBox,center=box.getCenter(V()),scale=1/(box.max.y-box.min.y);
@@ -79,12 +80,12 @@ export function range(group,key,props,low){
  }
  // Repack only trees within view into one instanced draw, retaining the
  // original transforms. Let the XR renderer use both eyes' full view.
- const grove=batch(group,tree.geometry,tree.material,trees);
- grove.frustumCulled=false;
- const blossoms=frost?null:blossomTrees(group,tree,trees,grove);
+ const grove=frost?batch(group,tree.geometry,tree.material,trees):null;
+ if(grove)grove.frustumCulled=false;
+ const blossoms=frost?null:blossomTrees(group,tree,trees,low);
  const frustum=new T.Frustum(),vp=new T.Matrix4();
- tree.geometry.computeBoundingSphere();
- const canopy=trees.map((_,i)=>{
+ if(frost)tree.geometry.computeBoundingSphere();
+ const canopy=frost&&trees.map((_,i)=>{
    const m=new T.Matrix4();grove.getMatrixAt(i,m);
    return {m,bounds:tree.geometry.boundingSphere.clone().applyMatrix4(m)};
  });
@@ -129,7 +130,8 @@ export function range(group,key,props,low){
    transparent:true,depthWrite:false,map:halo([[0,1],[.61,.96],[1,0]])}));
  snow.frustumCulled=false;group.add(snow);
  return (t,eye,rider,camera)=>{
-   cull(eye,rider,camera);blossoms?.(t);gleam(t);
+   if(frost)cull(eye,rider,camera);else blossoms(t,eye,camera,rider);
+   gleam(t);
    if(palace)palace.position.y=2+.49*sin(t*.38);
    dots.material.opacity=.76+.22*sin(2*t);curtain.material.uniforms.time.value=t;
    snow.position.set(Math.round(eye.x/22)*22,0,Math.round(eye.z/22)*22);

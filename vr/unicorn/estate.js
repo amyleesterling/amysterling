@@ -1,0 +1,187 @@
+import * as T from 'three';
+import {V,add,group,texture,TAU} from '../cretaceous/field.js';
+import {estate,sites,paths,plantings,hedgerows,gardenRandom,pillars,
+  gardenSurface,waterline,inEstate} from './estate-plan.js?v=garden4';
+import {blossomTrees} from './sakura.js?v=garden4';
+import {groves,meadowBeds} from './estate-plants.js?v=garden4';
+import {waterGardens} from './estate-water.js?v=garden4';
+import {landmarks} from './estate-features.js?v=garden4';
+
+const {hypot,sin,cos,abs,PI,max}=Math;
+const {smoothstep:s}=T.MathUtils;
+
+// One plan in local metres. R is paving, G is the shadow cast by a canopy,
+// B is a narrow inlaid border. Grass, sand and stone retain their own UVs.
+function landscapeMap(low){
+  const n=low?2048:3072,span=348;
+  const map=texture(n,n,c=>{
+    c.fillStyle='black';c.fillRect(0,0,n,n);
+    c.translate(n/2,n/2);c.scale(n/span,n/span);c.translate(0,200);
+    c.lineJoin='round';c.lineCap='round';
+    const roads=new Path2D();
+    for(const path of paths){
+      roads.moveTo(...path[0]);
+      for(const pt of path)roads.lineTo(...pt);
+    }
+    for(const [width,tint] of [[4.83,'#200000'],[4.47,'#870000'],[4.16,'#f90000'],
+      [3.95,'#ff00fa'],[3.7,'#ff0000']]){
+      c.strokeStyle=tint;c.lineWidth=width;c.stroke(roads);
+    }
+    for(const [i,{x,z}] of sites.entries()){
+      const radius=[0,4.7,5.4,0,10.75,5.68,2.32,6.34,0,8.83][i];
+      if(!radius)continue;
+      c.fillStyle='#ff0000';c.beginPath();c.arc(x,z,radius,0,TAU);c.fill();
+      c.strokeStyle='#ff00ff';c.lineWidth=.23;c.stroke();
+    }
+    c.globalCompositeOperation='lighter';
+    function shade(x,z,w,h,a,intensity){
+      c.save();c.translate(x,z);c.rotate(a);c.scale(w,h);
+      const g=c.createRadialGradient(0,0,0,0,0,1);
+      g.addColorStop(0,'rgba(0,255,0,'+intensity+')');
+      g.addColorStop(.46,'rgba(0,255,0,'+(intensity*.73)+')');
+      g.addColorStop(1,'rgba(0,255,0,0)');
+      c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+    }
+    for(const [x,,z,h,yaw,type] of plantings){
+      const wide=type==='cherry';
+      shade(x,z,.27*h,.27*h,yaw,.94);
+      shade(x+.29*h,z-.16*h,(wide?1.02:.64)*h,(wide?.74:.27)*h,-.41,.92);
+    }
+    for(const [x,z,w,d] of hedgerows){
+      for(let j=0;j<Math.max(w,d);j+=1.1){
+        shade(x-(w>2?w/2-j:0)-.46,z-(d>2?d/2-j:0)-.4,1.82,1.73,0,.59);
+      }
+    }
+    for(const [x,z,r] of pillars){
+      shade(x,z,2.4*r,1.86*r,0,.79);
+      shade(x-1.2,z-1.2,3.17,1.02,.785,.72);
+    }
+    for(let j=0;j<22;j++){
+      const z=-82-j*1.14;shade(-59,z,5.81,2.01,.05,.33+.2*Math.sin(j*2.46));
+    }
+  });
+  map.colorSpace=T.NoColorSpace;map.anisotropy=4;return map;
+}
+function ground(root,assets,low){
+  const layout=landscapeMap(low),grass=assets.grass;
+  const m=new T.MeshStandardMaterial({map:grass,roughness:.94,vertexColors:true,side:T.DoubleSide});
+  // This texture is owned and released with the terrain.
+  m.plan=layout;
+  m.customProgramCacheKey=()=>'garden-soil-1';
+  m.onBeforeCompile=shader=>{
+    shader.uniforms.layoutMap={value:layout};
+    shader.uniforms.pavingMap={value:assets.stone};
+    shader.vertexShader='varying vec3 vSite;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      vSite=position;
+    `);
+    shader.fragmentShader='varying vec3 vSite; uniform sampler2D layoutMap,pavingMap;\n'+shader.fragmentShader
+      .replace('#include <map_fragment>',`
+      vec2 p=vSite.xz;
+      vec2 mapCoord=vec2(p.x,-p.y-200.)/348.+.5;
+      vec3 plan=texture2D(layoutMap,mapCoord).rgb;
+      vec3 soil=texture2D(map,p*.246).rgb;
+      vec3 soft=texture2D(map,p.yx*.042-.21).rgb;
+      vec3 ground=soil*(.78+soft*.86)*vec3(.89,1.19,1.14);
+      vec2 tile=p*mat2(.632,.775,-.775,.632);
+      vec2 edge=abs(fract(tile/.84)-.5);
+      float seam=max(edge.x,edge.y);
+      float join=1.-smoothstep(.469,.496,seam);
+      float stars=smoothstep(.894,.927,edge.x+edge.y);
+      float bevel=smoothstep(.452,.472,seam)*join;
+      vec3 shell=texture2D(pavingMap,tile*.44+.15).rgb;
+      float salt=dot(vec3(.28,.56,.16),shell);
+      vec3 cream=vec3(1.,.737,.548)*(.47+.56*salt)*(.9+.1*join);
+      float wear=.5+.5*sin(4.7*tile.y+sin(tile.x*4.2)+sin(8.1*tile.x));
+      cream*=.83+.08*wear+.14*bevel+.1*join;
+      cream=mix(cream,vec3(.58,.242,.074),max(stars*.88,plan.b*.91));
+      float cloud=.96+.11*sin(.319*p.x+sin(.337*p.y))+.09*cos(p.y*.263);
+      vec3 turf=mix(ground,cream,plan.r);
+      float dapple=sin(5.6*p.x+3.1*p.y+3.*soft.g)*sin(3.7*p.y-1.5*p.x+4.*soil.g);
+      float shade=1.-(.55+.15*dapple)*plan.g;
+      diffuseColor.rgb*=turf*cloud*shade;
+    `);
+  };
+  // Each section has independent bounds. The island falls away below the
+  // tree line. It joins the original fountain court without a visible step.
+  const edge=low?27:37,sections=[];
+  for(let row=0;row<7;row++)for(let col=0;col<7;col++){
+    const x0=(col-3)*48,z0=(row-3)*48-200;
+    if(!inEstate(x0,z0,-36))continue;
+    const g=new T.PlaneGeometry(48,48,edge,edge);g.rotateX(-PI/2);
+    const pos=g.attributes.position,colors=[];
+    for(let i=0;i<pos.count;i++){
+      const x=x0+pos.getX(i),z=z0+pos.getZ(i);
+      const coast=hypot(x/estate.rx,(z+200)/estate.rz);
+      let y=gardenSurface(x,z);
+      y-=s(coast,.997,1.047)*(28+3.7*sin(x+z*.36));
+      y-=s(coast,1.018,1.08)*18;
+      pos.setXYZ(i,x,y,z);
+      const c=new T.Color(0xffffff).lerp(new T.Color(0x755380),s(coast,.992,1.055));
+      c.lerp(new T.Color(0xa8c4fa),1-s(waterline(x,z),.86,1.04));
+      colors.push(...c.toArray());
+    }
+    g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    g.computeVertexNormals();
+    // The map has a single island. Discard faces below the cloud deck.
+    const ids=g.index.array,live=[];
+    for(let k=0;k<ids.length;k+=3){
+      const [a,b,c]=[ids[k],ids[k+1],ids[k+2]];
+      if(max(pos.getY(a),pos.getY(b),pos.getY(c))> -30)live.push(a,b,c);
+    }
+    if(!live.length){g.dispose();continue}
+    g.setIndex(live);
+    g.computeBoundingSphere();sections.push(add(root,g,m,false,true));
+  }
+  return eye=>{
+    for(const mesh of sections)mesh.visible=mesh.geometry.boundingSphere.center.distanceTo(eye)<(low?111:150);
+  };
+}
+function valley(root,assets){
+  const r=gardenRandom(79037),rocks=[];
+  for(let j=0;j<89;j++){
+    const a=TAU*j/89,x=estate.rx*sin(a),z=-200+estate.rz*cos(a);
+    if(z> -60&&abs(x)<51||z< -347&&abs(x)<47)continue;
+    const h=r(8,22);
+    rocks.push([x,-h-.37,z,[r(9,16),h,r(8,14)],a,0xdebecd]);
+  }
+  if(!assets.cliff)return ()=>{};
+  // A guest in the middle of the estate cannot see through the soil.
+  // Upload only cliff faces close enough to see from a nearby overlook.
+  const mesh=new T.InstancedMesh(assets.cliff.geometry,assets.cliff.material,rocks.length);
+  mesh.frustumCulled=false;
+  root.add(mesh);
+  const poses=rocks.map(([x,y,z,size,yaw])=>[x,z,new T.Matrix4().makeRotationY(yaw).scale(V(...size)).setPosition(x,y,z)]);
+  const tint=new T.Color(0xdebecd);
+  for(let i=0;i<rocks.length;i++)mesh.setColorAt(i,tint);
+  return eye=>{
+    mesh.count=0;
+    for(const [x,z,m] of poses)if((x-eye.x)**2+(z-eye.z)**2<33**2)mesh.setMatrixAt(mesh.count++,m);
+    mesh.visible=mesh.count>0;
+    if(mesh.count)mesh.instanceMatrix.needsUpdate=true;
+  };
+}
+
+// The castle handles the original court. New sites are ordinary paths
+// within that scene, so entering them never reloads the carriage and rigs.
+export function estateGardens(parent,assets,low){
+  const root=group(parent);
+  root.name='Royal estate';
+  const terrain=ground(root,assets,low),cliffs=valley(root,assets);
+  const cherries=blossomTrees(root,assets.tree,plantings.filter(p=>p[5]==='cherry'),low);
+  const cypresses=groves(root,plantings.filter(p=>p[5]==='cypress'),low);
+  const beds=meadowBeds(root,low);
+  const water=waterGardens(root,assets,low);
+  const stops=landmarks(root,assets,low);
+  const local=V();
+  return {root,targets:[...stops.targets,...water.targets],update(t,eye,camera,moment){
+    root.visible=eye.z < -24;
+    if(!root.visible)return;
+    local.copy(eye);terrain(eye);cliffs(eye);
+    cherries(t,local,camera);
+    cypresses(t,local,camera);
+    beds(t,local,camera);
+    water.update(t,local,moment);
+    stops.update(t,local,moment,camera);
+  }};
+}

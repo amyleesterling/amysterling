@@ -1,20 +1,22 @@
-import {lines} from './dialogue.js?v=blossom3';
-import {journey} from './journey.js?v=blossom3';
-import {journeyStart,shortcuts} from './processional.js?v=blossom3';
+import {lines} from './dialogue.js?v=garden4';
+import {sites} from './estate-plan.js?v=garden4';
+import {gardenMap} from './estate-map.js?v=garden4';
+import {journey} from './journey.js?v=garden4';
+import {journeyStart,shortcuts} from './processional.js?v=garden4';
 import {tours,routeFor,nextStop,album} from './tours.js?v=castle1';
-import {visitors} from './visitors.js?v=blossom3';
+import {visitors} from './visitors.js?v=garden4';
 import {lawn,sightings} from './trails.js?v=ribbon2';
-import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=castle1';
+import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=garden4';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=ribbon2';
-import {herd} from './herd.js?v=blossom3';
+import {kingdom} from './kingdom.js?v=garden4';
+import {herd} from './herd.js?v=garden4';
 
 import {raspberry} from './raspberry.js?v=blossom3';
 import {offerVR} from '../enter.js';
 
 import {places,friends} from "./atlas.js?v=castle1";
-import {chimes} from "./chimes.js?v=blossom3";
+import {chimes} from "./chimes.js?v=garden4";
 import {habitat,flight,landing} from "./habitats.js";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
@@ -235,7 +237,7 @@ async function visit(key,friend,path=null){
    const residents=herd(next,ponies,ids,sound,found,props);
    story?.stop();story=null;storyPanel=null;trail=path;encountered=false;
    document.body.dataset.mode='friends';delete document.body.dataset.stage;
-   document.body.classList.remove('roaming','playing');$('#activities').setAttribute('aria-expanded','false');
+   document.body.classList.remove('roaming','playing','at-stop');$('#activities').setAttribute('aria-expanded','false');
    observer.rotation.y=0;
    $('#map').disabled=false;$('#light').hidden=false;$('article').hidden=false;
    $('#storybook').hidden=true;$('section').hidden=false;$('#chapter').textContent='Cloudberry Vale';
@@ -270,24 +272,26 @@ const textButton=(id,label)=>{
  if(label)(b.querySelector('span')||b).textContent=label;
 };
 function showStory(panel){
- const {phase,text,title,primary,extra,skip,pause,paused,free}=panel;
+ const {phase,text,title,primary,extra,skip,pause,paused,free,site}=panel;
+ const atStop=site>0;
  storyPanel=panel;
- syncReading(paused||free?'':text);
+ syncReading(paused||free&&!atStop?'':text);
  document.body.dataset.mode='journey';document.body.dataset.stage=phase;
  document.body.classList.remove('guided','playing');
  document.body.classList.toggle('roaming',free);
+ document.body.classList.toggle('at-stop',atStop);
  $('#map').disabled=false;$('#light').hidden=true;$('nav').hidden=true;$('article').hidden=true;
  $('#trail').hidden=$('p').hidden=true;$('#storybook').hidden=false;
  $('#chapter').textContent='Cloudberry Vale';$('#chapter').hidden=phase==='welcome';
  $('h1').textContent=title;
- $('section').hidden=free||['board','step','flight','seated','walk','enter','stroll'].includes(phase);
+ $('section').hidden=free&&!atStop||['board','step','flight','seated','walk','enter','stroll'].includes(phase);
  $('#line').textContent=text;$('#speaker').hidden=!text||pause||free;
  $('#progress').hidden=!pause;
  textButton('#forward',primary);textButton('#extra',extra);textButton('#skip',skip);
  textButton('#pause',pause?(paused?'Resume':'Pause'):'');
- $('#return').hidden=!free;
+ $('#return').hidden=!free||phase==='garden'&&site!==0;
  if(shortcuts.includes(phase)&&!preview){
-   const link='?place='+phase;
+   const link='?place='+phase+(atStop?'&garden='+sites[site].id:'');
    if(location.search!==link&&!(phase==='welcome'&&!location.search))history.replaceState(null,'',link);
  }
  if(!bookPage)updateBoard();
@@ -295,11 +299,17 @@ function showStory(panel){
 for(const [id,cmd] of Object.entries({forward:'primary',pause:'pause',skip:'skip',extra:'extra',return:'reset'})){
  $('#'+id).onclick=()=>{if(!busy)story?.command(cmd)};
 }
-async function visitStory(phase){
+async function visitStory(phase,stop=0){
  if(busy)return;
  atlas.close();keys.clear();pointers.clear();drag=null;held.clear();bookPage=false;
  if(story){
-   travelNotice();await story.go(phase);sound.quiet(document.hidden);return;
+   travelNotice();
+   if(stop>0&&phase==='garden'&&story.phase==='garden')story.jumpTo(stop);
+   else{
+     await story.go(phase);
+     if(stop>0&&phase==='garden')story.jumpTo(stop);
+   }
+   sound.quiet(document.hidden);return;
  }
  busy=true;sound.quiet(true);
  travelNotice(phase==='welcome'?'Finding Princess Maribel…':'Travelling to the kingdom…');
@@ -307,17 +317,18 @@ async function visitStory(phase){
  let intro;
  try{
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,low,reduced,keys,dispose,
-     present:showStory,choose:()=>openBook(true),guide:startTrail,preview,reward,
+     present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
      progress:u=>{$('#progress div').style.transform='scaleX('+u+')'}});
    await intro.launch(phase);reward=-1;
+   if(phase==='garden'&&stop>0)intro.jumpTo(stop);
    dispose(world);world=next;story=intro;scene.add(next);
-   scene.fog=null;scene.environment=story.environment;scene.environmentIntensity=.41;r.toneMappingExposure=1.06;
+   scene.fog=story.fog;scene.environment=story.environment;scene.environmentIntensity=.41;r.toneMappingExposure=1.06;
    pair=place=guest=tour=trail=undefined;guests=[];paint=ride=walk=false;
    birth.fill(-20);brush.visible=false;story.frame(0);travelNotice();
  }catch(error){
    console.error(error);intro?.stop();dispose(next);
-   travelNotice('The carriage couldn’t reach us.',()=>visitStory(phase));
+   travelNotice('The carriage couldn’t reach us.',()=>visitStory(phase,stop));
  }finally{busy=false;sound.quiet(document.hidden||bookPage||atlas.open||!!travelText)}
 }
 for(const b of $('#stations').children)b.onclick=()=>visitStory(b.dataset.station);
@@ -373,12 +384,28 @@ for(const [i,path] of tours.entries()){
  b.innerHTML='<b>'+path.name+'</b><em>'+path.stops.map(stop=>places[stop.place].name).join('  ·  ')+'</em><span></span>';
  b.onclick=()=>startTrail(i);$('#paths').append(b);
 }
+const mapGarden=gardenMap($('#garden-plan'),$('#garden-links'),i=>visitStory('garden',i));
+function showMap(){
+ if(busy)return;
+ keys.clear();pointers.clear();drag=null;
+ sound.quiet(true);
+ if(xr()){bookPage=true;tab='Garden';storyMap();return}
+ atlas.dataset.garden='open';$('#garden-view').hidden=false;
+ $('#title').textContent='The royal garden';
+ mapGarden(story?.location);
+ if(!atlas.open)atlas.showModal();
+ atlas.scrollTop=0;
+ ($('#garden-links [aria-current=location]')||$('#garden-links button'))?.focus({preventScroll:true});
+}
+$('#garden-map').onclick=showMap;
+$('#explore-all').onclick=()=>openBook();
 function openBook(paths=false){
  if(busy)return;
  keys.clear();pointers.clear();drag=null;
  if(story)sound.journey();
  sound.quiet(true);
  if(xr()){bookPage=true;tab='Guides';storyMap();return}
+ delete atlas.dataset.garden;$('#garden-view').hidden=true;
  labels();
  for(const [i,b] of [...$('#paths').children].entries()){
    const path=tours[i],count=keepsakes.count(path);
@@ -387,7 +414,8 @@ function openBook(paths=false){
  for(const b of $('#stations').children)b.setAttribute('aria-current',b.dataset.station===story?.phase);
  $('#title').textContent=paths?'Choose a trail':'Where to next?';
  $('#seen').hidden=!!story||!pair;
- atlas.showModal();atlas.scrollTop=0;
+ if(!atlas.open)atlas.showModal();else $('#garden-map').focus({preventScroll:true});
+ atlas.scrollTop=0;
 }
 const voiceButton=()=>[sound.reading?'Voice off':'Read aloud',readAloud];
 function storyBoard(){
@@ -412,13 +440,18 @@ function storyMap(){
  }else if(tab==='Places'){
    const tiles=names.map(key=>[places[key].name,()=>{bookPage=false;visit(key)},'',34]);
    while(tiles.length)rows.push([.18,...tiles.splice(0,3)]);
+ }else if(tab==='Garden'){
+   rows[0]=[.2,['Garden map',null,'heading',41],['Fountain',()=>visitStory('garden')]];
+   const stops=sites.map(({title},i)=>[title,()=>visitStory('garden',i),story?.location?.where===i?'gold':'',34]);
+   stops.shift();
+   while(stops.length)rows.push([.18,...stops.splice(0,3)]);
  }else{
    const route=(label,key)=>[label,()=>visitStory(key)];
    rows.push([.18,route('Invitation','welcome'),route('Carriage','coach')],
      [.18,route('Take a seat','seated'),route('Sky dock','dock')],
      [.18,route('Castle hall','castle'),route('Royal garden','garden')]);
  }
- const tabs=['Guides','Places','Castle'].map(name=>[name,()=>{tab=name;storyMap()},name===tab?'gold':'',34]);
+ const tabs=['Guides','Places','Castle','Garden'].map(name=>[name,()=>{tab=name;storyMap()},name===tab?'gold':'',34]);
  rows.push([.26,...tabs,['Close',closeStoryMap,'',34]]);
  pressBoard=sign(board,rows);
 }
@@ -543,6 +576,8 @@ addEventListener('keydown',e=>{
  if(story){
    const k=e.key.toLowerCase();
    if(k==='escape')story.command('reset');
+   if(k==='m'&&story.phase==='garden'){showMap();return}
+   if(k==='shift')keys.add(k);
    if(story.interactive&&/^(w|a|s|d|arrowup|arrowdown|arrowright|arrowleft)$/.test(k)){e.preventDefault();keys.add(k)}
    if(!e.repeat&&e.target===document.body&&(k===' '||k==='enter')){
      e.preventDefault();story.command(storyPanel.pause?'pause':'primary');
@@ -758,4 +793,4 @@ const start=params.get('place'),friend=params.get('friend'),path=routeFor(params
 const destination=Object.hasOwn(places,start)?start:names.find(k=>places[k].residents.includes(friend));
 if(path&&(!destination||path.stops.some(stop=>stop.place===destination)))startTrail(tours.indexOf(path),destination);
 else if(destination)visit(destination,friend);
-else visitStory(journeyStart(start)?start:'welcome');
+else visitStory(journeyStart(start)?start:'welcome',sites.findIndex(s=>s.id===params.get('garden')));

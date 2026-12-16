@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {V,add,group,batch,TAU,Garden,halo} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl,teal,lake,rose} from './ornaments.js';
-import {dice} from './gardens.js?v=blossom3';
+import {dice} from './gardens.js?v=garden4';
 
 const {sin,cos,PI,abs}=Math;
 const signs=[-1,1];

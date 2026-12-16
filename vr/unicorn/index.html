@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#352457">
 <title>Cloudberry Vale · The unicorn kingdoms</title>
 <meta name="description" content="Fly with Princess Maribel to a castle in the clouds. Explore the royal garden and meet sixteen unicorn friends in this 3D and WebXR story.">
-<link rel="stylesheet" href="vale.css?v=castle1">
+<link rel="stylesheet" href="vale.css?v=garden4">
 <link rel="preload" as="font" type="font/woff2" href="../nursery/assets/brand/regular.woff2" crossorigin>
 </head>
 <body data-mode="loading">
@@ -75,10 +75,16 @@
 <dialog id="atlas" aria-labelledby="title">
  <form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12m-12 0L18 6"/></svg></button></form>
  <small>Cloudberry Vale</small><h2 id="title">Where to next?</h2>
+ <div id="garden-view" hidden>
+   <div id="garden-plan" role="group" aria-label="Map of the royal garden"></div>
+   <div id="garden-links"></div>
+   <div id="garden-help"><button id="explore-all">← Explore</button><span>Choose a stop or walk the paths. Tap the ground to move.</span></div>
+ </div>
  <div id="stations" class="actions">
   <button data-station="welcome">Invitation</button><button data-station="coach">Carriage</button>
   <button data-station="dock">Sky dock</button><button data-station="castle">Castle</button><button data-station="garden">Garden</button>
  </div>
+ <button id="garden-map"><svg><use href="#compass"/></svg>Garden map</button>
  <article hidden><strong id="name"></strong><div id="about"></div><button id="play">Play tag</button> <button id="meet">Nuzzle</button></article>
  <h3>Guided trails</h3>
  <div id="paths"></div>
@@ -88,6 +94,6 @@
  <footer>Drag to turn and pinch or scroll to zoom. On foot, tap the ground or walk with WASD or the arrows. The rose arch connects Cherryblossom Court and Aurora Fjord. In VR, use the sign and select the mint ring to teleport. Pinch to feed.</footer>
 </dialog>
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
-<script type="module" src="meadow.js?v=blossom3"></script>
+<script type="module" src="meadow.js?v=garden4"></script>
 </body>
 </html>

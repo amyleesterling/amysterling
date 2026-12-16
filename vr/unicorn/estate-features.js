@@ -1,0 +1,337 @@
+import * as T from 'three';
+import {V,TAU,group,add,texture,halo,batch} from '../cretaceous/field.js';
+import {Inlay,bloom,pendant,repeat,gold,champagne,pearl,teal,lake,rose,iris} from './ornaments.js';
+import {driftingPetals,butterflies} from './gardens.js?v=garden4';
+import {sites,gardenRandom,hedgerows} from './estate-plan.js?v=garden4';
+import {magicArch} from './wonders.js';
+import {bouquets} from './estate-plants.js?v=garden4';
+
+const {PI,cos,sin,hypot,abs,min,max}=Math;
+const {smoothstep:s}=T.MathUtils;
+const sides=[-1,1];
+const ruby=0xb82563,verdigris=0x196453;
+function fit(root,x,y,z,site,targets){
+  root.position.set(x,y,z);
+  root.traverse(m=>{
+    if(m.isMesh&&!m.isInstancedMesh){m.userData.estate=site;targets.push(m)}
+  });
+  return root;
+}
+function post(b,x,z,h,r=.17){
+  const profile=[[1.82,-.16],[1.8,.14],[1.29,.29],[1.47,.36],[1.19,.45],[.93,.57],[.81,h-.39],[1.47,h-.16],[1.59,h]];
+  b.turn('stone',pearl,x,0,z,profile.map(([w,y])=>[w*r,y]),14);
+  for(const [y,w] of [[.125,1.81],[.426,1.35],[h-.446,.979],[h-.084,1.6]]){
+    b.ring('gilt',gold,x,y,z,w*r,.035,[PI/2,0,0]);
+  }
+}
+function roseArc(root,low){
+  const b=new Inlay(low),petals=new Inlay(true),rnd=gardenRandom(1928);
+  function at(u){return V(2.72*cos(PI*u),2.86+2.38*sin(u*PI),0)}
+  for(const k of sides){
+    post(b,2.72*k,0,2.92,.19);
+    b.strand('enamel',verdigris,.042,t=>V(2.72*k+.241*cos(t*18),.19+t*2.81,.231*sin(18*t)),26);
+    for(let j=0;j<12;j++){
+      const h=.38+j*.236,a=h*5.96;
+      petals.bead('silk',j%3?0x3b8252:0x7aab4d,2.72*k+.267*cos(a),h,.262*sin(a),.141,.264,.082,[.34,a,.63],6);
+    }
+    b.strand('gilt',gold,.088,t=>at(t).add(V(0,0,k*.15)),42,8);
+  }
+  b.strand('enamel',verdigris,.138,t=>at(t),42);
+  const flowers=[];
+  for(let j=0;j<84;j++){
+    const t=j/83,p=at(t);
+    p.z=.28*sin(31*t)+.091*rnd();
+    petals.bead('enamel',j%3?0x39744c:0x6d8a44,p.x,p.y,p.z,.248,.147,.162,[0,3.6*t,rnd(-.81,.81)],6);
+    if(j%2===0){
+      flowers.push([p.x+rnd(-.22,.22),p.y+rnd(-.14,.18),p.z+.151,rnd(-1,1),rnd(.78,1.33)]);
+    }
+  }
+  for(const k of sides)for(let j=0;j<6;j++){
+    const a=j*2.3;
+    flowers.push([2.72*k+.247*cos(a),.56+j*.421,.248*sin(a)+.08,a,.93]);
+  }
+  const arc=group(root);
+  b.finish(arc,false);petals.finish(arc,false);
+  const flower=new Inlay(true);bloom(flower,0,0,0,.22,0xff5282,1.13);
+  const stem=flower.finish(new T.Group(),false).children[0];
+  const clusters=new T.InstancedMesh(stem.geometry,stem.material,flowers.length*7);
+  root.add(clusters);
+  const obj=new T.Object3D();
+  for(let n=0;n<7;n++)for(const [i,[x,y,z,yaw,h]] of flowers.entries()){
+    obj.position.set(x,y,12-4*n+z);obj.rotation.set(.46*sin(i*4),yaw,.45*sin(i));
+    obj.scale.setScalar(h);obj.updateMatrix();clusters.setMatrixAt(n*flowers.length+i,obj.matrix);
+    clusters.setColorAt(n*flowers.length+i,new T.Color([0xffdde0,0xff9a49,0xff84ce][(n+i)%3]));
+  }
+  // The arch consists of two groups, each with one instance per bay.
+  for(const shape of [...arc.children])repeat(root,shape,Array.from({length:7},(_,i)=>[0,0,12-i*4]));
+  for(const k of sides){
+    const rail=new Inlay(true);
+    for(const y of [2.97,3.26])rail.strand('enamel',0x4e7650,.049,t=>V(k*(y===2.97?2.72:2.62),y+.087*sin(24*t),12-24*t),48);
+    rail.finish(root,false);
+  }
+  const drift=group(root),rain=driftingPetals(drift,low?170:380,5.22,V());
+  drift.scale.z=2.33;
+  return (t,age)=>{
+    drift.visible=age>=0&&age<7;
+    if(drift.visible)rain(t+age*.85);
+  };
+}
+
+function orchard(root,low){
+  const basket=new Inlay(low);
+  for(const k of sides){
+    const x=k*3.12;
+    for(let j=0;j<4;j++)basket.block('silk',j%2?0xb37145:0xbd795a,x+.16*j*k,.56,0,.147,.071,2.65);
+    for(let j=0;j<3;j++)basket.block('silk',0xb46647,x+.58*k,.71+j*.153,0,.077,.135,2.65);
+    for(const z of [-1.12,1.12]){
+      basket.strand('gilt',gold,.06,t=>V(x+k*.526*t,.52-.51*sin(PI*t),z),14);
+      basket.rod('gilt',gold,V(x+.5*k,0,z),V(x+.61*k,1.21,z),.064);
+      basket.bead('gilt',champagne,x+.608*k,1.215,z,.094);
+    }
+  }
+  const r=gardenRandom(39);
+  for(let j=0;j<28;j++){
+    const x=(j%2?1:-1)*r(3.2,3.64),y=r(2.15,3.94),z=r(-17,16);
+    basket.rod('silk',verdigris,V(x,y,z),V(x-.12,y+.4,z),.016);
+    basket.bead('enamel',j%3?0xb71037:0xe64550,x,y,z,.085,.092,.085);
+  }
+  basket.finish(root,false);
+  const petals=driftingPetals(root,low?166:338,12,V());
+  const scatter=group(root),burst=driftingPetals(scatter,low?301:645,7,V());
+  return (t,age)=>{
+    petals(t);
+    scatter.visible=age>=0&&age<6.2;
+    if(scatter.visible){
+      burst(t+age*.7);
+      scatter.position.x=1.61*sin(age*1.3);
+      scatter.rotation.y=.285*age;
+    }
+  };
+}
+
+function pavilion(root,glass,low){
+  const b=new Inlay(low),p=new Inlay(low);
+  const r=glass?10.15:6.1,n=glass?16:10,y=glass?5.41:3.81,h=glass?9.06:5.44;
+  const ring=(a,w,height)=>V(w*sin(a),height,w*cos(a));
+  const pole=new Inlay(low);post(pole,0,0,y,glass?.205:.184);
+  const posts=[];
+  for(let j=0;j<n;j++){
+    const a=TAU*(j+.5)/n,next=a+TAU/n;
+    posts.push([...ring(a,r,0).toArray(),a]);
+    const roof=(u,v)=>ring(a+TAU*u/n,r*(.113+.91*cos(PI*v*.5))+.196*sin(PI*u)*sin(PI*v),
+      y+.72+h*(.84*sin(PI*.5*v)+.16*v**5));
+    p.cloth('enamel',glass?j%2?0x7ad1df:0x8fefd8:j%2?0x1384a8:0x135584,roof,6,16);
+    b.strand('gilt',gold,.067,t=>roof(.005,t),24);
+    const arch=t=>ring(a+t*(next-a),r,y-.04+1.164*sin(PI*t)-1.21);
+    b.strand('enamel',glass?verdigris:lake,.136,arch,26,8);
+    b.strand('gilt',champagne,.039,t=>arch(t).add(V(.036*sin(a),-.164,.036*cos(a))),26);
+    const loc=ring(a+PI/n,r,y+.28);
+    b.ring('gilt',gold,...loc.toArray(),.41,.036,[0,a+PI/n,0]);
+    for(let petal=0;petal<5;petal++){
+      const c=petal*TAU/5;
+      const q=ring(a+PI/n+.2*sin(c)/r,r,y+.297+.197*cos(c));
+      b.bead('enamel',glass?pearl:rose,...q.toArray(),.085,.179,.097,[0,a+PI/n,-c],8);
+    }
+    b.bead('gilt',gold,...loc.toArray(),.088);
+    if(!glass||j%2)pendant(b,loc.x,y-.24,loc.z,.39,glass?teal:rose);
+    if(glass&&j%4!==3){
+      for(let k=1;k<4;k++){
+        const x=ring(a+TAU*k/(4*n),r,.04);
+        b.rod('enamel',verdigris,x,x.clone().add(V(0,y-.216,0)),.032);
+      }
+      p.cloth('enamel',0x95e8e0,(u,v)=>ring(a+u*TAU/n,r,.021+v*(y-.03)),4,1);
+    }
+  }
+  repeat(root,pole.finish(root,false),posts);
+  for(const [w,e] of [[r,y],[r,y+.66],[r*1.03,y+.81],[r*.141,y+h+.72],[r*.79,y+h*.57+.68]]){
+    b.ring('gilt',gold,0,e,0,w,.091,[PI/2,0,0],null,112);
+  }
+  b.turn('gilt',champagne,0,y+h+.58,0,[[1.24,0],[1.33,.23],[.68,.51],[.46,.67],[.21,1.33],[.031,2.51],[0,2.6]],28);
+  b.bead('enamel',teal,0,y+h+2.69,0,.218,.432,.218);
+  b.turn('stone',pearl,0,0,0,[[0,-.24],[r+.583,-.24],[r+.592,.019],[0,.019]],76);
+  for(const radius of [.51,.86,r-.96,r-.56,r+.36])
+    b.ring('gilt',gold,0,.027,0,radius,.035,[PI/2,0,0],V(1,1,.16),84);
+  for(let j=0;j<n;j++){
+    const a=TAU*j/n;
+    for(const k of sides)b.strand('gilt',j%2?gold:0xb4783a,.026,t=>ring(a+k*.161*sin(PI*t),.85+(r-1.82)*t,.035),18);
+  }
+  b.finish(root,false);
+  const skins=p.finish(root,false);
+  if(glass)for(const {material} of skins.children){
+    material.transparent=true;material.opacity=.31;material.depthWrite=false;
+    material.roughness=.135;material.metalness=.24;material.forceSinglePass=true;
+  }
+}
+
+function conservatory(root,low){
+  pavilion(root,true,low);
+  const r=gardenRandom(3068),beds=[];
+  for(let j=0;j<98;j++){
+    const a=j*2.4,d=r(5.3,9.58);
+    if(abs(sin(a))<.31)continue;
+    beds.push([sin(a)*d,0,cos(a)*d,r(1.07,2.38),a,j%6]);
+  }
+  const blooms=bouquets(root,beds,low);
+  const flare=group(root),flutter=butterflies(root,low?12:20,V(0,1.81,3.73),2.43,2.03);
+  const awake=butterflies(flare,low?19:31,V(0,1.42,2.78),3.51,2.25);
+  return (t,age,eye,camera)=>{
+    blooms(t,eye,camera);flutter(t);
+    flare.visible=age>=0&&age<11;
+    if(flare.visible){flare.position.y=2.6*s(age,0,5.1);awake(1.33*t)}
+  };
+}
+
+
+function bellGlade(root,low){
+  const rack=new Inlay(low),notes=[];
+  for(let i=0;i<7;i++){
+    const a=(i-3)*.491,h=2.56+.85*cos(1.16*a),x=4.7*sin(a),z=1.43-4.81*cos(a);
+    const start=V(x,0,z);
+    rack.strand('enamel',verdigris,.089,u=>V(x+.17*sin(u*TAU),h*sin(PI*u*.675),z+1.03*u*u),21,8);
+    for(let k=0;k<5;k++){
+      const c=k*2.4;
+      rack.bead('silk',0x60a568,x+.29*sin(c),.46+.29*k,z+.29*cos(c),.21,.58,.085,[.62,c,.18]);
+    }
+    rack.bead('gilt',champagne,...start.toArray(),.331,.249,.317);
+    const bell=new Inlay(low),pitch=i/7;
+    const shape=[[.035,0],[.26,-.061],[.38,-.255],[.43,-.55],[.52,-.77],[.67,-.86],[.655,-.91],[.59,-.884],[.381,-.745],[.261,-.15],[0,-.092]];
+    bell.turn('enamel',new T.Color(0xa88bff).lerp(new T.Color(0x07bfde),pitch),0,0,0,shape,36);
+    for(const [y,w] of [[-.856,.652],[-.799,.568],[-.218,.371],[-.102,.292]])bell.ring('gilt',gold,0,y,0,w,.024,[PI/2,0,0]);
+    for(let j=0;j<8;j++){
+      const c=j*PI/4;
+      bell.strand('gilt',champagne,.016,u=>V((.358+.134*u)*sin(c+u*.27),-.225-.52*u,(.358+.134*u)*cos(c+u*.27)),11);
+    }
+    bell.rod('gilt',gold,V(0,0,0),V(0,-.937,0),.024);
+    bell.bead('gilt',gold,0,-.933,0,.124);
+    const b=bell.finish(root,false);b.position.set(x+.17*sin(TAU),h*sin(.675*PI),z+1.03);
+    b.scale.setScalar(1.22-.47*pitch);notes.push(b);
+  }
+  rack.finish(root,false);
+  return (t,age)=>notes.forEach((m,i)=>{
+    const k=age-.26*i;
+    m.rotation.z=.032*sin(t+i)+.52*sin(k*10)*s(k,0,.07)*(1-s(k,.24,2.78));
+  });
+}
+function clippedHedge(){
+  const r=gardenRandom(782),leaves=texture(512,512,c=>{
+    c.fillStyle='#153929';c.fillRect(0,0,512,512);
+    for(let j=0;j<4904;j++){
+      const x=r(0,512),y=r(0,512);
+      c.fillStyle=['#00513e','#265b36','#1c573c','#4a7135','#3f7d47','#6a9647'][j%6];
+      c.beginPath();c.ellipse(x,y,r(3,7),r(7,15),r(0,PI),0,TAU);c.fill();
+    }
+  });
+  leaves.wrapS=leaves.wrapT=T.RepeatWrapping;leaves.anisotropy=4;
+  const m=new T.MeshStandardMaterial({map:leaves,bumpMap:leaves,bumpScale:.015,roughness:.88});
+  return m;
+}
+function maze(root,low){
+  const m=clippedHedge(),r=gardenRandom(310);
+  for(const [a,b,w,d] of hedgerows){
+    const x=a+86,z=b+249;
+    const g=new T.BoxGeometry(w,1.64,d,Math.ceil(4*w),7,Math.ceil(4*d));
+    const {position:p,uv}=g.attributes;
+    for(let i=0;i<p.count;i++){
+      const u=p.getX(i),v=p.getY(i),t=p.getZ(i);
+      const round=s(v,.515,.847)*.179;
+      const edge=(v>.79?1:0)*(s(abs(u),.5*w-.34,.5*w)+s(abs(t),.5*d-.34,.5*d));
+      p.setXYZ(i,u-.036*sin(t*4)*v-Math.sign(u)*s(abs(u),.5*w-.2,.5*w)*round,
+        v+r(-.035,.035)-.123*edge,t+sin(u*4)*.043-Math.sign(t)*s(abs(t),.5*d-.2,.5*d)*round);
+      uv.setXY(i,(u+t*.62+x)*.54,(v+t*.61-u*.215)*.56);
+    }
+    g.computeVertexNormals();
+    const hedge=add(root,g,m);hedge.position.set(x,.729,z);
+  }
+  const glow=new Inlay(low);
+  glow.turn('stone',pearl,0,0,0,[[1.25,-.19],[1.27,.26],[.71,.38],[.42,1.52],[.31,1.77],[.81,1.94],[.818,2.1],[0,2.12]],28);
+  for(let j=0;j<4;j++)glow.ring('gilt',gold,0,2.96,0,.959,.052,[.38,j*.74,.21]);
+  glow.bead('light',0xffdd86,0,2.96,0,.49);
+  glow.finish(root,false);
+  // Dots lead through a real sequence of open entrances, including the
+  // half-turns between the nested walls.
+  const track=[[0,19],[0,14.77],[14.78,14.77],[14.78,0],[10.61,0],[10.61,-10.67],[0,-10.67],[0,-6.47],[-6.5,-6.47],[-6.5,0],[-1.41,0]];
+  const dots=[];
+  for(let i=1;i<track.length;i++){
+    const [x,z]=track[i-1],[a,b]=track[i],length=hypot(a-x,b-z),n=Math.ceil(length/.62);
+    for(let k=0;k<n;k++)dots.push([x+(a-x)*k/n,.16,z+(b-z)*k/n,.103,k]);
+  }
+  const gems=batch(root,new T.SphereGeometry(1,8,6),new T.MeshBasicMaterial({color:0xffed79}),dots);
+  gems.frustumCulled=false;
+  return (t,age)=>{gems.visible=age>=0;gems.count=Math.floor(s(age,0,5)*dots.length);gems.position.y=.076*sin(4*t)};
+}
+function bandstand(root,low){
+  pavilion(root,false,low);
+  const sculpture=new Inlay(low);
+  for(let i=0;i<3;i++){
+    const p=i*2.4,x=2.3*cos(p),z=2.3*sin(p);
+    sculpture.strand('gilt',gold,.096,t=>V(x+sin(PI*t),.45+t*2.96,z),24);
+    sculpture.strand('gilt',gold,.116,t=>V(x-.89*t,.45+2.96*t,z),16);
+    sculpture.strand('gilt',gold,.131,t=>V(x-.89+.89*t,3.41-.36*sin(PI*t),z),12);
+    for(let j=1;j<9;j++){
+      const u=j*.1;
+      sculpture.rod('gilt',champagne,V(x-.89*u,3.41-.36*sin(PI*u),z),V(x-.89*u,.45+2.96*u,z),.016);
+    }
+    sculpture.bead('gilt',gold,x,.398,z,.714,.319,.264);
+  }
+  const harps=sculpture.finish(root,false),chord=new Inlay(true);
+  chord.bead('light',champagne,-.142,.112,0,.162,.124,.081,[0,0,.34]);
+  chord.rod('gilt',gold,V(0,.112,0),V(0,.743,0),.028);
+  chord.strand('gilt',gold,.049,t=>V(.21*sin(1.78*t),.743-.29*t,0),9);
+  const notes=chord.finish(new T.Group(),false);
+  const music=Array.from({length:9},()=>{const note=notes.clone();root.add(note);return note});
+  return (t,age)=>{
+    const alpha=s(age,0,.8)*(1-s(age,6.1,8.5));
+    harps.rotation.y=s(age,0,8)*TAU;
+    for(const [i,note] of music.entries()){
+      const a=i*2.4+t*.76;
+      note.visible=alpha>.002;if(!note.visible)continue;
+      note.position.set(cos(a)*3.6,1.43+1.04*sin(a*3+i*1.4)+alpha,sin(a)*3.6);
+      note.scale.setScalar(alpha*.81);note.rotation.z=cos(a)*.37;
+    }
+  };
+}
+function lookout(root,low){
+  const b=new Inlay(low);
+  for(let j=0;j<28;j++){
+    const a=PI*(.25+1.5*j/27);
+    const x=8.65*sin(a),z=8.65*cos(a);
+    post(b,x,z,1.19,.117);
+    b.bead('enamel',j%2?rose:teal,x,1.33,z,.147,.219,.147);
+    if(j%4===0)pendant(b,x,1.874,z,.31,champagne);
+  }
+  for(const h of [.41,.78,1.157]){
+    b.strand('gilt',gold,h>1?.079:.036,t=>{
+      const a=PI*(.25+1.5*t);return V(8.65*sin(a),h,8.65*cos(a));
+    },96);
+  }
+  b.turn('stone',pearl,0,0,0,[[0,-.3],[8.8,-.3],[8.8,.011],[0,.012]],76);
+  for(let j=0;j<32;j++){
+    const a=TAU*j/32;
+    b.strand('gilt',gold,.027,t=>V(8*t*cos(a+.21*t),.028,8*t*sin(a+.21*t)),18);
+    b.gem(j%2?rose:teal,7.4*sin(a),.029,7.4*cos(a),.19,.016,.41,[0,a,0]);
+  }
+  b.finish(root,false);
+  const bow=magicArch(root,30,22.3,3,-2.7,-35);
+  const second=magicArch(root,27.1,20,1.41,-3,-36);
+  return (t,age)=>{
+    bow(.18+.64*s(age,0,1.76)*(1-s(age,8,12)),1.12);
+    second(.44*s(age,.69,2.91)*(1-s(age,9,12)),s(age,.43,3.17)*1.14);
+  };
+}
+
+export function landmarks(parent,assets,low){
+  const targets=[],states=[];
+  const local=V();
+  for(const [id,make] of [[1,roseArc],[2,orchard],[4,conservatory],[5,bellGlade],[6,maze],[7,bandstand],[9,lookout]]){
+    const {x,z}=sites[id],anchor=group(parent,x,0,z);
+    const tick=make(anchor,low);
+    fit(anchor,x,0,z,id,targets);
+    states.push((t,eye,camera,moment)=>{
+      local.set(eye.x-x,eye.y,eye.z-z);
+      const d=local.length();
+      anchor.visible=d<(low?72:105)&&(id!==1||d<(low?52:70));
+      if(anchor.visible)tick(t,moment?.site===id?moment.age:-1,local,camera);
+    });
+  }
+  return {targets,update(t,eye,moment,camera){for(const state of states)state(t,eye,camera,moment)}};
+}

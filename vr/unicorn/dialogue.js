@@ -25,6 +25,15 @@ export const lines={
   rose:'Your rose is blooming by the fountain!',
   snowflake:'Look at your snowflake floating over the water!',
   star:'You brought a star home to the garden!',
+  'visit-roses':'Stand under the roses. I’ll make it rain petals!',
+  'visit-cherries':'Have you ever seen pink snow in spring?',
+  'visit-lilies':'Come out on the bridge. The koi know my whistle.',
+  'visit-glass':'The butterflies are asleep. Shall we wake them?',
+  'visit-bells':'Seven flowers, seven notes. Listen!',
+  'visit-maze':'Follow the lights to the heart of the maze.',
+  'visit-music':'I taught the harps to dance. Want to see?',
+  'visit-stars':'Make a wish, then send a lantern to the stars.',
+  'visit-clouds':'All the colors of my kingdom start here.',
   hidden:'Who is hiding in the pink flowers?'
 };
 for(const {stops,gift,id} of tours){

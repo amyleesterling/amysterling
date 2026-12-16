@@ -16,6 +16,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      const T=await import('three'),{GLTFLoader}=await import('../cretaceous/assets/GLTFLoader.js');
      const {journey}=await import('./journey.js');
      const {dockOrigin,seatedEye,coachAt}=await import('./processional.js');
+     const {sites}=await import('./estate-plan.js');
      const {arches}=await import('./palace.js');
      const {chimes}=await import('./chimes.js'),{narrator}=await import('./narrator.js');
      const {lines,recording}=await import('./dialogue.js');
@@ -105,13 +106,30 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
          test(arch===i,'arch or label did not select trail '+i);
        }
      }
+     for(const [index,site] of sites.entries()){
+       test(story.jumpTo(index),'cannot reach '+site.title);
+       frame();
+       test(page.site===index&&story.phase==='garden',site.title+' has wrong actions');
+       if(!index)continue;
+       const [x,z]=site.entry,at=head.getWorldPosition(V()).sub(dockOrigin);
+       test(Math.hypot(at.x-x,at.z-z)<.01,site.title+' missed landing');
+       test(head.quaternion.angleTo(desired)<1e-5,'turned the headset');
+       test(page.primary===site.action,site.title+' primary action');
+       await action('primary','garden');
+       frame(.73);
+     }
+     test(!story.ground(cast(-89,1.6,-142,-92,0,-149).ray),'walked into the koi pond');
+     const deck=story.ground(cast(-87,1.6,-143,-87,.082,-156).ray);
+     test(deck&&Math.abs(deck.y-dockOrigin.y-.082)<.001,'missed the footbridge');
+     test(story.jumpTo(4),'butterfly house');
      active=false;observer.position.set(0,0,0);observer.rotation.y=0;story.onXR();frame();
+     test(page.site===4&&page.free,'lost the butterfly house after VR');
      await story.go('castle');frame();
      keys.add('w');
      for(let i=0;i<121;i++)frame(.05);
      test(story.phase==='garden'&&page.free,'failed to walk from hall to garden');
      story.stop();
-     return {recordings:Object.keys(lines).length,arches:arches.length,flightSeconds:19.2};
+     return {recordings:Object.keys(lines).length,sites:sites.length,arches:arches.length,flightSeconds:19.2};
    });
    assert.deepEqual(errors,[]);console.log('Audio, simulated head, walking and ray checks passed',result);
  }finally{await browser.close()}

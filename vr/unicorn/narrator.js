@@ -1,4 +1,4 @@
-import {recording} from './dialogue.js?v=blossom3';
+import {recording} from './dialogue.js?v=garden4';
 
 // Captions work without audio. An opt-in reader shares the main sound
 // switch and context, and never requests a recording before a user gesture.

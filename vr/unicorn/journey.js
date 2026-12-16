@@ -3,13 +3,14 @@ import {V,shadow,group} from '../cretaceous/field.js';
 import {raspberry} from './raspberry.js?v=blossom3';
 import {stride} from './gait.js?v=castle1';
 import {spell} from './magic.js?v=blossom3';
-import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js';
+import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=garden4';
 import {procession} from './carriage.js';
-import {lines} from './dialogue.js?v=blossom3';
+import {lines} from './dialogue.js?v=garden4';
 import {sightlines} from './sightlines.js';
-import {orchard} from './gardens.js?v=blossom3';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=blossom3';
-import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=blossom3';
+import {sites,atSite,gardenHeight,bridgeAt} from './estate-plan.js?v=garden4';
+import {orchard} from './gardens.js?v=garden4';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=garden4';
+import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=garden4';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 
@@ -61,7 +62,7 @@ function hostess(parent,pony,sound){
 // Two asynchronous loads after the invitation. A failed later load is
 // retryable without replacing the stage in which the guest is standing.
 export async function journey(root,{loader,textures,sound,eye,observer,xr,low,reduced,keys,dispose,
-    present,choose,guide,progress,preview,prizes=[],reward=-1}){
+    present,choose,guide,showMap,progress,preview,prizes=[],reward=-1}){
   const [pony,assets]=await Promise.all([
     raspberry(loader,'maribel'),loadScenery(loader,textures)
   ]);
@@ -73,6 +74,8 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   let running=true,phase='welcome',age=0,t=0,paused=false,outside=false,open=0,wish=-20;
   let crew,castle,crewLoad,castleLoad,request=0,pending='',failure='',lastLine='',free=false;
   const cameraPos=V(),visitor=V(),spot=V(),rayHit=V(),lastEye=V();
+  const fog=new T.Fog(0xffe5ee,520,980),day=new T.Color(0xffe5ee),evening=new T.Color(0x957ab1);
+  let where=0,moment=null;
   let yaw=0,pitch=0,lens=1,shot,cart=coachAt('welcome',0),trailSign=-1;
   function wantCrew(){
     if(!crewLoad)crewLoad=Promise.all([raspberry(loader,'lark',false,'assets/coach/'),raspberry(loader,'prism',false,'assets/coach/')])
@@ -108,14 +111,18 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(garden&&t-wish<4.8)line=lines.wish;
     if(hall&&t-wish<4.8)line=lines.bells;
     if(garden&&trailSign>=0)line=[lines.flowers,lines.winter,lines.crystals][trailSign];
+    const site=garden&&where>0?sites[where]:null;
+    if(site)line=lines['visit-'+site.id];
+    const wandering=garden&&where<0;
+    if(wandering)line='Follow a path or pick a spot on the map.';
     const waiting=pending&&!failure;
     const instant=phase==='seated'&&reduced&&!xr();
     const returning=phase==='doors'&&open>.9;
-    return {phase,title:section.title,
+    return {phase,title:site?.title||section.title,site:garden?where:null,
       text:failure?'The path didn’t load. We can try again.':waiting?(pending==='entrance'?'Calling Lark and Prism…':'Finding the castle…'):line,
-      primary:failure?'Try again':waiting?'':garden&&trailSign>=0?'Take this trail':instant?'Arrive instantly':returning?'Enter the hall':section.action||'',
-      extra:pending?'':instant?'Play flight':flying&&!xr()?(outside?'Inside view':'Outside view'):board?'Pet Maribel':hall?'Ring the bells':garden?'Make a wish':'',
-      skip:waiting?'':moving?(flying?'Skip flight':'Skip ahead'):!atPalace(phase)?'Go to castle':'',
+      primary:failure?'Try again':waiting?'':site?site.action:garden&&trailSign>=0?'Take this trail':instant?'Arrive instantly':returning?'Enter the hall':section.action||'',
+      extra:pending?'':instant?'Play flight':flying&&!xr()?(outside?'Inside view':'Outside view'):board?'Pet Maribel':hall?'Ring the bells':site?(where===sites.length-1?'To the fountain':'Next stop →'):wandering?'To the fountain':garden?'Make a wish':'',
+      skip:waiting?'':garden?'Garden map':moving?(flying?'Skip flight':'Skip ahead'):!atPalace(phase)?'Go to castle':'',
       pause:moving&&!waiting,paused,free};
   }
   function announce(){
@@ -123,12 +130,12 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(running)present(page);
   }
   function reset(){
-    keys.clear();free=false;yaw=pitch=0;lens=1;trailSign=-1;
+    keys.clear();free=false;yaw=pitch=0;lens=1;trailSign=-1;where=0;moment=null;
   }
   function start(key,keepPosition=false){
     pending=failure='';
     if(!keepPosition)reset();
-    if(phase==='garden')reward=-1;
+    if(phase==='garden'){reward=-1;moment=null}
     phase=key;age=0;paused=false;outside=false;wish=-20;
     if(key==='castle'||key==='garden'||key==='stroll')open=1;
     else if(key!=='enter'&&!keepPosition)open=0;
@@ -166,7 +173,9 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(failure){go(failure);return}
     if(pending)return;
     if(phase==='garden'){
-      if(trailSign>=0)guide(trailSign);else choose();
+      if(where>0)playGarden();
+      else if(trailSign>=0)guide(trailSign);
+      else choose();
       return;
     }
     let next=sections[phase].next;
@@ -183,11 +192,15 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   function command(which){
     if(which==='primary')primary();
     if(which==='pause'&&sections[phase].duration){paused=!paused;announce()}
-    if(which==='skip'&&!pending)go(sections[phase].duration?sections[phase].next:'dock');
+    if(which==='skip'&&!pending){
+      if(phase==='garden')showMap();
+      else go(sections[phase].duration?sections[phase].next:'dock');
+    }
     if(which==='extra'&&!pending){
       if(phase==='seated'&&reduced&&!xr()){go('flight');return}
       if(phase==='flight'){outside=!outside;reset();announce()}
       if(phase==='coach')host.greet(t,true);
+      if(phase==='garden'&&where!==0){jumpTo((where+1)%sites.length);return}
       if(phase==='garden'||phase==='castle'){chord();wish=t;announce()}
     }
     if(which==='reset'){
@@ -195,32 +208,63 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     }
   }
 
+  const scale=[0,2,4,5,7,9,11],waltz=[0,7,12,16,14,12,2,9,14,17,16,14,4,11,16,19,17,16,7,14,17,16,14,12];
+  function playGarden(){
+    if(where<1||moment&&moment.age<.47)return;
+    moment={site:where,started:t,age:0,note:0};
+    if(where===3)sound.sing(visitor,782,[1,1.25,1.5,1.25],.077);
+    else if(where!==5&&where!==7)chord();
+  }
+  function gardenMusic(){
+    if(!moment)return;
+    moment.age=t-moment.started;
+    if(moment.site!==5&&moment.site!==7)return;
+    const bells=moment.site===5,notes=bells?scale:waltz;
+    if(moment.note<notes.length&&moment.age>=moment.note*(bells?.26:.31)){
+      const n=moment.note++;
+      sound.sing(visitor,(bells?523.25:261.63)*2**(notes[n]/12),[1],bells?.164:n%3===0?.144:.099);
+      if(!bells&&n%3===0)sound.sing(visitor,130.81*2**([0,2,4,7][Math.floor(n/6)]/12),[1,1.5],.088);
+    }
+  }
+  function jumpTo(index){
+    if(phase!=='garden'||!sites[index])return false;
+    reset();wish=-20;reward=-1;
+    if(index===0){if(xr())snapXR();announce();return true}
+    const [x,z]=sites[index].entry;
+    if(!moveTo(x,z-routeLength))return false;
+    yaw=index===3?-1.014:0;
+    pitch=[0,.076,.104,-.422,.062,.012,-.061,.092,-.081,.133][index];
+    return true;
+  }
   // At a stable stop, walking or teleporting through an open threshold
   // changes the guide's next instruction without moving the visitor.
   function moveTo(x,z){
     if(!stations.includes(phase))return false;
     const localZ=z+routeLength;
-    if(palaceFloor(x,localZ,open)===null)return false;
+    const y=palaceFloor(x,localZ,open);
+    if(y===null)return false;
     // The landing ray may not jump a closed door.
     if(open<.87&&localZ< -17.36)return false;
     const first=!free;
     if(xr()){
       xr().getWorldPosition(lastEye);
-      observer.position.x+=x-lastEye.x;observer.position.z+=z-lastEye.z;observer.position.y=altitude+1.51;
+      observer.position.x+=x-lastEye.x;observer.position.z+=z-lastEye.z;observer.position.y=altitude+1.51+y;
     }else{
       if(first){
         const e=new T.Euler().setFromQuaternion(eye.quaternion,'YXZ');
         yaw=e.y;pitch=e.x;
       }
-      spot.set(x,altitude+1.55,z);
+      spot.set(x,altitude+1.55+y,z);
     }
     free=true;
-    const before=trailSign;trailSign=gardenPortal(x,localZ);
+    const before=trailSign,previous=where;trailSign=gardenPortal(x,localZ);
+    where=localZ< -36.6?atSite(x,localZ):0;
+    if(where!==previous)moment=null;
     if(localZ< -36.6&&phase!=='garden')start('garden',true);
     else if(localZ<=-17.36&&localZ> -35.85&&phase!=='castle')start('castle',true);
     else if(localZ> -17.36&&localZ< -10.8&&phase!=='doors')start('doors',true);
     else if(localZ> -9.14&&phase!=='dock')start('dock',true);
-    else if(first||before!==trailSign)announce();
+    else if(first||before!==trailSign||where!==previous)announce();
     return true;
   }
   function walk(dt){
@@ -231,16 +275,36 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(!length)return;
     const start=free?spot:cameraPos;
     const angle=free?yaw:new T.Euler().setFromQuaternion(eye.quaternion,'YXZ').y;
-    const pace=2.77*dt/length;
+    const pace=(phase==='garden'?(keys.has('shift')?7.1:4.05):2.77)*dt/length;
     const dx=(cos(angle)*x-sin(angle)*z)*pace,dz=(-sin(angle)*x-cos(angle)*z)*pace;
     if(!moveTo(start.x+dx,start.z+dz)&&!moveTo(start.x+dx,start.z))moveTo(start.x,start.z+dz);
   }
   function ground(ray){
     if(!stations.includes(phase)||ray.direction.y>=-.002)return null;
-    const d=(altitude-ray.origin.y)/ray.direction.y;
+    // Solve against the same height field used for walking. Bracket the
+    // first crossing so a ray cannot land on a slope behind a nearer hill.
+    const surface=d=>{
+      ray.at(d,rayHit);
+      const z=rayHit.z+routeLength;
+      return rayHit.y-altitude-(bridgeAt(rayHit.x,z)?.082:gardenHeight(rayHit.x,z));
+    };
+    let d=(altitude-ray.origin.y)/ray.direction.y;
+    if(phase==='garden'&&ray.origin.z+routeLength< -42){
+      let lo=.35,hi=.35;
+      if(surface(lo)<0)return null;
+      do{lo=hi;hi=Math.min(24,hi+.45)}while(hi<24&&surface(hi)>0);
+      if(surface(hi)>0)return null;
+      for(let j=0;j<12;j++){
+        const mid=(hi+lo)/2;
+        if(surface(mid)>0)lo=mid;else hi=mid;
+      }
+      d=(lo+hi)/2;
+    }
     if(d<.36||d>24)return null;
-    ray.at(d,rayHit);const z=rayHit.z+routeLength;
-    if(open<.87&&z< -17.36||palaceFloor(rayHit.x,z,open)===null)return null;
+    ray.at(d,rayHit);
+    const z=rayHit.z+routeLength,y=palaceFloor(rayHit.x,z,open);
+    if(open<.87&&z< -17.36||y===null)return null;
+    rayHit.y=altitude+y;
     return rayHit;
   }
   function select(ray){
@@ -253,8 +317,19 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(phase==='garden'){
       // Use the first visible surface so a wish cannot select the arch
       // behind the crystal. Each plaque shares its portal's destination.
-      const hit=ray.intersectObjects(castle.targets,false)[0];
-      if(hit){
+      if(where>0){
+        const visible=node=>{
+          for(let n=node;n;n=n.parent)if(!n.visible)return false;
+          return true;
+        };
+        const nearby=castle.features.filter(o=>o.userData.estate===where&&visible(o));
+        const detail=ray.intersectObjects(nearby,false)[0],walkable=ground(ray.ray);
+        if(detail&&detail.distance<25&&(!walkable||detail.distance<ray.ray.origin.distanceTo(walkable)-.05)){
+          playGarden();return;
+        }
+      }
+      const hit=where===0&&ray.intersectObjects(castle.targets,false)[0];
+      if(hit&&hit.distance<20){
         const route=hit.object.userData.route;
         if(route===undefined)command('extra');else guide(route);
         return;
@@ -311,25 +386,33 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     directCamera(dt);
     const d=cart.d;
     lawn.visible=d<61;
-    if(lawn.visible){meadow(t);trimOrchard(xr()?null:eye)}
+    if(lawn.visible){meadow(t,visitor,xr()?null:eye);trimOrchard(xr()?null:eye)}
     car.visible=!!crew&&phase!=='welcome'&&visitor.z> -routeLength-20;
     if(car.visible)crew.pose(t,cart);
-    islands.visible=d>41;
+    const far=Math.hypot(visitor.x,visitor.z+routeLength+51);
+    islands.visible=d>41&&visitor.z> -routeLength-64;
+    const garden=visitor.z< -routeLength-22;
+    fog.near=garden?(low?28:39):520;fog.far=garden?(low?83:116):980;
     if(islands.visible)islands.position.y=.56*sin(t*.51);
     realm.visible=!!castle&&d>66;
     if(realm.visible){
       lastEye.copy(visitor).sub(dockOrigin);
-      castle.update(t,open,s(t-wish,0,.8)*(1-s(t-wish,2.7,4.8)),lastEye,xr()?null:eye);
+      gardenMusic();
+      castle.update(t,open,s(t-wish,0,.8)*(1-s(t-wish,2.7,4.8)),lastEye,xr()?null:eye,moment);
     }
-    hostessGroup.visible=phase!=='flight'&&phase!=='seated'&&phase!=='arrived'&&(phase!=='step'||age>1.3);
+    hostessGroup.visible=(phase!=='garden'||far<27)&&phase!=='flight'&&phase!=='seated'&&phase!=='arrived'&&(phase!=='step'||age>1.3);
     if(hostessGroup.visible)host.update(t,dt,phase,age,visitor);
-    sky(t,visitor,d,outside&&!xr());
+    const pool=sites[8],twilight=garden?1-s(Math.hypot(visitor.x-pool.x,visitor.z+routeLength-pool.z),24,55):0;
+    fog.color.copy(day).lerp(evening,twilight);
+    sky(t,visitor,d,outside&&!xr(),twilight);
     sound.journey(phase,age,dt>0?cart:null);
     if(!pending&&description().text!==lastLine)announce();
     if(preview&&phase==='welcome'&&age>3.26&&crew)start('entrance');
   }
   return {
-    environment:assets.sky,frame,command,select,ground,go,
+    environment:assets.sky,fog,jumpTo,
+    get location(){return phase==='garden'?{x:visitor.x,z:visitor.z+routeLength,where}:null},
+    frame,command,select,ground,go,
     get phase(){return phase},
     get interactive(){return stations.includes(phase)},
     get canTurn(){return !sections[phase].duration||phase==='flight'},
@@ -337,7 +420,11 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     look(h,v,k=lens){
       yaw=h;pitch=clamp(v,-1.01,1.01);lens=clamp(k,.8,2.87);
     },
-    onXR(){reset();outside=false;if(xr())snapXR();announce()},
+    onXR(){
+      const id=where;
+      reset();outside=false;if(xr())snapXR();
+      if(phase==='garden'&&id>0)jumpTo(id);else announce();
+    },
     async launch(key){
       if(!shortcuts.includes(key))key='welcome';
       if(key!=='welcome')await Promise.all([wantCrew(),atPalace(key)?wantCastle():null]);
