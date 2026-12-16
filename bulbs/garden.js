@@ -8,11 +8,11 @@ const tiles=names=>plants.map(p=>'<button data-go="'+p.i+'" title="'+p.name+'"><
 $('thumbs').innerHTML=tiles(false);
 const specimen=(p,n)=>n===0?underground(p.kind,p.id):n===1?sprout(p.kind):'<img src="'+p.image+'" alt="'+p.alt+'">';
 const labels=p=>[p.start,p.kind==='amaryllis'?'Flower bud':'Young plant','In bloom'];
-function gallery(){
+function gallery(keepHash=false){
  if(modal.open)modal.close();
  document.body.classList.add('overview');
  page.innerHTML='<div class="gallery" aria-label="All 11 flowers">'+tiles(true)+'</div>';
- if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+ if(location.hash&&keepHash!==true)history.replaceState(null,'',location.pathname+location.search);
  window.scrollTo(0,0);
 }
 function show(i){
@@ -50,6 +50,44 @@ function chart(short=false){
  overlay('How tall can they grow?',html+'<button id="switch" class="switch">'+(short?'Show everyone':'Zoom in on shorter plants')+'</button><div class="note">A school ruler is 12 inches long. '+(short?'':'The child is 4 feet tall. ')+'We used the tallest size listed for each plant. Real heights vary.</div>','chart');
  $('switch').onclick=()=>chart(!short);
 }
+// Only contact the video host when the viewer opens a film.
+const films = [
+ {id:'W2Yrj7LNTtY', name:'In water', by:'Seemingly Forever Timelapse', prompt:'Look through the glass. Which way do the roots grow?'},
+ {id:'X0DxUEcKdGo', name:'In soil', by:'eLapse', prompt:'Can you spot the first green shoot? Watch 135 days go by!'}
+];
+function playFilm(i,autoplay=true){
+ const f=films[i];
+ content.querySelectorAll('[data-film]').forEach((button,index)=>button.setAttribute('aria-pressed',index===i));
+ const frame=document.createElement('iframe');
+ frame.title='Tulip time-lapse · '+f.name+' · '+f.by;
+ frame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
+ frame.allowFullscreen=true;
+ frame.referrerPolicy='strict-origin-when-cross-origin';
+ frame.src='https://www.youtube-nocookie.com/embed/'+f.id+'?playsinline=1&rel=0&mute=1&autoplay='+(autoplay?'1':'0');
+ $('screen').replaceChildren(frame);
+ $('observation').textContent=f.prompt;
+ $('source').textContent='Video by '+f.by;
+ $('direct').href='https://www.youtube.com/watch?v='+f.id;
+}
+function watch(autoplay=true){
+ modal.classList.add('cinema');
+ overlay('From bulb to bloom',
+  '<div class="films">'+films.map((f,i)=>'<button data-film="'+i+'">'+f.name+'</button>').join('')+'</div>'+
+  '<div id="screen"></div><p id="observation" aria-live="polite"></p>'+
+  '<div class="filmcredit"><span id="source"></span><a id="direct" target="_blank" rel="noopener">Open on YouTube ↗</a></div>', 'film');
+ content.querySelectorAll('[data-film]').forEach((btn,i)=>btn.onclick=()=>playFilm(i));
+ playFilm(0,autoplay);
+}
+$('watch').onclick=()=>watch();
+modal.addEventListener('close',()=>{
+ if(modal.open)return;
+ modal.classList.remove('cinema');
+ if(mode==='film'){
+  content.replaceChildren();
+  if(location.hash==='#watch')history.replaceState(null,'',location.pathname+location.search);
+ }
+ mode='';
+});
 $('grid').onclick=gallery;
 $('compare').onclick=()=>chart();
 $('next').onclick=()=>show(current+1);
@@ -85,6 +123,7 @@ document.addEventListener('touchend',e=>{
  start=null;
 },{passive:true});
 function route(){
+ if(location.hash==='#watch'){gallery(true);watch(false);return;}
  const index=plants.findIndex(p=>p.id===location.hash.slice(1));
  if(index<0)gallery();else show(index);
 }

@@ -176,3 +176,59 @@ h1{font-size:6.8vw}
 .overview .brand{font-size:3.5vw}
 .gallery button{font-size:1.75vw}
 }
+
+/* Tulip time-lapse */
+#watch{background:#ffda60;white-space:nowrap}
+#watch:hover{background:#ffcc31}
+.cinema{width:min(96vw,calc(148dvh - 275px),1300px);min-width:min(96vw,540px);padding:0 clamp(12px,2vw,28px) 15px;max-height:97dvh}
+.cinema .bar{padding-block:12px}
+.cinema h2{font-size:clamp(23px,2.5vw,38px)}
+.cinema #content{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.films{display:flex;justify-content:center;gap:6px}
+.films button{background:#e3eedf;border-radius:40px;min-height:42px;min-width:116px;padding:5px 16px;font-size:clamp(16px,1.35vw,24px)}
+.films button[aria-pressed=true]{background:var(--green);color:white}
+#screen{width:100%;aspect-ratio:16/9;min-height:200px;background:#102622;border-radius:16px;overflow:hidden}
+#screen iframe{width:100%;height:100%;display:block;border:none}
+#observation{text-align:center;font-size:clamp(17px,1.6vw,28px);text-wrap:balance;margin:0}
+.filmcredit{color:#426353;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 16px;font-size:clamp(13px,1vw,18px)}
+@media(max-width:990px){
+ #grid span{display:none}#grid{padding:0}
+ nav button{padding-inline:12px}
+ .brand{font-size:clamp(17px,2.35vw,24px)}
+ .overview .brand{font-size:3.1vw}
+}
+@media(max-width:760px){
+ .brand,.overview .brand{font-size:clamp(17px,3.8vw,25px)}
+ nav button{gap:5px}
+}
+@media(max-width:620px) and (orientation:portrait){
+ header,.overview header{flex-direction:column;gap:7px;padding-block:8px}
+ .brand,.overview .brand{font-size:clamp(21px,6.4vw,30px)}
+ .brand svg{height:30px}
+ nav{gap:8px}
+ nav button{min-height:38px;padding-inline:12px}
+ #compare span{display:inline}
+ body:not(.overview) #compare span{display:none}
+ .overview main{padding-block:1svh}
+ body:not(.overview) .stage:last-child .art{height:clamp(124px,23svh,300px)}
+ .cinema{border-radius:20px}
+}
+@media(max-width:360px){
+ #compare span{display:none}
+ nav{font-size:14px;gap:6px}
+ nav button{padding-inline:9px}
+ .gallery button:nth-child(n){font-size:11.6px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .brand,.overview .brand{font-size:3vw}
+ nav{font-size:14px;gap:5px}
+ nav button{padding-inline:9px}
+ #compare span,#full{display:none}
+ .cinema{width:96vw;max-height:99dvh;padding:0 10px 6px}
+ .cinema .bar{padding-block:3px}
+ .cinema #content{grid-template-columns:minmax(0,1fr) 29%;gap:5px 12px;align-items:center}
+ #screen{grid-row:1/4;grid-column:1;aspect-ratio:auto;height:calc(99dvh - 60px)}
+ .films{flex-wrap:wrap}
+ .films button{min-width:0;padding-inline:13px;font-size:15px;min-height:36px}
+ .filmcredit{text-align:center}
+}
