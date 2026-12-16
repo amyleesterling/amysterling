@@ -4,7 +4,7 @@
 
 [![Maribel by the lake, waiting to invite you to the kingdom](vale-preview.jpg)](https://amysterling.org/vr/unicorn/)
 
-[Meet Maribel](https://amysterling.org/vr/unicorn/) · [Go to the royal garden](https://amysterling.org/vr/unicorn/?place=garden) · [Walk with Maribel](https://amysterling.org/vr/unicorn/?place=garden&garden=walk) · [Take the Butterfly tour](https://amysterling.org/vr/unicorn/?place=garden&garden=flight) · [Meet the seventeen residents](#seventeen-residents-across-nine-realms)
+[Meet Maribel](https://amysterling.org/vr/unicorn/) · [Go to the royal garden](https://amysterling.org/vr/unicorn/?place=garden) · [Walk with Maribel](https://amysterling.org/vr/unicorn/?place=garden&garden=walk) · [Take the Butterfly tour](https://amysterling.org/vr/unicorn/?place=garden&garden=flight) · [Watch Ondine’s ballet](https://amysterling.org/vr/unicorn/?place=lagoon&spot=hall) · [Meet the seventeen residents](#seventeen-residents-across-nine-realms)
 
 ## The royal journey
 
@@ -22,7 +22,9 @@ Step down at the [sky dock](https://amysterling.org/vr/unicorn/?place=dock), fol
 
 Look up as you cross the bridge. The [windows](palace-glass.js) have blue and lilac petals worked into the glass. The two horses beside the rose window are [carved from Dawn and Dusk](tools/guardians.mjs) in flight. You’ll see them again if you turn back at the garden gate.
 
-[![The two Pegasi in gold on either side of the rose window](palace-crest.webp)](https://amysterling.org/vr/unicorn/?place=doors)
+| The castle gates | The Hall of Wishes |
+| --- | --- |
+| [![The two Pegasi in gold on either side of the rose window](palace-crest.webp)](https://amysterling.org/vr/unicorn/?place=doors) | [![Maribel and the lilies that bloom when the bells ring](guide/hall.webp)](https://amysterling.org/vr/unicorn/?place=castle) |
 
 ### A walk through the royal garden
 
@@ -187,6 +189,10 @@ If the browser interrupts 3D rendering, the game pauses until the picture return
 
 - [ranges.js](ranges.js) owns the large terrain, rainbow deck, trail ride, rose gate and prop loading. Keep terrain and landing queries aligned. The arch crossing is explicit on foot and by ray. The ride passes behind it. The instanced trees use camera frustum checks on flat screens. Both eyes see the same stand in XR.
 - [crown.js](crown.js) attaches three pastries and a separate duck to the poll bone. The duck is selectable as part of Sprinkles. The duck animation and double quack start on Pet.
+
+## Edit the royal models
+
+[Build the portable GLBs](tools/royal-models.md) from the local game files to work on Maribel, Dawn, Dusk, Ondine and the pearl coach in Blender. Each file includes its textures and movements. There are eighteen clips in all, including Maribel’s welcome, the two wing rigs in flight, the moving carriage steps and Ondine’s full ballet. Rebuilding them uses no Meshy credits.
 
 ## Assets and accounting
 
