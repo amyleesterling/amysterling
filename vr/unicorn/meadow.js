@@ -21,6 +21,7 @@ import {offerVR} from '../enter.js';
 import {photoCamera} from './camera.js?v=vista25';
 import {clearOrbit,familyView,familyWeight} from './lens.js?v=lily18';
 import {trackedHead} from './headset.js?v=stereo16';
+import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
 import {chimes} from "./chimes.js?v=duet23";
@@ -95,6 +96,12 @@ let reward=-1;
 const area=()=>trail?.stops.find(stop=>stop.place===place);
 const viewer=trackedHead(observer);
 const immersive=()=>xr()?viewer(r.xr.getCamera()):null;
+const combinedView=stereoView();
+function detailCamera(){
+ if(!xr())return eye;
+ const rig=r.xr.getCamera();
+ return combinedView(viewer(rig),rig.cameras);
+}
 const current=()=>guest?.f||pair.friends[selected];
 const roster=()=>pair.friends.concat(guests.map(g=>g.f));
 const companion=()=>guest?selected:pair.friends.length>1?(selected+1)%pair.friends.length:-1;
@@ -314,7 +321,7 @@ async function visit(key,friend,path=null,marker){
    scene.environment=null;scene.environmentIntensity=1;r.toneMappingExposure=1.18;resize();
    eye.zoom=1;eye.rotation.order='XYZ';eye.updateProjectionMatrix();
    dispose(world);scene.add(next);scene.fog=next.fog||null;
-   world=next;place=key;pair=residents;region=biome;guest=null;tour=null;animate=land;detail=(time,pos,view=xr()?null:eye)=>{
+   world=next;place=key;pair=residents;region=biome;guest=null;tour=null;animate=land;detail=(time,pos,view=detailCamera())=>{
      extras(time,pos,view,night);weather?.(time,pos,tour?current().pivot.position:null,view);
    };
    guests=visitors(next,key,loader,sound,surface,dispose,()=>world===next);
@@ -391,8 +398,8 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=glass26');
-   intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,low,reduced,keys,dispose,
+   const {journey}=await import('./journey.js?v=optics27');
+   intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
      progress:u=>{$('#progress div').style.transform='scaleX('+u+')'}});

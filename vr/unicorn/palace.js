@@ -4,7 +4,7 @@ import {estateGardens} from './estate.js?v=glass26';
 import {branchWalks} from './wayfinding.js?v=vista25';
 import {onGardenWalk,gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPortal} from './estate-plan.js?v=vista25';
 export {palaceFloor,gardenPortal,arches};
-import {sightlines} from './sightlines.js?v=glass26';
+import {sightlines} from './sightlines.js?v=optics27';
 import {terraces} from './terraces.js?v=vista25';
 import {bells} from './palace-magic.js?v=opal5';
 import {gateGarden} from './palace-roses.js?v=glass26';

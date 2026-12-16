@@ -11,12 +11,12 @@ import {spell} from './magic.js?v=pearl7';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=vista25';
 import {procession} from './carriage.js?v=glass26';
 import {lines} from './dialogue.js?v=lullaby22';
-import {sightlines} from './sightlines.js?v=glass26';
+import {sightlines} from './sightlines.js?v=optics27';
 import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=vista25';
 import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=vista25';
 import {swallowtail} from './swallowtail.js?v=vista25';
 import {orchard} from './gardens.js?v=vista25';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=glass26';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=optics27';
 import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=vista25';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
@@ -88,7 +88,7 @@ function hostess(parent,pony,sound,low){
 
 // Two asynchronous loads after the invitation. A failed later load is
 // retryable without replacing the stage in which the guest is standing.
-export async function journey(root,{loader,textures,sound,eye,observer,xr,low,reduced,keys,dispose,
+export async function journey(root,{loader,textures,sound,eye,observer,xr,detailCamera=()=>xr()?null:eye,low,reduced,keys,dispose,
     present,choose,guide,showMap,progress,preview,prizes=[],reward=-1}){
   const [pony,assets]=await Promise.all([
     raspberry(loader,'maribel'),loadScenery(loader,textures)
@@ -696,7 +696,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
       lastEye.copy(visitor).sub(dockOrigin);
       gardenMusic();
     }
-    frameDetails(xr()?null:eye);
+    frameDetails(detailCamera());
     hostessGroup.visible=stroll?!stroll.bedtime:(phase!=='garden'||far<27)&&phase!=='flight'&&phase!=='seated'&&phase!=='arrived'&&(phase!=='step'||age>1.3);
     if(hostessGroup.visible)host.update(t,dt,phase,age,visitor,stroll,guidePose);
     const pool=sites[8],twilight=stroll?.bedtime?1:garden?1-s(Math.hypot(visitor.x-pool.x,visitor.z+routeLength-pool.z),24,55):0;

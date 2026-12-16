@@ -30,14 +30,16 @@ export function sightlines(root){
   const last=new T.Matrix4(),worldEye=new T.Vector3();
   let all=true;
   return (camera,head)=>{
-    // A stereo pair needs one common set of instances. Use the complete
-    // stands in the headset, including what only the other eye can see.
+    // The headset supplies a conservative view for both eyes. Restore
+    // every stand when the pair is incomplete or tracking is unavailable.
     if(camera){
       projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
       if(!all&&projection.equals(last))return;
       last.copy(projection);frustum.setFromProjectionMatrix(projection);
-      worldEye.setFromMatrixPosition(camera.matrixWorld);
-      flowers(frustum,worldEye,camera.projectionMatrix.elements[5]);
+      const stereo=camera.userData?.stereoBounds;
+      if(stereo&&head)worldEye.copy(head).applyMatrix4(root.matrixWorld);
+      else worldEye.setFromMatrixPosition(camera.matrixWorld);
+      flowers(frustum,worldEye,stereo?1.75:camera.projectionMatrix.elements[5]);
     }else{
       // Stereo uses one list for both views, without a monocular clip.
       if(head)flowers(null,worldEye.copy(head).applyMatrix4(root.matrixWorld),1.75);

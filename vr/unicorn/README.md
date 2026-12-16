@@ -62,6 +62,8 @@ On a headset the sign to your left has flight controls, story stops, guided trai
 
 The [tracked listener](headset.js) averages the two local eye positions before applying the current observer transform. Run `node rig/check-headset.mjs` for the head movement tests. [The sign check](rig/check-sign.cjs) also verifies the destination seen after a controller selection or pinch using an unparented stereo camera. These simulations do not measure physical comfort or frame rate inside a headset.
 
+The [stereo visibility test](stereo-view.js) takes in everything either eye can see, including the outside edge of a canted display. Both eyes share the resulting flower and tree lists. During a tracking interruption, the engine keeps the complete set. Run `node rig/check-stereo-view.mjs` to test 3,024 head poses and `node rig/check-stereo-gardens.cjs` with the local server for the eleven garden stops and all nine realms.
+
 ## Take a picture
 
 Tap the camera or choose **Explore → Camera**. On a keyboard press **C**. Even in mid-flight, the world waits while you frame a shot. Drag to look around, pinch to zoom or use the slider. On a keyboard, use the arrows and + or −. **Reset** restores your original view.
@@ -213,6 +215,8 @@ npm exec --yes --package=esbuild@0.25.12 -- node tools/pack.mjs --check
 With the local server running, `node rig/check-delivery.cjs` verifies the compact copy against the modules, interrupts Maribel’s download and checks the fallback when the combined script is unavailable.
 
 Run `node rig/check-guardians.mjs` to check that the shallow relief fits both palace walls. `node rig/check-rose-arches.mjs` follows the colours and positions of the roses as you turn, zoom and switch between a single camera and a headset. On the approach, `node rig/check-pegasi.mjs` checks that the flying team’s bounds enclose their coats, manes and spread feathers.
+
+Run `node rig/check-return.cjs` to make four round trips through Rainbow Shore, Pearl Lagoon and the royal garden. Chromium draws a small WebGL frame at each destination. The test compares resource counts after the first loop and checks for references to departed worlds after garbage collection.
 
 For the live rigs, start with `node rig/check-motion.mjs`, `node rig/check-pegasi.mjs` and `node rig/check-ondine.mjs` from this directory. `node rig/check-koi.mjs` checks both levels of detail, the swimming paths and clearances under the lily pads. `node rig/check-lens.mjs` covers slopes, the hive and the sightline when two friends nuzzle. `node rig/check-score.mjs` checks the waltz and celesta synthesis. The [recovery tests](rig/check-recovery.cjs) deliberately interrupt downloads and switch destinations to check the last map choice and the disposal of decoded artwork.
 
