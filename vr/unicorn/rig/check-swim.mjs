@@ -8,7 +8,7 @@ globalThis.document={createElement:()=>({getContext:()=>({createRadialGradient:(
 const T=await import('three'),{migration}=await import('../lagoon.js'),{reefFloor,reefClear}=await import('../reef-layout.js');
 delete globalThis.document;
 let frames=0,velocity=0,angular=0,separation=Infinity;
-for(const [x,z,yaw] of [[0,-5,.8],[-1.58,-4.64,3.04],[1.5,-5.8,-3.09],[.3,-3.8,-1.1],[-.5,-6.2,2.4]]){
+for(const [x,z,yaw] of [[0,-5,-.94],[0,-5,.8],[-1.58,-4.64,3.04],[1.5,-5.8,-3.09],[.3,-3.8,-1.1],[-.5,-6.2,2.4]]){
  for(const range of [5.65,6.81]){
    let beats=0,lastPose=-1;
    const f={pivot:new T.Group(),yaw,shade:{},pony:{update(clock,{turn,run,swim}){

@@ -8,13 +8,13 @@ import {routesFor,outing} from './outings.js?v=silhouette28';
 import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=vista25';
 import {journeyStart,shortcuts} from './processional.js?v=silhouette28';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
-import {visitors} from './visitors.js?v=silhouette28';
+import {visitors} from './visitors.js?v=ballet29';
 import {sightings} from './trails.js?v=photo24';
 import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=vista25';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {kingdom} from './kingdom.js?v=vista25';
-import {herd} from './herd.js?v=silhouette28';
+import {herd} from './herd.js?v=ballet29';
 
 import {raspberry} from './raspberry.js?v=silhouette28';
 import {offerVR} from '../enter.js';
@@ -296,7 +296,7 @@ async function visit(key,friend,path=null,marker){
  travelNotice('Travelling to '+data.name+'…');
  try{
    const [ponies,day,moon,grass,tree,rocks,gem,props,reverse,buildRegion]=await Promise.all([
-     Promise.all(ids.map(id=>id==='ondine'?import('./ondine.js?v=silhouette28').then(m=>m.ondine(loader)):raspberry(loader,id==='coco'?'cococurl':id==='raspberry'?'sunberry':id))),
+     Promise.all(ids.map(id=>id==='ondine'?import('./ondine.js?v=ballet29').then(m=>m.ondine(loader)):raspberry(loader,id==='coco'?'cococurl':id==='raspberry'?'sunberry':id))),
      textures.loadAsync('assets/'+art(key)+'.webp'),
      ['meadow','shore','sky'].includes(key)?textures.loadAsync('../cretaceous/assets/moonrise.png'):null,
      textures.loadAsync(key==='frost'?'assets/snow.webp':['court','meadow','hollow'].includes(key)?'assets/turf.webp':key==='shore'?'../egypt/sand_01_diff.jpg':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
@@ -1056,7 +1056,7 @@ function camera(dt,jump){
  focusPoint.lerp(p,1-Math.exp(-dt*6));
  const half=eye.aspect*Math.tan(eye.fov*Math.PI/360);
  const alone=pair.friends.length===1||f.home;
- const radius=Math.max(alone?6.5:7.3,(alone?3.18:wide(place)&&eye.aspect<.82?3.19:3.67)/half)+(reduced?1.85:1.84*jump);
+ const radius=Math.max(aquatic?5.75:alone?6.5:7.3,(aquatic?2.78:alone?3.18:wide(place)&&eye.aspect<.82?3.19:3.67)/half)+(reduced?1.85:1.84*jump);
  let dist=T.MathUtils.lerp(radius,Math.max(3.2,f.pony.height*2.34,f.pony.height/half),zoom);
  const [cx,cz]=f.home||[0,-5];
  const x=aquatic?focusPoint.x-.78*Math.sin(f.yaw):cx;

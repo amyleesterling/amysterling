@@ -111,3 +111,17 @@ node rig/check-soar.mjs
 ```
 
 Run these from vr/unicorn. Rebuild the coach seal with `node tools/herald.mjs` if Lark’s shape changes. The skin test checks all 127 joins while walking and in flight. The route test measures the camera path from five grazing positions, in two aspect ratios.
+
+## Ondine
+
+Start with the [approved mer-horse mesh](https://github.com/amyleesterling/the-animal-game/actions/runs/49817096510) in its original coordinate frame. The optimized game file is already in the repository. Rebuilding from the archived source is offline and uses no generation credits. The packer uses Node 24, glTF Transform core and extensions 4.5.1, and Sharp. The fitter uses Python 3 with NumPy and SciPy.
+
+```sh
+node rig/pack-ondine.mjs /tmp/ondine.glb /tmp/pearl.glb
+python3 rig/ballet.py /tmp/pearl.glb /tmp/bound.glb
+node rig/animate-ondine.mjs /tmp/bound.glb assets/ondine-ballet.glb
+node rig/check-ondine.mjs
+node rig/check-swim.mjs
+```
+
+Run these from vr/unicorn. The fitter solves weights on the welded surface, then copies the same four joints and 16-bit weights to each UV split. It stores a separate four-channel mask for the curl, fin, tail and mane. The game uses that mask and the original vertex coordinates for the eyelids and shifting highlights. The GLB contains the Swim and Dive clips. Live turns, feeding, blinks and following a visitor use the controls in `ondine.js`.

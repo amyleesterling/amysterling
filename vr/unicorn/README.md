@@ -98,7 +98,7 @@ Raspberry, Sprinkles and Solstice travel circuits of about 375, 495 and 460 metr
 
 [The route follower](gallop.js) slows down before tight bends. Each hoof uses the local ground normal and its own stationary contact point. The [other unicorn](outings.js) steps aside when a route crosses its patch. Run `node rig/check-trail-rides.mjs`, `node rig/check-scenic.mjs` and `node rig/check-departures.mjs` to measure the skinned soles, camera clearance and separation. Use `node rig/check-excursions.cjs` with the site running to exercise the controls.
 
-[Ondine’s skin](rig/build-ondine.py) joins the forequarters of Nereid’s sculpt to a new tail with a continuous row of 77 seam vertices. Her 42 joints include twelve along the tail, independent flukes, pectoral fins and two forelegs. [Swim and Dive](rig/animate-ondine.mjs) use the same joint motion as the game. Run `node rig/check-ondine.mjs` to check the seam and the fin and hoof clearances.
+[Ondine’s rig](rig/ballet.py) follows her own mer-horse sculpt, with two forelegs, fourteen swimming joints and six more in each lobe of the tail. Her 57 joints let her tilt her head to follow a bubble while her mane streams past the ridge of her back. [Sea silk](rig/sea-silk.js) gives each eye a separate eyelid, keeps the forelock in front of the lashes and shifts the highlights along her fins. [Swim and Dive](rig/animate-ondine.mjs) use the game’s joint motion. Run `node rig/check-ondine.mjs` to check UV seams, flexion and the clearance under her flukes.
 
 ## Exploring for unicorns
 
@@ -182,7 +182,7 @@ If the browser interrupts 3D rendering, the game pauses until the picture return
 
 ## Assets and accounting
 
-The royal journey used 30 Meshy credits for [Maribel](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938). Dawn, Dusk and Ondine were built here from existing horse anatomy, with new geometry, materials, skeletons and motion. The coach, gardens, extra landscapes and their inhabitants used no additional Meshy jobs.
+The royal journey used 60 Meshy credits, 30 each for [Maribel](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938) and [Ondine](https://github.com/amyleesterling/the-animal-game/actions/runs/49817096510). Dawn and Dusk were built here from existing horse anatomy, with new geometry, materials, skeletons and motion. The coach, gardens, extra landscapes and their inhabitants used no additional Meshy jobs.
 
 The earlier rig revision used 90 additional Meshy credits. The [first Coco study](https://github.com/amyleesterling/the-animal-game/actions/runs/49576354143) cost 30 and is archived. The [matched character pair](https://github.com/amyleesterling/the-animal-game/actions/runs/49577156347) cost 60. See the [animation-style references](https://github.com/amyleesterling/the-animal-game/tree/63648158f280e4db85f99e45ef4d0c2001478afe/references). The three earlier expansions cost 540 credits in total. The Blender source archive is Cloudberry-Vale-Character-Rigs.zip. It contains the previous 12 armatures, the animated GLBs and the three new source models.
 

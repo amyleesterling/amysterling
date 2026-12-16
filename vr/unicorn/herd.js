@@ -64,7 +64,7 @@ export function herd(scene,ponies,ids,sound,found,props,visitor=null){
    return {id,spec,pony,pivot,i,feet:pony.meshes[0].skeleton.bones.filter(b=>b.name.endsWith('_Hoof')),shade:shadow(scene,0,.004,0,small?1.15:1.56,small?1.64:3.12,.72),
     spray:cloud(scene),landing:cloud(scene),from:V(),to:V(),snack,
     greeting:-30,flight:-30,eating:-30,pet:-30,cast:-30,cycle:0,walk:0,run:0,rest:0,pause:0,look:0,browse:0,
-    route:forager(i,id==='ondine'?[[0,-5],[1.5,-5.8],[.3,-3.8],[-1.58,-4.64],[-.5,-6.2]]:visitor?.spots),royal:id==='sprinkles'?crown(pony,props.duckling):null,hidden:id==='thistle'&&!found,fx:spell(scene,id,spec),
+    route:forager(i,id==='ondine'?[[0,-5,-.94],[1.5,-5.8],[.3,-3.8],[-1.58,-4.64],[-.5,-6.2]]:visitor?.spots),royal:id==='sprinkles'?crown(pony,props.duckling):null,hidden:id==='thistle'&&!found,fx:spell(scene,id,spec),
     yaw:0,origin:V(),ahead:V()};
  });
  function action(kind,i,t){

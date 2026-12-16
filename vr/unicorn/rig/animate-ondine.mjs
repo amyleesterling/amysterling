@@ -1,7 +1,7 @@
 // Add the relaxed swimming cycle and a diving stroke to the connected
 // GLB. The bind matrices stay in the same frame as the new sculpture.
 import * as T from '../../cretaceous/assets/three.module.js';
-import {swimmer} from './ondine-motion.js';
+import {swimmer,headPose} from './ondine-motion.js';
 import fs from 'node:fs';
 
 const [source,destination]=process.argv.slice(2);
@@ -22,17 +22,17 @@ const b=Object.fromEntries(bones.map(b=>[b.name,b]));
 const swim=swimmer(b);
 j.animations=[];
 for(const dive of [false,true]){
-  const channels=[],samplers=[],times=[],rows=bones.map(()=>[]),chest=[];
-  const steps=64,duration=dive?2.04:Math.PI*2/2.36;
+  const channels=[],samplers=[],times=[],rows=bones.map(()=>[]),chest=[],centres=[];
+  const steps=64,duration=dive?2.04:Math.PI*2/1.91;
   for(let i=0;i<=steps;i++){
     const f=i/steps,a=2*Math.PI*f;
     swim(a,{run:dive?1:0,tuck:dive?Math.sin(a/2)**2:0});
-    b.Neck.rotation.set(-.098+.058*Math.cos(a-.27),.092*Math.sin(a-.6),.021*Math.sin(a));
-    b.Poll.rotation.set(.019*Math.sin(a),.045*Math.sin(a-.68),.045*Math.cos(a));
-    if(dive)b.Spine.rotation.x+=.247*Math.sin(a);
+    headPose(b,{tilt:-.041+.056*Math.cos(a-.27),nod:.017*Math.sin(a),yaw:.14*Math.sin(a-.6),roll:.034*Math.cos(a)});
+    if(dive){b.Spine.rotation.x+=.135*Math.sin(a);b.Spine.position.y-=.141*Math.sin(a)}
+    centres.push(...b.Spine.position.toArray());
     times.push(f*duration);
     bones.forEach((bone,k)=>{
-      if(!dive&&i===steps/2)j.nodes[k].rotation=bone.quaternion.toArray();
+      if(!dive&&i===0)j.nodes[k].rotation=bone.quaternion.toArray();
       rows[k].push(...bone.quaternion.toArray());
     });
     chest.push(...b.Ribcage.scale.toArray());
@@ -46,6 +46,7 @@ for(const dive of [false,true]){
   rows.forEach((values,k)=>{
     if(values.some((v,i)=>i%4!==3&&Math.abs(v)>.0001))channel(k,'rotation',values,'VEC4');
   });
+  channel(bones.indexOf(b.Spine),'translation',centres,'VEC3');
   channel(bones.indexOf(b.Ribcage),'scale',chest,'VEC3');
   j.animations.push({name:dive?'Dive':'Swim',channels,samplers});
 }

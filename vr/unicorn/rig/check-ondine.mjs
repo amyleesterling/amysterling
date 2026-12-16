@@ -1,5 +1,5 @@
-// Node 24. Exercise the actual skinned vertices in the game, including
-// both UV copies of the cut, the forearms and the distal fin joints.
+// Node 24. Pose Ondine's shipped skin with the live rig and play both
+// offline clips. Inspect all UV splits, both forelimbs and both flukes.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
@@ -32,70 +32,107 @@ for(const clip of clips)for(const {values,times} of clip.tracks){
   const width=values.length/times.length;
   for(let i=0;i<width;i++)assert(Math.abs(values[i]-values[values.length-width+i])<1e-5,'clip discontinuity');
 }
-const [body,tail]=horse.meshes;
+const [body]=horse.meshes;
 const bones=body.skeleton.bones,names=bones.map(b=>b.name);
+assert.equal(names.length,57);
 assert.equal(names.filter(n=>n.endsWith('_Hoof')).length,2);
 assert(!names.some(n=>n.startsWith('Hind')));
-assert.equal(names.filter(n=>n.startsWith('Swim')).length,12);
-assert.equal(names.filter(n=>n.startsWith('Fluke')).length,8);
-const used=new Set(),p=new T.Vector3(),q=p.clone();
-for(const m of horse.meshes){
-  const {position,skinWeight:w,skinIndex:j}=m.geometry.attributes;
-  for(let i=0;i<position.count;i++){
-    assert(Math.abs(w.getX(i)+w.getY(i)+w.getZ(i)+w.getW(i)-1)<1e-5);
-    for(let k=0;k<4;k++)if(w.getComponent(i,k)>0)used.add(names[j.getComponent(i,k)]);
-  }
-}
-for(const name of names.slice(1))if(name!=='Crest')assert(used.has(name),'unused joint '+name);
-function seam(m){
-  const pos=m.geometry.attributes.position;
-  return Array.from({length:pos.count},(_,i)=>i).filter(i=>Math.abs(pos.getZ(i)+.052)<1e-6);
-}
-const front=seam(body),rear=seam(tail);
-const join=rear.map(i=>{
-  p.fromBufferAttribute(tail.geometry.attributes.position,i);
-  const j=front.find(k=>q.fromBufferAttribute(body.geometry.attributes.position,k).distanceTo(p)<1e-6);
-  assert.notEqual(j,undefined,'missing cut vertex');
-  return [i,j];
-});
-assert(join.length>60);
-const limits=new T.Box3();
-let gap=0,lowest=Infinity;
-for(let i=0;i<660;i++){
-  const t=i/10,run=i>=300?1:0,leap=i>=600;
-  horse.update(t,{turn:.4*Math.cos(t*2),run,tuck:leap?.75:0});
-  horse.root.updateMatrixWorld(true);
-  for(const [a,b] of join){
-    tail.getVertexPosition(a,p);body.getVertexPosition(b,q);
-    gap=Math.max(gap,p.distanceTo(q)*horse.height);
-  }
-  const fins=horse.meshes[2];
-  for(let j=0;j<fins.geometry.attributes.position.count;j+=13){
-    fins.getVertexPosition(j,p);
-    if(!leap)lowest=Math.min(lowest,p.y*horse.height+.38+.19*Math.sin(t*1.8));
-  }
-  limits.expandByPoint(bones[names.indexOf('FlukeHigh3')].getWorldPosition(p));
-  assert(Number.isFinite(horse.mouth.getWorldPosition(q).y));
-}
-assert(lowest>0,'fin touches the sand');
-assert(gap<.00001,'visible opening at the waist');
-assert(limits.getSize(p).x>.35&&p.y>.35,'no swimming stroke');
-const poses=[[0,{}],[.6,{turn:.4}],[1.2,{graze:1}],[1.8,{tuck:1}],[2.4,{pet:1}],[3,{turn:-.42,bow:1}]];
-for(const m of horse.meshes){
-  const pos=m.geometry.attributes.position,indices=m.geometry.index.array;
-  const rest=Array.from({length:pos.count},(_,i)=>new T.Vector3().fromBufferAttribute(pos,i));
-  const posed=rest.map(()=>new T.Vector3());
-  let stretch=1;
-  for(const [t,state] of poses){
-    horse.update(t,state);horse.root.updateMatrixWorld(true);
-    for(let i=0;i<posed.length;i++)m.getVertexPosition(i,posed[i]);
-    for(let i=0;i<indices.length;i+=3)for(let j=0;j<3;j++){
-      const a=indices[i+j],b=indices[i+(j+1)%3],d=rest[a].distanceTo(rest[b]);
-      if(d>=.003)stretch=Math.max(stretch,posed[a].distanceTo(posed[b])/d);
+assert.equal(names.filter(n=>n.startsWith('Swim')).length,14);
+for(const lobe of ['High','Low'])assert.equal(names.filter(n=>n.startsWith('Fluke'+lobe)).length,6);
+const used=new Set(),point=new T.Vector3(),other=point.clone();
+const {position,skinWeight:w,skinIndex:j,_zone:zone}=body.geometry.attributes;
+const indices=body.geometry.index.array;
+assert(zone.count===position.count&&zone.normalized);
+assert(w.normalized&&w.array instanceof Uint16Array);
+const all=Array.from({length:position.count},(_,i)=>new T.Vector3().fromBufferAttribute(position,i));
+const transformed=all.map(()=>new T.Vector3());
+const copies=new Map(),tips=[];
+let duplicates=0;
+for(let i=0;i<position.count;i++){
+  const key=all[i].toArray().join(',');
+  const first=copies.get(key);
+  if(first===undefined)copies.set(key,i);
+  else duplicates++;
+  let total=0;
+  for(let k=0;k<4;k++){
+    const weight=w.getComponent(i,k),bone=j.getComponent(i,k);
+    total+=weight;
+    if(weight>0)used.add(names[bone]);
+    // Equality of every weight and joint implies identical positions at
+    // a split vertex under *any* combination of the joint transforms.
+    if(first!==undefined){
+      assert.equal(weight,w.getComponent(first,k),'weight mismatch at UV split');
+      assert.equal(bone,j.getComponent(first,k),'joint mismatch at UV split');
     }
   }
-  assert(stretch<(m===body?2.5:1.6),m.material.name+' local stretch '+stretch);
-  console.log(m.material.name,'maximum sampled edge stretch',stretch.toFixed(2));
+  assert(Math.abs(total-1)<1e-6);
+  if(first===undefined&&(all[i].y<.246||all[i].z< -1.14||all[i].z>.99||i%61===0))tips.push(i);
 }
-console.log('Ondine passed',bones.length,'bones,',join.length,'seam vertices,',gap.toFixed(8),'m maximum opening');
-console.log('Fluke sweep (metres)',limits.getSize(p).toArray().map(x=>+x.toFixed(2)),'minimum fin height',lowest.toFixed(3));
+assert(duplicates>12000);
+for(const name of names.slice(1))assert(used.has(name),'unused joint '+name);
+const edges=[];
+for(let i=0;i<indices.length;i+=3)for(let k=0;k<3;k++){
+  const a=indices[i+k],b=indices[i+(k+1)%3];
+  const d=all[a].distanceTo(all[b]);
+  if(d>=.0017&&a<b)edges.push([a,b,d]);
+}
+let high=1,low=1,radius=0,count=0;
+function checkShape(){
+  for(let i=0;i<position.count;i++){
+    const v=body.getVertexPosition(i,transformed[i]);
+    radius=Math.max(radius,v.distanceTo(body.boundingSphere.center));
+  }
+  for(const [a,b,d] of edges){
+    const ratio=transformed[a].distanceTo(transformed[b])/d;
+    low=Math.min(low,ratio);
+    high=Math.max(high,ratio);
+  }
+  count+=edges.length;
+}
+const limits=new T.Box3();
+const lower=bones[names.indexOf('FlukeLow5')],upper=bones[names.indexOf('FlukeHigh5')];
+let lowest=Infinity,clipLow=Infinity;
+for(let i=0;i<660;i++){
+  const t=i/10,phase=i>=600?(i-600)/59:0;
+  const lift=4*phase*(1-phase),tuck=Math.sin(Math.PI*phase);
+  const height=lift*horse.height*.69+.38+.19*Math.sin(t*1.8);
+  horse.update(t,{turn:.46*Math.cos(t*2),run:i>=300?1:0,tuck,rest:t%10});
+  horse.root.rotation.x=-.31*Math.sin(2*Math.PI*phase);
+  horse.root.updateMatrixWorld(true);
+  for(const k of tips){
+    body.getVertexPosition(k,point).applyMatrix4(body.matrixWorld);
+    lowest=Math.min(lowest,point.y+height);
+  }
+  limits.expandByPoint(upper.getWorldPosition(point));
+  assert(lower.getWorldPosition(other).distanceTo(point)>.35,'lobes collided');
+  assert(Number.isFinite(horse.mouth.getWorldPosition(point).y));
+}
+horse.root.rotation.x=0;
+const poses=[{},{run:1},{turn:.46},{turn:-.46},{tuck:1},{graze:1},{bow:1},{pet:1},{reach:1},{lift:1}];
+for(const state of poses)for(const t of [.48,1.19,2.37]){
+  horse.update(t,state);
+  horse.root.updateMatrixWorld(true);
+  checkShape();
+}
+const mixer=new T.AnimationMixer(horse.root);
+for(const clip of clips){
+  const action=mixer.clipAction(clip);
+  action.play();
+  for(let k=0;k<128;k++){
+    mixer.setTime(clip.duration*k/128);
+    horse.root.updateMatrixWorld(true);
+    for(const i of tips){
+      body.getVertexPosition(i,point);
+      clipLow=Math.min(clipLow,point.y*horse.height);
+    }
+    if(k%32===0)checkShape();
+  }
+  action.stop();
+}
+console.log(names.length,'joints,',duplicates,'coincident vertices,',count,'edge samples',low.toFixed(3),high.toFixed(3));
+console.log('Sphere radius',radius.toFixed(3),'fluke sweep',limits.getSize(point).toArray().map(v=>+v.toFixed(2)));
+console.log('Minimum clearance in metres (game, clips)',lowest.toFixed(3),clipLow.toFixed(3));
+assert(lowest>0&&clipLow>0,'fin grazes the floor');
+assert(limits.getSize(point).x>.35&&point.y>.30,'missing swim stroke');
+assert(radius<=body.boundingSphere.radius,'tail outside bounding sphere');
+assert(high<1.6&&low>.48,'fold or stretch at a joint');
