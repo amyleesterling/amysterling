@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,C,Garden,group,add,TAU} from '../cretaceous/field.js';
-import {swanPicnic} from './swan-picnic.js?v=honey43';
+import {swanPicnic} from './swan-picnic.js?v=forest45';
 import {rng,s,lerp} from './upland-plan.js?v=swan13';
 import {Creature,tether} from './menagerie.js?v=swan13';
 const {sin,cos,abs,PI,max,hypot}=Math;

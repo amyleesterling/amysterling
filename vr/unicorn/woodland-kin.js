@@ -2,9 +2,9 @@
 // spoonful, while the toes and haunches stay on the counter.
 import * as T from 'three';
 import {V,TAU} from '../cretaceous/field.js';
-import {rig,C} from './little-friends.js?v=honey43';
-import {dormouse,buttercup,leafCollar,silkTail,baton} from './posy.js?v=honey43';
-import {face} from './kin-faces.js?v=honey43';
+import {rig,C} from './little-friends.js?v=forest45';
+import {dormouse,buttercup,leafCollar,silkTail,baton} from './posy.js?v=forest45';
+import {face} from './kin-faces.js?v=forest45';
 
 const {PI,sin,cos,min,max,abs,exp}=Math;
 const {smoothstep:s,clamp}=T.MathUtils;

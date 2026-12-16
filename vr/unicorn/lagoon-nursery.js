@@ -2,9 +2,9 @@
 // They grip thin branches with their tails and flutter their dorsal fins.
 import * as T from 'three';
 import {V,C,group,shadow,TAU} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=honey43';
-import {charm,picked} from './little-friends.js?v=honey43';
-import {horse,curl} from './lagoon-seahorse.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
+import {charm,picked} from './little-friends.js?v=forest45';
+import {horse,curl} from './lagoon-seahorse.js?v=forest45';
 
 const {cos,sin,PI,min,max,atan2}=Math,{lerp,smoothstep:s}=T.MathUtils;
 const sand=C(0xffd2b5),stem=C(0x13546b),mint=C(0x33e097),gold=C(0xffba33),pink=C(0xfb4e7c);

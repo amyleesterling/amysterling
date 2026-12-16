@@ -2,9 +2,9 @@
 // biscuit. The same three dishes can be reached from either side of the table.
 import * as T from 'three';
 import {V,C,TAU,PI,sin,cos,s,sqrt,min,max} from './hollow-plan.js?v=honey43';
-import {Bed} from './hollow-botany.js?v=honey43';
-import {madeleine} from './madeleine.js?v=honey43';
-import {picked} from './little-friends.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
+import {madeleine} from './madeleine.js?v=forest45';
+import {picked} from './little-friends.js?v=forest45';
 import {shadow} from '../cretaceous/field.js';
 
 const jam=C(0xd71e51),rose=C(0xff86a3),cream=C(0xffefce),vanilla=C(0xffe793),toast=C(0xaf5120);

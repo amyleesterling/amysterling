@@ -2,8 +2,8 @@
 // shine from the wax and lanterns inside Honey Lantern Hall.
 import * as T from 'three';
 import {V,C,cos,sin,sqrt,TAU,PI,s} from './hollow-plan.js?v=honey43';
-import {Bed} from './hollow-botany.js?v=honey43';
-import {picked} from './little-friends.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
+import {picked} from './little-friends.js?v=forest45';
 
 const id='vale.lantern.v1';
 const tones=[0xe82f72,0x6934ee,0x1476fd,0x03d9c3,0x8ed422,0xffb714,0xff510d].map(C);

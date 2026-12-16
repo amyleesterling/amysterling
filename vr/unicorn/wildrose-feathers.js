@@ -1,7 +1,7 @@
 // Kingfisher study. Each feather is a shallow, cupped vane. Fold the
 // whole fan back alongside the tail when a bird settles on its perch.
 import {V,C,TAU} from '../cretaceous/field.js';
-import {rig} from './little-friends.js?v=honey43';
+import {rig} from './little-friends.js?v=forest45';
 import {envelope,eye,iris} from './wildrose-eyes.js?v=fawn44';
 import {MathUtils} from 'three';
 

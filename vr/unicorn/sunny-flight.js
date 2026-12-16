@@ -2,9 +2,9 @@
 // remembers the order of the visits, including ones queued mid-flight.
 import * as T from 'three';
 import {V,C,PI,TAU,cos,sin,s,max,atan2} from './hollow-plan.js?v=honey43';
-import {Bed} from './hollow-botany.js?v=honey43';
-import {singer} from './flower-players.js?v=honey43';
-import {velvet,picked} from './little-friends.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
+import {singer} from './flower-players.js?v=forest45';
+import {velvet,picked} from './little-friends.js?v=forest45';
 
 const colors=[0xff4368,0x8354ff,0x1ed8c1].map(C);
 const pale=C(0xfffce3),gold=C(0xffc342),copper=C(0xc97012),blush=C(0xffa2b9);

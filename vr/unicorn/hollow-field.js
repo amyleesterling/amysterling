@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,C,sin,cos,PI,TAU,hypot,max,min,abs,s,sequence,ground,pathGap,solids,seedHeads,sunflowers,bells,trees,crags,daisies} from './hollow-plan.js?v=honey43';
-import {borders} from './hollow-border.js?v=honey43';
-import {Bed,plots,softPetals,magnolias} from './hollow-botany.js?v=honey43';
+import {borders} from './hollow-border.js?v=forest45';
+import {Bed,plots,softPetals,magnolias} from './hollow-botany.js?v=forest45';
 
 const blade=C(0x90b94c),root=C(0x296030),tip=C(0xcfef87),amber=C(0xffb236),seed=C(0x884113);
 const hues=[0xffe9be,0xffbe35,0xff759b,0xffbd8b,0xd581ed];

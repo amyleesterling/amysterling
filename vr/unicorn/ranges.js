@@ -1,7 +1,9 @@
 import {blossomTrees,cherryBark} from './sakura.js?v=petals36';
 import {roseBridge} from './rosebridge.js?v=castle1';
 import * as T from 'three';
-import {V,batch,add,halo,TAU,rand} from '../cretaceous/field.js';
+import {arboretum,woodland} from './living-forest.js?v=forest45';
+import {plots} from './hollow-botany.js?v=forest45';
+import {V,add,halo,TAU,rand} from '../cretaceous/field.js';
 
 const {cos,sin,hypot,abs}=Math,{smoothstep:s}=T.MathUtils;
 export const wide=k=>k==='court'||k==='frost';
@@ -50,6 +52,7 @@ export async function loadRange(loader,key){
  if(!wide(key)&&key!=='sky')return null;
  const names=key==='sky'?['palace']:key==='court'?['palace','gate','sakura','duckling']:['gate','fir'];
  const props=await Promise.all(names.map(async name=>{
+   if(name==='fir')return [name,await arboretum()];
    if(name==='sakura')return [name,await cherryBark()];
    const m=(await loader.loadAsync('assets/'+name+'.glb')).scene.getObjectByProperty('isMesh',true);
    const g=m.geometry;g.computeBoundingBox();
@@ -80,32 +83,12 @@ export function range(group,key,props,low,terrain=hill){
      light.push(x+r*sin(a),y+h*(frost?.14+j/32:.51+.07*cos(a*4)),z+r*cos(a));
    }
  }
- // Repack only trees within view into one instanced draw, retaining the
- // original transforms. Let the XR renderer use both eyes' full view.
- const grove=frost?batch(group,tree.geometry,tree.material,trees):null;
- if(grove)grove.frustumCulled=false;
+ // Keep the original winter grove and its map clearances. The same
+ // crown silhouettes continue through the valley beyond the bridge.
+ const breeze={value:0};
+ const grove=frost?plots(group):null;
+ if(frost)woodland(grove,tree,trees,breeze,low,{snow:true});
  const blossoms=frost?null:blossomTrees(group,tree,trees,low);
- const frustum=new T.Frustum(),vp=new T.Matrix4();
- if(frost)tree.geometry.computeBoundingSphere();
- const canopy=frost&&trees.map((_,i)=>{
-   const m=new T.Matrix4();grove.getMatrixAt(i,m);
-   return {m,bounds:tree.geometry.boundingSphere.clone().applyMatrix4(m)};
- });
- function cull(eye,rider,camera){
-   if(camera)frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-   let count=0;
-   for(let i=0;i<trees.length;i++){
-     const {bounds,m}=canopy[i];
-     if(camera&&!frustum.intersectsSphere(bounds))continue;
-     if(rider){
-       const [x,,z,h]=trees[i],dx=rider.x-eye.x,dz=rider.z-eye.z;
-       const f=T.MathUtils.clamp(((x-eye.x)*dx+(z-eye.z)*dz)/(dx*dx+dz*dz),0,1);
-       if(hypot(x-eye.x-f*dx,z-eye.z-f*dz)<h*(frost?.24:.62))continue;
-     }
-     grove.setMatrixAt(count++,m);
-   }
-   grove.count=count;grove.instanceMatrix.needsUpdate=true;
- }
  gate.scale.setScalar(5.65);gate.position.set(0,.105,gateZ);group.add(gate);
  const stars=new T.BufferGeometry();
  stars.setAttribute('position',new T.Float32BufferAttribute(light,3));
@@ -132,7 +115,7 @@ export function range(group,key,props,low,terrain=hill){
    transparent:true,depthWrite:false,map:halo([[0,1],[.61,.96],[1,0]])}));
  snow.frustumCulled=false;group.add(snow);
  return (t,eye,rider,camera)=>{
-   if(frost)cull(eye,rider,camera);else blossoms(t,eye,camera,rider);
+   if(frost){breeze.value=t;grove.update(eye,camera,rider)}else blossoms(t,eye,camera,rider);
    gleam(t);
    dots.material.opacity=.76+.22*sin(2*t);curtain.material.uniforms.time.value=t;
    snow.position.set(Math.round(eye.x/22)*22,0,Math.round(eye.z/22)*22);

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {Inlay} from './ornaments.js?v=opal5';
-import {Bed} from './hollow-botany.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
 import {V,C,PI,TAU,sin,cos,abs,s,lerp,seed,timber,spans,waterline,course} from './wildrose-plan.js?v=falls11';
 
 const bark=0x613a29,cedar=0x9e5935,maple=0xc58655,cord=0xcba16d,metal=0x41445b;

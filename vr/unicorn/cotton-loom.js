@@ -2,7 +2,7 @@
 // drawn in stitch space so the motif and the yarn always line up.
 import * as T from 'three';
 import {V,C,group,TAU,texture} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
 import {Inlay,pearl,champagne,gold,teal} from './ornaments.js?v=opal5';
 import {s} from './upland-plan.js?v=swan13';
 const {sin,cos,PI,abs,max,min,hypot}=Math;

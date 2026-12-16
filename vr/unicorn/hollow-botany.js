@@ -89,7 +89,7 @@ export function plots(parent){
     parent.add(mesh);rows.push({mesh,records,far,near});
     return mesh;
   }
-  function update(eye,camera){
+  function update(eye,camera,rider){
     const cull=camera?.isPerspectiveCamera;
     if(cull){
       camera.updateMatrixWorld();
@@ -100,6 +100,11 @@ export function plots(parent){
       for(const {p,m,c,sphere} of records){
         const d=p.distanceToSquared(eye);
         if(d>far*far||d<=near*near||cull&&!frustum.intersectsSphere(sphere))continue;
+        if(rider){
+          const dx=rider.x-eye.x,dz=rider.z-eye.z;
+          const f=max(0,min(1,((p.x-eye.x)*dx+(p.z-eye.z)*dz)/max(.001,dx*dx+dz*dz)));
+          if((p.x-eye.x-f*dx)**2+(p.z-eye.z-f*dz)**2<(.241*m.elements[5])**2)continue;
+        }
         mesh.setMatrixAt(count,m);mesh.setColorAt(count++,c);
       }
       mesh.count=count;mesh.visible=count>0;

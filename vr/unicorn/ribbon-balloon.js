@@ -2,8 +2,8 @@
 // carved silhouette and miniature passenger belong to the player's balloon.
 import * as T from 'three';
 import {V,C,group,TAU,shadow} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=honey43';
-import {picked} from './little-friends.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
+import {picked} from './little-friends.js?v=forest45';
 
 const {sin,cos,abs,PI,atan2,max}=Math,{smoothstep:s}=T.MathUtils;
 const gold=C(0xf8a42a),ivory=C(0xfff3d5),teal=C(0x036483),ink=C(0x30132e);

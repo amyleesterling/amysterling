@@ -1,4 +1,4 @@
-import {wide} from './ranges.js?v=petals36';
+import {wide} from './ranges.js?v=forest45';
 import * as T from 'three';
 import {rand,halo,TAU,texture,add} from '../cretaceous/field.js';
 
@@ -99,6 +99,12 @@ export function kingdom(scene,day,night,place,low,reverse){
    mix(sun,0xffeaca,0xa2bdff,blend);mix(ambient,0xe9faff,0x859bec,blend);
    ambient.groundColor.set(0xffdbbf).lerp(color.set(0x8055b0),blend);
    sun.intensity=2.7-1.5*blend;ambient.intensity=1.56-.3*blend;rim.intensity=1.84+.57*blend;
+   if(place==='grove'){
+     ambient.intensity=1.33-.27*blend;
+     ambient.groundColor.lerp(color.set(0xc6c981),.43*(1-blend));
+     sun.intensity=3.32-2.15*blend;
+     rim.intensity=1.32+.51*blend;
+   }
    if(frost){ambient.intensity=1.72;rim.color.set(0x82e8ff)}
    // Snap the directional light to texels to keep penumbrae steady on long walks.
    const snap=v=>Math.round(v*sun.shadow.mapSize.x/24)*24/sun.shadow.mapSize.x;

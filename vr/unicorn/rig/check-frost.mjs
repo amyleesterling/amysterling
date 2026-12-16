@@ -52,7 +52,7 @@ console.log(seen.size+' connected square metres, '+steps+' clear path samples an
 
 // Render-geometry, animation, rig and touch checks in both quality settings.
 function check(low){
-  const root=new T.Scene(),fir=new T.Mesh(new T.SphereGeometry(.5,11,8),new T.MeshStandardMaterial());
+  const root=new T.Scene(),fir={bark:new T.Texture(),relief:new T.Texture(),tuft:new T.Texture(),needles:new T.Texture(),distance:new T.Texture()};
   const region=frost(root,{grass:new T.Texture(),sky:new T.Texture(),props:{fir},low});
   const find=name=>{
     const q=root.getObjectByName(name);assert(q,name+' missing');return q;
@@ -133,7 +133,7 @@ function check(low){
     if(id==='fort')assert(!find('Snowball').visible);
     if(id==='skate')assert(!find('Silver tracery').visible);
   }
-  console.log((low?'Stereo':'Desktop')+' · '+maxCalls+' batches, '+Math.round(maxTriangles)+' triangles with test fir before renderer culling.');
+  console.log((low?'Stereo':'Desktop')+' · '+maxCalls+' batches, '+Math.round(maxTriangles)+' triangles with both fir species before renderer culling.');
 }
 check(false);check(true);
 delete globalThis.document;

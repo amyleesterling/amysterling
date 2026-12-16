@@ -2,7 +2,7 @@
 // the shoulder and wrist and rolls up alongside the tail on a dive.
 import * as T from 'three';
 import {V,C,TAU} from '../cretaceous/field.js';
-import {rig} from './little-friends.js?v=honey43';
+import {rig} from './little-friends.js?v=forest45';
 import {envelope,iris,eye} from './wildrose-eyes.js?v=fawn44';
 
 const {PI,cos,sin,max,abs}=Math;

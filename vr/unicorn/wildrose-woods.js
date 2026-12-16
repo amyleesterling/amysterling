@@ -1,7 +1,7 @@
-import {spruce} from './wildrose-valley.js?v=fawn44';
+import {woodland} from './living-forest.js?v=forest45';
 import * as T from 'three';
 import {blossomTrees} from './sakura.js?v=petals36';
-import {Bed,plots,softPetals} from './hollow-botany.js?v=honey43';
+import {Bed,plots,softPetals} from './hollow-botany.js?v=forest45';
 import {V,C,sin,cos,PI,TAU,hypot,min,max,abs,s,lerp,seed,ground,pathGap,bank,cherries,firs,course} from './wildrose-plan.js?v=falls11';
 
 const dark=C(0x113f39),fern=C(0x599644),lime=C(0xaace62),fir=C(0x2b6855),gold=C(0xfeb74a);
@@ -120,29 +120,11 @@ function curtains(parent,art,state,batch,rand){
 }
 
 export function woods(parent,art,state){
-  const {bark,fir:pine,tree,low}=art,rand=seed(11267),batch=plots(parent);
+  const {bark,fir,low}=art,rand=seed(11267),batch=plots(parent);
   const orchard=cherries.map(([x,z,h])=>[x,ground(x,z)-.057,z,h,rand(0,TAU)]);
   const canopy=bark?blossomTrees(parent,bark,orchard,low):()=>{};
-  const asset=(pine||tree).scene.getObjectByProperty('isMesh',true),g=asset.geometry.clone();
-  g.computeBoundingBox();
-  const center=g.boundingBox.getCenter(V()),k=1/g.boundingBox.getSize(V()).y;
-  g.translate(-center.x,-g.boundingBox.min.y,-center.z);g.scale(k,k,k);
-  const pines=firs.map(([x,z,h])=>[x,ground(x,z)-.297,z,h,rand(0,TAU),0xd9fffb]);
-  const switchAt=low?17:25;
-  const needles=asset.material.clone();
-  // The same branch scan carries snow in Frost Hollow. Here each
-  // bright patch is a spring bud and the sheltered fronds stay deep green.
-  needles.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-      float bud=smoothstep(.19,.87,diffuseColor.b);
-      vec3 spring=mix(vec3(.018,.104,.074),vec3(.161,.327,.126),bud);
-      spring*=.72+.41*diffuseColor.r;
-      diffuseColor.rgb=mix(diffuseColor.rgb*.731,spring,smoothstep(.067,.26,diffuseColor.b));`);
-  };
-  batch.add('River firs',g,needles,pines,switchAt);
-  const far=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.93});
-  batch.add('Pine ridges',spruce(low),far,pines,low?57:72,switchAt);
-
+  const pines=firs.map(([x,z,h])=>[x,ground(x,z)-.178,z,h,rand(0,TAU),0xf6ffef]);
+  woodland(batch,fir,pines,state.clock,low);
   const grasses=[],ferns=[],roses=[],bells=[];
   const petals=softPetals(state.clock);
   function scatter(x,z,h,roll){

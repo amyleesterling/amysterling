@@ -3,8 +3,8 @@
 import * as T from 'three';
 import {V,C,TAU,group,shadow} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl,rose,teal} from './ornaments.js?v=opal5';
-import {Bed} from './hollow-botany.js?v=honey43';
-import {pocketPal} from './pocket-pals.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
+import {pocketPal} from './pocket-pals.js?v=forest45';
 
 const {PI,sin,cos,abs,max,min,hypot,atan2}=Math,{smoothstep:s,clamp}=T.MathUtils;
 const butter=C(0xffc252),toast=C(0x98411d),milk=C(0xfff6d9),flour=C(0xfffcf3);

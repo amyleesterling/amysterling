@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {V,TAU,shadow,group,halo} from '../cretaceous/field.js';
 import {Inlay,gold,champagne} from './ornaments.js?v=opal5';
-import {pocketPal} from './pocket-pals.js?v=honey43';
+import {pocketPal} from './pocket-pals.js?v=forest45';
 
 const {sin,cos,PI,hypot,atan2}=Math;
 const {clamp,smoothstep:s}=T.MathUtils;

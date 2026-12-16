@@ -1,13 +1,13 @@
 // Wild rose thickets along the rapids, alder and spruce at the skyline.
 // The same ground triangles are sampled here as in the terrain renderer,
 // including the steeper edges above the stream and below the falls.
+import {woodland} from './living-forest.js?v=forest45';
 import * as T from 'three';
 import {V,C,PI,TAU,cos,sin,abs,lerp,hypot,s,seed,
   bank,ground,reach,pathGap,sites,cherries,boulders,spans} from './wildrose-plan.js?v=falls11';
-import {Bed,plots,softPetals} from './hollow-botany.js?v=honey43';
+import {Bed,plots,softPetals} from './hollow-botany.js?v=forest45';
 
-const pine=C(0x114135),shadow=C(0x082e32),needle=C(0x337856),light=C(0x709646);
-const bark=C(0x503226),earth=C(0x603421),larch=C(0xc5d75b),sun=C(0xf7b443),milk=C(0xfff6e4);
+const larch=C(0xc5d75b),earth=C(0x603421),sun=C(0xf7b443),milk=C(0xfff6e4);
 const rosebud=C(0xf19da9),leaf=C(0x6ab635),fern=C(0x2e6e34),dark=C(0x17422f);
 
 function soil(root){
@@ -22,44 +22,7 @@ function soil(root){
       (dx+dz-1)*h.getY(a+row+1)+(1-dx)*h.getY(a+row)+(1-dz)*h.getY(a+1);
   };
 }
-export function spruce(low){
-  const b=new Bed(),rand=seed(47119),n=low?41:61;
-  b.tube(t=>V(.017*sin(t*4.3),t,0),t=>.022-.02*t,bark,pine,5,5);
-  for(let i=0;i<n;i++){
-    const f=i/n,h=.237+.719*f,a=i*2.399+rand(-.231,.231);
-    const l=(.246-.194*f)*rand(.721,1.117),w=l*rand(.421,.791);
-    const hue=needle.clone().lerp(light,rand(.02,.34)).multiplyScalar(rand(.93,1.412));
-    const curl=rand(-.39,.11),tilt=rand(-.23,.21);
-    b.sheet(low?3:5,2,(u,v)=>{
-      const k=2*u-1,edge=1-.26*abs(k);
-      const width=k*w*v,dist=l*v*(edge+.112*sin(31*u+i));
-      const pos=V(.017*sin(h*4.3)+dist*cos(a)-width*sin(a),
-        h+.031+dist*curl+.52*v*(.13-l)+abs(k)*tilt*w-.029*abs(k)-.053*sin(PI*v),
-        width*cos(a)+dist*sin(a));
-      const c=shadow.clone().lerp(hue,.113+.779*v+.107*abs(k));
-      return [pos,c];
-    });
-  }
-  return b.geometry();
-}
-
-function alder(low){
-  const b=new Bed(),rand=seed(97613);
-  b.tube(t=>V(.028*sin(3.1*t),.82*t,0),t=>.031-.029*t,bark,earth,6,4);
-  for(let j=0;j<8;j++){
-    const a=j*2.399,r=j===0?0:rand(.113,.256),p=V(r*cos(a),.806-r*rand(.63,1.091),r*sin(a));
-    const k=rand(.194,.287);
-    b.tube(t=>V(0,.21,0).lerp(p,t).add(V(.046*sin(t*PI),.07*sin(t*PI),0)),t=>.022-.016*t,bark,earth,4,2);
-    const tint=needle.clone().lerp(larch,rand(.19,.64));
-    b.sheet(low?8:12,low?4:6,(u,v)=>{
-      const a=TAU*u,z=PI*(v-.5),span=k*cos(z)*(.86+.24*sin(6*a+4*z)+.166*cos(9*a+z));
-      const color=pine.clone().lerp(tint,s(v,.094,1.)*rand(.72,1.31));
-      return [p.clone().add(V(span*sin(a),k*sin(z)+.021*sin(6*a+z),span*cos(a))),color];
-    },true);
-  }
-  return b.geometry();
-}
-function hillsides(batch,y,low,rand){
+function hillsides(batch,y,low,rand,fir,clock){
   const shrubs=[],trees=[];
   for(let i=0;i<(low?131:192);i++){
     const a=i*2.399;
@@ -69,12 +32,26 @@ function hillsides(batch,y,low,rand){
       const x=(r+.374*j)*cos(a)+j*.827,z=(r+.771*j)*sin(a)-5;
       const front=rand()<.41;
       const group=front?shrubs:trees;
-      group.push([x,y(x,z)-.671,z,[h*rand(.79,1.11),h,h],a,front?(i%7?0xe7ffcc:0xffca85):(i%3?0xafebd7:0xc4c6cd)]);
+      group.push([x,y(x,z)-.411,z,[h*rand(.79,1.11),h,h],a,front?(i%7?0xffeb83:0xffb264):(i%3?0xc9debc:0xecf9b1)]);
     }
   }
-  const material=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.96});
-  batch.add('Alder ravines',alder(true),material,shrubs,low?79:103);
-  batch.add('Spruce ridgeline',spruce(true),material,trees,low?88:108);
+  // The rounded valley shoulder is too steep for a regular orchard.
+  // Scatter stands of smaller trees in gullies below the tall skyline.
+  const place=seed(11218);
+  for(let i=0;i<(low?263:348);i++){
+    const a=TAU*place(),r=reach(cos(a),sin(a)-5)-place(2.1,12.8);
+    const x0=cos(a)*r,z0=sin(a)*r-5;
+    const q=place(.48,1.22);
+    for(let j=0;j<3;j++){
+      const x=x0+place(-2.5,2.5),z=z0+place(-3,3);
+      if(pathGap(x,z)<3.38||bank(x,z)<2.33||abs(x+13)<10&&z<-59)continue;
+      const h=place(2.12,7.8)*q,wide=place(.92,1.25)*h;
+      const conifer=i%7!==0;
+      (conifer?trees:shrubs).push([x,y(x,z)-.263,z,[wide,h,wide],place(0,TAU),
+        conifer?(j===1?0xffde93:0xadcdb3):0xffbd58]);
+    }
+  }
+  woodland(batch,fir,trees,clock,low,{leafy:shrubs,hills:true,far:low?97:124});
 }
 // Curved sepal cups carry the colour; a very small golden eye caps
 // each daisy. Stems and leaves share the same breeze as the tall briars.
@@ -146,10 +123,10 @@ function blocked(x,z){
   return false;
 }
 
-export function valley(parent,{low},state){
+export function valley(parent,{low,fir},state){
   const batch=plots(parent),y=soil(parent),rand=seed(2723812);
   const meadow=softPetals(state.clock);
-  hillsides(batch,y,low,rand);
+  hillsides(batch,y,low,rand,fir,state.clock);
   const small=[],tall=[],rushes=[];
   const hues=[0xffeec4,0xffcadf,0xfffffd,0xc7c6ff,0xffbc9b];
   function fringe(x,z,v){

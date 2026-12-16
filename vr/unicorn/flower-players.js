@@ -1,7 +1,7 @@
 // Little musicians in Honeybee Hollow. The wing covers wrap around
 // the back and the hands pivot on their shoulders to reach their music.
 import {V,C,s,PI,TAU,sin,cos,max} from './hollow-plan.js?v=honey43';
-import {rig} from './little-friends.js?v=honey43';
+import {rig} from './little-friends.js?v=forest45';
 
 const ink=C(0x221333),midnight=C(0x14103d),plum=C(0x552641),poppy=C(0xf32847),rouge=C(0x951b35);
 const sun=C(0xffb811),amber=C(0xe7720e),milk=C(0xfff6d8),white=C(0xffffff),blush=C(0xfd695c);

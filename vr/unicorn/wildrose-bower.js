@@ -2,9 +2,9 @@
 // and a garland of warm woodland flowers over Foxglove Hollow.
 import * as T from 'three';
 import {group,halo} from '../cretaceous/field.js';
-import {Bed,softPetals} from './hollow-botany.js?v=honey43';
+import {Bed,softPetals} from './hollow-botany.js?v=forest45';
 import {V,C,PI,TAU,sin,cos,pow,abs,s,seed,arborPosts} from './wildrose-plan.js?v=falls11';
-import {rose} from './wildrose-woods.js?v=fawn44';
+import {rose} from './wildrose-woods.js?v=forest45';
 
 const dark=C(0x123f35),moss=C(0x3f7928),lime=C(0xadde6a),wood=C(0x704924),bark=C(0x4b2619);
 const blue=C(0x1d609c),petal=C(0xf5669a),cream=C(0xfffae5),pearl=C(0xdafcff),honey=C(0xffb33d);

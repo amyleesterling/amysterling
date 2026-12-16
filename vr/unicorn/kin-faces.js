@@ -2,7 +2,7 @@
 // the local skull coordinates so the coat stays put during a head tilt.
 import * as T from 'three';
 import {V,TAU,texture} from '../cretaceous/field.js';
-import {C} from './little-friends.js?v=honey43';
+import {C} from './little-friends.js?v=forest45';
 const {PI,sin,cos,exp,abs}=Math,{smoothstep:s}=T.MathUtils;
 const plum=C(0x421632),white=C(0xfffaf7),honey=C(0xffdcc5);
 

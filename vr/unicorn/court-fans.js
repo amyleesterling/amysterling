@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {texture} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
 import {Inlay} from './ornaments.js?v=opal5';
-import {V,C,PI,TAU,sin,cos,max,s,sqrt,seed} from './court-plan.js?v=petals36';
-import {red,gold,teal,stone,cedar} from './court-roofs.js?v=petals36';
+import {V,C,PI,TAU,sin,cos,max,s,sqrt,seed} from './court-plan.js?v=forest45';
+import {red,gold,teal,stone,cedar} from './court-roofs.js?v=forest45';
 
 // Paint each leaf once in its open, flat coordinates. The fabric and the
 // painted branches then accordion between the physical lacquer ribs.

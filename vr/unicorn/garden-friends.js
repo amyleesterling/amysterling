@@ -3,8 +3,8 @@
 // in the same frame as the local landmark, before it is batched for picking.
 import * as T from 'three';
 import {V,C,group,TAU,shadow} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=honey43';
-import {rig,velvet} from './little-friends.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
+import {rig,velvet} from './little-friends.js?v=forest45';
 
 const {sin,cos,abs,atan2,sqrt,max,min,PI}=Math,{smoothstep:s,clamp,lerp}=T.MathUtils;
 const amber=C(0xec943b),mahogany=C(0x733421),chestnut=C(0x9d5226),ink=C(0x250f1b);

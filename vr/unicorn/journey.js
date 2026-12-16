@@ -17,7 +17,7 @@ import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=vista
 import {swallowtail} from './swallowtail.js?v=vista25';
 import {orchard} from './gardens.js?v=petals36';
 import {satellitePalaces} from './satellite-palaces.js?v=petals36';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=fawn44';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=forest45';
 import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye,watchingEye,boardWalk,greetingLength} from './processional.js?v=fawn44';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;

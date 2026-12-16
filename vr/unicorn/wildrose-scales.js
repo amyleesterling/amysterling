@@ -2,10 +2,10 @@
 // and moving pans all use the same count, including animated overshoots.
 import * as T from 'three';
 import {V,C,group,shadow,TAU} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=honey43';
-import {picked} from './little-friends.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
+import {picked} from './little-friends.js?v=forest45';
 import {fur} from './wildrose-eyes.js?v=fawn44';
-import {mouse} from './wildrose-mice.js?v=fawn44';
+import {mouse} from './wildrose-mice.js?v=forest45';
 
 const {PI,cos,sin,sqrt,abs,atan2,min,max,tanh}=Math;
 const {smoothstep:s,lerp}=T.MathUtils;

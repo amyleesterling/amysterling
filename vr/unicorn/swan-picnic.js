@@ -2,7 +2,7 @@
 // each bill to finish the approach. Reflections inherit the actual pose.
 import * as T from 'three';
 import {V,C,TAU,group,add} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
 import {s,lerp} from './upland-plan.js?v=swan13';
 const {max,min,PI,sin,cos,hypot,atan2}=Math;
 const ink=C(0x104b53),leaf=C(0x65b559),pollen=C(0xffb436),mint=C(0xf5ffe9);

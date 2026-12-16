@@ -2,7 +2,7 @@
 // hermit peek out. Point at the shell to have it wave a claw.
 import * as T from 'three';
 import {V,C,group,shadow,TAU} from '../cretaceous/field.js';
-import {picked,rig} from './little-friends.js?v=honey43';
+import {picked,rig} from './little-friends.js?v=forest45';
 import {sandHeight} from './reef-layout.js?v=pearl7';
 
 const {sin,cos,PI,atan2,abs,max,min}=Math;

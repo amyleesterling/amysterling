@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {gardenFriends} from './garden-friends.js?v=honey43';
-import {bellBunny} from './bell-bunny.js?v=honey43';
+import {gardenFriends} from './garden-friends.js?v=forest45';
+import {bellBunny} from './bell-bunny.js?v=forest45';
 import {plinth} from './garden-steps.js?v=silhouette28';
 import {V,TAU,group,add,texture,halo,batch} from '../cretaceous/field.js';
 import {Inlay,pendant,repeat,gold,champagne,pearl,teal,lake,rose,iris} from './ornaments.js?v=opal5';

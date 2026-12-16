@@ -3,8 +3,8 @@
 import * as T from 'three';
 import {V,C,TAU,group} from '../cretaceous/field.js';
 import {starChimes} from './starcave-layout.js?v=pearl7';
-import {Bed} from './hollow-botany.js?v=honey43';
-import {charm,picked} from './little-friends.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
+import {charm,picked} from './little-friends.js?v=forest45';
 
 const {sin,cos,PI,max}=Math,{smoothstep:s}=T.MathUtils;
 const keys=[1,3,5],labels=['Star','Leaf','Heart'];

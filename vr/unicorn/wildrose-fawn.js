@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {V,C,TAU} from '../cretaceous/field.js';
 import {envelope,eye,iris,fur} from './wildrose-eyes.js?v=fawn44';
-import {rig} from './little-friends.js?v=honey43';
+import {rig} from './little-friends.js?v=forest45';
 
 const {PI,sin,cos,abs,sqrt,max,min,exp,hypot,atan2,acos}=Math;
 const {clamp,lerp,smoothstep:s}=T.MathUtils;

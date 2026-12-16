@@ -1,10 +1,10 @@
 // Lark is a unicorn who makes her own road of light. The strip under
 // her hooves travels along the 3D circuit and dissolves a few strides back.
-import {atelier,dock} from './ribbon-balloon.js?v=honey43';
-import {regatta} from './ribbon-rings.js?v=honey43';
-import {soapCloud,shell} from './ribbon-spa.js?v=honey43';
+import {atelier,dock} from './ribbon-balloon.js?v=forest45';
+import {regatta} from './ribbon-rings.js?v=forest45';
+import {soapCloud,shell} from './ribbon-spa.js?v=forest45';
 import * as T from 'three';
-import {ribbon} from './ribbon.js?v=honey43';
+import {ribbon} from './ribbon.js?v=forest45';
 import {islesFloor,islesClear,islesSites,islesFlight,trees,bridges,deck,V} from './ribbon-layout.js?v=silk8';
 const {sin,cos,atan2,PI,min,max}=Math,{smoothstep:s,clamp,lerp}=T.MathUtils;
 const wrap=a=>atan2(sin(a),cos(a));

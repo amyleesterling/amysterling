@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {Bed,plots,softPetals} from './hollow-botany.js?v=honey43';
+import {Bed,plots,softPetals} from './hollow-botany.js?v=forest45';
 import {blossomTrees} from './sakura.js?v=petals36';
-import {trail,canopyLight} from './ranges.js?v=petals36';
-import {V,C,PI,TAU,sin,cos,max,min,s,abs,hypot,seed,height,shore,pathGap,orchard,bamboo,karst} from './court-plan.js?v=petals36';
+import {trail,canopyLight} from './ranges.js?v=forest45';
+import {V,C,PI,TAU,sin,cos,max,min,s,abs,hypot,seed,height,shore,pathGap,orchard,bamboo,karst} from './court-plan.js?v=forest45';
 
 function earth(root,{low,grass}){
   const n=low?181:240,g=new T.PlaneGeometry(2,2,n,n);

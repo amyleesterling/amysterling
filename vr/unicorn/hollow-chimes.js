@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,C,sin,cos,PI,TAU,atan2,hypot,max,s,abs,bells,sunflowers,ground} from './hollow-plan.js?v=honey43';
-import {Bed,softPetals} from './hollow-botany.js?v=honey43';
+import {Bed,softPetals} from './hollow-botany.js?v=forest45';
 
 const root=C(0x28512f),mint=C(0x9ace52),pale=C(0xdce678);
 const butter=C(0xffde56),amber=C(0xeb7914),cream=C(0xfff19a),seed=C(0x603315);

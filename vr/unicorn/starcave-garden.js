@@ -2,10 +2,10 @@
 // has its own species. Players can also call the moths to their hands.
 import * as T from 'three';
 import {V,C,group,TAU} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=honey43';
-import {picked,charm} from './little-friends.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
+import {picked,charm} from './little-friends.js?v=forest45';
 import {cavernY} from './starcave-layout.js?v=pearl7';
-import {silkMoth} from './starcave-moths.js?v=honey43';
+import {silkMoth} from './starcave-moths.js?v=forest45';
 
 const {PI,sin,cos,atan2,max}=Math,{smoothstep:s}=T.MathUtils;
 const gold=C(0xffab31),opal=C(0xfffbd9),night=C(0x321965);

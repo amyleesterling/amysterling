@@ -1,9 +1,9 @@
 // Madeleine, the little sugar snail who shares Toadstool Tea.
 // A single coiled roll forms the shell. The foot stays on the cloth as
 // her neck reaches out to sip. Cup placement follows the sipping joint.
-import {eyes,socket} from './kin-faces.js?v=honey43';
+import {eyes,socket} from './kin-faces.js?v=forest45';
 import {V,C,PI,TAU,sin,cos,s,max} from './hollow-plan.js?v=honey43';
-import {rig,velvet} from './little-friends.js?v=honey43';
+import {rig,velvet} from './little-friends.js?v=forest45';
 const {exp,pow,sqrt,sign,abs}=Math;
 const honey=C(0xde7441),cream=C(0xffeab9),white=C(0xfffbd6),caramel=C(0xd3763b),toast=C(0x9c4124);
 const blush=C(0xff8386),pink=C(0xff94b9),rasp=C(0xb90d4d),berry=C(0xfe326a),plum=C(0x541742);

@@ -2,11 +2,11 @@
 // the railing, leaving both the crossing and the trout run open.
 import * as T from 'three';
 import {V,C,group,TAU} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=honey43';
-import {picked} from './little-friends.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
+import {picked} from './little-friends.js?v=forest45';
 import {fur} from './wildrose-eyes.js?v=fawn44';
-import {fisher} from './wildrose-feathers.js?v=fawn44';
-import {rose} from './wildrose-woods.js?v=fawn44';
+import {fisher} from './wildrose-feathers.js?v=forest45';
+import {rose} from './wildrose-woods.js?v=forest45';
 
 const {sin,cos,PI,max}=Math;
 const {smoothstep:s,lerp}=T.MathUtils;

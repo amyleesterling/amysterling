@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,C,PI,TAU,sin,cos,sqrt,max,min,abs,sequence} from './hollow-plan.js?v=honey43';
-import {Bed} from './hollow-botany.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
 
 const wheat=C(0xf2ac4a),russet=C(0x9f4711),butter=C(0xffda71),cream=C(0xffefbd);
 const arc=(a,h,r)=>V(r*sin(a),h,r*cos(a));

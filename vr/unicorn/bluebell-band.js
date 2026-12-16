@@ -2,10 +2,10 @@
 // bluebell response on the same eighth note, even after a tempo change.
 import * as T from 'three';
 import {V,TAU,PI,s,sin,cos,ground,conductor} from './hollow-plan.js?v=honey43';
-import {pocketPal} from './pocket-pals.js?v=honey43';
-import {velvet,picked} from './little-friends.js?v=honey43';
-import {stage} from './buttercup-stage.js?v=honey43';
-import {singer} from './flower-players.js?v=honey43';
+import {pocketPal} from './pocket-pals.js?v=forest45';
+import {velvet,picked} from './little-friends.js?v=forest45';
+import {stage} from './buttercup-stage.js?v=forest45';
+import {singer} from './flower-players.js?v=forest45';
 import {shadow} from '../cretaceous/field.js';
 
 const melody=[4,-1,5,4,2,-1,1,-1,0,1,2,-1,4,-1,-1,-1,2,-1,4,5,7,-1,5,-1,4,2,1,-1,0,-1,-1,-1];

@@ -5,16 +5,16 @@ import {gardenMap} from './estate-map.js?v=vista25';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pipkin39';
 import {routesFor,outing} from './outings.js?v=silhouette28';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=fawn44';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=forest45';
 import {journeyStart,shortcuts} from './processional.js?v=fawn44';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
-import {visitors} from './visitors.js?v=petals36';
+import {visitors} from './visitors.js?v=forest45';
 import {sightings} from './trails.js?v=photo24';
-import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=petals36';
+import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=forest45';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=petals36';
-import {herd} from './herd.js?v=petals36';
+import {kingdom} from './kingdom.js?v=forest45';
+import {herd} from './herd.js?v=forest45';
 
 import {raspberry} from './raspberry.js?v=canter33';
 import {offerVR} from '../enter.js';
@@ -31,7 +31,7 @@ import {playDates} from './play-dates.js?v=tart41';
 import {playMusic} from './play-music.js?v=charm40';
 import {prismControls} from './prism-controls.js?v=prism37';
 import {storyRibbon} from './story-ribbon.js?v=petals36';
-import {silkHand} from './silk-hand.js?v=honey43';
+import {silkHand} from './silk-hand.js?v=forest45';
 import {handGrab} from './hand-grab.js?v=nacre42';
 import {signMount} from './sign-mount.js?v=nacre42';
 import {V} from "../cretaceous/field.js";
@@ -468,7 +468,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=fawn44');
+   const {journey}=await import('./journey.js?v=forest45');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,onToy:gardenAction,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),

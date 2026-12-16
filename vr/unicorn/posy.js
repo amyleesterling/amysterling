@@ -2,7 +2,7 @@
 // separate joint so the stem overshoots a nod without clipping her ears.
 import * as T from 'three';
 import {V,TAU} from '../cretaceous/field.js';
-import {C} from './little-friends.js?v=honey43';
+import {C} from './little-friends.js?v=forest45';
 const {PI,abs,sin,cos,sqrt}=Math;
 const {smoothstep:s}=T.MathUtils;
 const golden=C(0xffb711),honey=C(0xeda514),butter=C(0xffdf32),lemon=C(0xfff69b),cream=C(0xfff6d1);

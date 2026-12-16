@@ -1,25 +1,26 @@
-import {bower} from './wildrose-bower.js?v=fawn44';
-import {valley} from './wildrose-valley.js?v=fawn44';
-import {flightSchool} from './wildrose-kingfishers.js?v=fawn44';
-import {rainwing} from './wildrose-veil.js?v=fawn44';
-import {scales,table,tableAngle} from './wildrose-scales.js?v=fawn44';
-import {wreath,baskets} from './wildrose-wreath.js?v=fawn44';
+import {arboretum} from './living-forest.js?v=forest45';
+import {bower} from './wildrose-bower.js?v=forest45';
+import {valley} from './wildrose-valley.js?v=forest45';
+import {flightSchool} from './wildrose-kingfishers.js?v=forest45';
+import {rainwing} from './wildrose-veil.js?v=forest45';
+import {scales,table,tableAngle} from './wildrose-scales.js?v=forest45';
+import {wreath,baskets} from './wildrose-wreath.js?v=forest45';
 // Wildrose Falls. The falls and games are independent, so a visitor can
 // start the wheel and watch it from the opposite bank.
 import * as T from 'three';
 import {cherryBark} from './sakura.js?v=petals36';
 import {V,C,s,ground,floor,clear,routes,sites,cherries,firs} from './wildrose-plan.js?v=falls11';
 import {shores} from './wildrose-bank.js?v=fawn44';
-import {arbor} from './wildrose-arbor.js?v=fawn44';
-import {den} from './wildrose-den.js?v=honey43';
-import {mill} from './wildrose-mill.js?v=fawn44';
-import {crossings} from './wildrose-crossings.js?v=honey43';
-import {woods} from './wildrose-woods.js?v=fawn44';
-import {cascades} from './wildrose-waterfalls.js?v=honey43';
+import {arbor} from './wildrose-arbor.js?v=forest45';
+import {den} from './wildrose-den.js?v=forest45';
+import {mill} from './wildrose-mill.js?v=forest45';
+import {crossings} from './wildrose-crossings.js?v=forest45';
+import {woods} from './wildrose-woods.js?v=forest45';
+import {cascades} from './wildrose-waterfalls.js?v=forest45';
 
 export async function prepareFalls(loader,textures){
   const [fir,river,bark]=await Promise.all([
-    loader.loadAsync('assets/fir.glb'),
+    arboretum(textures),
     textures.loadAsync('../nursery/assets/river_small_rocks.webp'),
     cherryBark(textures)
   ]);
@@ -37,8 +38,8 @@ const scores=[
 ];
 export function wildrose(parent,options){
   const root=new T.Group();root.name='Wildrose Falls';parent.add(root);
-  const day=C(0xa4d6cf),moon=C(0x535580);
-  parent.fog=new T.FogExp2(day,.0124);
+  const day=C(0x91a8ca),moon=C(0x535580);
+  parent.fog=new T.FogExp2(day,.0089);
   const state={clock:{value:0},night:{value:0},ages:sites.map(()=>100),pulses:sites.map(()=>({value:0}))};
   const starts=sites.map(()=>-100);
   const art={...options,river:options.river||options.grass};

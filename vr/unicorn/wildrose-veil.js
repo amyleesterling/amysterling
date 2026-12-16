@@ -2,9 +2,9 @@
 // note. Complete the picture patterns to turn the drops into flying hoops.
 import * as T from 'three';
 import {V,C,group,TAU} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=honey43';
-import {picked,charm} from './little-friends.js?v=honey43';
-import {sprite,tints} from './wildrose-sprite.js?v=fawn44';
+import {Bed} from './hollow-botany.js?v=forest45';
+import {picked,charm} from './little-friends.js?v=forest45';
+import {sprite,tints} from './wildrose-sprite.js?v=forest45';
 
 const {sin,cos,PI,min,max}=Math;
 const {smoothstep:s,lerp}=T.MathUtils;

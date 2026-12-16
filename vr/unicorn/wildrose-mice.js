@@ -1,7 +1,7 @@
 // Nib measures the flour, Tansy watches for the first crumb.
 // Each pair of hands closes around a roll with its own timing.
 import {V,C,TAU} from '../cretaceous/field.js';
-import {rig} from './little-friends.js?v=honey43';
+import {rig} from './little-friends.js?v=forest45';
 import {envelope,eye,iris} from './wildrose-eyes.js?v=fawn44';
 
 const {PI,sin,cos,abs,max,exp}=Math;

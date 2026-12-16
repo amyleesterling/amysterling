@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {texture} from '../cretaceous/field.js';
-import {Bed,plots} from './hollow-botany.js?v=honey43';
-import {canopyLight,trail} from './ranges.js?v=petals36';
-import {V,C,sin,cos,hypot,abs,PI,TAU,min,max,s,lerp,seed,height,pathGap,trees,crags,obstacles,rink,cove} from './frost-plan.js?v=petals36';
-import {crystal,iceMaterial,snow,frozen,deep,blue,teal} from './frost-ice.js?v=honey43';
+import {woodland} from './living-forest.js?v=forest45';
+import {Bed,plots} from './hollow-botany.js?v=forest45';
+import {canopyLight,trail} from './ranges.js?v=forest45';
+import {V,C,sin,cos,hypot,abs,PI,TAU,min,max,s,lerp,seed,height,pathGap,trees,crags,obstacles,rink,cove} from './frost-plan.js?v=forest45';
+import {crystal,iceMaterial,snow,frozen,deep,blue,teal} from './frost-ice.js?v=forest45';
 
 function powder(parent,{grass,low},state){
   const n=low?176:236;
@@ -60,55 +60,6 @@ function powder(parent,{grass,low},state){
   const m=new T.Mesh(field,material);m.name='Rime and powder';m.receiveShadow=true;parent.add(m);
 }
 
-// Snow-covered needle sprays for the far ridges. The solid strip at the
-// bottom of the atlas is used by the trunk, avoiding a separate draw.
-function sprays(){
-  const r=seed(381176);
-  return texture(256,384,c=>{
-    c.fillStyle='#997166';c.fillRect(0,358,256,26);
-    c.lineCap='round';
-    function draw(x,y,a,b,w,col){
-      c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.lineWidth=w;c.strokeStyle=col;c.stroke();
-    }
-    draw(128,343,128,19,15,'#50706a');
-    for(let j=0;j<42;j++){
-      const t=j/42,y=337-t*301;
-      for(const k of [-1,1]){
-        const span=k*(1-.71*t)*r(61,112),depth=r(37,74);
-        const x=128+span,h=y-depth;
-        draw(128,y,x,h,9,'#2a6661');
-        for(let m=0;m<13;m++){
-          const u=m/13,a=128+span*u,b=y-depth*u;
-          draw(a,b,a+k*r(3,19),b-r(6,25),r(3,7),r()<.47?'#79a6a6':'#447570');
-        }
-        draw(128,y-2,x-.24*span,h+6,r(9,16),'#b3c6dd');
-        draw(128,y-7,x-.27*span,h+3,r(7,13),r()<.5?'#fffeff':'#e5f4ff');
-      }
-    }
-  });
-}
-function distantPine(low){
-  const b=new Bed(),r=seed(34791),milk=C(0xffffff);
-  b.sheet(6,3,(u,v)=>{
-    const a=u*TAU,d=.023*(1-.87*v);
-    return [V(d*cos(a),.981*v,d*sin(a)),milk,0,.41,.023];
-  },true);
-  const levels=low?6:8;
-  for(let j=0;j<levels;j++){
-    const layer=j/levels,h=.263+.787*layer,w=.256-.183*layer;
-    const arms=low?6:8;
-    for(let i=0;i<arms;i++){
-      const a=TAU*i/arms+j*1.52,d=r(.699,1.11)*w;
-      b.sheet(2,3,(u,v)=>{
-        const l=d*v,span=d*(u-.5)*.899;
-        const y=h+.073-(.073+.534*d)*v+.043*v**4-.46*abs(span);
-        const p=V(l*cos(a)-span*sin(a),y,l*sin(a)+span*cos(a));
-        return [p,milk.clone().multiplyScalar(.78+.213*v),0,u,.09+.90*v];
-      });
-    }
-  }
-  return b.geometry();
-}
 function needles(){
   const b=new Bed(),r=seed(813);
   for(let j=0;j<7;j++){
@@ -145,11 +96,8 @@ export function forest(parent,art,state){
   const {props,low}=art,r=seed(9782281);
   const batch=plots(parent);
   const positions=trees.map(([x,z,h])=>[x,height(x,z)-.18,z,h,r(-PI,PI),0xf3fbff]);
-  const pine=props.fir,near=low?13:21;
-  batch.add('Frost firs',pine.geometry,pine.material,positions,near);
+  woodland(batch,props.fir,positions,state.clock,low,{snow:true});
   const leaves=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.791});
-  const firMat=new T.MeshStandardMaterial({map:sprays(),side:T.DoubleSide,vertexColors:true,alphaTest:.41,roughness:.79});
-  batch.add('Pine ridges',distantPine(low),firMat,positions,low?48:68,near);
   const poses=crags.map(([x,z,w])=>[x,height(x,z)-.23,z,[w,w*r(.76,1.61),w],r(0,TAU)]);
   batch.add('Rime pinnacles',cliff(),iceMaterial(art,state),poses,low?49:77);
   const berries=[];

@@ -2,20 +2,20 @@
 // terrain sampler for walking, headset landings, the map and visiting friends.
 export async function prepareRegion(place,loader,textures){
  switch(place){
-  case 'meadow':return (await import('./cloudberry.js?v=honey43')).prepareMeadow(loader,textures);
-  case 'court':return (await import('./court.js?v=honey43')).court;
-  case 'frost':return (await import('./frost.js?v=honey43')).frost;
-  case 'grove':return (await import('./wildrose.js?v=fawn44')).prepareFalls(loader,textures);
-  case 'hollow':return (await import('./hollow.js?v=honey43')).hollow;
+  case 'meadow':return (await import('./cloudberry.js?v=forest45')).prepareMeadow(loader,textures);
+  case 'court':return (await import('./court.js?v=forest45')).court;
+  case 'frost':return (await import('./frost.js?v=forest45')).frost;
+  case 'grove':return (await import('./wildrose.js?v=forest45')).prepareFalls(loader,textures);
+  case 'hollow':return (await import('./hollow.js?v=forest45')).hollow;
   case 'sky':{
     const [scene,bark]=await Promise.all([
-      import('./skyways.js?v=honey43'),
+      import('./skyways.js?v=forest45'),
       import('./sakura.js?v=petals36').then(m=>m.cherryBark(textures)).catch(()=>null)
     ]);
     return (world,ctx)=>scene.skyways(world,{...ctx,bark});
   }
-  case 'grotto':return (await import('./constellations.js?v=honey43')).constellations;
-  case 'lagoon':return (await import('./lagoon.js?v=honey43')).lagoon;
+  case 'grotto':return (await import('./constellations.js?v=forest45')).constellations;
+  case 'lagoon':return (await import('./lagoon.js?v=forest45')).lagoon;
   case 'shore':{
     const [scene,cliff,grass,normal,bark,botanical]=await Promise.all([
       import('./coast.js?v=vista25'),loader.loadAsync('../nursery/assets/coastal_cliff_02.glb'),

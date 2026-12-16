@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {songbirds} from './frost-songbirds.js?v=honey43';
+import {songbirds} from './frost-songbirds.js?v=forest45';
 import {Inlay} from './ornaments.js?v=opal5';
-import {V,C,sin,cos,PI,TAU,atan2,min,lerp,seed} from './frost-plan.js?v=petals36';
+import {V,C,sin,cos,PI,TAU,atan2,min,lerp,seed} from './frost-plan.js?v=forest45';
 
 const cherry=0xc22f57,wine=0x8f2746,wood=0x7a4b40,evergreen=0x16756c,plum=0x562d76;
 const snow=0xe8f6ff,powder=0xaad5ef,coal=0x241c31,gold=0xffc66b;

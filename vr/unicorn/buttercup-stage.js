@@ -2,7 +2,7 @@
 // and a pair of hollow acorns are just the right size for Dot.
 import * as T from 'three';
 import {V,C,TAU,sin,cos,s,PI} from './hollow-plan.js?v=honey43';
-import {Bed} from './hollow-botany.js?v=honey43';
+import {Bed} from './hollow-botany.js?v=forest45';
 
 const wood=C(0x784423),earth=C(0x622230),rose=C(0xe64584),raspberry=C(0xbd2255),pink=C(0xff97bf);
 const sun=C(0xf5a926),amber=C(0xd06b12),honey=C(0xffd270),milk=C(0xfff3bf),vanilla=C(0xfffaf1);

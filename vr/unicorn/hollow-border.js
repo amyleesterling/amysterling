@@ -1,6 +1,6 @@
 // Beyond the giant daisies, plant swathes of small flowers that are
 // just the right size for a bee. Keep hoof paths clear between drifts.
-import {Bed,softPetals} from './hollow-botany.js?v=honey43';
+import {Bed,softPetals} from './hollow-botany.js?v=forest45';
 import {V,C,TAU,PI,sin,cos,abs,hypot,sequence,ground,pathGap,trees,sites} from './hollow-plan.js?v=honey43';
 
 const emerald=C(0x174334),frond=C(0x579a43),lime=C(0xb2cb55),olive=C(0x789839);
