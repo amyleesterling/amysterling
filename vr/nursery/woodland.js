@@ -50,7 +50,7 @@ function shoots(g,x,y,z,h){
    for(let j=0;j<7;j++)g.blade(node,j*.898+n,.19*h*(1.3-n*.14),h*.12,.02,.009,'#2c612f','#b9ce66',2);
  }
 }
-export function woodland(scene,floor,bank,tile,time){
+export function woodland(scene,floor,bank,tile,time,focusZ){
  const scatter=understory(time,floor,bank),cover=sward(time);
  const loader=new GLTFLoader(),zones=[];
  const bark=tile('../cretaceous/assets/bark_brown_02.jpg');bark.repeat.set(1.5,5);
@@ -82,6 +82,8 @@ export function woodland(scene,floor,bank,tile,time){
  const ferns=plant('../cretaceous/assets/fern').then(ms=>ms.map(m=>{breeze(m.material,time);return m}));
  // Repeat the riverbank in short sections so distant plants can leave the draw list.
  for(let stop=-1;stop<=route.length;stop++){
+   // A fixed pullout never needs trees beyond the walking and fog ranges.
+   if(focusZ!=null&&abs(stopZ(stop)-focusZ)>80)continue;
    const i=route[stop]??stop;
    if(i===18)continue; // Open water between the reeds and bluffs
    const n=stop>8?stop-1:stop;

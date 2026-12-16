@@ -60,12 +60,14 @@ function dust(scene){
  };
 }
 
-export async function create({load}){
+// The family page can play just the two creek crossings. Keep the same
+// choreography, camera and spatial audio without loading the rest of the zoo.
+export async function create({load,rexOnly=false}){
  const scene=new T.Scene(),time={value:0},bodies=[],voices=[];
  const sources={};
  // Limit simultaneous texture decoding. The full scene never needs the
  // original 4k skins of animals crossing in the far distance.
- const tasks=names.concat(['quetzal','rock_moss_set_01']);
+ const tasks=rexOnly?['amber','cobalt','pepper','cinnamon','rock_moss_set_01']:names.concat(['quetzal','rock_moss_set_01']);
  let next=0;
  const worker=async()=>{
    while(next<tasks.length){
@@ -116,16 +118,16 @@ export async function create({load}){
    bodies.push(a);
    return a;
  }
- const giants=[
+ const giants=rexOnly?[]:[
    animal('patago',10,[[0,-66,-23,1.19],[14.6,-56.7,-21.9,1.58]],.26),
    animal('argentino',10,[[0,-32,-45,1.35],[30,-20,-42.4,1.47]],.251),
    animal('dread',10,[[0,16,-57,left],[39,-3,-57,left-.23]],.236)
  ];
  // The large flyer follows a descending arc. A shallow bank redirects
  // its momentum, followed by a shallow power stroke and climb to the ridge.
- const wing=pterosaur(scene,sources.quetzal);
- wing.actor.name='quetzal';
- const wingShadow=wing.shade;
+ const wing=rexOnly?null:pterosaur(scene,sources.quetzal);
+ if(wing)wing.actor.name='quetzal';
+ const wingShadow=wing?.shade;
  function swoop(t){
    const u=t-16.95;
    wing.actor.visible=abs(u)<14.25;
@@ -147,7 +149,7 @@ export async function create({load}){
  const runners=[];
  // Start on the far side of the western rise. Every row keeps its own
  // starting and resting marks, including after the last runner has left.
- for(let j=0;j<(economical?8:12);j++){
+ for(let j=0;j<(rexOnly?0:economical?8:12);j++){
    const lane=j%4,row=Math.floor(j/4);
    const mid=21.86+row*1.27+lane*.49+.12*cos(j*2.19);
    const large=lane%2===0;
@@ -167,12 +169,12 @@ export async function create({load}){
  ];
  const pass=(start,end,z,mid,speed)=>across(start,end,
    x=>z+(-4.08-z)*smooth(x,16.81,Math.min(27.5,start))+.17*sin(.16*x),mid,speed);
- const parade=[
+ const parade=rexOnly?[]:[
    animal('frill',3.79,pass(23.2,-48,-11.41,42.04,3.17),.415),
    animal('anky',2.61,pass(34.71,-36.3,-11.19,48.38,3.02),.423),
    animal('stego',4.23,pass(46.51,-24.1,-11.26,55.27,2.82),.371)
  ];
- const gather=circle(animal,voices);
+ const gather=rexOnly?null:circle(animal,voices);
  const camera=V();
  let prior=-1;
  function tick(t,dt,{aspect,renderer,car,xr,reduced},idle=0){
@@ -206,12 +208,12 @@ export async function create({load}){
      if(j===1)cue(voices,a.bones.Skull,'patago',t-49.18,.88,.8);
      if(j===2)cue(voices,a.bones.Skull,'dread',t-38.16,.93,.8);
    }
-   swoop(t);
+   if(wing)swoop(t);
    for(const [j,a] of runners.entries()){
      a.visit(t,change,.168+.079*sin(2*t+j),.072*sin(j+3*t));
    }
    // Short contact calls weave between the light footfalls.
-   for(const [n,at,rate] of [[0,20.91,.81],[1,21.68,1.17],[4,22.54,1.04],[6,23.14,.79],[3,23.43,1.14],[7,24.62,1]]){
+   if(!rexOnly)for(const [n,at,rate] of [[0,20.91,.81],[1,21.68,1.17],[4,22.54,1.04],[6,23.14,.79],[3,23.43,1.14],[7,24.62,1]]){
      const a=runners[n];
      const cry=cue(voices,a.bones.Skull,n%2?'flock':'trill',t-at,rate,.86);
      a.tilt('Skull',-.139*sin(PI*cry));
@@ -237,8 +239,8 @@ export async function create({load}){
      a.visit(t,change,.094*sin(1.5*t+j)-.15*lift,.165*sin(1.31*t+j),.035*cos(.9*t+j));
      cue(voices,a.bones.Skull,['frill','rumble','stego'][j],t-at,1,.44);
    }
-   gather(t,change,idle);
-   if(t>=65.42&&prior<65.42&&change<.5)voices.push({sound:'farewell',pos:scene.getObjectByName('stegokid').position.clone()});
+   gather?.(t,change,idle);
+   if(gather&&t>=65.42&&prior<65.42&&change<.5)voices.push({sound:'farewell',pos:scene.getObjectByName('stegokid').position.clone()});
    drift(t);
    prior=t;
    const [when,id,title,hint]=frameAt(t);
@@ -260,6 +262,11 @@ export async function create({load}){
    return {id,title,hint,voices,position:camera,pitch,yaw,fov,drive:1.81*road*(1-road),fin:smooth(t,66.72,68.98)};
  }
  await ready(scene);
+ if(rexOnly){
+   const start=chapters.indexOf('amber');
+   return {scene,tick,chapters:chapters.slice(start,start+2),cues:days.slice(start,start+2).map(d=>d[0]),
+     duration:days[start+2][0],dispose:()=>disposeScene(scene)};
+ }
  return {scene,tick,chapters,duration:69.3,cues:days.map(d=>d[0]),dispose:()=>disposeScene(scene)};
 }
 const clamp=v=>Math.max(0,Math.min(1,v));

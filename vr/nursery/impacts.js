@@ -73,6 +73,11 @@ export function impacts(ctx){
    return buffer;
  }
  const sounds={
+   // Two brittle snaps and the lighter pieces falling onto the nest.
+   shell:make(.34,[
+     [0,.063,.21,928,.84,7400],[.024,.088,.15,537,.75,5100],
+     [.077,.11,.091,1184,.86,6800],[.158,.17,.062,481,.93,3050]
+   ]),
    // Two foot pads settle into loose soil a fraction of a beat apart.
    step:make(.32,[
      [0,.25,.159,78,.21,330],[.004,.143,.16,118,.81,980],
