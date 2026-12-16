@@ -20,7 +20,7 @@ for(const aspect of [9/20,1,16/9]){
       const side=hypot(x-a,z-c)-h*(kind==='cherry'?.72:.23);
       if(max(above,side)<clearance){clearance=max(above,side);treeAt=t}
     }
-    for(const [a,c,r,height] of [[0,-162,10.5,17.6],[0,-238,6.55,12.4],[-86,-249,3,5],[0,-51,3.4,6.4]]){
+    for(const [a,c,r,height] of [[0,-162,10.5,17.6],[0,-238,6.55,12.4],[-86,-249,3,5],[0,-51,3.4,6.4],[103,-173,3.54,3.2]]){
       nearest=min(nearest,max(y-height,hypot(x-a,z-c)-r));
     }
     if(abs(x+87)<2&&abs(z+165)<21)assert(y>2.7);

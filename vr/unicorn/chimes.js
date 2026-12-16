@@ -1,4 +1,4 @@
-import {narrator} from './narrator.js?v=swan13';
+import {narrator} from './narrator.js?v=peacock15';
 import {score} from './procession-music.js?v=wings10';
 // One listener, a softly filtered water loop, and short-lived positional voices.
 export function chimes() {
@@ -38,6 +38,26 @@ export function chimes() {
      o.onended=()=>{o.disconnect();g.disconnect();if(i===notes.length-1)p.disconnect()};
    });
  }
+ // Two high notes from the chicks, a longer whistle, then the family answers.
+ function chirp(pos,call){
+   if(!ctx||!enabled)return;
+   const notes=[
+     [[0,2130,.108],[.11,2560,.106]],
+     [[0,792,.305],[.063,1197,.21]],
+     [[0,935,.19],[.106,1737,.123],[.207,2310,.094]]
+   ][call];
+   for(const [delay,f,length] of notes){
+     const t=ctx.currentTime+delay,p=source(pos),o=ctx.createOscillator(),g=ctx.createGain();
+     o.frequency.setValueAtTime(f*.8,t);
+     o.frequency.exponentialRampToValueAtTime(f*1.44,t+.44*length);
+     o.frequency.exponentialRampToValueAtTime(f*.97,t+length);
+     g.gain.setValueAtTime(.0001,t);
+     g.gain.linearRampToValueAtTime(f>1500?.058:.081,t+length*.21);
+     g.gain.exponentialRampToValueAtTime(.0001,t+length);
+     o.connect(g).connect(p);o.start(t);o.stop(t+length+.005);
+     o.onended=()=>{o.disconnect();g.disconnect();p.disconnect()};
+   }
+ }
  function quack(pos){
    if(!ctx||!enabled)return;
    for(const delay of [.32,.54]){
@@ -67,7 +87,7 @@ export function chimes() {
  function journey(phase,age,cart){
    if(enabled&&cart)music?.update(phase,age,cart);else music?.mute();
  }
- return {unlock,sing,quack,listen,toggle,journey,
+ return {unlock,sing,chirp,quack,listen,toggle,journey,
    get enabled(){return enabled},get reading(){return aloud},
    read(){aloud=!aloud;if(aloud&&!enabled)toggle();else unlock();speak();return aloud},
    caption(text){caption=text;speak()},

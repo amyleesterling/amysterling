@@ -1,12 +1,12 @@
-import {lines} from './dialogue.js?v=swan13';
-import {sites} from './estate-plan.js?v=opal5';
-import {gardenMap} from './estate-map.js?v=opal5';
+import {lines} from './dialogue.js?v=peacock15';
+import {sites,promenade} from './estate-plan.js?v=peacock15';
+import {gardenMap} from './estate-map.js?v=peacock15';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pearl7';
 import {routesFor,outing} from './outings.js?v=canter14';
-import {prepareRegion,safeFloor} from './realms.js?v=canter14';
-import {journeyStart,shortcuts} from './processional.js?v=swan13';
-import {tours,routeFor,nextStop,album} from './tours.js?v=pearl7';
+import {prepareRegion,safeFloor} from './realms.js?v=peacock15';
+import {journeyStart,shortcuts} from './processional.js?v=peacock15';
+import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=canter14';
 import {sightings} from './trails.js?v=canter14';
 import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=cloud13c';
@@ -19,7 +19,7 @@ import {raspberry} from './raspberry.js?v=swan13';
 import {offerVR} from '../enter.js';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=swan13";
+import {chimes} from "./chimes.js?v=peacock15";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
@@ -360,7 +360,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=canter14');
+   const {journey}=await import('./journey.js?v=peacock15');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -570,9 +570,9 @@ function storyMap(){
    while(rows.length<4)rows.push([.18,['']]);
  }else if(tab==='Garden'){
    rows[0]=[.2,['Garden map',null,'heading',41],['Fountain',()=>visitStory('garden')]];
-   const stops=sites.map(({title},i)=>[title,()=>visitStory('garden',i),story?.location?.where===i?'gold':'',34]);
+   const stops=promenade.map(i=>[sites[i].title,()=>visitStory('garden',i),story?.location?.where===i?'gold':'',34]);
    stops.shift();
-   while(stops.length)rows.push([.18,...stops.splice(0,3)]);
+   while(stops.length)rows.push([.18,...stops.splice(0,stops.length===4?4:3)]);
  }else{
    const route=(label,key)=>[label,()=>visitStory(key)];
    rows.push([.18,route('Invitation','welcome'),route('Carriage','coach')],

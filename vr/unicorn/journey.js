@@ -5,15 +5,15 @@ import {raspberry} from './raspberry.js?v=swan13';
 import {stride} from './gait.js?v=swan13';
 import {spell} from './magic.js?v=pearl7';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=garden4';
-import {procession} from './carriage.js?v=swan13';
-import {lines} from './dialogue.js?v=swan13';
+import {procession} from './carriage.js?v=peacock15';
+import {lines} from './dialogue.js?v=peacock15';
 import {sightlines} from './sightlines.js';
-import {sites,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=opal5';
-import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=wings10';
-import {swallowtail} from './swallowtail.js?v=wings10';
-import {orchard} from './gardens.js?v=wings10';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=wings10';
-import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=swan13';
+import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=peacock15';
+import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=peacock15';
+import {swallowtail} from './swallowtail.js?v=peacock15';
+import {orchard} from './gardens.js?v=peacock15';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=peacock15';
+import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=peacock15';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 
@@ -78,7 +78,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   let crew,castle,crewLoad,castleLoad,request=0,pending='',failure='',lastLine='',free=false;
   const cameraPos=V(),visitor=V(),spot=V(),rayHit=V(),lastEye=V();
   const fog=new T.Fog(0xffe5ee,520,980),day=new T.Color(0xffe5ee),evening=new T.Color(0x957ab1);
-  let where=0,moment=null,flight=null,butterfly;
+  let where=0,moment=null,flight=null,butterfly,frameFamily=false;
   let yaw=0,pitch=0,lens=1,shot,cart=coachAt('welcome',0),trailSign=-1;
   function wantCrew(){
     if(!crewLoad)crewLoad=Promise.all([
@@ -134,7 +134,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     return {phase,title:site?.title||section.title,site:garden?where:null,
       text:failure?'The path didn’t load. We can try again.':waiting?(pending==='entrance'?'Calling Dawn and Dusk…':'Finding the castle…'):line,
       primary:failure?'Try again':waiting?'':site?site.action:garden&&trailSign>=0?'Take this trail':instant?'Arrive instantly':returning?'Enter the hall':section.action||'',
-      extra:pending?'':instant?'Play flight':flying&&!xr()?(outside?'Inside view':'Outside view'):board?'Pet Maribel':hall?'Ring the bells':site?(where===sites.length-1?'To the fountain':'Next stop →'):wandering?'To the fountain':garden?'Make a wish':'',
+      extra:pending?'':instant?'Play flight':flying&&!xr()?(outside?'Inside view':'Outside view'):board?'Pet Maribel':hall?'Ring the bells':site?(nextSite(where)===0?'To the fountain':'Next stop →'):wandering?'To the fountain':garden?'Make a wish':'',
       skip:waiting?'':garden?'Garden map':moving?(flying?'Skip flight':'Skip ahead'):!atPalace(phase)?'Go to castle':'',
       pause:moving&&!waiting,paused,free};
   }
@@ -147,7 +147,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
       flight=null;paused=false;butterfly.root.visible=false;
       progress(0);
     }
-    keys.clear();free=false;yaw=pitch=0;lens=1;trailSign=-1;where=0;moment=null;
+    keys.clear();free=false;frameFamily=false;yaw=pitch=0;lens=1;trailSign=-1;where=0;moment=null;
   }
   function start(key,keepPosition=false){
     pending=failure='';
@@ -241,7 +241,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
       if(phase==='seated'&&reduced&&!xr()){go('flight');return}
       if(phase==='flight'){outside=!outside;reset();announce()}
       if(phase==='coach')host.greet(t,true);
-      if(phase==='garden'&&where!==0){jumpTo((where+1)%sites.length);return}
+      if(phase==='garden'&&where!==0){jumpTo(where<0?0:nextSite(where));return}
       if(phase==='garden'||phase==='castle'){chord();wish=t;announce()}
     }
     if(which==='reset'){
@@ -254,11 +254,23 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(where<1||moment&&moment.age<.47)return;
     moment={site:where,started:t,age:0,note:0};
     if(where===3)sound.sing(visitor,782,[1,1.25,1.5,1.25],.077);
-    else if(where!==5&&where!==7)chord();
+    else if(where!==5&&where!==7&&where!==10)chord();
   }
+  const birdCalls=[.52,1.61,6.4];
   function gardenMusic(){
     if(!moment)return;
     moment.age=t-moment.started;
+    if(moment.site===10){
+      // Ignore past calls after a jump between viewpoints.
+      while(moment.note<birdCalls.length&&moment.age>=birdCalls[moment.note]){
+        const n=moment.note++;
+        if(moment.age-birdCalls[n]<.35){
+          const perch=n?V(102.5,1.3,-173):V(104.7,.36,-171.5);
+          sound.chirp?.(perch.add(dockOrigin),n);
+        }
+      }
+      return;
+    }
     if(moment.site!==5&&moment.site!==7)return;
     const bells=moment.site===5,notes=bells?scale:waltz;
     if(moment.note<notes.length&&moment.age>=moment.note*(bells?.26:.31)){
@@ -274,7 +286,8 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     const [x,z]=sites[index].entry;
     if(!moveTo(x,z-routeLength))return false;
     yaw=index===3?-1.014:0;
-    pitch=[0,.076,.104,-.422,.062,.012,.051,.092,-.081,.133][index];
+    pitch=[0,.076,.104,-.422,.062,.012,.051,.092,-.081,.133,-.088][index];
+    frameFamily=index===10;
     return true;
   }
   // At a stable stop, walking or teleporting through an open threshold
@@ -425,7 +438,15 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
       eye.position.copy(shot.pos);eye.lookAt(shot.aim);
       eye.rotation.reorder('YXZ');eye.rotation.y+=yaw;eye.rotation.x+=pitch;
     }
-    const fov=free?64:shot.fov;
+    let fov=free?64:shot.fov;
+    if(free&&frameFamily){
+      // On narrow displays frame the hen as well as the open train. As
+      // the visitor sets off again, ease back to their walking lens.
+      const [x,z]=sites[10].entry,d=Math.hypot(spot.x-x,spot.z+routeLength-z);
+      const zoom=clamp(eye.aspect*1.19,.51,1.72);
+      fov+=(360/Math.PI*Math.atan(Math.tan(32*Math.PI/180)/zoom)-fov)*(1-s(d,.12,3.5));
+      if(d>=3.5)frameFamily=false;
+    }
     if(abs(eye.fov-fov)>.001||eye.zoom!==lens){eye.fov=fov;eye.zoom=lens;eye.updateProjectionMatrix()}
     eye.updateWorldMatrix(true,false);
     visitor.copy(eye.position);

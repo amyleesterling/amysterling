@@ -16,7 +16,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      const T=await import('three'),{GLTFLoader}=await import('../cretaceous/assets/GLTFLoader.js');
      const {journey}=await import('./journey.js');
      const {dockOrigin,seatedEye,coachAt}=await import('./processional.js');
-     const {sites}=await import('./estate-plan.js');
+     const {sites,nextSite}=await import('./estate-plan.js');
      const {arches}=await import('./palace.js');
      const {chimes}=await import('./chimes.js'),{narrator}=await import('./narrator.js');
      const {lines,recording}=await import('./dialogue.js');
@@ -117,6 +117,8 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        test(page.primary===site.action,site.title+' primary action');
        await action('primary','garden');
        frame(.73);
+       await action('extra','garden');frame();
+       test(page.site===nextSite(index),'next stop after '+site.title);
      }
      test(story.ground(cast(-86,1.6,-226,-86,0,-234.2).ray),'missed maze entry');
      test(!story.ground(cast(-86,1.6,-226,-86,0,-238.5).ray),'jumped a maze wall');

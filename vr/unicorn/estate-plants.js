@@ -1,6 +1,7 @@
 import * as T from 'three';
+import {sprayBed,sprayTexture} from './garden-sprays.js?v=peacock15';
 import {V,TAU,Garden,texture,group,batch} from '../cretaceous/field.js';
-import {gardenRandom,gardenHeight,waterline,sites,atSite,paths,pathDistance,inEstate} from './estate-plan.js?v=opal5';
+import {gardenRandom,gardenHeight,waterline,sites,atSite,paths,pathDistance,inEstate} from './estate-plan.js?v=peacock15';
 
 const {cos,sin,PI,abs,sqrt,hypot,floor,pow,min,max}=Math;
 const sets=[
@@ -102,22 +103,6 @@ function flowerMaterial(time){
   };
   return mat;
 }
-function cloudBed(type){
-  const g=new Garden(),r=gardenRandom(1312+type);
-  for(let i=0;i<6;i++){
-    const a=2.4*i,d=.34*r(),h=r(.35,.72);
-    const root=V(.5*d*sin(a),0,.5*d*cos(a)),top=V(d*sin(a),h,d*cos(a));
-    g.blade(root,a,.32,h,.056,.18,0x184124,0x719342,2);
-    g.blade(root,a+1.54,.31,h*.85,.082,.153,0x184124,0x469550,2);
-    const tint=sets[type][i%3];
-    g.grid(6,1,(u,v)=>{
-      const b=u*TAU,l=.135*v;
-      return [top.clone().add(V(l*sin(b),.084*v,l*cos(b))),new T.Color(tint).multiplyScalar(.65+.56*v)];
-    });
-  }
-  return g.build(new T.Group());
-}
-
 // Distant flower beds and their near, individually modelled counterparts use
 // one transformation. Repack only the instances needed for this view.
 export function population(parent,models,poses,radii,low,pad,material){
@@ -126,7 +111,8 @@ export function population(parent,models,poses,radii,low,pad,material){
     const n=poses.filter(p=>p[5]===type).length;
     const batches=radii.map((_,level)=>{
       const model=models(type,level);
-      const o=new T.InstancedMesh(model.geometry,material||model.material,n);
+      const mat=Array.isArray(material)?material[level]:material;
+      const o=new T.InstancedMesh(model.geometry,mat||model.material,n);
       o.instanceMatrix.setUsage(T.DynamicDrawUsage);
       o.visible=false;o.frustumCulled=false;o.count=0;o.receiveShadow=true;parent.add(o);return o;
     });
@@ -180,7 +166,10 @@ export function population(parent,models,poses,radii,low,pad,material){
 
 export function bouquets(parent,poses,low=false){
   const wind={value:0},mat=flowerMaterial(wind);
-  const draw=population(parent,(type,level)=>level===2?cloudBed(type):bed(type,level),poses,[4.85,13.8,49],low,1,mat);
+  const sprays=flowerMaterial(wind);
+  sprays.map=sprayTexture();sprays.alphaTest=.28;sprays.alphaToCoverage=true;
+  const model=(type,level)=>level===2?sprayBed(type,sets[type]):bed(type,level);
+  const draw=population(parent,model,poses,[4.85,13.8,49],low,1,[mat,mat,sprays]);
   return (t,eye,camera)=>{wind.value=t;draw(t,eye,camera)};
 }
 export function meadowBeds(root,low,layout){
@@ -189,6 +178,10 @@ export function meadowBeds(root,low,layout){
     if(!inEstate(x,z,1.4)||waterline(x,z)<1.003||hypot(x,z+51)<14.7)return;
     const place=atSite(x,z);
     if(place===6&&abs(x+86)<17.8&&abs(z+249)<17.8||place===4&&hypot(x,z+162)<10.66||place===7&&hypot(x,z+238)<6.8||place===9&&hypot(x,z+341)<9.23)return;
+    if(place===10){
+      if(hypot(x-103,z+173)<4.7)return;
+      h*=.73;k=4;
+    }
     if(place===5)k=4;
     if(place===6)k=1;
     if(place===2)k=3;

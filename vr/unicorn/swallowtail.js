@@ -2,7 +2,7 @@
 // membranes use the same markings on both sides, with a delayed hind stroke.
 import * as T from 'three';
 import {V,C,TAU,Garden,add,group,texture} from '../cretaceous/field.js';
-import {gardenFlight,wingspan} from './butterfly-route.js?v=wings10';
+import {gardenFlight,wingspan} from './butterfly-route.js?v=peacock15';
 const {PI,cos,sin,min,max}=Math;
 const {smoothstep:s}=T.MathUtils;
 
@@ -139,9 +139,14 @@ export function swallowtail(parent){
     const stroke=.147*sin(t*2.63)+.068*cos(t*3.78)+.293*sin(t*.78)-.223;
     const rise=min(1,s(t,0,.7),s(wingspan-t,0,1.7));
     const start=s(t,1.9,4.2);
+    // Flit to the edge of the clearing while the peacock opens his train.
+    const pause=s(t,95.4,98.1)*(1-s(t,102.7,105));
     const side=(start*(.59*sin(t*1.23)+.128*sin(t*4.6)+.21*sin(t*.65))-.65*(1-start))*wide;
+    const left=-1.71*min(1,aspect*.84);
+    const perch=.515+1.417*(1-s(aspect,.69,1.07));
     return point.set(f.x,f.y,f.z).addScaledVector(forward,3.91+.67*sin(t*.826))
-      .addScaledVector(up,stroke*rise+(1-rise)*1.95).addScaledVector(right,side);
+      .addScaledVector(up,(stroke+perch*pause)*rise+(1-rise)*1.95)
+      .addScaledVector(right,side*(1-.75*pause)+left*pause);
   }
   return {root,update(t,frame){
     const {aspect,pitch,yaw}=frame;

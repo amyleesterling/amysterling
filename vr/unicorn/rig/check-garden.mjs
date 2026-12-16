@@ -1,6 +1,6 @@
 // Measure accessible land in square metres and verify that each destination
 // is reachable on foot from the castle. Use the runtime collision function.
-import {palaceFloor,sites,arches,walkGarden,lakes,plantings,atSite,bridgeAt} from '../estate-plan.js';
+import {palaceFloor,sites,promenade,nextSite,arches,walkGarden,lakes,plantings,atSite,bridgeAt} from '../estate-plan.js';
 import assert from 'node:assert/strict';
 
 const unit=.25,cols=328/unit,rows=323/unit;
@@ -33,6 +33,9 @@ console.log({original,connected,all,multiple:+(connected/original).toFixed(2),
              sites:sites.length,trees:plantings.length});
 assert(connected>=100*original);
 assert(connected/all>.997,'isolated ground');
+assert.deepEqual([...promenade].sort((a,b)=>a-b),sites.map((_,i)=>i));
+for(const [n,i] of promenade.entries())assert.equal(nextSite(i),promenade[(n+1)%sites.length]);
+assert.equal(walkGarden(103,-173),null,'peacock family');
 for(const [i,{entry:[x,z],title}] of sites.entries()){
   assert.equal(map[index(x,z)],2,title+' is unreachable');
   assert.equal(atSite(x,z),i);

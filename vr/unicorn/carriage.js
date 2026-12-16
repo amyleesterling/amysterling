@@ -2,7 +2,7 @@ import * as T from 'three';
 import {V,TAU,shadow,group} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl,teal,lake} from './ornaments.js?v=opal5';
 import {flightFeathers} from './pegasus.js?v=swan13';
-import {carriage} from './opal-coach.js?v=team6';
+import {carriage} from './opal-coach.js?v=peacock15';
 import {stride} from './gait.js?v=swan13';
 
 const {PI,cos,sin,abs}=Math;

@@ -7,8 +7,8 @@ import {cotton} from './cotton-hills.js?v=canter14';
 import {swans} from './swan-lake.js?v=swan13';
 import {cherryBark} from './sakura.js?v=garden4';
 import {prairie} from './cloudberry-plan.js?v=canter14';
-import {uplands} from './uplands.js?v=swan13';
-import {orchard} from './orchard.js?v=swan13';
+import {uplands} from './uplands.js?v=peacock15';
+import {orchard} from './orchard.js?v=peacock15';
 
 export async function prepareMeadow(loader,textures){
  const bark=await cherryBark(textures);

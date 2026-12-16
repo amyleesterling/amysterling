@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,Garden,C,TAU} from '../cretaceous/field.js';
 import {coastalRandom,sand,coastFloor,distance,palms,greenery} from './coast-plan.js?v=pearl7';
-import {population,bouquets} from './estate-plants.js?v=wings10';
+import {population,bouquets} from './estate-plants.js?v=peacock15';
 const {sin,cos,PI,hypot,abs,floor,pow}=Math;
 
 const bendOf=type=>.16+type*.208;

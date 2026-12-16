@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,C,TAU,Garden,group,shadow,batch} from '../cretaceous/field.js';
-import {population} from './estate-plants.js?v=wings10';
+import {population} from './estate-plants.js?v=peacock15';
 import {coastalRandom,coastFloor,pools,sand,surf} from './coast-plan.js?v=pearl7';
 import {Inlay,champagne,pearl} from './ornaments.js?v=opal5';
 

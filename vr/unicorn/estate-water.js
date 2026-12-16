@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,TAU,Garden,batch,group,add,halo} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl,bloom,teal,rose,repeat} from './ornaments.js?v=opal5';
-import {lakes,gardenRandom} from './estate-plan.js?v=opal5';
+import {lakes,gardenRandom} from './estate-plan.js?v=peacock15';
 
 const {sin,cos,PI,abs,hypot}=Math;
 const {smoothstep:s}=T.MathUtils;

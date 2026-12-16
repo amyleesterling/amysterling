@@ -1,12 +1,14 @@
 import * as T from 'three';
 import {V,add,group,texture,TAU} from '../cretaceous/field.js';
 import {estate,sites,paths,plantings,hedgerows,gardenRandom,pillars,
-  gardenSurface,waterline,inEstate} from './estate-plan.js?v=opal5';
+  gardenSurface,waterline,inEstate} from './estate-plan.js?v=peacock15';
 import {blossomTrees} from './sakura.js?v=garden4';
-import {groves,meadowBeds} from './estate-plants.js?v=wings10';
-import {waterGardens} from './estate-water.js?v=opal5';
-import {parterres,coverMap} from './parterres.js?v=wings10';
-import {landmarks} from './estate-features.js?v=wings10';
+import {groves,meadowBeds} from './estate-plants.js?v=peacock15';
+import {waterGardens} from './estate-water.js?v=peacock15';
+import {parterres,coverMap} from './parterres.js?v=peacock15';
+import {peacockBorder} from './peacock-border.js?v=peacock15';
+import {peafowl} from './garden-peafowl.js?v=peacock15';
+import {landmarks} from './estate-features.js?v=peacock15';
 
 const {hypot,sin,cos,abs,PI,max}=Math;
 const {smoothstep:s}=T.MathUtils;
@@ -179,8 +181,9 @@ export function estateGardens(parent,assets,low){
   const cypresses=groves(root,plantings.filter(p=>p[5]==='cypress'),low);
   const water=waterGardens(root,assets,low);
   const stops=landmarks(root,assets,low);
+  const birds=peafowl(root,low,10),border=peacockBorder(root,low);
   const local=V();
-  return {root,targets:[...stops.targets,...water.targets],update(t,eye,camera,moment){
+  return {root,targets:[...stops.targets,...water.targets,...birds.targets],update(t,eye,camera,moment){
     root.visible=eye.z < -24;
     if(!root.visible)return;
     local.copy(eye);terrain(eye);cliffs(eye);
@@ -189,5 +192,7 @@ export function estateGardens(parent,assets,low){
     beds.draw(t,local,camera);
     water.update(t,local,moment);
     stops.update(t,local,moment,camera);
+    birds.update(t,local,moment);
+    border(t,local,camera);
   }};
 }

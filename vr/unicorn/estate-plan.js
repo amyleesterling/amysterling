@@ -8,16 +8,26 @@ export const sites=[
   {id:'cherries',title:'Cherry Orchard',x:59,z:-95,reach:21,entry:[59,-84],action:'Shake the blossoms'},
   {id:'lilies',title:'Water Lily Lake',x:-87,z:-165,reach:33,entry:[-85.85,-149.5],action:'Call the koi'},
   {id:'glass',title:'Butterfly House',x:0,z:-162,reach:22,entry:[0,-152.97],action:'Wake the butterflies'},
-  {id:'bells',title:'Bluebell Wood',x:87,z:-165,reach:20,entry:[87,-154],action:'Play the bells'},
+  {id:'bells',title:'Bluebell Wood',x:87,z:-165,reach:20,entry:[87,-154],action:'Play the bells',pin:[75,-154]},
   {id:'maze',title:'Lavender Maze',x:-86,z:-249,reach:25,entry:[-86,-226],action:'Show a way through'},
   {id:'music',title:'The Music Lawn',x:0,z:-238,reach:20,entry:[0,-224],action:'Play the waltz'},
   {id:'stars',title:'Starlight Pool',x:86,z:-249,reach:31,entry:[86,-242.5],action:'Float a lantern'},
-  {id:'clouds',title:'Cloud Lookout',x:0,z:-341,reach:20,entry:[0,-331.38],action:'Make a rainbow'}
+  {id:'clouds',title:'Cloud Lookout',x:0,z:-341,reach:20,entry:[0,-331.38],action:'Make a rainbow'},
+  {id:'peacock',title:'Peacock Glade',x:103,z:-173,reach:8.4,entry:[103.5,-165.37],action:'Fan the feathers',pin:[128,-183]}
 ];
+// Keep saved stop IDs intact. In walking order the little side path
+// to the birds follows Bluebell Wood.
+export const promenade=[0,1,2,3,4,5,10,6,7,8,9];
+export function nextSite(i){return promenade[(promenade.indexOf(i)+1)%promenade.length]}
 export const lakes=[[-87,-165,27.5,19.2],[86,-249,24,17.4]];
 export const inEstate=(x,z,pad=0)=>((x-estate.x)/(estate.rx-pad))**2+((z-estate.z)/(estate.rz-pad))**2<1;
 export function atSite(x,z){
-  return sites.findIndex(a=>(x-a.x)**2+(z-a.z)**2<a.reach*a.reach);
+  let best=Infinity,where=-1;
+  for(let i=0;i<sites.length;i++){
+    const a=sites[i],d=(x-a.x)**2+(z-a.z)**2;
+    if(d<best&&d<a.reach*a.reach){where=i;best=d}
+  }
+  return where;
 }
 function ease(x,a,b){
   const u=min(1,max(0,(x-a)/(b-a)));return u*u*(3-2*u);
@@ -65,7 +75,8 @@ const lines=[
  [[-39,-101],[-26,-126],[-41,-156]],
  [[39,-101],[26,-126],[39,-166]],
  [[-116,-190],[-108,-218],[-86,-229]],
- [[0,-278],[-21,-271],[-43,-265]],[[0,-278],[21,-271],[43,-265]]
+ [[0,-278],[-21,-271],[-43,-265]],[[0,-278],[21,-271],[43,-265]],
+ [[91,-164],[97,-164],[102,-166],[103,-168]]
 ];
 function curve(points){
   const path=[points[0]];
@@ -134,10 +145,12 @@ for(const side of [-1,1]){
   for(let j=0;j<8;j++)plant(side*6.4,-74-9*j,rng(5.8,8.3),j%2?'cherry':'cypress',j%3);
   for(let j=0;j<6;j++)plant(side*(6.5+.34*j),-276-10*j,rng(6.7,8.2),'cherry',j%3);
 }
-// Individual drifts leave the flower lawns and the main avenues open.
+// Retain the avenues around the main lawns. Peacock Glade is a clearing
+// in Bluebell Wood, so the wood itself sets the tree line there.
+const lawns=sites.filter(a=>a.id!=='peacock');
 for(let j=0;j<1920;j++){
   const x=rng(-163,163),z=rng(-350,-55);
-  if(!inEstate(x,z,1)||atSite(x,z)>=0||waterline(x,z)<1.38||pathDistance(x,z)<4.2||nearby(x,z,3.27))continue;
+  if(!inEstate(x,z,1)||lawns.some(a=>(x-a.x)**2+(z-a.z)**2<a.reach*a.reach)||waterline(x,z)<1.38||pathDistance(x,z)<4.2||nearby(x,z,3.27))continue;
   if(sin(x*.08+cos(z*.26))+cos(z*.114)+rng(-.72,.72)<.06&&inEstate(x,z,14))continue;
   const tree=rng()>.62?'cypress':'cherry';
   plant(x,z,rng(4.1,9.55),tree,Math.floor(rng(0,3)));
@@ -184,6 +197,7 @@ export function walkGarden(x,z){
   if(abs(z+249)<18&&abs(x+86)<18){
     for(const [a,b,w,d] of hedgerows)if(abs(x-a)<w*.5+.31&&abs(z-b)<d*.5+.31)return null;
   }
+  if(hypot(x-103,z+173)<3.54)return null;
   if(hypot(x+86,z+249)<1.32||hypot(x,z+238)<3.21)return null;
   if(abs(z+341)<9.14&&abs(hypot(x,z+341)-8.65)<.47&&z+341<abs(x)+.24)return null;
   return bridge?.082:gardenHeight(x,z);

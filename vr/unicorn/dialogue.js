@@ -1,7 +1,7 @@
 // Captions are the source of truth for the optional recorded reading.
 // The short IDs are also the names of the individual, on-demand audio files.
 import {narrated} from './landmarks.js?v=swan13';
-import {tours} from './tours.js?v=pearl7';
+import {tours} from './tours.js?v=peacock15';
 
 export const lines={
   ...narrated,
@@ -32,6 +32,7 @@ export const lines={
   'visit-lilies':'Come out on the bridge. The koi know my whistle.',
   'visit-glass':'The butterflies are asleep. Shall we wake them?',
   'visit-bells':'Seven flowers, seven notes. Listen!',
+  'visit-peacock':'Look closely. Two little chicks are following their mum!',
   'visit-maze':'Follow the lights to the heart of the maze.',
   'visit-music':'I taught the harps to dance. Want to see?',
   'visit-stars':'Make a wish, then send a lantern to the stars.',
@@ -42,6 +43,7 @@ export const lines={
   'wing-maze':'Can you see the way through the maze from here?',
   'wing-clouds':'Out past the last tree, the clouds begin.',
   'wing-stars':'Look for a little boat of light on the water.',
+  'wing-peacock':'There’s our peacock. Shall we count the eyes on his feathers?',
   'wing-bells':'The bluebells ring when she brushes their petals.',
   'wing-cherries':'A whole orchard of candy floss! Oh, they’re flowers.',
   'wing-glass':'There’s her house. She lives under the glass.',

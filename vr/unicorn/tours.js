@@ -7,7 +7,7 @@ export const tours=[
     {place:'hollow',friend:'honeybee',kind:'eat',action:'Offer a peach',hint:'Honeybee’s bees have led us to her favorite fruit.',after:'Listen for the hum in Honeybee’s braid.'}
   ]},
   {id:'snow',name:'Snowbell trail',gift:'Snowflake',color:'#aee8ff',stops:[
-    {place:'court',friend:'sprinkles',kind:'pet',action:'Pet Sprinkles',hint:'Keep your eyes on the little duck in my crown.',after:'That duck loves to dance. Shall we visit the snow?'},
+    {place:'court',friend:'sprinkles',kind:'pet',action:'Pet Sprinkles',hint:'Look at the little duck on Princess Sprinkles’ crown!',after:'That duck loves to dance. Shall we visit the snow?'},
     {place:'frost',friend:'solstice',kind:'meet',action:'Bring Pip close',hint:'Pip would love a nuzzle from his mum, Solstice.',after:'A warm hello beneath the northern lights.'},
     {place:'grove',friend:'briar',kind:'meet',action:'Family nuzzle',hint:'Bring the little foal back to Briar for a nuzzle.',after:'Briar and Thistledown are together again.'}
   ]},

@@ -1,4 +1,4 @@
-import {sites,lakes,paths,plantings,hedgerows,gardenRandom,estate} from './estate-plan.js?v=opal5';
+import {sites,promenade,lakes,paths,plantings,hedgerows,gardenRandom,estate} from './estate-plan.js?v=peacock15';
 
 // A painter's view of the terrain, north up. One map unit is one metre.
 // Buttons are real DOM controls so the drawing has a keyboard equivalent.
@@ -61,6 +61,14 @@ function paint(){
     }else oval(x,z-h*.42,h*.26,h*.67,wash(x-.42,z-h*.78,h*.64,'#7eca6c','#15655b'));
   }
   c.restore();
+  // Offset the two neighbours far enough for small touch screens.
+  for(const site of sites)if(site.pin){
+    c.beginPath();c.moveTo(site.x,site.z);c.lineTo(...site.pin);
+    c.lineWidth=3;c.strokeStyle='#ffefd3';c.stroke();
+    c.lineWidth=1.5;c.strokeStyle='#573955';c.stroke();
+    oval(site.x,site.z,3,3,'#643762');
+    oval(site.x,site.z,2,2,'#ffedb7');
+  }
   const x=139,z=-336;
   c.translate(x,z);
   for(let i=0;i<8;i++){
@@ -75,13 +83,15 @@ export function gardenMap(plan,links,visit){
   let pin;
   function init(){
     plan.append(paint());
-    for(const [i,site] of sites.entries()){
+    for(const [order,i] of promenade.entries()){
+      const site=sites[i];
       for(const el of [plan,links]){
         const b=document.createElement('button'),n=document.createElement('span');
-        n.textContent=String(i+1);b.append(n);b.dataset.site=site.id;
+        n.textContent=String(order+1);b.append(n);b.dataset.site=site.id;
         b.setAttribute('aria-label',site.title);b.title=site.title;
         if(el===plan){
-          b.style.left=left(site.x);b.style.top=upper(site.z);
+          const [x,z]=site.pin||[site.x,site.z];
+          b.style.left=left(x);b.style.top=upper(z);
         }else b.append(site.title);
         b.onclick=()=>visit(i);
         el.append(b);
