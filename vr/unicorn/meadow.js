@@ -1,12 +1,12 @@
 import {withRetry} from './asset-retry.js?v=duet23';
-import {lines} from './dialogue.js?v=charm40';
+import {lines} from './dialogue.js?v=tart41';
 import {sites,promenade} from './estate-plan.js?v=vista25';
 import {gardenMap} from './estate-map.js?v=vista25';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pipkin39';
 import {routesFor,outing} from './outings.js?v=silhouette28';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=charm40';
-import {journeyStart,shortcuts} from './processional.js?v=charm40';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=tart41';
+import {journeyStart,shortcuts} from './processional.js?v=tart41';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=petals36';
 import {sightings} from './trails.js?v=photo24';
@@ -24,9 +24,9 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=charm40";
+import {chimes} from "./chimes.js?v=tart41";
 import {sign,loadCharms} from './sign.js?v=pipkin39';
-import {playDates} from './play-dates.js?v=charm40';
+import {playDates} from './play-dates.js?v=tart41';
 import {playMusic} from './play-music.js?v=charm40';
 import {prismControls} from './prism-controls.js?v=prism37';
 import {storyRibbon} from './story-ribbon.js?v=petals36';
@@ -49,6 +49,10 @@ const eye=new T.PerspectiveCamera(55,1,.035,400),observer=new T.Group();
 scene.add(observer);observer.add(eye);
 const {clamp,damp}=T.MathUtils;
 let portrait=null,focus=-30,notice=0,yaw=0,pitch=.07,paint=false,drag,t=0,night=0,dark=false;
+let framedSite=null;
+function siteLens(site){
+ return eye.aspect<.68&&site.portraitLens?site.portraitLens:site.lens??(eye.aspect<.82?.77:.79);
+}
 function resize(){
  if(r.xr.isPresenting)return;
  // Retain the detail in eyes, blossoms and narrow carriage trim on HiDPI
@@ -57,7 +61,10 @@ function resize(){
  const density=Math.sqrt(budget/Math.max(1,innerWidth*innerHeight));
  r.setPixelRatio(Math.min(devicePixelRatio,low?2.3:2.5,Math.max(1,density)));
  r.setSize(innerWidth,innerHeight);
- eye.aspect=innerWidth/innerHeight;eye.fov=eye.aspect<.82?64:45;eye.updateProjectionMatrix();
+ const auto=framedSite&&lens===siteLens(framedSite);
+ eye.aspect=innerWidth/innerHeight;eye.fov=eye.aspect<.82?64:45;
+ if(auto)lens=siteLens(framedSite);
+ eye.updateProjectionMatrix();
 }
 resize();addEventListener('resize',resize);
 
@@ -199,6 +206,7 @@ function homeXR(){
  observer.position.set(x,1.45,z+5);
 }
 function center(keepPosition=false){
+ framedSite=null;
  if(story){story.command('reset');return}
  showLandmark(null);guest=null;
  if(tour){
@@ -448,7 +456,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=charm40');
+   const {journey}=await import('./journey.js?v=tart41');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,onToy:gardenAction,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -645,7 +653,7 @@ function jumpToLandmark(site){
    go(V(x,y,z));
    if(!xr()){
      yaw=bearing;pitch=site.pitch??(place==='lagoon'?-.14:.019);
-     lens=eye.aspect<.68&&site.portraitLens?site.portraitLens:site.lens??(eye.aspect<.82?.77:.79);
+     framedSite=site;lens=siteLens(site);
    }
  }else homeXR();
  if(stopLine(place,site))showLandmark(site);
@@ -839,6 +847,7 @@ $('#ride').onclick=()=>{
 const surface=(x,z)=>region?safeFloor(region,x,z):null;
 function go(p){
  if(story)return;
+ framedSite=null;
  if(wide(place)&&inGate(p)){visit(otherSide(place));return}
  if(tour)center();
  if(xr()){
@@ -1196,13 +1205,22 @@ canvas.addEventListener('webglcontextrestored',()=>{
 });
 let visible=true;
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting}).observe(canvas);
+let toyZoom=1;
 function camera(dt,jump){
  const f=current(),p=f.pivot.position;
  const close=t-focus<3.76&&jump<.02&&!reduced;
  zoom=damp(zoom,close?1:0,4,dt);
  const show=jump>.035||zoom>.15||ride||walk||lens>1.2;
  if($('section').hidden!==show)$('section').hidden=show;
- if(eye.zoom!==lens){eye.zoom=lens;eye.updateProjectionMatrix()}
+ // The bakery opens on the whole village before we focus on the counter.
+ // Leave the lens entirely to a walking guest or a tracked headset.
+ const focusToy=games.active&&walk&&framedSite===attraction&&attraction?.playZoom&&
+   Math.hypot(spot.x-attraction.entry[0],spot.z-attraction.entry[1])<.15;
+ const magnify=focusToy?attraction.playZoom[eye.aspect<.78?1:0]:1;
+ toyZoom=walk&&!reduced?damp(toyZoom,magnify,6,dt):magnify;
+ if(Math.abs(toyZoom-magnify)<.00023)toyZoom=magnify;
+ const viewLens=lens*toyZoom;
+ if(eye.zoom!==viewLens){eye.zoom=viewLens;eye.updateProjectionMatrix()}
  if(walk){explore(dt);return}
  if(ride){
    const a=f.yaw-yaw+(tour?.08:.51);

@@ -121,6 +121,7 @@ function blooms(plan,low,formal){
    const y=plan.floor(x,z);
    if(y===null||plan.near(x,z,.82)||plan.distance(x,z)<1.74||hypot(x,z+5)<4.65)return;
    const a=r(0,TAU);
+   if(plan.clipFlowers)h*=plan.clipFlowers(x,z);
    if(flowers)buds.push([x,y-.044,z,h,a,k]);
    tufts.push([x,y-.051,z,h*r(.51,.96),a,0]);
  }

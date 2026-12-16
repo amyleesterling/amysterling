@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {V,TAU} from '../cretaceous/field.js';
 import {rig,C} from './little-friends.js?v=charm40';
-import {face} from './kin-faces.js?v=charm40';
+import {nutkin} from './woodland-kin.js?v=tart41';
+import {face} from './kin-faces.js?v=tart41';
 
 const {PI,sin,cos,min,max,abs,exp}=Math;
 const {smoothstep:s,clamp}=T.MathUtils;
@@ -142,6 +143,7 @@ function paw(kin,chest,k,p,low){
  };
 }
 export function pocketPal(parent,kind='bunny',low=false){
+ if(kind==='chipmunk')return nutkin(parent,kind,low,down());
  const p=colours(species[kind]);
  const kin=rig(p.name,down());
  const chest=kin.joint('Breast',kin.trunk,0,.412,-.012);

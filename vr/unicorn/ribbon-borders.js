@@ -2,7 +2,7 @@
 // through the middle are kept clear for the unicorns and their riders.
 import {V,C,sin,cos,PI,TAU,isles,radius,footpath,lawn,pasture,islandAt,sequence,trees,hypot} from './ribbon-layout.js?v=silk8';
 import {Bed,softPetals} from './hollow-botany.js?v=charm40';
-import {garlands,flowerVisibility} from './rosettes.js?v=glass26';
+import {garlands,flowerVisibility} from './rosettes.js?v=tart41';
 
 const grape=C(0x145651),fern=C(0x60ae39),tips=C(0xe4f783);
 const amber=C(0xf78414),pollen=C(0xffde72),milk=C(0xfff8eb);

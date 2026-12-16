@@ -2,7 +2,7 @@ import * as T from 'three';
 import {V,C,sin,cos,PI,TAU,max,min,hypot,abs,isles,radius,islandGap,lawn,footpath,pasture,islesFloor,islandAt,trees,sequence} from './ribbon-layout.js?v=silk8';
 import {blossomTrees} from './sakura.js?v=petals36';
 import {plots,magnolias} from './hollow-botany.js?v=charm40';
-import {borders} from './ribbon-borders.js?v=charm40';
+import {borders} from './ribbon-borders.js?v=tart41';
 import {Fabric} from './ribbon-earth.js?v=charm40';
 
 const petals=[0xffe58c,0xff95bf,0xffeee5,0xc3b3ff,0xffb078];

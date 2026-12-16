@@ -1,8 +1,10 @@
 import * as T from 'three';
+import {jamGarden,glazes} from './jam-garden.js?v=tart41';
+import {kitchen} from './jam-kitchen.js?v=tart41';
 import {V,C,group,TAU,halo,shadow} from '../cretaceous/field.js';
 import {Inlay,bloom,gold,champagne,pearl} from './ornaments.js?v=opal5';
 import {s,lerp} from './upland-plan.js?v=swan13';
-import {houses,bakery,height,fence} from './cloudberry-plan.js?v=photo24';
+import {houses,bakery,height,fence} from './cloudberry-plan.js?v=tart41';
 import {gingham,tiedBow} from './weavers.js?v=swan13';
 const {cos,sin,PI,hypot,abs,max,sqrt}=Math;
 const trim=0xffedcb,wood=0x814037,caramel=0xb9603a,blue=0x234e71;
@@ -163,9 +165,9 @@ function cottage(root,model,index,low){
      }
    }
  }
- b.finish(hut);
+ glazes(b.finish(hut));
  const cap=new Inlay(low);
- roof(cap,fruit,low);cap.finish(hut);
+ roof(cap,fruit,low);glazes(cap.finish(hut));
  return hut;
 }
 const flavours=[0xc70c3e,0x6c2da6,0xff9111,0xae154f,0x8e2c95];
@@ -205,7 +207,7 @@ function stand(root,low){
  b.bead('wood',0xfff4c8,0,.957,0,1.473,.034,.838,null,36);
  shadow(base,0,.021,0,3.442,2.214,.5);
  const actor=Array.from({length:5},(_,j)=>{
-   const x=(j-2)*.475,y=1.036,z=j%2===0?.321:-.123;
+   const x=(j-2)*.475,y=1.036,z=.572-abs(j-2)*.053;
    b.bead('nacre',pearl,x,.998,z,.255,.05,.255,null,24);
    b.ring('gilt',gold,x,1.016,z,.236,.008,[1.571,0,0]);
    const cake=tart(base,j,low);
@@ -214,13 +216,13 @@ function stand(root,low){
  });
  for(const sign of [-1,1]){
    const x=sign*1.331;
-   b.turn('wood',wood,x,.91,-.218,[[.066,0],[.076,.183],[.05,.214],[.048,.728],[.078,.776],[.051,.82],[0,.83]]);
-   b.bead('gilt',champagne,x,1.773,-.218,.077);
+   b.turn('wood',wood,x,.91,-.218,[[.066,0],[.076,.183],[.05,.214],[.048,1.039],[.078,1.087],[.051,1.134],[0,1.16]]);
+   b.bead('gilt',champagne,x,2.081,-.218,.077);
  }
- const y=2.298;
- b.strand('wood',caramel,.047,[V(-1.337,1.715,-.218),V(-.894,1.994,-.281),V(0,y,-.3),V(.894,1.994,-.281),V(1.337,1.715,-.218)],24);
+ const y=2.797;
+ b.strand('wood',caramel,.047,[V(-1.337,2.061,-.218),V(-.894,2.462,-.281),V(0,y,-.3),V(.894,2.462,-.281),V(1.337,2.061,-.218)],24);
  for(let k=-6;k<=6;k++){
-   const x=k*.188,h=2.282-.371*x*x-.013*abs(x);
+   const x=k*.188,h=2.783-.447*x*x-.013*abs(x);
    if(k!==0&&abs(k)<3)continue;
    b.bead('silk',0x308437,x,h,-.294,.152,.054,.031,[0,0,-k*.15],9);
    bloom(b,x,h-.035,-.229,.134,k%2===0?0xff3861:0xffcf57,PI/2);
@@ -282,14 +284,21 @@ export function jamJar(parent,low){
    if(t-struck>3.12)struck=t;
    return {at:base.position.clone().add(V(0,1.872,0)),hz:659.25,notes:[1,.75,1,.75,1,1.25]};
  }
- return {play,touch(ray,t){
+ const cook=kitchen(base,actor,low,play),garden=jamGarden(root,base,low);
+ return {play,gamePlay:cook.gamePlay,touch(ray,t){
+   if(pastries.visible&&root.visible){
+     const game=cook.touch(ray,t);
+     if(game)return game;
+   }
    if(pastries.visible&&root.visible&&ray.intersectObject(base,true)[0]?.distance<12)return play(t);
- },tick(t,eye){
+ },tick(t,eye,camera){
    const d=hypot(eye.x+56,eye.z-25);
    root.visible=d<(low?61:81);if(!root.visible)return;
+   garden(eye,camera);
    posts.visible=d<(low?39:55);
    for(const hut of huts)hut.visible=hut.position.distanceTo(eye)<(low?36:55);
    pastries.visible=d<(low?21:35);
+   if(pastries.visible)cook.tick(t,eye);
    const age=t-struck;
    const v=1-s(age,.61,3.266);
    bell.rotation.z=sin(13*age)*.74*v;

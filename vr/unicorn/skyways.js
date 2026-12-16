@@ -4,7 +4,7 @@ import {atelier,dock} from './ribbon-balloon.js?v=charm40';
 import {regatta} from './ribbon-rings.js?v=charm40';
 import {soapCloud,shell} from './ribbon-spa.js?v=charm40';
 import * as T from 'three';
-import {ribbon} from './ribbon.js?v=charm40';
+import {ribbon} from './ribbon.js?v=tart41';
 import {islesFloor,islesClear,islesSites,islesFlight,trees,bridges,deck,V} from './ribbon-layout.js?v=silk8';
 const {sin,cos,atan2,PI,min,max}=Math,{smoothstep:s,clamp,lerp}=T.MathUtils;
 const wrap=a=>atan2(sin(a),cos(a));

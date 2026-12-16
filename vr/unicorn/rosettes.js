@@ -97,7 +97,7 @@ export function flowerVisibility(root){
     const buckets=[near,far].map(mesh=>({mesh,last:[],n:0,changed:false}));
     beds.push({plants,buckets});
   });
-  return (frustum,eye,lens)=>{
+  return (frustum,eye,lens,reach=Infinity)=>{
     // Hysteresis keeps a flower in its current group during small head
     // movements. A zoom lens brings the individual petals back.
     const apparent=lens*lens;
@@ -106,6 +106,7 @@ export function flowerVisibility(root){
       for(const flower of plants){
         const {sphere}=flower;
         if(frustum&&!frustum.intersectsSphere(sphere))continue;
+        if(eye&&reach!==Infinity&&sphere.center.distanceToSquared(eye)>reach*reach)continue;
         const limit=flower.fine?.017:.021;
         flower.fine=!eye||sphere.center.distanceToSquared(eye)*limit*limit<apparent*sphere.radius*sphere.radius;
         const b=buckets[flower.fine?0:1],i=b.n++;

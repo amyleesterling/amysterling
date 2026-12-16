@@ -11,6 +11,7 @@ export function playDates({garden=false,time,onAction,caption,changed,voiceButto
  function enter(stop,next,prose){
    site=stop;baseline=prose;
    if(next&&next===game&&open){caption(heard);return}
+   if(open)game?.focus?.(false,time());
    game=next;
    open=false;heard='';answer='';until=0;
    normal.hidden=false;row.hidden=true;
@@ -31,6 +32,7 @@ export function playDates({garden=false,time,onAction,caption,changed,voiceButto
  }
  function launch(action){
    if(!game)return;
+   if(!open)game.focus?.(true,time());
    open=true;normal.hidden=true;row.hidden=false;
    panel.classList.add('at-play');
    title(game.title);
@@ -39,7 +41,7 @@ export function playDates({garden=false,time,onAction,caption,changed,voiceButto
  }
  function close(){
    if(!open)return;
-   open=false;enter(site,game,baseline);caption(baseline);changed();
+   game?.focus?.(false,time());open=false;enter(site,game,baseline);caption(baseline);changed();
  }
  function press(i){
    if(!open||!game.choices[i])return;

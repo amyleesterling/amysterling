@@ -1,10 +1,11 @@
 // The ribbons are tucked into the fleece at the throat. Each leg can
 // fold at the knee and the hock without turning the hoof inside out.
+import {knitting} from './cotton-loom.js?v=tart41';
 import {V,C,group,shadow,TAU} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl} from './ornaments.js?v=opal5';
 import {Creature,between} from './menagerie.js?v=swan13';
 import {rng,s,lerp} from './upland-plan.js?v=swan13';
-import {height} from './cloudberry-plan.js?v=photo24';
+import {height} from './cloudberry-plan.js?v=tart41';
 const {sin,cos,sqrt,hypot,PI,max,min}=Math;
 const colors=[0xf45088,0x209fd3,0xffad27];
 export function lamb(index,low){
@@ -104,17 +105,18 @@ function wicket(root,low){
    b.strand('wood',0xcc9867,.06,[V(x,.52,0),V(x+k*.59,.57,-1.6),V(x+k*1.21,.5,-3.19)],9);
    for(let i=1;i<=2;i++)b.rod('wood',0x9b5638,V(x+k*.596*i,-.12,-1.593*i),V(x+k*.596*i,.809,-1.593*i),.09,.072);
  }
+ b.finish(root);
  const rope=u=>V((u-.5)*7.72,.714-.129*sin(PI*u),.01*cos(TAU*u));
  b.strand('silk',pearl,.019,rope,32);
  for(let j=0;j<25;j++){
    const p=rope((j+.5)/25);
    b.cloth('silk',colors[j%3],(u,v)=>V(p.x+(u-.5)*.274*v,p.y-.247*(1-v),p.z+.032*sin(4*u)*v+.03*sin(j)*(1-v)),5,3);
  }
- b.finish(root);
+ return b.finish(root);
 }
 export function cotton(root,low){
  const base=group(root,53,height(53,25),25);base.rotation.y=Math.atan2(-7,-3);
- wicket(base,low);
+ const string=wicket(base,low);
  const sheep=Array.from({length:3},(_,i)=>{
    const {model,pose}=lamb(i,low),holder=group(base,2.19*(i-1));
    holder.scale.setScalar([.956,1.124,.934][i]);
@@ -144,12 +146,14 @@ export function cotton(root,low){
    sheep.forEach((e,k)=>{if(i===-1||k===i)e.skip(t+(i<0?k*.66:0))});
    return {at:base.position.clone().add(V(0,1.32,0)),hz:349.23,notes:i<0?[1,1.26,1.5,1,1.26,1.5,2]:[1,1.5,2]};
  }
- return {play,touch(ray,t){
+ const loom=knitting(base,sheep,low,string,play);
+ return {play,gamePlay:loom.gamePlay,touch(ray,t){
    if(!base.visible)return;
    const h=ray.intersectObjects(meshes,false)[0];
-   if(h?.distance<15)return play(t,meshes.indexOf(h.object));
+   const index=h?.distance<15?meshes.indexOf(h.object):-1;
+   return loom.touch(ray,t,index)||(index>=0?play(t,index):null);
  },tick(t,eye){
    base.visible=hypot(eye.x-53,eye.z-25)<(low?38:58);
-   if(base.visible)for(const e of sheep)e.move(t);
+   if(base.visible){for(const e of sheep)e.move(t);loom.tick(t)}
  }};
 }

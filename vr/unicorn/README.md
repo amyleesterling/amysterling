@@ -119,6 +119,9 @@ A small pink heart on a local map marks a place to play. Tap the gold game butto
 
 | Realm | Look for | Try this |
 | --- | --- | --- |
+| Cloudberry Meadow | [Jam Jar Village](https://amysterling.org/vr/unicorn/?place=meadow&spot=village) | Bake a tart with Crumpet. Pick a crust, spread the jam and place each berry by hand. Offer him a taste. |
+| Cloudberry Meadow | [Swan Lake](https://amysterling.org/vr/unicorn/?place=meadow&spot=swans) | Toss peas beside a lily or pick a spot on the water. Feed all five cygnets and watch their parents. |
+| Cloudberry Meadow | [Cotton Hills](https://amysterling.org/vr/unicorn/?place=meadow&spot=sheep) | Tap the wool to knit a scarf. Change any square and choose a pattern. The lambs remember what they wore on this device. |
 | Aurora Fjord | [Lantern Wood](https://amysterling.org/vr/unicorn/?place=frost&spot=birches) | Watch the little ears. Find Pipkin three times to give the foxes ear rubs or throw a star. |
 | Aurora Fjord | [Lantern Seal Cove](https://amysterling.org/vr/unicorn/?place=frost&spot=seals) | Match each seal’s supper to the picture in its bubble. Feed all three for a ball game. |
 | Aurora Fjord | [Snowball Keep](https://amysterling.org/vr/unicorn/?place=frost&spot=fort) | Send snowballs at the bells to bring three birds to the snowman. Ask Robin for a solo. |

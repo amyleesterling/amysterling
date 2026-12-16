@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {V,C,Garden,group,add,TAU} from '../cretaceous/field.js';
+import {swanPicnic} from './swan-picnic.js?v=tart41';
 import {rng,s,lerp} from './upland-plan.js?v=swan13';
 import {Creature,tether} from './menagerie.js?v=swan13';
 const {sin,cos,abs,PI,max,hypot}=Math;
@@ -98,7 +99,7 @@ function fleet(parent,clock,chick,i,low){
      color:0xdaf6fb,transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide}));
    o.rotation.x=-PI/2;circles.push(o);
  }
- function pose(t,age,near){
+ function pose(t,age,near,picnic){
    const side=i%2?1:-1,a=t*.24+i*2.4,k=chick?i-2:0;
    const f=s(age,.72,4.99)*(1-s(age,12,17.5));
    const bob=sin(2.36*t+i*3.85),p=s(age,4.6,7.46)*(1-s(age,10,12));
@@ -125,6 +126,7 @@ function fleet(parent,clock,chick,i,low){
      root.position.x+=kiss*(2+side*.007-tip.x);
    }
    wings.forEach((b,j)=>b.rotation.z=(j?1:-1)*(.078+.12*fan*(1+sin(17*t+i))+.038*sin(2*t+i)));
+   picnic.approach(t,i,root,neck,head,wings);
    wake.position.copy(root.position);wake.position.y=water+.014;
    wake.rotation.y=yaw;
    for(let j=0;j<3;j++){
@@ -169,12 +171,17 @@ export function swans(parent,low){
  function play(t){
    start=t;return {at:V(2,1,48),hz:523.25,notes:[1,1.25,1.5,1.25,1.5,2]};
  }
- return {play,touch(ray,t){
-   if(root.visible&&ray.intersectObjects(birds,false)[0]?.distance<16)return play(t);
+ const picnic=swanPicnic(root,low,water,play);
+ return {play,gamePlay:picnic.gamePlay,touch(ray,t){
+   if(!root.visible)return;
+   const feed=picnic.touch(ray,t);
+   if(feed)return feed;
+   if(ray.intersectObjects(birds,false)[0]?.distance<16)return play(t);
  },tick(t,eye){
    const d=hypot(eye.x-2,eye.z-53);
    root.visible=d<(low?49:63);if(!root.visible)return;
    clock.value=t;
-   for(const f of actors)f.pose(t,t-start,d<34);
+   picnic.tick(t,eye);
+   for(const f of actors)f.pose(t,t-start,d<34,picnic);
  }};
 }

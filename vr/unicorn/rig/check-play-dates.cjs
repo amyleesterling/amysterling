@@ -3,6 +3,11 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
 const visits={
+ meadow:[
+  ['village','Bake a tart',[[1,.77],[1,.87],[1,.77],[0,.41],[1,.44],[0,.39],[1,.42],[2,2.82],[1,.4],[0,1.082]],'Crumpet takes'],
+  ['swans','Lily picnic',[[2,4.45],[1,4.47],[2,4.5],[0,4.44],[1,3.54],[1,.691]],'wave'],
+  ['sheep','Knit a scarf',[[2,.38],[1,.44],[0,.32],[2,.57],[2,.43],[1,.52],[0,.49],[0,3.13]],'cozy']
+ ],
  sky:[
   ['springs','Puff’s bath',[[0,1.05],[1,2.62],[2,1.88],[2,.57]],'crown'],
   ['carousel','Balloon maker',[[2,.62],[0,.74],[1,.84],[0,1.36]],'Up and away'],

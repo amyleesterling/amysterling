@@ -69,15 +69,21 @@ function socket(kin,head,side,palette,lens,low){
    liner.tube(t=>flat((2*t-1)*side,k,.0014),t=>.0008+.0043*sin(PI*t),k===1?plum:C(0x885952),honey,6,n);
  }
  const lid=joint('Lid '+side,at,0,0,-.049);
+ const lower=joint('Lower lid '+side,at,0,0,-.049);
+ shape(lower).sheet(n,7,(u,v)=>{
+   const q=flat(2*u-1,-.97-1.77*v,.0053);
+   q.z+=.049;
+   return [q,palette.cream.clone().lerp(coat,s(v,0,.54))];
+ },false);
  const brow=shape(lid);
  brow.sheet(n,8,(u,v)=>{
-   const q=flat(2*u-1,1+2.19*v,.0061);q.z+=.049;
+   const q=flat(2*u-1,.959+1.74*v,.0061);q.z+=.049;
    return [q,C(0xe7ac99).lerp(coat,s(v,0,.31))];
  },false,true);
  brow.tube(t=>{
-   const q=flat(side*(t*2-1),.98,.0064);q.z+=.049;return q;
+   const q=flat(side*(t*2-1),.966+.116*sin(PI*t),.0091);q.z+=.049;return q;
  },t=>.0016+.0068*sin(t*PI)**.54,plum,C(0x5c2d46),7,n);
- return {lid,axis:at};
+ return {lid,lower,axis:at};
 }
 const bell=(x,w)=>exp(-(x*x)/(w*w));
 export function face(kin,head,palette,low){
@@ -134,9 +140,10 @@ export function face(kin,head,palette,low){
    }
    // A few soft guard hairs break up the cheeks in profile.
    for(let j=0;j<(low?4:9);j++){
-     const p=point(sign*(1.36+.108*sin(j*13)), -.421+j*(low?.094:.046));
-     skin.tube(t=>p.clone().add(V(sign*(.021+.008*sin(j*2.653))*t,t*(-.026+.018*t),t*.009)),
-        t=>.013*(1-t)+.0002,coat,cream,6,5);
+     const p=point(sign*(1.507+.13*sin(j*13)), -.418+j*(low?.094:.046));
+     const shade=mark?mark(abs(p.x),p.y,p.z,1.54,0,coat.clone()):coat;
+     skin.tube(t=>p.clone().add(V(sign*(.019+.009*sin(j*2.653))*t,t*(-.031+.019*t),-t*.026)),
+        t=>.0062*(1-t)+.0002,shade,cream,5,4);
    }
  }
  for(let j=-3;j<=3;j++){
@@ -145,7 +152,10 @@ export function face(kin,head,palette,low){
      t=>.028*(1-t**1.8)+.0004,coat,cream,9,11);
  }
  return (closed,smile)=>{
-   for(const {lid} of sockets)lid.rotation.x=closed*1.875;
+   for(const {lid,lower,axis} of sockets){
+     lid.rotation.x=1.037*closed;lower.rotation.x=-.927*closed;
+     axis.position.z=.302-.043*closed;
+   }
    jaw.rotation.x=.284*smile;
  };
 }

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,group,add,shadow,halo} from '../cretaceous/field.js';
 import {Inlay,pearl,gold,champagne,teal} from './ornaments.js?v=opal5';
-import {easel,height} from './cloudberry-plan.js?v=photo24';
+import {easel,height} from './cloudberry-plan.js?v=tart41';
 import {lerp,s} from './upland-plan.js?v=swan13';
 const {sin,cos,PI,min,max,hypot,floor}=Math;
 const width=3.06,h=1.81,y=1.98;

@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {paintersPeak} from './painters-peak.js?v=photo24';
-import {balloonFair} from './balloon-fair.js?v=photo24';
-import {jamJar} from './jam-jar.js?v=photo24';
-import {berryBower} from './berry-bower.js?v=photo24';
-import {cotton} from './cotton-hills.js?v=photo24';
-import {swans} from './swan-lake.js?v=swan13';
+import {paintersPeak} from './painters-peak.js?v=tart41';
+import {balloonFair} from './balloon-fair.js?v=tart41';
+import {jamJar} from './jam-jar.js?v=tart41';
+import {berryBower} from './berry-bower.js?v=tart41';
+import {cotton} from './cotton-hills.js?v=tart41';
+import {swans} from './swan-lake.js?v=tart41';
 import {cherryBark} from './sakura.js?v=petals36';
-import {prairie} from './cloudberry-plan.js?v=photo24';
-import {uplands} from './uplands.js?v=petals36';
+import {prairie} from './cloudberry-plan.js?v=tart41';
+import {uplands} from './uplands.js?v=tart41';
 import {orchard} from './orchard.js?v=vista25';
 
 export async function prepareMeadow(loader,textures){
@@ -25,7 +25,8 @@ export function cloudberry(root,options){
    sheep:cotton(root,low),swans:swans(root,low)
  };
  const play=(id,t)=>stops[id]?.play(t);
- return {...prairie,
+ const activities=Object.fromEntries(Object.entries(stops).filter(([,a])=>a.gamePlay).map(([k,a])=>[k,a.gamePlay]));
+ return {...prairie,activities,
    tick(t,eye,camera,night){
      root.fog.color.copy(day).lerp(dusk,night);
      hills(t,eye,camera);

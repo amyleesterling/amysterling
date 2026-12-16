@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {flowerVisibility} from './rosettes.js?v=glass26';
+import {flowerVisibility} from './rosettes.js?v=tart41';
 
 // A standard instanced draw has one bound for the whole stand. Trim the
 // draw to the individual static decorations in view. Retain the source

@@ -2,14 +2,14 @@
 // terrain sampler for walking, headset landings, the map and visiting friends.
 export async function prepareRegion(place,loader,textures){
  switch(place){
-  case 'meadow':return (await import('./cloudberry.js?v=petals36')).prepareMeadow(loader,textures);
+  case 'meadow':return (await import('./cloudberry.js?v=tart41')).prepareMeadow(loader,textures);
   case 'court':return (await import('./court.js?v=charm40')).court;
   case 'frost':return (await import('./frost.js?v=charm40')).frost;
   case 'grove':return (await import('./wildrose.js?v=charm40')).prepareFalls(loader,textures);
   case 'hollow':return (await import('./hollow.js?v=charm40')).hollow;
   case 'sky':{
     const [scene,bark]=await Promise.all([
-      import('./skyways.js?v=charm40'),
+      import('./skyways.js?v=tart41'),
       import('./sakura.js?v=petals36').then(m=>m.cherryBark(textures)).catch(()=>null)
     ]);
     return (world,ctx)=>scene.skyways(world,{...ctx,bark});

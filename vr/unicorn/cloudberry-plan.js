@@ -4,8 +4,8 @@ const {sin,cos,hypot,abs,max}=Math;
 const sites=[
  {id:'lawn',title:'Raspberry’s Lawn',entry:[0,1],aim:[0,-5]},
  {id:'berries',title:'Berry Bower',entry:[-41,-24],aim:[-49,-28],pitch:.134},
- {id:'village',title:'Jam Jar Village',entry:[-49,20],aim:[-63,26.63],pitch:-.117,lens:.735},
- {id:'swans',title:'Swan Lake',entry:[2,42],aim:[2,49.1],pitch:.117,portraitLens:.563},
+ {id:'village',title:'Jam Jar Village',entry:[-49,20],aim:[-54.51,23.37],pitch:-.065,lens:.948,portraitLens:.791,playZoom:[1.516,1.13]},
+ {id:'swans',title:'Swan Lake',entry:[2,42],aim:[2,49.1],pitch:.179,portraitLens:.563},
  {id:'sheep',title:'Cotton Hills',entry:[46,22],aim:[53,25],pitch:.076,portraitLens:.551},
  {id:'paint',title:'Painter’s Peak',entry:[45,-28],aim:[47.2,-34.1],pitch:-.055},
  {id:'fair',title:'Balloon Fair',entry:[-3,-54],aim:[-3,-66],pitch:-.346}
@@ -92,6 +92,12 @@ export const prairie=buildPlan({
  },shade:(k,t)=>k?'#386740':['#ff969a','#ffe3e1','#f89ed9'][t],
  bounds:[-106,-111,106,101],colors:['#304368','#45bfd1','#f0dea6']
 });
+// Leave a strip of short clover between a small guest and the loom.
+prairie.clipFlowers=(x,z)=>{
+ const along=((x-46)*7+(z-22)*3)/7.616;
+ const across=((z-22)*7-(x-46)*3)/7.616;
+ return along>.35&&along<11.12&&abs(across)<3.76?.217:1;
+};
 prairie.rideViews={fair:[61,4,22,1.14],paint:[74,5,22],sheep:[53,3,23],
      swans:[65,2,21],village:[49,3,18,.42]};
 prairie.ridePoints=prairie.ring;
