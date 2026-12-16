@@ -1,6 +1,6 @@
 import {softGrass} from './boughs.js?v=garden4';
 import {meadowHeight} from './trails.js?v=silk8';
-import {wide,hill,trail,canopyLight} from './ranges.js?v=garden4';
+import {wide,hill,trail,canopyLight} from './ranges.js?v=falls11';
 import * as T from 'three';
 import {V,Garden,rand,halo,TAU,texture,add,batch,C} from '../cretaceous/field.js';
 

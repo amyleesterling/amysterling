@@ -2,6 +2,7 @@
 // terrain sampler for walking, headset landings, the map and visiting friends.
 export async function prepareRegion(place,loader,textures){
  switch(place){
+  case 'grove':return (await import('./wildrose.js?v=falls11')).prepareFalls(loader,textures);
   case 'hollow':return (await import('./hollow.js?v=nectar9')).hollow;
   case 'sky':return (await import('./skyways.js?v=silk8')).skyways;
   case 'grotto':return (await import('./constellations.js?v=pearl7')).constellations;

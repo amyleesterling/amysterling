@@ -23,7 +23,7 @@ export function hill(x,z){
  const rise=T.MathUtils.lerp(roll+outer,.19,lane*(1-s(z,-9,-7)));
  return -.012+s(r,4.3,7)*rise-4*s(shore,26,32)-2*(1-s(stream(x,z),2,3.63));
 }
-const orchards=[[-7,-10,4.45],[8,-9,4.1],[-9,1,5.2],[8,3,4.8],[-7,-16,3.7],[7,-16,3.7],
+export const orchards=[[-7,-10,4.45],[8,-9,4.1],[-9,1,5.2],[8,3,4.8],[-7,-16,3.7],[7,-16,3.7],
  [-10,-12,5.1],[12,3,4.6],[-5,14,6],[8,14,5.3],[-12,12,4.5],[19,6,5.6],[-21,-3,5.4],
  [20,-14,6],[-17,-19,4.7],[15,-21,4.8],[-10,-24,4],[9,-26,4.5],[-18,7,6.4]];
 // Bake soft canopy shadows into the terrain colors once, even without shadow maps.
@@ -35,10 +35,10 @@ export function canopyLight(x,z,frost){
  }
  return shade;
 }
-export function landAt(x,z){
+export function landAt(x,z,terrain=hill){
  if(spine(x,z))return deck(z);
  if(abs(z+14)<=3.75&&abs(x)<1.66)return null;
- const y=hill(x,z);
+ const y=terrain(x,z);
  if(y<-.035||abs(z-gateZ)<.6&&abs(abs(x)-2.03)<.53)return null;
  for(const [tx,tz,h] of orchards)if((x-tx)**2+(z-tz)**2<(.145*h)**2)return null;
  return y+.012;
@@ -60,7 +60,7 @@ export async function loadRange(loader,key){
  }));
  return Object.fromEntries(props);
 }
-export function range(group,key,props,low){
+export function range(group,key,props,low,terrain=hill){
  const frost=key==='frost',sky=key==='sky';
  const {palace,gate}=props,tree=props.fir||props.sakura;
  if(palace){
@@ -70,9 +70,9 @@ export function range(group,key,props,low){
  if(sky)return t=>palace.position.y=1+.5*sin(.37*t);
  const trees=[],light=[];
  for(const [x,z,h] of orchards){
-   const y=hill(x,z);
+   const y=terrain(x,z);
    trees.push([x,y-.27,z,h*(frost?1.34:1),rand(-.85,.85)]);
-   if(frost&&!low)trees.push([x+1.32,hill(x+1.32,z)-.19,z,h*.76,rand(0,TAU)]);
+   if(frost&&!low)trees.push([x+1.32,terrain(x+1.32,z)-.19,z,h*.76,rand(0,TAU)]);
    for(let j=0;j<28;j++){
      const a=j*2.4,r=h*(frost?.24*(1-j/38):.6);
      light.push(x+r*sin(a),y+h*(frost?.14+j/32:.51+.07*cos(a*4)),z+r*cos(a));

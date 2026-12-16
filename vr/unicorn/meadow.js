@@ -1,26 +1,25 @@
-import {lines} from './dialogue.js?v=wings10';
+import {lines} from './dialogue.js?v=falls11';
 import {sites} from './estate-plan.js?v=opal5';
 import {gardenMap} from './estate-map.js?v=opal5';
-import {stopLine} from './landmarks.js?v=nectar9';
+import {stopLine} from './landmarks.js?v=falls11';
 import {chart} from './chart.js?v=pearl7';
-import {prepareRegion,safeFloor} from './realms.js?v=wings10';
-import {journey} from './journey.js?v=wings10';
-import {journeyStart,shortcuts} from './processional.js?v=wings10';
+import {prepareRegion,safeFloor} from './realms.js?v=falls11';
+import {journey} from './journey.js?v=falls11';
+import {journeyStart,shortcuts} from './processional.js?v=falls11';
 import {tours,routeFor,nextStop,album} from './tours.js?v=pearl7';
-import {visitors} from './visitors.js?v=silk8';
+import {visitors} from './visitors.js?v=falls11';
 import {lawn,sightings} from './trails.js?v=silk8';
-import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=garden4';
+import {wide,landAt,inGate,otherSide,loadRange,range,excursion,gateZ} from './ranges.js?v=falls11';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=silk8';
-import {herd} from './herd.js?v=silk8';
+import {kingdom} from './kingdom.js?v=falls11';
+import {herd} from './herd.js?v=falls11';
 
 import {raspberry} from './raspberry.js?v=silk8';
 import {offerVR} from '../enter.js';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=wings10";
-import {habitat,landing} from "./habitats.js?v=silk8";
+import {chimes} from "./chimes.js?v=falls11";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
@@ -124,6 +123,7 @@ function idle(){
  if(story||!pair||busy||paint)return;
  const f=current();
  if(guest){message(guest.f.spec.name+' · '+guest.f.spec.trait+'.',Infinity);return}
+ if(place==='grove'&&!found&&!walk&&!ride){message('Look for two little ears behind the pink flowers.',Infinity);return}
  if(region&&!ride){
    const detail=region.sites.find(site=>Math.hypot(site.entry[0]-spot.x,site.entry[1]-spot.z)<4);
    const prompt=place==='shore'&&f.id==='nereid'?'Dive to meet Ondine.':place==='lagoon'?'Try Swim along to explore the reef.':place==='sky'?'Fly with Lark or follow the rainbow bridges.':'Open the map to choose a stop.';
@@ -182,7 +182,8 @@ function pick(i){
  if(xr()&&previous!==current().home)homeXR();
  if(current().hidden){
    found=true;try{localStorage.setItem('vale.daisy','yes')}catch{}
-   pair.action('find',i,t);guided();updateBoard();message('You found Thistledown! Briar is her mum.');focus=t;
+   pair.action('find',i,t);if(place==='grove')region.perform('glade',t);
+   guided();updateBoard();message('You found Thistledown! Briar is her mum.');focus=t;
  }else message(current().spec.name+' · '+current().spec.trait+'.');
  labels();
 }
@@ -260,9 +261,9 @@ async function visit(key,friend,path=null,marker){
    ]);
    for(const tex of [day,moon,grass,reverse])if(tex)tex.colorSpace=T.SRGBColorSpace;
    const land=kingdom(next,day,moon||day,grass,key,low||xr(),reverse,!!buildRegion);
-   const biome=buildRegion?.(next,{grass,low:low||xr(),sky:day,gem,tree,rocks,sound});
-   const extras=biome?.tick||habitat(next,key,tree,rocks);
-   const weather=props?range(next,key,props,low||xr()):null;
+   const biome=buildRegion?.(next,{grass,low:low||xr(),sky:day,gem,tree,rocks,sound,props});
+   const extras=biome?.tick||(()=>{});
+   const weather=props?range(next,key,props,low||xr(),biome?.height):null;
    const residents=herd(next,ponies,ids,sound,found,props);
    story?.stop();story=null;storyPanel=null;trail=path;encountered=false;
    document.body.dataset.mode='friends';delete document.body.dataset.stage;
@@ -616,7 +617,7 @@ $('#ride').onclick=()=>{
    current().flight=current().eating=current().cast=-40;
  }
 };
-const surface=(x,z)=>region?safeFloor(region,x,z):wide(place)?landAt(x,z):place==='meadow'?lawn(x,z):landing(x,z);
+const surface=(x,z)=>region?safeFloor(region,x,z):wide(place)?landAt(x,z):place==='meadow'?lawn(x,z):null;
 function go(p){
  if(story)return;
  if(wide(place)&&inGate(p)){visit(otherSide(place));return}

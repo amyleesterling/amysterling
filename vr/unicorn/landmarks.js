@@ -1,6 +1,14 @@
 // Each site can be walked to, visited from the map or entered with a link.
 // These are the guide's spoken lines as well as the visible captions.
 export const stops={
+ grove:{
+   veil:['Part the water','Walk behind the silver curtain.'],
+   rapids:['Call the trout','See how high a little fish can leap!'],
+   rainbow:['Catch a rainbow','Watch the sun shine through the spray.'],
+   den:['Call the cubs','Who’s peeking out from under the roots?'],
+   arbor:['Send a rose trail','Follow a swirl of wild rose petals.'],
+   mill:['Turn the wheel','Bring the old watermill back to life.']
+ },
  hollow:{
    hive:['Light the honeycomb','Follow the glow through the doorway into the hive.'],
    bells:['Ring the bells','Tap a bluebell to play a note.'],
