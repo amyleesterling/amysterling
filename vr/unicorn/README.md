@@ -52,11 +52,14 @@ At [Water Lily Lake](https://amysterling.org/vr/unicorn/?place=garden&garden=lil
 
 ### The three guided trails
 
-| Trail | Stops | Keepsake |
+Choose a trail to begin the guided story. Tap a picture to visit that spot on your own.
+
+| [Petal trail](https://amysterling.org/vr/unicorn/?trail=petals) | [Snowbell trail](https://amysterling.org/vr/unicorn/?trail=snow) | [Starlight trail](https://amysterling.org/vr/unicorn/?trail=stars) |
 | --- | --- | --- |
-| [Petal](https://amysterling.org/vr/unicorn/?trail=petals) | Cloudberry Meadow, Rainbow Shore, Honeybee Hollow | Rose |
-| [Snowbell](https://amysterling.org/vr/unicorn/?trail=snow) | Cherryblossom Court, Aurora Fjord, Wildrose Falls | Snowflake |
-| [Starlight](https://amysterling.org/vr/unicorn/?trail=stars) | Starlight Grotto, Pearl Lagoon, Ribbon Isles | Star |
+| [![A pair of swans make a heart beside their five cygnets](guide/meadow.webp)<br>Cloudberry Meadow](https://amysterling.org/vr/unicorn/?place=meadow&spot=swans) | [![A little river dragon follows a floating golden pearl](guide/court.webp)<br>Cherryblossom Court](https://amysterling.org/vr/unicorn/?place=court&spot=dragon) | [![Prism and Vesper among the blue crystals](guide/grotto.webp)<br>Starlight Grotto](https://amysterling.org/vr/unicorn/?place=grotto) |
+| [![Nereid at the edge of the water with sailboats behind her](guide/shore.webp)<br>Rainbow Shore](https://amysterling.org/vr/unicorn/?place=shore&spot=inlet) | [![Pip touches noses with Solstice beneath the northern lights](guide/frost.webp)<br>Aurora Fjord](https://amysterling.org/vr/unicorn/?place=frost) | [![Ondine swimming past coral and rays](guide/lagoon.webp)<br>Pearl Lagoon](https://amysterling.org/vr/unicorn/?place=lagoon) |
+| [![Honeybee and Cherry Blossom among the giant flowers](guide/hollow.webp)<br>Honeybee Hollow](https://amysterling.org/vr/unicorn/?place=hollow) | [![Thistledown nuzzles Briar by the waterfall](guide/grove.webp)<br>Wildrose Falls](https://amysterling.org/vr/unicorn/?place=grove) | [![Lark paints a ribbon of light above the clouds](guide/sky.webp)<br>Ribbon Isles](https://amysterling.org/vr/unicorn/?place=sky) |
+| Rose keepsake | Snowflake keepsake | Star keepsake |
 
 Every stop has an optional encounter. Try all three on a trail to earn a keepsake that appears above the fountain. This device remembers encounters in `vale.tourStars` if storage is available. **Play** opens the full activity bar and **End tour** leaves you in that habitat. Use **Explore** for direct visits and to return to the invitation. Old place and friend links still work.
 
