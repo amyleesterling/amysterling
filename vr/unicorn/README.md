@@ -182,6 +182,8 @@ On foot, cross the rainbow footbridge and walk through the rose arch, or tap its
 
 Drag to orbit, pinch or scroll to zoom. Tap the ground to stand there, then drag to look around. On desktop use WASD or arrows to walk. Recenter or Escape returns to the establishing view. Ride uses a third-person camera following an adult’s path. Use Dismount to exit. Sound begins after input and the music button mutes it.
 
+**Moving the sign in VR** — Aim at **Move** or the caption and hold the trigger or pinch. Move your hand to either side and release. You can also hold grip anywhere on the sign. **Hide** leaves a small **Show** tab. Press a thumbstick to bring the sign back to its starting position. The sign stays where you put it as you look around or change pages.
+
 **Quest** uses the existing local reference space. Use the controller trigger on a unicorn to greet, grip to leap and A/X to change friends. Hold the trigger away from the landing area to paint. Point at the mint ring and select to teleport. Hold up an open hand to greet, bring fingertips near a head to pet or aim and pinch to feed. The sign on the left travels to the next habitat and offers pet, feed, leap, friend and lighting controls. The sign moves with the teleport origin. Ride and automatic camera motion are browser-only for comfort.
 
 If the browser interrupts 3D rendering, the game pauses until the picture returns. If no WebGL 2 context is available, the page offers a retry and a link to the VR gallery. The [graphics check](rig/check-graphics.cjs) forces a loss and restoration at the lake, verifies the player’s location and samples the rendered image before and after.

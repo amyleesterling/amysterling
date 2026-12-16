@@ -25,7 +25,8 @@ import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
 import {chimes} from "./chimes.js?v=lilybells32";
-import {sign} from './sign.js';
+import {sign} from './sign.js?v=opal34';
+import {signMount} from './sign-mount.js?v=opal34';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
 const $=s=>document.querySelector(s),canvas=$('canvas'),scene=new T.Scene();
@@ -922,12 +923,9 @@ const board=new T.Mesh(new T.PlaneGeometry(.99,.49),new T.MeshBasicMaterial({
  transparent:true,toneMapped:false,depthTest:false,depthWrite:false
 }));
 board.visible=false;observer.add(board);board.renderOrder=1000;
+const easel=signMount(board);
 function positionBoard(){
- // The smaller cabin sign clears the curtains and the front window.
- const riding=['seated','flight','arrived'].includes(storyPanel?.phase);
- board.position.set(...(riding?[-.82,-.42,-1.02]:[-1.07,-.43,-1.51]));
- board.rotation.set(riding?-.29:-.23,riding?.67:.6,0,'YXZ');
- board.scale.setScalar(riding?.74:1);
+ easel.position(['board','seated','flight','arrived'].includes(storyPanel?.phase));
 }
 const nextPlace=()=>trail?nextStop(trail,place)?.place:(names[(names.indexOf(place)+1)%names.length]);
 function updateBoard(){
@@ -981,10 +979,9 @@ function aimControl(c){
  c.getWorldPosition(point);dir.set(0,0,-1).transformDirection(c.matrixWorld);ray.set(point,dir);
 }
 function select(c,pinch){
- if(busy||(!pair&&!story&&!retryTravel))return;
+ if(busy||easel.grab||(!pair&&!story&&!retryTravel))return;
  sound.unlock();aimControl(c);
- const panel=ray.intersectObject(board)[0];
- if(panel){pressBoard(panel.uv);return}
+ if(easel.press(c,pinch?'pinch':'trigger',easel.hit(ray),pressBoard))return;
  if(bookPage){closeStoryMap();return}
  if(travelText)return;
  if(story){story.select(ray);return}
@@ -1006,17 +1003,23 @@ for(let i=0;i<2;i++){
  const ring=new T.Mesh(new T.RingGeometry(.14,.18,32),new T.MeshBasicMaterial({color:0x99ffef,side:T.DoubleSide}));
  ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);
  const line=new T.Line(new T.BufferGeometry().setFromPoints([V(),V(0,0,-1)]),new T.LineBasicMaterial({color:0xd4fbff,transparent:true,opacity:.51}));
- const control={c,h,ring,line,pinch:false};
+ const control={c,h,ring,line,pinch:false,gripped:false};
  c.add(line);controllers.push(control);
  c.addEventListener('selectstart',e=>{if(!e.data?.hand)select(c,false)});
- c.addEventListener('squeeze',()=>{if(bookPage){closeStoryMap();return}if(travelText)return;if(story&&!busy){story.command(storyPanel.pause?'pause':'primary');return}if(pair&&!busy){aimControl(c);const i=hitFriend();if(i>=0)pick(i);act('jump')}});
- for(const name of ['selectend','disconnected'])c.addEventListener(name,()=>{held.delete(c);control.pinch=false});
+ c.addEventListener('squeezestart',()=>{
+   sound.unlock();aimControl(c);
+   control.gripped=busy||easel.press(c,'grip',easel.hit(ray),pressBoard);
+ });
+ c.addEventListener('squeezeend',()=>easel.release(c,'grip'));
+ c.addEventListener('squeeze',()=>{if(control.gripped||easel.grab){control.gripped=false;return}if(bookPage){closeStoryMap();return}if(travelText)return;if(story&&!busy){story.command(storyPanel.pause?'pause':'primary');return}if(pair&&!busy){aimControl(c);const i=hitFriend();if(i>=0)pick(i);act('jump')}});
+ for(const name of ['selectend','disconnected'])c.addEventListener(name,()=>{held.delete(c);control.pinch=false;easel.release(c,name==='selectend'?'trigger':null)});
  // Three emits pinchstart after updating the fingers, but before reading
  // this frame's ray. Read it once both the joints and the ray are current.
  h.addEventListener('pinchstart',()=>{
    control.pinch=!busy&&!!h.joints['thumb-tip']?.visible&&!!h.joints['index-finger-tip']?.visible;
  });
- h.addEventListener('pinchend',()=>{control.pinch=false});
+ h.addEventListener('pinchend',()=>{control.pinch=false;easel.release(c,'pinch')});
+ h.addEventListener('disconnected',()=>{control.pinch=false;easel.release(c)});
 }
 function pinches(){
  for(const control of controllers){
@@ -1026,21 +1029,29 @@ function pinches(){
    if(c.visible&&h.visible&&h.joints['thumb-tip']?.visible&&h.joints['index-finger-tip']?.visible)select(c,true);
  }
 }
-let openTime=0,lastPet=-4;
+let openTime=0,lastPet=-4,stickDown=false;
 function gestures(dt){
  pinches();
+ const stick=Array.from(r.xr.getSession()?.inputSources||[]).some(s=>s.gamepad?.buttons[3]?.pressed);
+ if(stick&&!stickDown)easel.reset();
+ stickDown=stick;
  let open=false;
- for(const {c,line,ring} of controllers){
-   ring.visible=false;if(!c.visible)continue;
+ easel.clearAim();
+ for(const {c,h,line,ring} of controllers){
+   ring.visible=false;
+   if(!c.visible){easel.release(c);continue}
+   if(!h.visible||!h.joints['thumb-tip']?.visible||!h.joints['index-finger-tip']?.visible)easel.release(c,'pinch');
    aimControl(c);
-   const panel=ray.intersectObject(board)[0];
+   easel.move(c,ray.ray);
+   const panel=easel.hit(ray);
+   if(!easel.grab||easel.grab.c===c)easel.aim(panel);
    const sign=panel||bookPage?null:story?.signTarget(ray);
    const p=panel||bookPage||sign?null:ground(ray.ray);
    line.scale.z=panel?.distance||sign?.distance||(p?p.distanceTo(ray.ray.origin):1.7);
    if(p){ring.visible=true;ring.position.copy(p);ring.position.y+=.045}
    if(held.has(c))mark(ray.ray.at(.55,point));
  }
- if(story||bookPage||travelText||!pair)return;
+ if(easel.grab||story||bookPage||travelText||!pair)return;
  for(const h of hands){
    const w=h.joints.wrist,f=h.joints['index-finger-tip'],m=h.joints['middle-finger-tip'];
    if(!h.visible||!w?.visible||!f?.visible||!m?.visible)continue;
@@ -1064,10 +1075,13 @@ function gestures(dt){
 offerVR(r,$('#vr'),()=>{
  observer.position.set(0,0,0);observer.rotation.y=0;held.clear();board.visible=false;bookPage=false;
  for(const control of controllers){control.ring.visible=false;control.pinch=false}
- buttons.length=0;openTime=0;
+ buttons.length=0;openTime=0;stickDown=false;easel.reset();
  syncSound();
  r.shadowMap.enabled=!low;if(story)story.onXR();else center();resize();
 });
+// Render peripheral blossom detail and fine lettering at native XR scale.
+r.xr.setFramebufferScaleFactor(1);
+r.xr.setFoveation(.18);
 r.xr.addEventListener('sessionstart',()=>{
  photos.leave();
  observer.position.set(0,1.45,0);board.visible=true;r.shadowMap.enabled=false;
@@ -1091,7 +1105,7 @@ const photos=photoCamera({renderer:r,scene,eye,low,
 // release pressed keys so the visitor stays exactly where they stopped.
 canvas.addEventListener('webglcontextlost',event=>{
  event.preventDefault();
- restoring=true;photos.leave();keys.clear();pointers.clear();held.clear();drag=null;openTime=0;
+ restoring=true;photos.leave();easel.release();keys.clear();pointers.clear();held.clear();drag=null;openTime=0;
  for(const control of controllers){control.ring.visible=false;control.pinch=false}
  sound.quiet(true);
  if(!graphics.open)graphics.showModal();

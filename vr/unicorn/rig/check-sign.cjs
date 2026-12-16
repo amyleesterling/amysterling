@@ -55,6 +55,49 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
          paused:storyPanel?.paused,reading:sound.reading,night:dark,friend:pair&&current().id,
          site:storyPanel?.site,landmark:attraction?.id,ready:!!board.material.map,done:encountered,
          ballet:recital?recital.held?'held':'playing':'off'});
+       window.dragSign=()=>{
+         const {c,h}=controllers[0],tab=easel.tab;
+         const old=board.position.clone();
+         c.visible=h.visible=true;c.position.set(.12,-.24,-.19);
+         h.joints['thumb-tip']=new T.Object3D();
+         h.joints['index-finger-tip']=new T.Object3D();
+         const aim=target=>{
+           const dir=observer.worldToLocal(target).sub(c.position).normalize();
+           c.quaternion.setFromUnitVectors(V(0,0,-1),dir);
+           c.updateMatrix();c.updateWorldMatrix(true,false);
+           aimControl(c);
+         };
+         const event=type=>{(type.startsWith('pinch')?h:c).dispatchEvent({type});pinches()};
+         const center=()=>board.localToWorld(V());
+         const moveHead=()=>tab.localToWorld(V(-.138,0,0));
+         const fold=()=>{aim(tab.localToWorld(V(.21,0,0)));event('selectstart');event('selectend')};
+         for(const [down,up,side] of [['selectstart','selectend',1],['pinchstart','pinchend',-1],['squeezestart','squeezeend',1]]){
+           const grip=down==='squeezestart',at=grip?center:moveHead;
+           aim(at());event(down);
+           if(easel.grab?.c!==c)throw Error('grab '+down);
+           const length=board.position.length();
+           aim(observer.localToWorld(V(side*1.25,-.36,-1.18)));
+           gestures(.016);
+           if(side*board.position.x<.7||Math.abs(board.position.length()-length)>.001)throw Error('bad radius or side');
+           aimControl(c);
+           if(ray.ray.distanceToPoint(at())>.002)throw Error('drag ray slipped');
+           event(up);if(grip)event('squeeze');
+           if(easel.grab)throw Error('release '+up);
+           const settled=board.position.clone();
+           updateBoard();gestures(.016);
+           if(board.position.distanceTo(settled)>.001)throw Error('sign jumped on refresh');
+         }
+         fold();updateBoard();aim(center());
+         if(!easel.folded||easel.hit(ray)||board.material.visible)throw Error('hidden sign blocks the view');
+         fold();if(easel.folded||!board.material.visible)throw Error('Show failed');
+         aim(moveHead());event('pinchstart');h.joints['thumb-tip'].visible=false;
+         gestures(.016);if(easel.grab)throw Error('ghost pinch');
+         aim(moveHead());event('selectstart');event('disconnected');
+         if(easel.grab)throw Error('ghost controller');
+         easel.reset();
+         if(old.distanceTo(board.position)>.001)throw Error('recenter failed');
+       };
+       window.signImage=()=>board.material.map.image.toDataURL();
        window.pointSign=([x,y,pinch])=>{
          if(story)story.frame(.01);
          scene.updateMatrixWorld(true);
@@ -64,7 +107,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
          c.quaternion.setFromUnitVectors(V(0,0,-1),observer.worldToLocal(aim).sub(c.position).normalize());
          c.updateMatrix();c.updateMatrixWorld(true);
          aimControl(c);
-         const uv=ray.intersectObject(board)[0]?.uv;
+         const uv=ray.intersectObject(board,false)[0]?.uv;
          if(!uv||Math.abs(uv.x-x)+Math.abs(1-uv.y-y)>.0001)throw Error('Ray missed sign control');
          if(pinch){
            const hand=hands[0],before=c.quaternion.clone();
@@ -97,6 +140,8 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      await p.evaluate(()=>window.checkHead());
    }
    await p.goto(base);await here({mode:'welcome'});
+   await p.evaluate(()=>window.dragSign());
+   if(process.env.VALE_SIGN)require('fs').writeFileSync(process.env.VALE_SIGN,Buffer.from((await p.evaluate(()=>window.signImage())).split(',')[1],'base64'));
    await point(.14,.85,{reading:true},true);
    await point(.5,.56,{mode:'entrance'});
    await point(.5,.56,{paused:true},true);
