@@ -284,8 +284,10 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     reset();wish=-20;reward=-1;
     if(index===0){if(xr())snapXR();announce();return true}
     const [x,z]=sites[index].entry;
+    const face=index===3?-1.014:0;
+    if(xr())observer.rotation.y=face;
     if(!moveTo(x,z-routeLength))return false;
-    yaw=index===3?-1.014:0;
+    yaw=face;
     pitch=[0,.076,.104,-.422,.062,.012,.051,.092,-.081,.133,-.088][index];
     frameFamily=index===10;
     return true;

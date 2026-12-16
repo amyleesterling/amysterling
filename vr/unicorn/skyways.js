@@ -1,7 +1,7 @@
 // Lark is a unicorn who makes her own road of light. The strip under
 // her hooves travels along the 3D circuit and dissolves a few strides back.
 import * as T from 'three';
-import {ribbon} from './ribbon.js?v=silk8';
+import {ribbon} from './ribbon.js?v=stereo16';
 import {islesFloor,islesClear,islesSites,islesFlight,trees,bridges,deck,V} from './ribbon-layout.js?v=silk8';
 const {sin,cos,atan2,PI,min,max}=Math,{smoothstep:s,clamp,lerp}=T.MathUtils;
 const wrap=a=>atan2(sin(a),cos(a));

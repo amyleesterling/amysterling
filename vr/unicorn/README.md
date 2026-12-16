@@ -38,6 +38,8 @@ Every stop has an optional encounter. Try all three on a trail to earn a keepsak
 
 On a headset the sign to your left has flight controls, story stops, guided trails, individual places and narration. **Go to castle** avoids the flight. The seated flight moves the origin and leaves the headset in charge of gaze. The guided walks become stationary stops. The browser follows the reduced-motion preference and offers **Arrive instantly** or **Play flight**. Physical headset comfort and performance still need testing.
 
+The [tracked listener](headset.js) averages the two local eye positions before applying the current observer transform. Run `node rig/check-headset.mjs` for the head movement tests. [The sign check](rig/check-sign.cjs) also verifies the destination seen after a controller selection or pinch using an unparented stereo camera. These simulations do not measure physical comfort or frame rate inside a headset.
+
 ## Local maps
 
 Open **Map** beside **Explore** or press **M**. You can also find the map inside **Explore**. Each map uses the same height and obstacle data as walking and teleportation. Select a number or a name, walk to the next stop, or choose **Next stop**. The headset sign has a **Local map** under **Explore → Places**. Hold **Shift** to walk faster on a keyboard.

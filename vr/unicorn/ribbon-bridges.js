@@ -57,12 +57,17 @@ export function promenades(parent,{low},state){
       const hem=u=>deck(q,u,side*(q.width-.036)).add(V(0,.026,0));
       structure.strand('gilt',gold,.039,hem,steps,5);
       const count=Math.ceil(q.span/3.5);
-      const height=t=>.38+.32*cos(t*PI)**2;
+      // Keep the camera side of Lark’s clearing open. The railing rises
+      // from the hem after the landing and the first finial sits out on
+      // the span, beyond the lens when a visitor leans in to pet her.
+      const apron=q.a===0&&q.b===5;
+      const height=t=>(.38+.32*cos(t*PI)**2)*(apron?.075+.925*s(t,0,1):1);
       structure.strand('gilt',champagne,.019,u=>hem(u).add(V(0,height(u*count),0)),count*9,5);
       for(let j=0;j<=count;j++){
         const u=j/count,p=hem(u),at=y=>p.clone().add(V(0,y,0));
+        if(!j&&apron)continue;
         structure.rod('gilt',gold,p,at(.71),.039,.019,7);
-        if(j===0||j===count){
+        if(j===(apron?1:0)||j===count){
           structure.rod('gilt',gold,p,at(1.27),.066,.041,8);
           const a=at(.956);
           structure.gem(knotColor(index,side),a.x,a.y,a.z,.099,.19);

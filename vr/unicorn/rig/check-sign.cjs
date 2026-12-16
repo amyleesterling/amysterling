@@ -14,8 +14,40 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      const response=await route.fetch();
      const body=(await response.text())
        .replace('const xr=()=>r.xr.isPresenting;','const xr=()=>true;')
-       .replace('r.setAnimationLoop(()=>{','observer.add(r.xr.getCamera());board.visible=true;void (()=>{')
+       .replace('r.setAnimationLoop(()=>{','board.visible=true;void (()=>{')
        +`
+       // Match the unparented ArrayCamera used by the renderer. Its left
+       // and right poses are local to the tracking space before render.
+       const testStereo=r.xr.getCamera();
+       testStereo.cameras.push(new T.PerspectiveCamera(),new T.PerspectiveCamera());
+       for(const [i,c] of testStereo.cameras.entries()){
+         c.position.set(.23+(2*i-1)*.032,.109,-.26);c.rotation.y=.23;
+         c.updateMatrix();c.matrixWorld.makeTranslation(802,120,55);
+       }
+       window.checkHead=()=>{
+         if(story)story.frame(.01);
+         const pos=immersive().getWorldPosition(V());
+         const expected=observer.localToWorld(V(.23,.109,-.26));
+         if(pos.distanceTo(expected)>1e-6)throw Error('head lost the observer');
+         if(testStereo.parent)throw Error('test camera must be unparented');
+         if(story?.phase==='garden'){
+           const estate=world.getObjectByName('Royal estate'),family=world.getObjectByName('Peacock Glade');
+           if(!estate.visible)throw Error('garden is hidden');
+           const local=estate.worldToLocal(pos);
+           const where=story.location.where;
+           if(where>0){
+             const [x,z]=sites[where].entry;
+             if(Math.hypot(local.x-x,local.z-z)>.005)throw Error('head missed '+sites[where].title);
+             if(Math.abs(observer.rotation.y-(where===3?-1.014:0))>.0001)throw Error('wrong garden bearing');
+           }
+           if(where===10&&!family.visible)throw Error('peacock family is hidden');
+         }else if(!story&&attraction){
+           const [x,z]=attraction.entry,[tx,tz]=attraction.aim;
+           const aim=V(0,0,-1).applyQuaternion(observer.quaternion);
+           if(aim.dot(V(tx-x,0,tz-z).normalize())<.999)throw Error('looking away from '+attraction.title);
+           if(Math.hypot(pos.x-x,pos.z-z)>.005)throw Error('head missed '+attraction.title);
+         }
+       };
        window.signState=()=>({mode:story?.phase||place,trail:trail?.id,page:bookPage?tab:'',busy,
          paused:storyPanel?.paused,reading:sound.reading,night:dark,friend:pair&&current().id,
          site:storyPanel?.site,landmark:attraction?.id,ready:!!board.material.map,done:encountered});
@@ -30,8 +62,19 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
          aimControl(c);
          const uv=ray.intersectObject(board)[0]?.uv;
          if(!uv||Math.abs(uv.x-x)+Math.abs(1-uv.y-y)>.0001)throw Error('Ray missed sign control');
-         if(pinch)hands[0].dispatchEvent({type:'pinchstart'});
-         else c.dispatchEvent({type:'selectstart'});
+         if(pinch){
+           const hand=hands[0],before=c.quaternion.clone();
+           const finger=new T.Object3D(),thumb=new T.Object3D();
+           hand.joints['index-finger-tip']=finger;hand.joints['thumb-tip']=thumb;
+           hand.visible=c.visible=true;
+           // Tracking loss must discard stale joints even if the ray hits the sign.
+           finger.visible=false;hand.dispatchEvent({type:'pinchstart'});pinches();
+           finger.visible=true;hand.visible=false;hand.dispatchEvent({type:'pinchstart'});pinches();
+           hand.visible=true;
+           c.quaternion.identity();c.updateMatrix();
+           hand.dispatchEvent({type:'pinchstart'});
+           c.quaternion.copy(before);c.updateMatrix();pinches();pinches();
+         }else c.dispatchEvent({type:'selectstart'});
        };
        `;
      await route.fulfill({response,body});
@@ -47,6 +90,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    async function point(x,y,expect,pinch=false){
      await p.evaluate(arg=>window.pointSign(arg),[x,y,pinch]);
      await here(expect);
+     await p.evaluate(()=>window.checkHead());
    }
    await p.goto(base);await here({mode:'welcome'});
    await point(.14,.85,{reading:true},true);
@@ -62,6 +106,9 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await point(.5,.87,{page:'Garden'},true);
    await point(.5,.27,{page:'',mode:'garden',site:2});
    await point(.12,.87,{page:'',mode:'garden',site:3});
+   await point(.5,.87,{page:'Garden'});
+   await point(.84,.464,{page:'',mode:'garden',site:10});
+   await point(.12,.87,{page:'',mode:'garden',site:6});
    await point(.5,.87,{page:'Garden'});
    await point(.83,.095,{page:'',mode:'garden',site:0});
    await point(.54,.58,{page:'Guides'},true);
@@ -90,6 +137,6 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await point(.83,.85,{page:'Guides'});
    await point(.9,.89,{mode:'castle',page:''},true);
    assert.deepEqual(errors,[]);
-   console.log('Sign ray, controller and pinch event checks passed');
+   console.log('Stereo head position, sign rays, controllers and pinch events passed');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

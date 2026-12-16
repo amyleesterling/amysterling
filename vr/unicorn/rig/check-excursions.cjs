@@ -100,8 +100,11 @@ const mount={
      console.log('Ride controls',key,ids.join(', '));
    }
    await p.emulateMedia({reducedMotion:'reduce'});
-   await p.goto(base+'?place=court&trail=snow',{waitUntil:'domcontentloaded'});
+   await p.goto(base+'?place=court&trail=snow&spot=dragon',{waitUntil:'domcontentloaded'});
    await p.waitForFunction(()=>window.check?.().place==='court');
+   assert.equal((await step(.1)).attraction,'dragon');
+   assert.equal(new URL(p.url()).searchParams.get('trail'),'snow');
+   await click('go-back');
    await step(.1);await click('activities');await click('ride');
    const still=await step(3);assert(still.held&&still.now===still.views[0][1]);
    await p.keyboard.press('ArrowRight');assert.equal((await step(1)).now,still.views[1][1]);

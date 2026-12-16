@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {Inlay,bloom,gold,champagne,pearl,rose,iris,teal} from './ornaments.js?v=opal5';
 import {V,C,PI,TAU,sin,cos,hypot,isles} from './ribbon-layout.js?v=silk8';
-import {silk} from './ribbon-bridges.js?v=silk8';
+import {silk} from './ribbon-bridges.js?v=stereo16';
 
 const flat=[PI/2,0,0],ivory=0xffecd3,mint=0x71dcba,glaze=0x308cad,sunset=0xf7876e;
 

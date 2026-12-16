@@ -4,7 +4,7 @@ import {gardenMap} from './estate-map.js?v=peacock15';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pearl7';
 import {routesFor,outing} from './outings.js?v=canter14';
-import {prepareRegion,safeFloor} from './realms.js?v=peacock15';
+import {prepareRegion,safeFloor} from './realms.js?v=stereo16';
 import {journeyStart,shortcuts} from './processional.js?v=peacock15';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=canter14';
@@ -17,6 +17,7 @@ import {herd} from './herd.js?v=canter14';
 
 import {raspberry} from './raspberry.js?v=swan13';
 import {offerVR} from '../enter.js';
+import {trackedHead} from './headset.js?v=stereo16';
 
 import {places,friends} from "./atlas.js?v=pearl7";
 import {chimes} from "./chimes.js?v=peacock15";
@@ -77,7 +78,8 @@ let guests=[],guest=null,story=null,storyPanel=null,trail=null,encountered=false
 const keepsakes=album();
 let reward=-1;
 const area=()=>trail?.stops.find(stop=>stop.place===place);
-const immersive=()=>xr()?r.xr.getCamera():null;
+const viewer=trackedHead(observer);
+const immersive=()=>xr()?viewer(r.xr.getCamera()):null;
 const current=()=>guest?.f||pair.friends[selected];
 const roster=()=>pair.friends.concat(guests.map(g=>g.f));
 const companion=()=>guest?selected:pair.friends.length>1?(selected+1)%pair.friends.length:-1;
@@ -163,6 +165,7 @@ function labels(){
 function homeXR(){
  if(!xr()||!pair)return;
  const [x,z]=current().home||[0,-5];
+ observer.rotation.y=0;
  observer.position.set(x,1.45,z+5);
 }
 function center(keepPosition=false){
@@ -360,7 +363,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=peacock15');
+   const {journey}=await import('./journey.js?v=stereo16');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -378,9 +381,9 @@ async function visitStory(phase,stop=0){
  }finally{busy=false;sound.quiet(document.hidden||bookPage||atlas.open||!!travelText)}
 }
 for(const b of $('#stations').children)b.onclick=()=>visitStory(b.dataset.station);
-function startTrail(index,destination){
+function startTrail(index,destination,marker){
  const path=tours[index],stop=path.stops.find(point=>point.place===destination)||path.stops[0];
- bookPage=false;visit(stop.place,stop.friend,path);
+ bookPage=false;visit(stop.place,stop.friend,path,marker);
 }
 function momentTitle(){
  const step=area();if(!step)return '';
@@ -484,9 +487,13 @@ function jumpToLandmark(site){
  selected=Math.max(0,subject);
  labels();focusPoint.copy(current().pivot.position);
  if(site!==region.sites[0]&&subject<0){
+   // A named view has a bearing. Rotate only the tracking origin, before
+   // measuring the room offset. Free teleports never turn the player.
+   const bearing=Math.atan2(a-x,z-b);
+   if(xr())observer.rotation.y=-bearing;
    go(V(x,y,z));
    if(!xr()){
-     yaw=Math.atan2(a-x,z-b);pitch=site.pitch??(place==='lagoon'?-.14:.019);
+     yaw=bearing;pitch=site.pitch??(place==='lagoon'?-.14:.019);
      lens=eye.aspect<.68&&site.portraitLens?site.portraitLens:site.lens??(eye.aspect<.82?.77:.79);
    }
  }else homeXR();
@@ -672,7 +679,7 @@ function go(p){
  if(wide(place)&&inGate(p)){visit(otherSide(place));return}
  if(tour)center();
  if(xr()){
-   r.xr.getCamera().getWorldPosition(head);
+   immersive().getWorldPosition(head);
    observer.position.x+=p.x-head.x;observer.position.z+=p.z-head.z;observer.position.y=1.45+p.y;
  }else{
    walk=true;ride=false;pitch=0;spot.copy(p);lens=1;labels();idle();
@@ -882,14 +889,29 @@ for(let i=0;i<2;i++){
  const ring=new T.Mesh(new T.RingGeometry(.14,.18,32),new T.MeshBasicMaterial({color:0x99ffef,side:T.DoubleSide}));
  ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);
  const line=new T.Line(new T.BufferGeometry().setFromPoints([V(),V(0,0,-1)]),new T.LineBasicMaterial({color:0xd4fbff,transparent:true,opacity:.51}));
- c.add(line);controllers.push({c,ring,line});
+ const control={c,h,ring,line,pinch:false};
+ c.add(line);controllers.push(control);
  c.addEventListener('selectstart',e=>{if(!e.data?.hand)select(c,false)});
  c.addEventListener('squeeze',()=>{if(bookPage){closeStoryMap();return}if(travelText)return;if(story&&!busy){story.command(storyPanel.pause?'pause':'primary');return}if(pair&&!busy){aimControl(c);const i=hitFriend();if(i>=0)pick(i);act('jump')}});
- for(const name of ['selectend','disconnected'])c.addEventListener(name,()=>held.delete(c));
- h.addEventListener('pinchstart',()=>select(c,true));
+ for(const name of ['selectend','disconnected'])c.addEventListener(name,()=>{held.delete(c);control.pinch=false});
+ // Three emits pinchstart after updating the fingers, but before reading
+ // this frame's ray. Read it once both the joints and the ray are current.
+ h.addEventListener('pinchstart',()=>{
+   control.pinch=!busy&&!!h.joints['thumb-tip']?.visible&&!!h.joints['index-finger-tip']?.visible;
+ });
+ h.addEventListener('pinchend',()=>{control.pinch=false});
+}
+function pinches(){
+ for(const control of controllers){
+   if(!control.pinch)continue;
+   control.pinch=false;
+   const {c,h}=control;
+   if(c.visible&&h.visible&&h.joints['thumb-tip']?.visible&&h.joints['index-finger-tip']?.visible)select(c,true);
+ }
 }
 let openTime=0,lastPet=-4;
 function gestures(dt){
+ pinches();
  let open=false;
  for(const {c,line,ring} of controllers){
    ring.visible=false;if(!c.visible)continue;
@@ -902,7 +924,7 @@ function gestures(dt){
  if(story||bookPage||travelText||!pair)return;
  for(const h of hands){
    const w=h.joints.wrist,f=h.joints['index-finger-tip'],m=h.joints['middle-finger-tip'];
-   if(!w?.visible||!f?.visible||!m?.visible)continue;
+   if(!h.visible||!w?.visible||!f?.visible||!m?.visible)continue;
    w.getWorldPosition(palm);f.getWorldPosition(point);
    if(point.distanceTo(palm)>.13&&m.getWorldPosition(dir).distanceTo(palm)>.14){
      open=true;mark(point);
@@ -922,7 +944,8 @@ function gestures(dt){
 }
 offerVR(r,$('#vr'),()=>{
  observer.position.set(0,0,0);observer.rotation.y=0;held.clear();board.visible=false;bookPage=false;
- for(const {ring} of controllers)ring.visible=false;
+ for(const control of controllers){control.ring.visible=false;control.pinch=false}
+ buttons.length=0;openTime=0;
  sound.quiet(document.hidden||busy||atlas.open||!!travelText);
  r.shadowMap.enabled=!low;if(story)story.onXR();else center();resize();
 });
@@ -978,7 +1001,7 @@ r.setAnimationLoop(()=>{
  const rate=tour&&(tour.held||travelText||bookPage||atlas.open)?0:dt;
  t+=rate;night=damp(night,Number(dark),2.7,dt);
  if(t>notice&&!busy)idle();
- if(xr()){gestures(dt);r.xr.getCamera().getWorldPosition(target)}
+ if(xr()){gestures(dt);immersive().getWorldPosition(target)}
  else eye.getWorldPosition(target);
  pair.tick(t,rate,target,night,ride?selected:-1,tour);
  if(tour){
@@ -998,10 +1021,10 @@ r.setAnimationLoop(()=>{
  if(!busy)checkLandmark();
  if(region&&!xr())eye.updateMatrixWorld();
  animate(t,night,target);detail(t,target);fade(dt);
- sound.listen(xr()?r.xr.getCamera():eye,place);r.render(scene,eye);
+ sound.listen(immersive()||eye,place);r.render(scene,eye);
 });
 const start=params.get('place'),friend=params.get('friend'),path=routeFor(params.get('trail'));
 const destination=friend==='nereid'&&start==='lagoon'?'shore':Object.hasOwn(places,start)?start:names.find(k=>places[k].residents.includes(friend));
-if(path&&(!destination||path.stops.some(stop=>stop.place===destination)))startTrail(tours.indexOf(path),destination);
+if(path&&(!destination||path.stops.some(stop=>stop.place===destination)))startTrail(tours.indexOf(path),destination,params.get('spot'));
 else if(destination)visit(destination,friend,null,params.get('spot'));
 else visitStory(journeyStart(start)?start:'welcome',params.get('garden')==='flight'?-2:sites.findIndex(s=>s.id===params.get('garden')));
