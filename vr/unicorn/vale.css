@@ -468,7 +468,7 @@ body:has(#snapshot[open]) :is(header,section,main,aside){visibility:hidden}
  --pearl:linear-gradient(170deg,#fff5fd 4%,#fef8ff 33%,#fae9ff 61%,#e7dcff);
 }
 body[data-mode=journey] aside{background:linear-gradient(180deg,#35165359,transparent 24%,transparent 82%,#311e4736)}
-body header :is(a,button,#map,#vr),body main button:where(:not(#story-bow)):not(.gold),body main #skip,#atlas :is(#garden-map,#landmarks,#camera-map){
+body header :is(a,button,#map,#vr),body main button:where(:not(:is(#story-bow,#sight-bow))):not(.gold),body main #skip,#atlas :is(#garden-map,#landmarks,#camera-map){
  border-color:transparent;border-width:1.5px;
  background:var(--plum) padding-box,var(--filigree) border-box;
  box-shadow:inset 0 1px 0 #ffdeff66,inset 0 -3px 0 #2e14374a,0 2px 5px #270d4240;
@@ -497,7 +497,7 @@ body[data-stage=welcome] .royal use{display:none}
  transform:translate(var(--story-x,0),var(--story-y,0));
  margin:0 auto;text-align:center;padding:0;
 }
-#story-bow{
+:is(#story-bow,#sight-bow){
  position:absolute;z-index:3;top:-16px;right:-26px;
  cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;
  width:57px;height:50px;padding:0;min-height:0;border:none;
@@ -505,10 +505,10 @@ body[data-stage=welcome] .royal use{display:none}
  filter:drop-shadow(0 3px 1.5px #8b23674d);box-shadow:none;
  transform:rotate(13deg);
 }
-#story-bow:active{cursor:grabbing;transform:scale(1.08)}
+:is(#story-bow,#sight-bow):active{cursor:grabbing;transform:scale(1.08)}
 #storybook.tucked{width:70px;min-width:0;height:50px}
-#storybook.tucked>:not(#story-bow){display:none}
-#storybook.tucked #story-bow{top:0;right:4px;transform:none}
+#storybook.tucked>:not(:is(#story-bow,#sight-bow)){display:none}
+#storybook.tucked :is(#story-bow,#sight-bow){top:0;right:4px;transform:none}
 #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){
  --pad:clamp(44px,4.2vw,58px);
  border:2px solid transparent;border-radius:35px;
@@ -525,11 +525,11 @@ body #storybook:has(#progress[hidden]) #line{
  font-size:clamp(19px,min(1.8vw,3.8vh),29px);margin:0 auto 12px;max-width:min(33em,75vw);
 }
 body #storybook:not(:has(#progress[hidden])) #line{font-size:clamp(18px,1.85vw,27px)}
-body #storybook:has(#progress:not([hidden])) #story-bow{
+body #storybook:has(#progress:not([hidden])) :is(#story-bow,#sight-bow){
   top:auto;bottom:1px;right:-50px;width:43px;height:42px;transform:none;
 }
 body #storybook:has(#progress:not([hidden])):not(.tucked){max-width:calc(100% - 94px)}
-body #storybook:has(#progress:not([hidden])).tucked #story-bow{right:10px}
+body #storybook:has(#progress:not([hidden])).tucked :is(#story-bow,#sight-bow){right:10px}
 body #progress,body #ride-progress{height:5px;background:#462056cf;max-width:100%}
 body #progress div,body #ride-progress div{background:var(--prism);box-shadow:0 1px 7px #ffd1f5}
 body #journey-actions #forward .stars{display:none}
@@ -548,7 +548,7 @@ body #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){point
  filter:drop-shadow(0 3px 1.5px #8b23674d);
 }
 #storybook:not(.tucked):has(#progress[hidden]):has(#line:empty){max-width:calc(100% - 96px)}
-#storybook:not(.tucked):has(#progress[hidden]):has(#line:empty) #story-bow{top:0;right:-51px;width:44px;height:43px;transform:none}
+#storybook:not(.tucked):has(#progress[hidden]):has(#line:empty) :is(#story-bow,#sight-bow){top:0;right:-51px;width:44px;height:43px;transform:none}
 #atlas{border:2px solid #ffdc9d;box-shadow:inset 0 0 0 4px #f4bde855,0 10px 54px #1c0539a0}
 #atlas h2{color:#ffefd3}
 #atlas #title:before{content:'';display:inline-block;width:1.6em;height:1.1em;vertical-align:middle;background:url(assets/charms/rainbow.webp) center / contain no-repeat;margin-right:.28em}
@@ -557,14 +557,14 @@ body #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){point
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
  body header :is(a,button):hover,body main button:hover{filter:brightness(1.14)}
- #story-bow:hover{filter:brightness(1.025) drop-shadow(0 0 6px #fff9d9)}
+ :is(#story-bow,#sight-bow):hover{filter:brightness(1.025) drop-shadow(0 0 6px #fff9d9)}
 }
 @media (max-width:940px),(max-height:620px){
  #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){
    padding:10px 42px 13px;border-radius:29px;
  }
  #storybook:not(.tucked):has(#speaker:not([hidden])):before{width:55px;left:-12px;top:-26px}
- #story-bow{width:47px;height:44px;right:-14px;top:-25px}
+ :is(#story-bow,#sight-bow){width:47px;height:44px;right:-14px;top:-25px}
  body #journey-actions button,body #journey-actions #forward{min-height:40px;padding-block:8px}
  body #storybook:has(#progress[hidden]) #line{margin-bottom:8px;max-width:min(33em,74vw)}
 }
@@ -575,7 +575,7 @@ body #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){point
  body #storybook:has(#progress[hidden]) #line{font-size:clamp(15px,4.9vw,20px);max-width:min(29em,78vw)}
  body #storybook:has(#progress[hidden]) #speaker{margin-bottom:3px}
  #storybook:not(.tucked):has(#speaker:not([hidden])):before{left:-4px;top:-26px;width:49px}
- #story-bow{width:44px;height:40px;right:-4px;top:-26px}
+ :is(#story-bow,#sight-bow){width:44px;height:40px;right:-4px;top:-26px}
  body #journey-actions #forward:before{display:none}
  body #speaker i{max-width:7vw}
  body #journey-actions #forward,body #journey-actions button{min-height:37px;max-width:100%}
@@ -584,10 +584,10 @@ body #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){point
 @media (max-height:475px){
  body #storybook:has(#progress[hidden]) #line{font-size:16px;margin:0 32px 6px}
  #storybook:not(.tucked):has(#speaker:not([hidden])):before{display:none}
- body #storybook:has(#progress:not([hidden])) #story-bow{bottom:-4px}
+ body #storybook:has(#progress:not([hidden])) :is(#story-bow,#sight-bow){bottom:-4px}
  body #storybook:not(.tucked):has(#progress[hidden]):has(#line:not(:empty)){padding-block:6px 9px}
- body #storybook:not(.tucked) #story-bow{top:-30px}
- body #storybook:not(.tucked):has(#progress:not([hidden])) #story-bow{top:auto}
+ body #storybook:not(.tucked) :is(#story-bow,#sight-bow){top:-30px}
+ body #storybook:not(.tucked):has(#progress:not([hidden])) :is(#story-bow,#sight-bow){top:auto}
 }
 
 /* Keep the sky open while painting. Each jewel shows all seven bands. */
@@ -668,3 +668,60 @@ body #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){point
  #band button{font-size:13px;min-height:34px;padding:4px 8px}
  #band [data-band=close]{top:8px;right:1px}
 }
+
+/* A compact travelling sign for each local map. */
+#sight{
+ --rim:clamp(22px,3.4vw,44px);
+ position:relative;width:fit-content;max-width:min(100%,794px);margin:auto;
+ transform:translate(var(--story-x,0),var(--story-y,0));
+}
+#sight:not(.tucked){
+ border:2px solid transparent;border-radius:34px;padding:12px var(--rim) 15px;
+ background:var(--pearl) padding-box,var(--filigree) border-box;
+ box-shadow:0 2px 0 #a85485,0 5px 14px #36145540,inset 0 0 0 2px #fff6d9,inset 0 0 0 4px #ffc0d4;
+}
+#sight #local-title{color:#963969;text-shadow:none;letter-spacing:.135em;font-size:11px;margin-bottom:4px}
+#sight #local-hint{
+ color:#552352;text-shadow:0 1px white;font-size:clamp(18px,min(1.66vw,3.5vh),25px);
+ max-width:32em;margin:0 auto 10px;
+}
+#sight :is(#local-title,#local-hint){pointer-events:auto;cursor:grab;touch-action:none;user-select:none}
+#sight .actions button{min-height:40px;padding:8px 15px;font-size:14px}
+#sight.tucked{width:70px;height:50px}
+#sight.tucked>:not(#sight-bow){display:none}
+#sight.tucked #sight-bow{top:0;right:4px;transform:none}
+#sight #local-play:before,#garden-links button[data-play] span:after,#garden-plan button[data-play] span:after{
+ content:"";background:url(assets/charms/heart.webp) center / contain no-repeat;
+ display:inline-block;width:29px;height:24px;filter:drop-shadow(0 1px 1px #8d206638)
+}
+#garden-view button[data-play] span{position:relative}
+#garden-links button[data-play] span:after,#garden-plan button[data-play] span:after{
+ position:absolute;right:-8px;top:-8px;width:21px;height:20px;pointer-events:none;
+}
+#garden-view button[data-play]:not(:hover):not([aria-current]) span{
+ background:linear-gradient(140deg,#b94186,#59245b);box-shadow:0 0 0 2px #f998c877
+}
+@media(max-width:920px){
+ #sight:not(.tucked){padding:10px 18px 14px}
+ #sight .actions{gap:6px}
+ #sight .actions button{min-height:39px;padding:7px 11px;font-size:13px}
+ #sight #sight-bow{right:-5px;top:-24px;width:45px;height:45px}
+}
+@media(max-width:650px){
+ #sight:not(.tucked){padding:12px 12px 14px}
+ #sight #local-hint{margin-bottom:8px;font-size:clamp(15px,4.51vw,19px)}
+ #sight #local-title{display:block;max-width:90%;margin:0 auto 4px}
+ #sight .actions{display:grid;grid-template-columns:repeat(2,minmax(0,172px))}
+ #sight .actions button{line-height:1.12;padding:6px 5px;font-size:13px;white-space:normal}
+ #sight .actions :is(#local-play,#ballet){grid-column:1 / -1}
+}
+@media(max-height:492px) and (min-width:530px){
+ #sight:not(.tucked){padding:7px 14px 10px;border-radius:24px}
+ #sight #local-title{margin-bottom:2px;font-size:10px}
+ #sight #local-hint{font-size:16px;max-width:62em;margin-bottom:4px}
+ #sight .actions{display:flex;gap:5px}
+ #sight .actions button{font-size:12px;min-height:34px;padding:5px 9px}
+ #sight #sight-bow{top:-24px}
+ #sight #local-play:before{display:none}
+}
+#sight.tucked #sight-bow{top:0;right:4px}

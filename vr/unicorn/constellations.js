@@ -1,3 +1,6 @@
+import {nursery,openGarden} from './starcave-garden.js?v=pipkin39';
+import {echoes} from './starcave-echo.js?v=pipkin39';
+import {ballet} from './starcave-ballet.js?v=pipkin39';
 import * as T from 'three';
 import {starcave,starSites,starFloor,starClear,starChimes} from './starcave.js?v=pearl7';
 import {cavernY} from './starcave-layout.js?v=pearl7';
@@ -6,6 +9,7 @@ import {V} from '../cretaceous/field.js';
 
 const tunes=[0,2,3,4,3,1,0,3,5,6,4,5];
 export function constellations(parent,options){
+ const falls=ballet(parent,options),silk=nursery(parent,options);
  const {sound}=options,cave=starcave(parent,options),magic=shower(parent,options.low);
  parent.fog=new T.FogExp2(0x2a3271,.027);
  const light=new T.PointLight(0x96d3ff,0,14,1.41);
@@ -15,13 +19,17 @@ export function constellations(parent,options){
  // crystals playable as walk targets, even from a side view.
  const keys=starChimes.map(({x,y,z,height})=>[V(x,y,z),V(x,y+height,z)]);
  let music=[],flash=-15;
- const note=(i,t)=>{
+ const play=(i,t)=>{
    const {x,y,z,color,hz}=starChimes[i];
    light.color.set(color);light.position.set(x,y+1.5,z+1.5);
    cave.chime(i,t);flash=t;
    return {at:V(x,y+1.6,z),hz,notes:[1]};
  };
+ const echo=echoes(parent,options,play,()=>{music=[]});
+ const note=(i,t)=>echo.note(i,t);
  function touch({ray},t){
+   const hit=echo.touch(ray,t)||falls.touch({ray},t)||silk.touch({ray},t);
+   if(hit)return {...hit,game:true};
    let n=-1,closest=28;
    for(const [i,[a,b]] of keys.entries()){
      const pointer=V();
@@ -41,7 +49,7 @@ export function constellations(parent,options){
  };
  function perform(id,t){
    if(id==='echo'){
-     music=tunes.map((i,j)=>[t+j*.38,i]);
+     echo.cancel();music=tunes.map((i,j)=>[t+j*.38,i]);
      return;
    }
    if(id==='orrery')fast=t;
@@ -51,15 +59,19 @@ export function constellations(parent,options){
  }
  function tick(t,eye,camera){
    while(music.length&&music[0][0]<=t){
-     const key=note(music.shift()[1],t);
+     const key=play(music.shift()[1],t);
      sound.sing(key.at.lerp(eye,.73),key.hz,key.notes,.24);
    }
+   echo.tick(t,eye);
    light.intensity=4.5*Math.exp(-Math.max(0,t-flash)*2.8);
    orrery+=Math.max(0,t-last)*2.78*(1-T.MathUtils.smoothstep(t-fast,0,8));last=t;
-   cave(t,eye,camera,orrery);magic(t);
+   cave(t,eye,camera,orrery);magic(t);falls.tick(t,eye);silk.tick(t,eye);
  }
- const pitches=[.08,-.1,-.18,-.096,-.186,-.112];
- const sites=starSites.map((site,i)=>({...site,pitch:pitches[i]}));
- return {tick,touch,perform,note,sites,height:cavernY,floor:starFloor,clear:starClear,
+ const pitches=[.08,-.125,.141,-.096,-.186,-.112];
+ const sites=starSites.map((site,i)=>({...site,pitch:pitches[i],
+   ...(site.id==='grove'?{aim:[32.991,-33.667],pitch:-.142,lens:.893,portraitLens:.601}:{}),
+   ...(site.id==='echo'?{lens:.748,portraitLens:.373}:{}),
+   ...(site.id==='falls'?{lens:.754,portraitLens:.596}:{})}));
+ return {tick,touch,perform,note,sites,activities:{grove:silk.gamePlay,echo:echo.gamePlay,falls:falls.gamePlay},height:cavernY,floor:starFloor,clear:(x,z,r)=>starClear(x,z,r)&&openGarden(x,z,r),
    bounds:[-97,-101,97,91],colors:['#161036','#2358b9','#c7acfa']};
 }

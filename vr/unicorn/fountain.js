@@ -2,7 +2,7 @@ import * as T from 'three';
 import {V,group,add,TAU,halo} from '../cretaceous/field.js';
 import {Inlay,repeat,gold,champagne,pearl,rose,teal} from './ornaments.js?v=opal5';
 import {waterSurface} from './estate-water.js?v=silhouette28';
-import {wishes} from './palace-magic.js?v=octave38';
+import {wishes} from './palace-magic.js?v=pipkin39';
 import {fountainZ} from './estate-plan.js?v=vista25';
 
 const {PI,sin,cos,pow}=Math;

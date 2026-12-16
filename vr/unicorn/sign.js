@@ -114,6 +114,7 @@ export function sign(board,rows){
          panel(c,l,start,span,depth,depth/2,wash,gold?'#da9049':'#522b74',3);
          panel(c,l+4,start+4,span-8,depth-8,depth/2,'transparent',gold?'#fff8d5':'#f7caff88',3);
          if(gem)jewel(c,l+40,cy,i,gold);
+         if(mode==='game')charm(c,'heart',l+34,cy,55);
          if(gold&&cells.length===1){
            const badge=/rainbow|sky|off|aboard|garden|flight/i.test(text)?'rainbow':'heart';
            charm(c,badge,l+91,cy,138);
@@ -124,7 +125,7 @@ export function sign(board,rows){
        c.fillStyle=gold?'#5d283d':press?'#fffcfc':heading?'#813670':'#462351';
        let lines=text.split('\n');
        const caption=top===.16&&!press;
-       const available=cw-(caption?116:60);
+       const available=cw-(caption?116:mode==='game'?165:60);
        if(!press&&lines.length===1&&c.measureText(text).width>available&&ch>size*2.2){
          let width=Infinity;
          for(const m of text.matchAll(/ /g)){

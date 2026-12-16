@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Princess Maribel and the pearl carriage flying to a castle above the clouds">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="vale.css?v=octave38">
+<link rel="stylesheet" href="vale.css?v=pipkin39">
 <link rel="modulepreload" href="../cretaceous/assets/three.module.js">
 <script>
 {
@@ -95,9 +95,17 @@
    </div>
  </div>
  <div id="sight" hidden>
+   <button id="sight-bow" type="button" title="Hide controls or drag the bow" aria-label="Hide controls or drag the bow" aria-expanded="true" aria-controls="local-title local-hint local-actions local-game" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home"></button>
    <small id="local-title"></small>
    <div id="local-hint" role="status"></div>
-   <div class="actions">
+   <div id="local-game" class="actions" hidden>
+     <button data-choice="0" aria-keyshortcuts="1" class="gold"></button>
+     <button data-choice="1" aria-keyshortcuts="2"></button>
+     <button data-choice="2" aria-keyshortcuts="3"></button>
+     <button id="game-back" aria-keyshortcuts="Escape">Back</button>
+   </div>
+   <div id="local-actions" class="actions">
+     <button id="local-play" class="gold" aria-controls="local-game" hidden></button>
      <button id="ballet" class="gold" hidden>Watch ballet</button>
      <button id="magic" class="gold"></button>
      <button id="wander">Next stop <svg><use href="#right"/></svg></button>
@@ -218,8 +226,8 @@
  // The HTTPS release combines the scene modules, while local development
  // works directly from the same source with any ordinary static server.
  const params=new URLSearchParams(location.search);
- const source=()=>import('./meadow.js?v=octave38');
- const bundle='./cloudberry.min.js?v=0c4fdce279e684';
+ const source=()=>import('./meadow.js?v=pipkin39');
+ const bundle='./cloudberry.min.js?v=2c0fa46e4d4417';
  async function start(){
    if(params.has('modules')||location.protocol!=='https:'&&!params.has('packed'))return source();
    try{return await import(bundle)}

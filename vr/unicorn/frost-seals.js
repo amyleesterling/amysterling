@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {supper} from './frost-supper.js?v=pipkin39';
 import {shadow} from '../cretaceous/field.js';
 import {Bed} from './hollow-botany.js?v=nectar1';
 import {iceMaterial,crystal,snow,blue,deep,frozen,teal} from './frost-ice.js?v=petals36';
@@ -150,13 +151,15 @@ function life(group,i,low,ice,coatMat,eyesMat){
     V(bx-4.86,-.311,bz+.497*side),V(bx-3.131,-.63,bz),V(bx-1.79,.861,bz+.217*side),V(bx,.287,bz)
   ]);
   const base=V(),nose=V(),pos=V(),dir=V();
-  let tapped=-100;
+  let tapped=-100,meal=-100,diving=false;
+  const mouth=V();
   function tick(t,age){
     const phase=i*2.16+t*1.37;
     const y=tide+.061*sin(phase);
     platform.position.set(bx,y,bz);platform.rotation.z=.027*cos(phase);
     const p=(age-(i===1?.12:6.011))/9.614;
     const swim=young?s(p,0,.039)*(1-s(p,.921,1)):0;
+    diving=swim>.001;
     patch.material.opacity=.461*(1-swim);
     const tap=s(t-tapped,0,.41)*(1-s(t-tapped,2.313,3.184));
     const show=s(age,0,1.4)*(1-s(age,14,17.3));
@@ -181,9 +184,14 @@ function life(group,i,low,ice,coatMat,eyesMat){
       fins[j].rotation.set(.17*flaps*cos(t*6.331+i),.36*flaps*sin(t*6.216+j),
         (2*j-1)*(.183+.46*flaps*(.81+.59*sin(t*6.137+j))));
     }
+    const taste=s(t-meal,.26,1.01)*(1-s(t-meal,1.46,2.14));
+    face.rotation.x-=taste*.19;
+    face.position.y+=taste*.061;
+    gaze.scale.y*=1-.915*taste;
+    mouth.set(0,-.131,.436);face.localToWorld(mouth);
     nose.copy(face.position).multiplyScalar(root.scale.y).applyQuaternion(root.quaternion).add(root.position);
   }
-  return {tick,nose,touch:t=>{tapped=t}};
+  return {tick,nose,mouth,get diving(){return diving},touch:t=>{tapped=t},eat(t){meal=t;tapped=t}};
 }
 
 export function seals(parent,art,state){
@@ -193,6 +201,7 @@ export function seals(parent,art,state){
   const coat=new T.MeshStandardMaterial({vertexColors:true,roughness:.69,side:T.DoubleSide});
   const glass=new T.MeshStandardMaterial({vertexColors:true,roughness:.191,side:T.DoubleSide});
   const family=[0,1,2].map(i=>life(group,i,art.low,ice,coat,glass));
+  const kitchen=supper(group,family,art.low);
   const n=art.low?31:73;
   const spray=new T.InstancedMesh(new T.SphereGeometry(1,5,4),new T.MeshBasicMaterial({color:0xbefbff}),n*2);
   spray.name='Seal splash';spray.frustumCulled=false;group.add(spray);
@@ -202,6 +211,7 @@ export function seals(parent,art,state){
     if(!group.visible)return;
     const age=state.ages[3];
     for(const actor of family)actor.tick(t,age);
+    kitchen.tick(t,eye);
     let count=0;
     for(const i of [1,2]){
       const pt=family[i].nose;
@@ -222,6 +232,7 @@ export function seals(parent,art,state){
       q.touch(t);
       return {at:q.nose.clone(),hz:i?660:440,notes:[1,1.25,1],text:'A seal waves a flipper at you.'};
     }
+    return kitchen.touch(ray,t);
   }
-  return {tick,touch};
+  return {tick,touch,gamePlay:kitchen.gamePlay};
 }

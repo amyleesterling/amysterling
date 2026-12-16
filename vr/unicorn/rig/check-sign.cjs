@@ -54,7 +54,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        };
        window.signState=()=>({mode:story?.phase||place,trail:trail?.id,page:bookPage?tab:'',busy,
          paused:storyPanel?.paused,reading:sound.reading,night:dark,friend:pair&&current().id,
-         music:concert.active,site:storyPanel?.site,landmark:attraction?.id,ready:!!board.material.map,done:encountered,
+         playing:games.active,game:games.title,playHint:$('#local-hint').textContent,music:concert.active,site:storyPanel?.site,landmark:attraction?.id,ready:!!board.material.map,done:encountered,
          ballet:recital?recital.held?'held':'playing':'off'});
        window.dragSign=()=>{
          const {c,h}=controllers[0],tab=easel.tab;
@@ -137,6 +137,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
          r.render(layer,camera);
          return r.domElement.toDataURL();
        };
+       window.woods=()=>jumpToLandmark(region.sites.find(s=>s.id==='birches'));
        window.band=()=>{story.jumpTo(7);story.frame(.01)};
        window.playDuo=()=>{
          const group=scene.getObjectByName('The travelling orchestra');
@@ -284,6 +285,11 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await point(.76,.34,{mode:'frost'});
    await point(.13,.7,{friend:'pip'});
    await point(.87,.7,{page:'',mode:'frost'});
+   await p.evaluate(()=>window.woods());
+   await point(.16,.61,{game:'Find Pipkin',playing:true},true);
+   await point(.5,.61,{playing:true,playHint:'You found Pipkin! 1 of 3. Watch where those ears pop up next.'});
+   await point(.23,.86,{playing:false},true);
+   await point(.5,.86,{page:'',mode:'frost',playing:false});
    await point(.72,.12,{page:'Guides'});
    await point(.5,.9,{page:'Castle'});
    await point(.2,.65,{mode:'castle',page:''});

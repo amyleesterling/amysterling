@@ -109,6 +109,19 @@ Open **Map** beside **Explore** or press **M**. You can also find the map inside
 
 The shore, lagoon and grotto have about 23,450 m², 13,755 m² and 13,305 m² of connected walkable area respectively, measured at one-metre intervals. Ribbon Isles has 6,236 m² sampled on a half-metre grid. The measurements count accessible floor and exclude walls, deep water and scenery beyond the walking limits. Run `node rig/check-coast.mjs`, `node rig/check-reef.mjs`, `node rig/check-starcave.mjs` and `node rig/check-swim.mjs`. For Ribbon Isles, run `node rig/check-ribbon.mjs` and `node rig/check-soar.mjs`. With the site running, `node rig/check-regions.cjs` visits each location and uses its activity. The shore uses the shared Poly Haven CC0 Sand 01 texture and normals, palm bark and botanical atlas from the Egypt project, and the nursery’s Coastal Cliff 02.
 
+### Follow the hearts
+
+A small pink heart on a local map marks a place to play. Tap the gold game button or touch the toys yourself. Point and pinch in VR or use the trigger. On a keyboard, use 1–3 for the choices, then Escape to put the toys away. Drag the bow on the sign or tap it to tuck the sign away.
+
+| Realm | Look for | Try this |
+| --- | --- | --- |
+| Aurora Fjord | [Lantern Wood](https://amysterling.org/vr/unicorn/?place=frost&spot=birches) | Watch the little ears. Find Pipkin three times to give the foxes ear rubs or throw a star. |
+| Aurora Fjord | [Lantern Seal Cove](https://amysterling.org/vr/unicorn/?place=frost&spot=seals) | Match each seal’s supper to the picture in its bubble. Feed all three for a ball game. |
+| Aurora Fjord | [Snowball Keep](https://amysterling.org/vr/unicorn/?place=frost&spot=fort) | Send snowballs at the bells to bring three birds to the snowman. Ask Robin for a solo. |
+| Starlight Grotto | [Moonveil Falls](https://amysterling.org/vr/unicorn/?place=grotto&spot=falls) | Compose a three-move ballet for Lumina. Try three leaps in a row. |
+| Starlight Grotto | [Glowcap Grove](https://amysterling.org/vr/unicorn/?place=grotto&spot=grove) | Pair two lanterns to hatch a silk moth. Find all three species to start a wing dance. |
+| Starlight Grotto | [Singing Stones](https://amysterling.org/vr/unicorn/?place=grotto&spot=echo) | Play a phrase back on the crystals. Tap the little harp for another listen. |
+
 ### The Pearl Ballet
 
 [![Ondine in Pearl Lagoon, with a silk tail and a pink and lilac mane](ondine.webp)](https://amysterling.org/vr/unicorn/?place=lagoon)

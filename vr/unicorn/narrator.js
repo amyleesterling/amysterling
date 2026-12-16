@@ -1,5 +1,5 @@
 import {audioFile} from './asset-retry.js?v=duet23';
-import {recording} from './dialogue.js?v=lullaby22';
+import {recording} from './dialogue.js?v=pipkin39';
 
 // Captions work without audio. An opt-in reader shares the main sound
 // switch and context, and never requests a recording before a user gesture.

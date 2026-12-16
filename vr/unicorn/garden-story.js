@@ -3,7 +3,7 @@
 import {Vector3,MathUtils} from 'three';
 import {strolls,strollAt} from './garden-walk.js?v=vista25';
 import {sites} from './estate-plan.js?v=vista25';
-import {lines} from './dialogue.js?v=lullaby22';
+import {lines} from './dialogue.js?v=pipkin39';
 import {storyCue} from './walk-lines.js?v=lullaby22';
 
 const last=strolls.length-1;

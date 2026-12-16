@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {gripArt} from './sign.js?v=prism37';
+import {gripArt} from './sign.js?v=pipkin39';
 
 // A movable easel in tracking space. Only a deliberate grab moves the sign.
 // The visitor can look away, teleport and change pages without losing it.

@@ -1,12 +1,12 @@
 import {withRetry} from './asset-retry.js?v=duet23';
-import {lines} from './dialogue.js?v=lullaby22';
+import {lines} from './dialogue.js?v=pipkin39';
 import {sites,promenade} from './estate-plan.js?v=vista25';
 import {gardenMap} from './estate-map.js?v=vista25';
 import {stopLine} from './landmarks.js?v=swan13';
-import {chart} from './chart.js?v=pearl7';
+import {chart} from './chart.js?v=pipkin39';
 import {routesFor,outing} from './outings.js?v=silhouette28';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=petals36';
-import {journeyStart,shortcuts} from './processional.js?v=petals36';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=pipkin39';
+import {journeyStart,shortcuts} from './processional.js?v=pipkin39';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=petals36';
 import {sightings} from './trails.js?v=photo24';
@@ -24,13 +24,14 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=octave38";
-import {sign,loadCharms} from './sign.js?v=prism37';
+import {chimes} from "./chimes.js?v=pipkin39";
+import {sign,loadCharms} from './sign.js?v=pipkin39';
+import {playDates} from './play-dates.js?v=pipkin39';
 import {playMusic} from './play-music.js?v=octave38';
 import {prismControls} from './prism-controls.js?v=prism37';
 import {storyRibbon} from './story-ribbon.js?v=petals36';
 import {handGrab} from './hand-grab.js?v=blossom35';
-import {signMount} from './sign-mount.js?v=prism37';
+import {signMount} from './sign-mount.js?v=pipkin39';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
 const $=s=>document.querySelector(s),canvas=$('canvas'),scene=new T.Scene();
@@ -361,6 +362,9 @@ const textButton=(id,label)=>{
  if(label)(b.querySelector('span')||b).textContent=label;
 };
 storyRibbon($('#storybook'),$('#story-bow'));
+storyRibbon($('#sight'),$('#sight-bow'));
+const games=playDates({time:()=>t,onAction:localSound,caption:localCaption,changed:updateBoard,
+ voiceButton:()=>voiceButton(),showMap});
 function rainbowSpot(){
  if(story)return storyPanel?.site===9&&!storyPanel.tour?'clouds':null;
  if(place==='shore'&&attraction?.id==='oasis')return 'oasis';
@@ -388,7 +392,7 @@ function paintSky(){
  prism.open(at);
 }
 function showStory(panel){
- attraction=null;$('#sight').hidden=true;
+ attraction=null;games.enter();$('#sight').hidden=true;
  const {phase,text,title,primary,extra,skip,pause,paused,free,site}=panel;
  const atStop=site>0&&!panel.tour;
  storyPanel=panel;
@@ -435,7 +439,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=octave38');
+   const {journey}=await import('./journey.js?v=pipkin39');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -569,7 +573,9 @@ function showLandmark(site){
  attraction=site;$('#sight').hidden=!site;
  $('#area-map').hidden=!region||!!site;
  $('#ballet').hidden=!atHall();
- $('#magic').classList.toggle('gold',!atHall());
+ const game=site&&region?.activities?.[site.id];
+ $('#magic').classList.toggle('gold',!atHall()&&!game);
+ games.enter(site,game,site&&stopLine(place,site)?.[1]);
  $('#magic').disabled=false;
  if(atHall())$('#ballet').textContent=recitalLabel();
  if(site){
@@ -589,7 +595,8 @@ function checkLandmark(){
 }
 function localSound(action){
  if(!action)return;
- if(action.text){
+ if(games.active||games.title&&action.game)games.launch(action);
+ else if(action.text){
    if(attraction)$('#local-hint').textContent=action.text;
    else message(action.text);
  }
@@ -658,7 +665,7 @@ function showMap(local=false){
  $('#title').textContent=label;
  const plan=$('#garden-plan'),links=$('#garden-links'),owner=here||sites;
  plan.setAttribute('aria-label','Map of '+label);
- $('#garden-help span').textContent=here?'Pick a stop. Tap the ground to move, or use the arrow keys.':storyPanel?.stroll?'Choose a stop to meet Maribel there, or resume your walk.':'Tap the ground to walk or a sign to visit a stop.';
+ $('#garden-help span').textContent=here?(here.activities?'Pick a stop. Look for pink hearts to find games.':'Pick a stop. Tap the ground to move, or use the arrow keys.'):storyPanel?.stroll?'Choose a stop to meet Maribel there, or resume your walk.':'Tap the ground to walk or a sign to visit a stop.';
  if(mapOwner!==owner){
    plan.replaceChildren();links.replaceChildren();
    paintMap=here?chart(here,plan,links,jumpToLandmark):gardenMap(plan,links,gardenChoice);
@@ -715,7 +722,7 @@ function storyMap(){
    while(tiles.length)rows.push([.18,...tiles.splice(0,3)]);
  }else if(tab==='Map'&&region){
    rows[0]=[.2,[places[place].name,null,'heading',40],['All places',()=>{tab='Places';storyMap()}]];
-   const stops=region.sites.map(site=>[site.title,()=>jumpToLandmark(site),'',32]);
+   const stops=region.sites.map(site=>[site.title,()=>jumpToLandmark(site),region.activities?.[site.id]?'game':'',32]);
    if(['lagoon','shore'].includes(place))stops.push([place==='shore'?'Dive to lagoon':'To the shore',()=>{bookPage=false;crossSea()},'gold',35]);
    const span=stops.length>6?3:2;
    while(stops.length)rows.push([.18,...stops.splice(0,span)]);
@@ -915,6 +922,7 @@ addEventListener('keydown',e=>{
    }
    return;
  }
+ if(games.key(e))return;
  if(e.key==='Escape')center();
  if(tour){
    if(!e.repeat&&e.key===' '&&e.target===document.body){e.preventDefault();toggleHold()}
@@ -979,13 +987,15 @@ function updateBoard(){
  if(storyPanel){storyBoard();return}
  if(!pair)return;
  if(attraction){
+   if(games.active){pressBoard=sign(board,games.sign());return}
    const [verb,prose]=stopLine(place,attraction);
    // Keep the map, next stop and return controls in their familiar
    // positions. Only the middle row gains a button in Nacre Hall.
    const activity=atHall()
      ? [[recitalLabel(),toggleBallet,'gold',36],
         [recital?'Send a pearl':verb,recital?.held?null:doLandmark,'',36]]
-     : [[verb,doLandmark,'gold',40]];
+     : games.title?[[games.title,()=>games.launch(),'gold',36],[verb,doLandmark,'',33]]
+       : [[verb,doLandmark,'gold',40]];
    pressBoard=sign(board,[
      [.19,[attraction.title,null,'heading',43],voiceButton()],
      [.29,[recital?recitalText():prose,null,'',34]],
@@ -1230,6 +1240,7 @@ r.setAnimationLoop(()=>{
  const rate=(tour||recital)&&(tour?.held||recital?.held||busy||travelText||bookPage||atlas.open)?0:dt;
  t+=rate;night=damp(night,Number(dark),2.7,dt);
  if(t>notice&&!busy)idle();
+ if(!busy&&!bookPage&&!atlas.open)games.tick();
  if(xr()){gestures(dt);immersive().getWorldPosition(target)}
  else eye.getWorldPosition(target);
  if(recital){

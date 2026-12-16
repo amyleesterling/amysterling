@@ -1,0 +1,70 @@
+// Keep the 3D toys, headset, keyboard and screen controls on the same
+// sequence. The region owns the state, even when we walk to another stop.
+export function playDates({time,onAction,caption,changed,voiceButton,showMap}){
+ const el=id=>document.getElementById(id);
+ const panel=el('sight'),normal=el('local-actions'),row=el('local-game');
+ const invite=el('local-play'),back=el('game-back');
+ const choices=Array.from(row.querySelectorAll('[data-choice]'));
+ let site,game,open=false,baseline='',answer='',heard='',until=0;
+ function enter(stop,next,prose){
+   site=stop;game=next;baseline=prose;
+   open=false;heard='';answer='';until=0;
+   normal.hidden=false;row.hidden=true;
+   panel.classList.toggle('offering',!!game);panel.classList.remove('at-play');
+   invite.hidden=!game;
+   if(game)invite.textContent=game.title;
+   if(site)el('local-title').textContent=site.title;
+ }
+ function sync(){
+   const line=answer||game.prompt;
+   if(line!==heard){caption(line);heard=line}
+   const names=game.choices;
+   for(const [i,b] of choices.entries()){
+     b.hidden=!names[i];b.textContent=names[i]||'';
+     if(names[i])b.title=names[i]+' ('+(i+1)+')';
+   }
+   changed();
+ }
+ function launch(action){
+   if(!game)return;
+   open=true;normal.hidden=true;row.hidden=false;
+   panel.classList.add('at-play');
+   el('local-title').textContent=game.title;
+   answer=action?.text||'';until=time()+2.44;
+   sync();
+ }
+ function close(){
+   if(!open)return;
+   enter(site,game,baseline);caption(baseline);changed();
+ }
+ function press(i){
+   if(!open||!game.choices[i])return;
+   const result=game.choose(i,time());
+   if(result)onAction(result);
+   else launch();
+ }
+ function key(e){
+   if(!open)return false;
+   if(e.key==='Escape'){close();return true}
+   if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[123]$/.test(e.key)){
+     e.preventDefault();if(!e.repeat)press(Number(e.key)-1);return true;
+   }
+   return false;
+ }
+ function sign(){
+   return [
+     [.20,[game.title,null,'heading',43],voiceButton()],
+     [.28,[heard,null,'',34]],
+     [.25,...game.choices.map((label,i)=>[label,()=>press(i),i===0?'gold':'',33])],
+     [.27,['Back',close],['Local map',()=>showMap(true)]]
+   ];
+ }
+ function tick(){
+   if(!open)return;
+   if(answer&&time()>=until){answer='';if(heard!==game.prompt)sync()}
+   else if(!answer&&heard!==game.prompt)sync();
+ }
+ for(const [i,b] of choices.entries())b.onclick=()=>press(i);
+ invite.onclick=()=>launch();back.onclick=close;
+ return {get active(){return open},get title(){return game?.title},enter,launch,close,key,tick,sign};
+}

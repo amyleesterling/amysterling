@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {songbirds} from './frost-songbirds.js?v=pipkin39';
 import {Inlay} from './ornaments.js?v=opal5';
 import {V,C,sin,cos,PI,TAU,atan2,min,lerp,seed} from './frost-plan.js?v=petals36';
 
@@ -113,9 +114,11 @@ export function keep(parent,art,state){
   flakes.name='Burst of snow';flakes.frustumCulled=false;group.add(flakes);
   const matrix=new T.Matrix4(),origin=V(.711,1.13,10.41);
   let clicked=-100,selection=0;
+  const choir=songbirds(group,chimes,host,(i,t)=>{selection=i;clicked=t});
   function tick(t,eye){
     group.visible=eye.distanceToSquared(group.position)<(art.low?38:59)**2;
     if(!group.visible)return;
+    choir.advance(t);
     const age=state.ages[5],manual=t-clicked;
     const thrown=manual>=0&&manual<3.014;
     const sec=thrown?manual:age%2.661;
@@ -148,14 +151,15 @@ export function keep(parent,art,state){
     }
     const cheer=state.pulses[5].value+(thrown?.617:0);
     for(let j=0;j<2;j++)host[j].rotation.z=(j*2-1)*(.19+.071*sin(t*1.7)+cheer*(.44+.213*sin(4*t+j)));
+    choir.tick(t,active?id:-1,impact);
   }
   function touch(ray,t){
     if(!group.visible)return;
     for(const [j,q] of chimes.entries()){
       if(ray.ray.origin.distanceTo(q.at)>27||ray.ray.distanceSqToPoint(q.at)>1.261**2)continue;
-      selection=j;clicked=t;
-      return {at:q.at.clone(),hz:q.hz,notes:[1,1.5,2],text:'A snowball for the bell keeper!'};
+      return choir.call(j,t);
     }
+    return choir.touch(ray.ray,t);
   }
-  return {tick,touch};
+  return {tick,touch,gamePlay:choir.gamePlay};
 }

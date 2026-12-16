@@ -95,6 +95,12 @@ export function chart(region,plan,links,visit){
    for(const node of [plan,links]){
      const b=document.createElement('button'),label=document.createElement('span');
      b.dataset.landmark=site.id;b.title=site.title;b.setAttribute('aria-label',site.title);
+     const game=region.activities?.[site.id];
+     if(game){
+       b.dataset.play=game.title;
+       b.title=site.title+' · '+game.title;
+       b.setAttribute('aria-label',b.title);
+     }
      label.textContent=i+1;b.append(label);
      if(node===plan)position(b,...site.entry);else b.append(site.title);
      b.onclick=()=>visit(site);node.append(b);targets.push([b,site]);
