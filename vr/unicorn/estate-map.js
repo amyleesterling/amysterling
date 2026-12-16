@@ -80,7 +80,29 @@ function paint(){
   return sheet;
 }
 export function gardenMap(plan,links,visit){
-  let pin;
+  let pin,walk,overlay;
+  function showWalk(location){
+    if(!location?.leg){if(overlay)overlay.hidden=true;return}
+    if(!overlay){
+      overlay=document.createElement('canvas');
+      overlay.width=overlay.height=1098;
+      overlay.setAttribute('aria-hidden','true');
+      plan.firstChild.after(overlay);
+    }
+    overlay.hidden=false;
+    const c=overlay.getContext('2d'),{leg}=location;
+    c.setTransform(3,0,0,3,-x0*3,-top*3);
+    c.clearRect(x0,top,span,span);
+    c.lineCap='round';c.lineJoin='round';
+    c.beginPath();
+    c.moveTo(sites[leg.from].x,sites[leg.from].z);
+    for(const p of leg.path)c.lineTo(p.x,p.z);
+    const goal=sites[leg.site];
+    c.lineTo(goal.x,goal.z);
+    if(goal.pin)c.lineTo(...goal.pin);
+    c.setLineDash([]);c.strokeStyle='#572054';c.lineWidth=6;c.stroke();
+    c.strokeStyle='#fff1a9';c.lineWidth=3.6;c.setLineDash([3.5,6.5]);c.stroke();
+  }
   function init(){
     plan.append(paint());
     for(const [order,i] of promenade.entries()){
@@ -104,16 +126,29 @@ export function gardenMap(plan,links,visit){
     tour.append(icon,'Butterfly tour');
     tour.title='Fly above all eleven stops';
     tour.onclick=()=>visit(-2);
-    links.append(tour);
+    walk=document.createElement('button');
+    walk.id='garden-stroll';walk.type='button';
+    walk.onclick=()=>visit({walk:'start'});
+    links.append(tour,walk);
     pin=document.createElement('i');pin.title='You are here';pin.setAttribute('aria-hidden','true');plan.append(pin);
   }
-  return location=>{
+  return (location,onWalk=false)=>{
     if(!pin)init();
+    walk.textContent=onWalk?'Resume walk':'Walk with Maribel';
+    walk.title=onWalk?'Return to your walk':'Help Maribel find the chicks’ lullaby on a walk around the garden';
     for(const [i,site] of sites.entries())for(const el of [plan,links]){
       const b=el.querySelector('[data-site="'+site.id+'"]');
       if(location?.where===i)b.setAttribute('aria-current','location');else b.removeAttribute('aria-current');
     }
     pin.hidden=!location||location.where>=0;
-    if(!pin.hidden){pin.style.left=left(location.x);pin.style.top=upper(location.z)}
+    showWalk(location);
+    if(!pin.hidden){
+      // Near a stop leave its number visible and put the cyan ring
+      // around it. Elsewhere place the dot at the visitor's actual eye.
+      const {x,z}=location;
+      const nearby=sites.map(s=>s.pin||[s.x,s.z]).find(([a,b])=>Math.hypot(x-a,z-b)<18);
+      pin.classList.toggle('ring',!!nearby);
+      pin.style.left=left(nearby?nearby[0]:x);pin.style.top=upper(nearby?nearby[1]:z);
+    }
   };
 }

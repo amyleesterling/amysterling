@@ -1,11 +1,11 @@
-import {lines} from './dialogue.js?v=fish19';
+import {lines} from './dialogue.js?v=lullaby22';
 import {sites,promenade} from './estate-plan.js?v=paths20';
-import {gardenMap} from './estate-map.js?v=paths20';
+import {gardenMap} from './estate-map.js?v=lullaby22';
 import {stopLine} from './landmarks.js?v=swan13';
 import {chart} from './chart.js?v=pearl7';
 import {routesFor,outing} from './outings.js?v=glade17';
 import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=paths20';
-import {journeyStart,shortcuts} from './processional.js?v=paths20';
+import {journeyStart,shortcuts} from './processional.js?v=lullaby22';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=paths20';
 import {sightings} from './trails.js?v=canter14';
@@ -21,7 +21,7 @@ import {clearOrbit,familyView,familyWeight} from './lens.js?v=lily18';
 import {trackedHead} from './headset.js?v=stereo16';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=resume21";
+import {chimes} from "./chimes.js?v=lullaby22";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
@@ -350,19 +350,20 @@ function showStory(panel){
  document.body.classList.remove('guided','playing');
  document.body.classList.toggle('roaming',free);
  document.body.classList.toggle('at-stop',atStop);
- $('#garden-flight').hidden=phase!=='garden'||site!==0||!!panel.tour||!primary;
+ $('#garden-flight').hidden=phase!=='garden'||site!==0||!!panel.tour||!!panel.stroll||!primary;
  $('#area-map').hidden=true;$('#landmarks').hidden=true;$('#map').disabled=false;$('#light').hidden=true;$('nav').hidden=true;$('article').hidden=true;
  $('#trail').hidden=$('p').hidden=true;$('#storybook').hidden=false;
- $('#chapter').textContent=panel.tour?'Butterfly tour':'Cloudberry Vale';$('#chapter').hidden=phase==='welcome';
+ $('#chapter').textContent=panel.chapter||(panel.tour?'Butterfly tour':'Cloudberry Vale');$('#chapter').hidden=phase==='welcome';
  $('h1').textContent=title;
  $('section').hidden=free&&!atStop||['board','step','flight','seated','walk','enter','stroll'].includes(phase);
- $('#line').textContent=text;$('#speaker').hidden=!text||pause||free||!!panel.tour;
+ $('#line').textContent=text;$('#speaker').hidden=!text||pause||free||!!panel.tour||!!panel.stroll;
  $('#progress').hidden=!pause;
  textButton('#forward',primary);textButton('#extra',extra);textButton('#skip',skip);
  textButton('#pause',pause?(paused?'Resume':'Pause'):'');
  $('#return').hidden=!free||phase==='garden'&&site!==0;
  if(shortcuts.includes(phase)&&!preview){
-   const link='?place='+phase+(panel.tour?'&garden=flight':atStop?'&garden='+sites[site].id:'');
+   const walkLink=panel.stroll?'&garden=walk'+(panel.marker?'&at='+panel.marker:''):'';
+   const link='?place='+phase+(panel.tour?'&garden=flight':walkLink||(atStop?'&garden='+sites[site].id:''));
    if(location.search!==link&&!(phase==='welcome'&&!location.search))history.replaceState(null,'',link);
  }
  if(!bookPage)updateBoard();
@@ -385,7 +386,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=paths20');
+   const {journey}=await import('./journey.js?v=lullaby22');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -393,6 +394,7 @@ async function visitStory(phase,stop=0){
    await intro.launch(phase);reward=-1;
    if(phase==='garden'&&stop>0)intro.jumpTo(stop);
    else if(phase==='garden'&&stop===-2)intro.command('tour');
+   else if(phase==='garden'&&stop?.walk)intro.startWalk(stop.walk);
    dispose(world);world=next;story=intro;scene.add(next);
    scene.fog=story.fog;scene.environment=story.environment;scene.environmentIntensity=.41;r.toneMappingExposure=1.06;
    // These per-land callbacks close over the sky and landmark graph.
@@ -527,6 +529,16 @@ function jumpToLandmark(site){
  message(site.note||site.title,5);
  if(!preview)history.replaceState(null,'','?place='+place+'&spot='+site.id+(trail?'&trail='+trail.id:''));
 }
+function gardenChoice(goal){
+ if(storyPanel?.stroll){
+   if(goal?.walk){
+     if(xr())closeStoryMap();else atlas.close();
+     return;
+   }
+   if(sites[goal])goal={walk:sites[goal].id};
+ }
+ visitStory('garden',goal);
+}
 function showMap(local=false){
  const here=local===true&&region;
  if(busy)return;
@@ -538,13 +550,13 @@ function showMap(local=false){
  $('#title').textContent=label;
  const plan=$('#garden-plan'),links=$('#garden-links'),owner=here||sites;
  plan.setAttribute('aria-label','Map of '+label);
- $('#garden-help span').textContent=here?'Pick a stop. Tap the ground to move, or use the arrow keys.':'Tap the ground to walk or a sign to visit a stop.';
+ $('#garden-help span').textContent=here?'Pick a stop. Tap the ground to move, or use the arrow keys.':storyPanel?.stroll?'Choose a stop to meet Maribel there, or resume your walk.':'Tap the ground to walk or a sign to visit a stop.';
  if(mapOwner!==owner){
    plan.replaceChildren();links.replaceChildren();
-   paintMap=here?chart(here,plan,links,jumpToLandmark):gardenMap(plan,links,i=>visitStory('garden',i));
+   paintMap=here?chart(here,plan,links,jumpToLandmark):gardenMap(plan,links,gardenChoice);
    mapOwner=owner;
  }
- paintMap(here?(walk?spot:current().pivot.position):story?.location);
+ paintMap(here?(walk?spot:current().pivot.position):story?.location,!!storyPanel?.stroll);
  if(!atlas.open)atlas.showModal();
  atlas.scrollTop=0;
  ($('#garden-links [aria-current=location]')||$('#garden-links button'))?.focus({preventScroll:true});
@@ -601,8 +613,8 @@ function storyMap(){
    while(stops.length)rows.push([.18,...stops.splice(0,span)]);
    while(rows.length<4)rows.push([.18,['']]);
  }else if(tab==='Garden'){
-   rows[0]=[.2,['Garden map',null,'heading',41],['Fountain',()=>visitStory('garden')]];
-   const stops=promenade.map(i=>[sites[i].title,()=>visitStory('garden',i),story?.location?.where===i?'gold':'',34]);
+   rows[0]=[.2,['Garden map',null,'heading',39],[storyPanel?.stroll?'Resume walk':'Maribel’s walk',()=>gardenChoice({walk:'start'}),'gold',35],['Fountain',()=>visitStory('garden')]];
+   const stops=promenade.map(i=>[sites[i].title,()=>gardenChoice(i),story?.location?.where===i?'gold':'',34]);
    stops.shift();
    while(stops.length)rows.push([.18,...stops.splice(0,stops.length===4?4:3)]);
  }else{
@@ -1073,4 +1085,8 @@ const start=params.get('place'),friend=params.get('friend'),path=routeFor(params
 const destination=friend==='nereid'&&start==='lagoon'?'shore':Object.hasOwn(places,start)?start:names.find(k=>places[k].residents.includes(friend));
 if(path&&(!destination||path.stops.some(stop=>stop.place===destination)))startTrail(tours.indexOf(path),destination,params.get('spot'));
 else if(destination)visit(destination,friend,null,params.get('spot'));
-else visitStory(journeyStart(start)?start:'welcome',params.get('garden')==='flight'?-2:sites.findIndex(s=>s.id===params.get('garden')));
+else{
+ const area=params.get('garden');
+ const stop=area==='walk'?{walk:params.get('at')||'start'}:area==='flight'?-2:sites.findIndex(s=>s.id===area);
+ visitStory(journeyStart(start)?start:'welcome',stop);
+}

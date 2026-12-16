@@ -2,22 +2,24 @@ import * as T from 'three';
 import {V,shadow,group} from '../cretaceous/field.js';
 import {pegasus} from './pegasus.js?v=swan13';
 import {raspberry} from './raspberry.js?v=swan13';
+import {gardenStory} from './garden-story.js?v=lullaby22';
+import {maribelSteps} from './garden-steps.js?v=lullaby22';
 import {stride} from './gait.js?v=swan13';
 import {spell} from './magic.js?v=pearl7';
-import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=paths20';
+import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=lullaby22';
 import {procession} from './carriage.js?v=paths20';
-import {lines} from './dialogue.js?v=fish19';
+import {lines} from './dialogue.js?v=lullaby22';
 import {sightlines} from './sightlines.js';
 import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=paths20';
 import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=paths20';
 import {swallowtail} from './swallowtail.js?v=paths20';
 import {orchard} from './gardens.js?v=paths20';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=paths20';
-import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=paths20';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=lullaby22';
+import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=lullaby22';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 
-function hostess(parent,pony,sound){
+function hostess(parent,pony,sound,low){
   const pivot=group(parent);
   pivot.add(pony.root);
   const magic=spell(parent,'maribel',{tint:0xffc649});
@@ -27,36 +29,55 @@ function hostess(parent,pony,sound){
   }));
   let cycle=0,cast=-40,wave=-40;
   const mouth=V(),here=V();
+  let fit;
+  const planted=[];
+  function footprint(i,phase,contact,leg){
+    const down=phase<=contact;
+    if(down&&planted[i]===false)sound.hoof?.(i,leg.tipX,leg.tipZ,pivot.position.y,dockOrigin.z);
+    planted[i]=down;
+  }
   function greet(t,pet=false){
     if(t-wave<.61)return;
     if(pet)cast=t;
     wave=t;
     sound.sing(pivot.position,523,[1,1.25,1.5,2],.104);
   }
-  function update(t,dt,phase,age,eye){
-    const {p,heading,walk}=guideAt(phase,age);
-    const distance=p.distanceTo(pivot.position);
-    const da=heading-pivot.rotation.y;
-    const arc=.46*pony.height*abs(Math.atan2(sin(da),cos(da)));
-    const step=distance<.89&&dt>0?Math.min(distance+arc,3.2*dt):0;
-    const speed=step/Math.max(dt,.001);
-    const run=s(speed,1.45,3.4);
-    cycle+=step/(pony.height*stride(run));
-    pivot.position.copy(p);pivot.rotation.y=heading;
+  function update(t,dt,phase,age,eye,stroll,guide){
+    let state;
+    if(stroll){
+      fit??=maribelSteps(pony,pivot,dockOrigin,low);
+      state=fit.apply(guide,dt);
+    }else{
+      const {p,heading,walk}=guideAt(phase,age);
+      const distance=p.distanceTo(pivot.position);
+      const da=heading-pivot.rotation.y;
+      const arc=.46*pony.height*abs(Math.atan2(sin(da),cos(da)));
+      const step=distance<.89&&dt>0?Math.min(distance+arc,3.2*dt):0;
+      const speed=step/Math.max(dt,.001);
+      const run=s(speed,1.45,3.4);
+      cycle+=step/(pony.height*stride(run));
+      pivot.position.copy(p);pivot.rotation.set(0,heading,0,'YXZ');
+      state={walk:Math.max(walk,Math.min(1,speed/.34)),cycle,run,track:pivot};
+    }
+    const p=pivot.position,heading=pivot.rotation.y,walk=state.walk;
     const yaw=Math.atan2(eye.x-p.x,eye.z-p.z)-heading;
     const turn=clamp(Math.atan2(sin(yaw),cos(yaw)),-.51,.51)*(1-walk);
     const pat=s(t-cast,0,.42)*(1-s(t-cast,1.11,1.98));
     const bow=Math.max(s(t-wave,0,.62)*(1-s(t-wave,.92,1.83)),phase==='welcome'?.74*s(age,0,.68)*(1-s(age,.84,1.5)):0);
-    pony.update(t,{walk:Math.max(walk,Math.min(1,speed/.34)),cycle,turn,run,track:pivot,rest:step?0:age,bow,pet:pat});
+    pony.update(t,{...state,turn,rest:stroll?stroll.resting:walk?0:age,bow,pet:pat,
+      footprint:stroll?.moving&&dt?footprint:null});
     const jaw=pony.meshes[0].morphTargetInfluences;
     jaw[0]=Math.max(jaw[0],sound.jaw());
     pony.mouth.getWorldPosition(mouth);magic(t-cast,mouth);
-    const floor=p.y+(atPalace(phase)?.044:0);
-    shade.position.copy(p);shade.position.y=floor+.003;shade.rotation.z=heading;
+    const floor=p.y+((stroll?.moving||stroll?.site>0) ? .027 : atPalace(phase) ? .044 : 0);
+    shade.position.copy(p);shade.position.y=floor+.003;
+    shade.rotation.copy(pivot.rotation);shade.rotateX(-Math.PI/2);
     for(const {bone,patch} of feet){
       bone.getWorldPosition(here);
-      patch.position.copy(here);patch.position.y=floor+.006;
-      patch.material.opacity=.54*(1-s(here.y-p.y,.078,.232));
+      const y=stroll?state.terrain(here.x,here.z):p.y;
+      patch.position.copy(here);patch.position.y=stroll?y+.029:floor+.006;
+      patch.rotation.copy(pivot.rotation);patch.rotateX(-Math.PI/2);
+      patch.material.opacity=.54*(1-s(here.y-y,.078,.232));
     }
   }
   return {update,greet,meshes:pony.meshes,pivot};
@@ -69,7 +90,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   const [pony,assets]=await Promise.all([
     raspberry(loader,'maribel'),loadScenery(loader,textures)
   ]);
-  const hostessGroup=group(root),host=hostess(hostessGroup,pony,sound);
+  const hostessGroup=group(root),host=hostess(hostessGroup,pony,sound,low);
   const lawn=group(root),meadow=orchard(lawn,assets,low),sky=horizon(root,assets,low);
   const trimOrchard=sightlines(lawn);
   const realm=group(root,0,altitude,-routeLength),car=group(root),islands=group(root);
@@ -78,7 +99,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   let crew,castle,crewLoad,castleLoad,request=0,pending='',failure='',lastLine='',free=false;
   const cameraPos=V(),visitor=V(),spot=V(),rayHit=V(),lastEye=V();
   const fog=new T.Fog(0xffe5ee,520,980),day=new T.Color(0xffe5ee),evening=new T.Color(0x957ab1);
-  let where=0,moment=null,flight=null,butterfly,frameFamily=false;
+  let where=0,moment=null,flight=null,butterfly,frameFamily=false,stroll=null,guidePose;
   let yaw=0,pitch=0,lens=1,shot,cart=coachAt('welcome',0),trailSign=-1;
   function wantCrew(){
     if(!crewLoad)crewLoad=Promise.all([
@@ -110,6 +131,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     return castleLoad;
   }
   function description(){
+    if(stroll&&!pending)return stroll.page(paused,moment);
     if(flight){
       const i=wingStop(flight.time),stop=calls[i];
       return {phase,title:stop.title,text:lines[stop.line],tour:true,site:stop.site,free:false,
@@ -143,6 +165,10 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(running)present(page);
   }
   function reset(){
+    if(stroll){
+      stroll=guidePose=null;paused=false;progress(0);
+      sound.lullaby?.();
+    }
     if(flight){
       flight=null;paused=false;butterfly.root.visible=false;
       progress(0);
@@ -196,6 +222,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     start(key);
     if(key==='garden'&&stop>0)jumpTo(stop);
     if(key==='garden'&&stop===-2)flyOver();
+    if(key==='garden'&&stop?.walk)startWalk(stop.walk);
   }
   function chord(){
     const p=visitor.clone();p.y+=1;
@@ -229,8 +256,62 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(reduced&&time===0)time=1.2;
     flight={time};announce();progress(time/wingspan);
   }
+  function walkStop(){
+    where=stroll.site;moment=null;wish=-20;
+    yaw=pitch=0;lens=1;paused=false;
+    if(stroll.finished||stroll.bedtime)sound.lullaby?.('prepare');
+    if(stroll.bedtime)moment={site:10,bedtime:true,started:t,age:0,note:0};
+    if(xr()){
+      const {pos,aim}=stroll.pose(1.6,true);
+      if(stroll.bedtime)pos.set(103.15,1.51,-169.08);
+      const x=pos.x,z=pos.z,h=palaceFloor(x,z,open);
+      const entry=sites[where]?.entry;
+      observer.rotation.y=Math.atan2(x-aim.x,z-aim.z);
+      if(h===null&&entry)observer.position.set(entry[0],1.51,entry[1]).add(dockOrigin);
+      else observer.position.set(x,1.51+(h||0),z).add(dockOrigin);
+    }
+    progress(stroll.progress);
+    announce();
+  }
+  function startWalk(marker='start'){
+    if(phase!=='garden'||pending)return;
+    reset();reward=-1;
+    stroll=gardenStory(marker,reduced||!!xr());
+    walkStop();
+  }
+  function finishWalk(){
+    if(!stroll.moving||xr()){jumpTo(where);return}
+    const {x,z}=visitor;
+    reset();
+    if(!moveTo(x,z))jumpTo(0);
+  }
+  function guideCommand(which){
+    if(which==='pause'&&(stroll.moving||stroll.playing)){paused=!paused;announce();return}
+    if(which==='reset'){finishWalk();return}
+    if(which==='skip'){
+      if(stroll.moving||stroll.bedtime)showMap();
+      else finishWalk();
+      return;
+    }
+    if(stroll.moving){
+      if(which==='primary'){stroll.arrive();walkStop()}
+      else if(which==='extra')finishWalk();
+      return;
+    }
+    if(which==='extra'&&stroll.bedtime){jumpTo(0);return}
+    if(which==='primary'&&(stroll.finished||stroll.bedtime)){
+      stroll.sleep();walkStop();return;
+    }
+    if(which==='extra'&&(stroll.finished||stroll.welcome)){chord();wish=t;return}
+    if(which==='extra'||which==='primary'&&stroll.welcome){
+      stroll.advance(reduced||!!xr());walkStop();return;
+    }
+    if(which==='primary')playGarden();
+  }
   function command(which){
     if(which==='tour'){flyOver();return}
+    if(which==='stroll'){startWalk();return}
+    if(stroll&&!pending){guideCommand(which);return}
     if(flight){
       const i=wingStop(flight.time);
       if(which==='pause'&&!reduced){paused=!paused;announce()}
@@ -268,10 +349,19 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(where===3)sound.sing(visitor,782,[1,1.25,1.5,1.25],.077);
     else if(where!==5&&where!==7&&where!==10)chord();
   }
-  const birdCalls=[.52,1.61,6.4];
+  const birdCalls=[.52,1.61,6.4],sleepyCalls=[.8,1.44,2.16,2.54,12.1];
   function gardenMusic(){
     if(!moment)return;
     moment.age=t-moment.started;
+    if(moment.bedtime){
+      moment.age=stroll.playing?stroll.resting:0;
+      while(sleepyCalls[moment.note]<=moment.age){
+        const i=moment.note++;
+        const perch=V(103+(i%2?.36:-.35),.35,-172.2);
+        if(moment.age-sleepyCalls[i]<.2)sound.chirp?.(perch.add(dockOrigin),i===4?2:0);
+      }
+      return;
+    }
     // Wait for the last bell. Let the two chicks call before Maribel
     // comments on their father's fan. Stay on this line until departure.
     const delay=moment.site===5?2.48:moment.site===10?2.03:moment.site===3?1.51:moment.site===9?2.21:.79;
@@ -353,7 +443,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(!moveTo(start.x+dx,start.z+dz)&&!moveTo(start.x+dx,start.z))moveTo(start.x,start.z+dz);
   }
   function ground(ray){
-    if(flight||!stations.includes(phase)||ray.direction.y>=-.002)return null;
+    if(stroll||flight||!stations.includes(phase)||ray.direction.y>=-.002)return null;
     // Solve against the same height field used for walking. Bracket the
     // first crossing so a ray cannot land on a slope behind a nearer hill.
     const surface=d=>{
@@ -394,8 +484,8 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   // A controller resting over a post should meet the same surface as a
   // tap. Distant activities and the portals can be visible through gaps.
   function gardenTarget(ray,signOnly=false){
-    if(phase!=='garden'||flight||pending)return null;
-    const post=castle.postHit(ray);
+    if(phase!=='garden'||flight||pending||stroll?.moving||stroll?.bedtime)return null;
+    const post=stroll?null:castle.postHit(ray);
     if(!post&&signOnly)return null;
     let detail;
     if(where===0)detail=ray.intersectObjects(castle.targets,false)[0];
@@ -421,6 +511,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(hostessGroup.visible&&ray.intersectObjects(host.meshes,false).length){
       host.greet(t,true);return;
     }
+    if(stroll&&(stroll.bedtime||stroll.moving))return;
     if(phase==='coach'&&ray.intersectObject(car,true).length){primary();return}
     if(phase==='doors'&&open<.12&&ray.intersectObjects(castle.doors,true).length){primary();return}
     if(phase==='garden'){
@@ -452,6 +543,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     }
   }
   function directCamera(dt){
+    if(stroll)guidePose=stroll.pose(xr()?1.6:eye.aspect,reduced||!!xr());
     if(xr()){
       if(phase==='flight')observer.position.copy(seatedEye).add(V(0,cart.y,cart.z));
       xr().getWorldPosition(visitor);return;
@@ -461,10 +553,13 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
       const pos=V(f.x,f.y,f.z).add(dockOrigin);
       shot={pos,aim:pos.clone().add(V(f.dx,f.dy,f.dz)),fov:f.fov};
       butterfly.update(flight.time,f);
+    }else if(stroll){
+      const {pos,aim,fov}=guidePose;
+      shot={pos:pos.add(dockOrigin),aim:aim.add(dockOrigin),fov};
     }else shot=framing(phase,age,eye.aspect,cart,outside);
     if(reduced&&phase==='entrance')shot=framing('coach',0,eye.aspect,cart,false);
     cameraPos.copy(shot.pos);
-    if(!flight)walk(dt);
+    if(!flight&&!stroll)walk(dt);
     if(free){
       eye.position.copy(spot);eye.rotation.set(pitch,yaw,0,'YXZ');
     }else{
@@ -487,6 +582,11 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   function frame(delta){
     const dt=paused||pending?0:delta;
     t+=dt;age+=dt;
+    if(stroll){
+      if(stroll.update(dt))walkStop();
+      if(stroll.moving||stroll.playing)progress(stroll.progress);
+      if(stroll.playing)sound.lullaby?.(stroll.resting,dt>0);
+    }
     if(flight){
       if(!reduced)flight.time+=dt;
       if(flight.time>=wingspan)jumpTo(0);
@@ -527,28 +627,43 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
       gardenMusic();
       castle.update(t,open,s(t-wish,0,.8)*(1-s(t-wish,2.7,4.8)),lastEye,xr()?null:eye,moment);
     }
-    hostessGroup.visible=(phase!=='garden'||far<27)&&phase!=='flight'&&phase!=='seated'&&phase!=='arrived'&&(phase!=='step'||age>1.3);
-    if(hostessGroup.visible)host.update(t,dt,phase,age,visitor);
-    const pool=sites[8],twilight=garden?1-s(Math.hypot(visitor.x-pool.x,visitor.z+routeLength-pool.z),24,55):0;
-    fog.color.copy(day).lerp(evening,twilight);
-    sky(t,visitor,d,outside&&!xr(),twilight);
+    hostessGroup.visible=stroll?!stroll.bedtime:(phase!=='garden'||far<27)&&phase!=='flight'&&phase!=='seated'&&phase!=='arrived'&&(phase!=='step'||age>1.3);
+    if(hostessGroup.visible)host.update(t,dt,phase,age,visitor,stroll,guidePose);
+    const pool=sites[8],twilight=stroll?.bedtime?1:garden?1-s(Math.hypot(visitor.x-pool.x,visitor.z+routeLength-pool.z),24,55):0;
+    if(stroll?.bedtime){
+      // A twilight haze behind the family keeps the detail of the
+      // little faces legible against distant blossoms and branches.
+      fog.near=xr()?4.8:2.6;fog.far=fog.near+6.4;
+      fog.color.setHex(0x45376f);
+    }else fog.color.copy(day).lerp(evening,twilight);
+    sky(t,visitor,d,outside&&!xr(),twilight,!!stroll?.bedtime);
     if(flight&&!reduced)sound.journey('butterfly',flight.time,dt>0?cart:null);
     else sound.journey(phase,age,dt>0?cart:null);
     if(!pending&&description().text!==lastLine)announce();
     if(preview&&phase==='welcome'&&age>3.26&&crew)start('entrance');
   }
   return {
-    environment:assets.sky,fog,jumpTo,
-    get location(){return phase==='garden'?{x:visitor.x,z:visitor.z+routeLength,where:flight?calls[wingStop(flight.time)].site:where}:null},
+    environment:assets.sky,fog,jumpTo,startWalk,
+    get location(){
+      if(phase!=='garden')return null;
+      const at={x:visitor.x,z:visitor.z+routeLength,where:flight?calls[wingStop(flight.time)].site:where};
+      if(stroll?.leg)at.leg=stroll.leg;
+      return at;
+    },
     frame,command,select,signTarget,ground,go,cancelTravel,
     get phase(){return phase},
-    get interactive(){return !flight&&stations.includes(phase)},
+    get interactive(){return !flight&&!stroll&&stations.includes(phase)},
     get canTurn(){return !sections[phase].duration||phase==='flight'},
     get view(){return {yaw,pitch,lens}},
     look(h,v,k=lens){
       yaw=h;pitch=clamp(v,-1.01,1.01);lens=clamp(k,.8,2.87);
     },
     onXR(){
+      if(stroll){
+        if(stroll.moving)stroll.arrive();
+        if(!xr())observer.rotation.y=0;
+        walkStop();return;
+      }
       const id=flight?calls[wingStop(flight.time)].site:where;
       reset();outside=false;if(xr())snapXR();
       if(phase==='garden'&&id>0)jumpTo(id);else announce();
@@ -560,6 +675,6 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
       if(key==='welcome')wantCrew().catch(()=>{});
       else wantCastle().catch(()=>{});
     },
-    stop(){running=false;keys.clear();sound.journey()}
+    stop(){running=false;keys.clear();sound.journey();sound.lullaby?.()}
   };
 }

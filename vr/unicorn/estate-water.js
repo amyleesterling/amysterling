@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {ramp} from './garden-steps.js?v=lullaby22';
 import {shoal} from './koi.js?v=fish19';
 import {V,TAU,Garden,batch,group,add,halo} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl,bloom,teal,rose,repeat} from './ornaments.js?v=opal5';
@@ -133,6 +134,19 @@ function crossing(root,dusk,low){
     const z=start+(i+.5)*depth;
     b.block('wood',i%2?0xc58061:0xcd896d,0,.102,z,2*w,.14,depth-.008);
     if(i%3===0)for(const k of [-1,1])b.bead('gilt',gold,k*(w-.35),.175,z,.043,.012,.043);
+  }
+  // The short approach is flush with the bank at the outer end.
+  for(const side of dusk?[1]:[-1,1]){
+    const lip=side<0?start:end,tilt=side*Math.atan2(.138,ramp);
+    const step=Math.hypot(.138,ramp)/5;
+    for(let j=0;j<5;j++){
+      const z=lip+side*(j+.5)*ramp/5-.06*sin(tilt);
+      const y=.172-.138*(j+.5)/5-.06*cos(tilt);
+      b.block('wood',j%2?0xc58061:0xcd896d,0,y,z,2*w,.12,step-.007,[tilt,0,0]);
+    }
+    for(const k of [-1,1]){
+      b.rod('gilt',champagne,V(k*w,.177,lip),V(k*w,.039,lip+side*ramp),.037);
+    }
   }
   const spans=dusk?6:14,width=(end-start)/spans;
   for(const side of [-1,1]){

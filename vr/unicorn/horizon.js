@@ -224,17 +224,29 @@ export function horizon(root,assets,low){
   });
   const silk=new T.Points(g,new T.PointsMaterial({size:.117,transparent:true,map:glint,color:0xffe591,depthWrite:false,blending:T.AdditiveBlending}));
   silk.frustumCulled=false;root.add(silk);
-  return (t,eye,distance,outside=false,twilight=0)=>{
+  return (t,eye,distance,outside=false,twilight=0,bedtime=false)=>{
     dome(t,eye,distance,twilight);clouds(t,eye,distance,outside);ribbons(t,eye.z< -routeLength-18?0:distance,outside);
     const y=elevation(distance),above=s(distance,9,32)*(1-s(distance,185,212));
     const z=distance>=routeLength?Math.min(eye.z-3,-routeLength):Math.min(-2,-distance);
     const hall=s(-z-routeLength,17,22)*(1-s(-z-routeLength,34,40));
     const x=distance>=routeLength?eye.x:0;
     sun.target.position.set(x,y,z);rim.target.position.copy(sun.target.position);
-    sun.position.set(x+9,y+16,z+9);rim.position.set(x-6,y+6,z-9);
-    sun.intensity=2.17-.59*above-1.72*twilight;
-    rim.intensity=1.55-.84*twilight;
-    ambient.intensity=1.37+.24*above+.19*hall-.98*twilight;
+    // At the glade the last warm light comes from just above the grass.
+    if(bedtime){
+      sun.target.position.set(103,y+.33,-routeLength-172.76);
+      sun.position.set(97.1,y+5.68,-routeLength-163.1);
+      rim.position.set(109,y+5,-routeLength-177);
+      rim.target.position.copy(sun.target.position);
+    }else{
+      sun.position.set(x+9,y+16,z+9);rim.position.set(x-6,y+6,z-9);
+    }
+    sun.color.setHex(bedtime?0xffd49d:0xffebce);
+    rim.color.setHex(bedtime?0xaebfff:0xffdafa);
+    ambient.color.setHex(bedtime?0xbdc5ff:0xfffaff);
+    ambient.groundColor.setHex(bedtime?0xf9ab9d:0xffcfb9);
+    sun.intensity=bedtime?2.47:2.17-.59*above-1.72*twilight;
+    rim.intensity=bedtime?2.94:1.55-.84*twilight;
+    ambient.intensity=bedtime?1.15:1.37+.24*above+.19*hall-.98*twilight;
     silk.visible=above>0;
     if(silk.visible){
       silk.material.opacity=above;

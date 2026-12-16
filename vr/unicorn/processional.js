@@ -2,9 +2,9 @@
 // Camera poses in the palace are relative to the stop, so we can enter the
 // exact same space on a direct link or after the full approach.
 import * as T from 'three';
-import {lines} from './dialogue.js?v=fish19';
+import {lines} from './dialogue.js?v=lullaby22';
 import {V} from '../cretaceous/field.js';
-import {elevation,altitude,routeLength} from './horizon.js?v=paths20';
+import {elevation,altitude,routeLength} from './horizon.js?v=lullaby22';
 
 const {smoothstep:s,clamp,lerp}=T.MathUtils;
 const {sin,cos,PI}=Math;

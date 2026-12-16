@@ -53,12 +53,12 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      head.rotation.set(-.18,.47,.03,'YXZ');const desired=head.quaternion.clone();
      head.position.set(.03,.07,-.055);
      scene.add(observer);observer.add(head);
-     let active=true,page,progress,chosen=false,arch=-1;
+     let active=true,page,progress,chosen=false,arch=-1,maps=0;
      const story=await journey(scene,{
        loader:new GLTFLoader(),textures:new T.TextureLoader(),eye,observer,keys,
        xr:()=>active?head:null,sound,low:true,reduced:false,preview:false,
        dispose:g=>g.removeFromParent(),present:p=>{page=p},guide:i=>{arch=i},
-       progress:x=>{progress=x},choose:()=>{chosen=true},prizes:[true,true,true]
+       progress:x=>{progress=x},choose:()=>{chosen=true},showMap:()=>{maps++},prizes:[true,true,true]
      });
      function frame(dt=0){story.frame(dt);scene.updateMatrixWorld(true)}
      async function action(key,phase){
@@ -181,8 +181,74 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      await story.go('garden',-2);frame(42.2);
      active=true;story.onXR();frame();
      test(!page.tour&&page.site===6&&head.quaternion.angleTo(desired)<1e-5,'XR should land in the maze');
+     // On a headset walking legs are individual invitations. A tap moves
+     // to the next stop, with a stationary view throughout the lullaby.
+     await story.go('garden',{walk:'start'});frame();
+     test(page.stroll&&page.site===0&&page.primary==='First stop','XR walk did not wait at the fountain');
+     const expectedStops=[2,5,10,8,9,7,6,3,4,1,0];
+     for(const [i,id]of expectedStops.entries()){
+       await action(i?'extra':'primary','garden');
+       test(page.stroll&&page.site===id&&!page.pause,'bad XR stop '+i);
+       if(!id)continue;
+       const here=observer.position.clone();
+       await action('primary','garden');
+       frame(3.4);
+       test(page.text===lines['answer-'+sites[id].id],'no answer at '+sites[id].title);
+       test(here.distanceTo(observer.position)<1e-6,'headset drift at '+sites[id].title);
+     }
+     await action('primary','garden');frame(.9);
+     const perch=observer.position.clone().sub(dockOrigin);
+     test(page.site===10&&page.pause&&page.text===lines['walk-hush'],'XR bedtime');
+     test(Math.abs(perch.x-103.15)<.1&&perch.z< -168,'bad view of chicks '+perch.toArray());
+     frame(12);
+     test(perch.distanceTo(observer.position.clone().sub(dockOrigin))<.00001,'cinematic on headset');
+     frame(13.17);
+     test(page.primary==='Play again'&&!page.pause&&page.text===lines['walk-sleep'],'no ending at 26 s');
+     await action('extra','garden');
+     test(!page.stroll&&page.site===0,'leave bedtime');
+     active=false;observer.position.set(0,0,0);story.onXR();frame();
+
+     // Check both walking to the end of a leg and skipping past it.
+     await action('stroll','garden');frame(2);
+     test(page.stroll&&page.pause&&page.primary==='Skip to stop','missing moving walk controls');
+     const first=eye.position.clone();
+     frame(7);
+     test(first.distanceTo(eye.position)>2,'Maribel did not set off');
+     await action('pause','garden');
+     const stopped=progress,held=eye.position.clone();
+     frame(7);
+     test(progress===stopped&&eye.position.distanceTo(held)<.00001&&page.paused,'walk moved under pause');
+     await action('skip','garden');
+     test(maps===1,'no map on walk');
+     await action('pause','garden');
+     frame(120);
+     test(page.site===2&&page.extra==='Walk on','first walking stop');
+     for(const id of expectedStops.slice(1)){
+       await action('extra','garden');frame(1.37);
+       test(page.site<0&&page.stroll&&page.pause,'missing leg to '+sites[id].id);
+       await action('primary','garden');
+       test(page.site===id&&!page.pause,'skip leg to '+sites[id].id);
+     }
+     await action('primary','garden');frame(9.5);
+     const portrait=eye.position.clone();
+     test(page.site===10&&portrait.y-dockOrigin.y<.2,'close-up missing');
+     await action('pause','garden');frame(5);
+     test(eye.position.distanceTo(portrait)<.00001&&page.paused,'lullaby moved under pause');
+     await action('pause','garden');frame(16.51);
+     test(page.primary==='Play again'&&!page.pause,'lullaby did not finish');
+     await action('primary','garden');frame(.7);
+     test(page.pause&&progress<.03,'lullaby did not replay');
+     await story.go('garden',{walk:'stars'});frame();
+     test(page.site===8&&page.stroll,'join a moving walk');
+     await action('skip','garden');
+     test(!page.stroll&&page.site===8,'end walk at landmark');
+     await story.go('garden',{walk:'bedtime'});frame();
+     test(page.site===10&&!page.pause&&page.primary==='Play lullaby','bedtime link');
+     await story.go('garden',{walk:'start'});frame(18.1);
+     active=true;story.onXR();frame();
+     test(page.stroll&&!page.pause&&page.site===2,'switch to XR while walking');
      story.stop();
-     return {plaques,recordings:Object.keys(lines).length,sites:sites.length,arches:arches.length,flightSeconds:19.2};
+     return {walkStops:expectedStops.length,plaques,recordings:Object.keys(lines).length,sites:sites.length,arches:arches.length,flightSeconds:19.2};
    });
    assert.deepEqual(errors,[]);console.log('Audio, simulated head, walking and ray checks passed',result);
  }finally{await browser.close()}

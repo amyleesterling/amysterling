@@ -1,15 +1,17 @@
 import * as T from 'three';
 import {V,add,group,texture,TAU} from '../cretaceous/field.js';
+import {subdivisions} from './garden-steps.js?v=lullaby22';
 import {directions} from './wayfinding.js?v=paths20';
 import {wayposts,estate,sites,paths,plantings,hedgerows,gardenRandom,pillars,
   gardenSurface,waterline,inEstate} from './estate-plan.js?v=paths20';
 import {blossomTrees} from './sakura.js?v=paths20';
 import {groves,meadowBeds} from './estate-plants.js?v=paths20';
-import {waterGardens} from './estate-water.js?v=paths20';
+import {waterGardens} from './estate-water.js?v=lullaby22';
 import {parterres,coverMap} from './parterres.js?v=paths20';
+import {fireflies} from './fireflies.js?v=lullaby22';
 import {peacockBorder} from './peacock-border.js?v=paths20';
-import {peafowl} from './garden-peafowl.js?v=peacock15';
-import {landmarks} from './estate-features.js?v=paths20';
+import {peafowl} from './garden-peafowl.js?v=lullaby22';
+import {landmarks} from './estate-features.js?v=lullaby22';
 
 const {hypot,sin,cos,abs,PI,max}=Math;
 const {smoothstep:s}=T.MathUtils;
@@ -90,6 +92,11 @@ function ground(root,assets,low,plants){
       vec3 soil=texture2D(map,p*.246).rgb;
       vec3 soft=texture2D(map,p.yx*.042-.21).rgb;
       vec3 ground=soil*(.78+soft*.86)*vec3(.89,1.19,1.14);
+      float nearGrass=1.-smoothstep(.35,2.6,length(vViewPosition));
+      if(nearGrass>.0){
+        vec3 blades=texture2D(map,p.yx*1.24).rgb;
+        ground=mix(ground,blades*(.78+soil.g)*vec3(.81,.94,1.41),.77*nearGrass);
+      }
       vec2 tile=p*mat2(.632,.775,-.775,.632);
       vec2 edge=abs(fract(tile/.84)-.5);
       float seam=max(edge.x,edge.y);
@@ -114,7 +121,7 @@ function ground(root,assets,low,plants){
   };
   // Each section has independent bounds. The island falls away below the
   // tree line. It joins the original fountain court without a visible step.
-  const edge=low?27:37,sections=[];
+  const edge=subdivisions(low),sections=[];
   for(let row=0;row<7;row++)for(let col=0;col<7;col++){
     const x0=(col-3)*48,z0=(row-3)*48-200;
     if(!inEstate(x0,z0,-36))continue;
@@ -184,6 +191,7 @@ export function estateGardens(parent,assets,low){
   const water=waterGardens(root,assets,low);
   const stops=landmarks(root,assets,low);
   const birds=peafowl(root,low,10),border=peacockBorder(root,low);
+  const glow=fireflies(root,low);
   const local=V();
   const signs=directions(root,low);
   return {root,postHit:signs.hit,targets:[...stops.targets,...water.targets,...birds.targets],update(t,eye,camera,moment){
@@ -196,6 +204,7 @@ export function estateGardens(parent,assets,low){
     water.update(t,local,moment);
     stops.update(t,local,moment,camera);
     birds.update(t,local,moment);
+    glow(t,local,moment);
     border(t,local,camera);
   }};
 }

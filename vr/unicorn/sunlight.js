@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,halo} from '../cretaceous/field.js';
-import {altitude,routeLength} from './horizon.js?v=paths20';
+import {altitude,routeLength} from './horizon.js?v=lullaby22';
 
 // World metering keeps the grain at one scale across columns, jambs and
 // instanced towers. The glaze is warmer on the sunward side of each arch.

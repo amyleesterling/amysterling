@@ -1,8 +1,8 @@
 // The family lives on the lawn east of the bluebell glade. All visitor
 // coordinates are in the same local frame as the rest of the estate.
 import * as T from 'three';
-import {bird,plantLeg} from './peafowl-rig.js?v=peacock15';
-import {plumageMaterial,train} from './peafowl-plumage.js?v=peacock15';
+import {bird,plantLeg} from './peafowl-rig.js?v=lullaby22';
+import {plumageMaterial,train} from './peafowl-plumage.js?v=lullaby22';
 
 const {abs,atan2,cos,sin,hypot,PI,max,min,floor}=Math;
 const {smoothstep:s,clamp,damp}=T.MathUtils;
@@ -61,11 +61,15 @@ function steps(rig,at,phase,period,R,activity,vertical,shade,index){
   }
 }
 
+function eyelids(rig,u){
+  for(const eye of rig.eyes)eye.scale.set(1-.65*u,1-.98*u,1);
+  for(const lid of rig.lids)lid.scale.setScalar(max(.001,u));
+}
 function expression(rig,t,tilt,bow,chirp,turn){
   const cycle=(t+.14*sin(t*1.54))%4.6;
   const blink=max(bell(cycle,1.73,.069),.86*bell(cycle,4.18,.061));
-  for(const eye of rig.eyes)eye.scale.y=1-.98*blink;
-  rig.neck.rotation.set(tilt*.56+bow*1.75,turn*.39,0);
+  eyelids(rig,blink);
+  rig.neck.rotation.set(tilt*.56+bow*1.75,turn*.39,0,'XYZ');
   rig.throat.rotation.set(tilt*.44+bow*.97,turn*.2,0);
   rig.head.rotation.set(.061*sin(t*2.18)+.029-tilt*.51-bow*.92-chirp*.11,
     .26*sin(1.45*t)+turn*.63,.082*cos(1.45*t));
@@ -73,8 +77,7 @@ function expression(rig,t,tilt,bow,chirp,turn){
   rig.jaw.rotation.x=chirp*.284;
   rig.back.rotation.x=.037*sin(3.1*t)+.083*bow;
   for(const [k,wing]of rig.wings.entries()){
-    wing.rotation.y=(k?1:-1)*(-.03-.035*cos(2.18*t)-.19*chirp);
-    wing.rotation.x=.027*sin(2.29*t);
+    wing.rotation.set(.027*sin(2.29*t),(k?1:-1)*(-.03-.035*cos(2.18*t)-.19*chirp),0,'XYZ');
   }
 }
 
@@ -99,6 +102,85 @@ function stroll(t,b,shade,age){
   expression(rig,t+slot*1.76,tilt,bow,chirp,.32*cos(1.3*t+slot));
 }
 
+
+// Set a gaze in the family's own frame, independent of the bends in the
+// neck and of the transform which places the garden in the world.
+const eyesAt=new T.Quaternion(),look=new T.Euler();
+function gaze(at,rig,head,pitch,yaw,roll){
+  const joint=head?rig.head:rig.throat;
+  joint.quaternion.copy(at.quaternion).multiply(rig.neck.quaternion);
+  if(head)joint.quaternion.multiply(rig.throat.quaternion);
+  look.set(pitch,yaw,roll,'YXZ');
+  joint.quaternion.invert().multiply(eyesAt.setFromEuler(look));
+}
+
+// The bedtime shot has its own blocking. All cues use seconds since the
+// cut so that a skipped verse or a late frame lands on the same pose.
+function bedtime(t,family,fan,shade){
+  const motherYaw=-1.24;
+  const settle=s(t,1.03,6.58),tuck=s(t,9.8,15.06);
+  for(const {at,rig,slot} of family){
+    const dad=!slot,mum=slot===1,little=slot===3;
+    const offset=[20.2,18,11.4,15.2][slot];
+    const doze=s(t,offset-1.44,offset),sleep=s(t,offset-4.17,offset);
+    const beat=sin((1.96-.23*slot)*t+slot*2.49);
+    const breath=(dad?.006:.007-.002*sleep)*beat;
+    const rise=dad?-.022-.031*sleep:mum?-.111-.068*settle-.019*s(t,7,14):
+      -.053-.147*(little?s(t,7.12,14.33):s(t,3.76,9.43));
+    const lift=breath+rise;
+    const close=(start,width)=>bell(t,start,width);
+    const blink=dad?close(3.21,.1)+close(12.35,.18)+close(16.27,.42):
+      mum?close(1.77,.11)+close(6.63,.23)+close(12.28,.25)+close(14.87,.57):
+      little?close(.58,.073)+close(4.9,.18)+close(7.48,.36)+close(10.08,.48):
+      close(2.96,.087)+close(5.1,.21)+close(8.46,.51);
+    const drowsy=clamp(.39*sleep+.15*settle-.086*beat,0,.66);
+    eyelids(rig,max(doze,drowsy+(1-drowsy)*min(1,blink)));
+    rig.torso.position.y=.418+lift;
+    rig.crest.rotation.x=.07*sin(3.28*t+slot)*(1-.78*sleep)+.092*sleep;
+    rig.back.rotation.x=.019*beat;
+    rig.jaw.rotation.x=0;
+    for(const wing of rig.wings)wing.rotation.set(.018*beat,0,0);
+    if(dad){
+      at.position.set(.77,0,-.92);at.rotation.y=-.39;
+      const bow=s(t,6.2,13.8);
+      rig.neck.rotation.set(.079+.281*bow+.31*sleep,-.29,.13+.22*bow);
+      rig.throat.rotation.set(.076+.2*bow,-.22,0);
+      rig.head.rotation.set(.14*bow+.038*beat,-.46+.11*sin(t*.6),-.08*beat);
+      const spread=.78*(1-s(t,1.7,6.71));
+      rig.back.rotation.x+=1.38*spread;
+      fan(t,spread,0,lift,.023*s(t,5,15));
+      shade(12,at,0,-1+.59*spread,.355+spread*1.73,1.236-.82*spread);
+    }else if(mum){
+      at.position.set(0,0,0);at.rotation.y=motherYaw;
+      const kiss=close(6.62,1.18)+.41*close(12.25,1.11);
+      const bow=.18*settle+.904*kiss+.49*sleep;
+      rig.neck.rotation.set(.16+.32*bow,.72,-.33-.44*bow,'YXZ');
+      gaze(at,rig,false,.34+1.06*bow,.37,-.1);
+      gaze(at,rig,true,.39+.59*bow+.045*beat,.79+.51*sleep+.11*beat,.14-.13*sleep);
+      rig.crest.rotation.x+=.21*kiss;
+      // Roll the right shoulder to lift the coverts over both chicks.
+      rig.wings[1].rotation.set(.19-.268*tuck+.016*beat,-.58,1.38-.23*tuck,'YXZ');
+    }else{
+      // Nestle both chicks against the breast, under one open wing.
+      const x=little?.388:.317,z=little?-.166:.066;
+      at.position.set(x*cos(motherYaw)+z*sin(motherYaw),0,z*cos(motherYaw)-x*sin(motherYaw));
+      at.rotation.y=little?-.41:.33;
+      const reply=little?close(2.16,.128)+close(2.54,.111)+close(12.1,.175):
+        close(.8,.116)+close(1.44,.14);
+      const yawn=little?close(9.84,.396):0;
+      const cuddle=little?s(t,11.17,14.28):s(t,5.82,9.73);
+      const turn=little?-1:1;
+      rig.neck.rotation.set(.08+.37*sleep-.38*yawn,turn*.17*cuddle,-turn*.33*cuddle);
+      rig.throat.rotation.set(.1+.19*sleep,turn*.12*cuddle,0);
+      const facing=little?-.72+.268*cuddle:-.48+.803*cuddle;
+      gaze(at,rig,true,.08+.064*beat-.14*reply-.48*yawn+.161*sleep,
+        facing+(.094-.078*sleep)*beat,turn*(.12*cos(t*2)*(1-sleep)+.17*cuddle));
+      rig.jaw.rotation.x=.29*reply+.48*yawn;
+    }
+    steps(rig,at,0,1,0,0,lift,shade,slot*3);
+  }
+}
+
 export function peafowl(parent,low,site=10){
   const root=new T.Group(),targets=[];
   root.name='Peacock Glade';root.position.set(103,-.038,-173);
@@ -109,6 +191,19 @@ export function peafowl(parent,low,site=10){
     at.scale.setScalar([1.29,1.117,.393,.354][slot]);root.add(at);
     return {at,rig,slot};
   });
+  // On small devices keep the lighter meshes until a visitor asks
+  // for the close-up. Both meshes use the same rest pose and joints.
+  let fine=!low;
+  function closeUp(){
+    if(fine)return;
+    fine=true;
+    for(const {rig:{mesh}}of family.slice(2)){
+      const high=bird(new T.Group(),mesh.name,material,false);
+      mesh.geometry.dispose();
+      mesh.geometry=high.mesh.geometry;
+      high.mesh.skeleton.dispose();
+    }
+  }
   const {rig,at}=family[0],fan=train(at,low);
   at.position.set(-.496,0,-.18);
   for(const {at}of family)at.traverse(part=>{
@@ -124,6 +219,14 @@ export function peafowl(parent,low,site=10){
     if(t>=last&&d>18&&t-last<(d>34?.131:.063))return;
     const dt=clamp(t-last,0,.16);last=t;
     const age=moment?.site===site?moment.age:-1;
+    material.userData.lantern.value=moment?.site===site&&moment.bedtime?1:0;
+    if(moment?.site===site&&moment.bedtime){
+      closeUp();
+      bedtime(max(0,age),family,fan,shade);
+      previous=-1;spread=0;
+      return;
+    }
+    at.position.set(-.496,0,-.18);
     // Visitors may catch a little of the display from the path. A tap
     // summons a sustained fan with two waves of rattling quills.
     const ambient=(t+3.2)%29;

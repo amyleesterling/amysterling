@@ -96,8 +96,50 @@ function plumage(low){
 function satin(map,train){
   const mat=new T.MeshPhongMaterial({map,vertexColors:true,side:T.DoubleSide,
     alphaTest:train?.342:0,shininess:train?33:52,specular:train?0x465341:0x364149});
-  mat.customProgramCacheKey=()=> 'peafowl-satin';
+  const light={value:0};
+  mat.userData.lantern=light;
+  mat.customProgramCacheKey=()=> train?'peafowl-satin-train':'peafowl-satin';
   mat.onBeforeCompile=shader=>{
+    if(!train){
+      shader.uniforms.lantern=light;
+      shader.vertexShader='varying vec3 vDown;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        vDown=position;
+      `);
+      shader.fragmentShader=`
+        varying vec3 vDown;
+        uniform float lantern;
+        float tuft(vec3 p){
+          p=fract(p*.1031);
+          p+=dot(p,p.yzx+31.32);
+          return fract((p.x+p.y)*p.z);
+        }
+        float fluff(vec3 p){
+          vec3 a=floor(p),k=fract(p);
+          k=k*k*(3.-2.*k);
+          vec3 x=vec3(1,0,0),y=x.zxy,z=x.yzx;
+          return mix(
+            mix(mix(tuft(a),tuft(a+x),k.x),mix(tuft(a+y),tuft(a+x+y),k.x),k.y),
+            mix(mix(tuft(a+z),tuft(a+x+z),k.x),mix(tuft(a+y+z),tuft(a+1.),k.x),k.y),
+            k.z);
+        }
+      `+shader.fragmentShader;
+      // The down stays fixed to the original skin during blinks and
+      // nuzzles. Only shade the fibres when there are pixels to show them.
+      shader.fragmentShader=shader.fragmentShader.replace('#include <lights_phong_fragment>',`
+        float fluffy=smoothstep(.012,.14,diffuseColor.g)*(1.-smoothstep(.26,.58,diffuseColor.b));
+        float closeEnough=1.-smoothstep(.0017,.006,length(fwidth(vDown)));
+        if(fluffy*closeEnough>.001){
+          vec3 hair=vec3(vDown.x,vDown.y*.31,vDown.z+vDown.y*.21);
+          float stroke=fluff(hair*359.)-.5;
+          float fleck=fluff(hair*125.)-.5;
+          diffuseColor.rgb*=1.+fluffy*closeEnough*(.36*stroke+.2*fleck);
+        }
+        float outline=pow(max(0.,1.-abs(dot(normalize(vViewPosition),normal))),2.6);
+        totalEmissiveRadiance+=lantern*fluffy*(vec3(.085,.034,.006)+outline*vec3(.41,.196,.077));
+        #include <lights_phong_fragment>
+      `);
+    }
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',`
       #include <normal_fragment_begin>
       // Thin-film shift across the blue and green structural colours.
@@ -164,9 +206,9 @@ export function train(parent,low){
   mesh.add(P);mesh.bind(new T.Skeleton(bones));
   mesh.boundingSphere=new T.Sphere(new T.Vector3(0,.51,0),2.17);
   parent.add(mesh);
-  return (time,open,pulse,breath)=>{
+  return (time,open,pulse,breath,liftTips=0)=>{
     const lift=s(open,0,.8),display=s(open,.2,1);
-    P.rotation.x=lerp(-2.008,-.131,lift)+.018*open*sin(time*2.15);
+    P.rotation.x=lerp(-2.008,-.131,lift)+.018*open*sin(time*2.15)+liftTips;
     P.position.y=.505+breath;
     for(const q of quills){
       const {a,base,bend,layer,n}=q;

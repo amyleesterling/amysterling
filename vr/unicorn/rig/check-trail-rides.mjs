@@ -1,30 +1,7 @@
 // Use the live skeleton and terrain. Check the actual skinned sole at
 // each step in addition to the pivot, headroom and camera along the way.
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import {registerHooks} from 'node:module';
-
-const url=name=>new URL(name,import.meta.url);
-registerHooks({resolve(specifier,context,next){
- if(specifier==='three')return {url:url('../../cretaceous/assets/three.module.js').href,shortCircuit:true};
- return next(specifier,context);
-}});
-const T=await import('three');
-const {GLTFLoader}=await import('../../cretaceous/assets/GLTFLoader.js');
-const {raspberry}=await import('../raspberry.js');
-const parser=new GLTFLoader();
-const loader={loadAsync(uri){
- // Leave all skin, vertex, node and clip data intact. Skip WebP decoding
- // in this in-memory copy because Node has no browser ImageBitmap.
- const data=fs.readFileSync(url('../'+uri.split('?')[0]));
- const size=data.readUInt32LE(12),json=JSON.parse(data.subarray(20,20+size));
- for(const mesh of json.meshes)for(const prim of mesh.primitives)delete prim.material;
- delete json.images;delete json.textures;delete json.materials;
- data.fill(32,20,20+size);data.write(JSON.stringify(json),20);
- return parser.parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
-}};
-
-globalThis.document={createElement:()=>({getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})})};
+import {T,raspberry,loader,soleTips} from './walk-probe.mjs';
 const {trailRide}=await import('../gallop.js');
 const {prairie}=await import('../cloudberry-plan.js'),fjord=await import('../frost-plan.js');
 const court=await import('../court-plan.js');
@@ -37,21 +14,7 @@ const v=(...args)=>new T.Vector3(...args);
 const {max,abs,atan2,sin,cos}=Math;
 for(const [id,region]of regions){
  const pony=await raspberry(loader,id),mesh=pony.meshes[0];
- const {position,skinWeight,skinIndex}=mesh.geometry.attributes;
- const feet=mesh.skeleton.bones.filter(b=>b.name.endsWith('_Hoof'));
- const pads=feet.map(()=>[]);
- for(let i=0;i<position.count;i++){
-   let sum=0;
-   for(let k=0;k<4;k++)sum+=skinWeight.getComponent(i,k);
-   assert(Math.abs(sum-1)<1e-5,id+' live weights');
-   if(position.getY(i)>.023)continue;
-   const leg=feet.indexOf(mesh.skeleton.bones[skinIndex.getX(i)]);
-   if(leg!==-1)pads[leg].push(i);
- }
- const low=pads.map(indices=>{
-   assert(indices.length>0,id+' missing sole');
-   return indices.reduce((a,b)=>position.getY(a)<position.getY(b)?a:b);
- });
+ const low=soleTips(mesh,id);
  const point=v(),pivot=new T.Group();pivot.add(pony.root);
  const touches=[];
  const originalUpdate=pony.update;
@@ -60,7 +23,7 @@ for(const [id,region]of regions){
  for(const [x,z,yaw,radius]of start){
    const f={id,pivot,yaw,pony,cycle:2.16};pivot.position.set(x,0,z);
    const track=trailRide(f,0,region),camera=new T.PerspectiveCamera();
-   const history=feet.map(()=>({on:false,point:v()}));
+   const history=low.map(()=>({on:false,point:v()}));
    const rate=30,look=v(),direction=v(),at=v(),prev=v(),record={};
    const summary=(key,value,frame)=>{
      if(value>(record[key]?.n??0))record[key]={n:value,t:frame/rate};

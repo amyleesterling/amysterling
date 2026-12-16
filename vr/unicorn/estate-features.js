@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {plinth} from './garden-steps.js?v=lullaby22';
 import {V,TAU,group,add,texture,halo,batch} from '../cretaceous/field.js';
 import {Inlay,pendant,repeat,gold,champagne,pearl,teal,lake,rose,iris} from './ornaments.js?v=opal5';
 import {driftingPetals,butterflies} from './gardens.js?v=paths20';
@@ -132,7 +133,7 @@ function pavilion(root,glass,low){
   }
   b.turn('gilt',champagne,0,y+h+.58,0,[[1.24,0],[1.33,.23],[.68,.51],[.46,.67],[.21,1.33],[.031,2.51],[0,2.6]],28);
   b.bead('enamel',teal,0,y+h+2.69,0,.218,.432,.218);
-  b.turn('stone',pearl,0,0,0,[[0,-.24],[r+.583,-.24],[r+.592,.019],[0,.019]],76);
+  b.turn('stone',pearl,0,0,0,[[0,-.24],[r+.592+plinth,-.24],[r+.592+plinth,-.038],[r+.592,.019],[0,.019]],76);
   for(const radius of [.51,.86,r-.96,r-.56,r+.36])
     b.ring('gilt',gold,0,.027,0,radius,.035,[PI/2,0,0],V(1,1,.16),84);
   for(let j=0;j<n;j++){
@@ -323,7 +324,7 @@ function lookout(root,low){
       const a=PI*(.25+1.5*t);return V(8.65*sin(a),h,8.65*cos(a));
     },96);
   }
-  b.turn('stone',pearl,0,0,0,[[0,-.3],[8.8,-.3],[8.8,.011],[0,.012]],76);
+  b.turn('stone',pearl,0,0,0,[[0,-.3],[8.8+plinth,-.3],[8.8+plinth,-.038],[8.8,.011],[0,.012]],76);
   for(let j=0;j<32;j++){
     const a=TAU*j/32;
     b.strand('gilt',gold,.027,t=>V(8*t*cos(a+.21*t),.028,8*t*sin(a+.21*t)),18);

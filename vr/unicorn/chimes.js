@@ -1,7 +1,9 @@
-import {narrator} from './narrator.js?v=fish19';
+import {footsteps,musicBox} from './garden-sound.js?v=lullaby22';
+import {narrator} from './narrator.js?v=lullaby22';
 import {score} from './procession-music.js?v=lily18';
 // One listener, a softly filtered water loop, and short-lived positional voices.
 export function chimes() {
+ let clop,box,noise;
  let ctx,out,water,stream,shoreline,music,voice,enabled=true,aloud=false,interrupted=false,caption='';
  function speak(){
    if(!ctx)return;
@@ -19,6 +21,7 @@ export function chimes() {
      ctx=new AudioContext();out=ctx.createGain();out.gain.value=interrupted?0:.36;out.connect(ctx.destination);
      const b=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=b.getChannelData(0);
      for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+     noise=b;
      if(ctx.createStereoPanner)music=score(ctx,out,b);
      const n=ctx.createBufferSource(),f=ctx.createBiquadFilter();
      water=ctx.createGain();water.gain.value=0;stream=f;f.frequency.value=900;
@@ -83,14 +86,26 @@ export function chimes() {
    water.gain.setTargetAtTime(amount,time,.16);
    stream.frequency.setTargetAtTime(dive?246+43*swell:shore?672+swell*846:1100,time,.27);
  }
+ function hoof(i,x,z,y,originZ){
+   if(!enabled||interrupted||!ctx)return;
+   clop??=footsteps(ctx,source,noise,originZ);
+   clop(i,x,z,y);
+ }
+ function lullaby(time,play=false){
+   if(time===undefined){box?.dispose();box=null;return}
+   if(!ctx||!enabled||interrupted)return;
+   box??=musicBox(ctx,out);
+   box.update(time,play);
+ }
  function volume(){
+   box?.mute(!enabled||interrupted);
    if(out)out.gain.setTargetAtTime(enabled&&!interrupted?.36:0,ctx.currentTime,.02);
  }
  function toggle(){enabled=!enabled;unlock();volume();speak();return enabled}
  function journey(phase,age,cart){
    if(enabled&&cart)music?.update(phase,age,cart);else music?.mute();
  }
- return {unlock,sing,chirp,quack,listen,toggle,journey,
+ return {unlock,sing,chirp,quack,listen,toggle,journey,hoof,lullaby,
    get enabled(){return enabled},get reading(){return aloud},
    read(){aloud=!aloud;if(aloud&&!enabled)toggle();else unlock();speak();return aloud},
    caption(text){caption=text;speak()},

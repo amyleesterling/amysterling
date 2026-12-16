@@ -94,11 +94,11 @@ export function bird(parent,kind,material,low){
   const shadow=male?0x11165a:hen?0x583835:0xa15c2c;
   const pinion=male?0x13997c:hen?0x8c5838:0xc88126;
   const wing=male?0xeac38c:hen?0xb48a60:(kind.endsWith(1)?0xcc8336:0xf5bd6c);
-  const shape=chick?(low?8:14):(low?16:26);
-  const detail=chick?(low?5:8):(low?9:15);
+  const shape=chick?(low?8:20):(low?16:26);
+  const detail=chick?(low?5:11):(low?9:15);
   const small=chick?(low?5:7):(low?7:11);
   const size=chick?1.29:1;
-  const eyes=[],wings=[],legs=[];
+  const eyes=[],lids=[],wings=[],legs=[];
   const W=chick?.186:.174;
   // A full keel at the front, narrowing around the rump and train.
   grid(shape,detail,torso,(u,v)=>{
@@ -135,7 +135,8 @@ export function bird(parent,kind,material,low){
   // Three-dimensional skull with a pale cheek blaze and separated
   // eyebrow. Scale the eye around its own hinge for a soft blink.
   oval(head,0,h-.009,.284,.076*size,.085*size,.103*size,
-    (u,v,p)=>blend(collar,cap,s(p.y,h-.038,h+.06)),shape,detail);
+    (u,v,p)=>blend(collar,cap,s(p.y,h-.038,h+.06)),
+    chick&&!low?32:shape,chick&&!low?18:detail);
   const feather=male?0x1ce2ca:hen?0x52af9b:0xf4bb5c;
   const rim=hen?0x493337:0x122444;
   for(const d of [-1,1]){
@@ -154,7 +155,7 @@ export function bird(parent,kind,material,low){
     stripe(.197,.372,-.014,.042,.011,rim,.003);
     stripe(.207,.368,.018,.014,.013,chick?0xffe8a8:0xfffaf3,.008);
     stripe(.214,.339,-.048,.01,.023,chick?0xffeac1:0xfffaf3,.007);
-    oval(head,d*.064*size,h+.001,.323,.018*size,.027*size,.032*size,rim,small+3,7,3,0,roll);
+    oval(eye,d*.064*size,h+.001,.323,.018*size,.027*size,.032*size,rim,small+3,7,3,0,roll);
     const radius=(chick?.027:.023)*size;
     oval(eye,d*.071*size,h+.002,.324,.015*size,radius,radius,0x362022,small+3,7,3,0,roll);
     oval(eye,d*.078*size,h+.001,.327,.009*size,radius*.835,radius*.847,
@@ -162,6 +163,19 @@ export function bird(parent,kind,material,low){
     oval(eye,d*.082*size,h+.003,.33,.0065*size,radius*.694,radius*.676,0x0b101c,small+3,6,3,0,roll);
     oval(eye,d*.088*size,h+.01*size,.335,.004*size,.005*size,.005*size,0xfffbef,5,3);
     if(!low)oval(eye,d*.088*size,h-.004*size,.33,.0021,.0021,.0021,0xaddfff,5,3);
+    // A cupped, feather-coloured eyelid with a dark curved lash, weighted
+    // separately so the closed eye is still readable in a close-up.
+    const lid=joint('Lid_'+d,head,d*.064*size,h+.002,.322);
+    lids.push(nodes[lid]);
+    const down=chick?0xffcf72:hen?0xba8051:0x35afac;
+    const seam=low?2/3:5/7;
+    grid(low?4:12,low?3:7,lid,(u,v)=>{
+      const a=PI*(u-.5),w=cos(a);
+      const x=.061-.011*sin(a)+w*(.017+.015*sin(PI*.68*v));
+      const y=.003+w*(v<seam?.029-.039*v/seam:-.01-.009*(v-seam)/(1-seam));
+      return V(d*size*x,h+size*y,.322+.043*size*sin(a));
+    },(u,v)=>v>=seam?C(0x23142c):blend(down,cap,.29*sin(PI*u)));
+
   }
   // Horn-coloured upper and lower bill taper into a downward hook.
   const bill=chick?0xffba42:0xf3d6af,base=chick?.371:.339;
@@ -254,8 +268,9 @@ export function bird(parent,kind,material,low){
     }
   }
   const mesh=b.mesh(kind,parent,material);
+  for(const lid of lids)lid.scale.setScalar(.001);
   return {mesh,torso:nodes[torso],neck:nodes[neck],throat:nodes[throat],head:nodes[head],
-    crest:nodes[crest],jaw:nodes[jaw],back:nodes[back],eyes,wings,legs};
+    crest:nodes[crest],jaw:nodes[jaw],back:nodes[back],eyes,lids,wings,legs};
 }
 function pow01(x,y){return Math.pow(max(0,x),y)}
 
