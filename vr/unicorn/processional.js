@@ -2,14 +2,14 @@
 // Camera poses in the palace are relative to the stop, so we can enter the
 // exact same space on a direct link or after the full approach.
 import * as T from 'three';
-import {lines} from './dialogue.js?v=garden4';
+import {lines} from './dialogue.js?v=team6';
 import {V} from '../cretaceous/field.js';
 import {elevation,altitude,routeLength} from './horizon.js?v=garden4';
 
 const {smoothstep:s,clamp,lerp}=T.MathUtils;
 const {sin,cos,PI}=Math;
 export const dockOrigin=V(0,altitude,-routeLength);
-export const seatedEye=V(0,2.152,.354);
+export const seatedEye=V(0,2.152,.167);
 export const sections={
   welcome: {title:'Cloudberry Vale',line:lines.welcome,action:'Call the carriage',next:'entrance'},
   entrance:{title:'The royal carriage',line:lines.entrance,duration:7.8,next:'coach'},
@@ -48,7 +48,7 @@ export function coachAt(phase,t){
   const duration=sections[phase].duration;
   const d=there?routeLength:flying?routeLength*travel(t,duration,6.5,8.5):0;
   const approach=phase==='welcome'?0:arriving?travel(t,duration,.76,1.68):1;
-  // Lark and Prism move into separate lanes before the feathers open.
+  // Dawn and Dusk move into separate lanes before the feathers open.
   // At touchdown the sequence runs in reverse. Yaw follows the lane tangent.
   const lanes=x=>s(x,.9,12.1)*(1-s(x,204,218));
   const formation=lanes(d);
@@ -58,13 +58,17 @@ export function coachAt(phase,t){
   const speed=arriving?10.8*s(t,0,.76)*(1-s(t,duration-1.68,duration))/(duration-1.22)
     :flying?routeLength*s(t,0,6.5)*(1-s(t,duration-8.5,duration))/(duration-7.5):0;
   const open=arriving?s(t,duration-.96,duration):phase==='board'?1-s(t,duration-1.26,duration):phase==='seated'?0:flying?s(t,duration-.94,duration):1;
-  return {z:10.8*(1-approach)-d,y:elevation(d),distance:d+approach*10.8,speed,air,open,spread,formation,steer,d};
+  // The step comes down first. Leave the seal visible until boarding,
+  // then keep the door out of the way until the guest is fully inside.
+  const ajar=phase==='board'?s(t,.31,1.9)*(1-s(t,4.31,5.2)):
+    phase==='step'?s(t,0,.84)*(1-s(t,2.28,3.64)):0;
+  return {z:10.8*(1-approach)-d,y:elevation(d),distance:d+approach*10.8,speed,air,open,ajar,spread,formation,steer,d};
 }
 
 // The hostess turns first, walks to her next mark and waits for the visitor.
 // Her step clock is driven by actual travelled metres in journey.js.
 const faces=[
-  [2.79,-3.68,1.425],[2.46,1.39,1.96],[2.71,-4.18,.61],
+  [2.79,-3.68,1.425],[2.57,1.773,1.96],[2.71,-4.18,.61],
   [1.18,-14.9,.56],[1.09,-27.88,.52],[3.45,-47.12,.692]
 ];
 const route={
@@ -107,15 +111,22 @@ export function framing(phase,t,aspect,cart,outside){
   const narrow=clamp((1.54-aspect)/1.09,0,1);
   const portrait=s(narrow,.45,1);
   const wideFov=2*Math.atan(Math.tan(PI*32/180)/aspect)*180/PI;
-  const seated=()=>view(0,2.152,.354,0,2.06,-8,clamp(wideFov,48,99));
+  const seated=()=>view(0,seatedEye.y,seatedEye.z,0,2.086,-8,clamp(wideFov,48,94));
   const welcome=()=>view(5.58+narrow*.27,1.28,.55+narrow*.46,2.79,1.16,-3.68,49+portrait*6);
-  const coach=()=>view(8.98-4.29*narrow,2.79-.19*narrow,-10.18-3.84*narrow,.78+.22*narrow,1.61,-2.79-1.42*narrow,35+narrow*35);
+  const coach=()=>{
+    // On a portrait screen the team moves into the foreground, so its
+    // horizontal silhouette narrows. Frame the entire party in either view.
+    const half=.581-.251*narrow**1.392;
+    const aim=.467-.662*s(narrow,0,.612)+.11*s(narrow,.69,1);
+    return view(8.86-4.17*narrow,2.51+1.57*narrow,-7.563-6.45*narrow,aim,1.614,-2.31,
+      Math.max(36.5,2*Math.atan(half/aspect)*180/PI));
+  };
   const dock=()=>view(2.826,1.64,1.18,1.13+portrait*.54,1.26,-6.25,59+narrow*14);
   const doors=()=>view(.38,1.61,-9.41,.09+portrait*.57,1.59,-17.05,59+narrow*15);
   const hall=()=>view(-.24,1.62,-22.22,.33+portrait*.5,1.49,-29.66,62+narrow*12);
   const garden=()=>view(3.29,1.73,-41.46+narrow*.92,1.98+.32*narrow,1.49,-50.29,clamp(2*Math.atan(.96/aspect)*180/PI,53,80));
   const seat=seated();
-  const cabinSide=()=>view(2.52,1.71,.061,0,1.86,-.01,61+portrait*15);
+  const cabinSide=()=>view(2.66,1.79,-.038,0,1.839,.267,61+portrait*15);
   let v;
   switch(phase){
     case 'welcome':return welcome();
@@ -145,11 +156,13 @@ export function framing(phase,t,aspect,cart,outside){
       if(outside){
         // Pass from a view of their faces to a view over their shoulders.
         // Orbit only in the optional flat-screen camera, keeping the horizon level.
-        const arc=lerp(-.808,.615,s(t,6.37,23)),radius=13.92+7.54*narrow;
+        const arc=lerp(-.808,.615,s(t,6.37,23)),radius=15.13+8.29*narrow;
         const centre=-2.86-1.37*above;
         v=view(radius*cos(arc),3.32+2.16*above,centre+radius*sin(arc),0,1.754,centre,38+narrow*36);
       }else{
         v=seat;
+        // A gentle lean opens up the inner arch for the spread wings.
+        v.pos.z-=.168*cart.formation;
         const slope=(elevation(cart.d+5)-elevation(cart.d))/5;
         v.aim.y+=clamp(slope*2.56,-.54,1.15)+.34*s(cart.d,150,194)*(1-s(cart.d,203,220));
       }
@@ -158,7 +171,7 @@ export function framing(phase,t,aspect,cart,outside){
     }
     case 'arrived':v=seat;break;
     case 'step':{
-      const outside=view(2.51,1.72,.06,5,1.48,-1.34,63+portrait*6);
+      const outside=view(2.592,1.934,-.032,5,1.48,-1.34,63+portrait*6);
       v=t<2.04?turn(seat,outside,s(t,0,2.04)):turn(outside,dock(),s(t,2.04,3.64));
       break;
     }

@@ -135,17 +135,4 @@ for(const id of ids){
 }
 assert.equal(performances.size,ids.length);
 
-for(const id of ['lark','prism']){
- const folder='assets/coach/';
- if(!fs.existsSync(url('../'+folder+id+'.glb')))continue;
- const pony=await raspberry(loader,id,false,folder);
- const feet=pony.meshes[0].skeleton.bones.filter(b=>b.name.endsWith('_Hoof'));
- assert.equal(feet.length,4);
- const pose=t=>{
-   pony.update(t,{tuck:1,air:1});
-   return feet.map(foot=>foot.getWorldPosition(new T.Vector3()));
- };
- const a=pose(0),b=pose(.6);
- assert(a.every((foot,i)=>foot.distanceTo(b[i])>.01),id+' airborne stride');
- console.log(id,'coach model passed');
-}
+// Dedicated flight skins are checked by check-pegasi.mjs and check-coach.cjs.

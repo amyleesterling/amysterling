@@ -79,4 +79,19 @@ Run `node rig/distance.mjs` from vr/unicorn with glTF Transform core, extensions
 
 Each landmarks entry gives game height, body center Z, base of neck Z, poll Z and Y, lip XYZ, tail root Z, the four leg landmarks, eye Y and Z and center X. Coordinates are in standing heights, measured from the bottom and the rear, with +Y up and +Z forward. Leg entries contain X, proximal Z, knee or hock Z and distal Z, in left front, right front, left hind and right hind order. Keep facial landmark values in raspberry.js aligned with this file.
 
-The editable Blender files contain the deformation skeleton and two actions. The live game adds the mouth, eyelids, duck and doughnuts, wing fans and interaction effects. Keep those separate when editing the skin.
+The editable Blender files contain the deformation skeleton and two actions. The live game adds the mouth, eyelids, duck, doughnuts and interaction effects. Keep those separate when editing a unicorn skin.
+
+### Dawn, Dusk and the pearl coach
+
+The two Pegasi are independent files in [assets/coach](../assets/coach), derived from the Vale's Solstice and Vesper anatomy. Each has a new coat, forelock and a feathered flight rig. The folded rest pose, rising shoulders, elbow, wrist, finger, primary flight feathers and flexible tips are part of the skinned asset. Each GLB contains Flight and Unfurl clips. The game uses the same controller to set the phases of the beat and the transition into a glide. The two diamond collars and tail ribbons are fitted separately.
+
+From vr/unicorn, use Node 24, NumPy, SciPy and Pillow to rebuild the pair locally. Supply a working directory for the intermediate texture and geometry data.
+
+```sh
+python3 rig/pegasus-coats.py /tmp/skies
+python3 rig/pegasus-maps.py /tmp/skies
+node rig/build-pegasi.mjs /tmp/skies
+node rig/check-pegasi.mjs
+```
+
+With the site running and Playwright installed, set VALE_URL to the local /vr/unicorn/ URL and run `node rig/check-coach.cjs`. This loads both flight skins, samples the gap at the wingtips on departure and arrival and checks the wheel motion, moving door and camera path. Run `node rig/check-journey.cjs` for voice, simulated headset and navigation checks. The coach itself is built from [parametric surfaces](../opal-coach.js). Rebuild the door carving separately using `node tools/herald.mjs` with glTF Transform core and meshoptimizer available.

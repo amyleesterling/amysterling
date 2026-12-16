@@ -1,4 +1,4 @@
-import {recording} from './dialogue.js?v=garden4';
+import {recording} from './dialogue.js?v=team6';
 
 // Captions work without audio. An opt-in reader shares the main sound
 // switch and context, and never requests a recording before a user gesture.
@@ -17,7 +17,7 @@ export function narrator(ctx,out){
     const ticket=new AbortController();request=ticket;
     try{
       if(key!==lastClip){
-        const response=await fetch('assets/voice/'+key+'.mp3?v=blossom3',{signal:ticket.signal});
+        const response=await fetch('assets/voice/'+key+'.mp3?v=team1',{signal:ticket.signal});
         if(!response.ok)throw Error('Audio unavailable');
         const next=await ctx.decodeAudioData(await response.arrayBuffer());
         if(ticket.signal.aborted)return;

@@ -24,7 +24,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    missing.add('maribel.glb');
    await p.goto(base);await ready('#retry');
    assert(!await $('#stay').isVisible());
-   missing.clear();missing.add('coach/lark.glb');
+   missing.clear();missing.add('coach/dawn.glb');
    await click('#retry');await page('welcome');
    await click('#forward');await p.getByRole('button',{name:'Try again'}).waitFor();
    assert(await $('#forward').isVisible());

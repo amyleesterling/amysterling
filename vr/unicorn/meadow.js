@@ -1,8 +1,8 @@
-import {lines} from './dialogue.js?v=garden4';
+import {lines} from './dialogue.js?v=team6';
 import {sites} from './estate-plan.js?v=opal5';
 import {gardenMap} from './estate-map.js?v=opal5';
-import {journey} from './journey.js?v=opal5';
-import {journeyStart,shortcuts} from './processional.js?v=garden4';
+import {journey} from './journey.js?v=team6';
+import {journeyStart,shortcuts} from './processional.js?v=team6';
 import {tours,routeFor,nextStop,album} from './tours.js?v=castle1';
 import {visitors} from './visitors.js?v=opal5';
 import {lawn,sightings} from './trails.js?v=ribbon2';
@@ -16,7 +16,7 @@ import {raspberry} from './raspberry.js?v=blossom3';
 import {offerVR} from '../enter.js';
 
 import {places,friends} from "./atlas.js?v=castle1";
-import {chimes} from "./chimes.js?v=garden4";
+import {chimes} from "./chimes.js?v=team6";
 import {habitat,flight,landing} from "./habitats.js";
 import {sign} from './sign.js';
 import {V} from "../cretaceous/field.js";

@@ -16,21 +16,33 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      const T=await import('three');
      const {GLTFLoader}=await import('../cretaceous/assets/GLTFLoader.js');
      const {procession}=await import('./carriage.js');
-     const {raspberry}=await import('./raspberry.js');
+     const {pegasus}=await import('./pegasus.js');
      const {sections,coachAt,guideAt,framing,travel,dockOrigin}=await import('./processional.js');
      const {palaceFloor,arches,gardenPortal}=await import('./palace.js');
      const {tours}=await import('./tours.js'),{places}=await import('./atlas.js');
      const check=(ok,reason)=>{if(!ok)throw new Error(reason)};
      const loader=new GLTFLoader(),v=new T.Vector3();
      const report={};
-     const crew=await Promise.all(['lark','prism'].map(id=>raspberry(loader,id,false,'assets/coach/')));
-     for(const pony of crew)check(pony.meshes[0].skeleton.bones.length===28,'missing joints');
-     const scene=new T.Scene(),{team,pose}=procession(scene,crew,true);
+     const crew=await Promise.all(['dawn','dusk'].map(id=>pegasus(loader,id)));
+     const scene=new T.Scene(),{coach,team,pose}=procession(scene,crew,true);
      const sets=team.map(({pony})=>{
-       const parts=[];
-       pony.root.getObjectByName('Spine').traverse(o=>{if(o.isMesh)parts.push(o)});
-       check(parts.length>=4,'missing wings');
-       return parts;
+       const wing=pony.root.getObjectByName('FlightPlumage');
+       check(wing?.isSkinnedMesh,'no wing skin');
+       const bones=wing.skeleton.bones.map(b=>b.name);
+       const {position,skinIndex,skinWeight}=wing.geometry.attributes;
+       const ids=[];
+       for(const side of ['L','R']){
+         for(const name of ['Shoulder','Elbow','Carpus','Finger'])check(bones.includes('Wing'+side+'_'+name),'incomplete wing chain');
+         for(let j=0;j<=10;j++){
+           const bone=bones.indexOf('Wing'+side+'_Primary'+j+'_Tip'),points=[];
+           for(let n=0;n<position.count;n++){
+             if(skinWeight.getX(n)===0&&skinIndex.getY(n)===bone)points.push(n);
+           }
+           check(points.length>0,'no skinned primary '+j);
+           for(let k=0;k<9;k++)ids.push(points[Math.round((points.length-1)*k/8)]);
+         }
+       }
+       return {wing,ids};
      });
      // Vary flap phase independently of travel. Stopping to look around in
      // the coach changes the absolute time at which the flight begins.
@@ -46,14 +58,12 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        for(let k=0;k<24;k++){
          pose(3+(k+j/33)*Math.PI*2/4.28/24,cart);scene.updateMatrixWorld(true);
          let gap=0;
-         for(const [i,meshes] of sets.entries()){
+         for(const [i,{wing,ids}] of sets.entries()){
            let half=Infinity;
-           for(const m of meshes){
-             const p=m.geometry.attributes.position;
-             for(let n=0;n<p.count;n++){
-               v.fromBufferAttribute(p,n).applyMatrix4(m.matrixWorld);
-               half=Math.min(half,v.x*team[i].side);
-             }
+           for(const n of ids){
+             wing.getVertexPosition(n,v).applyMatrix4(wing.matrixWorld);
+             half=Math.min(half,v.x*team[i].side);
+             check(v.y>=cart.y-.014,'wing tip below the road');
            }
            gap+=half;
          }
@@ -64,6 +74,30 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      }
      check(closest>.16&&open>.56,'inner primaries overlap or are too close');
      report.poses=poses;report.gapsMetres=[closest,open].map(x=>+x.toFixed(3));
+     const hinge=coach.getObjectByName('Royal door hinge');
+     const stair=coach.getObjectByName('Retractable steps');
+     const wheels=coach.children.filter(w=>w.name==='Wild rose wheel');
+     check(wheels.length===4&&hinge&&stair,'incomplete coach');
+     for(const phase of ['board','step','flight']){
+       const duration=sections[phase].duration;
+       for(let i=0;i<=60;i++){
+         const t=duration*i/60,cart=coachAt(phase,t);
+         pose(t,cart);scene.updateMatrixWorld(true);
+         for(const wheel of wheels)check(Math.abs(wheel.scale.y*wheel.rotation.x+cart.distance)<1e-6,'wheel sliding');
+         if(phase==='flight'){
+           check(cart.ajar===0,'door opened in flight');
+           if(cart.air>.01)check(!stair.visible,'step extended in flight');
+         }else{
+           const {pos}=framing(phase,t,1.51,cart,false);
+           const local=coach.worldToLocal(pos.clone());
+           if(Math.abs(local.x-1.1)<.38){
+             check(Math.abs(local.z)<.476&&cart.ajar>.72,'crossed a door jamb');
+           }
+           const q=hinge.worldToLocal(pos.clone());
+           check(Math.abs(q.x)>.18||q.z>.19||q.z< -1.249||q.y>1.82,'passed through the moving door');
+         }
+       }
+     }
      // Compare adjacent steps as well as the boundary between every
      // moving scene and the camera waiting at its destination.
      let fastest=0;

@@ -1,16 +1,17 @@
 import * as T from 'three';
 import {V,shadow,group} from '../cretaceous/field.js';
+import {pegasus} from './pegasus.js?v=team6';
 import {raspberry} from './raspberry.js?v=blossom3';
 import {stride} from './gait.js?v=castle1';
 import {spell} from './magic.js?v=opal5';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=garden4';
-import {procession} from './carriage.js?v=opal5';
-import {lines} from './dialogue.js?v=garden4';
+import {procession} from './carriage.js?v=team6';
+import {lines} from './dialogue.js?v=team6';
 import {sightlines} from './sightlines.js';
 import {sites,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=opal5';
 import {orchard} from './gardens.js?v=opal5';
 import {palace,palaceFloor,gardenPortal} from './palace.js?v=opal5';
-import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=garden4';
+import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=team6';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 
@@ -78,11 +79,15 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   let where=0,moment=null;
   let yaw=0,pitch=0,lens=1,shot,cart=coachAt('welcome',0),trailSign=-1;
   function wantCrew(){
-    if(!crewLoad)crewLoad=Promise.all([raspberry(loader,'lark',false,'assets/coach/'),raspberry(loader,'prism',false,'assets/coach/')])
-      .then(ponies=>{
-        if(!running){for(const p of ponies)dispose(p.root);return}
-        crew=procession(car,ponies,low);
-      }).catch(err=>{crewLoad=null;throw err});
+    if(!crewLoad)crewLoad=Promise.all([
+      pegasus(loader,'dawn'),pegasus(loader,'dusk'),
+      loader.loadAsync('assets/coach/seal.glb').catch(()=>null)
+    ]).then(([dawn,dusk,seal])=>{
+      if(!running){dispose(dawn.root);dispose(dusk.root);if(seal)dispose(seal.scene);return}
+      const relief=seal?.scene.getObjectByProperty('isMesh',true)?.geometry;
+      crew=procession(car,[dawn,dusk],low,relief);
+      if(seal)dispose(seal.scene);
+    }).catch(err=>{crewLoad=null;throw err});
     return crewLoad;
   }
   function wantCastle(){
@@ -119,7 +124,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     const instant=phase==='seated'&&reduced&&!xr();
     const returning=phase==='doors'&&open>.9;
     return {phase,title:site?.title||section.title,site:garden?where:null,
-      text:failure?'The path didn’t load. We can try again.':waiting?(pending==='entrance'?'Calling Lark and Prism…':'Finding the castle…'):line,
+      text:failure?'The path didn’t load. We can try again.':waiting?(pending==='entrance'?'Calling Dawn and Dusk…':'Finding the castle…'):line,
       primary:failure?'Try again':waiting?'':site?site.action:garden&&trailSign>=0?'Take this trail':instant?'Arrive instantly':returning?'Enter the hall':section.action||'',
       extra:pending?'':instant?'Play flight':flying&&!xr()?(outside?'Inside view':'Outside view'):board?'Pet Maribel':hall?'Ring the bells':site?(where===sites.length-1?'To the fountain':'Next stop →'):wandering?'To the fountain':garden?'Make a wish':'',
       skip:waiting?'':garden?'Garden map':moving?(flying?'Skip flight':'Skip ahead'):!atPalace(phase)?'Go to castle':'',

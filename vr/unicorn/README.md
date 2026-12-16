@@ -8,7 +8,9 @@
 
 Princess Maribel greets you by the water. Tap her for a rainbow. Her [Golden Blossom sculpt](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938) has its own walking rig, bow, blink and speaking pose. You can still find Princess Sprinkles and her duck in [Cherryblossom Court](https://amysterling.org/vr/unicorn/?friend=sprinkles).
 
-[Call the carriage](https://amysterling.org/vr/unicorn/) and meet Lark and Prism. **Climb aboard** and choose **Take off**. Use **Pause** or **Skip flight** at any time. **Outside view** in the browser follows the team over the lake and through the clouds. Use **Read aloud** to hear the guide. The captions and sound controls work separately. The spoken lines are local synthetic recordings made with Kokoro.
+[Call the carriage](https://amysterling.org/vr/unicorn/) and meet [Dawn and Dusk](https://amysterling.org/vr/unicorn/?place=coach). **Climb aboard** and choose **Take off**. Use **Pause** or **Skip flight** at any time. **Outside view** in the browser follows the team over the lake and through the clouds. Use **Read aloud** to hear the guide. The captions and sound controls work separately. The spoken lines are local synthetic recordings made with Kokoro.
+
+The carriage has [a pearl shell](opal-coach.js), crystal lanterns, a hinged door and retracting stairs. The carved seal on the door is [Lark](tools/herald.mjs) in mid-leap. The two Pegasi have their own [flight rigs](rig/pegasus-flight.js) and the bows follow their tail bones. Lark herself has her original silhouette on [Ribbon Isles](https://amysterling.org/vr/unicorn/?friend=lark).
 
 Step down at the [sky dock](https://amysterling.org/vr/unicorn/?place=dock), follow your guide and open the double doors. Ring the bells in the [hall](https://amysterling.org/vr/unicorn/?place=castle). In the [royal garden](https://amysterling.org/vr/unicorn/?place=garden), make a wish at the fountain or choose an arch.
 
@@ -104,7 +106,7 @@ Drag to orbit, pinch or scroll to zoom. Tap the ground to stand there, then drag
 ## Code map
 
 - [meadow.js](meadow.js) loads a destination into a new group while the old one stays available. It disposes old GPU resources after success. Keep the shared Three.js import map. Reuse [enter.js](../enter.js) for XR entry.
-- [atlas.js](atlas.js) owns character and habitat data. [herd.js](herd.js) handles spacing, independent pace, animation phases, delayed bites, play and the family encounter. [magic.js](magic.js) builds the feather fans and spell particles. [chimes.js](chimes.js) uses positional Web Audio sources.
+- [atlas.js](atlas.js) owns character and habitat data. [herd.js](herd.js) handles spacing, independent pace, animation phases, delayed bites, play and the family encounter. [magic.js](magic.js) builds the spell particles. [chimes.js](chimes.js) uses positional Web Audio sources.
 - [kingdom.js](kingdom.js) handles the panorama, animated lake, flower beds and time of day. [habitats.js](habitats.js) defines geometry, landing limits and the flight spline. The sky islands, bridges, nearby waterfall, crystals and kelp have geometry. Distant palaces and the forest canopy are generated panoramas. Destinations load separately. [Poly Haven grass](https://polyhaven.com/a/grass_ground) and [moss rocks](https://polyhaven.com/a/rock_moss_set_01) are CC0. The magnolia is a shared [Little Giants model](https://github.com/amyleesterling/the-animal-game/tree/little-giants-forest-v1).
 - [raspberry.js](raspberry.js) binds facial animation and accessories to the GLB armature. [gait.js](gait.js) solves all four limbs using their bind lengths and the gait phase. [rig/check.mjs](rig/check.mjs) validates the deployed meshes and motion. The original Coco-only [runtime](meshy-unicorn.js) is preserved for reference.
 

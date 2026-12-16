@@ -4,7 +4,7 @@ import {tours} from './tours.js?v=castle1';
 
 export const lines={
   welcome:'I’m Princess Maribel. Will you come to my kingdom?',
-  entrance:'Here come Lark and Prism!',
+  entrance:'Here come Dawn and Dusk!',
   coach:'The step is down. Your seat is under the crown.',
   seated:'Through the rainbow and up to the castle!',
   takeoff:'Hold on to your crown!',
