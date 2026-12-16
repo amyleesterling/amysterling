@@ -8,7 +8,16 @@ const tiles=names=>plants.map(p=>'<button data-go="'+p.i+'" title="'+p.name+'"><
 $('thumbs').innerHTML=tiles(false);
 const specimen=(p,n)=>n===0?underground(p.kind,p.id):n===1?sprout(p.kind):'<img src="'+p.image+'" alt="'+p.alt+'">';
 const labels=p=>[p.start,p.kind==='amaryllis'?'Flower bud':'Young plant','In bloom'];
+function gallery(){
+ if(modal.open)modal.close();
+ document.body.classList.add('overview');
+ page.innerHTML='<div class="gallery" aria-label="All 11 flowers">'+tiles(true)+'</div>';
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+ window.scrollTo(0,0);
+}
 function show(i){
+ const fromGarden=document.body.classList.contains('overview');
+ document.body.classList.remove('overview');
  if(modal.open)modal.close();
  current=(i+plants.length)%plants.length;
  const p=plants[current];
@@ -17,7 +26,7 @@ function show(i){
  '<div class="question"><b>?</b><span>'+p.question+'</span></div>';
  $('count').textContent=(current+1)+' of '+plants.length;
  Array.from($('thumbs').children).forEach((el,n)=>el.setAttribute('aria-current',n===current));
- if(location.hash||i!==0)history.replaceState(null,'','#'+p.id);
+ if(fromGarden&&!location.hash)history.pushState(null,'','#'+p.id);else history.replaceState(null,'','#'+p.id);
 }
 function overlay(title,html,type){
  $('dialogtitle').textContent=title;content.innerHTML=html;mode=type;
@@ -41,11 +50,11 @@ function chart(short=false){
  overlay('How tall can they grow?',html+'<button id="switch" class="switch">'+(short?'Show everyone':'Zoom in on shorter plants')+'</button><div class="note">A school ruler is 12 inches long. '+(short?'':'The child is 4 feet tall. ')+'We used the tallest size listed for each plant. Real heights vary.</div>','chart');
  $('switch').onclick=()=>chart(!short);
 }
-$('grid').onclick=()=>overlay('All 11 plants','<div class="picker">'+tiles(true)+'</div><div class="note">Bulbs, roots and young plants are enlarged drawings. Flower photos and heights come from <a href="https://www.dutchbulbs.com/" target="_blank" rel="noopener">K. van Bourgondien</a>.</div>','grid');
+$('grid').onclick=gallery;
 $('compare').onclick=()=>chart();
 $('next').onclick=()=>show(current+1);
 $('prev').onclick=()=>show(current-1);
-$('home').onclick=()=>show(0);
+$('home').onclick=gallery;
 $('close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left||e.target===modal&&e.clientX>modal.getBoundingClientRect().right)modal.close()};
 if(!document.fullscreenEnabled)$('full').hidden=true;
@@ -62,19 +71,25 @@ document.addEventListener('keydown',e=>{
  if(mode.startsWith('zoom')&&['ArrowLeft','ArrowRight'].includes(e.key))zoom((Number(mode.slice(-1))+(e.key==='ArrowLeft'?2:1))%3);
  return;
  }
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1))}
+ if(e.key==='Escape')gallery();
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show((document.body.classList.contains('overview')?(e.key==='ArrowRight'?-1:0):current)+(e.key==='ArrowRight'?1:-1))}
  if(e.key==='Home')show(0);if(e.key==='End')show(10);
  if(e.key.toLowerCase()==='c')chart();
 });
 let start;
 document.addEventListener('touchstart',e=>start=e.touches.length===1?e.touches[0]:null,{passive:true});
 document.addEventListener('touchend',e=>{
- if(!start||modal.open)return;
+ if(!start||modal.open||document.body.classList.contains('overview'))return;
  const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
  if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.35)show(current+(dx<0?1:-1));
  start=null;
 },{passive:true});
-show(Math.max(0,plants.findIndex(p=>p.id===location.hash.slice(1))));
+function route(){
+ const index=plants.findIndex(p=>p.id===location.hash.slice(1));
+ if(index<0)gallery();else show(index);
+}
+window.addEventListener('hashchange',route);
+route();
 function fitChart(){
  document.querySelectorAll('.specimen svg').forEach(art=>{
   const room=art.parentElement.clientWidth, w=art.getBoundingClientRect().height*art.viewBox.baseVal.width/art.viewBox.baseVal.height;

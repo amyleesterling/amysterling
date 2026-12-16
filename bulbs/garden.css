@@ -148,3 +148,31 @@ h1{font-size:6.8vw}
 .height{font-size:14px}
 }
 @media(max-height:550px) and (orientation:landscape){.art,.stage:last-child .art{height:38vh} .plot{height:41vh;margin-bottom:50px}.specimen label{writing-mode:initial;width:100%;white-space:normal;font-size:11px;height:auto}}
+.overview footer,.overview #grid{display:none}
+.overview{--pad:3.3vw;height:100svh}
+.overview .brand{font-size:clamp(26px,3.6vw,68px)}
+.overview header{padding-block:2.3svh}
+.overview main{padding-block:2.6svh;min-height:0}
+.gallery{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));grid-template-rows:repeat(2,minmax(115px,1fr));gap:2svh 1.2vw;flex:1;min-height:0}
+.gallery button{grid-column:span 5;display:grid;grid-template-rows:minmax(0,1fr) 2.15em;grid-template-columns:1fr;gap:1svh;font-size:min(1.69vw,3.5svh);line-height:1.04;text-wrap:balance;min-width:0;text-align:center}
+.gallery button:nth-child(n+7){grid-column:span 6}
+.gallery img{width:100%;height:100%;min-height:0;object-fit:cover;display:block;border-radius:clamp(12px,1.6vw,32px);transition:transform .18s}
+@media(hover:hover){.gallery button:hover img{transform:translateY(-4px)}}
+@media(max-aspect-ratio:6/5){
+.gallery{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:1.3svh 1.8vw}
+.gallery button:nth-child(n){grid-column:span 3;font-size:2.25vw}
+.gallery button:nth-child(n+9){grid-column:span 4}
+}
+@media(max-aspect-ratio:4/5),(max-width:650px) and (orientation:portrait){
+.overview .brand{font-size:clamp(21px,6vw,40px)}
+.overview header{padding-block:1.4svh}
+.overview main{padding-block:1.5svh}
+.gallery{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:1.15svh 2.3vw}
+.gallery button:nth-child(n){grid-column:span 2;font-size:clamp(12px,3.65vw,25px);gap:.65svh}
+.gallery button:nth-child(n+10){grid-column:span 3}
+}
+@media(max-height:550px) and (orientation:landscape){
+.overview header{padding-block:1svh}
+.overview .brand{font-size:3.5vw}
+.gallery button{font-size:1.75vw}
+}
