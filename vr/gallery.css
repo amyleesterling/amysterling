@@ -76,3 +76,30 @@ body{background:var(--bg)}.site-header{position:absolute;z-index:5;left:0;right:
   .site-header .brand { flex-shrink: 0 }
   .site-header nav { text-align: right; line-height: 1.3 }
 }
+
+/* Keep Maribel’s eyes, the horn and the palace in view as the gallery
+   changes shape. On narrow screens the title sits beneath the art. */
+#cover[src*="/unicorn.webp"] {
+  object-position: 92% 12%;
+  animation: none;
+}
+.immersive-hero:has(#cover[src*="/unicorn.webp"]) .hero-gradient {
+  background: radial-gradient(ellipse 56% 63% at 6% 65%, #141230eb, #17153a8c 60%, transparent),
+              linear-gradient(0deg, var(--bg) 0, transparent 18% 83%, #11132fbe);
+}
+@media (max-width: 1040px) {
+  #cover[src*="/unicorn.webp"] {
+    top: var(--vale-inset, 72px);
+    height: min(48vw, 430px);
+    mask-image: linear-gradient(to bottom, transparent, black 7% 74%, transparent);
+  }
+  .immersive-hero:has(#cover[src*="/unicorn.webp"]) .hero-content {
+    padding-top: calc(min(48vw, 430px) + var(--vale-inset, 72px) - 8px);
+  }
+  .immersive-hero:has(#cover[src*="/unicorn.webp"]) .hero-gradient {
+    background: none;
+  }
+}
+@media (max-width: 475px) {
+  .immersive-hero:has(#cover[src*="/unicorn.webp"]) { --vale-inset: 93px }
+}

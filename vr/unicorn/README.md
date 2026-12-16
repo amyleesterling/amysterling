@@ -2,7 +2,11 @@
 
 [Play](https://amysterling.org/vr/unicorn/) · [Embedded collection](https://amysterling.org/vr/?world=unicorn) · [Shared VR guide and Meshy workflow](../README.md)
 
-[![Maribel by the lake, waiting to invite you to the kingdom](vale-preview.jpg)](https://amysterling.org/vr/unicorn/)
+[![Maribel and the flying carriage on their way to the castle](vale-preview.jpg)](https://amysterling.org/vr/unicorn/)
+
+[Watch the 36-second trailer](https://amysterling.org/vr/unicorn/flight-to-the-vale.mp4) · [See the poster and captioned trailer on Amy’s homepage](https://amysterling.org/?world=unicorn#experiences)
+
+The cover is an illustration of Golden Blossom Maribel. The trailer and the pictures of the journey below were captured in the 3D game. The music is *Dawn and Dusk*, the duet from Cloud Lookout.
 
 [Meet Maribel](https://amysterling.org/vr/unicorn/) · [Go to the royal garden](https://amysterling.org/vr/unicorn/?place=garden) · [Walk with Maribel](https://amysterling.org/vr/unicorn/?place=garden&garden=walk) · [Take the Butterfly tour](https://amysterling.org/vr/unicorn/?place=garden&garden=flight) · [Watch Ondine’s ballet](https://amysterling.org/vr/unicorn/?place=lagoon&spot=hall) · [Meet the seventeen residents](#seventeen-residents-across-nine-realms)
 

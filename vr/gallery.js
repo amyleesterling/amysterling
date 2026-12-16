@@ -54,7 +54,6 @@
   if (requested && cards.some(card => card.id === requested)) document.getElementById(requested).scrollIntoView({block:'center'});
   const rail=[...document.querySelectorAll('.rail article')],stage=document.querySelector('#stage');
   const cover=document.querySelector('#cover'),play=document.querySelector('#play');
-  const nurseryCover=cover.src;
   let index=0,near=false,playing='';
   function mount(){
     const card=rail[index],url=card.querySelector('a').href;
@@ -72,7 +71,7 @@
   function choose(i,enter=false){
     index=(i+rail.length)%rail.length;
     const card=rail[index],name=card.querySelector('h3').textContent,url=card.querySelector('a').href;
-    const src=card.id==='nursery' ? nurseryCover : '/vr/images/worlds/'+card.id+'.webp';
+    const src=card.querySelector('img').src.replace(/-sm\.webp(\?|$)/,'.webp$1');
     cover.src=src;stage.style.backgroundImage='url('+src+')';
     rail.forEach(c=>c.querySelector('a').setAttribute('aria-current',String(c===card)));
     play.textContent='Play '+name;

@@ -88,3 +88,99 @@
   .world-caption { margin-top: -3rem; padding-top: 3.5rem; background: linear-gradient(transparent, var(--bg-2) 3rem); }
   .world-tools:has(.world-stop:not([hidden])) .world-arrows { width: 100%; justify-content: space-between; }
 }
+
+.world-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.world-trailer { color: white; background: #16163799; border-color: #fff7; }
+.world-trailer:hover { color: white; border-color: white; background: #352b61; }
+.world-runtime { opacity: .83; font-variant-numeric: tabular-nums; font-size: .875em; }
+.world-stage:has(video) { min-height: 0; aspect-ratio: 16 / 9; background: #050611; }
+.world-stage video { width: 100%; height: 100%; display: block; }
+.world-stage:has(video) .world-poster { display: none; }
+@media (max-width: 640px) {
+  .world-tools:has(.world-start:not([hidden])) .world-open { flex-basis: 100%; }
+}
+
+/* The palace and the miniature carriage are above the title. Reserve the
+   twilight at lower left for the invitation and keep the mane in colour. */
+@font-face {
+  font-family: "Cloudberry";
+  src: url("/vr/nursery/assets/brand/regular.woff2") format("woff2");
+  font-display: swap;
+}
+.world-stage[data-world="unicorn"]:not(:has(iframe, video)) {
+  aspect-ratio: 1816 / 866;
+  min-height: 0;
+  background: #292454;
+  border-color: #ffe5ad69;
+}
+.world-stage[data-world="unicorn"] { container-type: inline-size; }
+.world-stage[data-world="unicorn"] .world-caption {
+  position: relative;
+  padding: 0 4.5% 4.3%;
+  background: none;
+  color: #fffbf2;
+  text-shadow: 0 2px 6px #100933aa;
+}
+.world-stage[data-world="unicorn"] .world-caption::before {
+  content: "";
+  position: absolute;
+  inset: -50% 0 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 62% 100% at 7% 95%, #100c37ed, #1f164dac 56%, transparent);
+}
+.world-stage[data-world="unicorn"] h3 {
+  color: #fff6d8;
+  font: 400 clamp(2rem, 5.4cqw, 4.25rem)/1.06 "Cloudberry", Georgia, serif;
+  letter-spacing: -.035em;
+  text-shadow: 0 3px 0 #7d425a, 0 4px 14px #200d4c7d;
+}
+.world-stage[data-world="unicorn"] .world-caption p {
+  max-width: 42%;
+  font-size: clamp(1rem, 1.53cqw, 1.25rem);
+  margin: .7em 0 1.25em;
+  text-wrap: pretty;
+}
+.world-stage[data-world="unicorn"] .btn {
+  border-radius: 99px;
+  font-weight: 600;
+  padding: .8em 1.35em;
+}
+.world-stage[data-world="unicorn"] .btn.primary {
+  color: #462238;
+  border-color: #ffe4ab;
+  background: linear-gradient(#fff2bc, #ffcf73);
+  box-shadow: inset 0 1px #fffdde, 0 3px 0 #b5675c;
+}
+.world-stage[data-world="unicorn"] .btn.primary:hover { background: #fff6c6; }
+.world-stage[data-world="unicorn"] .btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+@media (max-width: 900px) {
+  .world-stage[data-world="unicorn"]:not(:has(iframe, video)) {
+    display: block;
+    aspect-ratio: auto;
+    background: linear-gradient(112deg, #261f53, #181733);
+  }
+  .world-stage[data-world="unicorn"] .world-poster {
+    position: relative;
+    height: auto;
+    aspect-ratio: 1816 / 866;
+    mask-image: linear-gradient(#000 68%, transparent);
+  }
+  .world-stage[data-world="unicorn"] .world-caption {
+    padding: 0 5% 1.65rem;
+    margin-top: -5cqw;
+  }
+  .world-stage[data-world="unicorn"] .world-caption::before {
+    content: none;
+  }
+  .world-stage[data-world="unicorn"] h3 { font-size: clamp(1.9rem, 10.3cqw, 3rem); }
+  .world-stage[data-world="unicorn"] .world-caption p { max-width: 46ch; }
+  .world-stage[data-world="unicorn"] .btn { padding-inline: 1.05rem; }
+}
+@media (max-width: 440px) {
+  .world-stage[data-world="unicorn"] .world-actions { gap: .5rem; }
+  .world-stage[data-world="unicorn"] .btn { padding-inline: .85rem; gap: .35rem; }
+  .world-runtime { display: none; }
+}
+@media (max-width: 362px) {
+  .world-stage[data-world="unicorn"] .world-actions .btn { width: 100%; justify-content: center; }
+}

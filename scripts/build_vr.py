@@ -5,12 +5,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NURSERY_URL = "/vr/nursery/?stop=1&v=ruler1"
 NURSERY_COVER = "/vr/images/worlds/nursery.webp?v=triceratops"
+VALE_COVER = "/vr/images/worlds/unicorn.webp?v=goldenblossom"
 STATION_URL = "https://sophandcoco.com/space-station/"
 WORLDS = [
- ("nursery","Baby Dinosaurs","Prehistoric wildlife","Ride the Jeep to meet the Stegosaurus family at stop one and the Triceratops mother and calf at stop three.",NURSERY_URL,NURSERY_COVER),
+ ("nursery","Baby Dinosaurs","Prehistoric wildlife","Drive a jeep to see 18 different dinosaur species. And round it to 20 with a submarine. Best in VR but works in a browser.",NURSERY_URL,NURSERY_COVER),
  ("space-station","Space Station","Space exploration","Orbit Earth aboard SocoStation. Step outside for a spacewalk or head inside to explore the biodome and engine room.",STATION_URL,"/vr/images/worlds/space-station.webp"),
  ("egypt","Ancient Egypt","Time travel","Travel back to Giza with Sophie, explore monuments and discover ancient artifacts.","/vr/egypt/","/vr/egypt/sphinx.webp"),
- ("unicorn","Cloudberry Vale","Fantasy","Fly with Princess Maribel to a castle in the clouds. Explore the royal garden and nine unicorn realms.","/vr/unicorn/","/vr/unicorn/vale-preview.jpg"),
+ ("unicorn","Cloudberry Vale","Fantasy","Maribel’s carriage is waiting. Fly to her castle in the clouds and explore nine unicorn realms.","/vr/unicorn/",VALE_COVER),
  ("sky","On the Wing","Flight","Fly alongside a red-tailed tropicbird above a Pacific island and its waterfalls.","https://interactive-worlds-two.vercel.app/","https://interactive-worlds-two.vercel.app/docs/preview.jpg"),
  ("safari","Safari","Wildlife","Drive through the African savanna at sunrise and discover 35 species.","https://interactive-worlds-two.vercel.app/safari/","https://interactive-worlds-two.vercel.app/safari/assets/preview.jpg"),
  ("cubs","Cheetahs & Cubs","Wildlife","Watch a cheetah family from an observation hide and look through your binoculars.","https://interactive-worlds-two.vercel.app/safari/hide.html","https://interactive-worlds-two.vercel.app/safari/assets/dawn.webp"),
@@ -45,8 +46,10 @@ PREVIEW = {
 def card(world, i, *, rail=False):
     key,title,category,description,url,image = map(e,world)
     if rail:
-        thumbnail = NURSERY_COVER.replace(".webp", "-sm.webp") if key == "nursery" else f"/vr/images/worlds/{key}-sm.webp"
-        return f"""<article class="experience" id="{key}" data-story="{description}">
+        cover = {"nursery": NURSERY_COVER, "unicorn": VALE_COVER}.get(key, f"/vr/images/worlds/{key}.webp")
+        thumbnail = cover.replace(".webp", "-sm.webp")
+        film = ' data-trailer="/vr/unicorn/flight-to-the-vale.mp4" data-runtime="0:36"' if key == "unicorn" else ""
+        return f"""<article class="experience" id="{key}" data-story="{description}"{film}>
         <a class="preview" href="{url}" data-preview="{e(PREVIEW[key])}" aria-label="Play {title}" aria-current="{'true' if not i else 'false'}">
         <img src="{e(thumbnail)}" alt=""></a>
         <h3><a href="{url}">{title}</a></h3><button class="peek" type="button" aria-label="Preview {title}" hidden>Preview</button></article>"""

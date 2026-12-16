@@ -23,7 +23,7 @@ The goal is to feel present with a family of animals. Give the young soft, expre
 
 ## How to play Cloudberry Vale
 
-[![Princess Maribel welcomes visitors by the lake](unicorn/vale-preview.jpg)](https://amysterling.org/vr/unicorn/)
+[![Princess Maribel with the royal carriage above the clouds](unicorn/vale-preview.jpg)](https://amysterling.org/vr/unicorn/)
 
 **Browser and phone** — Call the carriage, climb aboard and choose **Take off**. Follow Maribel from the sky dock through the hall to the fountain.
 
