@@ -1,18 +1,20 @@
+import {seaFamily} from './passage.js?v=tidal1';
+import {landing} from './landing.js?v=tidal1';
 import {standalone,modelPath} from './quality.js?v=zoo1';
 import {wetEyes} from './eyes.js?v=zoo1';
 import {footwork} from './footwork.js?v=roar1';
-import {familyLife} from './life.js?v=zoo3';
-import {roadZ,bearing} from './route.js?v=zoo3';
-import {stops} from './directory.js?v=zoo3';
+import {familyLife} from './life.js?v=tidal1';
+import {roadZ,bearing} from './route.js?v=tidal1';
+import {stops} from './directory.js?v=tidal1';
 export {stops};
-import {crossing} from './crossing.js?v=zoo3';
-import {raptors} from './raptors.js?v=zoo3';
-import {duration,greeting} from './reunion.js?v=zoo3';
+import {crossing} from './crossing.js?v=tidal1';
+import {raptors} from './raptors.js?v=tidal1';
+import {duration,greeting} from './reunion.js?v=tidal1';
 import {gaitFor} from './legs.js?v=cobalt1';
-import {encounter,strides} from './arrival.js?v=zoo3';
+import {encounter,strides} from './arrival.js?v=tidal1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=zoo3';
+import {royal} from './royal.js?v=tidal1';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();
@@ -20,7 +22,7 @@ export const load=async name=>{
  const bill=/\/deino(kid)?$/.test(name),fan=/\/theri(kid)?$/.test(name);
  const full=name+'.glb'+(fan?'?v=fan1':bill?'?v=bill1':name.endsWith('/brachio')?'?v=browse1':name.endsWith('/spino')?'?v=scale1':/(sorrel|pip|fern)$/.test(name)?'?v=fold2':/(amber|cobalt)$/.test(name)?'?v=roar1':/(dilo|theri)(kid)?$/.test(name)?'?v=wrist1':/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':'');
  const path=modelPath(name);
- const model=await (path===name?loader.loadAsync(full):loader.loadAsync(path+(fan?'.glb?v=fan1':bill?'.glb?v=bill1':'.glb?v=compact2')).catch(()=>loader.loadAsync(full)));
+ const model=await (path===name?loader.loadAsync(full):loader.loadAsync(path+'.glb?v=skin3').catch(()=>loader.loadAsync(full)));
  // Cap the decoded surface maps on phones before the first GPU upload.
  if(standalone||matchMedia('(pointer:coarse)').matches||innerWidth<700){
    const seen=new Set();
@@ -98,7 +100,12 @@ function sculpt(parent,model,name,stride,height,x,z,yaw,young=false){
  };
 }
 
-export async function build(i){
+export async function build(i,ocean){
+ if(i===18)return seaFamily(placeFamily(i,stops[i]),load,ocean);
+ if(i===15){
+   const root=placeFamily(i,stops[i]);
+   return landing(root,load);
+ }
  const scene=familyLife(await encounterScene(i),i);
  // The second chick stays in the clearing while the lead chick visits the river.
  if(i!==0)return scene;
@@ -117,18 +124,22 @@ export async function build(i){
  };
  return scene;
 }
-async function encounterScene(i){
- const spec=stops[i],root=new T.Group(),ticks=[];
+function placeFamily(i,spec){
+ const root=new T.Group();
  // Keep feet, props and joint targets in the same local space. The Jeep
  // and the visitor stay at world scale, including in WebXR.
- const scale=spec.scale??({stego:1.48,anky:1.45,brachio:1.25,spino:1.36,sino:1.58}[spec.key]??1.38);
+ const scale=spec.scale??({quetzal:1,stego:1.48,anky:1.45,brachio:1.25,spino:1,sino:1.58}[spec.key]??1.38);
  root.scale.setScalar(scale);
+ root.rotation.y=-bearing(i);
+ root.position.set(Math.sin(bearing(i))*spec.distance,0,roadZ(i)-Math.cos(bearing(i))*spec.distance);
+ return root;
+}
+async function encounterScene(i){
+ const spec=stops[i],root=placeFamily(i,spec),scale=root.scale.y,ticks=[];
  if(spec.pair){
    const models=await Promise.all(spec.pair.map(k=>load('assets/rigs/'+k)));
    ticks.push(sculpt(root,models[0],spec.pair[0],strides[i],...spec.adult),sculpt(root,models[1],spec.pair[1],strides[i],...spec.young,true));
  }
- root.rotation.y=-bearing(i);
- root.position.set(Math.sin(bearing(i))*spec.distance,0,roadZ(i)-Math.cos(bearing(i))*spec.distance);
  if(spec.key){
    const scene=await crossing(root,load,spec);
    return scene;

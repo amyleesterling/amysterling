@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,C,Garden,TAU} from '../cretaceous/field.js';
-import {line,depth,rim} from './basin.js?v=zoo3';
-import {roadZ} from './route.js?v=zoo3';
+import {line,depth,rim} from './basin.js?v=tidal1';
+import {roadZ} from './route.js?v=tidal1';
 import {standalone} from './quality.js?v=zoo1';
 
 // Emergent rushes, fertile spikes, floating leaves and early flowers.

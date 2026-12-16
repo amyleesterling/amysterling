@@ -1,14 +1,14 @@
 import {sward,flats} from './sward.js?v=zoo1';
-import {meadowView} from './herds.js?v=zoo3';
-import {waterClear} from './basin.js?v=zoo3';
+import {meadowView} from './herds.js?v=tidal1';
+import {waterClear} from './basin.js?v=tidal1';
 import {standalone,modelPath} from './quality.js?v=zoo1';
-import {largeGlade} from './clearing.js?v=zoo3';
-import {route,stopZ,bearing} from './route.js?v=zoo3';
-import {additions} from './floodplain.js?v=zoo3';
+import {largeGlade} from './clearing.js?v=tidal1';
+import {route,stopZ,bearing} from './route.js?v=tidal1';
+import {additions} from './floodplain.js?v=tidal1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {C,V,TAU,group,rand,Garden,meshes,batch} from '../cretaceous/field.js';
-import {understory} from './understory.js?v=zoo3';
+import {understory} from './understory.js?v=tidal1';
 import {crown} from '../cretaceous/botany.js?v=forest1';
 const {sin,cos,abs}=Math;
 
@@ -81,13 +81,15 @@ export function woodland(scene,floor,bank,tile,time){
  }));
  const ferns=plant('../cretaceous/assets/fern').then(ms=>ms.map(m=>{breeze(m.material,time);return m}));
  // Repeat the riverbank in short sections so distant plants can leave the draw list.
- for(let n=-1;n<=route.length;n++){
-   const i=route[n]??n;
+ for(let stop=-1;stop<=route.length;stop++){
+   const i=route[stop]??stop;
+   if(i===18)continue; // Open water between the reeds and bluffs
+   const n=stop>8?stop-1:stop;
    const prairie=n<=1,coast=n===2||n===3,canyon=n===4||n===5;
    const high=n===11||n===12,jungle=n>=16,lagoon=n===6||n===7;
    const arid=canyon||prairie;
    const basalt=n>=8&&n<=10;
-   const z0=stopZ(n),far=group(scene),near=group(scene),close=group(scene);
+   const z0=stopZ(stop),far=group(scene),near=group(scene),close=group(scene);
    zones.push({z:z0-5,far,near,close});
    const stems=[],canopy=[],trees=[],cycads=[],patches=[[],[],[],[]],stones=[],debris=[],roots=new Garden();
    const forest=(x,z,h,w)=>{

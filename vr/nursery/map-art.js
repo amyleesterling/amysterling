@@ -1,7 +1,7 @@
 // Offline press sheet for the zoo map. At /vr/nursery/map.html, run
 // await (await import('./map-art.js')).printMap() and save as assets/property.webp.
 // Only the selected sign and current location change at runtime.
-import {grounds} from './reserve.js?v=zoo3';
+import {grounds} from './reserve.js?v=tidal1';
 const track=`M-16 275 Q115 236 243 266 C393 302 423 213 520 242
  S704 288 785 265 C999 202 1003 311 1158 263
  C1321 213 1428 274 1397 345 S1489 486 1414 550

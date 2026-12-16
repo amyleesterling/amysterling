@@ -1,9 +1,9 @@
 // Run one complete wet and dry circuit, including calls during both dips.
 // The lower edge is a measured vertex in Jaw’s local frame on each LOD.
-import {build} from './families.js?v=zoo3';
-import {roadZ,shoulder} from './route.js?v=zoo3';
-import {line} from './basin.js?v=zoo3';
-import {floor} from './riverbed.js?v=zoo3';
+import {build} from './families.js?v=tidal1';
+import {roadZ,shoulder} from './route.js?v=tidal1';
+import {line} from './basin.js?v=tidal1';
+import {floor} from './riverbed.js?v=tidal1';
 import {Vector3,Quaternion} from 'three';
 
 const scene=await build(14),eye=new Vector3(shoulder(14),1.93,roadZ(14));

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {line} from './basin.js?v=zoo3';
+import {line} from './basin.js?v=tidal1';
 
 // A shallow scooping sip is one interpretation of a deep, toothless jaw
 // in a wet habitat (Lee et al., Nature 2014, doi:10.1038/nature13874).

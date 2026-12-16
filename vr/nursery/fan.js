@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {steps} from './steps.js?v=zoo3';
+import {steps} from './steps.js?v=tidal1';
 
 const {sin,cos}=Math;
 const smooth=T.MathUtils.smoothstep;

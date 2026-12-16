@@ -1,6 +1,6 @@
 // World metres. Negative Z runs towards the last stop. Each pair of
 // bends meets its neighbor at the same position, slope and road grade.
-import {stopZ,roadZ,route,sameStop,shoulder} from './route.js?v=zoo3';
+import {stopZ,roadZ,route,sameStop,shoulder} from './route.js?v=tidal1';
 
 const {abs,max,min,sin,cos,PI,atan2}=Math;
 const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
@@ -19,16 +19,18 @@ export function lane(z){
  const a=route[slot],b=route[slot+1];
  const mid=shoulder(a)+(shoulder(b)-shoulder(a))*ease(u);
  if(sameStop(a,b))return mid;
- if(slot===15){
+ if(a===15){
    const s=z-bridgeZ;
    return mid+(bridgeX-mid)*(1-ease((abs(s)-4.52)/(s>0?9.58:7.38)));
  }
 
  // The tidal channel is a longer stretch of road. Approach the
  // headland before straightening out alongside the swimmers.
- if(slot===7)return mid-2.3*sin(PI*min(1,u*1.95))**2-.85*sin(2*PI*u)**2;
- const bend=turns[slot];
- const skew=.119*sin(slot*1.93+1.41);
+ if(a===7)return mid-2.46*sin(PI*u)**2;
+ if(a===18)return mid-.86*sin(PI*u)**2;
+ const turn=slot>8?slot-1:slot;
+ const bend=turns[turn];
+ const skew=.119*sin(turn*1.93+1.41);
  return mid+.82*bend*sin(PI*(u+skew*sin(u*PI)))**2;
 }
 export const heading=z=>atan2(lane(z+.16)-lane(z-.16),.32);

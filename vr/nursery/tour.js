@@ -1,10 +1,10 @@
-import {address,href,flag,requestedId} from './links.js?v=zoo3';
-import {record} from './records.js?v=zoo3';
-import {route,pullouts,badgeNo,slot} from './route.js?v=zoo3';
+import {address,href,flag,requestedId} from './links.js?v=tidal1';
+import {record} from './records.js?v=tidal1';
+import {route,pullouts,badgeNo,slot} from './route.js?v=tidal1';
 import * as T from 'three';
 import {offerVR} from '../enter.js';
 const $=s=>document.querySelector(s);
-import {additions} from './floodplain.js?v=zoo3';
+import {additions} from './floodplain.js?v=tidal1';
 const stops=[
  ['crest','China','Corythoraptor','One chick is still wearing its eggshell. Can you find the tiny crest on the other one?',
  'A tall hollow crest survives on a skull from southern China. Related dinosaurs have been found brooding eggs. The blue feathers and this family scene are imagined.','A blue crested dinosaur beside two chicks and a nest of eggs'],
@@ -21,7 +21,7 @@ const stops=[
 // Render only when opened. These are orthographic views, so a metre has
 // the same width on both sides of the chart and in the stacked phone layout.
 const chart=$('#lengths'),giants=new Map([
- [11,['brachio',2100,1224]],[15,['spino',1640,623]],[3,['amber',1640,738]]
+ [11,['brachio',2100,1224]],[18,['spino',1640,623]],[3,['amber',1640,738]]
 ]);
 function compare(){
  const profiles=$('#profiles');
@@ -63,7 +63,7 @@ function show(i,push=true){
  const guide=record(route[index],{title,place});
  $('h1').textContent=title;$('p').textContent=prompt;
  const detail=$('details div');
- const size=guide.length?'Fossils suggest a body length of about '+guide.length+'.':'';
+ const size=guide.length?'Fossils suggest a '+(guide.id===15?'wingspan':'body length')+' of about '+guide.length+'.':'';
  detail.textContent=[guide.period+' · '+guide.date+'.',size,guide.diet,guide.movement,guide.fossil].filter(Boolean).join(' ');
  const ref=document.createElement('a');ref.href=guide.link;
  ref.textContent=guide.link!==guide.museum?'Read the study':'Natural History Museum';
@@ -97,7 +97,7 @@ if(window.speechSynthesis){
  $('#voice').onclick=()=>{
    speechSynthesis.cancel();
    const id=route[index],[,place,title]=stops[id],data=record(id,{place,title});
-   const length=data.metres?'Estimated length, '+data.metres+' metres.':'';
+   const length=data.metres?'Estimated '+data.measure.toLowerCase()+', '+data.metres+' metres.':'';
    const speech=$('details').open?[title+'.',data.period+'.',data.date+'.',length,data.diet,data.movement,data.fossil].join(' '):
      stops[id].slice(2,5).join('. ');
    const s=new SpeechSynthesisUtterance(speech);s.lang='en-US';s.rate=.92;speechSynthesis.speak(s);
@@ -120,7 +120,7 @@ if(navigator.xr){
    const family=stops[route[id]],length=record(route[id],{title:family[2],place:family[1]}).length;
    ctx.fillStyle='#ffedbc';ctx.font='66px Georgia';ctx.fillText(family[2]+'   ·   '+family[1],64,1164,1300);
    ctx.textAlign='right';ctx.font='bold 41px sans-serif';ctx.fillStyle='#93eadd';
-   ctx.fillText(length?'Length ≈ '+length:'Length uncertain',1856,1164,450);ctx.textAlign='left';
+   ctx.fillText(length?(route[id]===15?'Wingspan':'Length')+' ≈ '+length:'Length uncertain',1856,1164,450);ctx.textAlign='left';
    ctx.fillStyle='#fff';ctx.font='38px sans-serif';ctx.fillText(stops[route[id]][3],64,1244,1790);
    ctx.fillText('Illustrated reconstruction     /     Pinch or select for the next family     /     '+(id+1)+' of '+stops.length,64,1340);
    map.needsUpdate=true;

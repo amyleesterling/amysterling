@@ -1,7 +1,7 @@
-import {meadowView} from './herds.js?v=zoo3';
-import {clearance} from './road.js?v=zoo3';
-import {waterClear} from './basin.js?v=zoo3';
-import {roadZ} from './route.js?v=zoo3';
+import {meadowView} from './herds.js?v=tidal1';
+import {clearance} from './road.js?v=tidal1';
+import {waterClear} from './basin.js?v=tidal1';
+import {roadZ} from './route.js?v=tidal1';
 
 // Horizontal envelope of Amber's nose, hips and tail over the approach,
 // invitation and idle turns. Apply globally, including neighboring zones.
@@ -18,9 +18,10 @@ export function largeGlade(x,z,margin=0){
    if(lateral>=-8.8-margin&&lateral<=18+margin&&depth>=9.3-margin&&depth<=18.2+margin)return true;
    if(lateral>=-8.2-margin&&lateral<=5.4+margin&&depth>=1.85-margin&&depth<=11+margin)return true;
  }
- // Keep the facing bank and the waders' shared lagoon open from
- // the tips of the jaws to the moving end of the paddle tail.
+ // Reserve both glide paths from the outermost wingtips to the pond.
  const lagoon=roadZ(15)-z;
+ if(x>4-margin&&x<35+margin&&lagoon>=1-margin&&lagoon<18+margin)return true;
+ if(x>1.2-margin&&x<7.4+margin&&lagoon>=13-margin&&lagoon<29+margin)return true;
  if(lagoon>=-4-margin&&lagoon<24+margin){
    const side=.802096*x-.597195*lagoon;
    const range=.597195*x+.802096*lagoon;

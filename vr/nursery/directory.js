@@ -1,4 +1,4 @@
-import {additions} from './floodplain.js?v=zoo3';
+import {additions} from './floodplain.js?v=tidal1';
 
 export const stops=[
  {title:'Corythoraptor',place:'China',pair:['crest','chick'],adult:[1.76,.66,0,-1.14],young:[.61,-.68,.83,.83],distance:4.5,

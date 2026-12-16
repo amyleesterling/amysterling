@@ -17,17 +17,16 @@ const routes={
  para:[3.83,1.18,17.5,12.6,2.87,-1,-.013],
  dilo:[1.62,.65,9.5,6.7,3.01,1,.012],
  theri:[1.96,.89,12.5,6.64,0,1,.035],
- deino:[2.56,.93,12.5,7.35,0,1,0],
- spino:[3.17,.706,13.5,10.7,3.76,-1,.02]
+ deino:[2.56,.93,12.5,7.35,0,1,0]
 };
 export function trail(spec,j,stride){
  const p=routes[spec.key];
  if(!p)return;
  const [w,d,half,duration,gap,side,offset]=p,[h,,z]=spec.young;
- const center=z+({anky:.97,theri:.18,spino:.108,dilo:.19}[spec.key]??0);
+ const center=z+({anky:.97,theri:.18,dilo:.19}[spec.key]??0);
  const route=course(f=>{
    const a=tau*f;
-   return {x:side*w*sin(a)+(spec.key==='spino'?1.08:0),z:center+d*cos(a),
+   return {x:side*w*sin(a),z:center+d*cos(a),
      yaw:atan2(side*w*cos(a),-d*sin(a))};
  },h);
  const at=offset-j*gap*h/route.cost;

@@ -2,8 +2,8 @@ import * as T from 'three';
 import {group,shadow} from '../cretaceous/field.js';
 import {plumage} from './plumage.js?v=zoo1';
 import {footwork} from './footwork.js?v=roar1';
-import {steps} from './steps.js?v=zoo3';
-import {remember} from './riverside.js?v=zoo3';
+import {steps} from './steps.js?v=tidal1';
+import {remember} from './riverside.js?v=tidal1';
 
 // The Blender clips are in standing heights. The actor travels in metres.
 // Each chick has its own rhythm. Sorrel bounds across the clearing once

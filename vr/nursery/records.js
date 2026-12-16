@@ -16,14 +16,15 @@ const entries=[
  [76,'Plant eater with rows of replaceable teeth.','Could move on two or four legs.','Nests in Montana hold eggs and young of different ages. The worn teeth of some little ones show they ate while still in the nest.'],
  [70,'Probably ate mostly plants, despite its huge claws.','Walked on two legs. Its weight suited life on the ground.','Three giant claws grew on each hand. Did they draw in leaves or make a dazzling display? We’re still looking for clues.'],
  [70,'Likely omnivore. Fish were part of its diet.','Walked on two legs with broad feet.','Scientists knew it mostly from a pair of giant arms for decades. A later find included fish remains inside the body.'],
- [96,'Predator with cone-shaped teeth well suited to catching fish.','Waded and likely swam. How it hunted in water is debated.','Tall spines rose from the backbone, and the tail was deep like a paddle. Its exact swimming style is still uncertain.'],
+ [68,'Probably caught small animals in its long, toothless beak.','Flew on two wings and walked on all fours.','This flying reptile was a pterosaur. Its fourth finger held out a giant wing membrane. Most of what we know about its body comes from a smaller relative.'],
  [125,'Small predator. One fossil preserves a lizard in its belly.','Ran on two legs, trailing a very long tail.','Microscopic pigment structures in its fuzzy coat suggest reddish brown bands on the tail.'],
- [120,'Small predator. Fossils preserve meals of birds and fish.','Could glide. How it climbed or launched is still debated.','Long feathers grew on all four limbs. Tiny pigment structures suggest the feathers shimmered like a raven’s.']
+ [120,'Small predator. Fossils preserve meals of birds and fish.','Could glide. How it climbed or launched is still debated.','Long feathers grew on all four limbs. Tiny pigment structures suggest the feathers shimmered like a raven’s.'],
+ [96,'Predator with cone-shaped teeth well suited to catching fish.','Waded and likely swam. How it hunted in water is debated.','Tall spines rose from the backbone, and the tail was deep like a paddle. Its exact swimming style is still uncertain.']
 ];
 // Approximate fossil lengths in metres from the Natural History Museum
 // Dino Directory, in stable ID order. The art uses its own scene scale.
 // Lü et al. (2017) describe a partial tail for the Corythoraptor specimen.
-const lengths=[null,4,9,12,1.8,9,8,9,7,2,3,22,9,10,10,14,1.1,.8];
+const lengths=[null,4,9,12,1.8,9,8,9,7,2,3,22,9,10,10,10.8,1.1,.8,14];
 export function record(id,spec){
  const [age,diet,movement,fossil]=entries[id];
  const metres=lengths[id];
@@ -31,11 +32,12 @@ export function record(id,spec){
  const length=metres?metres+' m ('+feet+' ft)':null;
  const period=age>174?'Early Jurassic':age>143?'Late Jurassic':age>100?'Early Cretaceous':'Late Cretaceous';
  const date='About '+age+' million years ago';
- const museum=id===0?null:'https://www.nhm.ac.uk/discover/dino-directory/'+spec.title.split(' ')[0].toLowerCase()+'.html';
+ const museum=id===0?null:id===15?'https://www.nps.gov/bibe/learn/nature/fossils.htm':'https://www.nhm.ac.uk/discover/dino-directory/'+spec.title.split(' ')[0].toLowerCase()+'.html';
  const link=id===0?'https://www.nature.com/articles/s41598-017-05016-6':
    id===8?'https://doi.org/10.1017/jpa.2020.14':
    id===7?'https://pmc.ncbi.nlm.nih.gov/articles/PMC3807589/#table-11':
    id===13?'https://www.nature.com/articles/s42003-023-04552-4':
-   id===14?'https://www.nature.com/articles/nature13874':museum;
- return {id,title:spec.title,place:spec.place,age,period,date,diet,movement,fossil,link,museum,metres,length};
+   id===14?'https://www.nature.com/articles/nature13874':
+   id===15?'https://doi.org/10.1080/02724634.2020.1780247':museum;
+ return {id,title:spec.title,place:spec.place,age,period,date,diet,movement,fossil,link,museum,metres,length,measure:id===15?'Wingspan':'Length'};
 }

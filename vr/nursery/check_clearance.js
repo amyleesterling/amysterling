@@ -3,12 +3,12 @@
 // Testing against the entire swept road catches a calf crossing the lane
 // at any time, independently of how long the visitor stops to watch it.
 import {Box3,Group,Vector3,Matrix4} from 'three';
-import {route,slot,roadZ,eyeLine,together} from './route.js?v=zoo3';
-import {steer} from './road.js?v=zoo3';
-import {build,stops} from './families.js?v=zoo3';
+import {route,slot,roadZ,eyeLine,together} from './route.js?v=tidal1';
+import {steer} from './road.js?v=tidal1';
+import {build,stops} from './families.js?v=tidal1';
 import {createJeep} from './jeep.js?v=forest1';
-import {trailSeat,trailSeconds} from './promenade.js?v=zoo3';
-import {cabinOffset} from './seating.js?v=zoo3';
+import {trailSeat,trailSeconds} from './promenade.js?v=tidal1';
+import {cabinOffset} from './seating.js?v=tidal1';
 
 const car=createJeep(new Group()),rig=new Group();
 const envelope=new Box3().setFromObject(car,true);
@@ -41,7 +41,7 @@ function sample(root,frame,measure){
  return min;
 }
 const margin=p=>p.y>2.5?Infinity:p.x-(edge.get(Math.floor(p.z*20))??-Infinity);
-const types=[3,4,8,15,16,17];
+const types=[3,4,8,15,16,17,18];
 for(const id of route){
  if(types.includes(id)&&together(id).length!==1)throw Error('Mixed enclosure '+id);
  const scene=await build(id),eye=new Vector3(eyeLine(id),1.93,roadZ(id));

@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {V,smooth} from '../cretaceous/field.js';
-import {bank,floor,waterline} from './riverbed.js?v=zoo3';
+import {bank,floor,waterline} from './riverbed.js?v=tidal1';
 import {course,passage,footwork,turnAngle} from './footwork.js?v=roar1';
-import {pace} from './trails.js?v=zoo3';
-import {roadZ} from './route.js?v=zoo3';
+import {pace} from './trails.js?v=tidal1';
+import {roadZ} from './route.js?v=tidal1';
 
 const {sin,cos,atan2,min,max}=Math;
 const clamp=T.MathUtils.clamp;

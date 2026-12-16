@@ -1,9 +1,9 @@
-import {bridgeZ,creek} from './road.js?v=zoo3';
+import {bridgeZ,creek} from './road.js?v=tidal1';
 import * as T from 'three';
 import {standalone} from './quality.js?v=zoo1';
 import {riverMaps,silhouettes} from './wetland.js?v=zoo3';
-import {depth,sea,line} from './basin.js?v=zoo3';
-import {roadZ,inletZ} from './route.js?v=zoo3';
+import {depth,sea,line,oceanDepth} from './basin.js?v=tidal1';
+import {roadZ,inletZ} from './route.js?v=tidal1';
 
 let tile;
 export function spectrum(){
@@ -158,7 +158,7 @@ function bed(id){
    }else if(seaView){
      x=1.1+u*(29+102*u*u*u);
      z=inletZ+v*(34+x*.99);
-     m=sea(x,z)*.49;
+     m=oceanDepth(sea(x,z));
    }else{
      x=.56+15.1*u;z=roadZ(id)-9.3+v*24;
      m=depth(x,z,id);

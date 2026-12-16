@@ -1,8 +1,8 @@
 // Run from the console at /vr/nursery/. Verify the actual animated heads
 // through a narrow mobile frustum and check that replay restores the family.
-import {build,stops} from './families.js?v=zoo3';
-import {route} from './route.js?v=zoo3';
-import {record} from './records.js?v=zoo3';
+import {build,stops} from './families.js?v=tidal1';
+import {route} from './route.js?v=tidal1';
+import {record} from './records.js?v=tidal1';
 import {PerspectiveCamera,Vector3} from 'three';
 
 for(const id of route){
@@ -13,7 +13,8 @@ for(const id of route){
    const head=scene.lead.getObjectByName('Skull');
    if(!data.age||!data.diet||!data.movement||!data.fossil)throw Error('Missing record '+id);
    if(id===0?data.length!==null:!data.length)throw Error('Missing or speculative length '+id);
-   if(id===15&&data.length!=='14 m (46 ft)')throw Error('Spinosaurus length');
+   if(id===15&&(data.length!=='10.8 m (35 ft)'||data.measure!=='Wingspan'))throw Error('Quetzalcoatlus wingspan');
+   if(id===18&&data.length!=='14 m (46 ft)')throw Error('Spinosaurus length');
    if(id===11&&data.length!=='22 m (72 ft)')throw Error('Brachiosaurus length');
    scene.arrive(0);sample(.2);
    if(id===3){

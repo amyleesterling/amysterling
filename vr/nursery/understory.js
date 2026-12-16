@@ -1,6 +1,6 @@
-import {waterClear} from './basin.js?v=zoo3';
+import {waterClear} from './basin.js?v=tidal1';
 import {standalone} from './quality.js?v=zoo1';
-import {largeGlade} from './clearing.js?v=zoo3';
+import {largeGlade} from './clearing.js?v=tidal1';
 import * as T from 'three';
 import {texture,rand,batch,C,TAU,V,Garden} from '../cretaceous/field.js';
 const {sin,cos,PI}=Math;

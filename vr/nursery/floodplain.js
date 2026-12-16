@@ -10,10 +10,11 @@ const rows=[
  ['maia','Maiasaura','Montana',2.61,.39,9.3,144,'Watch the nests. Which shell opens first?','Nesting grounds in Montana preserve eggs, nests and young of different ages.'],
  ['theri','Therizinosaurus','Mongolia',4.37,1.36,10.8,176,'Who reaches up first? Watch the youngster copy the movement.','The long curved claws may have helped draw leaves closer. Some scientists think their size made them useful for display. We imagined how the family might practise together.'],
  ['deino','Deinocheirus','Mongolia',3.9,1.27,10.6,89,'Watch the bill open to scoop up water. This is one way it might have used that broad lower jaw.','A pair of enormous arms was found decades before scientists could reconstruct the whole animal.'],
- ['spino','Spinosaurus','North Africa',3.92,1.24,10.96,64,'Watch the adult turn toward the Jeep. Count the smaller sails.','Tall spines rose from the backbone. The shape of its deep tail offers clues about how it moved in water.'],
+ ['quetzal','Quetzalcoatlus','United States',3.93,1.29,10.96,174,'Can you see the long fingers fold as the pair touches down?','Quetzalcoatlus was a pterosaur. One very long finger on each hand held up the wing membrane.'],
  ['sino','Sinosauropteryx','China',.52,.29,3.7,860,'How many of the six little striped tails can you follow at once?','Microscopic structures preserved in fossils suggest reddish brown bands along the tail.'],
- ['micro','Microraptor','China',.92,.71,5.3,690,'Watch the second glider bank. Can you find all four wings?','Long feathers grew on both the arms and the legs. Fossil pigments suggest glossy, iridescent black plumage.']
+ ['micro','Microraptor','China',.92,.71,5.3,690,'Watch the second glider bank. Can you find all four wings?','Long feathers grew on both the arms and the legs. Fossil pigments suggest glossy, iridescent black plumage.'],
+ ['spino','Spinosaurus','North Africa',4.8,1.32,12,64,'Which sail is closer to the beach? Follow the ripples as the swimmers come up for air.','Tall spines rose from the backbone. Its deep tail offers clues about how it moved in water.']
 ];
 export const additions=rows.map(([key,title,place,h,b,distance,hz,prompt,note])=>({
- key,title,place,distance,hz,prompt,note,adult:[h],young:[b,-.38*b,Math.min(2.75,h*.7)],fact:prompt+' '+note
+ key,title,place,distance,hz,prompt,note,adult:[h],young:key==='quetzal'?[b,-2.18,2.64]:[b,-.38*b,Math.min(2.75,h*.7)],fact:prompt+' '+note
 }));

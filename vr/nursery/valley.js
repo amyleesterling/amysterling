@@ -1,15 +1,15 @@
-import {geology} from './geology.js?v=zoo3';
-import {lane} from './road.js?v=zoo3';
-import {cove} from './passage.js?v=zoo3';
-import {inletZ} from './route.js?v=zoo3';
-import {waterClear} from './basin.js?v=zoo3';
+import {geology} from './geology.js?v=tidal1';
+import {lane} from './road.js?v=tidal1';
+import {cove} from './passage.js?v=tidal1';
+import {inletZ} from './route.js?v=tidal1';
+import {waterClear} from './basin.js?v=tidal1';
 import {riverMaps} from './wetland.js?v=zoo3';
 import {standalone} from './quality.js?v=zoo1';
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';
-import {woodland} from './woodland.js?v=zoo3';
+import {woodland} from './woodland.js?v=tidal1';
 import {impressions} from './tracks.js';
-import {air} from './air.js?v=zoo3';
+import {air} from './air.js?v=tidal1';
 
 const {sin,cos,abs}=Math;
 const textures=new T.TextureLoader();
@@ -20,7 +20,7 @@ function tile(url,color=true){
  tex.anisotropy=standalone?2:4;
  return tex;
 }
-import {bank,floor} from './riverbed.js?v=zoo3';
+import {bank,floor} from './riverbed.js?v=tidal1';
 export {bank,floor};
 // Two scanned surfaces share a tangent frame. Break up the boundary between
 // leafy humus and exposed sediment with the same mask for colour and relief.

@@ -8,6 +8,9 @@ import {mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import sharp from 'sharp';
+// The densest feather meshes use a fresh atlas after simplification.
+// Preserving every existing chart would more than triple their vertex count.
+const repack=new Set('sinokid theri therikid pepper cinnamon chick honey fern pip microkid'.split(' '));
 const assets=process.argv[2]||'assets';
 const {irises}=await import(pathToFileURL(join(assets,'..','irises.js')));
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);
@@ -78,7 +81,7 @@ for(const [name,budget] of Object.entries(budgets)){
    // of the two Deinocheirus models, especially on the face.
    const [next]=simplify.simplifyWithAttributes(indices,p,3,a,features,weights,locks,
      Math.min(indices.length,budget*3),bill?.008:rig?.032:.065,
-     bill?['RegularizeLight']:['Permissive','RegularizeLight']);
+     rig&&!repack.has(name)?['RegularizeLight']:['Permissive','RegularizeLight']);
    if(prim.listTargets().length)throw Error('Morph targets require separate remapping for '+name);
    const [remap,size]=simplify.compactMesh(next);
    if(!size)throw Error('Empty mesh '+name);
@@ -106,6 +109,11 @@ for(const [name,budget] of Object.entries(budgets)){
  }
  console.log(name,initial,'→',total);
  await io.write(join(assets,'mobile',name+'.glb'),doc);
+}
+const names=[...repack].filter(n=>process.argv.length<=3||process.argv.slice(3).includes(n));
+if(names.length){
+ const {execFileSync}=await import('node:child_process');
+ execFileSync('python3',[join(assets,'..','mobile_uv.py'),assets,join(assets,'mobile'),...names],{stdio:'inherit'});
 }
 if(process.argv.length<=3)for(const id of ['coast_Diffuse','coast_nor_gl']){
  await sharp(join(assets,id+'.webp')).resize(1024).webp({quality:90}).toFile(join(assets,'mobile',id+'.webp'));

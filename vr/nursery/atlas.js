@@ -1,7 +1,12 @@
-import {grounds,sideTrips,titans,lengths,habitat,stationNumber,artwork,renderPark,styles,mapStyle} from './reserve.js?v=zoo3';
-import {slot,sameStop} from './itinerary.js?v=zoo3';
+import {grounds,sideTrips,titans,lengths,habitat,stationNumber,artwork,renderPark,styles,mapStyle} from './reserve.js?v=tidal1';
+import {slot,sameStop} from './itinerary.js?v=tidal1';
 
-const icon=id=>'<i class="plate'+(id>=18?' giant':'')+'" style="--column:'+id%3+';--row:'+Math.floor(id%18/3)+'" aria-hidden="true"></i>';
+const icon=id=>{
+ // Keep the original atlas intact. The three titans have a separate
+ // strip and the new pterosaur has a wider, transparent wing portrait.
+ const tile=id>=19?id-19:id===18?15:id;
+ return '<i class="plate'+(id>=19?' giant':id===15?' flyer':'')+'" style="--column:'+tile%3+';--row:'+Math.floor(tile/3)+'" aria-hidden="true"></i>';
+};
 const motifs={
  prairie:'M4 21Q10 9 21 3M8 15Q5 12 7 8M12 11Q10 8 13 5M7 17Q12 19 16 16M12 12Q16 14 19 11',
  coast:'M7 11a5 5 0 0 1 10 0M12 2v1M4 5l1 1M19 6l1-1M2 14q2-2 5 0t5 0 5 0 5 0M2 19q2-2 5 0t5 0 5 0 5 0',
@@ -24,14 +29,14 @@ const motifs={
 };
 const glyph=id=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+motifs[id]+'"/></svg>';
 const badge=a=>'<span class="biome">'+glyph(a.key)+'</span>';
-const marks={prairie:5,coast:3,canyon:0,lagoon:7,bluffs:8,valley:11,delta:15,grove:17,meadow:18};
+const marks={prairie:5,coast:3,canyon:0,lagoon:7,bluffs:8,valley:11,delta:15,grove:17,meadow:19};
 
 export function atlas(dialog,stops,go,extra,driving=()=>true){
  const $=s=>dialog.querySelector(s);
  const extras=extra?.items??{finale:true};
  const places=[...grounds,...sideTrips].filter(a=>!a.special||extras[a.special]);
  const direct=!!extra?.standalone;
- const title=id=>id>=18?titans[id-18]:stops[id].title;
+ const title=id=>id>=19?titans[id-19]:stops[id].title;
  dialog.setAttribute('aria-labelledby','atlas-heading');
  dialog.innerHTML=`
   <div class="map-heading">
@@ -128,7 +133,7 @@ export function atlas(dialog,stops,go,extra,driving=()=>true){
      const action=short?(slot(id)>slot(current)?'Pull forward at':'Roll back at'):direct?'Visit':here?'Return to':driving()?'Drive to':'Visit';
      const row=document.createElement(a.special?'div':'button');
      row.className='roster';
-     row.innerHTML=icon(id)+'<span><b>'+title(id)+'</b>'+(a.special?'<em>About '+lengths[id-18]+' m</em>':'<em>'+action+' stop '+stationNumber(n)+'</em>')+'</span>'+(a.special?'':glyph('arrow'));
+     row.innerHTML=icon(id)+'<span><b>'+title(id)+'</b>'+(a.special?'<em>About '+lengths[id-19]+' m</em>':'<em>'+action+' stop '+stationNumber(n)+'</em>')+'</span>'+(a.special?'':glyph('arrow'));
      if(!a.special){
        row.dataset.id=id;
        if(here)row.setAttribute('aria-current','location');

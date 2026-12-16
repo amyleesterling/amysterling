@@ -1,13 +1,12 @@
-// The estuary is an extra stretch of road, not a numbered family.
-// Keep the bay itself in the valley when visitors are looking back.
+// The cove belongs to the valley. Its swimmers belong to one stop.
 import * as T from 'three';
 import {group,meshes,V,smooth} from '../cretaceous/field.js';
-import {water} from './currents.js?v=zoo3';
-import {inletZ} from './route.js?v=zoo3';
+import {remember} from './riverside.js?v=tidal1';
+import {water,metres} from './currents.js?v=tidal1';
+import {inletZ} from './route.js?v=tidal1';
 import {standalone} from './quality.js?v=zoo1';
 import {silhouettes} from './wetland.js?v=zoo3';
 const {sin,cos,PI}=Math;
-export const crossingTime=18.5;
 
 export function cove(scene){
  const bank=group(scene);
@@ -19,11 +18,6 @@ export function cove(scene){
  return {show,ocean};
 }
 
-// The road moves more slowly by the water, without ever stopping.
-export function cruise(p){
- return p+.114*sin(2*PI*p);
-}
-
 function swim(model,k,root,ocean){
  const {scene,animations}=model;
  const frame=group(root),scale=k?1.96:5.33;
@@ -32,6 +26,9 @@ function swim(model,k,root,ocean){
  scene.getObjectByProperty('isSkinnedMesh',true).frustumCulled=false;
  const bones={};
  scene.traverse(b=>{if(b.isBone)bones[b.name]=b});
+ // The mixer omits writes while a keyframe is held. Undo the previous
+ // swimming offsets before sampling or the pose doubles at the loop seam.
+ const base=remember(Object.values(bones));
  const mixer=new T.AnimationMixer(scene);
  mixer.clipAction(animations[0]).play();
  const q=new T.Quaternion(),basis=q.clone(),axis=V(),dir=V();
@@ -45,18 +42,25 @@ function swim(model,k,root,ocean){
    b.quaternion.premultiply(q.setFromAxisAngle(axis,angle));
  }
  let wake=-1,crest=-1;
- function tick(t,forward){
-   // A smaller animal makes faster, shallower strokes, staying on
-   // the shore side. The two lanes run parallel to the Jeep.
-   const d=forward?-1:1,clock=t*(k?3.95:2.19)+(k?1.1:0);
-   const dip=smooth(t,k?5.4:1.8,k?7.1:4.75)-smooth(t,k?8.1:6.2,k?9.52:9.1);
-   const aim=sin(clock-.84);
-   frame.position.set((k?8.43:13.07)+.54*cos(t*.5+(k?2:0))+.122*aim,
+ function tick(t){
+   // Swim on separate, closed courses, facing the tangent to each arc.
+   // Float, roll and alternate the sculling strokes about that heading.
+   const clock=t*(k?3.95:2.19)+(k?1.1:0);
+   const beat=t%(k?15.9:21.4);
+   const dip=smooth(beat,k?5.4:1.8,k?7.1:4.75)-smooth(beat,k?8.1:6.2,k?9.52:9.1);
+   const aim=sin(clock-.84),phase=t*2*PI/(k?31.6:38.8)+(k?.28:-.49);
+   const rx=k?1.62:4.15,rz=k?3.64:5.3;
+   const yaw=Math.atan2(rx*sin(phase),-rz*cos(phase));
+   frame.position.set((k?8.38:17.62)-rx*cos(phase)+.064*aim*cos(yaw),
      -scale*((k?.604:.612)+dip*.114)+.063*cos(clock*1.76)-.085,
-     inletZ+d*((k?.51:.405)*(t-10)+(k?.34:0)+.117*sin(clock*2)));
-   frame.rotation.set(.021*aim,(forward?PI:0)+.068*cos(clock)+d*.064,.044*sin(clock-.93),'YXZ');
+     inletZ-rz*sin(phase)-.064*aim*sin(yaw));
+   frame.rotation.set(.021*aim,yaw+.068*cos(clock),.044*sin(clock-.93),'YXZ');
+   if(t<wake-1)wake=crest=t;
    frame.getWorldQuaternion(basis);
-   mixer.setTime((t*(k?.52:.286))%animations[0].duration);
+   base.restore();
+   const clip=animations[0],first=clip.tracks[0].times[0];
+   mixer.setTime(first+t*(k?.52:.286)%(clip.duration-first));
+   base.save();
    stroke('Tail',-.028,.248*sin(clock-1.63),0);
    stroke('TailTip',.061,.42*sin(clock-2.75),-.044*aim);
    stroke('Neck',.078+.305*dip,-.06*cos(clock),0);
@@ -83,7 +87,7 @@ function swim(model,k,root,ocean){
  }
  return {frame,tick,stop:()=>mixer.stopAllAction()};
 }
-export async function sailing(load,ocean){
+async function sailing(load,ocean){
  const root=new T.Group();
  root.name='Tidal channel';
  const results=await Promise.allSettled(['rigs/spino','rigs/spinokid','coast_land_rocks_02']
@@ -113,14 +117,15 @@ export async function sailing(load,ocean){
      }
    }
  }
- if(animals.length){
+ // Do not substitute a different species if a model transfer failed.
+ if(animals.length===2){
    const surface=ocean.sheet;
    mirror=silhouettes(root,animals.map(a=>a.frame),surface,surface.material.uniforms);
  }
  let disposed=false;
- return {root,swimmers:animals.length,
-   tick(t,forward){
-     for(const a of animals)a.tick(t,forward);
+ const bay={root,animals,
+   tick(t){
+     for(const a of animals)a.tick(t);
    },
    reflect(renderer,camera){
      mirror?.draw(renderer,camera,true);
@@ -141,6 +146,61 @@ export async function sailing(load,ocean){
        for(const v of Object.values(m.material))if(v?.isTexture)resources.add(v);
      });
      for(const r of resources)r.dispose();
+   }
+ };
+ if(animals.length!==2){
+   bay.dispose();
+   throw results.slice(0,2).find(x=>x.status==='rejected')?.reason??new Error('Could not load Spinosaurus');
+ }
+ return bay;
+}
+
+// The stationary overlook and the two drive legs share one uninterrupted
+// clock, one reflection and one pair of animals. No ocean animation loops
+// back to its first pose when the driver reaches the sign.
+export async function seaFamily(root,load,ocean){
+ const world=metres(root);
+ const own=!ocean;
+ if(own)ocean=water(root,world,-1,[]);
+ const school=await sailing(load,ocean);
+ world.add(school.root);
+ const voices=[],temp=V();
+ let start=null,previous=-100,call=-100,through=false;
+ const cue=t=>{start=t;previous=-100;call=-100;through=false};
+ const head=k=>school.animals[k].frame.getObjectByName('Skull');
+ return {
+   root,voices,lead:school.animals[1].frame,reflect:school.reflect,
+   hint:'Follow the smaller sail along the shore.',
+   arrive(t){if(!through||start===null)cue(t);through=false},
+   settle(t){
+     // The first visible frame starts a through visit.
+     if(t===undefined){cue(null);through=true}
+     else cue(t-5.2);
+   },
+   chirp(t){call=t-start},
+   river(t){
+     cue(t-11.6);
+     return {eye:V(-2.48,1.21,inletZ),target:V(8.68,.74,inletZ+.39)};
+   },
+   tick(t){
+     if(start===null)start=t;
+     const age=t-start;
+     voices.length=0;
+     if(own)ocean.tick(age);
+     school.tick(age);
+     if(age-previous>0&&age-previous<.55){
+       for(const k of [0,1]){
+         const a=age-call-(k?.39:1.53);
+         const b=(age-(k?2.43:10.34)+28)%28;
+         if((a>=0&&a<age-previous||b>=0&&b<age-previous)&&head(k).getWorldPosition(temp).y>.32)
+           voices.push({pitch:k?1.86:.87,pos:temp.clone()});
+       }
+     }
+     previous=age;
+   },
+   dispose(){
+     school.dispose();
+     if(own){ocean.sheet.geometry.dispose();ocean.sheet.material.dispose();ocean.dispose()}
    }
  };
 }

@@ -1,13 +1,12 @@
-import {scoop} from './bill.js?v=zoo3';
-import {clawDisplay} from './fan.js?v=zoo3';
+import {scoop} from './bill.js?v=tidal1';
+import {clawDisplay} from './fan.js?v=tidal1';
 import {bugle} from './bugle.js?v=zoo3';
-import {drink} from './marsh.js?v=zoo3';
-import {investigate} from './lagoon.js?v=zoo3';
-import {glance} from './browsing.js?v=zoo3';
-import {curiosity} from './peek.js?v=zoo3';
+import {drink} from './marsh.js?v=tidal1';
+import {glance} from './browsing.js?v=tidal1';
+import {curiosity} from './peek.js?v=tidal1';
 import {swing} from './timber.js?v=scale1';
 import {perch} from './perch.js';
-import {riverside} from './riverside.js?v=zoo3';
+import {riverside} from './riverside.js?v=tidal1';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
 
@@ -42,7 +41,7 @@ export function familyLife(scene,i){
    root.children.filter(a=>a.getObjectByName('Skull'));
  const ford=i===3?null:riverside(scene,i,cast);
  if(ford)scene.river=t=>{called=previous=-Infinity;start=t;return ford.visit(t)};
- const insect=[1,8,15,16].includes(i)?dragonfly(root):null;
+ const insect=[1,8,16].includes(i)?dragonfly(root):null;
  const insectTarget=insect?.root;
  const perchGame=i===8?perch(cast[0],insect):null;
  if(insect&&i===16)insectTarget.scale.setScalar(.44);
@@ -82,13 +81,13 @@ export function familyLife(scene,i){
      const cycle=age%periods[i],n=j-1;
      const delay=kid?.17+.22*(n%4):1.18;
      const reply=t-called-delay;
-     const listen=i===7&&!kid?0:pulse(reply,2.1)*(i===15&&!kid?.43:i===11&&!kid?.16:1);
+     const listen=i===7&&!kid?0:pulse(reply,2.1)*(i===11&&!kid?.16:1);
      const chirping=t-called<3.6;
      const beat=cycle-delay;
      const a=pulse(beat,1.35),b=pulse(beat-2.5,1.6);
      // Look across at a moving playmate, not a fixed point on the stage.
      // sin(bearing) lets a head return smoothly as the target passes behind.
-     if(j===0&&i>=5&&i!==7&&i!==10&&i!==11&&i!==13&&i!==15&&i!==17){
+     if(j===0&&i>=5&&i!==7&&i!==10&&i!==11&&i!==13&&i!==17){
        const partner=cast[2]?.userData.young&&i!==12?cast[2]:cast[1];
        cast[1].getWorldPosition(point);
        if(partner!==cast[1])point.lerp(partner.getWorldPosition(axis),.5+.5*sin(age*.88));
@@ -159,10 +158,6 @@ export function familyLife(scene,i){
          }
          case 13: note=kid?7.42:4.02;break;
          case 14: note=kid?(age%25<12.5?11.83:9.66):9.73;break;
-         case 15:
-           if(kid){pitch=.31*b-.21*a;tail=.19*sin(2*beat)*b}
-           else if(eye)investigate(age,actor,eye,point,turn);
-           break;
          case 16:{
            const dart=pulse((age+4.5-.16*(j%3))%4.5-3.01,1.45);
            pitch=-.28*b+.31*dart;roll=.19*a+.13*dart*(j%2?1:-1);

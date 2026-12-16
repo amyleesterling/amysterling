@@ -72,6 +72,7 @@
  background:url(assets/animals.webp) no-repeat;
  background-size:300% 600%;background-position:calc(var(--column)*50%) calc(var(--row)*20%);
  filter:drop-shadow(0 3px 1px #412d172d)}
+#stops .plate.flyer{background:url(assets/brand/quetzal.webp) center/contain no-repeat}
 #stops .plate.giant{background-image:url(assets/titans.webp);background-size:300% 100%}
 #stops .roster em{display:block;font:650 clamp(12px,.91vw,14px)/1.15 Zoo,system-ui;color:var(--text);margin-top:4px}
 #stops .roster b{font:650 clamp(16px,1.2vw,19px)/1.14 Zoo,system-ui;letter-spacing:-.031em;overflow-wrap:anywhere}
@@ -254,4 +255,4 @@
  #stops .map-switch button{padding-inline:7px;font-size:11.5px}
  #stops .map-key span:first-child{display:none}
 }
-#stops .park-animal:is([data-species="3"],[data-species="8"],[data-species="15"],[data-species="17"]) .plate{scale:-1 1}
+#stops .park-animal:is([data-species="3"],[data-species="8"],[data-species="18"],[data-species="17"]) .plate{scale:-1 1}

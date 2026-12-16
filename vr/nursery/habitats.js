@@ -18,6 +18,7 @@ export const regions={
  montana:['Two Medicine',-112.6,47.85,7.4,40.2],
  morrison:['Morrison',-108.4,40.4,30,50.2],
  kayenta:['Kayenta',-111.2,35.9,14.2,61],
+ bigbend:['Big Bend',-103.26,29.21,31,67],
  kem:['Kem Kem',-4.1,30.8,45,64],
  gobi:['Gobi',103.7,44.1,82.5,21],
  nemegt:['Nemegt',100.6,43.5,65.3,33.8],
@@ -40,9 +41,10 @@ const sites=[
  ['montana','seasonal','Montana, USA','Two Medicine Formation','Seasonal rains reached a plain east of the mountains. Fossil nests and young at the nesting grounds gave Maiasaura its name.'],
  ['nemegt','floodplain','Southern Mongolia','Nemegt Formation','Large rivers and wooded banks once crossed this part of the Gobi. Broad leaves may have fed this long-clawed dinosaur.'],
  ['nemegt','floodplain','Southern Mongolia','Nemegt Formation','Water filled deep channels on the floodplain. Fish remains inside a Deinocheirus show that it found some of its food in water.'],
- ['kem','channel','Southeastern Morocco','Kem Kem Group','A vast river system supported giant fish. The deep tail and conical teeth of Spinosaurus hint at a life near water. The coastal swim here is imagined.'],
+ ['bigbend','floodplain','Texas, United States','Javelina Formation','Broad floodplains stretched inland from the shore. Long wing bones of an enormous flying reptile turned up in Big Bend.'],
  ['jehol','woodland','Liaoning, China','Yixian Formation','Lakes lay between wooded hills and more open ground. Fine grains preserved the striped tail feathers of Sinosauropteryx.'],
- ['jehol','woodland','Liaoning, China','Jiufotang Formation','Trees fringed lakes in an ancient volcanic landscape. Microraptor had long feathers on all four limbs that could help it glide.',120.3,41.2]
+ ['jehol','woodland','Liaoning, China','Jiufotang Formation','Trees fringed lakes in an ancient volcanic landscape. Microraptor had long feathers on all four limbs that could help it glide.',120.3,41.2],
+ ['kem','channel','Southeastern Morocco','Kem Kem Group','A vast river system supported giant fish. The deep tail and conical teeth of Spinosaurus hint at a life near water. The coastal swim here is imagined.']
 ];
 export function locality(id){
  const [key,biome,place,formation,note,lon,lat]=sites[id];

@@ -1,13 +1,11 @@
-import {feedingBend} from './bill.js?v=zoo3';
-import {displayWalk} from './fan.js?v=zoo3';
-import {pondId,groundIn,playAtPond} from './marsh.js?v=zoo3';
-import {pond} from './pond.js?v=zoo3';
-import {browse} from './browsing.js?v=zoo3';
-import {lagoon} from './lagoon.js?v=zoo3';
-import {wade} from './lagoon.js?v=zoo3';
-import {greeting,sparring} from './domes.js?v=zoo3';
-import {hiding,hideaway} from './peek.js?v=zoo3';
-import {trail,approach,ringtails} from './trails.js?v=zoo3';
+import {feedingBend} from './bill.js?v=tidal1';
+import {displayWalk} from './fan.js?v=tidal1';
+import {pondId,groundIn,playAtPond} from './marsh.js?v=tidal1';
+import {pond} from './pond.js?v=tidal1';
+import {browse} from './browsing.js?v=tidal1';
+import {greeting,sparring} from './domes.js?v=tidal1';
+import {hiding,hideaway} from './peek.js?v=tidal1';
+import {trail,approach,ringtails} from './trails.js?v=tidal1';
 import {footwork} from './footwork.js?v=roar1';
 import {brace,timber} from './timber.js?v=scale1';
 import {streamGame} from './stream.js?v=roar1';
@@ -81,7 +79,7 @@ export async function crossing(root,load,spec){
    const game=key==='para'?playAtPond(herd++,h):key==='brachio'?browse(actor,h,k):
      key==='theri'&&k?displayWalk(h):chase?sparring(actor,child++,h):player===null?null:streamGame(player,bz,h,model);
    const stride=(['anky','stego','brachio'].includes(key)?.34:.5)*h;
-   const route=key==='spino'&&!k?wade(h):key==='psitta'?hiding(child++,h):key==='sino'&&k?ringtails(child++,h):game?game.position:k&&!path?trail(spec,child++,stride):null;
+   const route=key==='psitta'?hiding(child++,h):key==='sino'&&k?ringtails(child++,h):game?game.position:k&&!path?trail(spec,child++,stride):null;
    const walk=route??(steps?approach(x,z,yaw,steps,stride,delay,k?.91:1.72):null);
    const plant=walk?footwork(model):null;
    const mixer=new T.AnimationMixer(model),clip=animations[0];
@@ -100,7 +98,6 @@ export async function crossing(root,load,spec){
      // The Blender clip supplies head, arms and tail, with a continuous
      // clock so they don't snap when switching from walking to watching.
      mixer.setTime(clip.tracks[0].times[0]+(clipTime%1+1)%1*clip.duration);
-     if(key==='spino'){actor.position.y=-.419/root.scale.y;shade.visible=false}
      if(bed){
        const y=bed(actor.position.x,actor.position.z);
        actor.position.y=y;
@@ -126,12 +123,11 @@ export async function crossing(root,load,spec){
    animal(1,baby,0,0,0,0,0);
    animal(0,height,0,0,0,0,0);
  }else{
-   const line=['psitta','anky','para','spino'].includes(key);
+   const line=['psitta','anky','para'].includes(key);
    const big=key==='brachio';
    // Stand broadside up the bank. The taller mother's feet are clear
    // of the calf's lane and her neck reaches over the road-side ferns.
    if(big)animal(0,height,3.04,-1.69,-1.53,0,0);
-   else if(key==='spino')animal(0,height,0,0,0);
    else if(key==='deino')animal(0,height,1.65,-1.22,-1.38,0,1);
    else animal(0,height,height*.17,key==='anky'?-.54:-height*.17,key==='anky'?-1.44:-1.16,0,key==='maia'||key==='theri'?0:1);
    if(key==='stego'){
@@ -170,7 +166,7 @@ export async function crossing(root,load,spec){
      }
    }
  }
- const pool=key==='spino'?lagoon(root):marsh?pond(root,marsh):null;
+ const pool=marsh?pond(root,marsh):null;
  if(pool?.step)ticks.push(pool.step);
  let start;
  const reset=t=>{start=t};

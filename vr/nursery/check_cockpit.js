@@ -1,8 +1,8 @@
-import {stations} from './reserve.js?v=zoo3';
+import {stations} from './reserve.js?v=tidal1';
 // Exercise the real raycaster without requiring a headset or a WebGL context.
-// From the safari page console, run await import('./check_cockpit.js?v=zoo3').
+// From the safari page console, run await import('./check_cockpit.js?v=tidal1').
 import * as T from 'three';
-import {cockpit} from './cockpit.js?v=zoo3';
+import {cockpit} from './cockpit.js?v=tidal1';
 
 const V=(...v)=>new T.Vector3(...v);
 const equal=(actual,want)=>{

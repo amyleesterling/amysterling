@@ -1,12 +1,12 @@
-import {route} from './itinerary.js?v=zoo3';
+import {route} from './itinerary.js?v=tidal1';
 
 // Permanent family names survive changes to the order or shared stop
 // numbers. Numeric bookmarks from the 18-family tour remain valid.
-const legacy=[5,1,2,3,4,0,6,7,8,9,10,11,12,13,14,15,16,17];
+const legacy=[5,1,2,3,4,0,6,7,8,9,10,11,12,13,14,15,16,17,18];
 const names=['corythoraptor','ornithomimus','triceratops','tyrannosaurus-rex','velociraptor',
  'stegosaurus','ankylosaurus','parasaurolophus','dilophosaurus','psittacosaurus',
  'pachycephalosaurus','brachiosaurus','maiasaura','therizinosaurus','deinocheirus',
- 'spinosaurus','sinosauropteryx','microraptor'];
+ 'quetzalcoatlus','sinosauropteryx','microraptor','spinosaurus'];
 export const slug=id=>names[id];
 export const href=id=>'?stop='+slug(id);
 export function requestedId(query){

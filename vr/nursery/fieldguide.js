@@ -1,7 +1,7 @@
-import {href,flag} from './links.js?v=zoo3';
-import {locality} from './habitats.js?v=atlas1';
-import {record} from './records.js?v=zoo3';
-import {badgeNo} from './route.js?v=zoo3';
+import {href,flag} from './links.js?v=tidal1';
+import {locality} from './habitats.js?v=tidal1';
+import {record} from './records.js?v=tidal1';
+import {badgeNo} from './route.js?v=tidal1';
 
 export function fieldGuide(link,current){
  const card=document.querySelector('#field-card');
@@ -16,13 +16,16 @@ export function fieldGuide(link,current){
    if(shown===id)return;
    shown=id;
    text('h2',title);text('strong',period);text('time',date);
-   text('figcaption',data.length?'≈ '+data.length:'Length uncertain');
-   card.querySelector('figure').setAttribute('aria-label',data.length?'Estimated body length '+data.length:'Body length uncertain');
+   text('figcaption',data.length?(id===15?'Wingspan ≈ ':'≈ ')+data.length:'Length uncertain');
+   card.querySelector('figure').setAttribute('aria-label',data.length?'Estimated '+data.measure.toLowerCase()+' '+data.length:'Body length uncertain');
    const site=locality(id);
    text('.find',site.place+' · '+site.formation);
    text('.diet',diet);text('.movement',movement);text('.fossil',fossil);
    card.querySelector('a').href='guide.html'+href(id);
-   card.querySelector('.scan').style.backgroundPosition=(id%3)*50+'% '+Math.floor(id/3)*20+'%';
+   const tile=id===18?15:id,scan=card.querySelector('.scan');
+   scan.style.backgroundImage=id===15?'url(assets/brand/quetzal-scan.webp)':'';
+   scan.style.backgroundSize=id===15?'contain':'';
+   scan.style.backgroundPosition=id===15?'center':(tile%3)*50+'% '+Math.floor(tile/3)*20+'%';
    card.style.setProperty('--fossil-age',((201-age)/135)*100+'%');
    card.scrollTop=0;
    // Redraw in place without hiding the panel or stealing focus from Next.
@@ -64,6 +67,8 @@ export function fieldGuide(link,current){
 
 // The headset has no HTML overlay. Draw the same record on a stationary
 // panel and keep the choices large enough to aim at with a controller.
+const pterosaur=new Image();
+pterosaur.src='assets/brand/quetzal-scan.webp';
 export function drawRecord(ctx,data,atlas){
  const {id,title,place,date,period,diet,movement,fossil}=data;
  const bg=ctx.createLinearGradient(0,0,1000,1000);
@@ -74,11 +79,14 @@ export function drawRecord(ctx,data,atlas){
  ctx.textAlign='left';ctx.fillStyle='#9beee1';ctx.font='bold 32px sans-serif';
  ctx.fillText('FIELD GUIDE    /    '+place.toUpperCase(),56,74);
  ctx.font='70px Georgia, serif';ctx.fillStyle='#fffce9';ctx.fillText(title,56,166,980);
- if(atlas.naturalWidth)ctx.drawImage(atlas,(id%3)*504,Math.floor(id/3)*208,504,208,555,182,492,203);
+ const tile=id===18?15:id;
+ if(id===15){
+   if(pterosaur.naturalWidth)ctx.drawImage(pterosaur,555,182,492,203);
+ }else if(atlas.naturalWidth)ctx.drawImage(atlas,(tile%3)*504,Math.floor(tile/3)*208,504,208,555,182,492,203);
  ctx.font='bold 42px sans-serif';ctx.fillStyle='#ffdf9d';ctx.fillText(period,56,268);
  ctx.font='36px sans-serif';ctx.fillStyle='#fffef2';ctx.fillText(date,56,325,490);
  ctx.font='bold 34px sans-serif';ctx.fillStyle='#93eadd';
- ctx.fillText(data.length?'Length ≈ '+data.length:'Length uncertain',56,380,490);
+ ctx.fillText(data.length?data.measure+' ≈ '+data.length:'Length uncertain',56,380,490);
  let y=438;
  for(const [label,content] of [['Diet',diet],['Movement',movement],['Fossil clue',fossil]]){
    ctx.font='bold 36px sans-serif';ctx.fillStyle='#93eadd';ctx.fillText(label,56,y);

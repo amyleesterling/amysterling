@@ -1,4 +1,4 @@
-import {route,badgeNo,together,slot} from './itinerary.js?v=zoo3';
+import {route,badgeNo,together,slot} from './itinerary.js?v=tidal1';
 
 // One illustrated zoo property. All positions refer to the same 1500 × 1000
 // survey, including the points a visitor can select with a headset controller.
@@ -13,8 +13,8 @@ export const grounds=[
  {key:'canyon',name:'Red Rock Canyon',terrain:'Desert & oasis',color:'#b13f23',sign:[1216,123],
   animals:[[1112,158,234,1],[1332,146,218]],
   note:'Two feathered families shelter below the sandstone cliffs. Look for the bright blue crest by the oasis.'},
- {key:'lagoon',name:'Reed Lagoon',terrain:'Freshwater marsh',color:'#1569ad',sign:[1213,418],
-  animals:[[1273,469,248],[1058,505,241,1]],
+ {key:'lagoon',name:'Reed Lagoon',terrain:'Marsh & open coast',color:'#1569ad',sign:[1213,418],
+  animals:[[1370,462,207],[1218,487,202,1],[1049,477,215]],
   note:'Listen for the crested herd beyond the reeds. The coast road curves past a pair of Spinosaurus on the way to the bluffs.'},
  {key:'bluffs',name:'Basalt Bluffs',terrain:'Rocky woodland',color:'#635982',sign:[733,394],
   animals:[[838,463,199],[697,518,166,1],[551,473,195,1]],
@@ -68,7 +68,7 @@ export function artwork(redraw,style='wash'){
 // The three original paintings share this survey. The numbers follow
 // the road, including the coastal stretch between stops 8 and 9.
 const road=[[188,223],[397,204],[634,232],[843,239],[1079,221],[1324,272],
- [1381,414],[1249,560],[890,545],[730,573],[578,558],[350,580],
+ [1381,414],[1249,560],[1077,549],[890,545],[730,573],[578,558],[350,580],
  [141,595],[194,801],[300,840],[427,814],[605,847],[811,814]];
 export const stations=road.map(([x,y])=>[x/15,y/10]);
 // The screen map has one dot per physical stop. The two adjacent
