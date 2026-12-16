@@ -3,11 +3,15 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+NURSERY_URL = "/vr/nursery/?stop=1&v=ruler1"
+NURSERY_COVER = "/vr/images/worlds/nursery.webp?v=triceratops"
+STATION_URL = "https://sophandcoco.com/space-station/"
 WORLDS = [
- ("nursery","Baby Dinosaurs","Prehistoric wildlife","Ride the Jeep to meet 18 dinosaur families, starting with Stegosaurus.","/vr/nursery/?stop=1&v=ruler1","/vr/nursery/forest-preview.jpg"),
- ("sky","On the Wing","Flight","Fly alongside a red-tailed tropicbird above a Pacific island and its waterfalls.","https://interactive-worlds-two.vercel.app/","https://interactive-worlds-two.vercel.app/docs/preview.jpg"),
- ("unicorn","Cloudberry Vale","Fantasy","Fly with Princess Maribel to a castle in the clouds. Explore the royal garden and nine unicorn realms.","/vr/unicorn/","/vr/unicorn/vale-preview.jpg"),
+ ("nursery","Baby Dinosaurs","Prehistoric wildlife","Ride the Jeep to meet the Stegosaurus family at stop one and the Triceratops mother and calf at stop three.",NURSERY_URL,NURSERY_COVER),
+ ("space-station","Space Station","Space exploration","Orbit Earth aboard SocoStation. Step outside for a spacewalk or head inside to explore the biodome and engine room.",STATION_URL,"/vr/images/worlds/space-station.webp"),
  ("egypt","Ancient Egypt","Time travel","Travel back to Giza with Sophie, explore monuments and discover ancient artifacts.","/vr/egypt/","/vr/egypt/sphinx.webp"),
+ ("unicorn","Cloudberry Vale","Fantasy","Fly with Princess Maribel to a castle in the clouds. Explore the royal garden and nine unicorn realms.","/vr/unicorn/","/vr/unicorn/vale-preview.jpg"),
+ ("sky","On the Wing","Flight","Fly alongside a red-tailed tropicbird above a Pacific island and its waterfalls.","https://interactive-worlds-two.vercel.app/","https://interactive-worlds-two.vercel.app/docs/preview.jpg"),
  ("safari","Safari","Wildlife","Drive through the African savanna at sunrise and discover 35 species.","https://interactive-worlds-two.vercel.app/safari/","https://interactive-worlds-two.vercel.app/safari/assets/preview.jpg"),
  ("cubs","Cheetahs & Cubs","Wildlife","Watch a cheetah family from an observation hide and look through your binoculars.","https://interactive-worlds-two.vercel.app/safari/hide.html","https://interactive-worlds-two.vercel.app/safari/assets/dawn.webp"),
  ("cretaceous","T. rex Beach","Prehistoric wildlife","Meet a T. rex family on the beach, follow the young along the tideline and see Amber swim.","/vr/nursery/?stop=4&view=beach&v=ruler1","/vr/nursery/rex.png"),
@@ -24,7 +28,8 @@ def e(value):
     return escape(value, quote=True)
 
 PREVIEW = {
- "nursery": "/vr/nursery/?stop=1&preview=1&v=ruler1",
+ "space-station": STATION_URL,
+ "nursery": NURSERY_URL + "&preview=1",
  "sky": "https://interactive-worlds-two.vercel.app/?preview=1",
  "unicorn": "/vr/unicorn/?preview=1",
  "egypt": "/vr/egypt/?stop=boat&preview=1",
@@ -37,17 +42,18 @@ PREVIEW = {
  "fly": "https://whatisabrain.com/vr/?stage=fly&clean",
 }
 
-def card(world, i):
+def card(world, i, *, rail=False):
     key,title,category,description,url,image = map(e,world)
-    if i < 7:
+    if rail:
+        thumbnail = NURSERY_COVER.replace(".webp", "-sm.webp") if key == "nursery" else f"/vr/images/worlds/{key}-sm.webp"
         return f"""<article class="experience" id="{key}" data-story="{description}">
         <a class="preview" href="{url}" data-preview="{e(PREVIEW[key])}" aria-label="Play {title}" aria-current="{'true' if not i else 'false'}">
-        <img src="/vr/images/worlds/{key}-sm.webp" alt=""></a>
+        <img src="{e(thumbnail)}" alt=""></a>
         <h3><a href="{url}">{title}</a></h3><button class="peek" type="button" aria-label="Preview {title}" hidden>Preview</button></article>"""
     extra = '<p class="extra"><a href="/vr/cretaceous/">Original hatchling encounter ↗</a> · <a href="https://interactive-worlds-two.vercel.app/cretaceous/">River drive ↗</a></p>' if key == "cretaceous" else ""
     return f"""<article class="experience" id="{key}">
   <a class="preview" href="{url}" data-preview="{e(PREVIEW.get(world[0], world[4]))}" aria-label="Open {title}">
-    <img src="{image}" alt="" loading="{'eager' if i < 3 else 'lazy'}" decoding="async">
+    <img src="{image}" alt="" loading="lazy" decoding="async">
     <span class="preview-mask"></span><span class="preview-tag">▶ <span>Live preview</span></span>
   </a>
   <div class="card-info"><p class="category">{category}</p><h3><a href="{url}">{title}</a></h3>
@@ -56,8 +62,8 @@ def card(world, i):
 </article>"""
 
 html = (ROOT / 'vr/gallery.template.html').read_text(encoding='utf-8')
-WORLDS = [WORLDS[i] for i in (0,3,2,1,4,5,6)]
-html = html.replace('<!-- W0RLDS -->', '\n'.join(card(w,i) for i,w in enumerate(WORLDS)))
-html = html.replace('<!-- BRA1N -->', '\n'.join(card(w,i+10) for i,w in enumerate(BRAIN)))
+html = html.replace('{{NURSERY_URL}}', e(NURSERY_URL)).replace('{{NURSERY_COVER}}', e(NURSERY_COVER))
+html = html.replace('<!-- W0RLDS -->', '\n'.join(card(w,i,rail=True) for i,w in enumerate(WORLDS)))
+html = html.replace('<!-- BRA1N -->', '\n'.join(card(w,i) for i,w in enumerate(BRAIN)))
 (ROOT / 'vr/index.html').write_text(html, encoding='utf-8', newline='\n')
 print(f'Built {len(WORLDS)+len(BRAIN)} original experiences.')

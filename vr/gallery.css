@@ -38,8 +38,41 @@
 :root{--bg:#081819;--mint:#ffe494;--ink:#fffdf4;--muted:#c0cdca}
 body{background:var(--bg)}.site-header{position:absolute;z-index:5;left:0;right:0;border:0}.brand,.chooser{display:flex;align-items:center;gap:12px}.brand{font:30px var(--serif)}.brand svg{color:var(--mint);width:39px}.nav-request{border:0;padding:0;color:inherit}
 .immersive-hero{min-height:clamp(510px,66svh,820px);margin:0;justify-content:center}.hero-gradient{background:linear-gradient(90deg,#071818fa,#071818ba 31%,transparent 65%),linear-gradient(0deg,var(--bg),transparent 24%,transparent 78%,#041212db)}.hero-content{padding:110px 0 58px}.hero-content h1{font-size:clamp(86px,9vw,163px);letter-spacing:-.045em}.hero-content .lede{max-width:min(43%,530px);font-size:clamp(18px,1.53vw,24px);line-height:1.48}.intro-actions a{border-radius:40px;padding:13px 22px;font-size:16px}.intro-actions .direct{border:1px solid #fff8;background:#07181870}.chooser{margin:12px 0 18px}.chooser h2{margin-right:auto;font-size:clamp(32px,3vw,48px)}.chooser button{height:42px;width:42px;border-radius:50%;border:1px solid #fff6;background:transparent;color:inherit;font-size:23px}.chooser button:hover{color:var(--mint);border-color:currentColor}
-.rail{display:flex;overflow-x:auto;gap:14px;padding:5px 4px 16px;scrollbar-width:thin;scroll-snap-type:x proximity}.rail article{flex:0 0 calc((100% - 84px)/7);min-width:142px;background:none;box-shadow:none;border:none;overflow:visible;scroll-snap-align:start}.rail .preview{border-radius:11px;aspect-ratio:1.54}.rail h3{font:600 clamp(14px,1.2vw,19px) var(--sans);margin:11px 0 0;letter-spacing:-.03em}.rail .preview[aria-current=true]{outline:2px solid var(--mint);outline-offset:3px}.rail .preview[aria-current=true]+h3{color:var(--mint)}.rail .peek{display:none}.rail .peek:focus-visible{display:block}.preview.loading:after{content:'';position:absolute;bottom:0;left:0;width:48%;height:3px;background:var(--mint);animation:sweep 1.1s infinite alternate;z-index:4}@keyframes sweep{to{transform:translateX(108%)}}
+.rail{display:flex;overflow-x:auto;gap:14px;padding:5px 4px 16px;scrollbar-width:thin;scroll-snap-type:x proximity}.rail article{flex:0 0 calc((100% - 98px)/8);min-width:142px;background:none;box-shadow:none;border:none;overflow:visible;scroll-snap-align:start}.rail .preview{border-radius:11px;aspect-ratio:1.54}.rail h3{font:600 clamp(14px,1.2vw,19px) var(--sans);margin:11px 0 0;letter-spacing:-.03em}.rail .preview[aria-current=true]{outline:2px solid var(--mint);outline-offset:3px}.rail .preview[aria-current=true]+h3{color:var(--mint)}.rail .peek{display:none}.rail .peek:focus-visible{display:block}.preview.loading:after{content:'';position:absolute;bottom:0;left:0;width:48%;height:3px;background:var(--mint);animation:sweep 1.1s infinite alternate;z-index:4}@keyframes sweep{to{transform:translateX(108%)}}
 #player{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}#stage{background:center/cover #041010;position:relative;overflow:hidden;border-radius:16px;height:clamp(360px,54vw,735px);display:grid;place-items:center}#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:none}#story{margin:15px 0 0}#player .compat{max-width:none}.brain .primary{background:#9fefdc}.brain em,.brain .kicker{color:#9fefdc}
 @media(max-width:760px){.site-header nav a:nth-child(1),.site-header nav a:last-child{display:none}.brand{font-size:23px;gap:5px}.brand svg{width:26px}.site-header nav{font-size:12px;gap:10px}.immersive-hero{min-height:600px;justify-content:end}.hero-visual img{object-position:63% center}.hero-gradient{background:linear-gradient(0deg,#081819 0%,#081819ef 22%,transparent 69%,#041111bd)}.hero-content{padding:260px 0 35px}.hero-content h1{font-size:17vw;max-width:none}.hero-content .lede{max-width:470px;font-size:18px;margin:20px 0}.intro-actions{gap:10px}.intro-actions a{font-size:14px;padding:11px 14px}.rail article{min-width:134px}#stage{height:60svh}.chooser h2{font-size:33px}}
 @media(hover:none){.rail .peek{display:block;margin-top:8px;align-self:start}}
 #play:before{content:"";display:inline-block;border-left: .78em solid currentColor;border-top:.46em solid transparent;border-bottom:.46em solid transparent;margin-right:.55em}#stage iframe{transition:opacity .6s}#stage[aria-busy=true] iframe{opacity:0}#stage[aria-busy=true]:after{content:"Loading scene…";position:absolute;bottom:1rem;left:1rem;background:#081818ce;padding:.6rem 1rem;border-radius:2rem}
+
+/* Keep both faces clear of the title as the Triceratops cover drifts. */
+#cover[src*="/nursery.webp"] {
+  left: auto;
+  width: 76%;
+  object-position: 52% 21%;
+  mask-image: linear-gradient(to right, transparent, black 30%);
+}
+.site-header nav, .rail h3, .intro-actions a, .chooser .direct {
+  font-size: clamp(1rem, 1.2vw, 1.1875rem);
+}
+.category, .kicker, .preview-tag, .preview-tag span,
+.preview.loading .preview-tag span::after { font-size: .75rem }
+.brain-caption, .form-note, label span, .screen-only { font-size: .875rem }
+.peek, .launch, .motion-toggle, .description, .brain-more, label, footer a { font-size: 1rem }
+.card-actions, .brain-caption, .chooser { flex-wrap: wrap }
+@media (max-width: 760px) {
+  #cover[src*="/nursery.webp"] {
+    top: 56px;
+    width: 100%;
+    height: 55%;
+    object-position: 54% 40%;
+    mask-image: linear-gradient(to bottom, transparent, black 18% 64%, transparent);
+  }
+  .immersive-hero:has(#cover[src*="/nursery.webp"]) .hero-content { padding-top: 300px }
+  .intro-actions a { padding-inline: 12px }
+  .site-header { gap: 10px }
+  .site-header nav { flex-wrap: wrap; justify-content: end }
+}
+@media (max-width: 365px) {
+  .site-header .brand { flex-shrink: 0 }
+  .site-header nav { text-align: right; line-height: 1.3 }
+}
