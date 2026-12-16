@@ -1,6 +1,35 @@
 import {smooth} from '../cretaceous/field.js';
 import {course} from './footwork.js?v=herd1';
 import {track} from './arrival.js?v=herd1';
+import {cue} from './chorus.js?v=herd1';
+
+// The calf calls first, the cow answers as she approaches, and they
+// trade softer notes at nose contact. Leave more space as they graze.
+const reunion=[
+ [[1.26,1,.74],[5.41,.88,.48]],
+ [[.32,1.09,1.17],[3.19,.98,1.03],[6.88,1.16,.84]]
+];
+const grazing=[
+ [[1.44,.95,.61],[9.62,1.09,.59]],
+ [[.3,1.04,.98],[5.36,.91,1.04],[11.16,1.18,.91]]
+];
+const response=[[[1.12,1.05,.76]],[[.19,1.13,1.23]]];
+export function converse(voices,head,kid,age,sinceChirp,turn){
+ const reply=sinceChirp<2.64;
+ const at=reply?sinceChirp:age<duration?age:(age-duration)%15;
+ const score=reply?response:age<duration?reunion:grazing;
+ for(const [start,rate,gain] of score[+kid]){
+   const u=cue(voices,head,kid?'coo':'frill',at-start,rate,gain);
+   if(!u)continue;
+   // These two rigs have a solid beak. Lift the frill with the breath
+   // and keep the noses touching through the two rubs.
+   const breath=Math.sin(Math.PI*u)**2*(kid?1-.38*Math.cos(12*u):1);
+   const free=age<duration&&age>3.33&&age<7.4?.12:1;
+   turn('UpperNeck',-breath*free*(kid?.073:.045),0,0);
+   turn('Skull',-.023*breath*free,0,(kid?.043:-.017)*breath*free);
+   head.getWorldPosition(voices.at(-1).pos);
+ }
+}
 
 // Local metres in the third clearing. +Z points to the parked Jeep.
 // A short approach, held greeting and a trot to the family trail.

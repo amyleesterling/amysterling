@@ -12,7 +12,7 @@ import * as T from 'three';
 import {group,V,shadow,smooth,mix,meshes} from '../cretaceous/field.js';
 import {hatchery} from './hatch.js?v=roar1';
 import {gaitFor,padTurn} from './legs.js?v=cobalt1';
-import {shoreline} from './shore.js?v=tidal1';
+import {shoreline} from './shore.js?v=sand1';
 
 function actor(parent,model,name,height,stride){
  const root=group(parent),skin=model.scene;
@@ -114,12 +114,12 @@ export async function royal(root,load){
  const little=actor(nursery,honey,'Honey',1.48,.47);
  const hatch=hatchery(nursery,eggs.scene,little);
  const calls=rexChorus(mom,red,dark,little,dad,speak);
- const beach=shoreline(root,rocks,wood);
+ const beach=shoreline(root,rocks,wood,[mom,red,dark,dad]);
  const home=V(10.8*Math.sin(.64),0,-78-10.8*Math.cos(.64));
  let promenade=null,start=0,onBeach=false,leaving=false;
  function coast(active){
    nursery.visible=log.visible=stone.visible=!active;
-   if(!active)promenade=null;
+   if(!active){promenade=null;beach.clear()}
    onBeach=active;beach.group.visible=active;
    root.position.copy(home);if(active)root.position.x+=240;
    root.updateMatrixWorld(true);

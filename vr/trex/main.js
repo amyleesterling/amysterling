@@ -5,8 +5,8 @@ import {standalone} from '../nursery/quality.js?v=zoo1';
 import {fieldGuide} from '../nursery/fieldguide.js?v=herb1';
 import {record} from '../nursery/records.js?v=tidal1';
 import {gestures} from '../nursery/zoom.js';
-import {soundscape} from '../nursery/sound.js?v=family1';
-import {encounter,rex,spec} from './encounter.js?v=1';
+import {soundscape} from '../nursery/sound.js?v=sand1';
+import {encounter,rex,spec} from './encounter.js?v=sand1';
 import {moments,places,shortcuts,requested,bookmark} from './moments.js?v=1';
 
 const $=selector=>document.querySelector(selector);

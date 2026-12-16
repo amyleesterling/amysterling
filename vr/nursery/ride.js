@@ -16,11 +16,11 @@ import {headset} from './headset.js?v=meadow1';
 import {valley,bank} from './valley.js?v=herd1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=herd1';
 import {chapters} from './tide.js?v=herd1';
-import {soundscape} from './sound.js?v=herb1';
+import {soundscape} from './sound.js?v=sand1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=herd1';
-import {build,stops,load} from './families.js?v=herd1';
+import {build,stops,load} from './families.js?v=sand1';
 import {cockpit} from './cockpit.js?v=herb1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -440,7 +440,8 @@ window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());
 let soundChosen=false;
 function firstSound(e){
- if(!soundChosen&&!e.target.closest?.('#sound')&&e.isTrusted)actions.sound();
+ if(!e.isTrusted||e.target.closest?.('#sound'))return;
+ if(soundChosen)audio.resume();else actions.sound();
 }
 for(const event of ['click','pointerup','keydown'])window.addEventListener(event,firstSound,true);
 // A side trip temporarily borrows the Jeep, camera and XR dashboard.

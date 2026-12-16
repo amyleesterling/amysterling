@@ -1,6 +1,7 @@
 import {scoop} from './bill.js?v=tidal1';
 import {clawDisplay} from './fan.js?v=herd1';
 import {bugle} from './bugle.js?v=zoo3';
+import {converse} from './reunion.js?v=sand1';
 import {drink} from './marsh.js?v=herd1';
 import {glance} from './browsing.js?v=herd1';
 import {curiosity} from './peek.js?v=herd1';
@@ -17,7 +18,7 @@ const periods=[9,8,14,12,8,20,16,24,9.5,24,24,15,13,20,12.5,13.5,7.5,10];
 const cues=[
  'Watch the little crest bow and wait for a reply.',
  'Who spots the dragonfly first?',
- 'Watch the calf ask for another nose rub.',
+ 'Listen for the calf’s coo and Mom’s low reply.',
  'Listen for the little ones calling Amber.',
  'Watch Pip fold his wings and Sorrel leap over the clearing.',
  'Watch the little swimmers trade splashes.',
@@ -52,7 +53,12 @@ export function familyLife(scene,i){
  scene.lead=cast[1];scene.hint=cues[i];scene.voices=voices;
  for(const method of ['arrive','settle']){
    const original=scene[method];
-   scene[method]=t=>{ford?.leave();start=t;called=previous=-Infinity;original.call(scene,t)};
+   scene[method]=t=>{
+     ford?.leave();
+     // The close-up begins partway through the same nose-rub clip.
+     start=i===2&&method==='settle'&&t!=null?t-2.5:t;
+     called=previous=-Infinity;original.call(scene,t);
+   };
  }
  scene.chirp=t=>{if(t-called>1.6){called=t;replyToVisitor?.(t)}};
  const players=cast.map((actor,j)=>{
@@ -218,6 +224,7 @@ export function familyLife(scene,i){
      if(display&&!ford.active)display(age,turn,listen);
      turn('Tail',0,tail*.65,0);
      turn('TailTip',0,tail*.55,0);
+     if(i===2)return converse(voices,bones.Skull.bone,kid,age,t-called,turn);
      const when=chirping?called+delay+.47:t-cycle+note;
      if(i!==7&&i!==3&&previous<when&&when<=t&&t-when<.55&&(!chirping||j<4)){
        const pos=(bones.Skull?.bone??actor).getWorldPosition(new T.Vector3());

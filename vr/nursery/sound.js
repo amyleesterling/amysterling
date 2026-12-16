@@ -1,6 +1,6 @@
 import {soundGarden} from './garden-sounds.js?v=herb1';
 import {submerged} from './sub-audio.js?v=deep1';
-import {animalAudio} from './animal-audio.js?v=herd1';
+import {animalAudio} from './animal-audio.js?v=sand1';
 import {reedCalls} from './crestsound.js?v=zoo3';
 import {impacts} from './impacts.js?v=shell1';
 import {canopyCalls} from './canopy.js';
@@ -168,7 +168,7 @@ export function soundscape({familyOnly=false}={}){
      sub?.(dive,position.y);
      const away=dive||!!beach;
      crests?.background(index,away);
-     animals(outing==='finale'?outing:index===3&&!dive,voices);
+     animals(outing==='finale'?outing:outing?null:index===3?'rex':index===2?'triceratops':null,voices);
      if(voices)for(const voice of voices)if(!voice.clip)call(z,index,voice);
      prev=cycle;
      coast(beach);
@@ -185,7 +185,7 @@ export function soundscape({familyOnly=false}={}){
      }
      canopy.setPosition(-3.8,4,z+1);
      if(ctx.currentTime>=trill){chorus(z);trill=ctx.currentTime+2.4+Math.random()*3.73}
-     if(!outing&&index!==7&&index!==3&&ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
+     if(!outing&&index!==7&&index!==3&&index!==2&&ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
    }
  };
 }

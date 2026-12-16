@@ -1,20 +1,20 @@
 import {seaFamily} from './passage.js?v=herd1';
 import {landing} from './landing.js?v=herd1';
 import {standalone,modelPath} from './quality.js?v=zoo1';
-import {wetEyes} from './eyes.js?v=zoo1';
+import {wetEyes} from './eyes.js?v=sand1';
 import {footwork} from './footwork.js?v=herd1';
-import {familyLife} from './life.js?v=herd1';
+import {familyLife} from './life.js?v=sand1';
 import {roadZ,bearing} from './route.js?v=tidal1';
 import {stops} from './directory.js?v=tidal1';
 export {stops};
 import {crossing} from './crossing.js?v=herd1';
 import {raptors} from './raptors.js?v=herd1';
-import {duration,greeting} from './reunion.js?v=herd1';
+import {duration,greeting} from './reunion.js?v=sand1';
 import {gaitFor} from './legs.js?v=cobalt1';
 import {encounter,strides} from './arrival.js?v=herd1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {royal} from './royal.js?v=herd1';
+import {royal} from './royal.js?v=sand1';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();

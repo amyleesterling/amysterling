@@ -1,5 +1,7 @@
 import {duration,familyDuration} from './chorus.js?v=herd1';
 
+const casts={rex:Object.keys(familyDuration),triceratops:['frill','coo'],finale:Object.keys(duration)};
+
 // One spatial source per speaking head. A shared buffer cache serves the
 // forest, beach and final drive. Seek on a jump, fade on a cut or pause.
 export function animalAudio(ctx,master){
@@ -62,7 +64,7 @@ export function animalAudio(ctx,master){
    return s;
  }
  return (family,voices)=>{
-   if(family)for(const key of Object.keys(family==='finale'?duration:familyDuration))warm(key);
+   if(family)for(const key of casts[family])warm(key);
    ++serial;
    if(voices)for(const v of voices){
      if(!v.clip)continue;

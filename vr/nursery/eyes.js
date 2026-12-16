@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {irises} from './irises.js?v=zoo1';
+import {irises} from './irises.js?v=lid2';
 
 // Shade directly on the photographed iris in bind space. The eyelids can
 // occlude it, and even a very large head tilt cannot detach a corneal shell.
@@ -13,20 +13,25 @@ const fragment=`
  uniform vec3 eyeR,eyeL,eyeLine;
  uniform vec4 aperture;
  uniform vec3 irisColor;
+ uniform float socketSlope;
  vec3 cornea(vec3 base){
    vec3 dR=lensPoint-eyeR,dL=lensPoint-eyeL;
    bool right=dot(dR,dR)<dot(dL,dL);
    vec3 d=right?dR:dL;
    vec2 radii=right?aperture.xy:aperture.zw;
-   vec2 p=d.zy/radii;
-   float r=length(p);
-   float aa=min(.28,.43*fwidth(r));
-   if(r>1.12||abs(d.x)>radii.y*2.7)return base;
+   if(abs(d.x)>radii.y*2.7||abs(d.z)>max(radii.x,radii.y)*1.8)return base;
    float side=right?1.:-1.;
    vec3 front=normalize(cross(eyeLine,vec3(0.,1.,0.)));
-   vec3 axis=normalize(side*eyeLine+.31*front);
+   vec3 axis=normalize(side*eyeLine+max(.31,socketSlope)*front);
    vec3 up=normalize(cross(front,eyeLine));
    vec3 along=normalize(cross(axis,up))*side;
+   // In the oblique socket the lid and pupil can share Z even though
+   // they are far apart on the face. Project into that socket's plane.
+   vec2 uv=socketSlope>0.?vec2(dot(d,along),dot(d,up)):d.zy;
+   vec2 p=uv/radii;
+   float r=length(p);
+   float aa=min(.28,.43*fwidth(r));
+   if(r>1.12)return base;
    vec3 N=normalize(axis*sqrt(max(.05,1.-.78*r*r))+.87*(p.x*along+p.y*up));
    vec3 V=normalize(lensRay),sky=normalize(lensSky);
    vec3 R=reflect(-V,N);
@@ -51,6 +56,10 @@ const fragment=`
    float fleck=1.-smoothstep(.024,.07+aa*.54,length(N-normalize(catchRay+.20*along-.07*up)));
    eye+=vec3(1.,.97,.88)*(glint*1.25+.55*fleck+.08*exp(-23.*h*h));
    float wet=1.-smoothstep(.85-aa,1.09,r);
+   if(socketSlope>0.){
+     // Leave the rim of the painted iris and the entire lid untouched.
+     wet=(1.-smoothstep(.77-aa,.99,r))*(1.-smoothstep(.40,.68,abs(dot(d,axis))/radii.y));
+   }
    return mix(base,eye,wet*(1.-smoothstep(1.5,2.7,abs(d.x)/radii.y)));
  }
 `;
@@ -66,6 +75,7 @@ export function wetEyes(model,name){
  surface.onBeforeCompile=s=>{
    s.uniforms.eyeR={value:right};s.uniforms.eyeL={value:left};
    s.uniforms.eyeLine={value:axis};
+   s.uniforms.socketSlope={value:name==='honey'?Math.tan(31*Math.PI/180):0};
    s.uniforms.irisColor={value:iris};
    s.uniforms.aperture={value:new T.Vector4(anchors[3],anchors[4],anchors[8],anchors[9])};
    s.vertexShader=varyings+s.vertexShader.replace('#include <project_vertex>',`
@@ -80,7 +90,7 @@ export function wetEyes(model,name){
    `);
  };
  // One shader program for all of the dinosaurs, including herd members.
- surface.customProgramCacheKey=()=> 'wet-eye-1';
+ surface.customProgramCacheKey=()=> 'wet-eye-2';
 }
 
 // Amber's two scans have quite different eyelid slopes. Give the skull

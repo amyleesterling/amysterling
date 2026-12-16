@@ -1,15 +1,16 @@
 import {standalone} from './quality.js?v=zoo1';
 import {cove} from './cove.js?v=tidal1';
 import {sandHeight} from './coastground.js?v=roar1';
-import {impressions} from './tracks.js';
+import {sandprints} from './sandprints.js';
 import * as T from 'three';
 import {group,add} from '../cretaceous/field.js';
 
 // A separate stretch of coast lets the same rigged family play at the tideline.
-export function shoreline(root,rocks,wood){
+export function shoreline(root,rocks,wood,family){
  const g=group(root);g.visible=false;
  const clock={value:0},trail={value:new T.Vector4()},foam={value:0};
- let spray,detail,prints;
+ let spray,detail;
+ const prints=sandprints(g,family);
  let ready;
  function prepare(){
    if(ready)return ready;
@@ -43,22 +44,6 @@ export function shoreline(root,rocks,wood){
    sand.computeVertexNormals();sand.setAttribute('color',new T.Float32BufferAttribute(colors,3));
    const surface=new T.MeshStandardMaterial({color:0xc3a77d,normalScale:new T.Vector2(.58,.58),vertexColors:true});
    tile('Diffuse','map');tile('nor_gl','normalMap');
-   prints=impressions();
-   surface.onBeforeCompile=s=>{
-     s.uniforms.prints={value:prints};
-     s.vertexShader='varying vec2 sandPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n sandPos=position.xz;');
-     s.fragmentShader='varying vec2 sandPos; uniform sampler2D prints;\n'+s.fragmentShader.replace('#include <map_fragment>',`
-       #include <map_fragment>
-       float stride=floor(sandPos.y/1.18+.5);
-       vec2 paw=sandPos-vec2(-1.3-.34*sandPos.y+.53*(mod(stride,2.)-.5),stride*1.18);
-       vec2 texel=mat2(.94,.34,-.34,.94)*paw/.79;
-       float mark=0.;
-       if(sandPos.y>2.7&&max(abs(texel.x),abs(texel.y))<.5){
-         mark=texture2D(prints,vec2(.5+texel.x,.25+.5*texel.y)).r-.502;
-       }
-       diffuseColor.rgb*=1.+mark*1.32;
-     `);
-   };
    add(g,sand,surface);
    const sea=new T.PlaneGeometry(190,96,standalone?72:104,standalone?72:128).rotateX(-Math.PI/2).translate(0,0,-50);
    const mat=new T.ShaderMaterial({
@@ -115,9 +100,9 @@ export function shoreline(root,rocks,wood){
    return ready=Promise.allSettled([...pending,detail.ready]);
  }
  const dot=new T.Object3D();
- return {group:g,prepare,dispose(){detail?.dispose();prints?.dispose()},tick(t,{pos,dir,wet,swim},viewZ){
+ return {group:g,prepare,clear:prints.clear,dispose(){detail?.dispose();prints.dispose()},tick(t,{pos,dir,wet,swim},viewZ){
    if(!ready)prepare();
-   detail.tick(viewZ);clock.value=t;
+   detail.tick(viewZ);prints.tick(t);clock.value=t;
    trail.value.set(pos.x,pos.z,dir.x,dir.z);foam.value=wet;
    spray.visible=wet>0;
    if(!spray.visible)return;
