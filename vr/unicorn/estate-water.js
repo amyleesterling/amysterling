@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {shoal} from './koi.js?v=fish19';
 import {V,TAU,Garden,batch,group,add,halo} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl,bloom,teal,rose,repeat} from './ornaments.js?v=opal5';
 import {lakes,gardenRandom} from './estate-plan.js?v=lily18';
@@ -29,7 +30,7 @@ export function waterSurface(sky,{small=false,dusk=false}={}){
         float c=sin(4.11*p.x+7.78*p.y+.44*a+2.13*t);
         float foam=sin(14.*p.y+.71*b+1.51*t+2.51*p.x)+sin(9.*p.x+2.*a-t);
         float ring=sin(length(basin)*${small?'32.':'96.'}-t*8.21);
-        ${!small&&!dusk?'ring=sin(length((basin-vec2(.174,-.612))*vec2(1.,.698))*121.-t*6.32)*.61;':''}
+        ${!small&&!dusk?'ring=sin(length((vec2(abs(basin.x),basin.y)-vec2(.197,-.599))*vec2(1.,.698))*121.-t*6.32)*.61;':''}
         float rippled=.071*a+.036*c+.057*ring*(.24+stir);
         vec3 n=normalize(vec3(rippled,1.,.077*b+.036*foam-.035*ring));
         vec3 v=normalize(cameraPosition-vWater);
@@ -44,20 +45,21 @@ export function waterSurface(sky,{small=false,dusk=false}={}){
         tint+=vec3(.16,.66,.66)*caustic*.26+vec3(.96,.85,.58)*flash*1.88;
         tint+=vec3(.75,.9,1.)*smoothstep(1.58,2.,foam)*.72;
         tint+=stir*(.5+.5*ring)*vec3(.179,.118,.132);
-        diffuseColor=vec4(tint,min(1.,${small?'.76':'.49'}+.33*fresnel+flash*.4));
+        diffuseColor=vec4(tint,min(1.,${small?'.76':dusk?'.49':'.39-.128*stir'}+.39*fresnel+flash*.4));
       `);
   };
   return {mat,update(t,strength=0){time.value=t;wish.value=strength}};
 }
 
 function pads(root,rx,rz,dusk,low){
-  const g=new Garden(),r=gardenRandom(93+(dusk?18:0));
+  const g=new Garden(),r=gardenRandom(93+(dusk?18:0)),leaf=[];
   for(let j=0;j<3;j++){
     const x=.4*sin(j*2.4),z=.4*cos(j*2.4),radius=(.38-.029*j);
-    g.grid(low?12:19,3,(u,v)=>{
+    g.grid(low?17:28,4,(u,v)=>{
       const a=u*6.02+j*2.4;
-      const w=radius*v*(1+.037*sin(7*a));
-      return [V(x+w*cos(a),.022*j+.05*v**3+.014*cos(a*4)*v,z+w*sin(a)),
+      leaf.push(u,v,j);
+      const w=radius*v*(1+.032*sin(7*a)+.024*sin(12*a))*(1-.24*Math.exp(-24*Math.min(u,1-u)));
+      return [V(x+w*cos(a),.022*j+.047*v**3+(.012*cos(a*4)+.007*cos(9*a))*v,z+w*sin(a)),
         new T.Color(0x6d9b42).lerp(new T.Color(dusk?0x259097:0x117864),v).multiplyScalar(.9+.11*cos(12*a))];
     });
   }
@@ -73,16 +75,55 @@ function pads(root,rx,rz,dusk,low){
     }
   }
   const source=g.build(new T.Group());
+  source.geometry.setAttribute('leaf',new T.Float32BufferAttribute(leaf,3));
+  source.material.roughness=.52;
+  source.material.customProgramCacheKey=()=>'lily-leaf';
+  source.material.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute vec3 leaf;varying vec3 vLeaf;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvLeaf=leaf;');
+    shader.fragmentShader='varying vec3 vLeaf;\n'+shader.fragmentShader
+      .replace('#include <color_fragment>',`
+        #include <color_fragment>
+        float a=vLeaf.x,r=vLeaf.y;
+        float q=a*21.+.11*sin(12.*r+23.*a)+.15*vLeaf.z;
+        float border=abs(fract(q)-.5)*r;
+        float lobe=cos(6.283185*q);
+        float rib=1.-smoothstep(.006,.018,border);
+        float veinCoord=17.*r-1.6*border+.1*lobe;
+        float secondary=(1.-smoothstep(.021,.126,abs(fract(veinCoord)-.5)))
+          *(1.-smoothstep(.13,.42,fwidth(veinCoord)));
+        float sharp=1.-smoothstep(.11,.58,fwidth(q));
+        vec3 vein=vec3(.44,.387,.12)*(.18*secondary+.55*rib);
+        diffuseColor.rgb*=.837+.096*r+.082*lobe*sharp;
+        diffuseColor.rgb+=vein*sharp*(1.-smoothstep(.64,.99,r));
+        diffuseColor.rgb+=vec3(.34,.31,.027)*smoothstep(.963,1.,r);
+        diffuseColor.rgb+=vec3(.012,.031,.018)*sin(151.*a+cos(39.*r))*sharp;
+      `);
+  };
   batch(root,source.geometry,source.material,poses);
   const lily=new Inlay(low);
-  for(let j=0;j<13;j++){
-    const a=j*2.4,h=.15+.12*j/13;
-    lily.cloth('silk',(u,v)=>new T.Color(dusk?0x96d9ff:0xf378a4).lerp(new T.Color(0xfff9f5),v),(u,v)=>{
-      const l=v*h*(1.05-.63*j/13),w=(u-.5)*.137*sin(PI*v);
-      return V(l*cos(a)+w*sin(a),.05*sin(v*PI)+v*(.1+j*.008),l*sin(a)-w*cos(a));
-    },3,5);
+  const heart=new T.Color(dusk?0x414cce:0xdc165e);
+  const blush=new T.Color(dusk?0xb1b5ff:0xff87af),tip=new T.Color(0xfff7ee);
+  for(let j=0;j<19;j++){
+    const a=j*2.39996,warm=j/19;
+    const tint=(u,v)=>heart.clone().lerp(blush,.46*v+.33*warm)
+      .lerp(tip,.33*warm+.58*v*v+.17*cos(PI*(u-.5))*v);
+    lily.cloth('silk',tint,(u,v)=>{
+      const k=u*2-1;
+      const l=.021+v*(.225-.175*warm)+.028*sin(PI*v),s=sin(PI*v)**.78;
+      const w=k*(.081-.052*warm)*s;
+      const h=.015+v*(.077+.111*warm)+v**3*.036+(.027*k*k-.019)*s;
+      return V(l*cos(a)+w*sin(a),h,l*sin(a)-w*cos(a));
+    },low?3:5,low?4:7);
   }
-  lily.bead('light',0xffc953,0,.119,0,.052,.073,.052);
+  lily.bead('light',0xffbb31,0,.147,0,.048,.047,.048);
+  for(let i=0;i<13;i++){
+    const a=TAU*i/13;
+    lily.cloth('gilt',0xffcb34,(u,v)=>{
+      const r=.028+.039*v,w=(u-.5)*.019*(1-.42*v);
+      return V(r*cos(a)+w*sin(a),.082+.107*v,r*sin(a)-w*cos(a));
+    },1,3);
+  }
   repeat(root,lily.finish(root,false),lilies);
 }
 function crossing(root,dusk,low){
@@ -113,57 +154,6 @@ function crossing(root,dusk,low){
     }
   }
   b.finish(root,false);
-}
-function shoal(root,low){
-  const groupFish=group(root);
-  const body=new Garden(),goldfish=new T.Color(0xff6621),white=new T.Color(0xffefd0);
-  body.grid(14,22,(u,v)=>{
-    const a=u*TAU,w=.184*sin(v*PI)**.509*(.194+v*.957);
-    const x=w*cos(a),y=w*.83*sin(a),z=v-.44;
-    const spot=sin(17*z+2*a+2*cos(a))+sin(13*z-2*a);
-    const tone=spot>.14?white.clone():spot< -1.16?new T.Color(0x352533):goldfish.clone();
-    return [V(x,y,z),tone];
-  });
-  for(const side of [-1,1]){
-    body.grid(6,6,(u,v)=>{
-      const spread=(.036+.147*(1-u))*v;
-      return [V(side*spread,.047*sin(PI*v),-.379-v*(.149+.163*sin(PI*u))),
-        new T.Color(0xff9b29).lerp(white,.75*v)];
-    });
-    body.grid(8,5,(u,v)=>[V(side*.096+cos(u*TAU)*sin(v*PI)*.019,.047+cos(v*PI)*.021,.367+.023*sin(u*TAU)*sin(v*PI)),new T.Color(0x2b1239)]);
-    body.grid(5,5,(u,v)=>[V(side*(.083+.187*v),.045*v,.22-.17*v-.12*u*sin(PI*v)),goldfish]);
-  }
-  const fish=body.build(new T.Group());
-  const n=low?16:32,o=new T.Object3D(),time={value:0};
-  fish.material.customProgramCacheKey=()=>'koi';
-  fish.material.onBeforeCompile=shader=>{
-    shader.uniforms.koiTime=time;
-    shader.vertexShader='uniform float koiTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
-      #include <begin_vertex>
-      float kick=sin(koiTime*6.71+position.z*5.79+instanceMatrix[3].x);
-      transformed.x+=kick*.182*pow(1.-smoothstep(-.775,.36,position.z),2.);
-    `);
-  };
-  const school=new T.InstancedMesh(fish.geometry,fish.material,n);school.frustumCulled=false;groupFish.add(school);
-  for(let i=0;i<n;i++)school.setColorAt(i,new T.Color(i%3?0xffffff:0xffc566));
-  return (t,call)=>{
-    time.value=t;
-    for(let i=0;i<n;i++){
-      const band=Math.floor(i/8),side=band%2?-1:1,lane=band<2?1:-1;
-      const angle=(i%8)*TAU/8+.231*t*lane+band*.86;
-      const rad=band<2?4.03:4.64;
-      const x=side*((band<2?8:13)+rad*sin(angle)),z=9.19*cos(angle)+(band<2?1.22:-1.92);
-      // Two groups come to the bridge. Stagger their swimming circles to
-      // leave a body length between fish and keep the flukes moving freely.
-      const u=band<2?call:0;
-      const dx=rad+(2.32-rad)*u,dz=9.19-6.45*u;
-      const b=side*(5.43+2.32*sin(angle)),c=11.47+2.74*cos(angle);
-      o.position.set(x+(b-x)*u,-.241+.058*sin(angle*3.87+i),z+(c-z)*u);
-      o.rotation.y=Math.atan2(side*lane*dx*cos(angle),-lane*dz*sin(angle))+.042*sin(6*t+i);
-      o.scale.setScalar(.79+.47*cos(i*3.71)**2);o.updateMatrix();school.setMatrixAt(i,o.matrix);
-    }
-    school.instanceMatrix.needsUpdate=true;
-  };
 }
 function lanterns(root,low){
   const b=new Inlay(low);
@@ -206,7 +196,7 @@ export function waterGardens(parent,assets,low){
       const age=moment?.site===site?moment.age:-1;
       const strength=s(age,0,2.7)*(1-s(age,6.2,9.2));
       surface.update(t,strength);
-      if(ripple.visible)move(t,dusk?age:strength);
+      if(ripple.visible)move(t,age);
     };
   });
   return {targets,update(t,eye,moment){for(const patch of patches)patch(t,eye,moment)}};

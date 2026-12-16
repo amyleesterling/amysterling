@@ -330,3 +330,42 @@ body.riding nav{display:flex;flex-wrap:nowrap}
  #view-name{font-size:18px}
  body.riding nav button{font-size:13px;min-height:34px;padding:6px 10px}
 }
+
+#garden-links #garden-loop{
+ border:1px solid #87dcfd94;background:#345c8c91;color:#effaff;gap:8px;
+ justify-content:center;text-align:center;padding-inline:6px
+}
+#garden-links #garden-loop svg{width:21px;stroke:#94fff7;fill:#74fce530}
+#garden-links #garden-loop:is(:hover,:focus-visible){background:#40679b}
+/* Give small landscape players a clear band for faces and hooves. */
+@media(max-height:455px) and (orientation:landscape){
+ [data-mode=journey] header:not(:has(#vr:not([hidden]))) #voice span{display:none}
+ [data-mode=journey] header button,[data-mode=journey] header a{padding-inline:10px}
+ [data-mode=journey] #garden-flight span{display:none}
+ [data-mode=journey][data-stage=garden]:not(.at-stop) #journey-actions #forward{order:0;flex-basis:auto;margin-inline:0;min-width:0}
+ [data-mode=journey] #journey-actions{gap:6px}
+ [data-mode=journey] #journey-actions button,[data-mode=journey] #journey-actions #forward{
+   min-height:38px;order:0;flex-basis:auto;margin-inline:0;font-size:13px;padding:7px 11px
+ }
+ [data-mode=journey] #line{font-size:clamp(16px,4.5vh,18px);max-width:33em;margin-bottom:6px}
+}
+@media(max-height:455px) and (orientation:landscape) and (max-width:570px){
+ [data-mode=journey] header{gap:4px}
+ [data-mode=journey] #journey-actions button,[data-mode=journey] #journey-actions #forward{padding-inline:8px}
+ [data-mode=journey] #forward svg{display:none}
+ [data-mode=journey] section{top:max(48px,env(safe-area-inset-top))}
+ [data-mode=journey] h1{font-size:20px;margin-top:0}
+ [data-stage=welcome] h1{font-size:25px}
+}
+@media(max-height:367px) and (orientation:landscape) and (max-width:570px){
+ [data-mode=journey] #journey-actions button,[data-mode=journey] #journey-actions #forward{font-size:12px;padding-inline:7px}
+ [data-mode=journey] #line{font-size:15px}
+ [data-mode=journey]:not([data-stage=welcome]) section{display:none}
+}
+@media(max-width:565px){
+ [data-mode=journey] header:has(#garden-flight:not([hidden])):not(:has(#vr:not([hidden]))) #voice span{display:none}
+ #garden-flight{white-space:nowrap}
+}
+@media(min-width:401px) and (max-width:673px) and (max-height:455px) and (orientation:landscape){
+ [data-mode=journey] header:not(:has(#vr:not([hidden]))) #garden-flight span{display:inline}
+}

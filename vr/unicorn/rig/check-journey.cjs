@@ -115,8 +115,13 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        test(Math.hypot(at.x-x,at.z-z)<.01,site.title+' missed landing');
        test(head.quaternion.angleTo(desired)<1e-5,'turned the headset');
        test(page.primary===site.action,site.title+' primary action');
+       test(page.text===lines['visit-'+site.id],site.title+' greeting');
        await action('primary','garden');
        frame(.73);
+       frame(2.1);
+       test(page.text===lines['answer-'+site.id],site.title+' reply');
+       await action('primary','garden');frame(.18);
+       test(page.text===lines['answer-'+site.id],site.title+' repeated the introduction');
        await action('extra','garden');frame();
        test(page.site===nextSite(index),'next stop after '+site.title);
      }
@@ -154,7 +159,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        const pos=eye.position.clone().sub(dockOrigin),[x,z]=sites[stop.site].entry;
        test(!page.tour&&page.site===stop.site&&Math.hypot(pos.x-x,pos.z-z)<.005,'could not land at '+stop.title);
      }
-     await story.go('garden');story.command('tour');frame(42.2);
+     await story.go('garden',-2);frame(42.2);
      active=true;story.onXR();frame();
      test(!page.tour&&page.site===6&&head.quaternion.angleTo(desired)<1e-5,'XR should land in the maze');
      story.stop();

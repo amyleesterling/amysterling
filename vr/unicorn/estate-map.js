@@ -97,6 +97,14 @@ export function gardenMap(plan,links,visit){
         el.append(b);
       }
     }
+    const tour=document.createElement('button');
+    tour.id='garden-loop';tour.type='button';
+    const icon=document.getElementById('garden-flight').querySelector('svg').cloneNode(true);
+    icon.setAttribute('aria-hidden','true');
+    tour.append(icon,'Butterfly tour');
+    tour.title='Fly above all eleven stops';
+    tour.onclick=()=>visit(-2);
+    links.append(tour);
     pin=document.createElement('i');pin.title='You are here';pin.setAttribute('aria-hidden','true');plan.append(pin);
   }
   return location=>{

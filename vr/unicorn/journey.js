@@ -6,14 +6,14 @@ import {stride} from './gait.js?v=swan13';
 import {spell} from './magic.js?v=pearl7';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=garden4';
 import {procession} from './carriage.js?v=lily18';
-import {lines} from './dialogue.js?v=peacock15';
+import {lines} from './dialogue.js?v=fish19';
 import {sightlines} from './sightlines.js';
 import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=lily18';
 import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=lily18';
 import {swallowtail} from './swallowtail.js?v=lily18';
 import {orchard} from './gardens.js?v=lily18';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=lily18';
-import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=peacock15';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=fish19';
+import {sections,stations,shortcuts,atPalace,coachAt,guideAt,framing,dockOrigin,seatedEye} from './processional.js?v=fish19';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 
@@ -125,7 +125,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(hall&&t-wish<4.8)line=lines.bells;
     if(garden&&trailSign>=0)line=[lines.flowers,lines.winter,lines.crystals][trailSign];
     const site=garden&&where>0?sites[where]:null;
-    if(site)line=lines['visit-'+site.id];
+    if(site)line=lines[(moment?.site===where&&moment.answered?'answer-':'visit-')+site.id];
     const wandering=garden&&where<0;
     if(wandering)line='Follow a path or pick a spot on the map.';
     const waiting=pending&&!failure;
@@ -195,6 +195,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
     if(!running||request!==ticket)return;
     start(key);
     if(key==='garden'&&stop>0)jumpTo(stop);
+    if(key==='garden'&&stop===-2)flyOver();
   }
   function chord(){
     const p=visitor.clone();p.y+=1;
@@ -263,7 +264,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   const scale=[0,2,4,5,7,9,11],waltz=[0,7,12,16,14,12,2,9,14,17,16,14,4,11,16,19,17,16,7,14,17,16,14,12];
   function playGarden(){
     if(where<1||moment&&moment.age<.47)return;
-    moment={site:where,started:t,age:0,note:0};
+    moment={site:where,started:t,age:0,note:0,answered:moment?.site===where&&moment.answered};
     if(where===3)sound.sing(visitor,782,[1,1.25,1.5,1.25],.077);
     else if(where!==5&&where!==7&&where!==10)chord();
   }
@@ -271,6 +272,10 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,low,re
   function gardenMusic(){
     if(!moment)return;
     moment.age=t-moment.started;
+    // Wait for the last bell. Let the two chicks call before Maribel
+    // comments on their father's fan. Stay on this line until departure.
+    const delay=moment.site===5?2.48:moment.site===10?2.03:moment.site===3?1.51:moment.site===9?2.21:.79;
+    if(!flight&&moment.age>=delay)moment.answered=true;
     if(moment.site===10){
       // Ignore past calls after a jump between viewpoints.
       while(moment.note<birdCalls.length&&moment.age>=birdCalls[moment.note]){
