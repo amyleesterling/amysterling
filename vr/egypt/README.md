@@ -8,7 +8,11 @@ The gold **Next** button takes you through eleven stops. You can skip an activit
 
 Drag to look around. Tap open ground to walk or choose **Explore → Walk** for movement arrows. WASD works on a keyboard. **Look ahead** restores the opening view. Tap a person for a short holographic job card. **Listen** and **Hear hint** use the device’s speech support. The speaker enables local music and ambient sounds. In **⋯ → Background music**, follow the journey or choose a single track. [Listen to all seven pieces](https://amysterling.org/vr/egypt/soundtrack/). The listening page works on a phone independently of the 3D scenes.
 
-Tap an item to hold it. Drag to turn it and pinch or scroll to look closer. **Carry** keeps the item in view while you move. **Put back** restores it. At the [bead bench](https://amysterling.org/vr/egypt/?stop=beads), choose colors, repeat your pattern and keep the necklace. Meet the king, accept the lotus pendant and take it home. Keepsakes live on this browser. They include a color sequence and a gift flag.
+Tap an item to hold it. Drag to turn it and pinch or scroll to look closer. **Carry** keeps the item in view while you move. **Put back** restores it. At the [bead bench](https://amysterling.org/vr/egypt/?stop=beads), choose colors, repeat your pattern and keep the necklace. Meet the king, accept the lotus pendant and take it home. This browser saves the bead colors, a gift flag and the shape of your latest pot when local storage is available.
+
+At the [potter’s wheel](https://amysterling.org/vr/egypt/?stop=market&view=potter), tap the clay four times. Hollow it out, pull up the walls, shape the rim, then let the time machine skip ahead through drying and firing. Turn your jar over and put it back. Tap the spare clay on the left for the bowl, then the flask. Look for the most recent finished piece at [Maker Station](https://amysterling.org/vr/egypt/?stop=home). You can also reach the wheel from the potter’s job card or **Explore → Make a pot**.
+
+The market has 56 things to pick up, plus the pot you make. Tap **Step back** to retrace your latest move. **Previous** leaves the market. Try the [large calcite jar](https://amysterling.org/vr/egypt/?stop=market&view=jar) with two hands in VR or tap it with one finger on a phone.
 
 For WebXR, use **⋯ → Enter VR**. Point at the row below the horizon to navigate, or at open floor to move in short hops. On compatible hardware, reach and pinch or use a controller trigger or grip to hold a nearby object. Rotate your wrist to examine it. Release to return it. Point at a more distant object to select it. Hand recognition requires the headset to expose tracking data. The page does not request webcam access. Headset controls have been checked with simulated inputs. Physical headset testing is still needed.
 
@@ -39,6 +43,8 @@ The tour uses 18 rigged Meshy characters. Four walking animations, eight extra c
 In WebXR select a display object or cycle through **View** in the palace to see the collection at eye height. Use the arrows, **Turn**, **Tilt** and **Done**. Grip closes inspection before continuing the trip.
 
 The 75 original Meshy assets comprise the 18 figures, 56 collection pieces and a fountain. The other 94 treasures are original geometry in workshop.js. The small table sculptures share an atlas and the inspection view loads the full individual model on demand. Compact GLBs and surface maps in estate/pocket retain the geometry, rig and animation with smaller texture maps. Use the query parameter `quality=light` or `quality=full` to override automatic device selection. Detailed geometry and foliage switch with distance. Three.js r180 and meshoptimizer licenses are included. Building and plant textures include CC0 samples from Poly Haven, including sandstone blocks, reed roofing, floor tiles, palm bark, periwinkle, island tree, Ursinia and Bermuda grass. Original generated reference art informed the models and supplies the goldwork and painted panels.
+
+[Compare eight scenes](https://amysterling.org/vr/egypt/compare/) from the December 15 and 16 builds. Drag the divider or use **Before** and **Now** to see the same camera position in each. The gallery uses browser screenshots and links to the interactive scenes. [Surface credits and build instructions](HANDOFF.md#surface-sources).
 
 ## From the market to the palace
 

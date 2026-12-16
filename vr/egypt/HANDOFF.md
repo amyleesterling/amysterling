@@ -2,7 +2,7 @@
 
 [Play the journey](https://amysterling.org/vr/egypt/) · [Listen to the soundtrack](https://amysterling.org/vr/egypt/soundtrack/) · [All VR experiences](https://amysterling.org/vr/) · [Controls, historical references and credits](README.md)
 
-**Development handoff · December 15, 2026**
+**Development handoff · December 16, 2026**
 
 A child should be able to follow the gold **Next** button all the way home. Each place should also reward slowing down, walking over to something interesting, looking closely and trying a real activity. Keep labels short, leave the middle of the view open and make every activity optional.
 
@@ -13,6 +13,18 @@ The tour now includes 18 rigged people, a 56-second animated Nile voyage, an esc
 **Try these on a phone.** Pick up an object and press **Carry** before walking away. Tap a worker for a job card. [String beads](https://amysterling.org/vr/egypt/?stop=beads) and choose **Keep it**. At the [audience](https://amysterling.org/vr/egypt/?stop=king), wait for the pendant, turn it over and keep it. At [home](https://amysterling.org/vr/egypt/?stop=home), check your keepsakes beside the dial. [Visit the flute player](https://amysterling.org/vr/egypt/?stop=nile&view=music) and [watch the baker](https://amysterling.org/vr/egypt/?stop=baker&view=bake).
 
 The grain seller, dockworker, harpist, flute player and eight motion clips are already in the build. The last asset batch used 164 Meshy credits. Reuse these files. Check motion and grip in a physical headset before declaring the experience headset-tested.
+
+### The potter and the new surfaces
+
+[Try the wheel](https://amysterling.org/vr/egypt/?stop=market&view=potter) or choose **Make a pot** on the potter’s job card. Press the clay four times to hollow, raise, finish and fire the piece. A change in the mesh shows each step. Lift it, use **Learn** and put it back. Select the spare clay to the left to cycle from jar to bowl to flask. Real clay needs time to dry and a kiln. The time machine compresses those steps. The designs and process are illustrative.
+
+The market has 56 pickup objects plus the finished piece. **View** in XR cycles to the wheel after **Big jar**. Point at the wet clay and select. The finished mesh becomes a pickup target. The latest shape appears beside the dial on the final visit to [Maker Station](https://amysterling.org/vr/egypt/?stop=home). The browser stores one value, `sophieGizaClay1` (0, 1 or 2). With storage disabled the keepsake lasts for the current page only.
+
+[Compare all eight views](https://amysterling.org/vr/egypt/compare/) or open the [treasure table](https://amysterling.org/vr/egypt/compare/#gold) and [riverbank](https://amysterling.org/vr/egypt/compare/#bank) directly. The gallery pairs 1280 × 800 Chromium frames from the previous release and this one with the controls hidden. The 3D tour loads its own meshes and materials. It never downloads this gallery.
+
+- **Market** uses irregular earthen walls, recessed doors, roof parapets, reed screens and a street-length map of footprints and damp spots. Walk back toward the workshop to see the added wares.
+- **Royal hall** uses limestone-colored flagstones, light through the high windows, woven linen and stronger contact shading at the feet of vessels. The clay, metal and calcite surfaces stay with each object while it turns in the hand.
+- **Voyage and riverbank** use worn planking, a coiled mooring line, tied papyrus, a muddy waterline, veined floating leaves, swaying reeds and three dragonflies.
 
 ### Market walking and two-handed pickup
 
@@ -50,7 +62,7 @@ Test the short route with the gold **Next** button first. On a second visit try 
 | Stop | What a visitor should be able to do |
 | --- | --- |
 | Maker Station | Start at the dial. Return with bread and any keepsakes, then use the portal or **More VR experiences** to go to [/vr/](https://amysterling.org/vr/). Replay remains a separate choice. |
-| [Village market](https://amysterling.org/vr/egypt/?stop=market) | Point at the ground to walk. Pick up a real item, move it, see its underside and put it back. String a necklace at the bead stall. |
+| [Village market](https://amysterling.org/vr/egypt/?stop=market) | Point at the ground to walk. Pick up a real item, move it, see its underside and put it back. String a necklace at the bead stall. Tap the potter and make a jar. |
 | [Nile voyage](https://amysterling.org/vr/egypt/?stop=boat) | Wait at the berth. At **Set sail**, the woman looks up and waves. Look astern for uninterrupted water. Ride at a slower pace, wave to crews using tracked hands or a controller, or tap. Spot [the crocodile](https://amysterling.org/vr/egypt/?stop=boat&view=crocodile). |
 | Royal landing | Watch two greeters approach on foot, then choose Palace. Rise from the boat and follow them through the open doors. Allow skipping and avoid forcing headset motion. |
 | [Royal palace](https://amysterling.org/vr/egypt/?stop=palace) | Aim a floor circle and move to open ground. Inspect treasures in hand, see musicians play, select people to learn what their work involved. Check every column for overlap. |
@@ -69,6 +81,9 @@ This is a static Three.js and WebXR site. From the repository root run `python3 
 | --- | --- |
 | [app.js](app.js), [index.html](index.html), [style.css](style.css) | Tour order, map, hints, touch UI, narration and sound. The `trip` array defines the order. |
 | [world.js](world.js), [xr-navigation.js](xr-navigation.js) | Three.js lifecycle, input, movement, hit targets, camera, station, street and pyramid. Keep desktop, touch and headset actions consistent. |
+| [potter.js](potter.js), [street.js](street.js), [surfaces.js](surfaces.js) | Wheel profiles, latest pot, buildings, market stock and shaders for worn earth, plaster, linen and vessels. |
+| [clerestory.js](clerestory.js), [treasures.js](treasures.js) | Royal hall pavement and sunlight, individually removable pieces and their shadows. |
+| [boats.js](boats.js), [riverbank.js](riverbank.js), [lilies.js](lilies.js), [reeds.js](reeds.js) | Wood and rope, shoreline, water plants, wildlife and distance detail. |
 | [pyramid.js](pyramid.js), [chamber.js](chamber.js) | Exterior steps, descending and ascending passages, Grand Gallery, Great Step and chamber. The assisted walk has five legs. Keep the navigation mesh, floor heights and view angles aligned. |
 | [models.js](models.js), [attendants.js](attendants.js) | Per-stop model loading, lower-resolution phone textures, shared geometry, separate skeletons and character movement. |
 | [voyage.js](voyage.js), [nile.js](nile.js), [current.js](current.js) | The crossing, the separate riverbank stop and water rendering. The VR collection embeds a muted preview using `?stop=boat&preview=1`. |
@@ -78,6 +93,19 @@ This is a static Three.js and WebXR site. From the repository root run `python3 
 | [footpaths.js](footpaths.js), [handling.js](handling.js), [tracked.js](tracked.js) | Collision-aware routes, physical object handling, hand and controller input. |
 | [roles.js](roles.js), [jewels.js](jewels.js), [bench.js](bench.js), [gift.js](gift.js) | Job cards, local keepsakes, craft activity and the king’s gift. |
 | [performance.js](performance.js), [instruments.js](instruments.js), [motion.js](motion.js), [music.js](music.js) | Retargeted animation, musicians, separate clocks and opt-in music. |
+
+### Surface sources
+
+The [Poly Haven](https://polyhaven.com/license) scans used in [estate/sun](estate/sun) are CC0. The footprint and moisture masks, translucent mineral pattern and lily pad veins are original procedural textures.
+
+| Use | Source | Creator |
+| --- | --- | --- |
+| Market earth | [dirt_floor](https://polyhaven.com/a/dirt_floor), [gravelly_sand](https://polyhaven.com/a/gravelly_sand) | eye-candy.xyz and Dario Barresi respectively |
+| Walls | [rough_plaster_broken](https://polyhaven.com/a/rough_plaster_broken), [clay_block_wall](https://polyhaven.com/a/clay_block_wall) | Rob Tuytel and Amal Kumar respectively |
+| Palace paving | [red_sandstone_pavement](https://polyhaven.com/a/red_sandstone_pavement) | Amal Kumar |
+| Deck and bench | [weathered_brown_planks](https://polyhaven.com/a/weathered_brown_planks), [wood_table_worn](https://polyhaven.com/a/wood_table_worn) | Dimitrios Savva and Rico Cilliers |
+
+To rebuild the 36 WebP files, put all seven sets of 2K JPG maps in one working directory. For each asset use `<name>_diff_2k.jpg`, `<name>_nor_gl_2k.jpg` and `<name>_arm_2k.jpg`. With Node.js and `sharp@0.35.6` available to [the script](tools/surfaces.cjs), run `OUT=/tmp/egypt-maps node /path/to/vr/egypt/tools/surfaces.cjs` from that directory. Compare to `estate/sun` before replacing files. The `-s` variants are for the lighter texture setting. Runtime cache pruning releases the maps as the visitor changes scenes. Keep extra sampler textures on their material so that the cache can see them.
 
 ### Soundtrack source
 
@@ -91,7 +119,9 @@ Set the story around Giza during the Fourth Dynasty. A working Nile branch and a
 
 Run `node --no-warnings tests/gestures.mjs` in this folder. With Playwright and Chromium installed, run `node tests/visit.cjs` against the local server above. Set `CHROMIUM` for a system executable or `EGYPT_URL` to check a staged or live tour. The tour test uses a 375-pixel touch viewport and reduced motion. Separately check animated movement and the headset.
 
-Run `node tests/market.cjs` with the local server and Playwright. The test instruments the loaded module inside the browser only. It checks walking, reversing, carrying, all 44 pieces, two-hand pickup, grip transfer, lost tracking and the headset menu at four eye heights. Set `WEBKIT=1` for WebKit or `NORMAL=1` to check animated walking. For physical testing, try both hands and both controllers near each jar and verify the return path after moving and turning.
+Run `node tests/market.cjs` with the local server and Playwright. The test instruments the loaded module inside the browser only. It checks walking, reversing, carrying, all 56 regular pieces, the finished jar, two-hand pickup, grip transfer, lost tracking and the headset menu at four eye heights. Set `WEBKIT=1` for WebKit or `NORMAL=1` to check animated walking. For physical testing, try both hands and both controllers near each jar and verify the return path after moving and turning.
+
+Run `node tests/potter.cjs` to verify all three forms, inspection, carry, the potter’s job card, return to the wheel and restoration on a fresh Maker Station page. Use the same browser settings as for the market. In a physical headset, confirm that the navigation row leaves the clay visible while seated and that each hand can lift the finished item.
 
 Use `node tests/music.cjs` with Playwright and a server that supports byte ranges for MP3s. Set `EGYPT_URL=https://amysterling.org/vr/egypt/` for the public build or `WEBKIT=1` for Playwright WebKit. The test simulates two failed module requests within the browser, checks the retry button, then measures audio from all seven tracks, the garden transition, quieter playback during narration, volume and mute. It does not change the server.
 

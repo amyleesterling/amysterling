@@ -12,7 +12,7 @@ function marketChecks(){
  const near=(a,b)=>a.distanceTo(b)<1e-5
  const state=()=>rig.position.clone()
  const goods=items.filter(h=>h.userData.goods)
- check(goods.length>=44,'market stock')
+ check(goods.length>=56,'market stock')
  for(const [x,z] of angles[8])check(navigator3D.map.valid(x,z),'view inside a stall')
  for(const h of goods){
   const g=h.userData.goods,o=g.object,p=o.parent,home=o.position.clone()
@@ -163,6 +163,34 @@ function marketChecks(){
    tracking.reset();returned()
    source(left);source(right)
   }
+  // Begin with wet clay, shape it with real selection callbacks, then
+  // verify that a controller takes the very mesh that was on the wheel.
+  lookAtStop(8,5)
+  const clay=items.find(h=>h.userData.title==='Potter’s wheel')
+  const wheel=courtMotion.wheel
+  check(!!clay&&!clay.userData.goods,'unfinished pot cannot be lifted')
+  let stage=0
+  for(const h of [.94,1.24,1.58,1.81]){
+   eye.position.set(0,h,0)
+   xrMenu.update(eye,performance.now(),[],beam)
+   const at=rig.localToWorld(eye.position.clone())
+   ray.set(at,clay.position.clone().sub(at).normalize())
+   check(!xrMenu.hover(ray)&&nearest(ray)?.object===clay,'wheel visible at height '+h)
+   choose()
+   wheel.update(1)
+   check(wheel.stage===++stage,'shaped the clay at height '+h)
+  }
+  const pot=clay.userData.goods
+  check(wheel.formed&&pot?.object.name==='Your clay jar','finished stock')
+  rig.updateWorldMatrix(true,true)
+  const local=rig.worldToLocal(clay.position.clone())
+  left.controller.position.set(0,local.y,0)
+  left.controller.quaternion.identity();left.controller.updateMatrix()
+  left.grip.position.set(0,1.04,-.37);left.grip.updateMatrix()
+  left.controller.dispatchEvent({type:'selectstart'})
+  check(hands.active===clay&&clay.userData.away&&!pot.shade.visible,'lift the new jar')
+  left.controller.dispatchEvent({type:'selectend'})
+  check(!hands.holding&&pot.object.parent===scene&&pot.shade.visible,'return the new jar')
  }finally{
   tracking.reset()
   for(const s of tracking.slots)s.source=null

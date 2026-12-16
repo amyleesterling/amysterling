@@ -1,8 +1,9 @@
 import * as T from './three.module.min.js'
 import {masonry,patch,clamp,TAU,seedRandom,vec} from './masonry.js?v=14'
-import {gardens} from './garden.js?v=14'
+import {paving,sunlight} from './clerestory.js?v=16'
+import {gardens} from './garden.js?v=16'
 import {courtPeople} from './attendants.js?v=14'
-import {royalAudience} from './audience.js?v=14'
+import {royalAudience} from './audience.js?v=16'
 import {collection} from './gallery.js?v=14'
 import {exhibits} from './offerings.js?v=14'
 const {PI,sin,cos}=Math
@@ -69,9 +70,7 @@ function structure(m,tools){
  const {ao,block}=tools
  const width=48,sideAisle=16.65
  // Ground, screen apertures, daises.
- box('flag',0,-.31,-16.9,width,.62,38.6)
  steps(m,-39.98,raised,7,.54,.16,width)
- box('flag',0,raised-.64,-47.24,width,1.28,14.52)
  box('wall',0,-1.94,-25.7,width,3.21,56.2)
  box('wall',0,-1.65,-38.1,width,3.15,5.9)
  box('wall',0,-1.69,-47.24,width,2.69,14.52)
@@ -167,6 +166,16 @@ function runner(m){
    for(const a of [-1,1])box('gold',side*(2.068+a*.154),y+.03,z,.029,.009,d)
   }
  }
+ // Bound end of the runner and the individual linen warp threads.
+ const rand=seedRandom(34918)
+ for(let i=0;i<2;i++)panel(i?'petals':'reed',0,.028,-14.53-.21*i,3.86,.196,4,0,-PI/2)
+ m.nearby(0,-14.12,9,()=>{
+  for(let i=0;i<130;i++){
+   const x=4.48*(i/129-.5)
+   const end=-14.087+rand()*.082
+   m.bar(i%5?'linenwhite':'wine',[x,.011,-14.201],[x+.031*(rand()-.5),.009,end],.008,.012,4)
+  }
+ })
  carpet(-25.19,0,22.01)
  carpet(-42.63,raised,5.32)
  for(let j=0;j<7;j++){
@@ -179,17 +188,17 @@ function runner(m){
 }
 
 function day(scene,{texture}){
- const dir=vec(.70,.79,.85).normalize()
- const sun=new T.DirectionalLight(0xffe0ae,4.87)
- const fill=new T.HemisphereLight(0xdeedff,0xe9af78,1.12)
- const bounce=new T.DirectionalLight(0xffd39d,.37)
+ const dir=vec(.285,1,.47).normalize()
+ const sun=new T.DirectionalLight(0xffe0b7,5.05)
+ const fill=new T.HemisphereLight(0xd1e6ff,0xf5b175,.946)
+ const bounce=new T.DirectionalLight(0xffd39d,.254)
  bounce.position.set(-4,3,-6)
  sun.castShadow=true
  const size=matchMedia('(pointer: coarse)').matches?1536:2048
  sun.shadow.mapSize.set(size,size)
  sun.shadow.bias=-.00009;sun.shadow.normalBias=.018;sun.shadow.radius=2.1
  scene.add(sun,sun.target,fill,bounce)
- scene.fog=new T.FogExp2(0xf1cfaa,.0058)
+ scene.fog=new T.FogExp2(0xf1cfaa,.0067)
  const sky=new T.Mesh(new T.SphereGeometry(330,40,24),new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,uniforms:{sky:{value:texture('sky.webp')},cloud:{value:texture('estate/clouds.webp')},sunDir:{value:dir}},
   vertexShader:`varying vec3 d;void main(){d=position;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;}`,
@@ -231,7 +240,7 @@ function day(scene,{texture}){
 export function palace(scene,tools){
  const {texture,ao,block,pick,bake}=tools,rand=seedRandom(302)
  const m=masonry(scene,texture,rand)
- structure(m,tools);runner(m)
+ paving(scene,texture);structure(m,tools);runner(m)
  const light=day(scene,tools)
  const audience=royalAudience(scene,m,tools,kingZ,raised)
  const show=exhibits(scene,m,tools)
@@ -245,12 +254,14 @@ export function palace(scene,tools){
   [-3.56,96.86,2.2,1,'captain',3,-2.24],[3.55,95.32,-1.77,1,'steward',1,-2.24]
  ],ao,block,pick)
  bake()
+ const air=sunlight(scene)
  const park=gardens(scene,tools)
  const carving=[]
  scene.traverse(o=>{if(o.userData.adjustRelief)carving.push(o.userData.adjustRelief)})
  return {
   royalGift:audience.royalGift,
   update(t,pos,renderer,force,cast=t){
+   air.update(t,pos)
    light(Math.max(cast,t),pos,renderer,force)
    for(const adjust of carving)adjust(pos)
    audience.update(cast,pos)
@@ -258,6 +269,6 @@ export function palace(scene,tools){
    visitors(cast,pos)
    park.update(t,pos)
   },
-  reflect:park.reflect,dispose:park.dispose
+  reflect:park.reflect,dispose(){air.dispose();park.dispose()}
  }
 }

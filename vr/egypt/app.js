@@ -1,7 +1,7 @@
 import {souvenirs} from './jewels.js?v=14'
 import {music,room,duck,soundEffect,songs,chooseMusic,scoreVolume} from './music.js?v=14'
 import {collect,found,finds,medallion} from './seal.js?v=14'
-import {show,walkPyramid,bakeAction,closeRole,summon,acceptPendant,move,visitTreasure,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=15';
+import {show,walkPyramid,bakeAction,closeRole,summon,acceptPendant,move,visitTreasure,sailCommand,rideControls,exitVR,enterVR,inVR,sphinxView,lookAtStop,twilight,pauseRiver} from './world.js?v=16';
 import {charactersOn,setCharacters,reduced} from './motion.js?v=14'
 const $=id=>document.getElementById(id), body=document.body
 const icon=(path,size=22,view=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 '+view+' '+view+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
@@ -217,7 +217,7 @@ const mapStops=trip.slice(1)
 const trail=[]
 const labels=['Start','Maker Station','Pyramid','Chamber','Sphinx','King','Palace','Nile','Market','Baker','Home','Portrait','Boat ride']
 const names=['','Maker Station','Great Pyramid','King’s Chamber','Great Sphinx','King Menkaure','Royal palace','The Nile','Village market','The baker','Welcome home!','Royal portrait','Nile voyage']
-const prompts=['','Tap the glowing dial or choose Next.','Tap a step or choose Climb the steps.','Tap the granite chest. Explore to find 24 model gifts.','Explore between the paws.','Tap the king or a member of his court.','Tap the floor to walk. Pick up a treasure or turn for the garden.','Explore to find the crocodile!','Tap the ground to walk. Tap a jar to pick it up.','Tap the bread to go home.','Tap the portal for more VR experiences.','Can you spot the scribe?','Wave in VR or tap a passing boat!']
+const prompts=['','Tap the glowing dial or choose Next.','Tap a step or choose Climb the steps.','Tap the granite chest. Explore to find 24 model gifts.','Explore between the paws.','Tap the king or a member of his court.','Tap the floor to walk. Pick up a treasure or turn for the garden.','Explore to find the crocodile!','Tap the ground to walk. Lift a jar or Explore to make a pot.','Tap the bread to go home.','Tap the portal for more VR experiences.','Can you spot the scribe?','Wave in VR or tap a passing boat!']
 const symbols={
  12:'M2 18Q16 24 30 18L26 25H6ZM8 19V11H24V19M5 11H27L23 7H9ZM2 29Q6 26 10 29T18 29T26 29',
  5:'M4 24H28L29 8L22 14L16 5L10 14L3 8ZM5 28H27',
@@ -358,7 +358,7 @@ const help=[
  'Pick up gifts on both tables. Plain room hides the models. Door leads back to the gallery.', 'Pick a place to stand by the Sphinx.',
  'Meet the king, queen and palace guards.', 'Walk, visit the garden or pick a treasure to turn in 3D.',
  'Tap the crocodile, boat and reeds to earn a medal.',
- 'Tap Step back to retrace a walk. Hold an arrow to keep moving. In VR, pinch or squeeze to pick up a jar. You can also lift it with both open hands and spread them to put it back.', 'Find the bread basket on the table. Tap it to return to Maker Station.',
+ 'Try Make a pot under Explore. Tap Step back to retrace a walk. Hold an arrow to keep moving. In VR, pinch or squeeze to pick up a jar. You can also lift it with both open hands and spread them to put it back.', 'Find the bread basket on the table. Tap it to return to Maker Station.',
  'You’re back at Maker Station!', 'Swipe to find the people in the portrait.', 'Tap a passing boat to wave. Next takes you straight to the dock.'
 ]
 function setHint(text){
@@ -449,7 +449,7 @@ window.addEventListener('egypt-path',({detail})=>{
 const shortcuts={
  2:['Steps','Doorway','Junction','Gallery','Top','Look back'],
  7:['Bank','Crocodile','Sail','Reeds','Music','Shore'],
- 8:['Street','Bread','Pottery','Gate','Big jar'],
+ 8:['Street','Bread','Pottery','Gate','Big jar','Make a pot'],
  9:['Baker','Wheat','Grinding','Ovens'],
  6:['Courtyard','Treasures','Scribe','Garden','Fountains','Senet','Harp','River view','Throne','Vines','Animals'],
  5:['Court','King','Throne','Art study','Queen','Guards','Red guard'],
@@ -459,7 +459,7 @@ const hints={
  2:[null,'Look up at the great stones above the door.','The rising passage was sealed with granite plugs.','See how each layer of stone steps inward.','Look down the gallery or walk on to the chamber.','Look through the open door to the daylight.'],
  7:[null,'Tap the crocodile’s eyes.','Drag to look around the deck. Tap the sail or cargo.','Tap a papyrus stalk or a blue water lily.','Turn on music. Tap the musician to learn about the flute.','Take a break by the river. Tap the ground to stroll.'],
  9:[null,'Spot the grains inside the sack.','Tap the flat stone. How would you make flour?','Count the clay bread molds.'],
- 8:[null,'Tap the loaves to learn how bakers made bread.','Tap a vessel to pick it up. Drag to turn it.','Tap the gate to board your boat.','Tap the big jar. Use two fingers to turn it and zoom.'],
+ 8:[null,'Tap the loaves to learn how bakers made bread.','Tap a vessel to pick it up. Drag to turn it.','Tap the gate to board your boat.','Tap the big jar. Use two fingers to turn it and zoom.',null],
  6:[null,'Pick up the collar to make your own necklace.','Tap the scribe or find his two ink wells.','Tap any open path to walk. Drag to look around.','Tap a fountain to learn about the garden.','Count the squares on the game board.','Tap the harp. Can you spot all nine strings?','Look across the Nile for the square sail.',null,'Walk into the shade. Can you pick up the grapes?','Find eight different animals by the pools. Pick one up!'],
  5:[null,'Tap the rows of beads beneath the ceremonial beard.','Tap the throne. Can you find the lions?',null,'Tap the queen or one of her companions.','Find the golden falcon on the guard’s belt.','Compare the guards’ beaded collars.'],
  3:[null,'Pick up a gift. These models show what might have been here.','Tap the linen models or the projected signs above them.','Tap the passage or walk through the door to return to the gallery.','Pick up the bead collar, jewelry or mirror.','Khufu’s room has plain granite walls. Choose Explore to bring back our models.']
@@ -480,7 +480,7 @@ function viewButtons(n){
    lookAtStop(n,i)
    row.querySelector('[aria-current]')?.removeAttribute('aria-current')
    b.setAttribute('aria-current','true')
-   setHint(hints[n][i]||prompts[n])
+   if(n!==8||i!==5)setHint(hints[n][i]||prompts[n])
    if(n===7&&found.size===3)progress()
   }
   row.append(b)
@@ -657,6 +657,12 @@ function breadLesson({phase=-1,message,paused,single}={}){
  $('bakePlay').innerHTML=icon(symbol,17)+label
  if(index===9)setHint(phase<0?prompts[9]:message)
 }
+window.addEventListener('make-pot',()=>{
+ if(index!==8)return
+ if(inVR())lookAtStop(8,5)
+ else $('angles').children[5].click()
+})
+window.addEventListener('egypt-potter',e=>{if(index===8)setHint(e.detail)})
 window.addEventListener('egypt-baking',e=>breadLesson(e.detail))
 $('bakePlay').onclick=()=>bakeAction('next')
 $('bakeClose').onclick=()=>bakeAction('stop')
@@ -714,7 +720,7 @@ if(Number.isInteger(landing))go(landing).then(()=>{
  if(params.has('treasure'))inspectTreasure(params.get('treasure'))
  if(shortcuts[landing]){
   const view=params.get('view')
-  const i=shortcuts[landing].findIndex(k=>k.toLowerCase()===(landing===8&&view==='jar'?'big jar':view))
+  const i=shortcuts[landing].findIndex(k=>k.toLowerCase()===(landing===8?({jar:'big jar',potter:'make a pot',wheel:'make a pot'}[view]||view):view))
   if(i>0)$('angles').children[i].click()
  }
  if(landing===4){

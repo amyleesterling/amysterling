@@ -93,7 +93,11 @@ export function riverSurface(scene,fleet=null,level=0,gardens=level!==0){
    if(reflecting>.5)reflected=texture2D(image,clamp(v,.002,.998)).rgb;
    vec3 body=mix(vec3(.007,.054,.079),vec3(.073,.27,.219),a.z*.93+r.y*.7);
    #if !defined(VOYAGE) && !defined(POOLS)
-   body=mix(body,vec3(.26,.239,.096),.74*smoothstep(-3.,2.,p.z));
+   float shallows=smoothstep(-3.,1.95,p.z+.36*sin(p.x*2.11)+.32*cos(p.x));
+   float caustics=pow(max(0.,1.-abs(sin(a.z*1.84+c.z*1.63+5.21*r.y))),4.);
+   body=mix(body,vec3(.194,.195,.071)*(.81+caustics*.41),.83*shallows);
+   float fringe=smoothstep(1.28,2.67,abs(p.x))*smoothstep(-.88,.75,p.z);
+   body*=1.-.46*fringe;
    #endif
    #ifdef POOLS
    vec2 pool=vec2(abs(abs(p.x)-13.375)-9.725,abs(delta.y)-mix(10.,11.,row));
@@ -111,7 +115,7 @@ export function riverSurface(scene,fleet=null,level=0,gardens=level!==0){
    col+=vec3(.66,.72,.57)*exp(-abs(bow-.216-.06*sin(clock*4.))*33.)*.77;
    #ifdef POOLS
    col+=vec3(.68,.72,.7)*spray*(.26+.4*a.z+abs(r.x));
-   float glint=max(dot(refl,normalize(vec3(.7,.79,.85))),0.);
+   float glint=max(dot(refl,normalize(vec3(.285,1.,.47))),0.);
    #else
    float glint=max(dot(refl,normalize(vec3(-.196,.234,-1.))),0.);
    #endif

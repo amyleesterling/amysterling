@@ -2,14 +2,14 @@ import * as T from './three.module.min.js'
 import {personHit} from './roles.js?v=14'
 import {charactersOn} from './motion.js?v=14'
 import {soundEffect} from './music.js?v=14'
-import {works,grid,ship,flock} from './nile.js?v=14'
-import {riverSurface} from './current.js?v=14'
+import {works,grid,ship,flock} from './nile.js?v=16'
+import {riverSurface} from './current.js?v=16'
 import {exhibit} from './models.js?v=14'
 import {masonry} from './masonry.js?v=14'
 import {orchard} from './orchard.js?v=14'
-import {capital,curtain} from './palace.js?v=14'
+import {capital,curtain} from './palace.js?v=16'
 import {visitor} from './attendants.js?v=14'
-import {nursery} from './garden.js?v=14'
+import {nursery} from './garden.js?v=16'
 import {swimmer} from './crocodile.js?v=14'
 const {PI,sin,cos,abs}=Math
 const ease=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
@@ -32,19 +32,33 @@ function banks(scene,tools){
   box('sand',side*58,.59,0,70,.5,156)
   for(let i=0;i<54;i++){
    const z=i*2.1-57,x=side*(17.8+1.4*sin(z*.21)+rand()),h=2.4+rand()*4.1
-   oval('sand',x,-.38,z,2.64,1.05,3.5)
+   // Only the exposed cap of the bank can be seen. Map the sand in
+   // metres instead of stretching a whole texture over every mound.
+   const bluff=new T.SphereGeometry(1,13,6,0,2*PI,0,1.39).scale(2.64,1.05,3.5)
+   const {position:bp,uv}=bluff.attributes
+   for(let j=0;j<bp.count;j++){
+    const a=bp.getX(j),b=bp.getZ(j)
+    bp.setY(j,bp.getY(j)+.057*sin(1.72*a+2.21*b+z))
+    uv.setXY(j,.35*a+.36*i,-.35*b)
+   }
+   bluff.computeVertexNormals()
+   shape(bluff,'sand',x,-.38,z)
    plants.tuft(x,.37,z,.54+rand()*.72)
    plants.tuft(x+.75*side,.45,z+1,.56+rand()*.8)
    for(let k=0;k<22;k++){
     const t=rand()*PI*2,a=x-side*(1.58+rand()),b=z+2*rand()
-    add(k%3?'rush':'reeds',new T.ConeGeometry(.043+rand()*.036,.8+rand()*1.75,4).rotateZ(.3*cos(t)).translate(a,.31,b))
+    const w=.051+rand()*.041,len=.64+rand()*1.47
+    add(k%3?'rush':'reeds',grid(1,4,(u,v)=>{
+     const lean=(.57+.31*sin(t*3.6))*v*v,width=w*(u-.5)*(1-.8*v)
+     return [a+lean*cos(t)+width*sin(t),-.08+len*(v-.324*v**3),b+lean*sin(t)-width*cos(t)]
+    }))
    }
    if(i%4===2&&z>-46&&z<46)palm(side*(16.72+rand()*2.4),z,.25,4.2+rand()*6.7)
    if(i%3===1&&z>-48&&z<48){
     // Layer recessed openings, overhanging parapets and shaded work terraces.
     const wall=side*(22+rand()*1.47),w=5.4+rand()*.74,H=3.38+rand()*1.75
     const face=(k,d,y,a,depth,height,width)=>box(k,wall-side*d,y,z+a,depth,height,width)
-    const masonry=i%2?'ashlar':'plaster'
+    const masonry=i%4===1?'ashlar':'adobe'
     face(masonry,-3,.8+H*.5,0,6,H,w)
     face('ashlar',.03,1.04,0,.19,.78,w+.12)
     face('cedar',.07,H+.65,0,.38,.18,w+.15)
@@ -61,7 +75,7 @@ function banks(scene,tools){
     face('black',.22,1.88,.21,.06,2.29,1.01)
     face('cedar',.16,3.12,.21,.51,.17,1.68)
     if(i%4){
-     face('ashlar',-4.9,H+1.87,-.39,6.23,2.68,4.3)
+     face('adobe',-4.9,H+1.87,-.39,6.23,2.68,4.3)
      face('plaster',-4.9,H+3.27,-.39,6.4,.19,4.5)
      for(const a of [-1.36,.72])face('black',-1.76,H+2.11,a,.129,1.07,.71)
     }
@@ -98,7 +112,7 @@ function banks(scene,tools){
   shape(new T.ConeGeometry(r,r*.92,4).rotateY(.67),'plaster',x,r*.46,z)
  }
  // The market pier runs alongside the boat on the right.
- for(let i=0;i<14;i++)box('cedar',3.04,.6,34.56-i*.386,3.45,.21,.38)
+ for(let i=0;i<14;i++)box('quay',3.04,.6,34.56-i*.386,3.45,.21,.38)
  for(const x of [1.46,4.52]){
   for(const z of [29.62,33.4]){
    const post=x===1.46&&z===33.4?2.44:x
@@ -109,8 +123,8 @@ function banks(scene,tools){
  for(let j=0;j<10;j++)box(j%2?'indigo':'linen',3,2.96,29.5+.43*j,3.7,.071,.43)
  for(let j=0;j<5;j++)pot(1.84+.59*j,.713,30.14,.69+.31*rand(),j)
  for(let i=0;i<43;i++)box('cedar',1.52+i*.396,.6,37,.39,.21,4.5)
- for(let i=0;i<13;i++)box('cedar',0,.6,-44.9-i*.43,5,.21,.422)
- for(let i=0;i<24;i++)box('cedar',2.11,.6,-44.5+i*.4,1.27,.21,.392)
+ for(let i=0;i<13;i++)box('quay',0,.6,-44.9-i*.43,5,.21,.422)
+ for(let i=0;i<24;i++)box('quay',2.11,.6,-44.5+i*.4,1.27,.21,.392)
  for(let j=0;j<5;j++){
   const z=-44.3+j*2.28
   rod('wood',2.7,.28,z,.101,1.85)
@@ -230,14 +244,14 @@ function welcome(texture,parent,x,y,z,role,phase,tone){
 }
 export function buildVoyage(scene,tools,rig,events){
  const {texture,desertSky,pick}=tools
- scene.fog=new T.FogExp2(0xffdfb6,.0069)
- scene.add(new T.HemisphereLight(0xfff7ed,0xeec395,1.32))
- const sun=new T.DirectionalLight(0xffe0ae,4.1);sun.position.set(-24,49,21);scene.add(sun,sun.target)
+ scene.fog=new T.FogExp2(0xf3d2ad,.0082)
+ scene.add(new T.HemisphereLight(0xd7e9ff,0xeebd88,1.012))
+ const sun=new T.DirectionalLight(0xffe0b4,4.571);sun.position.set(-34,46,18);scene.add(sun,sun.target)
  sun.castShadow=true
- Object.assign(sun.shadow.camera,{left:-35,right:35,top:53,bottom:-53,far:132})
+ Object.assign(sun.shadow.camera,{left:-36,right:36,top:36,bottom:-36,far:132})
  sun.shadow.camera.updateProjectionMatrix()
- sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00023;sun.shadow.normalBias=.036
- const fill=new T.DirectionalLight(0xfff6e8,.69);fill.position.set(7,7,13);scene.add(fill)
+ sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.000145;sun.shadow.normalBias=.022
+ const fill=new T.DirectionalLight(0xfff2d8,.39);fill.position.set(7,7,13);scene.add(fill)
  desertSky();const foliage=banks(scene,tools)
  const doors=palaceDoors(scene,texture)
  const birds=flock(scene),ferry=ship(texture,'passenger')
@@ -297,6 +311,9 @@ export function buildVoyage(scene,tools,rig,events){
   const u=Math.min(t/duration,1)*36,ramp=3
   const distance=(u<ramp?u*u/(2*ramp):u>36-ramp?36-ramp-(36-u)**2/(2*ramp):u-ramp/2)/(36-ramp)
   const z=37-75*distance
+  // Keep the fine shadows on this reach of river and its nearest dock.
+  const center=Math.round((z-6)/8)*8
+  sun.target.position.z=center;sun.position.z=center+18
   ferry.position.set(0,.015*sin(t*1.41),z)
   rig.position.set(0,.72,z)
   birds(t)

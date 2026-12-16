@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ancient Egypt · Before and after · Sophie’s Time Machine</title>
+<meta name="theme-color" content="#141412">
+<meta name="description" content="Move the divider to compare two versions of the 3D journey through ancient Egypt. Visit the market, sail the Nile and step into the palace.">
+<link rel="preload" href="../title.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Book;src:url(../title.woff2);font-display:swap}
+@font-face{font-family:Sans;src:url(../ui.woff2);font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffcf80;--line:#ffffff29;background:#141412;color:#f8f5ed;font:16px/1.4 Sans,system-ui}
+body{margin:0 auto;width:min(1140px,94vw);padding:max(18px,env(safe-area-inset-top)) 0 max(32px,env(safe-area-inset-bottom))}
+button,a,input{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{background:none;color:inherit;border:none;padding:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header,nav,.between,.selector,.tabs{display:flex;align-items:center}
+header,.between{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:21px}
+.brand{display:flex;align-items:center;gap:11px;text-transform:uppercase;font-size:.7rem;letter-spacing:.17em;font-weight:700}
+.brand svg{width:45px;color:var(--gold)}
+header a{color:#f8dfba;display:flex;align-items:center;padding:10px 0;gap:8px;font-weight:600;font-size:.9rem}
+svg{display:block;flex:none}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,27%);gap:12px 32px;align-items:start}
+.title{grid-row:1;grid-column:1;scroll-margin-top:max(12px,env(safe-area-inset-top))}
+.kicker{font-size:.68rem;letter-spacing:.188em;text-transform:uppercase;font-weight:670;color:var(--gold)}
+h1{font:400 clamp(2.1rem,4vw,3.5rem)/1.1 Book,Georgia,serif;margin:5px 0 2px;letter-spacing:-.026em}
+#pair{position:relative;isolation:isolate;overflow:hidden;background:#302b22;aspect-ratio:1.6;grid-column:1;grid-row:2;border:1px solid var(--line);border-radius:13px;--split:40%;touch-action:pan-y;user-select:none}
+#pair img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;pointer-events:none}
+#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#pair input{position:absolute;inset:0;appearance:none;-webkit-appearance:none;background:transparent;opacity:0;width:100%;height:100%;margin:0;cursor:ew-resize;touch-action:pan-y}
+#pair input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:2px;height:60vh}
+#pair input::-moz-range-thumb{width:2px;height:60vh}
+#status{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);border-radius:22px;background:#18150ff2;padding:10px 16px;font-size:.86rem;white-space:nowrap}
+#status:empty{display:none}
+#status button{color:var(--gold);min-height:32px;margin-left:6px;font-weight:650}
+#pair:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+.bar{position:absolute;inset:0 auto 0 var(--split);width:2px;transform:translateX(-1px);background:white;box-shadow:0 0 3px #0009;pointer-events:none}
+.bar span{position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:40px;height:40px;background:#151617d9;border:2px solid white;border-radius:100%;box-shadow:0 2px 14px #0003}
+.tag{position:absolute;top:12px;background:#15120ddb;color:white;border-radius:6px;padding:5px 10px;font-size:.76rem;letter-spacing:.01em;font-weight:650;pointer-events:none}
+#oldTag{left:12px}#newTag{right:12px}
+[hidden]{display:none!important}
+.controls{grid-row:3;grid-column:1;gap:10px}
+.controls small{color:#dbd0bd;font-size:.83rem}
+.selector{border:1px solid var(--line);border-radius:25px;padding:2px}
+.selector button{border-radius:22px;min-height:38px;padding:0 16px;font-size:.86rem;font-weight:600}
+.selector [aria-pressed=true]{background:#423b2e;color:var(--gold)}
+aside{grid-row:2/4;grid-column:2}
+aside p{color:#ece3d4;margin:0 0 19px;font-size:1.02rem;line-height:1.56}
+#go{padding:13px 19px;border-radius:26px;background:var(--gold);color:#201607;font-weight:720;gap:14px;display:inline-flex;align-items:center;justify-content:center}
+nav{grid-column:1/-1;grid-row:4;margin:12px 0 0;display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+nav button{text-align:left;align-self:stretch;color:#c9bfaf;font-weight:550;font-size:.875rem;line-height:1.12;display:flex;flex-direction:column;gap:9px}
+nav img{width:100%;aspect-ratio:1.62;object-fit:cover;opacity:.67;border-radius:7px}
+nav [aria-current=true]{color:var(--gold)}
+nav [aria-current=true] img,nav button:hover img{opacity:1;outline:2px solid var(--gold);outline-offset:2px}
+footer{color:#bfb4a5;margin-top:27px;border-top:1px solid var(--line);padding-top:15px;font-size:.805rem}
+@media(max-width:850px){
+ body{width:min(93vw,620px)}
+ header{margin-bottom:14px;padding-bottom:8px}
+ main{display:flex;flex-direction:column;align-items:stretch;gap:11px}
+ .title{margin:0}h1{margin-bottom:1px;font-size:clamp(2rem,7.4vw,2.45rem)}
+ .controls{flex-wrap:wrap}
+ aside p{margin-bottom:12px;font-size:.9375rem;line-height:1.41}
+ nav{grid-template-columns:repeat(4,1fr);row-gap:17px}
+ nav button{font-size:.8rem}
+ .brand{font-size:.62rem}
+ #go{width:100%;padding:12px 16px}
+ .selector button{padding:0 13px}
+}
+@media(max-width:540px){
+ #pair{aspect-ratio:1.245}
+ .controls{justify-content:center}
+ .selector{width:100%}
+ .selector button{flex:1;padding:0 3px;min-height:39px}
+ .controls small{display:none}
+ header a{font-size:.84rem}
+ body{padding-top:max(9px,env(safe-area-inset-top))}
+ .tag{top:8px}
+ #oldTag{left:8px}#newTag{right:8px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 56 38" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 15Q14 0 33 7T54 10M3 21Q12 11 22 15T51 21Q34 17 29 21T3 21ZM22 24 15 35M25 24C30 42 46 36 42 29Q40 26 37 29"/><ellipse cx="18" cy="20" rx="4" ry="5" fill="currentColor"/></svg><span>Sophie’s<br>Time Machine</span></div>
+ <a href="../?stop=market">Open the market <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 14 14 4M5 4h9v9"/></svg></a>
+</header>
+<main>
+ <div class="title" aria-live="polite"><div class="kicker" id="number">Ancient Egypt · 1 of 8</div><h1 id="name">Village market</h1></div>
+ <div id="pair">
+  <img hidden id="after" alt="Current market">
+  <img hidden id="before" alt="Earlier market">
+  <span class="tag" id="oldTag">Before</span><span class="tag" id="newTag">Now</span>
+  <div class="bar" aria-hidden="true"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7 3 12l5 5m8-10 5 5-5 5"/></svg></span></div>
+  <input type="range" id="split" aria-label="Amount of the earlier scene visible" min="0" max="100" value="40">
+  <span id="status" role="status"></span>
+ </div>
+ <div class="between controls">
+  <small>Drag the divider to compare.</small>
+  <div class="selector" role="group" aria-label="Choose a view"><button data-pct="100">Before</button><button aria-pressed="true" data-pct="50">Compare</button><button data-pct="0">Now</button></div>
+ </div>
+ <aside>
+  <p id="caption"></p>
+  <a id="go" href="../?stop=market"><span id="action">Walk the street</span><svg width="22" height="19" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 10h19m-8-8 8 8-8 8"/></svg></a>
+ </aside>
+ <nav aria-label="Compare scenes" id="places"></nav>
+</main>
+<footer>Both views are frames from the 3D tour, taken from the same spot with the controls hidden. Lighting, buildings and activities are artistic reconstructions.</footer>
+<script>
+const scenes=[
+ ['street','Market','Village market','Follow the footprints along the lane. Under the striped awnings, worn plaster gives way to cracked clay near the ground.','Walk the street','market'],
+ ['wheel','Potter','At the potter’s wheel','Tap the clay four times to make a jar. Pick it up and turn it over. The spare clay on the left lets you try a bowl and a flask.','Make a pot','market&view=potter'],
+ ['jar','Big jar','The calcite jar','Look for cloudy veins in the stone and the shadow beneath the foot. In the market you can lift this jar with both hands.','Lift the jar','market&view=jar'],
+ ['croc','Boat','A crocodile alongside','A mooring line winds around a wooden cleat. A bundle of cut papyrus rests on the other side of the boat. Look over the side for your swimming companion.','Sail with the crocodile','boat&view=crocodile'],
+ ['hall','Palace','The long hall','Light falls through openings between roof beams. Look across the worn paving toward the throne, then turn around for the water garden.','Enter the palace','palace'],
+ ['gold','Treasures','At the royal table','Look for hammer marks in the copper, darker rims inside the vessels and pale bands running through the carved stone.','Inspect the treasures','palace&view=treasures'],
+ ['bank','Nile','Blue water lilies','Look beneath each flower for a slender stalk. The leaves have branching veins, and dragonflies dart above the water.','Visit the river','nile'],
+ ['reeds','Papyrus','Among the reeds','Fine sprays of papyrus bend over the water. From the landing, look across to the trees and houses on the far bank.','Look through the reeds','nile&view=reeds']
+]
+const $=key=>document.getElementById(key),range=$('split'),tabs=[...document.querySelectorAll('[data-pct]')]
+function reveal(value){
+ const n=Number(value)
+ range.value=n
+ range.setAttribute('aria-valuetext',n+'% before, '+(100-n)+'% now')
+ $('pair').style.setProperty('--split',n+'%')
+ $('oldTag').hidden=n<24;$('newTag').hidden=n>76
+ document.querySelector('.bar').hidden=!n||n===100
+ tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===(n===100?0:n===0?2:1))))
+}
+range.oninput=()=>reveal(range.value)
+tabs.forEach(b=>b.onclick=()=>reveal(b.dataset.pct))
+let request=0
+async function openScene(i,selected=false){
+ const token=++request
+ const [id,short,name,caption,action,url]=scenes[i]
+ const a=new Image(),b=new Image()
+ a.src=id+'-now.webp';b.src=id+'-then.webp'
+ $('pair').setAttribute('aria-busy','true')
+ $('status').replaceChildren()
+ const timer=setTimeout(()=>{if(token===request)$('status').textContent='Loading '+short+'…'},320)
+ await Promise.allSettled([a.decode(),b.decode()])
+ clearTimeout(timer)
+ if(token!==request)return
+ if(!a.naturalWidth||!b.naturalWidth){
+  const again=document.createElement('button')
+  again.textContent='Try again'
+  again.onclick=()=>openScene(i,selected)
+  $('status').replaceChildren('Image unavailable.',again)
+  $('pair').removeAttribute('aria-busy')
+  return
+ }
+ $('status').replaceChildren()
+ $('after').hidden=$('before').hidden=false
+ $('after').src=a.src;$('before').src=b.src
+ $('after').alt=name+' now';$('before').alt=name+' before'
+ $('number').textContent='Ancient Egypt · '+(i+1)+' of '+scenes.length
+ $('name').textContent=name;$('caption').textContent=caption;$('action').textContent=action
+ $('go').href='../?stop='+url
+ buttons.forEach((el,j)=>el.setAttribute('aria-current',String(i===j)))
+ $('pair').removeAttribute('aria-busy')
+ if(selected&&$('pair').getBoundingClientRect().top<0)document.querySelector('.title').scrollIntoView({block:'start'})
+}
+const buttons=scenes.map(([key,label],i)=>{
+ const btn=document.createElement('button'),thumb=new Image()
+ thumb.src=key+'-thumb.webp';thumb.alt=''
+ btn.append(thumb,label)
+ btn.onclick=()=>{history.replaceState(null,'','#'+key);openScene(i,true)}
+ $('places').append(btn)
+ return btn
+})
+reveal(range.value)
+const linkedScene=()=>openScene(Math.max(0,scenes.findIndex(([k])=>k===location.hash.slice(1))))
+window.addEventListener('hashchange',linkedScene)
+linkedScene()
+</script>
+</body>
+</html>

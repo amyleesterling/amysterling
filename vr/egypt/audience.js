@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
 import {masonry,patch,seedRandom,TAU,vec} from './masonry.js?v=14'
-import {curtain} from './palace.js?v=14'
+import {curtain} from './palace.js?v=16'
 import {procession} from './gift.js?v=14'
 import {personHit} from './roles.js?v=14'
 import {visitor} from './attendants.js?v=14'
