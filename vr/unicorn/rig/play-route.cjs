@@ -34,6 +34,7 @@ module.exports={
   ['sheep','Knit a scarf',[[2,.38],[1,.44],[0,.32],[2,.57],[2,.43],[1,.52],[0,.49],[0,3.13]],'cozy']
  ],
  sky:[
+  ['mill','Sky Post',[[2,.52],[1,.71],[2,1.13],[1,.38],[2,.615]],'pink hearts'],
   ['springs','Puff’s bath',[[0,1.05],[1,2.62],[2,1.88],[2,.57]],'crown'],
   ['carousel','Balloon maker',[[2,.62],[0,.74],[1,.84],[0,1.36]],'Up and away'],
   ['kites','Fly a koi',[[0,4.96],[2,4.93],[1,5.07],[0,.58]],'little kite dances']

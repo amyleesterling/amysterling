@@ -1,142 +1,107 @@
 import * as T from 'three';
-import {V,C,sin,cos,PI,TAU,max,min,hypot,abs,isles,radius,islandGap,lawn,footpath,pasture,islesFloor,islandAt,trees,sequence} from './ribbon-layout.js?v=silk8';
+import {V,C,sin,cos,TAU,hypot,s,isles,radius,footpath,pasture,sequence} from './ribbon-layout.js?v=silk8';
 import {blossomTrees} from './sakura.js?v=petals36';
-import {plots,magnolias} from './hollow-botany.js?v=forest45';
-import {borders} from './ribbon-borders.js?v=forest45';
-import {Fabric} from './ribbon-earth.js?v=charm40';
+import {plots,Bed} from './hollow-botany.js?v=forest45';
+import {borders} from './ribbon-borders.js?v=post51';
+import {orchard} from './ribbon-orchard.js?v=post51';
+import {flowerBeds,sprig,lace} from './botanic-shoots.js';
+import {daisies,bunch} from './wildreal-botany.js';
+import {seedGrass} from './botanic-groundcover.js';
 
-const petals=[0xffe58c,0xff95bf,0xffeee5,0xc3b3ff,0xffb078];
-const leafTones=[0x93c844,0x75b639,0x5dac53,0xd1d249,0x82c96b];
-
-function touch(mat,state,amount){
-  mat.onBeforeCompile=shader=>{
-    shader.uniforms.clock=state.clock;shader.uniforms.berry=state.pulses[1];shader.uniforms.sakura=state.pulses[2];
-    shader.vertexShader='uniform float clock,berry,sakura;\n'+shader.vertexShader.replace(
-      '#include <begin_vertex>',`#include <begin_vertex>
-        vec3 anchor=instanceMatrix[3].xyz;
-        float wave=clock*1.72+anchor.x+anchor.z*.61;
-        float gust=1.+1.86*(anchor.x<0.?berry:sakura);
-        transformed.xz+=vec2(sin(wave),.43*cos(wave*1.74))*gust*${amount}*max(0.,position.y);`);
-    shader.fragmentShader=shader.fragmentShader.replace(
-      '#include <opaque_fragment>','outgoingLight+=vColor.rgb*.139;\n#include <opaque_fragment>');
-  };
-  mat.customProgramCacheKey=()=>'breeze-'+amount;
-  return mat;
+const petals=[0xffdf74,0xff87be,0xfffff4,0xdec4ff,0xff9757];
+function floret(){
+  const b=new Bed(),white=C(0xfffee7),stem=C(0x559660),pollen=C(0xffaa37);
+  for(let j=0;j<2;j++){
+    const a=2.399*j+.3,p=V(.243*cos(a),.623-.139*j,.214*sin(a));
+    b.sheet(1,1,(u,v)=>[V(p.x*(v*.29+.71)+(u-.5)*.024,p.y*v-.039,p.z),stem,.277*v]);
+    for(let k=0;k<7;k++){
+      const angle=k*TAU/7;
+      b.sheet(1,2,(u,v)=>{
+        const w=(u-.5)*(.059-.051*v*v),d=.095*v;
+        const q=p.clone().add(V(w*cos(angle)+d*sin(angle),v*(.014+.032*cos(angle)),d*cos(angle)-w*sin(angle)));
+        return [q,pollen.clone().lerp(white,v>.24?1:.04),.277,2.023+.945*u,.061+.89*v];
+      });
+    }
+  }
+  return b.geometry();
 }
 
-// Cloud Springs has mint-tinted leaves. The pink sprays at Petal
-// Point and the Rose Pavilion use the palace's live cherry branches.
-export function meadows(parent,{low,tree,bark},state){
-  const rand=sequence(2905),batches=[],turn=new T.Quaternion();
-  const orchard=plots(parent),greenery=[],cherries=[];
-  const grasses=[],daisies=[],vines=[];
-  const fine=C(0xffe4c2),white=C(0xfff6ee),green=C(0x6d6255);
-  for(const [x,z,h,kind] of trees){
-    const pose=[x,islesFloor(x,z)-.127,z,h*1.16,rand(0,TAU)];
-    if(kind===1&&bark)cherries.push(pose);
-    else greenery.push([...pose,kind===2?0xcefffa:0xfff3dc]);
+// Multiple levels of pendulous foliage. A trailing branch is a set
+// of connected sprays. Its leaf size never stretches with cliff height.
+function curtain(level){
+  const ivy=new Bed(),n=level?10:6;
+  for(let j=0;j<n;j++){
+    const u=j/(n-1),k=j%2?1:-1;
+    const base=V(.081*sin(6.11*u),-.987*u,.094+.049*cos(7.71*u));
+    const a=1.579+k*1.027;
+    sprig(ivy,base,a,.151-.053*u,-.279+.081*u,.274-.123*u,j%2,
+      {level:0,curl:.097,roll:.58*k,light:1.217-.14*u,
+        wind:.131,tint:j%3?0xbde986:0xf8df81});
+    if(level&&j<6)sprig(ivy,base,1.58-k*1.59,.171,-.204,.147,1,{level:0,light:1.31,wind:.15});
   }
-  magnolias(orchard,tree,greenery,low?22:36,193,sequence(1613));
-  const blooms=borders(parent,orchard,low,state.clock);
+  return ivy.geometry();
+}
+
+export function meadows(parent,art,state){
+  const {low,bark}=art;
+  const rand=sequence(5272),batch=plots(parent);
+  const cherries=orchard(batch,art,state);
   const blossom=bark&&blossomTrees(parent,bark,cherries,low,true);
-  function plant(list,p,scale,angle,tone,lean=0){
-    turn.setFromEuler(new T.Euler(0,angle,lean,'YXZ'));
-    const size=typeof scale==='number'?V(scale,scale,scale):scale;
-    list.push({p,m:new T.Matrix4().compose(p,turn,size),color:C(tone),r:size.length()});
-  }
-  const field=new Fabric(),daisy=new Fabric(),lace=new Fabric();
-  for(let i=0;i<(low?9:19);i++){
-    const a=2.4*i,r=rand(.04,.71),h=rand(.41,1.21),w=rand(.021,.066);
-    field.patch(1,3,(u,v)=>{
-      const d=r+.37*v*v,x=w*(u*2-1)*(1-v*v);
-      return [V(d*cos(a)-x*sin(a),h*v-.081,d*sin(a)+x*cos(a)),green.clone().lerp(fine,.16+.81*v)];
-    });
-  }
-  const stem=C(0x369c57),seed=C(0xffbc28);
-  daisy.patch(5,3,(u,v)=>{
-    const r=.028;
-    return [V(r*cos(TAU*u)+.09*v*v,.83*v-.072,r*sin(TAU*u)),stem];
-  },true);
-  for(let i=0;i<6;i++){
-    const a=i*TAU/6;
-    daisy.patch(3,3,(u,v)=>{
-      const d=.07+.32*v,x=.144*(2*u-1)*(.43+.53*sin(PI*v));
-      const y=.76+.097*v*v+.061*abs(u-.5)+.058*sin(v*PI);
-      return [V(.09+d*cos(a)-x*sin(a),y,d*sin(a)+x*cos(a)),seed.clone().lerp(white,.24+.76*v)];
-    });
-  }
-  daisy.patch(8,3,(u,v)=>{
-    const r=.158*cos(v*PI*.5);
-    return [V(.09+r*cos(TAU*u),.76+.131*sin(v*PI*.5),r*sin(TAU*u)),seed];
-  },true);
-  // Creeping vines break the hard rim of the grass cap. Narrow plumes
-  // and broader leaves alternate along a stem that follows the cliff.
-  lace.patch(1,11,(u,v)=>[V((u-.5)*.043+.063*sin(8*v),-v,.06*sin(v*PI)),stem]);
-  for(let i=0;i<(low?6:11);i++){
-    const t=(i+.31)/(low?6:11),side=i%2?-1:1;
-    lace.patch(2,2,(u,v)=>{
-      const a=.117*(2*u-1)*sin(PI*v);
-      const p=V(.063*sin(8*t)+v*side*.19+a,-t-v*.16,.08*sin(PI*t)+.163*v-.59*a);
-      return [p,green.clone().lerp(white,.39+.52*v)];
-    });
-  }
+  const garden=flowerBeds(parent,art,state);
+  const grass=garden.bed('Wind in the grass',[[seedGrass(),low?18:26]],1);
+  const tuft=garden.bed('Seed heads',[[bunch(0),low?7.7:12.7]]);
+  const daisy=garden.bed('Island daisies',[[daisies(1),low?4.4:6.4],[floret(),low?16:23]]);
+  const vines=[],crowns=[];
   for(const q of isles){
-    const area=q.w*q.d;
-    for(let i=0;i<area*(low?2.21:3.97);i++){
-      const a=i*2.4,r=radius(q,a)*Math.sqrt(rand(.021,.994));
-      const x=q.x+r*cos(a),z=q.z+r*sin(a),y=lawn(q,x,z);
-      const path=footpath(q,x,z);
-      const central=q.i===0&&r<5.54;
-      if((q.i===6&&r<6.29)||(q.i===5&&r<5.45))continue;
-      if(pasture(q,x,z)<.15||q.i===4&&y<4.57)continue;
-      if(!central&&path<1.46)continue;
-      if(central&&rand()<.19)continue;
-      const size=central?rand(.068,.146):rand(.136,.339);
-      const p=V(x,y-.019,z);
-      plant(grasses,p,V(.29+size,size,.29+size),a,leafTones[i%5]);
-      if(rand()<(central?.349:.43)){
+    const area=q.w*q.d*(q.i<3?1.484:1);
+    for(let i=0;i<area*(low?6.22:10.18);i++){
+      const a=i*2.4,r=radius(q,a)*Math.sqrt(rand(.016,.995));
+      const x=q.x+r*cos(a),z=q.z+r*sin(a),y=art.yAt(x,z,q);
+      const path=footpath(q,x,z),central=q.i===0&&r<5.71;
+      if((q.i===6&&r<6.37)||(q.i===5&&r<5.58)||(q.i===3&&r<4.29))continue;
+      if(art.crossing(q,x,z,.217))continue;
+      if(pasture(q,x,z)<.113){
+        grass(x,y,z,rand(.047,.106),a,0xd6eab3);
+        if(i%7===0)daisy(x,y,z,rand(.127,.237),a,petals[i%5]);
+        continue;
+      }
+      if(q.i===4&&y<4.583||q.i===3&&hypot(x+42.18,z+30.02)<1.593)continue;
+      if(!central&&path<1.51||central&&rand()<.114)continue;
+      const cluster=.5+.217*sin(x*2.91+z)+.199*cos(x*.931-z*.794)+.189*sin(x*.791+z*.413);
+      const size=central?rand(.098,.237):rand(.137,.34)*(.849+cluster*.473);
+      const hue=i%3?0xe6ffdd:0xffefcb;
+      grass(x,y,z,size,a,hue);
+      if(i%4===0)tuft(x,y,z,size*.92,a,hue);
+      if(i%(central?3:4)===1&&cluster>.21){
         const pick=(q.i+Math.floor(5*(.49+.48*sin(x*.51+z*.39))))%5;
-        plant(daisies,p,size*1.57,a,petals[pick],rand(-.22,.24));
+        daisy(x,y,z,size*1.819,a,petals[pick]);
       }
     }
-    for(let i=0;i<(low?47:87);i++){
-      const a=i*2.399,r=radius(q,a)+.041,x=q.x+r*cos(a),z=q.z+r*sin(a);
-      const y=lawn(q,x,z),size=rand(.59,1.37);
-      if(footpath(q,x,z)>1.29){
-        plant(grasses,V(x,y,z),V(.59,.36,.59),a,leafTones[i%5]);
-        plant(vines,V(x,y+.061,z),V(size,rand(.71,q.h*.43),.74*size),PI*.5-a,leafTones[i%5]);
-        if(i%2)plant(daisies,V(x,y,z),rand(.23,.49),a,petals[i%5]);
-      }
+    const count=low?66:108;
+    for(let i=0;i<count;i++){
+      const a=i*TAU/count+q.i*.763,r=radius(q,a);
+      const x=q.x+r*cos(a),z=q.z+r*sin(a),y=art.yAt(x,z,q);
+      if(art.crossing(q,x,z,.457)||footpath(q,x,z)<1.927||q.i===4&&y<4.57)continue;
+      const h=rand(.83,1.41)*(.67+s(sin(a*9.318),-.92,.74));
+      const hue=i%3?0xffe391:0xfcf8bb;
+      vines.push([x,y+.049,z,[h*1.11,h*1.31,h*.891],-a+TAU*.25,hue]);
+      if(rand()<.16)crowns.push([x,y-.29,z,[1.641,2.571,1.219],-a+TAU*.25,0xf2eed7]);
+      grass(x,y,z,rand(.38,.69),a);
+      if(i%3!==2)daisy(x,y,z,rand(.387,.74),a,petals[i%5]);
     }
   }
-  function draw(name,shape,poses,range,wave){
-    const m=touch(new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.73}),state,wave);
-    const source=shape.finish(new T.Group(),m,name);
-    const mesh=new T.InstancedMesh(source.geometry,m,poses.length);
-    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;mesh.name=name;
-    parent.add(mesh);batches.push({poses,mesh,range});
-  }
-  draw('Wind in the grass',field,grasses,low?12:18,'.113');
-  draw('Island daisies',daisy,daisies,low?14:24,'.13');
-  draw('Hanging gardens',lace,vines,low?49:75,'.061');
-  const frustum=new T.Frustum(),box=new T.Sphere(),m=new T.Matrix4();
+  const leaves=lace(art,state),near=low?18:26;
+  batch.add('Hanging gardens',curtain(true),leaves,vines,near);
+  batch.add('Trailing ivy',curtain(false),leaves,vines,low?57:81,near);
+  batch.add('Curtains of fern',curtain(false),leaves,crowns,low?69:102);
+  const bloom=borders(parent,garden,art,state);
+  const field=garden.finish();
+  const frustum=new T.Frustum(),m=new T.Matrix4();
   return (eye,camera)=>{
     const cull=camera?.isPerspectiveCamera;
-    if(cull){
-      camera.updateMatrixWorld();
-      frustum.setFromProjectionMatrix(m.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-    }
-    orchard.update(eye,camera);
-    blooms(cull?frustum:null,eye);
+    field(eye,camera);batch.update(eye,camera);
+    if(cull)frustum.setFromProjectionMatrix(m.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    bloom(cull?frustum:null,eye);
     if(blossom)blossom(state.clock.value,eye,cull?camera:null,null,193);
-    for(const {poses,mesh,range} of batches){
-      mesh.count=0;
-      for(const v of poses){
-        if(v.p.distanceToSquared(eye)>range*range||cull&&!frustum.intersectsSphere(box.set(v.p,v.r)))continue;
-        mesh.setMatrixAt(mesh.count,v.m);mesh.setColorAt(mesh.count++,v.color);
-      }
-      mesh.visible=mesh.count>0;
-      if(mesh.visible){mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true}
-    }
   };
 }

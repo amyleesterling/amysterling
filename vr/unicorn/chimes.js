@@ -1,6 +1,7 @@
+import {postSounds} from './post-sounds.js?v=post51';
 import {kingdomMusic} from './kingdom-music.js?v=music47';
 import {footsteps,musicBox} from './garden-sound.js?v=music47';
-import {narrator} from './narrator.js?v=cove50';
+import {narrator} from './narrator.js?v=post51';
 import {orchestra} from './tiny-orchestra.js?v=honey43';
 import {coachSounds} from './coach-sounds.js?v=blossom35';
 import {score} from './procession-music.js?v=music47';
@@ -9,7 +10,7 @@ export const noteStep=.14;
 export function chimes() {
  let concert,background=true;
  try{background=localStorage.getItem('vale.music')!=='off'}catch{}
- let clop,box,noise,duet,viola,effects,band;
+ let letters,clop,box,noise,duet,viola,effects,band;
  let ctx,out,water,stream,shoreline,music,voice,enabled=true,aloud=false,interrupted=false,caption='';
  function speak(){
    if(!ctx)return;
@@ -179,13 +180,18 @@ export function chimes() {
      sheet.onended=()=>{sheet.disconnect();f.disconnect();g.disconnect();if(delay>.7)p.disconnect()};
    }
  }
+ function pico(kind,at){
+   if(!enabled||interrupted||!ctx)return;
+   letters??=postSounds(ctx,source,noise);
+   letters(kind,at);
+ }
  function instrument(kind,index,level,transpose=0){
    if(!kind){band?.stop();return}
    if(!enabled||interrupted||!ctx)return;
    concert?.hush();
    band??=orchestra(ctx,out);band.note(kind,index,level,transpose);
  }
- return {unlock,toggleMusic,get musicOn(){return background},sing,chirp,quack,listen,toggle,journey,hoof,bell,page,lullaby,rainbow,ballet,instrument,
+ return {unlock,toggleMusic,get musicOn(){return background},sing,chirp,quack,listen,toggle,journey,hoof,bell,page,lullaby,rainbow,ballet,instrument,pico,
    get enabled(){return enabled},get reading(){return aloud},
    read(){aloud=!aloud;if(aloud&&!enabled)toggle();else unlock();speak();return aloud},
    caption(text){caption=text;speak()},

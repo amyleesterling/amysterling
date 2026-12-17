@@ -51,7 +51,7 @@ export const stops={
  sky:{
    berry:['Shake the branches','Those petals tickle Cloudberry’s nose. Achoo!'],
    petal:['Call the petals','Cherry Blossom loves a pink snowstorm.'],
-   mill:['Spin the petals','A little puff of wind will turn the whole flower.'],
+   mill:['Spin the petals','Pico is ready for takeoff. Shall we send a postcard?'],
    springs:['Lift the water','Can you make the water jump over a cloud?'],
    carousel:['Take a spin','Round and round go the little balloons.'],
    rose:['Open the rose','A rose as big as a house! Let’s peek inside.'],

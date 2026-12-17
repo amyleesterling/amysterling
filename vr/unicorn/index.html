@@ -14,6 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Princess Maribel and the pearl carriage flying to a castle above the clouds">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/webp" href="assets/charms/maribel.webp">
 <link rel="stylesheet" href="vale.css?v=falls48">
 <link rel="modulepreload" href="../cretaceous/assets/three.module.js">
 <script>
@@ -234,8 +235,8 @@
  // The HTTPS release combines the scene modules, while local development
  // works directly from the same source with any ordinary static server.
  const params=new URLSearchParams(location.search);
- const source=()=>import('./meadow.js?v=cove50');
- const bundle='./cloudberry.min.js?v=1b58c3a2f5143e';
+ const source=()=>import('./meadow.js?v=post51');
+ const bundle='./cloudberry.min.js?v=6ac4ee09239982';
  async function start(){
    if(params.has('modules')||location.protocol!=='https:'&&!params.has('packed'))return source();
    try{return await import(bundle)}

@@ -1,5 +1,15 @@
 // Played on demand when the visitor has chosen Read aloud.
 export const playLines={
+ 'pico-picture':'Pico delivers little letters. Choose a picture for your postcard.',
+ 'pico-wax':'Now press a seal into the warm wax.',
+ 'pico-stamp':'Where should Pico take your card? Pick a stamp.',
+ 'pico-stars':'Off he goes! Shower him with stars or hearts, or meet him at the other end.',
+ 'pico-arrived':'Special delivery! You can visit your card or send a new one.',
+ 'pico-gold':'Golden stardust for Pico!',
+ 'pico-pink':'A sky full of pink hearts!',
+ 'pico-recall':'Pico sings a thank you!',
+ 'pico-hum':'A happy hum from Pico!',
+ 'pico-love':'A little love from the sky!',
  'duet-tell':'Choose three steps for the puffins. Tap a brooch or pick a move!',
  'duet-pick':'What shall they do next? You can use the same step twice.',
  'duet-three':'Pick one last step and watch the puffins dance!',

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {Inlay,gold,champagne,pearl,teal} from './ornaments.js?v=opal5';
 import {V,C,PI,TAU,sin,cos,s,bridges,deck} from './ribbon-layout.js?v=silk8';
-import {Fabric} from './ribbon-earth.js?v=charm40';
+import {Fabric} from './ribbon-earth.js?v=post51';
 
 export const silk=[0xff578b,0xff954f,0xffdb66,0x58e29f,0x49cbef,0x768eff,0xce82f4];
 
@@ -16,12 +16,31 @@ function makeSilk(state){
     shader.fragmentShader='varying vec2 cloth;uniform float clock,night,launch;\n'+shader.fragmentShader.replace(
       '#include <opaque_fragment>',`
         float w=abs(fract(cloth.x*7.)-.5)*2.;
-        float seam=smoothstep(.88,.998,w);
+        float seam=smoothstep(.882,.998,w);
+        vec2 thread=vec2(cloth.x*136.77,cloth.y*51.);
+        vec2 broad=fwidth(thread);
+        float warp=sin(6.283*thread.x);
+        float weave=cos(6.283*thread.y+.311*warp);
+        float textureWeight=1.-smoothstep(.16,.793,max(broad.x,broad.y));
+        float angle=cloth.y*5.72;
+        float trim=smoothstep(.726,.869,w)*(1.-smoothstep(.912,.961,w));
+        float stitch=.5+.5*cos(51.721*cloth.y+w*16.);
+        float pearl=1.-smoothstep(.0,.067,abs(w-.789-.044*cos(angle)));
+        float scale=1.-smoothstep(.019,.101,fwidth(cloth.y));
+        float chain=min(1.,.43*pearl+.391*stitch*trim)*scale;
+        // A little gold quatrefoil repeats along the centre silk.
+        vec2 pos=vec2((cloth.x-.5)*3.91,fract(.491*cloth.y+.53)-.5);
+        float radius=length(pos);
+        float petals=cos(4.*atan(pos.y,pos.x+.0001));
+        float ring=abs(radius-(.126+.036*petals));
+        float crest=(1.-smoothstep(.007,.018,min(ring,abs(radius-.047))))*scale;
         float weft=.5+.5*cos(28.*cloth.y+cos(9.*cloth.x));
         float lace=pow(.5+.5*cos(2.93*cloth.y-2.14*clock+cloth.x*5.17),4.);
         float travel=pow(.5+.5*sin(3.31*cloth.y-12.*clock+cloth.x*8.42),9.);
         float velvet=1.-abs(dot(normal,normalize(vViewPosition)));
-        outgoingLight*=.71+.087*weft+.148*lace;
+        outgoingLight*=.721+.064*weft+.103*lace+textureWeight*(.084*warp+.077*weave);
+        outgoingLight=mix(outgoingLight,vec3(.861,.519,.162)*(.72+.51*weft),chain+.53*crest);
+        outgoingLight+=vec3(.311,.241,.176)*crest;
         outgoingLight+=diffuseColor.rgb*(.19+.41*night+.22*velvet+.29*seam);
         outgoingLight+=vec3(.99,.816,.613)*seam*(.131+.278*lace);
         outgoingLight+=vec3(1.,.89,.77)*.61*travel*launch;

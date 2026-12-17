@@ -4,7 +4,11 @@ import {atelier,dock} from './ribbon-balloon.js?v=forest45';
 import {regatta} from './ribbon-rings.js?v=forest45';
 import {soapCloud,shell} from './ribbon-spa.js?v=forest45';
 import * as T from 'three';
-import {ribbon} from './ribbon.js?v=forest45';
+import {skyMaps} from './ribbon-strata.js?v=post51';
+import {skyPost} from './ribbon-post.js?v=post51';
+import {menagerie,distanceSets} from './fur-light.js?v=cove50';
+import {cherryBark} from './sakura.js?v=petals36';
+import {ribbon} from './ribbon.js?v=post51';
 import {islesFloor,islesClear,islesSites,islesFlight,trees,bridges,deck,V} from './ribbon-layout.js?v=silk8';
 const {sin,cos,atan2,PI,min,max}=Math,{smoothstep:s,clamp,lerp}=T.MathUtils;
 const wrap=a=>atan2(sin(a),cos(a));
@@ -155,9 +159,21 @@ const songs={
  mill:[349,1,1.25,1.5,2,2.5],springs:[392,1,1.25,2,1.5,2.5],
  carousel:[523,1,1.25,1.5,1.25,1.125,1],rose:[349,1,1.5,1.88,2],kites:[440,1,1.5,2,2.5,1.5]
 };
+export async function prepareSky(loader,textures){
+ const [fauna,bark,riverArt,batch]=await Promise.all([
+   menagerie(loader,'postbird'),cherryBark(textures).catch(()=>null),skyMaps(textures),
+   new T.FileLoader().setResponseType('arraybuffer').loadAsync('assets/post-distance.bin?v=d6020a65').catch(()=>null)
+ ]);
+ distanceSets(fauna,batch,['postbird']);
+ const {postbird}=fauna;
+ return (parent,options)=>skyways(parent,{...options,bark,postbird,riverArt});
+}
+
 export function skyways(parent,options){
  const wind=ribbon(parent,options),light=road(parent,options.low);
  const games={carousel:atelier(parent,options),kites:regatta(parent,options),springs:soapCloud(parent,options)};
+ const post=options.postbird?skyPost(parent,options):null;
+ if(post)games.mill=post;
  const activities=Object.fromEntries(Object.entries(games).map(([id,m])=>[id,m.gamePlay]));
  const scenes=Object.values(games);
  function tick(t,eye,camera,night){
@@ -171,13 +187,17 @@ export function skyways(parent,options){
    }
  }
  function clear(x,z,r=.38){
-   return islesClear(x,z,r)&&(x-dock.x)**2+(z-dock.z)**2>(r+1.41)**2&&(x-shell.x)**2+(z-shell.z)**2>(r+1.61)**2;
+   return islesClear(x,z,r)&&(!post||post.clear(x,z,r))&&(x-dock.x)**2+(z-dock.z)**2>(r+1.41)**2&&(x-shell.x)**2+(z-shell.z)**2>(r+1.61)**2;
  }
  const views={
    carousel:{aim:[.616,42.312],pitch:-.136,lens:.584,portraitLens:.413},
    kites:{aim:[57.239,-36.896],pitch:-.434,lens:.721,portraitLens:.483},
    springs:{aim:[-48.51,12.432],pitch:-.076,lens:.783,portraitLens:.576}
  };
+ if(post){
+   views.mill={aim:[-49.14,-34.15],pitch:-.08,lens:.728,portraitLens:.538,playZoom:[1.451,1.142]};
+   views.berry={pitch:-.083};views.petal={pitch:-.083};
+ }
  const sites=islesSites.map(q=>views[q.id]?{...q,...views[q.id]}:q);
  function perform(id,t){
    wind.play(id,t);

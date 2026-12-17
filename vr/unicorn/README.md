@@ -132,6 +132,7 @@ A small pink heart on a local map marks a place to play. Tap the gold game butto
 
 | Realm | Look for | Try this |
 | --- | --- | --- |
+| Ribbon Isles | [Sky Post](https://amysterling.org/vr/unicorn/?place=sky&spot=mill) | Choose a picture, a wax seal and a stamp. Follow Pico to the island and watch him present your postcard. |
 | Rainbow Shore | [Starfish Pools](https://amysterling.org/vr/unicorn/?place=shore&spot=pools) | Follow the pearl across three rounds and help Miso earn a crown. Tap Miso to peek or slow down the shuffle. |
 | Rainbow Shore | [Turtle Cove](https://amysterling.org/vr/unicorn/?place=shore&spot=turtles) | Tap the hatchlings in any order. Follow their trails and ask them to draw a heart in the waves. |
 | Cherryblossom Court | [Meet Pomelo](https://amysterling.org/vr/unicorn/?place=court&spot=pagoda) | Feed the red panda three treats and watch him hop to the branches in the order you chose. |
@@ -283,6 +284,8 @@ The royal journey used 60 Meshy credits, 30 each for [Maribel](https://github.co
 Wildrose Falls used 120 Meshy credits for four new 96,000-triangle source sculpts. [Skipper and Brook](https://github.com/amyleesterling/the-animal-game/actions/runs/49928867588) and [the Foxglove family](https://github.com/amyleesterling/the-animal-game/actions/runs/49929110095) each used 60. The two kingfishers have 27 joints apiece. The vixen has 34 and the kits each have 33. Their independent skins share a lower-detail index set for distant views. Run `node rig/check-families.mjs` to check the stance of all eight cub paws through a full visit. The public references are on [the royal model branch](https://github.com/amyleesterling/the-animal-game/tree/9ff51a58edf934cb06075d4e2ff1b4c1e21a0430/references).
 
 [Miso and Kelpie](https://github.com/amyleesterling/the-animal-game/actions/runs/49949433052) used 60 Meshy credits, 30 each. [Starfish Pools](pool-pearls.js) uses Miso’s 30-joint skin and a pearl collar bound to her shoulders. [Turtle Cove](turtle-cove.js) gives the three hatchlings independent 22-joint skeletons. Their front flippers change from alternate crawling strokes to paired swimming strokes. The [tidal materials](assets/seashell/SOURCES.md) include real sand, coral, broken shells, palm bark and shore brick scans. Run `node tools/fauna-distance.mjs --shore` with the packages listed in the script to rebuild the distant index sets.
+
+[Pico](https://github.com/amyleesterling/the-animal-game/actions/runs/49955436142) used 30 Meshy credits. The [26-joint hummingbird](hummingbird.js) carries each card on a ribbon attached to the tip of his bill. The [distant index](tools/fauna-distance.mjs) draws 13,048 triangles on the same skeleton. Run `node rig/check-sky-post.mjs` for all 27 cards and all three return flights, including contact with the thread, clearances at the desk and the [positional sounds](post-sounds.js). Postcards stay in the scene and are never sent outside the game.
 
 Waterfall Castle was built in Three.js. Its [materials](assets/falls/SOURCES.md) and the [Wildrose riverbank materials](assets/wildreal/SOURCES.md) include CC0 surface scans from Poly Haven. The bell, paper rustle and water organ use Web Audio.
 

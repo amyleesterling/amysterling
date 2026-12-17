@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {Inlay,gold,champagne,teal,pearl} from './ornaments.js?v=opal5';
 import {V,C,PI,TAU,sin,cos,abs,max,min,hypot,isles,islandGap,sequence} from './ribbon-layout.js?v=silk8';
-import {Fabric} from './ribbon-earth.js?v=charm40';
-import {silk} from './ribbon-bridges.js?v=charm40';
+import {Fabric} from './ribbon-earth.js?v=post51';
+import {silk} from './ribbon-bridges.js?v=post51';
 
 const pink=0xff9dc8,ivory=0xffeedb,blue=0x418cca,flat=[PI/2,0,0];
 
@@ -52,7 +52,7 @@ function spray(parent,state,low){
   const jets=new T.Points(g,mat);jets.frustumCulled=false;jets.name='Dancing droplets';parent.add(jets);
 }
 
-export function springs(parent,{low,sky,gem},state){
+export function springs(parent,{low,sky,gem,riverArt,yAt},state){
   const q=isles[4],group=new T.Group();
   group.name='Cloud Springs';parent.add(group);
   const body=new Inlay(low),x=-53,z=17;
@@ -74,72 +74,147 @@ export function springs(parent,{low,sky,gem},state){
   body.finish(group,false);
   spray(group,state,low);
   const material=new T.ShaderMaterial({
-    uniforms:{clock:state.clock,burst:state.pulses[4],gem:{value:gem},sky:{value:sky||gem},night:state.night},
-    side:T.DoubleSide,transparent:true,
+    uniforms:{clock:state.clock,burst:state.pulses[4],water:{value:riverArt?.current||gem},sky:{value:sky||gem},night:state.night},
+    side:T.DoubleSide,transparent:true,vertexColors:true,
     vertexShader:`
-      varying vec3 positionInSky;
+      varying vec3 pool;
       varying vec2 st;
+      varying float deep;
+      uniform float clock;
       void main(){
-        positionInSky=position;st=uv;
-        gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
+        st=uv;
+        pool=position;
+        deep=color.r;
+        float fall=smoothstep(.643,.98,st.y);
+        float wave=.006*sin(3.*position.x+3.11*clock)+.007*sin(4.71*position.z-clock*2.81);
+        pool.y+=wave*(1.-fall);
+        pool.z+=fall*.127*sin(st.x*13.21+st.y*24.31-2.78*clock);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(pool,1.);
       }`,
     fragmentShader:`
-      varying vec3 positionInSky;
+      varying vec3 pool;
       varying vec2 st;
-      uniform sampler2D gem,sky;
+      varying float deep;
+      uniform sampler2D water,sky;
       uniform float clock,night,burst;
       void main(){
-        vec2 p=positionInSky.xz;
+        vec2 p=pool.xz;
         float d=length(p-vec2(-53.,17.));
-        float wave=cos(11.*d-5.43*clock)+sin(8.9*p.x+clock*.83)*cos(16.2*p.y-clock*1.19);
-        vec2 warp=vec2(wave,.71*cos(7.*d-5.42*clock))*.037;
+        float drift=smoothstep(.202,.617,st.y);
+        vec2 motion=vec2(.013,-.023-.051*drift)*clock;
+        vec3 current=texture2D(water,p*.217+motion).rgb;
+        vec3 curls=texture2D(water,p.yx*.51-vec2(.012+.163*drift,.071)*clock+.064*current.xy).rgb;
+        float phase=11.*d-4.113*clock;
+        float wave=sin(phase)*(1.-drift);
+        vec2 warp=.235*(current.rg-.5)+.073*(curls.gr-.5)+.022*wave;
         vec3 n=normalize(vec3(warp.x,1.,warp.y));
-        vec3 ray=reflect(normalize(positionInSky-cameraPosition),n);
-        vec3 water=texture2D(gem,fract(warp+.194*p-.014*clock)).rgb;
-        vec3 shine=texture2D(sky,vec2(.5,.41)+.371*ray.xy).rgb;
-        vec3 color=.37*shine+.48*water+vec3(.018,.38,.442);
-        color+=.12*pow(max(0.,wave*.5),3.);
+        vec3 look=normalize(pool-cameraPosition);
+        vec3 ray=reflect(look,n);
+        vec2 mapUV=vec2(.5,.421)+ray.xy*.371;
+        vec3 skyWater=texture2D(sky,mapUV).rgb;
+        float fresnel=.133+.646*pow(clamp(1.-abs(dot(-look,n)),0.,1.),3.);
+        vec3 pond=mix(vec3(.153,.726,.583),vec3(.017,.271,.451),deep);
+        float rays=pow(curls.b,3.)*.391;
+        float froth=current.b*.671+.327*curls.b;
+        float shore=1.-smoothstep(.01,.47,deep-froth*.13);
+        vec3 color=mix(pond,skyWater,fresnel);
+        color+=rays*vec3(.48,.83,.879)+vec3(.34,.394,.29)*shore*froth;
+        float glint=pow(max(0.,dot(ray,normalize(vec3(.391,.811,.421)))),83.);
         float spark=pow(.5+.5*cos(14.71*d-7.12*clock),4.);
-        color+=vec3(.59,.47,.28)*burst*spark;
-        float ribbon=st.x*371.+2.31*sin(st.x*38.+2.17*clock)+st.y*6.;
-        float flow=.73+.27*sin(82.*st.y-19.*clock+6.*cos(ribbon));
-        float fall=smoothstep(.46,.81,st.y);
-        vec3 curtain=mix(vec3(.179,.81,.94),vec3(1.),flow*(.5+.5*cos(ribbon)));
-        float fade=1.-smoothstep(.85,.997,st.y);
-        float side=mix(1.,smoothstep(.0,.081,min(st.x,1.-st.x)),fall);
-        color=mix(color,curtain,fall)*mix(vec3(1.),vec3(.36,.55,.95),night);
-        gl_FragColor=vec4(color,(.88-fall*.26)*fade*side);
+        color+=vec3(.59,.47,.28)*(burst*spark+glint);
+        float fall=smoothstep(.574,.721,st.y);
+        float edge=min(st.x,1.-st.x);
+        vec2 silk=vec2(st.x*1.127,st.y*2.371-clock*.42);
+        vec3 a=texture2D(water,silk).rgb;
+        vec3 b=texture2D(water,silk*vec2(3.317,1.217)+.071*a.xy).rgb;
+        float stripe=.53*a.g+.47*b.b;
+        float bias=.68*sin(st.x*28.173+1.91*a.r)+.415*sin(53.1*st.x+2.17*b.r);
+        bias+=.339*sin(169.13*st.x+19.17*st.y+2.33*a.g)+.24*sin(238.09*st.x+3.72*b.g);
+        float veil=smoothstep(.142,.843,stripe+.291*bias+.13*a.b);
+        vec3 curtain=mix(vec3(.057,.274,.444),vec3(.711,.88,.997),.19+.87*veil);
+        float lip=1.-smoothstep(.004,.073,abs(st.y-.648));
+        curtain+=vec3(.239,.341,.37)*lip*froth;
+        color=mix(color,curtain,fall)*mix(vec3(1.),vec3(.29,.52,.918),night);
+        float tail=1.-smoothstep(.81,.989,st.y+.041*stripe);
+        float side=mix(1.,smoothstep(.017,.104,edge+.037*bias),fall);
+        float alpha=mix(.953,.449+.493*veil,fall)*tail*side;
+        gl_FragColor=vec4(color,alpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
   });
-  gem.colorSpace=T.SRGBColorSpace;
-  const surface=new Fabric(),white=C(0xffffff);
-  const level=4.531;
-  surface.patch(52,10,(u,v)=>{
-    const a=u*TAU;
-    return [V(x+6.71*v*cos(a),level,z+5.59*v*sin(a)),white,u,v*.192];
-  },true);
-  // Find the true scalloped edge for every stream lane. Continue the
-  // arc out over the lip before letting the water fall into vapour.
-  const river=new Fabric();
-  function point(u,z){return x+1.05*sin((z-13)*.36)+4.81*(u-.5)}
-  river.patch(34,37,(u,v)=>{
+  material.forceSinglePass=true;
+  const surface=new Fabric(),level=4.531;
+  function outlet(u,z){return x+1.05*sin((z-13)*.36)+5.36*(u-.5)}
+  const n=low?34:54;
+  const bank=Array.from({length:n+1},(_,j)=>{
     let lo=24,hi=39;
-    for(let i=0;i<13;i++){
+    for(let i=0;i<14;i++){
       const mid=(lo+hi)*.5;
-      if(islandGap(q,point(u,mid),mid)<0)hi=mid;
+      if(islandGap(q,outlet(j/n,mid),mid)<0)hi=mid;
       else lo=mid;
     }
-    const t=max(0,(v-.54)/.46),y=level+.017-.14*t-30.6*t*t;
-    const z=20.4+(lo-20.4)*min(v/.54,1);
-    const px=point(u,z)+.31*sin(PI*t)*sin(u*17.1);
-    return [V(px,y,z+6.73*t),white,u,v];
+    return lo;
+  });
+  // One uninterrupted strip from the basin to the last fall of spray.
+  // The same edge solution sets both the lip and the falling water.
+  surface.patch(n,low?65:90,(u,v)=>{
+    const f=max(0,(v-.646)/.354),lim=bank[Math.round(n*u)];
+    const z=v<.4?10.87+12.41*v/.4:23.28+(lim-23.28)*min((v-.4)/.246,1);
+    let px=outlet(u,z);
+    if(v<.4){
+      const d=Math.sqrt(max(0,1-((z-17)/6.244)**2))*7.296;
+      const left=min(px-5.36*u,x-d),right=max(px+5.36*(1-u),x+d);
+      px=left+(right-left)*u;
+    }
+    const y=level-.093*f-27.81*f*f;
+    const side=.17*sin(PI*f)*sin(23*u)+.126*sin(u*51)*f;
+    const at=V(px+side,y,z+5.61*f+.167*sin(u*27+4*f)*sin(PI*f));
+    const floor=yAt(px,z,q);
+    const depth=f?1:max(0,min(1,(level-floor)/.347));
+    return [at,C(0xffffff).multiplyScalar(depth),u,v];
   });
   const pool=surface.finish(group,material,'Fountain pool');
-  const drop=river.finish(group,material,'Falls among the clouds');
-  pool.renderOrder=1;drop.renderOrder=2;
-  return ()=>{};
+  pool.renderOrder=1;
+  const points=[],seed=[],random=sequence(17672);
+  for(let i=0;i<(low?211:479);i++){
+    const u=random(.017,.983),z=bank[Math.round(n*u)];
+    points.push(outlet(u,z),level,z);
+    seed.push(random(0,1),random(.441,1.48),random(-1,1),random(.9,1.1));
+  }
+  const drift=new T.BufferGeometry();
+  drift.setAttribute('position',new T.Float32BufferAttribute(points,3));
+  drift.setAttribute('seed',new T.Float32BufferAttribute(seed,4));
+  drift.boundingSphere=new T.Sphere(V(x,-5.31,33.19),16.77);
+  const mica=new T.Points(drift,new T.ShaderMaterial({
+    transparent:true,depthWrite:false,uniforms:{clock:state.clock,night:state.night},
+    vertexShader:`
+      attribute vec4 seed;
+      uniform float clock;
+      varying float sparkle;
+      void main(){
+        float u=fract(seed.x+clock*(.411+.037*seed.z));
+        float k=u*seed.w;
+        vec3 p=position+vec3(.4*seed.z*k,-27.81*k*k,5.61*k+1.17*seed.y*u);
+        p.x+=seed.z*k*k*.7;
+        vec4 v=modelViewMatrix*vec4(p,1.);
+        gl_Position=projectionMatrix*v;
+        gl_PointSize=clamp(67.*seed.y/max(1.,-v.z),1.,15.);
+        sparkle=(1.-smoothstep(.36,.9,k))*(.51+.46*seed.z*seed.z);
+      }`,
+    fragmentShader:`
+      uniform float night;varying float sparkle;
+      void main(){
+        float d=length(gl_PointCoord*2.-1.);
+        vec3 hue=mix(vec3(.674,.95,.995),vec3(.237,.613,1.),night);
+        gl_FragColor=vec4(hue,sparkle*(1.-smoothstep(.1,.99,d)));
+        #include <colorspace_fragment>
+      }`
+  }));
+  mica.name='Spray in the wind';group.add(mica);
+
+  return (t,eye)=>{group.visible=hypot(eye.x-x,eye.z-z)<(low?87:141)};
+
 }
 
 // An eddy of blossom and gold follows each local performance, with a

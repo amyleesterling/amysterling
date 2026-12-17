@@ -7,13 +7,7 @@ export async function prepareRegion(place,loader,textures){
   case 'frost':return (await import('./frost.js?v=cove50')).prepareFrost(loader,textures);
   case 'grove':return (await import('./wildrose.js?v=cove50')).prepareFalls(loader,textures);
   case 'hollow':return (await import('./hollow.js?v=pomelo49')).prepareHollow(loader,textures);
-  case 'sky':{
-    const [scene,bark]=await Promise.all([
-      import('./skyways.js?v=forest45'),
-      import('./sakura.js?v=petals36').then(m=>m.cherryBark(textures)).catch(()=>null)
-    ]);
-    return (world,ctx)=>scene.skyways(world,{...ctx,bark});
-  }
+  case 'sky':return (await import('./skyways.js?v=post51')).prepareSky(loader,textures);
   case 'grotto':return (await import('./constellations.js?v=forest45')).constellations;
   case 'lagoon':return (await import('./lagoon.js?v=forest45')).lagoon;
   case 'shore':{

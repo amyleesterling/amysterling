@@ -1,7 +1,7 @@
 // Maribel knows the whole path to the garden. Lay each diagonal pair of
 // hoofprints under the middle of its stance, including during a pivot.
 // For free motion and the uneven garden paths gait.js uses live tracking.
-import {sections,guideAt,greetingLength} from './processional.js?v=cove50';
+import {sections,guideAt,greetingLength} from './processional.js?v=post51';
 
 const {atan2,sin,cos,hypot,max,min,abs,ceil,floor}=Math;
 const wrap=x=>atan2(sin(x),cos(x));

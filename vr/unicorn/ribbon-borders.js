@@ -1,59 +1,38 @@
-// Beds are planted around the trees and the bridge landings. Open lanes
-// through the middle are kept clear for the unicorns and their riders.
-import {V,C,sin,cos,PI,TAU,isles,radius,footpath,lawn,pasture,islandAt,sequence,trees,hypot} from './ribbon-layout.js?v=silk8';
-import {Bed,softPetals} from './hollow-botany.js?v=forest45';
+// Plant compact, scented drifts on alternate sides of the path.
+// Keep the spring, carousel and flying lanes open to the rider.
+import {V,C,sin,cos,PI,TAU,isles,radius,footpath,pasture,islandAt,sequence,trees,hypot} from './ribbon-layout.js?v=silk8';
 import {garlands,flowerVisibility} from './rosettes.js?v=tart41';
+import {fern,briar,rushes,bells} from './wildreal-botany.js';
+import {scrub} from './botanic-groundcover.js';
 
-const grape=C(0x145651),fern=C(0x60ae39),tips=C(0xe4f783);
-const amber=C(0xf78414),pollen=C(0xffde72),milk=C(0xfff8eb);
-const cheeks=[0xff8eac,0xffc3c8,0xffc577,0xd6acff,0xfffbdd];
-function greenery(simple){
- const g=new Bed();
- for(let i=0;i<(simple?8:13);i++){
-   const a=i*2.4,r=.461+.25*cos(a*1.8),dy=.51+.37*sin(i*3.17+.8);
-   g.leaf(V(.091*sin(a),-.12,.091*cos(a)),a,r,dy,.123,grape,i%3?fern:tips,.471,simple?2:4);
- }
- return g.geometry();
-}
-// Cup-shaped windflowers with a little curl at the lip. The three stems
-// in a tuft sway together. The veins travel with the bending surface.
-function buttercups(simple){
- const shape=new Bed();
- for(let i=0;i<3;i++){
-   const height=1.103-.163*i,a=i*2.4+.28,d=.27+.103*i;
-   const stem=t=>V(d*t*t*sin(a),height*t-.053,d*t*t*cos(a));
-   shape.tube(stem,.019,grape,fern,4,simple?3:6,1);
-   const tip=stem(1);
-   const up=V(.52*sin(a),1,.52*cos(a)).normalize();
-   const x=V(cos(a),0,-sin(a)),z=x.clone().cross(up);
-   for(let j=0;j<5;j++){
-     const phase=j*TAU/5;
-     shape.sheet(simple?2:4,simple?2:4,(u,v)=>{
-       const b=phase+(u-.5)*1.73,edge=sin(PI*u);
-       const w=(.027+.143*v)*(.38+.62*edge)+.048*sin(v*PI);
-       const h=.135*v+.074*(1-edge)*v-.051*v**4+.024*sin(b*2)*v;
-       const p=tip.clone().addScaledVector(x,w*sin(b)).addScaledVector(z,w*cos(b)).addScaledVector(up,h);
-       return [p,amber.clone().lerp(milk,Math.min(1,.25+v*1.067)*(.81+.19*edge)),1];
-     });
-   }
-   shape.ellipse(tip.clone().addScaledVector(up,.072),V(.063,.057,.061),pollen,simple?5:8,simple?3:5,1);
- }
- return shape.geometry();
-}
-
-export function borders(parent,plants,low,clock){
- const r=sequence(4113),leaves=[],buds=[];
+const cheeks=[0xffcfdc,0xffdede,0xffd792,0xdbc7ff,0xfffbdd];
+export function borders(parent,garden,art,state){
+ const {low}=art,r=sequence(4113);
+ const leaves=garden.bed('Maidenhair fern',[[fern(1),low?5.6:9.2],[fern(0),low?19:27]],1);
+ const shrub=garden.bed('Whortleberries',[[scrub(),low?33:51]],2);
+ const rose=garden.bed('Alpine roses',[[briar(1),low?5.9:8.83],[briar(0),low?17:26]]);
+ const lily=garden.bed('Bell spires',[[bells(1),low?6.1:9],[bells(0),low?16:24]]);
+ const rush=garden.bed('Floating reeds',[[rushes(0),low?16:24]]);
  function sow(x,z,w,index,count){
    for(let j=0;j<count;j++){
      const t=j*2.397,rho=w*Math.sqrt((j+.19)/count);
      const a=x+rho*cos(t),b=z+rho*sin(t),q=islandAt(a,b,.37);
-     if(!q||pasture(q,a,b)<.04||footpath(q,a,b)<1.68)continue;
-     const y=lawn(q,a,b),dist=hypot(a-q.x,b-q.z);
-     if(q.i===4&&(y<4.56||hypot(a+47.68,b-12.44)<1.75))continue;
-     if(q.i===5&&dist<5.8||q.i===6&&dist<6.42||q.i===3&&dist<3.84)continue;
-     const h=r(.37,.729)*(1.13-.28*rho/w)*(q.i===0?.67:1);
-     leaves.push([a,y-.046,b,h*1.176,r(0,TAU),j%2?0xfff3bd:0xcbfff7]);
-     if(j%3!==0)buds.push([a,y-.017,b,h,r(0,TAU),cheeks[(index+(j%4===1?1:0))%5]]);
+     if(!q||art.crossing(q,a,b,.449)||pasture(q,a,b)<.04||footpath(q,a,b)<1.68)continue;
+     const y=art.yAt(a,b,q),dist=hypot(a-q.x,b-q.z);
+     if(q.i===4&&(y<4.571||hypot(a+47.68,b-12.44)<1.97))continue;
+     if(q.i===5&&(dist<5.8||hypot(a-.616,b-42.312)<2.414)||q.i===6&&dist<6.42)continue;
+     if(q.i===3&&(dist<4.49||hypot(a+42.18,b+30.02)<2.093)||q.i===0&&dist<5.79)continue;
+     const h=r(.369,.857)*(1.151-.374*rho/w)*(q.i===0?.617:q.i<3?.84:1);
+     const tint=cheeks[(index+(j%4===1?1:0))%5];
+     const angle=r(0,TAU);
+     if(j%4===0){
+       shrub(a,y,b,h*1.36,angle,j%3?0xffe397:0xb0d8bd);
+       art.press(a,b,h,.314);
+     }else{
+       leaves(a,y,b,h,angle,j%3?0xffecca:0xb7ffd8);
+       if(j%7===2)lily(a,y,b,h*1.47,angle,tint);
+       else if(j%3||j%4===1)rose(a,y,b,h*1.236,angle,tint);
+     }
    }
  }
  for(const [i,[x,z,h]] of trees.entries())sow(x,z,h*.416,i%5,low?19:29);
@@ -66,15 +45,16 @@ export function borders(parent,plants,low,clock){
    }
  }
  // Flank the bath and the turntable without hiding the tap targets.
- for(const [x,z] of [[-50.8,12.8],[-45.25,12.24],[-48.7,16.4],[-3.9,41.3],[4.5,41.6],[47,11],[43,16],[56,10]]){
+ for(const [x,z] of [[5.23,-8.88],[2.17,-10.91],[-3.69,-10.273],[6.37,-6.871],
+   [-7.935,-21.737],[-5.98,-15.36],[6.81,-27.31],[13.041,-26.72],
+   [-39.94,-31.617],[-40.697,-27.41],[-50.8,12.8],[-45.25,12.24],[-48.7,16.4],[-3.9,41.3],[4.5,41.6],[47,11],[43,16],[56,10]]){
    sow(x,z,1.49,0,low?10:16);
  }
- const material=softPetals(clock),near=low?6.75:10.78;
- plants.add('Springs ferns',greenery(low),material,leaves,near);
- plants.add('Thickets',greenery(true),material,leaves,low?19:28,near);
- plants.add('Silk windflowers',buttercups(low),material,buds,near);
- plants.add('Cloud buttercups',buttercups(true),material,buds,low?23:34,near);
-
+ for(let j=0;j<112;j++){
+   const a=j*2.399,d=r(.916,1.27);
+   const x=-53+5.66*d*cos(a),z=17+4.87*d*sin(a),y=art.yAt(x,z);
+   if(y>=4.391&&y<=4.619&&hypot(x+47.68,z-12.44)>1.941)rush(x,y,z,r(.351,.719),a);
+ }
  const roses=garlands(parent,low,28274);
  const h=isles[6].y;
  for(let i=0;i<10;i++){
