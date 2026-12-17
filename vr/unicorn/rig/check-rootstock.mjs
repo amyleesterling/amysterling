@@ -12,9 +12,38 @@ globalThis.document={createElement:()=>({getContext:()=>canvas})};
 const T=await import('three');
 const {meadowDells,orchardArt}=await import('../meadow-dells.js');
 const {prairie}=await import('../cloudberry-plan.js');
+const {blossomTrees}=await import('../sakura.js');
+const {plantings}=await import('../estate-plan.js');
+const {walkingSurface}=await import('../garden-steps.js');
 const p=new T.Vector3(),m=new T.Matrix4(),q=new T.Vector3();
 const herbs=['Lady fern','Fruit hedges','Wood sorrel','Foxgloves','Dog roses','Cloudberry wildflowers','Pasture tips','Oat grass','Oxeye daisies','Blue flags','Waterside reeds'];
 for(const low of [true,false]){
+  // Sweep the actual Royal Garden rings. The branch batch and the ground-
+  // fitted stem are separate draws at the two closer levels only.
+  const cherries=plantings.filter(p=>p[5]==='cherry');
+  const grove=new T.Group(),bark=new T.Texture();
+  const update=blossomTrees(grove,bark,cherries,low,true,walkingSurface(low));
+  const tested=new Set();
+  for(const [x,,z,h] of cherries){
+    for(const ratio of [1,4,9,4]){
+      update(2,new T.Vector3(x+h*ratio,1.5,z),null,null,180);
+      const trunk=grove.children.find(o=>o.name==='Living root flare'&&
+        Math.abs(o.matrix.elements[12]-x)<1e-6&&Math.abs(o.matrix.elements[14]-z)<1e-6);
+      assert.equal(trunk.visible,ratio<9);
+      if(!trunk.visible)continue;
+      const {index,attributes,drawRange}=trunk.geometry;
+      assert.equal(trunk.frustumCulled,false);
+      assert.equal(drawRange.start===0,ratio===1);
+      if(tested.has(index.array)&&ratio!==1)continue;
+      assert.equal(drawRange.count%3,0);
+      let max=0;
+      for(let i=0;i<drawRange.count;i++)max=Math.max(max,index.getX(drawRange.start+i));
+      assert.equal(max,attributes.position.count-1,'cherry crown ring');
+      if(ratio===4)tested.add(index.array);
+    }
+  }
+  assert.equal(tested.size,2,'test both cherry varieties');
+  console.log(low?'Mobile':'Desktop',cherries.length,'garden cherries, close, middle, far and back');
   const root=new T.Group();
   const art={low,sky:new T.Texture(),grass:new T.Texture(),...await orchardArt({loadAsync:async()=>new T.Texture()})};
   const tick=meadowDells(root,prairie,art);
@@ -39,6 +68,13 @@ for(const low of [true,false]){
     const {sides,detail}=tree.userData,g=tree.geometry,pos=g.attributes.position;
     assert.equal(g.drawRange.start,0);
     assert(detail<g.index.count);
+    // Check the actual index buffer, including the middle-distance draw.
+    // WebGL may skip a complete mesh for just one invalid element.
+    for(const [start,end] of [[0,detail],[detail,g.index.count]]){
+      let last=0;
+      for(let i=start;i<end;i++)last=Math.max(last,g.index.getX(i));
+      assert.equal(last,pos.count-1,'trunk must end on its final ring');
+    }
     const span=sides+1;
     let radius=0;
     for(let i=0;i<pos.count;i++){
