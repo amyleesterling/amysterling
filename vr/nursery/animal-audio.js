@@ -1,5 +1,5 @@
 import {duration,familyDuration} from './chorus.js?v=take1';
-import {voiceRole} from './safari-cues.js?v=take1';
+import {voiceRole} from './safari-cues.js?v=quiet1';
 
 const casts={rex:Object.keys(familyDuration),triceratops:['frill','coo'],finale:Object.keys(duration)};
 

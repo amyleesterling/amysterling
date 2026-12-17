@@ -2,7 +2,7 @@ import {scorePlayer} from '../score-player.js?v=range1';
 import {soundGarden} from './garden-sounds.js?v=herb1';
 import {submerged} from './sub-audio.js?v=dive1';
 import {animalAudio} from './animal-audio.js?v=take1';
-import {safariStage} from './safari-stage.js?v=dive1';
+import {safariStage} from './safari-stage.js?v=quiet1';
 import {impacts} from './impacts.js?v=crest1';
 import {canopyCalls} from './canopy.js';
 import {additions} from './floodplain.js?v=crest1';
@@ -11,7 +11,7 @@ import * as T from 'three';
 
 // The instrumental pieces stream from the zoo, one at a time.
 // Keep the natural soundscape active when a visitor turns just music off.
-const themes=[
+const auditions=[
   {url:'assets/music/dino-5.mp3',gain:.352,title:'Baby Dino VR Theme Song v5'},
   {url:'assets/music/valley-of-the-young.mp3',gain:.322,title:'Valley of the Young'},
   {url:'assets/music/welcome.mp3',gain:.357,title:'Welcome to the Baby Dino Zoo'},
@@ -22,19 +22,22 @@ const themes=[
 const underwater=[
   {url:'assets/music/deep-currents.mp3',gain:.357,title:'Deep Currents'}
 ];
-export function soundscape({familyOnly=false,onTrack}={}){
+export function soundscape({familyOnly=false,onTrack,audition=false}={}){
  // Optional soundcheck selections belong to this visit only.
- const scores={park:themes.slice(),submarine:underwater.slice()};
+ const scores={park:auditions.slice(0,audition?undefined:1),submarine:underwater.slice()};
  let diveStart=null;
- let music,musical=true,lastCall=-10;
+ let music,musical=false,lastCall=-10;
+ let listeningStop=false,settleMusic=0;
  let under=false,diving=false,bookmark=null,musicLevel=.64,mix=1,session=null;
  const listening=()=>enabled&&visible&&(session?session.visibilityState==='visible':!document.hidden);
- try{musical=localStorage.getItem('zoo.music')!=='off'}catch{}
+ // Music is an explicit choice on each visit. A previous mix cannot enable it.
  let prev=null,song,foley,animals,safari;
- const buses={},levels={habitat:1,vehicle:1,animals:1};
+ const buses={},levels={habitat:1,vehicle:0,animals:1};
+ // Vehicle effects are opt-in. Ignore the old engine mix on a returning visit.
+ const gainKey=key=>'zoo.gain.'+(key==='vehicle'?'vehicle.v2':key);
  if(!familyOnly)for(const key of Object.keys(levels)){
    try{
-     const v=localStorage.getItem('zoo.gain.'+key);
+     const v=localStorage.getItem(gainKey(key));
      if(v!==null&&v!==''&&+v>=0&&+v<=1)levels[key]=+v;
    }catch{}
  }
@@ -42,7 +45,7 @@ export function soundscape({familyOnly=false,onTrack}={}){
    if(!Object.hasOwn(levels,key)||!Number.isFinite(value))return;
    levels[key]=T.MathUtils.clamp(value,0,1);
    buses[key]?.gain.setTargetAtTime(levels[key],ctx.currentTime,.025);
-   try{localStorage.setItem('zoo.gain.'+key,String(levels[key]))}catch{}
+   try{localStorage.setItem(gainKey(key),String(levels[key]))}catch{}
  }
  let ctx,master,land,forest,coast,sub,atSea=false,river,visible=true,enabled=false;
  const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
@@ -127,8 +130,8 @@ export function soundscape({familyOnly=false,onTrack}={}){
    const active=listening();
    master.gain.setTargetAtTime(active?.68:0,ctx.currentTime,.07);
    if(!active){safari?.hush();animals?.(null,null)}
-   const audible=active&&musical&&musicLevel>0;
-   music?.mix(mix*musicLevel);
+   const audible=active&&musical&&musicLevel>0&&!listeningStop;
+   music?.mix(listeningStop?0:mix*musicLevel);
    if(audible)tune();
    music?.allow(audible);
    if(audible)music?.play();
@@ -160,7 +163,6 @@ export function soundscape({familyOnly=false,onTrack}={}){
    get musicEnabled(){return musical},
    toggleMusic(){
      musical=!musical;
-     try{localStorage.setItem('zoo.music',musical?'on':'off')}catch{}
      sync();return musical;
    },
    toggle(){
@@ -172,6 +174,18 @@ export function soundscape({familyOnly=false,onTrack}={}){
    },
    tick(cam,index,bank,beach=false,cycle=null,voices=null,drive=0,outing='',rotor=0,water=null,mode='',inside=false){
      under=outing==='submarine';
+     // Leave the entire Velociraptor visit to Pip, Fern and their surroundings.
+     // Fade before pausing the single media element. A quick departure cancels
+     // the pause and never writes to the visitor's Music switch or volume.
+     const quiet=index===4&&!outing;
+     if(listeningStop!==quiet){
+       listeningStop=quiet;
+       clearTimeout(settleMusic);
+       if(quiet&&music){
+         music.mix(0);
+         settleMusic=setTimeout(()=>{if(listeningStop)music.allow(false)},480);
+       }else sync();
+     }
      if(!ctx)return;
      if(!listening()){
        // Finish an underwater fade even when the visitor surfaces on mute.
@@ -206,7 +220,7 @@ export function soundscape({familyOnly=false,onTrack}={}){
        if(voices.some(v=>v.pos&&!v.sound&&position.distanceToSquared(v.pos)<20**2))safari.close(.13);
      }
      mix=levels.animals&&(ctx.currentTime-lastCall<1.1||safari.greeting)?.48:under?.72:outing==='garden'?.57:1;
-     music?.mix(mix*musicLevel);
+     if(!listeningStop)music?.mix(mix*musicLevel);
      if(under&&!sub)sub=submerged(ctx,buses,land,safari.bank);
      sub?.(under,position.y,paused);
      animals(outing==='finale'?outing:outing?null:index===3?'rex':index===2?'triceratops':null,voices,position);

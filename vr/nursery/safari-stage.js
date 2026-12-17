@@ -1,6 +1,6 @@
 import {Vector3} from 'three';
-import {voiceRole,marine} from './safari-cues.js?v=dive1';
-import {safariBank} from './safari-bank.js?v=dive1';
+import {voiceRole,marine} from './safari-cues.js?v=quiet1';
+import {safariBank} from './safari-bank.js?v=quiet1';
 import {library} from './safari-library.js?v=take1';
 
 // [gain, reference distance in metres]. Keep the dynamics in the WAVs,
@@ -106,7 +106,7 @@ export function safariStage(ctx,{animals,habitat,vehicle,forest,river}){
      if(level<=0||!bank.has(role))return;
      const buffer=bank.take(role),amp=ctx.createGain(),src=ctx.createBufferSource();
      src.buffer=buffer;src.loop=true;
-     // All seven loops are whole, seamless files. decodeAudioData can
+     // The loops are whole, seamless files. decodeAudioData can
      // resample the buffer, so use its own exclusive end.
      src.loopStart=0;src.loopEnd=buffer.duration;
      amp.gain.value=0;
@@ -166,9 +166,7 @@ export function safariStage(ctx,{animals,habitat,vehicle,forest,river}){
      layer('Insects',forest,library.Insects.gain);
      layer('Stream',river,library.Stream.gain);
    }
-   const jeep=mode==='drive'||!trip&&(mode==='jeep'||mode==='trail')||drive>0;
-   layer('Jeep-idle',engine,jeep&&(!paused||drive>0)?1:0,1+.065*drive);
-   layer('Jeep-dirt',engine,drive,.94+.11*drive);
+   // The electric safari Jeep stays silent, including on gravel and at idle.
    flight(rotor,inside,paused&&mode==='flight');
    const next=ctx.currentTime<closeUntil?.282:.398; // −11 dB during greetings, −8 dB otherwise
    if(next!==duck){duck=next;engine.gain.setTargetAtTime(next,ctx.currentTime,.116)}

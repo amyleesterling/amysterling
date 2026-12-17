@@ -35,7 +35,6 @@ export const marine={
 export function nearby(index,trip,mode){
  if(trip==='submarine')return Object.keys(marine);
  const animals=trip==='finale'?meadow:trip?[]:families[index]||[];
- const vehicle=mode==='flight'?['Heli-lift','Heli-rotor','Cabin-air']:
-   mode==='drive'||trip==='finale'||!trip&&['jeep','trail'].includes(mode)?['Jeep-idle','Jeep-dirt']:[];
+ const vehicle=mode==='flight'?['Heli-lift','Heli-rotor','Cabin-air']:[];
  return [...vehicle.slice(0,1),...animals,...vehicle.slice(1),'Breeze','Stream','Insects'];
 }

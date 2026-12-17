@@ -1,10 +1,10 @@
 // Run with Playwright and a static server at ZOO_URL. Monitor the actual
 // media source in the Jeep, advance recordings close to their natural ends,
-// and verify that the next track starts and the playlist cycles back to v5.
+// and check that only the chosen theme can play during a regular visit.
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const url=process.env.ZOO_URL||'http://localhost:8000/vr/nursery/';
-const sequence=['dino-5','valley-of-the-young','welcome','dino-2','welcome-again','dino-1','dino-5'];
+const sequence=['dino-5','dino-5'];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']});
  try{
@@ -44,6 +44,10 @@ const sequence=['dino-5','valley-of-the-young','welcome','dino-2','welcome-again
    assert.equal(await p.locator('#open-soundcheck').count(),0);
    assert.equal(files.size,0);
    await click('sound');
+   await p.waitForTimeout(400);
+   assert.equal(files.size,0,'Animals and habitat must never start the music');
+   await click('explore');await click('music');
+   await p.locator('#expedition form button').click();
    const playing=async file=>{
      await p.waitForFunction(name=>{
        const a=window.clips?.[0];

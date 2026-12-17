@@ -1,8 +1,8 @@
 // On the zoo origin: await import('./check_safari.js')
 // Decode through the same cache and exercise real loop sources across two joins.
 import {library as land} from './safari-library.js?v=take1';
-import {nearby,marine} from './safari-cues.js?v=dive1';
-import {safariStage} from './safari-stage.js?v=dive1';
+import {nearby,marine} from './safari-cues.js?v=quiet1';
+import {safariStage} from './safari-stage.js?v=quiet1';
 import {submerged} from './sub-audio.js?v=dive1';
 const library={...land,...marine};
 
@@ -17,7 +17,9 @@ async function idle(bank){
 
 const stops=[[2,'','jeep'],[3,'','trail'],[7,'','jeep'],[8,'','side'],[11,'','baby'],
  [17,'','jeep'],[5,'finale','drive'],[5,'finale','flight'],[5,'submarine','']];
-const loops=Object.keys(library).filter(k=>library[k].loop);
+const active=role=>!role.startsWith('Jeep-');
+const loops=Object.keys(library).filter(k=>library[k].loop&&active(k));
+for(const args of stops)check(nearby(...args).every(active),'Jeep audio was queued');
 for(const rate of [44100,48000]){
  const ctx=new OfflineAudioContext(loops.length,50*rate,rate);
  const merge=ctx.createChannelMerger(loops.length);
@@ -65,14 +67,21 @@ for(const rate of [44100,48000]){
      checked.add(name);
    }
  }
- check(total===96&&checked.size===42,'Missing cues');
+ check(total===94&&checked.size===40,'Missing cues');
+ for(const mode of ['jeep','trail','drive'])stage.tick(2,mode==='drive'?'finale':'',1,0,mode,false,false);
+ // An evicted animal take may reload here. Only forbid the two car loops.
+ await idle(bank);
+ check(!bank.has('Jeep-idle')&&!bank.has('Jeep-dirt')&&sources.every(s=>active(inputs.get(s.buffer))),'Jeep audio loaded or played');
  stage.tick(5,'finale',0,1,'flight',true,false);
  stage.tick(5,'finale',.75,0,'drive',false,false);
  stage.tick(5,'submarine',0,0,'',true,false);
+ // The stereo sea loop can leave the cache after the land visits above.
+ await idle(bank);
+ inputs.set(bank.take('Submerged'),'Submerged');
  submerged(ctx,{habitat:sink,vehicle:sink},ctx.createGain(),bank)(true,-3,false);
- check(seen.size===8,'Missing loop '+[...seen]);
+ check(seen.size===6,'Missing loop '+[...seen]);
  // Freeze RPM for a sample-for-sample comparison across both wraps.
- // A real landing changes rotor speed and accelerates the tyres.
+ // A real landing changes rotor speed.
  for(const src of sources){
    src.playbackRate.cancelScheduledValues(0);
    src.playbackRate.setValueAtTime(1,0);

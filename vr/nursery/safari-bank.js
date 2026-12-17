@@ -1,5 +1,5 @@
 import {library as land,soundVersion} from './safari-library.js?v=take1';
-import {nearby,marine} from './safari-cues.js?v=dive1';
+import {nearby,marine} from './safari-cues.js?v=quiet1';
 const library={...land,...marine};
 
 // One cache per AudioContext. Fetch the first take of each nearby cue before

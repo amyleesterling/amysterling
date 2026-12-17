@@ -74,8 +74,9 @@ function monitor(){
    };
    await wait(()=>window.tour&&document.querySelector('#startup').hidden);
    assert.equal(files.length,0);
+   assert.equal(await page.evaluate(()=>tour.audio.levels.vehicle),0);
    await page.locator('#sound').click();
-   await wait(()=>window.peak&&peak()>.0003&&stems.filter(s=>s.loop).length===4);
+   await wait(()=>window.peak&&peak()>.0003&&stems.filter(s=>s.loop).length===3);
    await wait(()=>stems.some(s=>s.name.startsWith('Trike-')&&s.pan instanceof PannerNode&&
      s.at.some((v,k)=>Math.abs(s.pos()[k]-v)>.005)));
    console.log('Triceratops skull tracked. Audible stereo mix peak',await page.evaluate(()=>peak()));
@@ -108,7 +109,8 @@ function monitor(){
    await adjust('habitat',0);
    await wait(()=>peak()<.000001);
    await adjust('vehicle',80);
-   await wait(()=>peak()>.0005);
+   await page.waitForTimeout(300);
+   assert(await page.evaluate(()=>peak()<.000001),'An audible motor in the Jeep');
    await adjust('vehicle',0);
    await wait(()=>peak()<.000001);
    await adjust('animals',100);
@@ -178,10 +180,10 @@ function monitor(){
    await wait(()=>peak()<.000001);
    await page.evaluate(()=>{begin();visible('visible');return session.end()});
    assert(await page.evaluate(()=>peak()<.000001&&contexts.size===1));
-   assert.equal(await page.evaluate(()=>stems.filter(s=>s.loop).length),4);
+   assert.equal(await page.evaluate(()=>stems.filter(s=>s.loop).length),3);
    assert.deepEqual(await page.evaluate(()=>tour.audio.levels),{habitat:.72,vehicle:.31,animals:1});
-   console.log('Simulated XR start, blur, hide, resume and muted return passed. One context, four persistent loops.');
-   assert(files.every(f=>/^(Trike-|Jeep-|Baby-trot|Breeze|Stream|Insects)/.test(f)));
+   console.log('Simulated XR start, blur, hide, resume and muted return passed. One context, three persistent loops.');
+   assert(files.every(f=>/^(Trike-|Baby-trot|Breeze|Stream|Insects)/.test(f)));
    assert(files.length<=14&&new Set(files).size===files.length);
    if(process.env.ZOO_DIVE){
      await page.evaluate(()=>{tour.actions.sound();return tour.actions.submarine()});
@@ -239,7 +241,7 @@ function monitor(){
      await page.locator('#routes').click();
      await page.locator('#routes-panel .mix-open').click();
      await page.locator('#mix .reset').click();
-     assert.deepEqual(await page.evaluate(()=>tour.audio.levels),{habitat:1,vehicle:1,animals:1});
+     assert.deepEqual(await page.evaluate(()=>tour.audio.levels),{habitat:1,vehicle:0,animals:1});
      await page.locator('#mix .done').click();
      await page.locator('#routes-panel form button').click();
      await wait(()=>stems.some(s=>s.name==='Heli-rotor.wav'&&s.amp.gain.value>.8));

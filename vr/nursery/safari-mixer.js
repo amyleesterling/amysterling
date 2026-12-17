@@ -1,6 +1,6 @@
 // The same channel levels drive the flat-screen controls and Quest dashboard.
 const labels={animals:'Animals',habitat:'Habitat',vehicle:'Vehicles',music:'Music'};
-const defaults={animals:100,habitat:100,vehicle:100,music:64};
+const defaults={animals:100,habitat:100,vehicle:0,music:0};
 export function mixer(audio,{music,setMusic}){
  const panel=document.querySelector('#mix'),controls=panel.querySelector('.channels');
  const values=new Map();

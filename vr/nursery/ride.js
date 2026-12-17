@@ -17,10 +17,10 @@ import {headset} from './headset.js?v=gate1';
 import {valley,bank} from './valley.js?v=crest1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=herd1';
 import {chapters} from './tide.js?v=herd1';
-import {soundscape} from './sound.js?v=dive1';
-import {mixer} from './safari-mixer.js?v=take1';
+import {soundscape} from './sound.js?v=quiet1';
+import {mixer} from './safari-mixer.js?v=quiet1';
 import {gestures} from './zoom.js';
-const audio=soundscape({onTrack:title=>{trackTitle=title;showMusic()}});
+const audio=soundscape({audition:new URLSearchParams(location.search).get('soundcheck')==='1',onTrack:title=>{trackTitle=title;showMusic()}});
 import {createJeep} from './jeep.js?v=sunny1';
 import {build,stops,load} from './families.js?v=take1';
 import {cockpit} from './cockpit.js?v=gate1';
@@ -66,6 +66,13 @@ let coast=false,follow=false,exploring=false,began=0;
 const keys=new Set(),seat=V(),stride=V();
 const cache=[],loaded=[],ground=new T.Plane(V(0,1,0),0),caster=new T.Raycaster();
 const xr=()=>renderer.xr.isPresenting;
+// Local WebXR already adds the visitor's real head movement. Raise only
+// the low observation points, once per placement, in world metres.
+const groundLift=.3048;
+function liftLowView(){
+ if((!coast||view!=='ground')&&['ground','side','baby'].includes(view)&&rig.position.y<=.68+1e-5)
+   rig.position.y+=groundLift;
+}
 const spec=()=>stops[i];
 // While driving, show the incoming record after passing the halfway point.
 // Failed loads and cancelled clicks never change the active field guide.
@@ -314,6 +321,7 @@ function place(mode,point,publish=true){
    }
  }
  if(point)rig.position.copy(point).y=coast?1.46:seated;
+ if(xr())liftLowView();
  if(mode==='walk'||mode==='trail'){
    began=t;crack=Infinity;
    loaded[3].excursion(mode,t);rideAlong();
@@ -872,8 +880,7 @@ renderer.xr.addEventListener('sessionstart',()=>{
  // RAF can stop entirely while the system menu is open. Discard that
  // interval instead of applying a jump in the Jeep or helicopter.
  renderer.xr.getSession()?.addEventListener('visibilitychange',()=>clock.getDelta());
- // Reopen at a readable seat height if the spectator was on the ground.
- if(!busy&&view==='ground')rig.position.y=Math.max(1.1,rig.position.y);
+ if(!busy&&!outing)liftLowView();
  sync();
 });
 renderer.xr.addEventListener('sessionend',()=>{
