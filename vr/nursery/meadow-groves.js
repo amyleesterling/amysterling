@@ -1,12 +1,13 @@
 import * as T from 'three';
 import {texture,batch,group,TAU,mix,smooth} from '../cretaceous/field.js';
-import {seed,wildflowers,economical,evergreen} from './landscape.js?v=range1';
+import {seed,wildflowers,economical,evergreen,tile} from './landscape.js?v=roost1';
 import {sward} from './sward.js?v=zoo1';
-import {banks,margin,woodland,glade} from './meadow-basin.js?v=range1';
-import {nearRoad,ground,project,circuit,frame} from './meadow-path.js?v=range1';
-import {airspace,outerAir} from './meadow-air.js?v=holo1';
+import {banks,margin,woodland,glade} from './meadow-basin.js?v=roost1';
+import {nearRoad,ground,project,circuit,frame} from './meadow-path.js?v=roost1';
+import {airspace,outerAir} from './meadow-air.js?v=roost1';
 import {bounds,colonies,evergreens,desert} from './island.js?v=range1';
-import {islandPlants} from './island-plants.js?v=range1';
+import {islandPlants} from './island-plants.js?v=roost1';
+import {upland} from './cascade-rock.js?v=roost1';
 const {sin,cos,abs,max}=Math;
 
 // A shadow on the ground under the distant stands keeps their shape in
@@ -19,8 +20,8 @@ function woodShadow(trees){
    d.addColorStop(0,'#162818d0');d.addColorStop(.48,'#19362371');d.addColorStop(1,'#1b302100');
    c.fillStyle=d;
    for(const [x,,z,h] of trees){
-     c.save();c.translate(x+.29*h,z-.174*h);c.rotate(-.554);
-     c.scale(h*.61,h*.24);c.fillRect(-1,-1,2,2);c.restore();
+     c.save();c.translate(x+.397*h,z+.746*h);c.rotate(1.083);
+     c.scale(h*1.14,h*.274);c.fillRect(-1,-1,2,2);c.restore();
    }
  });
  m.flipY=false;m.colorSpace=T.NoColorSpace;return m;
@@ -28,37 +29,50 @@ function woodShadow(trees){
 // Crossed sprays with a broad crown. Intersect the upper part at two
 // inclinations as well so the conifers keep their volume from overhead.
 function forest(scene){
- const random=seed(9346);
- const map=texture(512,1024,c=>{
-   const line=(x,z,X,Z,w,col)=>{
-     c.lineWidth=w;c.strokeStyle=col;
-     c.beginPath();c.moveTo(x,z);c.lineTo(X,Z);c.stroke();
-   };
-   line(256,1024,257,39,16,'#65482b');
-   for(let j=0;j<132;j++){
-     const v=j/132,y=834-v*794;
-     const span=(.29+.71*random())*(1-.87*v)*(j%2?1:-1)*243;
-     const base=span>0?'#293c20':'#394725';
-     line(256,y-19,256+span,y,7,base);
-     for(let k=0;k<28;k++){
-       const u=(k+random())/28;
-       const x=256+u*span,z=y+(.5+random())*34*u*(1-u)-random()*28;
-       c.fillStyle=[base,base,'#506126','#799035','#435b32','#60733c'][k%6];
-       c.beginPath();c.ellipse(x,z,6+random()*15,5+random()*8,span<0?.38:-.38,0,TAU);c.fill();
-     }
-   }
- });
+ // Four pre-lit canopies share one atlas and one material. Vary the
+ // crown across a stand, with the darkest needles near the trunk.
+ const map=tile('assets/crowns.webp');
+ map.wrapS=map.wrapT=T.ClampToEdgeWrapping;
  const geo=new T.BufferGeometry(),xyz=[],uv=[];
  for(let i=0;i<(economical?2:3);i++){
    const a=i*2.0944;
    for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
-     const dx=(u-.5)*.55,dz=(v-.9)*.146;
+     const dx=(u-.5)*.574,dz=(v-.19)*.127;
      xyz.push(cos(a)*dx+sin(a)*dz,v,sin(a)*dx-cos(a)*dz);uv.push(u,v);
    }
  }
+ // A tilted crown covers the centre when viewed from the helicopter.
+ // It sits inside the upper forks from the road rather than on the ground.
+ for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+   xyz.push((u-.5)*.486,.68+.19*(v-.5),(v-.5)*.496);
+   uv.push(u,.29+.71*v);
+ }
  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
- const mat=new T.MeshBasicMaterial({map,alphaTest:.32,side:T.DoubleSide});
+ const mat=new T.MeshBasicMaterial({map,alphaTest:.255,side:T.DoubleSide,fog:false});
+ mat.onBeforeCompile=s=>{
+   s.vertexShader='varying vec4 stand;\n'+s.vertexShader.replace('#include <uv_vertex>',`
+     #include <uv_vertex>
+     vec3 base=instanceMatrix[3].xyz;
+     vec3 ray=base-cameraPosition;
+     float hue=fract(dot(base.xz,vec2(.135623,.35495)));
+     float species=floor(4.*hue);
+     float back=pow(max(0.,dot(normalize(ray),normalize(vec3(-.53,.32,-1.)))),8.);
+     stand=vec4(position.y,back,length(ray),fract(hue*71.27));
+     vMapUv.x=(.012+uv.x*.976+species)*.25;
+   `);
+   s.fragmentShader='varying vec4 stand;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+     float high=smoothstep(.14,.87,stand.x);
+     float light=(.54+.87*high)*(.69+.48*stand.w);
+     outgoingLight*=mix(vec3(.66,.78,.99),vec3(1.28,1.12,.83),high)*light;
+     outgoingLight+=vec3(.07,.058,.012)*high*stand.y;
+     vec3 mist=mix(vec3(.23,.331,.389),vec3(.835,.661,.426),stand.y);
+     float thin=exp(-stand.z*(.00194+.00186*stand.y)-pow(stand.z*.00125,2.));
+     outgoingLight=mix(mist,outgoingLight,thin);
+     #include <opaque_fragment>
+   `);
+ };
+
  const patches=[];
  function plant(stands){
    const bins=new Map();
@@ -91,6 +105,7 @@ export function plantValley(scene,time){
    const col=full?'#b3c288':random()<.5?'#d7de9d':random()<.5?'#b0cb87':'#87a985';
    (full?trees:stands).push([x,y-(full?.19:1.17),z,h,r(0,TAU),col]);
  }
+ upland(stands);
  airspace(trees,stands);
  const canopy=forest(scene);
  canopy.plant(stands);evergreen(scene,trees);

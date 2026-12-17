@@ -4,16 +4,18 @@
 import {across,runningPose,familyLane,chickFeet} from './meadow-stride.js?v=herd1';
 import {mouth} from './mouth.js?v=herd1';
 import {cue} from './chorus.js?v=holo1';
-import {circle,visitors} from './goodbye.js?v=holo1';
+import {mothers,curtain,familyAt} from './homeward.js?v=roost1';
+import {lateLight} from './meadow-sun.js?v=roost1';
+import {circle,visitors} from './goodbye.js?v=roost1';
 import * as T from 'three';
 import {V,C,smooth,halo,shadow} from '../cretaceous/field.js';
 import {steps} from './steps.js?v=herd1';
 import {body,duplicate} from './wildlife.js?v=holo1';
 import {pterosaur} from './soaring.js?v=holo1';
 import {wetEyes} from './eyes.js?v=crest1';
-import {meadow,meadowRoad} from './meadow.js?v=holo1';
-import {range} from './scenic.js?v=holo1';
-import {ready,disposeScene,economical,seed} from './landscape.js?v=range1';
+import {meadow,meadowRoad} from './meadow.js?v=roost1';
+import {range} from './scenic.js?v=roost1';
+import {ready,disposeScene,economical,seed} from './landscape.js?v=roost1';
 
 const {PI,sin,cos,min,max,abs,atan2}=Math;
 const right=PI/2,left=-right;
@@ -68,7 +70,7 @@ export async function create({load,rexOnly=false,chapter,progress}){
  const sources={};
  // Limit simultaneous texture decoding. The full scene never needs the
  // original 4k skins of animals crossing in the far distance.
- const tasks=rexOnly?['amber','cobalt','pepper','cinnamon','rock_moss_set_01']:names.concat(['quetzal','rock_moss_set_01']);
+ const tasks=rexOnly?['amber','cobalt','pepper','cinnamon','rock_moss_set_01']:names.concat(['quetzal','rock_moss_set_01'],mothers);
  let next=0,done=0;
  progress?.(0,tasks.length);
  const worker=async()=>{
@@ -76,7 +78,13 @@ export async function create({load,rexOnly=false,chapter,progress}){
      const name=tasks[next++];
      const close=chapter==='goodbye'?['stegokid','calf','ankykid']:['stegokid','calf','ankykid','stego','frill','anky','patago'];
      const hires=name==='quetzal'||(!economical&&close.includes(name));
-     const src=await load((hires?'assets/rigs/':'assets/mobile/')+name);
+     let src;
+     try{src=await load((hires?'assets/rigs/':'assets/mobile/')+name)}
+     catch(error){
+       // A missing optional after-show visitor must never block the film.
+       if(!mothers.includes(name))throw error;
+       progress?.(++done,tasks.length);continue;
+     }
      if(!hires&&name!=='rock_moss_set_01')wetEyes(src.scene,name);
      if(name==='pepper'||name==='cinnamon')chickFeet(src.scene);
      if(name==='amber'||name==='cobalt')src.scene.getObjectByName('Pelvis').userData.tyrannosaur=true;
@@ -95,9 +103,12 @@ export async function create({load,rexOnly=false,chapter,progress}){
  for(const x of [-.446,1.186])for(const z of [-1.106,1.075])
    shadow(groundShadow,x,.018,z,.93,1.19,.76);
  const lastPhase=new Map();
- function animal(name,height,marks,stride,begin=0,end=100,copy=false){
+ const waiting=new T.Group();waiting.name='Meadow families';
+ function animal(name,height,marks,stride,begin=0,end=100,copy=false,extra=false){
    const source=sources[name];
-   const a=body(scene,copy?duplicate(source):source,height,name);
+   if(extra&&!source)return;
+   const a=body(extra?waiting:scene,copy?duplicate(source):source,height,name);
+   if(!rexOnly)lateLight(a.actor);
    // The bind-pose sphere gets an extra half-height of reach for
    // stepping and head turns. Three can cull each runner per camera.
    a.model.traverse(m=>{
@@ -110,7 +121,16 @@ export async function create({load,rexOnly=false,chapter,progress}){
    a.visit=(t,dt,dip=0,turn=0,roll=0,clock=t)=>{
      a.actor.visible=t>=begin&&t<=end;
      if(!a.actor.visible)return;
-     const motion=follow(a.actor,t);
+     a.travel(follow,t,dt,dip,turn,roll,clock);
+   };
+   a.lastPose=()=>{
+     const ref=new T.Object3D();
+     follow(ref,69.3);
+     return {x:ref.position.x,z:ref.position.z,yaw:ref.rotation.y};
+   };
+   a.travel=(route,t,dt,dip,turn,roll,clock)=>{
+     a.actor.visible=true;
+     const motion=route(a.actor,t);
      a.gait(clock,motion,dip,turn,roll);
      if(motion.run)runningPose(a,motion);
      // Use the same swing end as footwork(). The right hind foot lands
@@ -127,7 +147,7 @@ export async function create({load,rexOnly=false,chapter,progress}){
      }
      lastPhase.set(a,beat);
    };
-   bodies.push(a);
+   if(!extra)bodies.push(a);
    return a;
  }
  const giants=rexOnly?[]:[
@@ -186,19 +206,24 @@ export async function create({load,rexOnly=false,chapter,progress}){
    animal('anky',2.61,pass(34.71,-36.3,-11.19,48.38,3.02),.423),
    animal('stego',4.23,pass(46.51,-24.1,-11.26,55.27,2.82),.371)
  ];
- const gather=rexOnly?null:circle(animal,voices);
+ const extra=(key,h,marks,reach,copy)=>animal(key,h,marks,reach,0,Infinity,copy,true);
+ const gather=rexOnly?null:circle(animal,voices,parade,extra);
+ if(gather)scene.add(waiting);
  let safari;
  function vehicle(mode,auto){
+   waiting.visible=!mode;
+   for(const actor of waiting.children)actor.visible=!mode;
    if(mode&&!safari)safari=range(scene,{time,bodies,wing,speak,roar,light,voices,groundShadow,load});
    lastPhase.clear();prior=-1;
    if(mode)drift(0);
    return safari?.set(mode,auto);
  }
  const camera=V();
- let prior=-1;
+ let prior=-1,lastIdle=0;
  function tick(t,dt,{aspect,renderer,car,xr,reduced},idle=0){
    time.value=t+idle;voices.length=0;
    const change=t-prior;
+   const endChange=idle>0?Math.max(0,idle-lastIdle):0;lastIdle=idle;
    if(change<0||change>.46)lastPhase.clear();
    const road=smooth(t,-.44,14.85);
    const final=smooth(t,54,61.96);
@@ -253,13 +278,13 @@ export async function create({load,rexOnly=false,chapter,progress}){
      cue(voices,c.bones.Skull,k?'cinnamon':'pepper',t-33.39-k*1.07,1,1.73);
      cue(voices,c.bones.Skull,k?'cinnamon':'pepper',t-35.78-k*1.06,1.11,1.63);
    }
-   for(const [j,a] of parade.entries()){
+   if(!idle)for(const [j,a] of parade.entries()){
      const at=[40.76,47.22,54.23][j];
      const lift=fade(t,at-.15,at+.37,at+.77,at+1.45);
      a.visit(t,change,.094*sin(1.5*t+j)-.15*lift,.165*sin(1.31*t+j),.035*cos(.9*t+j));
      cue(voices,a.bones.Skull,['frill','rumble','stego'][j],t-at,1,.44);
    }
-   gather?.(t,change,idle);
+   gather?.(t,change,idle,endChange);
    if(gather&&t>=65.42&&prior<65.42&&change<.5)voices.push({sound:'farewell',pos:scene.getObjectByName('stegokid').position.clone()});
    drift(t);
    prior=t;
@@ -270,7 +295,7 @@ export async function create({load,rexOnly=false,chapter,progress}){
    const paradeShot=fade(t,38.3,40.1,51.4,54.2);
    const first=fade(t,-3,-2,4.8,9.6);
    const wide=clamp(1-(aspect-.56)/1.11);
-   const pitch=.117*first+.063*fade(t,6,7.42,11.8,14.4)+.198*glide
+   let pitch=.117*first+.063*fade(t,6,7.42,11.8,14.4)+.198*glide
      +.042*run-.098*fade(t,18.1,19.2,25.4,27)-.034*young-.043*paradeShot-.082*final;
    const [a,b]=chicks.map(c=>c.actor.position);
    const pan=atan2(-a.x-b.x,-a.z-b.z);
@@ -289,7 +314,25 @@ export async function create({load,rexOnly=false,chapter,progress}){
      yaw+=portrait*(focus-yaw);
      fov+=portrait*(5+16*fade(t,27.22,28.46,29.06,30.12)+26*fade(t,30.83,31.88,32.06,33.22));
    }
-   return {id,title,hint,voices,position:camera,pitch,yaw,fov,drive:1.81*road*(1-road),fin:smooth(t,66.72,68.98)};
+   const family=familyAt(idle);
+   const returning=family&&idle<curtain;
+   if(returning&&!xr&&!reduced){
+     // Pan on the long route between families only on a screen.
+     // Stay on the visitor's own heading in an immersive session.
+     const az=p=>p?Math.atan2(-p.x,-p.z):0;
+     const prev=familyAt(family.begin-.01),from=az(prev),to=az(family);
+     const arc=atan2(sin(to-from),cos(to-from));
+     const u=smooth(idle,family.begin,family.at-1.18);
+     const lift=smooth(idle,4,11)-smooth(idle,curtain-7,curtain);
+     const shot=from+arc*u;
+     yaw=T.MathUtils.lerp(yaw,shot,lift);
+     const reveal=(family.giant?u:prev?.giant?1-u:0);
+     pitch=T.MathUtils.lerp(pitch,.05+.241*reveal,lift);
+     fov=T.MathUtils.lerp(fov,54+14*reveal+27*wide,lift);
+   }
+   const fin=smooth(t,66.72,68.98)*(1-smooth(idle,4,6)+smooth(idle,curtain,curtain+2));
+   return {id:returning?family.id:id,title:returning?'Home time':title,hint,voices,position:camera,pitch,yaw,fov,
+     family:returning?family.kid:null,scoreTime:t,drive:1.81*road*(1-road),fin};
  }
  await ready(scene);
  if(rexOnly){

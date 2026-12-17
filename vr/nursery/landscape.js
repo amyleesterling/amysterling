@@ -33,15 +33,19 @@ export function tile(path,color=true){
 }
 export function daylight(scene,garden=false,wide=false){
  scene.fog=new T.FogExp2(garden?0xc4dbc1:wide?0xffe4c5:0xffe8ce,garden?.036:wide?.00147:.0091);
- const sun=new T.DirectionalLight(garden?0xffeda3:0xffdfaa,garden?3.47:2.82);
+ const sun=new T.DirectionalLight(garden?0xffeda3:wide?0xffe0ad:0xffdfaa,garden?3.47:wide?3.91:2.82);
  sun.shadow.mapSize.setScalar(2048);
  sun.shadow.normalBias=.027;sun.shadow.bias=-.00032;
  const range=garden?14:wide?47:29;
  Object.assign(sun.shadow.camera,{left:-range,right:range,top:range,bottom:-range,near:.25,far:125});
  sun.shadow.camera.updateProjectionMatrix();
- scene.add(sun,sun.target,new T.HemisphereLight(garden?0xf1ffff:0xe3fbff,garden?0xcaa488:0xe59a73,garden?1.83:1.66));
+ scene.add(sun,sun.target,new T.HemisphereLight(garden?0xf1ffff:wide?0xc9e7ff:0xe3fbff,garden?0xcaa488:wide?0xffbc81:0xe59a73,garden?1.83:wide?1.45:1.66));
  const rim=new T.DirectionalLight(0xffce8f,garden?1.43:1.28);
  rim.position.set(-5,2.6,-9);scene.add(rim);
+ if(wide){
+   rim.color.setHex(0xffedd3);rim.intensity=.96;
+   rim.position.set(-.79,.62,1.47);
+ }
  const mat=new T.ShaderMaterial({
    uniforms:{enclosed:{value:garden?1:0},vista:{value:tile(garden?'../cretaceous/assets/sunrise.png':'assets/dawn.webp')}},
    side:T.BackSide,depthWrite:false,
@@ -90,7 +94,8 @@ export function daylight(scene,garden=false,wide=false){
    sky.position.copy(eye);
    const z=garden?eye.z-4:wide?eye.z:-17;
    const y=wide?max(0,min(13,eye.y-3)):0;
-   sun.position.set(eye.x-26,y+42,z+16);
+   if(wide)sun.position.set(eye.x-30.21,y+26.79,z-57);
+   else sun.position.set(eye.x-26,y+42,z+16);
    sun.target.position.set(eye.x,y,z);
  };
 }

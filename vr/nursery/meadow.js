@@ -1,22 +1,33 @@
 import * as T from 'three';
-import {ridges} from './highlands.js?v=holo1';
+import {ridges} from './highlands.js?v=roost1';
 import {add,batch,V,C,TAU,smooth,mix} from '../cretaceous/field.js';
-import {seed,bloom,fernBank,economical,daylight} from './landscape.js?v=range1';
-import {nearRoad,ground as level} from './meadow-path.js?v=range1';
-import {river,width,meadowRoad,waterY} from './meadow-basin.js?v=range1';
-import {grassland} from './meadow-land.js?v=range1';
-import {plantValley} from './meadow-groves.js?v=holo1';
+import {seed,bloom,fernBank,economical,daylight} from './landscape.js?v=roost1';
+import {nearRoad,ground as level} from './meadow-path.js?v=roost1';
+import {river,width,meadowRoad,waterY} from './meadow-basin.js?v=roost1';
+import {grassland} from './meadow-land.js?v=roost1';
+import {plantValley} from './meadow-groves.js?v=roost1';
 import {tide} from './island-sea.js?v=range1';
+import {sunbreak} from './sunbreak.js?v=roost1';
+import {sunHaze} from './meadow-sun.js?v=roost1';
+import {roots,riverside} from './meadow-floor-plants.js?v=roost1';
+import {springZ,tributary,span} from './cascade-site.js?v=roost1';
 export {level,river,width,meadowRoad};
-export {streamMargin} from './meadow-basin.js?v=range1';
+export {streamMargin} from './meadow-basin.js?v=roost1';
 
 const {abs,sin,cos,min,max}=Math;
 
 // Both arms are cut into the same ground as the Jeep. Continue the
 // channel past the forest so its end can't be seen from high up.
-function channel(scene,back,time){
- const geo=new T.PlaneGeometry(1,1,economical?1216:2000,2),pos=geo.attributes.position;
+function channel(scene,back,time,branch=false){
+ const geo=new T.PlaneGeometry(1,1,branch?97:economical?1216:2000,2),pos=geo.attributes.position;
  for(let i=0;i<pos.count;i++){
+   if(branch){
+     const z=(pos.getX(i)+.5)*59+springZ-4;
+     const w=max(1,span(z)),across=pos.getY(i)*(2*w+4.4);
+     geo.attributes.uv.setXY(i,z,across/(w+.78));
+     pos.setXYZ(i,tributary(z)+across,waterY-.014,z);
+     continue;
+   }
    const x=pos.getX(i)*1500,w=width(x,back);
    const across=pos.getY(i)*(2*w+9.5);
    const z=river(x,back)+across;
@@ -61,15 +72,17 @@ function channel(scene,back,time){
      #include <colorspace_fragment>
    }`
  });
- add(scene,geo,mat,false,false).name=back?'North fork':'South fork';
+ add(scene,geo,mat,false,false).name=branch?'Spring run':back?'North fork':'South fork';
 }
 
 export function meadow(scene,time,rocks,wide=true){
  const weather=daylight(scene,false,wide);
- if(wide){scene.fog.color.setHex(0xc8c3b8);scene.fog.density=.00117}
+ if(wide){scene.fog.color.setHex(0xc8c3b8);scene.fog.density=.00192}
  const landscape=plantValley(scene,time);
- const horizon=ridges(scene,wide),land=grassland(scene,landscape.shadows);
- channel(scene,false,time);channel(scene,true,time);
+ const falls=sunbreak(scene,time);
+ const mist=sunHaze(scene,time);
+ const horizon=ridges(scene,wide);
+ channel(scene,false,time);channel(scene,true,time);channel(scene,true,time,true);
  // Keep the foreground of the farewell walk hand-planted.
  const rand=seed(732771),r=(a,b)=>mix(a,b,rand());
  const ferns=[],bushes=[],palms=[],petals=[],stones=[];
@@ -80,9 +93,12 @@ export function meadow(scene,time,rocks,wide=true){
    stones.push([x,level(x,z)-.18,z,[s,s*r(.78,1.36),s],r(0,TAU),k%3?'#d7d3bb':'#a9ae83']);
    for(let j=0;j<2;j++)ferns.push([x+r(-.47,.55),z+r(-.66,.68),r(.25,.65),r(0,TAU),'#98ab72']);
  }
+ const detail=riverside(scene,time,stones);
  const stone=rocks.scene.getObjectByProperty('isMesh',true);
  stone.material.roughness=.92;stone.material.metalness=0;
  batch(scene,stone.geometry,stone.material,stones.filter(([x,,z])=>!nearRoad(x,z,2.79)),true);
+ const boulders=batch(scene,stone.geometry,stone.material,detail.far);
+ boulders.name='Tumbled basalt';
  for(let j=0;j<(economical?1660:3400);j++){
    const x=r(-82,36),z=r(-68,-2.65);
    const l=level(x,z);
@@ -133,10 +149,14 @@ export function meadow(scene,time,rocks,wide=true){
    }
  }
  const verge=([x,z])=>!nearRoad(x,z);
+ const shade=roots(ferns.filter(verge),petals.filter(verge),stones,palms,detail.cover);
+ const land=grassland(scene,landscape.shadows,shade);
  fernBank(scene,time,level,ferns.filter(verge),economical?bushes.slice(0,2):bushes,economical?[]:palms.filter(verge));
  bloom(scene,time,level,petals.filter(verge));
  function update(eye,xr,renderer){
-   weather(eye,xr,renderer);landscape.update(eye);land.update(eye);horizon(eye);
+   weather(eye,xr,renderer);landscape.update(eye);land.update(eye);horizon(eye);falls(eye);
+   detail.update(eye);mist(eye);
+   boulders.visible=abs(eye.z+96)<163&&abs(eye.x-39)<151;
  }
  let island=false;
  update.expand=()=>{

@@ -7,7 +7,7 @@ import {wetEyes} from './eyes.js?v=crest1';
 import {colonies} from './island.js?v=range1';
 import {body,duplicate,retire} from './wildlife.js?v=holo1';
 import {cue} from './chorus.js?v=holo1';
-import {economical} from './landscape.js?v=range1';
+import {economical} from './landscape.js?v=roost1';
 
 const {hypot,sin,cos}=Math;
 const voices={frill:'frill',amber:'croon',runner:'flock',anky:'rumble',stego:'stego',brachio:'patago',para:'crestAdult'};

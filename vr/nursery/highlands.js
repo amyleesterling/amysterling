@@ -3,7 +3,7 @@
 // so the skyline, shadowed gullies and foothills have independent profiles.
 import * as T from 'three';
 import {add,TAU,smooth} from '../cretaceous/field.js';
-import {seed,economical} from './landscape.js?v=range1';
+import {seed,economical} from './landscape.js?v=roost1';
 
 const {floor,sin,cos,abs,hypot}=Math;
 const hermite=u=>u*u*(3-2*u);
