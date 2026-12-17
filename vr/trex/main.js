@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {cockpit} from '../nursery/cockpit.js?v=glass1';
+import {cockpit} from '../nursery/cockpit.js?v=firefly1';
 import {headset} from '../nursery/headset.js?v=gate1';
 import {standalone} from '../nursery/quality.js?v=zoo1';
 import {fieldGuide} from '../nursery/fieldguide.js?v=glass1';

@@ -5,7 +5,8 @@ import {dirname, resolve, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const host = 'https://soph-coco-dino-safari.vercel.app';
+const host = process.env.PASS_ORIGIN || 'https://soph-coco-dino-safari.vercel.app';
+if (new URL(host).origin !== host || !host.startsWith('https://')) throw Error('Use an HTTPS origin without a trailing slash.');
 const entries = {trex:'main.js',nursery:'ride.js'};
 
 export function entrance(name) {
