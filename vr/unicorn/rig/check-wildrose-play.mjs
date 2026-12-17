@@ -10,6 +10,7 @@ const noop=()=>{},gradient=()=>({addColorStop:noop});
 const canvas=new Proxy({createRadialGradient:gradient,createLinearGradient:gradient},{get:(o,k)=>o[k]??noop});
 globalThis.document={createElement(tag){assert.equal(tag,'canvas');return {getContext:()=>canvas}}};
 const T=await import('three');
+const {sculptLoader}=await import('./sculpt-loader.mjs');
 const {prepareFalls}=await import('../wildrose.js');
 const {ground,routes}=await import('../wildrose-plan.js');
 const {table}=await import('../wildrose-scales.js');
@@ -19,7 +20,7 @@ const {flightSchool}=await import('../wildrose-kingfishers.js');
 const V=(...v)=>new T.Vector3(...v);
 const terrain=()=>({scene:new T.Group().add(new T.Mesh(new T.SphereGeometry(1,15,8),
   new T.MeshStandardMaterial({map:new T.Texture()})))});
-const create=await prepareFalls({loadAsync:async()=>terrain()},{loadAsync:async()=>new T.Texture()});
+const create=await prepareFalls(sculptLoader(),{loadAsync:async()=>new T.Texture()});
 const guide=id=>q=>q.id===id;
 const target=(name,o)=>{assert(o,name+' not found');return o};
 const matrix=new T.Matrix4();
@@ -92,7 +93,7 @@ for(const low of [true,false]){
       assert(r.clear(u,v,.55),'Obstructed trail at '+[u,v]);
     }
   }
-  for(const n of ['Dapple','Tansy','Nib','Rill','Brook','Skipper']){
+  for(const n of ['Dapple','Tansy','Nib','Rill','Brook','Skipper','Vixen','Fox kit 1','Fox kit 2']){
     const m=find(n);
     assert(m.isSkinnedMesh&&m.skeleton.bones.length>11,n);
     const {skinIndex:bone,skinWeight:w}=m.geometry.attributes;
@@ -162,8 +163,10 @@ for(const low of [true,false]){
   tap(baby);step(3.731);
   assert.equal(game.choices[0],'River swoop');
   press(1);step(1.877);
-  const tip=mum.localToWorld(V(0,-.087,.489));
-  assert(tip.distanceTo(baby.localToWorld(V(0,-.087,.314)))<.016,'Bills do not touch');
+  const tip=mum.getObjectByName('Tip').getWorldPosition(V());
+  const touch=tip.distanceTo(baby.getObjectByName('Tip').getWorldPosition(V()));
+  console.log('Brook and Skipper · '+(touch*1000).toFixed(2)+' mm between bill tips');
+  assert(touch<.004,'Bills do not touch');
   step(2.358);press(0);step(3.76);
   assert(find('Rainbow trout').count>=3);
   assert(baby.getWorldPosition(V()).z>15);
@@ -249,7 +252,7 @@ for(const low of [true,false]){
 // camera crossings and check the planted bill-to-bill greeting separately.
 {
   const scene=new T.Scene(),eye=V(-11,5.085,8);
-  const {tick,gamePlay:g}=flightSchool(scene,{low:true},{},noop);
+  const {tick,gamePlay:g}=flightSchool(scene,{low:true,fauna:await (await import('../fur-light.js')).menagerie(sculptLoader(),'brook','skipper')},{},noop);
   const birds=['Brook','Skipper'].map(name=>scene.getObjectByName(name));
   const a=V(),b=V(),p=V();
   let nearest=99,separation=99,closest=99,t=1;

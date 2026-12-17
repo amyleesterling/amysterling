@@ -4,14 +4,14 @@ import * as T from 'three';
 import {V,C,group,TAU} from '../cretaceous/field.js';
 import {Bed} from './hollow-botany.js?v=forest45';
 import {picked} from './little-friends.js?v=forest45';
-import {fur} from './wildrose-eyes.js?v=fawn44';
-import {fisher} from './wildrose-feathers.js?v=forest45';
+import {detailRange} from './fur-light.js?v=brook46';
+import {fisher,nuzzle} from './wildrose-feathers.js?v=brook46';
 import {rose} from './wildrose-woods.js?v=forest45';
 
 const {sin,cos,PI,max}=Math;
 const {smoothstep:s,lerp}=T.MathUtils;
 const bark=C(0x582622),oak=C(0xab5b35),lime=C(0xb4cb4f),moss=C(0x265e3a),honey=C(0xfbb449),mist=C(0xfbf6dc);
-const home=V(1.027,0,.044),mum=V(-1.074,0,.046),nest=V(-.326,-.047,-.163);
+const home=V(1.027,0,.044),mum=V(-1.074,0,.046),nest=V(-.338,-.047,-.163);
 const lessons=['Stretch','Flap twice','Hop'];
 const praise=['Out go two tiny wings!','One, two! Both feet are almost off the branch.','A little hop above the rail!'];
 const end=['River swoop','Snuggle','Practice again'];
@@ -78,14 +78,13 @@ function route(start,side){
     p(-.411,1.167,-2.433),p(-.091,.521,-.73),start
   ]);
 }
-export function flightSchool(parent,{low},state,perform){
+export function flightSchool(parent,{low,fauna},state,perform){
   const root=group(parent,-11.461,4.607,10.654);
   root.rotation.y=PI;root.name='Kingfisher roost';
   perches(root,low);
-  const coat=fur();
   const birds=['Brook','Skipper'].map((name,i)=>{
-    const chick=i===1,scale=chick?.837:1.081;
-    const q=fisher(root,name,chick,low,coat);
+    const chick=i===1,scale=chick?.889:1.081;
+    const q=fisher(root,name,chick,fauna[chick?'skipper':'brook']);
     q.mesh.scale.setScalar(scale);
     const pos=(chick?home:mum).clone();
     const path=route(chick?nest:mum,i===0?-1:1);
@@ -135,7 +134,7 @@ export function flightSchool(parent,{low},state,perform){
       const spread=max(stretch,flaps,hop*.83,takeoff,wave(air,.547,1.169,5.728,6.361));
       const stroke=.674*stretch+.827*flap*flaps+.853*hop*sin(22*a)+pulse*(.711*takeoff+.813*soar);
       mesh.position.copy(pos);
-      const angle=i?-.557-.163*perched:.678;
+      const angle=i?-.203-.515*perched:.194;
       mesh.rotation.set(-.063*strength+.039*arc,angle+(landing?-.934:.941)*jump,0,'YXZ');
       if(swim>0){
         const pitch=-Math.asin(v.y),yaw=Math.atan2(v.x,v.z);
@@ -143,12 +142,14 @@ export function flightSchool(parent,{low},state,perform){
         mesh.quaternion.slerp(bearing,swim);
       }
       q.pose(a,{flap:stroke,spread,chirp:chirp*(1-core),
-        look:lerp(awake*(.237*sin(1.91*a)+.083*snuggle+.237*snuggle*praise),i?.292:.876,core),
+        look:lerp(awake*(.237*sin(1.91*a)+.083*snuggle+.237*snuggle*praise),i?-.206:.344,core),
         dip:lerp(awake*(-.127+.096*cos(2.897*a)-.143*chirp)-.091*swim,i?-.213:.157,core),
         kiss:core,lean:awake*(1-core)*.073*sin(a*1.71),tuck:max(soar,takeoff,hop)});
       head.getWorldPosition(cheek);
       mesh.getWorldPosition(point);
+      detailRange(mesh.geometry,point.distanceToSquared(eye)>9.5**2);
     }
+    nuzzle(birds,wave(t-curl,.317,1.437,2.51,3.448));
   }
   const reply=(hz,notes=[1,1.259,1.498])=>({at:birds[1].point.clone(),text,hz,notes});
   function choose(i,t){

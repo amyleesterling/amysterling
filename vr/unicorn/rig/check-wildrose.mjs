@@ -59,13 +59,14 @@ const ctx=new Proxy({createLinearGradient:()=>({addColorStop:noop}),createRadial
 globalThis.document={createElement(tag){
   assert.equal(tag,'canvas');return {getContext:()=>ctx};
 }};
+const {sculptLoader}=await import('./sculpt-loader.mjs');
 const {prepareFalls}=await import('../wildrose.js');
 const {trailRide}=await import('../gallop.js');
 const {ways,views}=await import('../scenic-ways.js');
 const V=(...p)=>new T.Vector3(...p);
 const terrain=()=>({scene:new T.Group().add(new T.Mesh(new T.SphereGeometry(1,15,8),
   new T.MeshStandardMaterial({map:new T.Texture()})))});
-const construction=await prepareFalls({loadAsync:async()=>terrain()},{loadAsync:async()=>new T.Texture()});
+const construction=await prepareFalls(sculptLoader(),{loadAsync:async()=>new T.Texture()});
 function check(low){
   const root=new T.Scene();
   const region=construction(root,{tree:terrain(),rocks:terrain(),sky:new T.Texture(),grass:new T.Texture(),low});

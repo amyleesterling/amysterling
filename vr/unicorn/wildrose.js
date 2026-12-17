@@ -1,7 +1,8 @@
+import {menagerie,distanceSets} from './fur-light.js?v=brook46';
 import {arboretum} from './living-forest.js?v=forest45';
 import {bower} from './wildrose-bower.js?v=forest45';
 import {valley} from './wildrose-valley.js?v=forest45';
-import {flightSchool} from './wildrose-kingfishers.js?v=forest45';
+import {flightSchool} from './wildrose-kingfishers.js?v=brook46';
 import {rainwing} from './wildrose-veil.js?v=forest45';
 import {scales,table,tableAngle} from './wildrose-scales.js?v=forest45';
 import {wreath,baskets} from './wildrose-wreath.js?v=forest45';
@@ -12,20 +13,23 @@ import {cherryBark} from './sakura.js?v=petals36';
 import {V,C,s,ground,floor,clear,routes,sites,cherries,firs} from './wildrose-plan.js?v=falls11';
 import {shores} from './wildrose-bank.js?v=fawn44';
 import {arbor} from './wildrose-arbor.js?v=forest45';
-import {den} from './wildrose-den.js?v=forest45';
+import {den} from './wildrose-den.js?v=brook46';
 import {mill} from './wildrose-mill.js?v=forest45';
 import {crossings} from './wildrose-crossings.js?v=forest45';
 import {woods} from './wildrose-woods.js?v=forest45';
 import {cascades} from './wildrose-waterfalls.js?v=forest45';
 
 export async function prepareFalls(loader,textures){
-  const [fir,river,bark]=await Promise.all([
+  const [fir,river,bark,fauna,lod]=await Promise.all([
     arboretum(textures),
     textures.loadAsync('../nursery/assets/river_small_rocks.webp'),
-    cherryBark(textures)
+    cherryBark(textures),
+    menagerie(loader,'brook','skipper','vixen','foxkit'),
+    new T.FileLoader().setResponseType('arraybuffer').loadAsync('assets/roost-distance.bin?v=e831d463').catch(()=>null)
   ]);
+  distanceSets(fauna,lod);
   river.colorSpace=T.SRGBColorSpace;
-  return (parent,options)=>wildrose(parent,{...options,fir,river,bark});
+  return (parent,options)=>wildrose(parent,{...options,fir,river,bark,fauna});
 }
 const scores=[
   [523.3,[1,1.25,1.5,2,1.5,1.25]],
@@ -61,6 +65,7 @@ export function wildrose(parent,options){
   const activities=Object.fromEntries(Object.entries(games).map(([id,q])=>[id,q.gamePlay]));
   const scenes=Object.values(games);
   const views={
+    den:{aim:[-46.7,33],pitch:.106,lens:1.327,portraitLens:.721},
     rapids:{aim:[-12.59,18],pitch:.161,lens:.691,portraitLens:.466},
     veil:{pitch:.011,lens:.757,portraitLens:.467},
     mill:{aim:[38.013,21.168],pitch:.004,lens:.704,portraitLens:.457},
