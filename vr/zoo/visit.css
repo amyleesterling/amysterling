@@ -38,7 +38,7 @@ li::marker{color:var(--teal);font-weight:700}
 .contact{background:#e1eee3;border-radius:19px;padding:1.7em 1.9em;border:1px solid #c8ded3}
 .contact p:last-child{margin-bottom:0}
 .bottom{padding:26px 0;font-size:.92rem}
-.bottom img{width:70px;vertical-align:middle;margin-right:8px}
+.bottom img{width:48px;vertical-align:middle;margin-right:8px}
 @media(max-width:720px){
  .frame{width:88%}
  main{display:block;padding:26px 0 45px}

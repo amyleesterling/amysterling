@@ -2,8 +2,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d3534">
-<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg?v=sprig1">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/brand/touch.png?v=sprig1">
+<link rel="icon" type="image/png" href="assets/brand/sunny-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/brand/touch.png?v=sunny1">
 <title>Field guide · Baby Dinosaur Zoo</title>
 <style>
 *{box-sizing:border-box}body{background:#091b1a;color:#fffce9;margin:0;font:16px/1.45 system-ui}
@@ -18,6 +18,9 @@ h1{font:normal clamp(36px,5.3vw,80px)/1 Georgia;margin:8px 0;letter-spacing:-.04
 p{max-width:560px;margin:.4em 0}section{margin-right:auto;text-shadow:0 1px 6px #000}
 nav{display:flex;gap:8px;white-space:nowrap}details{max-width:500px;font-size:15px}summary{cursor:pointer;color:#ffe2a1}
 @media(max-aspect-ratio:1/1),(max-height:520px){main{display:block}header,footer{position:static;padding:16px 5vw;background:none}footer{align-items:start;flex-direction:column;gap:18px}img{max-height:66svh}button,a{padding:10px 12px}h1{font-size:34px}}
+header picture{width:min(38vw,210px);filter:drop-shadow(0 1px 2px #031e1e73)}
+header a,header button{white-space:nowrap}
+@media(max-width:580px){header{gap:7px;flex-wrap:wrap}header picture{width:54px}header a,header button{font-size:14px;padding-inline:10px}}
 details a{padding:0;border:none;text-decoration:underline;background:none;color:#ffde94}
 details .compare{font:600 15px system-ui;background:none;border:0;padding:5px 0;text-decoration:underline;color:#ffde94}
 details .compare:hover,details a:hover{background:none;color:#fff}
@@ -67,7 +70,7 @@ details .compare:hover,details a:hover{background:none;color:#fff}
 }
 </style>
 <main><figure>
-<header><img src="assets/brand/reverse.svg?v=sprig1" style="width:min(47vw,224px);height:auto;filter:drop-shadow(0 1px 3px #041815aa)" alt="Baby Dinosaur Zoo"><a href="./">← Jeep tour</a><button id="voice" hidden>Listen</button><button id="vr" hidden>Enter VR</button></header>
+<header><picture><source media="(max-width:580px)" srcset="assets/brand/sunny-jeep.webp"><img src="assets/brand/sunny.webp" alt="Baby Dinosaur Zoo"></picture><a href="./">← Jeep tour</a><button id="voice" hidden>Listen</button><button id="vr" hidden>Enter VR</button></header>
 <img alt="Stegosaurus family" src="portraits/stego.webp">
 <footer><section aria-live="polite"><small></small><h1></h1><p></p><details><summary>What do fossils tell us?</summary><div></div></details></section>
 <nav><button id="back">← Back</button><button id="next">Next family →</button></nav></footer>

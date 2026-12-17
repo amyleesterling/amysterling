@@ -116,7 +116,7 @@ export function createJeep(scene) {
   box(steel,.37,.45,-1.602,1.77,.16,.158,.021);
   box(steel,.37,.446,1.519,1.72,.144,.164,.022);
   for(let i=-3;i<=3;i++)box(dark,.37+i*.103,.747,-1.626,.049,.276,.033,.015);
-  const badge=new T.TextureLoader().load('assets/brand/touch.png?v=calf1');
+  const badge=new T.TextureLoader().load('assets/brand/touch.png?v=sunny1');
   badge.colorSpace=T.SRGBColorSpace;
   const graphic=new T.MeshBasicMaterial({map:badge,alphaTest:.4,color:0xe0d8bb});
   for(const side of [-1,1]){

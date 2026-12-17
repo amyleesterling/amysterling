@@ -5,7 +5,7 @@ import {address,href,requestedId,slug} from './links.js?v=meadow1';
 import {steer} from './road.js?v=flight1';
 import {wayside} from './wayside.js?v=flight1';
 import {habitat} from './reserve.js?v=deep1';
-import {atlas} from './atlas.js?v=flight1';
+import {atlas} from './atlas.js?v=sunny1';
 import {cabinOffset,lookHeight,seatHeight,seatYaw,fieldOfView,roadLens} from './seating.js?v=crest1';
 import {standalone} from './quality.js?v=zoo1';
 import {fieldGuide} from './fieldguide.js?v=crest1';
@@ -21,7 +21,7 @@ import {soundscape} from './sound.js?v=take1';
 import {mixer} from './safari-mixer.js?v=take1';
 import {gestures} from './zoom.js';
 const audio=soundscape({onTrack:title=>{trackTitle=title;showMusic()}});
-import {createJeep} from './jeep.js?v=calf1';
+import {createJeep} from './jeep.js?v=sunny1';
 import {build,stops,load} from './families.js?v=take1';
 import {cockpit} from './cockpit.js?v=gate1';
 
@@ -714,7 +714,7 @@ const actions={
  routes:async()=>{
    const current=outing?.vehicle;
    if(!current||busy||fade||planner.open)return;
-   const {locate}=await import('./meadow-map.js?v=range1');
+   const {locate}=await import('./meadow-map.js?v=sunny1');
    if(outing?.vehicle!==current||planner.open)return;
    locate(planner,current,name=>{actions.resetView();current.aim(name);sync()});
  },
