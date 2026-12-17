@@ -1,16 +1,81 @@
-// Two sizes of the same projected glass. The UI is drawn at atlas resolution
-// when the choice changes. Only the small sheet of light moves each frame.
+// View Deck instruments. The readings stay crisp on a curved near surface.
+// A second, non-interactive surface carries the transmitted light behind it.
 import * as T from 'three';
-export function pane(c,w,h,cut=34){
- const g=c.createLinearGradient(0,0,w*.43,h);
- g.addColorStop(0,'rgba(6,54,65,.93)');g.addColorStop(.56,'rgba(2,32,42,.90)');g.addColorStop(1,'rgba(5,44,51,.95)');
- c.beginPath();c.moveTo(cut,4);c.lineTo(w-4,4);c.lineTo(w-4,h-cut);c.lineTo(w-cut,h-4);
- c.lineTo(4,h-4);c.lineTo(4,cut);c.closePath();
- c.fillStyle=g;c.fill();c.strokeStyle='#74e7ed';c.lineWidth=3;c.stroke();
- c.save();c.clip();c.fillStyle='#87eeff08';
- for(let i=10;i<h;i+=9)c.fillRect(0,i,w,2);
- c.fillStyle='#7af6e8';c.fillRect(42,3,95,7);c.fillRect(w-137,h-10,95,7);
+const ice='#79f1ff',mint='#80ffd2',white='#f4fcff',amber='#ffdc89';
+function outline(c,x,y,w,h,cut){
+ c.beginPath();c.moveTo(x+cut,y);c.lineTo(x+w,y);c.lineTo(x+w,y+h-cut);
+ c.lineTo(x+w-cut,y+h);c.lineTo(x,y+h);c.lineTo(x,y+cut);c.closePath();
+}
+function stroke(c,tint,size,...points){
+ c.strokeStyle=tint;c.lineWidth=size;c.beginPath();
+ for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+ c.stroke();
+}
+export function pane(c,w,h,cut=48,tint=ice){
+ c.save();
+ const g=c.createLinearGradient(0,0,w*.19,h);
+ g.addColorStop(0,'#0e425ee6');g.addColorStop(.42,'#011128da');
+ g.addColorStop(.85,'#04182bd6');g.addColorStop(1,'#0d4259c8');
+ outline(c,5,5,w-10,h-10,cut);
+ c.fillStyle=g;c.fill();c.strokeStyle=tint+'ce';c.lineWidth=5;c.stroke();c.clip();
+ c.fillStyle='#74edff0e';
+ for(let y=10;y<h;y+=14)c.fillRect(0,y,w,3);
+ c.fillStyle='#84e8ff0e';
+ for(let x=50;x<w;x+=64)c.fillRect(x,0,3,h);
+ c.shadowBlur=27;c.shadowColor=tint;
+ stroke(c,tint,15,6,h*.36,6,cut+6,cut+6,6,w*.20,6);
+ stroke(c,tint,15,w*.8,h-6,w-cut-6,h-6,w-6,h-cut-6,w-6,h*.64);
  c.restore();
+}
+export function rule(c,x,y,w,tint=ice){
+ c.save();stroke(c,tint+'67',3,x,y,x+w,y);
+ c.shadowBlur=13;c.shadowColor=tint;
+ stroke(c,tint,6,x,y,x+w*.19,y);
+ c.restore();
+}
+// The raycaster reads the UVs of the real arc, never a flat stand-in.
+// The light is a child so a panel grabbed in XR carries its glow with it.
+export function project(face,cut=48,tint=0x6aefff){
+ const geo=face.geometry,{width:w,height:h}=geo.parameters;
+ const pixels=face.material.map.image.width;
+ function curve(surface){
+   const p=surface.attributes.position;
+   for(let i=0;i<p.count;i++){
+     const x=p.getX(i);
+     p.setZ(i,.107*x*x/w);
+   }
+   surface.computeBoundingSphere();
+ }
+ curve(geo);
+ const light=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,toneMapped:false,depthTest:face.material.depthTest,
+  uniforms:{hue:{value:new T.Color(tint)},aspect:{value:h/w},cut:{value:cut/pixels},focus:{value:0}},
+  vertexShader:`varying vec2 st;
+   void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`
+   varying vec2 st;
+   uniform vec3 hue;
+   uniform float focus,aspect,cut;
+   void main(){
+    vec2 q=(st-.5)*vec2(1.09,1.32)+vec2(.5,.42);
+    vec2 edge=min(q,1.-q)*vec2(1.,aspect);
+    float corner=.7071*(min(q.x+(1.-q.y)*aspect,1.-q.x+q.y*aspect)-cut);
+    float sd=min(min(edge.x,edge.y),corner);
+    float rim=exp(-abs(sd)*187.),glow=exp(-abs(sd)*52.);
+    float h=clamp(1.+q.y*4.25,0.,1.),w=abs(q.x-.5);
+    float fan=(1.-smoothstep(.34,.46,w/max(.001,h)))*.14*h*h;
+    fan+=.19*exp(-abs(w-.402*h)*174.)*h;
+    fan+=.5*exp(-abs(q.y+.056)*316.)*(1.-smoothstep(.21,.38,w));
+    float a=(.21*glow+.53*rim)*(1.+focus*.52)+fan*(1.-smoothstep(-.025,0.,q.y));
+    gl_FragColor=vec4(mix(hue,vec3(1.),rim*.28),clamp(a,0.,1.));
+    #include <colorspace_fragment>
+   }`
+ });
+ const sheet=new T.Mesh(new T.PlaneGeometry(w*1.09,h*1.32,28,1),light);
+ curve(sheet.geometry);sheet.position.set(0,-.08*h,-.028*w);
+ sheet.renderOrder=face.renderOrder-.2;sheet.raycast=()=>{};
+ sheet.name='Projected light';face.add(sheet);
+ return light.uniforms;
 }
 export const paths={
  openNext:'M4 12h15m-7-7 7 7-7 7',next:'M4 12h15m-7-7 7 7-7 7',
@@ -47,21 +112,25 @@ Object.assign(paths,{
 paths.rockHop=paths.rocks;
 const icons=new Map();
 export function tab(c,b,lit,primary,selected){
- const {x,y,w,h,key,label}=b,bright=primary||lit;
+ const {x,y,w,h,key,label}=b;
  c.save();
+ const tint=lit||selected?mint:primary?amber:ice;
  const g=c.createLinearGradient(x,y,x,y+h);
- g.addColorStop(0,lit?'#dcfffa':primary?'#ffebad':selected?'#20646b':'#144958');
- g.addColorStop(1,lit?'#87f9ed':primary?'#ffd075':selected?'#0c5554':'#0a323e');
- c.beginPath();c.roundRect(x+10,y+12,w-20,h-26,24);c.fillStyle=g;c.fill();
- c.strokeStyle=bright?'#fff9d6':selected?'#91fff8':'#44828c';c.lineWidth=selected||lit?5:2;c.stroke();
- c.fillStyle=bright?'#052b32':'#f7fffc';c.strokeStyle=bright?'#09323a':'#86f1e4';
+ g.addColorStop(0,lit?'#0c5769d9':'#04152b5c');
+ g.addColorStop(1,lit?'#168276ee':selected?'#178180aa':primary?'#a364246e':'#175a794d');
+ outline(c,x+13,y+12,w-26,h-30,20);c.fillStyle=g;c.fill();
+ c.strokeStyle=lit||selected?tint:primary?'#ffd28dbd':'#7ac1e269';c.lineWidth=lit?6:3;c.stroke();
+ c.shadowColor=tint;c.shadowBlur=lit?23:primary||selected?16:8;
+ if(lit||selected||primary)stroke(c,tint,8,x+14,y+h-19,x+w-34,y+h-19,x+w-14,y+h-39);
+ c.fillStyle=lit?white:selected||primary?tint:white;c.strokeStyle=tint;
  const icon=paths[key];
  if(icon&&w>=214){
    if(!icons.has(icon))icons.set(icon,new Path2D(icon));
    c.save();c.translate(x+w/2-28,y+h*.338-28);c.scale(2.32,2.32);
    c.lineCap=c.lineJoin='round';c.lineWidth=1.9;c.stroke(icons.get(icon));c.restore();
  }
- c.textAlign='center';c.textBaseline='middle';c.font='bold 44px sans-serif';
+ c.shadowBlur=lit?10:0;
+ c.textAlign='center';c.textBaseline='middle';c.font='bold 44px Zoo, sans-serif';
  c.fillText(label,x+w/2,y+h*(icon&&w>=214?.727:.51),w-42);
  c.restore();
 }

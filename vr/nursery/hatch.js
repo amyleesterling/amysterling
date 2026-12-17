@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {group,shadow,smooth,NEST} from '../cretaceous/field.js';
+import {lineNest} from './nest-grass.js?v=glass1';
 
 // Give the two outside faces exactly the same normal along the fracture.
 // The bevels on the cut used to cast a tooth-shaped shadow on an unbroken egg.
@@ -60,6 +61,7 @@ function shellContact(little){
 // The two halves in rookery.glb share their origin and the same uneven cut.
 // Pull each away from the static clutch so they can rock as a single egg.
 export function hatchery(parent,model,little){
+ lineNest(model);
  const base=group(parent,NEST.x,0,NEST.z);
  const egg=group(base,-.018,.343,.086);
  const cap=model.getObjectByName('Shell_top'),shell=model.getObjectByName('Shell_bottom');

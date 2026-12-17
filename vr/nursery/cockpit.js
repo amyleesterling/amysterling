@@ -1,8 +1,8 @@
 import {drawPark,mapPick,artwork} from './reserve.js?v=deep1';
 import * as T from 'three';
-import {drawRecord} from './fieldguide.js?v=holo1';
-import {pane,tab} from './holo-art.js?v=spit1';
-import {surveyPost} from './survey-post.js?v=spit1';
+import {drawRecord,profile} from './fieldguide.js?v=glass1';
+import {pane,tab,rule,project} from './holo-art.js?v=glass1';
+import {surveyPost} from './survey-post.js?v=glass1';
 
 // Coordinates shared by the printed labels, the raycaster and the dwell bar.
 // At 1.5 m each action is at least 23 x 17 cm. Even while loading the
@@ -15,15 +15,16 @@ const forward=new T.Vector3(0,0,-1);
 export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
  const xr=renderer.xr,stand=new T.Group();
  rig.add(stand);
- function display(w,h,width){
+ function display(w,h,width,curved=false){
    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
    const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
    tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;
-   const plane=new T.Mesh(new T.PlaneGeometry(width,width*h/w),new T.MeshBasicMaterial({...overlay,map:tex}));
+   const plane=new T.Mesh(new T.PlaneGeometry(width,width*h/w,curved?28:1,1),new T.MeshBasicMaterial({...overlay,map:tex}));
    plane.renderOrder=1010;plane.visible=false;stand.add(plane);
    return {plane,ctx:canvas.getContext('2d'),tex};
  }
- const {plane:panel,ctx,tex}=display(W,header+row*2,W*px);
+ const {plane:panel,ctx,tex}=display(W,header+row*2,W*px,true);
+ const halo=project(panel);
  panel.rotation.x=-tilt;
  // A DOM splash is invisible once the headset starts presenting. Reuse
  // the page's walk cycle above the real dashboard so its door, grips and
@@ -76,9 +77,10 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
  const bar=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({...overlay,color:0x83ffea}));
  bar.renderOrder=1012;bar.visible=false;stand.add(bar);bar.rotation.x=-tilt;
  const post=surveyPost(stand,rig,panel,bar);
- const shelf=display(W,header+row,W*px);
+ const shelf=display(W,header+row,W*px,true);
  shelf.plane.name='Choices';shelf.plane.renderOrder=1011;
- let extra=null,manual=null,lastDock=false,caption='',selected='';
+ const shelfGlow=project(shelf.plane,48,0x70ffcd);
+ let extra=null,manual=null,lastDock=false,caption='',selected='',stats=null;
  function choices(data){
    extra=data;selected=data?.key??'';
    shelf.plane.visible=!!data;
@@ -90,14 +92,17 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
  function drawShelf(){
    if(!extra)return;
    const c=shelf.ctx;
-   c.clearRect(0,0,W,header+row);pane(c,W,header+row);
-   c.font='bold 52px sans-serif';c.fillStyle='#ffffef';c.fillText(extra.title,39,74,W-220);
-   c.font='36px sans-serif';c.fillStyle='#b0eee9';c.fillText(extra.hint,39,134,W-220);
+   c.clearRect(0,0,W,header+row);pane(c,W,header+row,48,'#80ffd2');
+   shelfGlow.focus.value=lights&&lights!=='|exit|'?1:0;
+   c.font='bold 53px Zoo,sans-serif';c.fillStyle='#80ffd2';c.fillText(extra.title,53,76,W-250);
+   c.font='38px Zoo,sans-serif';c.fillStyle='#effdff';c.fillText(extra.hint,53,134,W-250);
+   rule(c,53,165,W-255,'#80ffd2');
    tab(c,{key:'closeMenu',label:'Close',x:W-180,y:0,w:178,h:170},lights.includes('|closeMenu|'));
    for(const b of extra.buttons)tab(c,b,lights.includes('|'+b.key+'|'),b.key===extra.primary);
    shelf.tex.needsUpdate=true;
  }
- const card=display(1100,1060,1.04);
+ const card=display(1100,1060,1.04,true);
+ project(card.plane,53);
  card.plane.position.set(-.36,.107,-1.49);card.plane.rotation.y=.21;
  const atlas=new Image();
  let parkImage;
@@ -137,7 +142,10 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
      if(info===data){drawRecord(card.ctx,info,atlas);card.tex.needsUpdate=true}
    },{once:true});
  }
- atlas.onload=()=>{if(info){drawRecord(card.ctx,info,atlas);card.tex.needsUpdate=true}};
+ atlas.onload=()=>{
+   if(info){drawRecord(card.ctx,info,atlas);card.tex.needsUpdate=true}
+   if(stats)draw();
+ };
  function dismiss(){info=null;card.plane.visible=false}
  function slide(mesh,x,y){
    mesh.position.set(x*px,-depth*Math.sin(tilt)+y*Math.cos(tilt),-depth*Math.cos(tilt)-y*Math.sin(tilt));
@@ -165,6 +173,8 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
  function layout(title,list,options={}){
    panel.name=title;
    caption=options.note??'';
+   stats=options.stats;
+   if(stats&&!atlas.src)atlas.src='assets/profiles.webp?v=ruler1';
    manual=options.manual;
    choices(options.sheet);
    const rows=Math.ceil(list.length/6);
@@ -187,15 +197,28 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,ctx.canvas.height);
    ctx.scale(1,ctx.canvas.height/H);
    pane(ctx,W,H);
-   ctx.textAlign='left';ctx.fillStyle='#fff4d6';ctx.font='bold 49px sans-serif';
-   ctx.fillText(panel.name||'Baby Dinosaurs',38,77,exitX-58);
-   ctx.font='34px sans-serif';ctx.fillStyle='#b4eee6';
+   halo.aspect.value=H/W;
+   halo.focus.value=lights?1:0;
+   const scan=stats&&!(exitFailed||ending||lights.includes('|exit|')||station>=0);
+   const space=scan?822:exitX-78;
+   ctx.textAlign='left';ctx.fillStyle='#79f1ff';ctx.font='bold 56px Zoo,sans-serif';
+   ctx.fillText(panel.name||'Baby Dinosaurs',54,79,space);
+   ctx.font='37px Zoo,sans-serif';ctx.fillStyle='#f4fcff';
    const hint=exitFailed?'Try the door again or open the headset menu':
      ending?'Leaving the safari…':lights.includes('|exit|')?'Select the door or look at it for 2 seconds to leave':
      station>=0?'Point to preview. Press or pinch a dot to jump.':
      post.active?'Grab the panel or stake. Open your hand to plant it.':
+     scan?stats.period+'   ·   '+stats.age+' million years ago':
      caption||'Point and pinch, or press the trigger';
-   ctx.fillText(hint,38,134,exitX-60);
+   ctx.fillText(hint,54,137,space);
+   if(scan){
+     // Keep the scale visible when the passenger-side projector is
+     // outside the visitor's field of view at an animal stop.
+     profile(ctx,stats,atlas,914,19,244,101);
+     ctx.textAlign='center';ctx.fillStyle='#80ffd2';ctx.font='bold 34px Zoo,sans-serif';
+     ctx.fillText(stats.length?stats.measure+' ≈ '+stats.length:'Length uncertain',1035,155,324);
+   }
+   rule(ctx,51,171,W-102);
    ctx.textAlign='center';
    for(const {key,label,x,y,w,h} of buttons){
      const lit=lights.includes('|'+key+'|'),exit=key==='exit',gold=key==='next'||key==='follow';

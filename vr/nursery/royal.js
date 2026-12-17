@@ -10,7 +10,7 @@ import {tide} from './tide.js?v=spit1';
 import {mouth} from './mouth.js?v=spit1';
 import * as T from 'three';
 import {group,V,shadow,smooth,mix,meshes} from '../cretaceous/field.js';
-import {hatchery} from './hatch.js?v=holo1';
+import {hatchery} from './hatch.js?v=glass1';
 import {gaitFor,padTurn} from './legs.js?v=spit1';
 import {shoreline} from './shore.js?v=ginkgo1';
 import {articulate} from './rex-digits.js?v=spit1';

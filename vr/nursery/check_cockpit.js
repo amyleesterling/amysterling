@@ -25,6 +25,14 @@ rig.position.set(8,1.93,-78);rig.rotation.y=-.64;
 const hits=[];
 const dash=cockpit({xr},rig,k=>hits.push(k),()=>V(3,0,-77),()=>hits.push('teleport'));
 const [consoleRoot]=rig.children,panel=consoleRoot.children[0];
+for(const face of [panel,rig.getObjectByName('Choices')]){
+ const glow=face.getObjectByName('Projected light');
+ const pos=face.geometry.attributes.position;
+ equal(glow.position.z<0,true);
+ equal(pos.getZ(0)>pos.getZ(Math.floor(pos.count/4))+.01,true);
+ // Extra optical surfaces may not steal presses from the reading plane.
+ equal(new T.Raycaster(V(0,0,1),V(0,0,-1)).intersectObject(glow).length,0);
+}
 const tick=()=>dash.tick(turn+=500);
 const menu=keys=>{
  xr.dispatchEvent({type:'sessionstart'});

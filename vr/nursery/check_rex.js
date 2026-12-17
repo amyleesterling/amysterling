@@ -2,6 +2,7 @@
 // skinned models used for the visit, including the otherwise hidden jaw.
 import {build} from './families.js?v=herd1';
 import {Vector3} from 'three';
+import {standalone} from './quality.js?v=zoo1';
 
 const scene=await build(3),{root}=scene;
 const amber=root.getObjectByName('Amber');
@@ -21,6 +22,17 @@ function last(mesh){
 }
 try{
  scene.arrive(0);
+ const stems=root.getObjectByName('Branches_and_fronds'),geo=stems.geometry;
+ if(!stems.material.map||!stems.material.vertexColors||stems.material.transparent||
+   geo.groups.length||!geo.index)throw Error('Missing opaque nest lining');
+ for(const name of ['position','normal','uv','color']){
+   const a=geo.attributes[name];
+   if(a?.count!==geo.attributes.position.count||!a.array.every(Number.isFinite))throw Error('Invalid nest '+name);
+ }
+ const triangles=geo.index.count/3;
+ const compact=standalone||matchMedia('(pointer:coarse)').matches;
+ if(triangles> (compact?20000:145000)||triangles<10000)throw Error('Unexpected lining density '+triangles);
+ console.log('One opaque nest lining',triangles,'triangles');
  update(0);const rest=cap.position.clone();
  if(honey.visible||floor.parent.visible)throw Error('Open before the first call');
  update(4.5);

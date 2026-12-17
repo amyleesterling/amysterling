@@ -16,7 +16,7 @@ import {encounter,strides} from './arrival.js?v=spit1';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {asset} from './load-asset.js?v=sprig1';
-import {royal} from './royal.js?v=ginkgo1';
+import {royal} from './royal.js?v=glass1';
 import {group,V,shadow,smooth} from '../cretaceous/field.js';
 
 const loader=new GLTFLoader();

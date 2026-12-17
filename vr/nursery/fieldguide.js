@@ -2,6 +2,7 @@ import {href,flag} from './links.js?v=meadow1';
 import {locality} from './habitats.js?v=tidal1';
 import {record} from './records.js?v=crest1';
 import {badgeNo} from './route.js?v=tidal1';
+import {pane,rule} from './holo-art.js?v=glass1';
 
 export function fieldGuide(link,current){
  const card=document.querySelector('#field-card');
@@ -77,22 +78,21 @@ export function fieldGuide(link,current){
 // panel and keep the choices large enough to aim at with a controller.
 const pterosaur=new Image();
 pterosaur.src='assets/brand/quetzal-scan.webp';
+export function profile(ctx,data,atlas,x,y,w,h){
+ const id=data.id,tile=id===18?15:id;
+ const single=data.image??(id===15?pterosaur:null);
+ if(single){
+   if(single.naturalWidth)ctx.drawImage(single,x,y,w,h);
+ }else if(atlas.naturalWidth)ctx.drawImage(atlas,(tile%3)*504,Math.floor(tile/3)*208,504,208,x,y,w,h);
+}
 export function drawRecord(ctx,data,atlas){
  const {id,title,place,date,period,diet,movement,fossil}=data;
- const bg=ctx.createLinearGradient(0,0,1000,1000);
- bg.addColorStop(0,'#104549f8');bg.addColorStop(1,'#021a20fa');
  ctx.clearRect(0,0,1100,1060);
- ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(3,3,1094,1054,54);ctx.fill();
- ctx.strokeStyle='#8cf2e4';ctx.lineWidth=4;ctx.stroke();
- ctx.textAlign='left';ctx.fillStyle='#9beee1';ctx.font='bold 32px sans-serif';
+ pane(ctx,1100,1060,53);rule(ctx,56,94,988);
+ ctx.textAlign='left';ctx.fillStyle='#79f1ff';ctx.font='bold 32px Zoo,sans-serif';
  ctx.fillText('FIELD GUIDE    /    '+place.toUpperCase(),56,74);
- ctx.font='70px Georgia, serif';ctx.fillStyle='#fffce9';ctx.fillText(title,56,166,980);
- const tile=id===18?15:id;
- if(data.image){
-   if(data.image.naturalWidth)ctx.drawImage(data.image,555,182,492,203);
- }else if(id===15){
-   if(pterosaur.naturalWidth)ctx.drawImage(pterosaur,555,182,492,203);
- }else if(atlas.naturalWidth)ctx.drawImage(atlas,(tile%3)*504,Math.floor(tile/3)*208,504,208,555,182,492,203);
+ ctx.font='bold 68px Zoo,sans-serif';ctx.fillStyle='#f4fcff';ctx.fillText(title,56,166,980);
+ profile(ctx,data,atlas,555,182,492,203);
  ctx.font='bold 42px sans-serif';ctx.fillStyle='#ffdf9d';ctx.fillText(period,56,268);
  ctx.font='36px sans-serif';ctx.fillStyle='#fffef2';ctx.fillText(date,56,325,490);
  ctx.font='bold 34px sans-serif';ctx.fillStyle='#93eadd';

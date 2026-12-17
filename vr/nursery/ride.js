@@ -2,9 +2,9 @@ import {outings,isOuting,enabled,excursion} from './outings.js?v=canyon1';
 import {vehicleInput} from './vehicle-input.js?v=range1';
 import {fieldNote} from './fieldnotes.js?v=herb1';
 import {address,href,requestedId,slug} from './links.js?v=meadow1';
-import {dashboard} from './dashboard.js?v=spit1';
+import {dashboard} from './dashboard.js?v=glass1';
 import {helm} from './helm.js?v=holo1';
-import {paths} from './holo-art.js?v=spit1';
+import {paths} from './holo-art.js?v=glass1';
 import {illustrate,fieldMenu,homeRow,pages} from './field-menu.js?v=spit1';
 import {steer} from './road.js?v=flight1';
 import {passSeconds,passView} from './canyon.js?v=canyon1';
@@ -13,7 +13,7 @@ import {habitat} from './reserve.js?v=deep1';
 import {atlas} from './atlas.js?v=holo1';
 import {cabinOffset,lookHeight,seatHeight,seatYaw,fieldOfView,roadLens} from './seating.js?v=crest1';
 import {standalone} from './quality.js?v=zoo1';
-import {fieldGuide} from './fieldguide.js?v=holo1';
+import {fieldGuide} from './fieldguide.js?v=glass1';
 import {record} from './records.js?v=crest1';
 import {route,slot,roadZ,inletZ,seaward,together,stopNo,badgeNo,pullouts,sameStop,shoulder,jeepRange,eyeLine,seatOffset} from './route.js?v=tidal1';
 import * as T from 'three';
@@ -30,8 +30,8 @@ const audio=soundscape({audition:new URLSearchParams(location.search).get('sound
   sunbreak:new URLSearchParams(location.search).get('score')==='sunbreak',
   onTrack:title=>{trackTitle=title;showMusic()}});
 import {createJeep} from './jeep.js?v=ginkgo1';
-import {build,stops,load} from './families.js?v=canyon1';
-import {cockpit} from './cockpit.js?v=spit1';
+import {build,stops,load} from './families.js?v=glass1';
+import {cockpit} from './cockpit.js?v=glass1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
@@ -95,6 +95,7 @@ function guideStop(){
  return {id,spec:stops[id],approaching:id!==i};
 }
 const guide=fieldGuide($('header a'),guideStop);
+$('#profile').onclick=()=>guide.open();
 function guideRecord(){
  const g=guideStop();
  return g.page??record(g.id,g.spec);
@@ -134,9 +135,12 @@ function buttonsVR(title,settings={}){
  const sheet=fieldMenu(page,options);
  const crossing=view==='rocks'&&coast&&!outing;
  const row=crossing?[['rockHop',perch===lastStone?'Beach':'Hop'],...homeRow.slice(1)]:homeRow;
- dash.set(title,row,{sheet,note:crossing?'Point at a gold footprint and pinch to hop':settings.note});
+ dash.set(title,row,{sheet,stats:!outing&&view==='jeep'?guideRecord():null,
+   note:crossing?'Point at a gold footprint and pinch to hop':settings.note});
 }
 function sync(){
+ const seated=!outing&&view==='jeep';
+ $('#profile').hidden=$('#era-strip').hidden=!seated;
  if(!outing)scanner.set(guideRecord());
  const hear=$('#sayName');
  hear.disabled=busy||!audio.levels.guide||$('#sound').getAttribute('aria-pressed')!=='true';

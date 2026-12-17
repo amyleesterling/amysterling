@@ -2,7 +2,7 @@
 // Hold in a fist and release to plant it. No hit on a menu button is
 // needed for a direct grab, so the near and far interactions work alike.
 import * as T from 'three';
-import {beam} from './holo-art.js?v=spit1';
+import {beam} from './holo-art.js?v=glass1';
 const V=()=>new T.Vector3(),clamp=T.MathUtils.clamp;
 const fingers=['index','middle','ring','pinky'];
 export function gesture(hand,out){
