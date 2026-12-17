@@ -44,11 +44,25 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
      layout(note,retry?[['retry','Try again']]:[]);
      welcome.retry=retry;
    }
+   // In immersive mode the window animation clock can pause. Sample
+   // the same artwork from the headset clock in that case.
+   const art=window.zooLoad?.paint?.(now);
    const ready=line.naturalWidth>0;
-   const frame=still?0:Math.floor(now/65);
-   if(welcome.frame===frame&&welcome.ready===ready)return;
-   welcome.frame=frame;welcome.ready=ready;
+   const frame=art?window.zooLoad.artFrame:still?0:Math.floor(now/65);
+   if(welcome.frame===frame&&welcome.ready===ready&&welcome.art===!!art&&welcome.title===title)return;
+   welcome.frame=frame;welcome.ready=ready;welcome.art=!!art;welcome.title=title;
    c.clearRect(0,0,880,300);
+   if(art){
+     const named=title!=='Baby Dinosaur Zoo';
+     const h=named?244:300,w=h*art.width/art.height;
+     c.drawImage(art,(880-w)/2,0,w,h);
+     if(named){
+       c.fillStyle='#fff5d5';c.textAlign='center';c.font='bold 43px Georgia,serif';
+       c.fillText(title,440,284,840);
+     }
+     map.needsUpdate=true;
+     return;
+   }
    c.fillStyle='#fffae7';c.textAlign='center';c.font='bold 66px Georgia,serif';
    c.fillText(title,440,248,840);
    if(ready){

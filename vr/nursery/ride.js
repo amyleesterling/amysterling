@@ -31,7 +31,7 @@ const audio=soundscape({audition:new URLSearchParams(location.search).get('sound
   onTrack:title=>{trackTitle=title;showMusic()}});
 import {createJeep} from './jeep.js?v=ginkgo1';
 import {build,stops,load} from './families.js?v=glass1';
-import {cockpit} from './cockpit.js?v=dash2';
+import {cockpit} from './cockpit.js?v=firefly1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);

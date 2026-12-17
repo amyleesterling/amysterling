@@ -9,7 +9,7 @@
 <title>Baby Dinosaur Zoo · Jeep safari</title>
 <meta name="description" content="Ride a Jeep through Baby Dinosaur Zoo. Visit 19 prehistoric families from Fern Prairie to Glider Grove and explore the illustrated zoo map.">
 <link rel="preload" href="assets/brand/march.webp" as="image">
-<link rel="stylesheet" href="ride.css?v=spit1">
+<link rel="stylesheet" href="ride.css?v=firefly1">
 <link rel="stylesheet" href="atlas.css?v=portrait1">
 <link rel="stylesheet" href="deck-glass.css?v=glass1">
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
@@ -28,6 +28,7 @@
 <button id="scale" hidden aria-label="Reset zoom"></button>
 <div id="startup">
  <div class="trek">
+  <canvas id="intro" hidden aria-hidden="true"></canvas>
   <div class="march" aria-hidden="true"><div><i></i><i></i><i></i><i></i><i></i></div></div>
   <div id="destination">Baby Dinosaur Zoo</div>
   <div id="loading-note" role="status">Gathering the herd…</div>
@@ -43,6 +44,50 @@ window.zooLoad=(()=>{
  const title=({finale:'Giants’ Meadow',garden:'Cretaceous Garden',submarine:'Submarine'})[mode];
  if(title)el('destination').textContent=title;
  else {el('detour').href='guide.html';el('detour').textContent='Field guide'}
+ // The ident is independent of the module graph needed to start the ride.
+ // Don't delay entry or turn a missing art asset into a failed trip.
+ const canvas=el('intro'),still=matchMedia('(prefers-reduced-motion:reduce)');
+ let draw,begin,lastFrame=-1,frameId;
+ function paint(now){
+   if(!draw||screen.hidden)return;
+   if(begin==null)begin=now;
+   const t=Math.min(4.3,(now-begin)*.001),frame=still.matches?130:Math.floor(t*30);
+   if(frame!==lastFrame){
+     const c=canvas.getContext('2d');
+     c.clearRect(0,0,canvas.width,canvas.height);
+     draw(c,t,{cx:canvas.width/2,cy:canvas.height/2,width:canvas.width*.78,still:still.matches});
+     // Feather the drifting light where the transparent layer ends.
+     c.globalCompositeOperation='destination-in';
+     for(const horizontal of [false,true]){
+       const w=canvas.width,h=canvas.height;
+       const mask=c.createLinearGradient(0,0,horizontal?w:0,horizontal?0:h);
+       const edge=horizontal?.105:.146;
+       mask.addColorStop(0,'transparent');mask.addColorStop(edge,'black');
+       mask.addColorStop(1-edge,'black');mask.addColorStop(1,'transparent');
+       c.fillStyle=mask;c.fillRect(0,0,w,h);
+     }
+     c.globalCompositeOperation='source-over';
+     lastFrame=frame;
+   }
+   return canvas;
+ }
+ const sunny=new Image();
+ sunny.src='assets/brand/sunny-title.webp';
+ Promise.all([import('./firefly.js?v=dawn1'),sunny.decode()]).then(([{firefly}])=>{
+   if(screen.hidden||failed)return;
+   canvas.width=Math.min(1200,Math.ceil(screen.clientWidth*devicePixelRatio));
+   canvas.height=Math.round(canvas.width*.42);
+   draw=firefly(sunny,{compact:true});
+   function play(){
+     if(screen.hidden||!draw)return;
+     paint(performance.now());
+     if(lastFrame<129&&!failed)frameId=requestAnimationFrame(play);
+   }
+   play();
+   canvas.hidden=false;
+   screen.classList.add('sunrise');
+   if(!title)el('destination').classList.add('title-in-art');
+ }).catch(()=>{draw=null});
  el('retry').onclick=()=>location.reload();
  let timer,failed=false;
  function report(message,error=false){
@@ -70,11 +115,14 @@ window.zooLoad=(()=>{
    try{sessionStorage.removeItem(retryKey)}catch{}
    clearTimeout(timer);
    screen.hidden=true;
+   cancelAnimationFrame(frameId);
+   draw=null;
+   canvas.width=canvas.height=0;
    window.removeEventListener('error',error);
  }
  window.addEventListener('error',error);
  report(title?'Opening the gate…':'Gathering the herd…');
- return {report,finish,error,retryEntry};
+ return {report,finish,error,retryEntry,paint,get artFrame(){return lastFrame}};
 })();
 </script>
 <aside role="status" hidden></aside>
@@ -199,5 +247,5 @@ window.zooLoad=(()=>{
 <p><a target="_top">Open this stop directly ↗</a></p>
 <button id="recheck">Check again</button> <button id="copy">Copy link</button>
 </dialog>
-<script type="module" src="ride.js?v=dash2" onerror="zooLoad.retryEntry()"></script>
+<script type="module" src="ride.js?v=firefly1" onerror="zooLoad.retryEntry()"></script>
 </html>
