@@ -8,7 +8,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 async function paintEyes(browser,base,output){
   const lids=fs.readFileSync('rig/lids.js','utf8');
   const body=lids.slice(lids.indexOf('float x=(q.x-.03)'),lids.indexOf('diffuseColor.rgb=mix(dye,color,face)'));
-  assert(body.includes('vec3 color')&&body.length>100,'Cannot find Maribel’s iris in rig/lids.js');
+  assert(body.includes('vec3 color')&&body.length>100,'Cannot find Rose’s iris in rig/lids.js');
   const fragment=
     'varying vec2 screen;uniform vec3 uLid;uniform float uClose;\n'+
     'void main(){bool first=screen.x<.5;vec3 q=vec3((vec2(fract(screen.x*2.),screen.y)-.5)*2.56,0.);\n'+body+
@@ -32,7 +32,7 @@ async function paintEyes(browser,base,output){
   const png=Buffer.from(data,'base64');if(png.length<10000)throw Error('No eye atlas');
   assert(!errors.length,errors.join('\n'));
   fs.writeFileSync(path.join(output,'eyes.png'),png);
-  console.log('Maribel irises',png.length,'bytes');
+  console.log('Rose irises',png.length,'bytes');
   await page.close();
 }
 

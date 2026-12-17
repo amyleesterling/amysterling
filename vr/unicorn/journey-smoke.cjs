@@ -31,7 +31,7 @@ const trails=[
      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    }
    await page.goto(base);await stage('welcome');await fits();
-   assert.match(await text('#line'),/Princess Maribel/);
+   assert.match(await text('#line'),/Princess Rose/);
    await click('#audio');assert.equal(await $('#audio').getAttribute('aria-pressed'),'false');
    await click('#audio');assert.equal(await $('#audio').getAttribute('aria-pressed'),'true');
    await forward('entrance');await skip('coach');await fits();await click('#extra');

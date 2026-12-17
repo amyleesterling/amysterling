@@ -114,7 +114,8 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    const {poses,leftOnly,rightOnly,both,missing,failed}=result;
    const totals=result.counts.reduce(([x,y],[,a,b])=>[x+a,y+b],[0,0]);
    console.log({poses,leftOnly,rightOnly,both,missing,failed,totals});
-   assert.equal(poses,504);
+   // 11 garden stops in 12 headings, 64 realm stops in six headings.
+   assert.equal(poses,11*12+64*6);
    assert.deepEqual(errors,[]);
    assert.equal(result.missing,0);
    assert(result.leftOnly>100&&result.rightOnly>100);

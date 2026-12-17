@@ -4,7 +4,7 @@ import * as T from 'three';
 import {texture} from '../cretaceous/field.js';
 import {Bed} from './hollow-botany.js?v=honey43';
 import {picked} from './little-friends.js?v=honey43';
-import {V,C,PI,TAU,sin,cos,max,min,s} from './court-plan.js?v=rooted57';
+import {V,C,PI,TAU,sin,cos,max,min,s} from './court-plan.js?v=rose62';
 
 const berry=C(0x7f1123),peach=C(0xfc3955),gold=C(0xf9a426),lemon=C(0xffdd87);
 const jade=C(0x086c61),peacock=C(0x11897f);

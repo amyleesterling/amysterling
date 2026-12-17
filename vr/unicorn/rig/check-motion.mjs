@@ -117,7 +117,7 @@ for(const id of ids){
    }
    assert(peak>.025&&contacts>50,id+' incomplete steps');
  }
- // Maribel makes a brisk half-turn before each leg of the guided walk.
+ // Rose makes a brisk half-turn before each leg of the guided walk.
  // Test a low render rate, including a held frame as if the trip paused.
  if(id==='maribel'){
    const onFloor=feet.map(()=>false);

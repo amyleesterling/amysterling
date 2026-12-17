@@ -3,11 +3,11 @@
 import {rootZones} from './rootstock.js?v=rooted57';
 import * as T from 'three';
 import {Bed,plots} from './hollow-botany.js?v=forest45';
-import {blossomTrees} from './sakura.js?v=rooted57';
+import {blossomTrees} from './sakura.js?v=rose62';
 import {branch} from './wildreal-surfaces.js';
-import {sprig,lace} from './botanic-shoots.js?v=rooted57';
-import {banks} from './court-flowers.js?v=rooted57';
-import {V,C,TAU,PI,sin,cos,seed,s,shore,height,orchard,bamboo} from './court-plan.js?v=rooted57';
+import {sprig,lace} from './botanic-shoots.js?v=rose62';
+import {banks} from './court-flowers.js?v=rose62';
+import {V,C,TAU,PI,sin,cos,seed,s,shore,height,orchard,bamboo} from './court-plan.js?v=rose62';
 
 function bambooBed(level){
   const b=new Bed(),sprays=new Bed(),r=seed(713);

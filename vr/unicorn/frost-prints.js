@@ -2,7 +2,7 @@
 // disappear under the trees. Each paw sits on the actual snow triangles.
 import * as T from 'three';
 import {Bed} from './hollow-botany.js?v=forest45';
-import {V,C,seed,sin,cos,PI,abs,hypot,rink,cove,atan2} from './frost-plan.js?v=rooted57';
+import {V,C,seed,sin,cos,PI,abs,hypot,rink,cove,atan2} from './frost-plan.js?v=rose62';
 
 function matter(snow){
   const material=new T.ShaderMaterial({

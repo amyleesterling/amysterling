@@ -2,9 +2,9 @@
 // Camera poses in the palace are relative to the stop, so we can enter the
 // exact same space on a direct link or after the full approach.
 import * as T from 'three';
-import {lines} from './dialogue.js?v=queen60';
+import {lines} from './dialogue.js?v=rose62';
 import {V} from '../cretaceous/field.js';
-import {elevation,altitude,routeLength} from './horizon.js?v=rooted57';
+import {elevation,altitude,routeLength} from './horizon.js?v=rose62';
 
 const {smoothstep:s,clamp,lerp}=T.MathUtils;
 const {sin,cos,PI}=Math;
@@ -22,7 +22,7 @@ export const sections={
   flight:  {title:'Rainbow crossing',duration:39,next:'arrived'},
   arrived: {title:'The sky dock',line:lines.arrived,action:'Step down',next:'step'},
   step:    {title:'The sky dock',duration:3.64,next:'dock'},
-  dock:    {title:'The sky dock',line:lines.dock,action:'Follow Maribel',next:'walk'},
+  dock:    {title:'The sky dock',line:lines.dock,action:'Follow Rose',next:'walk'},
   walk:    {title:'The sky dock',duration:8.3,next:'doors'},
   doors:   {title:'The castle gates',line:lines.doors,action:'Open the doors',next:'enter'},
   enter:   {title:'The hall of wishes',duration:9.9,next:'castle'},

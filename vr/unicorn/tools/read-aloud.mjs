@@ -23,7 +23,7 @@ const tmp=mkdtempSync(tmpdir()+'/vale-voice-'),wav=tmp+'/clip.wav';
 for(const [id,text] of Object.entries(lines)){
   if(selected.length&&!selected.includes(id))continue;
   // Punctuation for prosody. The words match the captions.
-  const script=text.replaceAll('’',"'").replace('Maribel. Will','Mary Bell! Will').replace('…','.');
+  const script=text.replaceAll('’',"'").replace('Rose. Will','Rose! Will').replace('…','.');
   const voice=await model.generate(script,{voice:'af_bella',speed:.99});
   const filter='asetrate=24550,aresample=24000,loudnorm=I=-16:LRA=9:TP=-1.5';
   await voice.save(wav);

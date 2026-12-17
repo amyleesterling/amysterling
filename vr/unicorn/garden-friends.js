@@ -1,4 +1,4 @@
-// Small encounters on opposite sides of the aisle from Maribel's marks.
+// Small encounters on opposite sides of the aisle from Rose's marks.
 // Every action also has a physical target. The shapes are built and bound
 // in the same frame as the local landmark, before it is batched for picking.
 import * as T from 'three';
@@ -158,7 +158,7 @@ function bramble(anchor,low){
     const sip=s(t-drink,.97,1.751)*(1-s(t-drink,3.194,3.883));
     const face=atan2(eye.x-den.position.x,eye.z-den.position.z);
     // Travel by the smaller yaw arc, including on the return approach
-    // where the visitor and Maribel are on the far side of the saucer.
+    // where the visitor and Rose are on the far side of the saucer.
     const towards=atan2(dish.position.x,dish.position.z);
     const turn=s(t-drink,0,1.16)*(1-s(t-drink,3.63,4.81));
     const target=face+atan2(sin(towards-face),cos(towards-face))*turn;

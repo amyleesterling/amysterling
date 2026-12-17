@@ -56,31 +56,30 @@ function border(parent,art,state){
       attribute.addUpdateRange(0,count*attribute.itemSize);
       attribute.needsUpdate=true;
     };
-    const prev=V(1e3,1e3,1e3),orientation=new T.Quaternion();
-    let lastFov=0,lastAspect=0;
+    const prev=V(1e3,1e3,1e3),last=new T.Matrix4();
+    let clipped=false;
     return (t,eye,camera)=>{
       const limited=camera?.isPerspectiveCamera;
       if(limited){
         camera.updateMatrixWorld();
-        const f=camera.fov/camera.zoom;
-        if(prev.distanceToSquared(eye)<.0036&&f===lastFov&&lastAspect===camera.aspect&&
-          Math.abs(camera.quaternion.dot(orientation))>.999997)return;
-        lastFov=f;lastAspect=camera.aspect;orientation.copy(camera.quaternion);
-        frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+        pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+        if(clipped&&prev.distanceToSquared(eye)<.0036&&last.equals(pv))return;
+        last.copy(pv);clipped=true;
+        frustum.setFromProjectionMatrix(pv);
       }else{
-        if(!lastFov&&prev.distanceToSquared(eye)<.0064)return;
-        lastFov=0;
+        if(!clipped&&prev.distanceToSquared(eye)<.0064)return;
+        clipped=false;
       }
       prev.copy(eye);
-      const radial=art.low&&!limited?.806:1;
-      const radius=range*radial;
+      // Use identical meshes when the headset temporarily loses a view.
+      const radius=range;
       for(const row of layers)row.count=0;
       const endX=Math.floor((eye.x+radius)/tile),endZ=Math.floor((eye.z+radius)/tile);
       for(let i=Math.floor((eye.x-radius)/tile);i<=endX;i++){
         for(let j=Math.floor((eye.z-radius)/tile);j<=endZ;j++){
           const cell=cells.get(i+24+(j+24)*48);if(!cell)continue;
           for(const p of cell){
-            const span=((p.x-eye.x)**2+(p.z-eye.z)**2+(p.y-eye.y)**2)/(p.draw*radial*radial);
+            const span=((p.x-eye.x)**2+(p.z-eye.z)**2+(p.y-eye.y)**2)/p.draw;
             const views=p.views;
             if(span>views[views.length-1].distance**2)continue;
             if(limited){

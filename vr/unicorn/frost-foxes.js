@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {V,TAU,group,shadow,halo} from '../cretaceous/field.js';
 import {Bed} from './hollow-botany.js?v=forest45';
-import {height} from './frost-plan.js?v=rooted57';
+import {height} from './frost-plan.js?v=rose62';
 import {rig,velvet,picked,charm,C} from './little-friends.js?v=forest45';
 
 const {PI,sin,cos,abs,max,min}=Math,{smoothstep:s,lerp}=T.MathUtils;

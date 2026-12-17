@@ -2,17 +2,17 @@
 
 [Play](https://amysterling.org/vr/unicorn/) · [Embedded collection](https://amysterling.org/vr/?world=unicorn) · [Shared VR guide and Meshy workflow](../README.md)
 
-[![Maribel and the flying carriage on their way to the castle](vale-preview.jpg)](https://amysterling.org/vr/unicorn/)
+[![Rose and the flying carriage on their way to the castle](vale-preview.jpg)](https://amysterling.org/vr/unicorn/)
 
 [Watch the 36-second trailer](https://amysterling.org/vr/unicorn/flight-to-the-vale.mp4) · [See the poster and captioned trailer on Amy’s homepage](https://amysterling.org/?world=unicorn#experiences)
 
-The cover is an illustration of Golden Blossom Maribel. The trailer and the pictures of the journey below were captured in the 3D game. The music is *Dawn and Dusk*, the duet from Cloud Lookout.
+The cover is an illustration of Golden Blossom Rose. The trailer and the pictures of the journey below were captured in the 3D game. The music is *Dawn and Dusk*, the duet from Cloud Lookout.
 
-[Meet Maribel](https://amysterling.org/vr/unicorn/) · [Go to the royal garden](https://amysterling.org/vr/unicorn/?place=garden) · [Walk with Maribel](https://amysterling.org/vr/unicorn/?place=garden&garden=walk) · [Take the Butterfly tour](https://amysterling.org/vr/unicorn/?place=garden&garden=flight) · [Watch Ondine’s ballet](https://amysterling.org/vr/unicorn/?place=lagoon&spot=hall) · [Meet the seventeen residents](#seventeen-residents-across-nine-realms)
+[Meet Rose](https://amysterling.org/vr/unicorn/) · [Go to the royal garden](https://amysterling.org/vr/unicorn/?place=garden) · [Walk with Rose](https://amysterling.org/vr/unicorn/?place=garden&garden=walk) · [Take the Butterfly tour](https://amysterling.org/vr/unicorn/?place=garden&garden=flight) · [Watch Ondine’s ballet](https://amysterling.org/vr/unicorn/?place=lagoon&spot=hall) · [Meet the seventeen residents](#seventeen-residents-across-nine-realms)
 
 ## The royal journey
 
-Princess Maribel greets you by the water. Tap her for a rainbow. Her [Golden Blossom sculpt](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938) has its own walking rig, bow, blink and speaking pose. You can still find Princess Sprinkles and her duck in [Cherryblossom Court](https://amysterling.org/vr/unicorn/?friend=sprinkles).
+Princess Rose greets you by the water. Tap her for a rainbow. Her [Golden Blossom sculpt](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938) has its own walking rig, bow, blink and speaking pose. You can still find Princess Sprinkles and her duck in [Cherryblossom Court](https://amysterling.org/vr/unicorn/?friend=sprinkles).
 
 [Call the carriage](https://amysterling.org/vr/unicorn/) and meet [Dawn and Dusk](https://amysterling.org/vr/unicorn/?place=coach). **Climb aboard** and choose **Take off**. Use **Pause** or **Skip flight** at any time. **Outside view** in the browser follows the team over the lake and through the clouds. Use **Read aloud** to hear the guide. The captions and sound controls work separately. The spoken lines are local synthetic recordings made with Kokoro.
 
@@ -36,33 +36,39 @@ Look up as you cross the bridge. The [windows](palace-glass.js) have blue and li
 
 | The castle gates | The Hall of Wishes |
 | --- | --- |
-| [![The two Pegasi in gold on either side of the rose window](palace-crest.webp)](https://amysterling.org/vr/unicorn/?place=doors) | [![Maribel and the lilies that bloom when the bells ring](guide/hall.webp)](https://amysterling.org/vr/unicorn/?place=castle) |
+| [![The two Pegasi in gold on either side of the rose window](palace-crest.webp)](https://amysterling.org/vr/unicorn/?place=doors) | [![Rose and the lilies that bloom when the bells ring](guide/hall.webp)](https://amysterling.org/vr/unicorn/?place=castle) |
+
+Look up when the bells swing. The pattern under the two chandeliers repeats on the window roses. You can follow the blue and gold inlay all the way from the gate, around the columns and back to the garden doors. The colored light on the marble comes from the same glass as the windows.
 
 ### A walk through the royal garden
+
+Look for Cloudberry by the fountain, Cherry Blossom in the orchard and Honeybee on the Music Lawn. Pause near a wandering unicorn and tap to greet her.
 
 [Open the garden map](https://amysterling.org/vr/unicorn/?place=garden&garden=map) to pick one of eleven stops or either guided tour. Add `&map=1` to a realm link to arrive with its map open, including [Waterfall Castle](https://amysterling.org/vr/unicorn/?place=grove&spot=castle&map=1). Test the packed entry points with `node rig/check-chart-links.cjs`.
 
 Run `node rig/check-rootstock.mjs` to check both detail settings at every garden cherry. The mobile trunk has an odd number of vertical bands, so its last pair of rings needs a one-band step. A bad final index can hide the entire trunk in a headset.
 
+Run `node rig/check-orchard.mjs` for fruit and branch clearance and `node rig/check-garden-roam.mjs` for hoof placement and paths. In the hall, `node rig/check-wish-plan.mjs` checks both sides of the curved stonework and `node rig/check-lilies.mjs` checks the bells, flowers and room to walk.
+
 [![The royal garden above the clouds, with the avenue from the sky dock to the lookout](garden-vista.webp)](https://amysterling.org/vr/unicorn/?place=garden&garden=above)
 
 [See the whole garden from above](https://amysterling.org/vr/unicorn/?place=garden&garden=above). Drag to turn the island or look straight down. Find the glasshouse between the two lakes and trace the avenue from the castle to Cloud Lookout. **Done** brings you down to the fountain.
 
-Two little chicks can’t fall asleep. [Walk with Maribel](https://amysterling.org/vr/unicorn/?place=garden&garden=walk) to find their lullaby in the rustling cherry trees, the bluebells and the harps. Turn on **Read aloud** to hear her story. The loop covers 1.19 km in about ten minutes of walking. She waits at each of the eleven stops so you can play as long as you like.
+Two little chicks can’t fall asleep. [Walk with Rose](https://amysterling.org/vr/unicorn/?place=garden&garden=walk) to find their lullaby in the rustling cherry trees, the bluebells and the harps. Turn on **Read aloud** to hear her story. The loop covers 1.19 km in about ten minutes of walking. She waits at each of the eleven stops so you can play as long as you like.
 
-**Skip to stop** takes you straight to the next activity. **Walk on** continues the story. During the walk, use **Garden map** to join Maribel at any stop. In VR or with reduced motion enabled, she waits for a tap to take you between stops. You can also [go straight to bedtime](https://amysterling.org/vr/unicorn/?place=garden&garden=walk&at=bedtime). Press **Play lullaby** and watch how the mother uses her wing.
+**Skip to stop** takes you straight to the next activity. **Walk on** continues the story. During the walk, use **Garden map** to join Rose at any stop. In VR or with reduced motion enabled, she waits for a tap to take you between stops. You can also [go straight to bedtime](https://amysterling.org/vr/unicorn/?place=garden&garden=walk&at=bedtime). Press **Play lullaby** and watch how the mother uses her wing.
 
 Meet Dawn and Dusk again at [Cloud Lookout on the walk](https://amysterling.org/vr/unicorn/?place=garden&garden=walk&at=clouds). Tap **Make a rainbow**. Look for the rose bow as the flute starts, then the blue bow when the horn answers. The rainbows take 3.6 seconds to appear and the flight lasts 36 seconds. **Pause** holds the flight and the music. **Walk on** takes you to the next stop whenever you like. On a [visit of your own](https://amysterling.org/vr/unicorn/?place=garden&garden=clouds) the view stays wide. In VR, look up to follow the horses.
 
 Start the [Butterfly tour](https://amysterling.org/vr/unicorn/?place=garden&garden=flight) at the fountain for a 1.32 km aerial loop over eleven garden landmarks and sixteen patterned flower beds. **Next view** takes you straight to the next stop. **Land here** puts you on the ground with that stop’s activity. With reduced motion, the views stay still. Entering VR during the tour lands you at the current stop and leaves your head in control. Run `node rig/check-butterfly.mjs` for route checks.
 
-Use **Garden map** at the fountain or **Explore → Garden map** anywhere. Choose **Walk with Maribel** or **Butterfly tour** here. Pick a number or a name to travel, tap the ground to step forward, or walk with WASD or the arrow keys. Hold Shift for a faster walk. Press M in the garden for the map. In VR, use **Garden** on the travel sign. For a walk, take either gold-edged path between the three arches. The paths fork behind the cherry trees. Twelve [butterfly signs](wayfinding.js) have arrows and numbers to match the map. Tap a name on either side to travel there. To leave the garden on a guided trail, step up to an arch or press **Choose a trail** at the fountain.
+Use **Garden map** at the fountain or **Explore → Garden map** anywhere. Choose **Walk with Rose** or **Butterfly tour** here. Pick a number or a name to travel, tap the ground to step forward, or walk with WASD or the arrow keys. Hold Shift for a faster walk. Press M in the garden for the map. In VR, use **Garden** on the travel sign. For a walk, take either gold-edged path between the three arches. The paths fork behind the cherry trees. Twelve [butterfly signs](wayfinding.js) have arrows and numbers to match the map. Tap a name on either side to travel there. To leave the garden on a guided trail, step up to an arch or press **Choose a trail** at the fountain.
 
 Follow [Rose Walk](https://amysterling.org/vr/unicorn/?place=garden&garden=roses) into a shower of petals, watch spring snow fall in the [orchard](https://amysterling.org/vr/unicorn/?place=garden&garden=cherries), and whistle to the koi on the bridge over [Water Lily Lake](https://amysterling.org/vr/unicorn/?place=garden&garden=lilies). Wake the butterflies in the [glasshouse](https://amysterling.org/vr/unicorn/?place=garden&garden=glass) and listen to seven flower bells in [Bluebell Wood](https://amysterling.org/vr/unicorn/?place=garden&garden=bells). Just beyond the bells, take the side path to [Peacock Glade](https://amysterling.org/vr/unicorn/?place=garden&garden=peacock). Tap **Fan the feathers** or the peacock himself. Listen for the chicks answering him as they hop after their mother.
 
 Farther north, follow the lights through the [Lavender Maze](https://amysterling.org/vr/unicorn/?place=garden&garden=maze), play a waltz on the [Music Lawn](https://amysterling.org/vr/unicorn/?place=garden&garden=music), and float a lantern on [Starlight Pool](https://amysterling.org/vr/unicorn/?place=garden&garden=stars). The last path runs to [Cloud Lookout](https://amysterling.org/vr/unicorn/?place=garden&garden=clouds). Make a double rainbow and follow the path back, or choose **To the fountain**.
 
-At [Water Lily Lake](https://amysterling.org/vr/unicorn/?place=garden&garden=lilies), look over the bridge rail. **Call the koi** brings the fish closer. [Four coat patterns](koi.js) distinguish the schools as they follow the shifting current. Try to find the golden one before they swim away. Maribel has a different reply to each of the ten garden activities beyond the fountain.
+At [Water Lily Lake](https://amysterling.org/vr/unicorn/?place=garden&garden=lilies), look over the bridge rail. **Call the koi** brings the fish closer. [Four coat patterns](koi.js) distinguish the schools as they follow the shifting current. Try to find the golden one before they swim away. Rose has a different reply to each of the ten garden activities beyond the fountain.
 
 [The plan](estate-plan.js) sets the terrain, paths, landmarks, collision boundaries and map. Run `node rig/check-garden.mjs` to flood-fill the accessible area from the palace exit at 25 cm intervals. The castle hall, deep water and solid obstacles are excluded. `node rig/check-paving.mjs` checks a clear 1.5 m walkway along the centre of all twenty avenues, including the two bends around the maze. The original court in `67569f5` had about 559 m². The expanded garden has about 73,600 m² of connected walking space, about 132 times the size of the original. Run `node rig/check-peafowl.mjs` to check the walking rigs, fan span and feet at both levels of detail. `node rig/check-peacock-border.mjs` samples moving stems alongside the path and checks that both adults and the chicks stay in view. [The cherry trees](sakura.js) use the Cretaceous garden’s bark texture. Curved petals, flower beds and butterfly wings are built here in 3D.
 
@@ -245,7 +251,7 @@ To check the loading screen, pause GLB requests and rotate the phone. The castle
 
 Raspberry Mango and Coco now use companion sculpts in the style of Princess Sprinkles. Their public friend IDs, treats and saved friendship stay the same. The new files are `sunberry.glb` and `cococurl.glb`. The earlier models remain in the repository. Each habitat now wraps separate front and rear views with an overlap at the sides. The lake shares the sky’s sight lines and the waves fade toward the horizon. Test by dragging a complete circle in either direction. Distant scenery is panoramic and the foreground is 3D.
 
-The sixteen land unicorns and Princess Maribel have skinned bodies, 28 joints each and looping Walk and Gallop clips. The front leg chain runs from shoulder through elbow, carpus and fetlock to hoof. The hind chain runs from hip through stifle, hock and fetlock to hoof. The game solves those same chains live for variable speed, turns and jumps. Hoof shadows share one instanced draw. On the home circuit each foot keeps a world contact during steady stance. Turns, slopes, landings and abrupt speed changes still merit visual checks.
+The sixteen land unicorns and Princess Rose have skinned bodies, 28 joints each and looping Walk and Gallop clips. The front leg chain runs from shoulder through elbow, carpus and fetlock to hoof. The hind chain runs from hip through stifle, hock and fetlock to hoof. The game solves those same chains live for variable speed, turns and jumps. Hoof shadows share one instanced draw. On the home circuit each foot keeps a world contact during steady stance. Turns, slopes, landings and abrupt speed changes still merit visual checks.
 
 See [rig preparation and regression tests](rig/README.md). Match the model revision and its script imports together. The renderer expects an embedded skin. A raw unrigged Meshy file cannot go directly into the active assets directory.
 
@@ -303,11 +309,11 @@ If the browser interrupts 3D rendering, the game pauses until the picture return
 
 ## Edit the royal models
 
-[Build the portable GLBs](tools/royal-models.md) from the local game files to work on Maribel, Dawn, Dusk, Ondine and the pearl coach in Blender. Each file includes its textures and movements. There are eighteen clips in all, including Maribel’s welcome, the two wing rigs in flight, the moving carriage steps and Ondine’s full ballet. Rebuilding them uses no Meshy credits.
+[Build the portable GLBs](tools/royal-models.md) from the local game files to work on Rose, Dawn, Dusk, Ondine and the pearl coach in Blender. Each file includes its textures and movements. There are eighteen clips in all, including Rose’s welcome, the two wing rigs in flight, the moving carriage steps and Ondine’s full ballet. Rebuilding them uses no Meshy credits.
 
 ## Assets and accounting
 
-The royal journey used 60 Meshy credits, 30 each for [Maribel](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938) and [Ondine](https://github.com/amyleesterling/the-animal-game/actions/runs/49817096510). Dawn and Dusk were built here from existing horse anatomy, with new geometry, materials, skeletons and motion. The coach, gardens, extra landscapes and their inhabitants used no additional Meshy jobs.
+The royal journey used 60 Meshy credits, 30 each for [Rose](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938) and [Ondine](https://github.com/amyleesterling/the-animal-game/actions/runs/49817096510). Dawn and Dusk were built here from existing horse anatomy, with new geometry, materials, skeletons and motion. The coach, gardens, extra landscapes and their inhabitants used no additional Meshy jobs.
 
 Wildrose Falls used 120 Meshy credits for four new 96,000-triangle source sculpts. [Skipper and Brook](https://github.com/amyleesterling/the-animal-game/actions/runs/49928867588) and [the Foxglove family](https://github.com/amyleesterling/the-animal-game/actions/runs/49929110095) each used 60. The two kingfishers have 27 joints apiece. The vixen has 34 and the kits each have 33. Their independent skins share a lower-detail index set for distant views. Run `node rig/check-families.mjs` to check the stance of all eight cub paws through a full visit. The public references are on [the royal model branch](https://github.com/amyleesterling/the-animal-game/tree/9ff51a58edf934cb06075d4e2ff1b4c1e21a0430/references).
 
@@ -353,7 +359,7 @@ npm exec --yes --package=esbuild@0.25.12 -- node tools/pack.mjs
 npm exec --yes --package=esbuild@0.25.12 -- node tools/pack.mjs --check
 ```
 
-With the local server running, `node rig/check-delivery.cjs` verifies the compact copy against the modules, interrupts Maribel’s download and checks the fallback when the combined script is unavailable.
+With the local server running, `node rig/check-delivery.cjs` verifies the compact copy against the modules, interrupts Rose’s download and checks the fallback when the combined script is unavailable.
 
 Run `node rig/check-lilies.mjs` to check [the flowers](bell-lilies.js) against the walkway and [the glass](wish-glass.js) on both detail settings. It also tests the three bell pivots and their clappers as the melody plays and restarts. Run `node rig/check-guardians.mjs` to check that the shallow relief fits both palace walls. `node rig/check-rose-arches.mjs` follows the colours and positions of the roses as you turn, zoom and switch between a single camera and a headset. On the approach, `node rig/check-pegasi.mjs` checks that the flying team’s bounds enclose their coats, manes and spread feathers.
 
@@ -369,7 +375,7 @@ Run `node rig/check-soundtrack.cjs` with Chromium, Playwright and a local server
 
 Run `node rig/check-stairs.mjs` to check the brass guides, sill and stair clearance as the coach steps fold underneath the cabin. Run `node rig/check-procession.mjs` to check the [guide’s steps](royal-steps.js) and both harnesses through departure and landing. For the live rigs, start with `node rig/check-motion.mjs`, `node rig/check-pegasi.mjs` and `node rig/check-ondine.mjs` from this directory. `node rig/check-ballet.mjs` follows Ondine’s fins as she turns between the columns in Nacre Hall. The timing test compares slow frames with the music clock and checks that a pause or a background tab holds the dance. `node rig/check-koi.mjs` checks both levels of detail, the swimming paths and clearances under the lily pads. `node rig/check-lens.mjs` covers slopes, the hive and the sightline when two friends nuzzle. `node rig/check-score.mjs` checks the waltz and celesta synthesis. The [recovery tests](rig/check-recovery.cjs) deliberately interrupt downloads and switch destinations to check the last map choice and the disposal of decoded artwork.
 
-The [walking route](garden-walk.js) and [story](walk-lines.js) share stop IDs with the map. `node rig/check-garden-walk.mjs` checks the sightlines and turns. `node rig/check-garden-steps.mjs` samples Maribel’s skinned hooves on the path, ramps and bridges. `node rig/check-peafowl-bedtime.mjs` checks the sleeping family’s clearance at both detail levels. With the local scene running, `node rig/check-stroll.cjs` exercises the phone controls, audio pause, replay and reduced motion. [The Garden’s Lullaby](assets/garden-lullaby.mp3) is an original arrangement of the royal waltz. [The synthesis script](tools/garden-lullaby.py) uses NumPy, SciPy and FFmpeg.
+The [walking route](garden-walk.js) and [story](walk-lines.js) share stop IDs with the map. `node rig/check-garden-walk.mjs` checks the sightlines and turns. `node rig/check-garden-steps.mjs` samples Rose’s skinned hooves on the path, ramps and bridges. `node rig/check-peafowl-bedtime.mjs` checks the sleeping family’s clearance at both detail levels. With the local scene running, `node rig/check-stroll.cjs` exercises the phone controls, audio pause, replay and reduced motion. [The Garden’s Lullaby](assets/garden-lullaby.mp3) is an original arrangement of the royal waltz. [The synthesis script](tools/garden-lullaby.py) uses NumPy, SciPy and FFmpeg.
 
 Run `node rig/check-skyline.mjs` to test the overhead framing at 2,016 angles and viewport shapes. `node rig/check-estate-distance.mjs` checks the eight [distant landmarks](estate-distance.js) against the near views. With the server running, `node rig/check-panorama.cjs` checks the mobile PNG and returns to five different points of the garden, including the Butterfly tour and bedtime.
 

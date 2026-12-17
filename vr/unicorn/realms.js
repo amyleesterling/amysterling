@@ -2,13 +2,13 @@
 // terrain sampler for walking, headset landings, the map and visiting friends.
 export async function prepareRegion(place,loader,textures){
  switch(place){
-  case 'meadow':return (await import('./cloudberry.js?v=rooted57')).prepareMeadow(loader,textures);
-  case 'court':return (await import('./court.js?v=rooted57')).prepareCourt(loader,textures);
-  case 'frost':return (await import('./frost.js?v=rooted57')).prepareFrost(loader,textures);
-  case 'grove':return (await import('./wildrose.js?v=rooted57')).prepareFalls(loader,textures);
-  case 'hollow':return (await import('./hollow.js?v=rooted57')).prepareHollow(loader,textures);
-  case 'sky':return (await import('./skyways.js?v=rooted57')).prepareSky(loader,textures);
-  case 'grotto':return (await import('./constellations.js?v=harp59')).prepareGrotto(loader,textures);
+  case 'meadow':return (await import('./cloudberry.js?v=rose62')).prepareMeadow(loader,textures);
+  case 'court':return (await import('./court.js?v=rose62')).prepareCourt(loader,textures);
+  case 'frost':return (await import('./frost.js?v=rose62')).prepareFrost(loader,textures);
+  case 'grove':return (await import('./wildrose.js?v=rose62')).prepareFalls(loader,textures);
+  case 'hollow':return (await import('./hollow.js?v=rose62')).prepareHollow(loader,textures);
+  case 'sky':return (await import('./skyways.js?v=rose62')).prepareSky(loader,textures);
+  case 'grotto':return (await import('./constellations.js?v=rose62')).prepareGrotto(loader,textures);
   case 'lagoon':{
     const [scene,scans]=await Promise.all([import('./lagoon.js?v=ripple52'),
       import('./coast-stone.js?v=ripple52').then(m=>m.coastMaterials(textures,['grit','grains','cavities','coral']))]);

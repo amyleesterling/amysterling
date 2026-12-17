@@ -20,7 +20,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
       assert(await page.locator('#garden-view').isVisible());
       if(query.includes('garden')){
         assert(names[2].includes('Cherry Orchard'));
-        assert.deepEqual(names.slice(-2),['Butterfly tour','Walk with Maribel']);
+        assert.deepEqual(names.slice(-2),['Butterfly tour','Walk with Rose']);
         await links.nth(2).evaluate(b=>b.click());
         await page.waitForFunction(()=>!document.querySelector('dialog[open] #garden-links'),null,{polling:50});
       }

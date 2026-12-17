@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {branch} from './wildreal-surfaces.js';
 import {flower,cuticle} from './wildreal-botany.js';
-import {lace,sprig} from './botanic-shoots.js?v=rooted57';
+import {lace,sprig} from './botanic-shoots.js?v=rose62';
 import {V,C,PI,TAU,sin,cos,sqrt,max,min,abs,sequence} from './hollow-plan.js?v=honey43';
 import {Bed} from './hollow-botany.js?v=forest45';
 

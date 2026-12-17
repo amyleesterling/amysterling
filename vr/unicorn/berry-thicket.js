@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {V,C,TAU} from '../cretaceous/field.js';
 import {Bed} from './hollow-botany.js?v=forest45';
-import {sprig,lace} from './botanic-shoots.js?v=rooted57';
+import {sprig,lace} from './botanic-shoots.js?v=rose62';
 import {flower,cuticle} from './wildreal-botany.js';
 import {rng,s} from './upland-plan.js?v=swan13';
 import {bushes,height} from './cloudberry-plan.js?v=tart41';

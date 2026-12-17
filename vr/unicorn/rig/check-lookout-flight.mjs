@@ -145,7 +145,7 @@ async function sweep(){
           const depth=z*cos(angle)+y*sin(angle);
           stats.halfWidth=max(stats.halfWidth,abs(x/depth));
           assert(abs((y*cos(angle)-z*sin(angle))/depth)<.35);
-          if(eye===guide&&x/z>.17&&x/z<.47)assert(y/z>.096,'behind Maribel');
+          if(eye===guide&&x/z>.17&&x/z<.47)assert(y/z>.096,'behind Rose');
         }
       },all);
       gap+=support;

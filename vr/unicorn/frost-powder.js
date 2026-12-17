@@ -1,8 +1,8 @@
 import {plots} from './hollow-botany.js?v=forest45';
-import {powder} from './frost-snow.js?v=rooted57';
-import {pines,winterBark} from './frost-pines.js?v=rooted57';
-import {heath} from './frost-heath.js?v=rooted57';
-import {prints} from './frost-prints.js?v=rooted57';
+import {powder} from './frost-snow.js?v=rose62';
+import {pines,winterBark} from './frost-pines.js?v=rose62';
+import {heath} from './frost-heath.js?v=rose62';
+import {prints} from './frost-prints.js?v=rose62';
 
 export function forest(parent,options,state){
   const art={...options},batch=plots(parent);

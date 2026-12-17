@@ -1,23 +1,23 @@
 import {withRetry} from './asset-retry.js?v=duet23';
-import {lines} from './dialogue.js?v=queen60';
+import {lines} from './dialogue.js?v=rose62';
 import {sites,promenade} from './estate-plan.js?v=vista25';
 import {fieldBook} from './footsteps.js?v=starlit58';
-import {mapSign} from './map-sign.js?v=queen60';
-import {gardenMap} from './estate-map.js?v=starlit58';
+import {mapSign} from './map-sign.js?v=rose62';
+import {gardenMap} from './estate-map.js?v=rose62';
 import {inCastle,castleName,pointsToCastle,passages} from './castle-route.js?v=falls48';
 import {stopLine} from './landmarks.js?v=tide55';
 import {chart} from './chart.js?v=starlit58';
 import {routesFor,outing} from './outings.js?v=orbit53';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=queen60';
-import {journeyStart,shortcuts} from './processional.js?v=queen60';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=rose62';
+import {journeyStart,shortcuts} from './processional.js?v=rose62';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
-import {visitors} from './visitors.js?v=rooted57';
+import {visitors} from './visitors.js?v=rose62';
 import {sightings} from './trails.js?v=photo24';
-import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=rooted57';
+import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=rose62';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=rooted57';
-import {herd} from './herd.js?v=rooted57';
+import {kingdom} from './kingdom.js?v=rose62';
+import {herd} from './herd.js?v=rose62';
 
 import {raspberry} from './raspberry.js?v=canter33';
 import {offerVR} from '../enter.js';
@@ -27,7 +27,7 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=queen60";
+import {chimes} from "./chimes.js?v=rose62";
 import {dressBows} from './lagoon-gift.js?v=nacre42';
 import {sign,loadCharms} from './sign.js?v=queen60';
 import {playDates} from './play-dates.js?v=queen60';
@@ -346,7 +346,7 @@ async function visit(key,friend,path=null,marker){
      !castle&&['grove','hollow','sky'].includes(key)?loader.loadAsync('../nursery/assets/rock_moss_set_01.glb'):null,
      key==='grotto'?textures.loadAsync('assets/gem.webp'):null,castle?null:loadRange(loader,key),
      castle?null:textures.loadAsync('assets/'+reverseArt(key)+'.webp'),
-     castle?import('./waterfall-castle.js?v=queen60').then(m=>m.prepareWaterfall(textures)):prepareRegion(key,loader,textures)
+     castle?import('./waterfall-castle.js?v=rose62').then(m=>m.prepareWaterfall(textures)):prepareRegion(key,loader,textures)
    ]);
    for(const tex of [day,moon,grass,reverse])if(tex)tex.colorSpace=T.SRGBColorSpace;
    const land=kingdom(next,day,moon||day,castle?'palace':key,low||xr(),reverse);
@@ -480,11 +480,11 @@ async function visitStory(phase,stop=0){
    return;
  }
  busy=true;sound.quiet(true);
- travelNotice(phase==='welcome'?'Finding Princess Maribel…':'Travelling to the kingdom…');
+ travelNotice(phase==='welcome'?'Finding Princess Rose…':'Travelling to the kingdom…');
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=queen60');
+   const {journey}=await import('./journey.js?v=rose62');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,onToy:gardenAction,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -832,7 +832,7 @@ function storyMap(){
    while(stops.length)rows.push([.18,...stops.splice(0,span)]);
    while(rows.length<4)rows.push([.18,['']]);
  }else if(tab==='Garden'){
-   rows[0]=[.2,['My trail · '+atlasBook.count('garden',sites)+'/'+sites.length,()=>{tab='Garden trail';storyMap()},'gold',33],[storyPanel?.stroll?'Resume walk':'Maribel’s walk',()=>gardenChoice({walk:'start'}),'gold',35],[(atlasBook.visited('garden',sites[0])?'✓ ':'')+'Fountain',()=>visitStory('garden')]];
+   rows[0]=[.2,['My trail · '+atlasBook.count('garden',sites)+'/'+sites.length,()=>{tab='Garden trail';storyMap()},'gold',33],[storyPanel?.stroll?'Resume walk':'Rose’s walk',()=>gardenChoice({walk:'start'}),'gold',35],[(atlasBook.visited('garden',sites[0])?'✓ ':'')+'Fountain',()=>visitStory('garden')]];
    const stops=promenade.map(i=>[checkName('garden',sites[i]),()=>gardenChoice(i),story?.location?.where===i?'gold':'',34]);
    stops.shift();
    while(stops.length)rows.push([.18,...stops.splice(0,stops.length===4?4:3)]);

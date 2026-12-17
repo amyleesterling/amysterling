@@ -2,8 +2,8 @@ import * as T from 'three';
 import {halo} from '../cretaceous/field.js';
 import {relief} from './botanic-ground.js';
 import {Bed} from './hollow-botany.js?v=forest45';
-import {V,C,sin,cos,TAU,seed,height,birches} from './frost-plan.js?v=rooted57';
-import {reindeer} from './frost-reindeer.js?v=rooted57';
+import {V,C,sin,cos,TAU,seed,height,birches} from './frost-plan.js?v=rose62';
+import {reindeer} from './frost-reindeer.js?v=rose62';
 
 const frost=C(0xe0ebfa),chalk=C(0xfffbfe),azure=C(0x86bdd7);
 const base=C(0x965439),gilt=C(0xffe29c),glass=C(0xffe3a3);

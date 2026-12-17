@@ -1,4 +1,4 @@
-// Measure Maribel's actual skinned toecaps in every planted frame.
+// Measure Rose's actual skinned toecaps in every planted frame.
 // Exercise both terrain grids, the bridge ramps and full pivots at stops.
 import assert from 'node:assert/strict';
 import {T,raspberry,loader,soleTips} from './walk-probe.mjs';

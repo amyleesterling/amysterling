@@ -1,10 +1,10 @@
 // Three ink stones below the orchard's real concertina fan. The same five
 // marks can be made on the silk by contact or composed from the action row.
 import * as T from 'three';
-import {V,C,TAU,sin,cos,clamp,s} from './court-plan.js?v=rooted57';
+import {V,C,TAU,sin,cos,clamp,s} from './court-plan.js?v=rose62';
 import {Bed} from './hollow-botany.js?v=honey43';
 import {picked} from './little-friends.js?v=honey43';
-import {decorate} from './court-silk.js?v=rooted57';
+import {decorate} from './court-silk.js?v=rose62';
 
 export const brushes=[0,1,2].map(i=>V(6.644-(i-1)*1.614,3.666,55.644));
 const lacquer=C(0x8d162b),ink=C(0x250e23),gold=C(0xffad29),gilt=C(0xffe493),

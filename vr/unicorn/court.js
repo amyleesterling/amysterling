@@ -1,20 +1,20 @@
 import {gardenMaps} from './botanic-ground.js?v=pomelo49';
-import {dressStone} from './court-stone.js?v=rooted57';
-import {company,seats} from './court-company.js?v=rooted57';
-import {banks} from './court-flowers.js?v=rooted57';
-import {rally} from './court-rally.js?v=rooted57';
-import {riddles} from './court-lanterns.js?v=rooted57';
-import {studio,brushes} from './court-atelier.js?v=rooted57';
-import {redPanda,stools} from './court-perches.js?v=rooted57';
+import {dressStone} from './court-stone.js?v=rose62';
+import {company,seats} from './court-company.js?v=rose62';
+import {banks} from './court-flowers.js?v=rose62';
+import {rally} from './court-rally.js?v=rose62';
+import {riddles} from './court-lanterns.js?v=rose62';
+import {studio,brushes} from './court-atelier.js?v=rose62';
+import {redPanda,stools} from './court-perches.js?v=rose62';
 import * as T from 'three';
-import {fans} from './court-fans.js?v=rooted57';
-import {teaHouse} from './court-tea.js?v=rooted57';
-import {cranes} from './court-cranes.js?v=rooted57';
-import {dragon} from './court-dragon.js?v=rooted57';
-import {river} from './court-river.js?v=rooted57';
-import {pagoda} from './court-pagoda.js?v=rooted57';
-import {rideViews,V,C,s,height,floor,clear,sites,routes,courtRide,orchard,bamboo} from './court-plan.js?v=rooted57';
-import {land} from './court-land.js?v=rooted57';
+import {fans} from './court-fans.js?v=rose62';
+import {teaHouse} from './court-tea.js?v=rose62';
+import {cranes} from './court-cranes.js?v=rose62';
+import {dragon} from './court-dragon.js?v=rose62';
+import {river} from './court-river.js?v=rose62';
+import {pagoda} from './court-pagoda.js?v=rose62';
+import {rideViews,V,C,s,height,floor,clear,sites,routes,courtRide,orchard,bamboo} from './court-plan.js?v=rose62';
+import {land} from './court-land.js?v=rose62';
 export {courtRide};
 
 const music=[

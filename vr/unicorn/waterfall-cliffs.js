@@ -3,7 +3,7 @@
 // tall columns by using metres along the perimeter and altitude.
 import * as T from 'three';
 import {V,tau} from './waterfall-stone.js?v=falls48';
-import {dice} from './gardens.js?v=rooted57';
+import {dice} from './gardens.js?v=rose62';
 
 const {sin,cos,pow,abs,max,min}=Math;
 export function cliffs(parent,{low,maps}){

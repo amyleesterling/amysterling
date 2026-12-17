@@ -3,7 +3,7 @@
 import {Vector3,MathUtils} from 'three';
 import {strolls,strollAt} from './garden-walk.js?v=vista25';
 import {sites} from './estate-plan.js?v=vista25';
-import {lines} from './dialogue.js?v=queen60';
+import {lines} from './dialogue.js?v=rose62';
 import {storyCue} from './walk-lines.js?v=lullaby22';
 
 const last=strolls.length-1;
@@ -36,7 +36,7 @@ export function gardenStory(start,stationary){
   function pose(aspect,still=false,moment){
     if(!nursery()){
       const p=strollAt(i,time,aspect),leg=strolls[i];
-      // At the lookout Maribel turns to watch alongside the visitor.
+      // At the lookout Rose turns to watch alongside the visitor.
       // If they walk on early, finish the turn during the ordinary
       // departure instead of snapping her back to the greeting mark.
       let watch=0;
@@ -73,7 +73,7 @@ export function gardenStory(start,stationary){
   function page(paused,moment){
     const where=site(),leg=strolls[i];
     const id=sites[where]?.id;
-    const step='Maribel’s walk · '+(i+1)+' of '+strolls.length;
+    const step='Rose’s walk · '+(i+1)+' of '+strolls.length;
     let chapter=step,title=sites[leg.site].title,primary='',extra='',skip='End walk',text='';
     const playing=stage==='sleep'&&rest<26;
     let marker=sites[leg.from].id;
@@ -83,7 +83,7 @@ export function gardenStory(start,stationary){
       primary=stage==='ready'?'Play lullaby':playing?'':'Play again';
       extra='To the fountain';skip='Garden map';marker='bedtime';
     }else if(stage==='welcome'){
-      chapter='Maribel’s walk';title='Wishing Fountain';
+      chapter='Rose’s walk';title='Wishing Fountain';
       text=lines['walk-cherries-0'];primary='First stop';extra='Make a wish';
       marker='';
     }else if(onWay()){

@@ -1,8 +1,9 @@
 import * as T from 'three';
 import {V,group,texture,TAU,halo} from '../cretaceous/field.js';
 import {Inlay,bloom,gold,champagne,pearl,rose,teal,lake} from './ornaments.js?v=opal5';
-import {noteStep} from './chimes.js?v=queen60';
+import {noteStep} from './chimes.js?v=rose62';
 import {magicArch} from './wonders.js?v=opal5';
+import {ceiling} from './wish-plan.js?v=rose62';
 
 const {sin,cos,PI}=Math,{smoothstep:s}=T.MathUtils;
 
@@ -33,9 +34,23 @@ function motes(root,origin,radius,count){
 export function bells(parent){
   const y=5.43,z=-33.74;
   const line=new Inlay(true);
-  line.rod('gilt',gold,V(-4.84,y,z),V(4.84,y,z),.067);
-  for(const x of [-3.9,-1.8,0,1.8,3.9])
-    line.rod('gilt',gold,V(x,y,z),V(x,5.06+5.52*Math.sqrt(1-(x/5.1)**2),z),.022);
+  // The beam sits in paired cast brackets let into the cornice. The five
+  // suspension eyes touch the inner surface of the actual barrel vault.
+  line.rod('gilt',gold,V(-5.13,y,z),V(5.13,y,z),.067,.067,14);
+  for(const side of [-1,1]){
+    line.turn('gilt',gold,4.952*side,y,z,[[.068,-.379],[.102,-.368],[.114,-.329],[.087,-.298],
+      [.082,-.19],[.147,-.159],[.178,-.079],[.174,.128],[0,.168]],18,null,[0,0,-side*PI/2]);
+    line.strand('gilt',gold,.054,t=>V(side*(4.896-.487*sin(t*PI/2)),5.067+.365*t*t,z),18);
+    line.bead('gilt',gold,4.88*side,5.09,z,.101,.12,.12);
+    line.gem(teal,4.794*side,5.09,z,.072,.087,.067);
+  }
+  for(const x of [-3.9,-1.8,0,1.8,3.9]){
+    const h=ceiling(x);
+    line.rod('gilt',gold,V(x,y,z),V(x,h+.022,z),.022);
+    line.bead('gilt',champagne,x,h-.039,z,.146,.127,.141);
+    line.turn('gilt',gold,x,y,z,[[.02,.313],[.064,.246],[.054,.194],[.083,.126],[.133,.039],[.111,-.044],[.042,-.068]],16);
+    line.bead('enamel',teal,x,y+.17,z,.063,.059,.062,null,12);
+  }
   for(let i=-2;i<2;i++){
     const x=i*1.8;
     line.strand('gilt',champagne,.032,t=>V(x+t*1.8,y-.414*sin(t*PI),z),15);
@@ -46,14 +61,16 @@ export function bells(parent){
     const b=new Inlay(true),k=1-.17*Math.abs(i),tint=[teal,rose,0x8ba8ed][j];
     b.ring('gilt',gold,0,-.116,0,.151,.047);
     b.turn('gilt',gold,0,0,0,[
-      [.54,-1.23],[.564,-1.184],[.564,-1.089],[.42,-.987],[.382,-.73],[.348,-.516],
+      [0,-.358],[.228,-.427],[.296,-.586],[.349,-.863],[.502,-1.208],[.54,-1.23],
+      [.564,-1.184],[.564,-1.089],[.42,-.987],[.382,-.73],[.348,-.516],
       [.274,-.394],[.124,-.358],[.119,-.261],[0,-.207]
     ],28);
 
     for(const [r,h] of [[.55,-1.108],[.41,-.97],[.353,-.583]])b.ring('enamel',tint,0,h,0,r,.041,[PI/2,0,0]);
     for(let n=0;n<8;n++){
       const a=n*PI*.25;
-      b.gem(n%2?pearl:tint,.397*sin(a),-.782,.397*cos(a),.074,.166,.054,[0,a,0]);
+      b.bead('gilt',champagne,.395*sin(a),-.782,.395*cos(a),.09,.183,.048,[0,a,0],12);
+      b.gem(n%2?pearl:tint,.425*sin(a),-.782,.425*cos(a),.071,.155,.048,[0,a,0]);
     }
     const bell=b.finish(parent,false);
     bell.scale.setScalar(k);bell.position.set(1.8*i,y,z);

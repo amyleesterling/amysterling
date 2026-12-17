@@ -1,13 +1,14 @@
 import * as T from 'three';
-import {gardenFriends} from './garden-friends.js?v=forest45';
+import {gardenFriends} from './garden-friends.js?v=rose62';
 import {bellBunny} from './bell-bunny.js?v=forest45';
 import {plinth} from './garden-steps.js?v=silhouette28';
 import {V,TAU,group,add,texture,halo,batch} from '../cretaceous/field.js';
 import {Inlay,pendant,repeat,gold,champagne,pearl,teal,lake,rose,iris} from './ornaments.js?v=opal5';
-import {driftingPetals,butterflies} from './gardens.js?v=rooted57';
-import {sites,gardenRandom,hedgerows} from './estate-plan.js?v=vista25';
+import {driftingPetals,butterflies} from './gardens.js?v=rose62';
+import {sites,gardenRandom,hedgerows,plantings} from './estate-plan.js?v=vista25';
+import {cherryFork} from './sakura.js?v=rose62';
 import {magicArch} from './wonders.js?v=opal5';
-import {garlands} from './rosettes.js?v=tart41';
+import {garlands} from './rosettes.js?v=rose62';
 import {bouquets,leafTile} from './estate-plants.js?v=rooted57';
 
 const {PI,cos,sin,hypot,abs,min,max}=Math;
@@ -76,16 +77,41 @@ function orchard(root,low){
       basket.bead('gilt',champagne,x+.608*k,1.215,z,.094);
     }
   }
-  const r=gardenRandom(39);
-  for(let j=0;j<28;j++){
-    const x=(j%2?1:-1)*r(3.2,3.64),y=r(2.15,3.94),z=r(-17,16);
-    basket.rod('silk',verdigris,V(x,y,z),V(x-.12,y+.4,z),.016);
-    basket.bead('enamel',j%3?0xb71037:0xe64550,x,y,z,.085,.092,.085);
-  }
   basket.finish(root,false);
+  // A short woody spur below each crown bears a folded leaf and two
+  // cherries. Keep the branch sockets in the same frame as blossomTrees.
+  const fruit=new Inlay(low),r=gardenRandom(39),{x,z,reach}=sites[2];
+  const profile=[[0,-.91],[.62,-.75],[.97,-.23],[1,.26],[.79,.75],[.38,.9],[0,.59]];
+  const blush=new T.Color(0xff7356),ink=new T.Color();
+  for(const [i,pose] of plantings.filter(p=>p[5]==='cherry').entries()){
+    const [tx,ty,tz,h]=pose;
+    if(hypot(tx-x,tz-z)>reach)continue;
+    const start=cherryFork(pose,i,x).sub(root.position),side=Math.sign(x-tx);
+    const node=V(start.x+side*r(.11,.18),ty+.377*h,start.z+r(-.08,.08));
+    fruit.rod('enamel',0x865231,start,node,.022,.013,6);
+    fruit.bead('enamel',0x779133,...node.toArray(),.021,.023,.021,null,6);
+    const flip=r()<.5?-1:1;
+    fruit.cloth('enamel',(u,v)=>v===.5?0x91b841:0x357533,(u,v)=>{
+      const fold=(v-.5)*(.012+.988*sin(PI*u));
+      return node.clone().add(V(side*(.17*u-.068*fold),.024*sin(PI*u)-.08*u*u+.033*abs(fold),flip*(.136*u+.09*fold)));
+    },6,2);
+    const a=r(.34,.93),drop=r(.287,.328);
+    for(const k of sides){
+      const size=r(.074,.088),dx=k*.107*sin(a),dz=k*.107*cos(a);
+      const p=node.clone().add(V(dx,-drop+k*.024,dz)),skin=new T.Color(r()<.5?0xc50b32:0xde1d38);
+      fruit.strand('enamel',0x659039,.0085,[node,node.clone().add(V(.66*dx,-drop*.41,.66*dz)),
+        p.clone().add(V(0,size*.35,0))],low?3:5,low?4:5);
+      // A shallow stem dimple and a warmer sun-facing cheek.
+      fruit.turn('enamel',(u,v)=>ink.copy(skin).lerp(blush,.38*sin(PI*u)**4*v).multiplyScalar(.57+.55*sin(PI*v)),
+        ...p.toArray(),profile,low?8:13,V(size,size,size));
+    }
+  }
+  const bunches=fruit.finish(root,false);
+  bunches.name='Orchard cherries';
   const petals=driftingPetals(root,low?166:338,12,V());
   const scatter=group(root),burst=driftingPetals(scatter,low?301:645,7,V());
-  return (t,age)=>{
+  return (t,age,eye)=>{
+    bunches.visible=eye.lengthSq()<42*42;
     petals(t);
     scatter.visible=age>=0&&age<6.2;
     if(scatter.visible){

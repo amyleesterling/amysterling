@@ -1,7 +1,7 @@
 """Render the garden's 26 second music box. Run from vr/unicorn with
 Python, NumPy, SciPy and FFmpeg. No recorded instruments are required.
 
-Maribel's tune returns in D major at the close of the walk. Six notes
+Rose's tune returns in D major at the close of the walk. Six notes
 per bar under a rocking waltz, with an extra breath before the cadence.
 """
 import numpy as np

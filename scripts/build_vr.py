@@ -11,7 +11,7 @@ WORLDS = [
  ("nursery","Baby Dinosaurs","Prehistoric wildlife","Drive a jeep to see 18 different dinosaur species. And round it to 20 with a submarine. Best in VR but works in a browser.",NURSERY_URL,NURSERY_COVER),
  ("space-station","Space Station","Space exploration","Orbit Earth aboard SocoStation. Step outside for a spacewalk or head inside to explore the biodome and engine room.",STATION_URL,"/vr/images/worlds/space-station.webp"),
  ("egypt","Ancient Egypt","Time travel","Travel back to Giza with Sophie, explore monuments and discover ancient artifacts.","/vr/egypt/","/vr/egypt/sphinx.webp"),
- ("unicorn","Cloudberry Vale","Fantasy","Maribel’s carriage is waiting. Fly to her castle in the clouds and explore nine unicorn realms.","/vr/unicorn/",VALE_COVER),
+ ("unicorn","Cloudberry Vale","Fantasy","Rose’s carriage is waiting. Fly to her castle in the clouds and explore nine unicorn realms.","/vr/unicorn/",VALE_COVER),
  ("sky","On the Wing","Flight","Fly alongside a red-tailed tropicbird above a Pacific island and its waterfalls.","https://interactive-worlds-two.vercel.app/","https://interactive-worlds-two.vercel.app/docs/preview.jpg"),
  ("safari","Safari","Wildlife","Drive through the African savanna at sunrise and discover 35 species.","https://interactive-worlds-two.vercel.app/safari/","https://interactive-worlds-two.vercel.app/safari/assets/preview.jpg"),
  ("cubs","Cheetahs & Cubs","Wildlife","Watch a cheetah family from an observation hide and look through your binoculars.","https://interactive-worlds-two.vercel.app/safari/hide.html","https://interactive-worlds-two.vercel.app/safari/assets/dawn.webp"),

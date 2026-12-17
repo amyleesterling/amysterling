@@ -1,4 +1,4 @@
-import {understory} from './wildreal-plants.js?v=rooted57';
+import {understory} from './wildreal-plants.js?v=rose62';
 // Wild rose thickets along the rapids, alder and spruce at the skyline.
 // The same ground triangles are sampled here as in the terrain renderer,
 // including the steeper edges above the stream and below the falls.

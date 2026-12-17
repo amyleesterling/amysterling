@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,TAU,add,batch,Garden,halo,texture} from '../cretaceous/field.js';
 import {rootZones} from './rootstock.js?v=rooted57';
-import {blossomTrees} from './sakura.js?v=rooted57';
+import {blossomTrees} from './sakura.js?v=rose62';
 import {softGrass} from './boughs.js?v=garden4';
 import {bouquets} from './estate-plants.js?v=rooted57';
 

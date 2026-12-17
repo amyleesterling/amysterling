@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import validator from 'gltf-validator';
 import {smoothOrbits,plate} from './royal-eyes.mjs';
-const cast={maribel:['Maribel',2.18,3],dawn:['Dawn',2.41,4],dusk:['Dusk',2.47,4],ondine:['Ondine',2.14,3],coach:['Pearl-Coach',1,4]};
+const cast={maribel:['Rose',2.18,3],dawn:['Dawn',2.41,4],dusk:['Dusk',2.47,4],ondine:['Ondine',2.14,3],coach:['Pearl-Coach',1,4]};
 const ids=process.argv.length>2?process.argv.slice(2):Object.keys(cast);
 for(const id of ids)assert(Object.hasOwn(cast,id),'Unknown model '+id);
 
@@ -202,7 +202,7 @@ async function horse(id){
    }
    const jaw=doc.createPrimitiveTarget('Smile').setAttribute('POSITION',writer.access(g.morphAttributes.position[0].array));
    mesh.addTarget(jaw);
-   body.setName('Golden Blossom Maribel').setWeights([0]).setExtras({targetNames:['Smile']});
+   body.setName('Golden Blossom Rose').setWeights([0]).setExtras({targetNames:['Smile']});
    const bones=actor.meshes[0].skeleton.bones;
    const tracks=[];
    for(const item of bones){
