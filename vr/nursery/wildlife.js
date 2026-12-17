@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {group,shadow,V} from '../cretaceous/field.js';
 import {footwork} from './footwork.js?v=herd1';
-import {bindPalate,voiceJaw} from './vocal-jaws.js?v=holo1';
+import {bindPalate,voiceJaw} from './vocal-jaws.js?v=sprig1';
 
 // A second animal needs its own bones even when the two skins share
 // textures. The reference nodes can include grafted eye and feather meshes.

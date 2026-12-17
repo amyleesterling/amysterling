@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,TAU,group,smooth,mix} from '../cretaceous/field.js';
-import {duplicate} from './wildlife.js?v=holo1';
+import {duplicate} from './wildlife.js?v=sprig1';
 import {basin,dive} from './pelagic.js?v=roost1';
 import {submersible} from './vessel.js?v=deep1';
 import {disposeScene,ready} from './landscape.js?v=roost1';

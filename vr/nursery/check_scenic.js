@@ -18,6 +18,7 @@ const opts={aspect:1.66,car,xr:false,controls:{},renderer:{shadowMap:{}}};
 const park=await excursion('finale',load,'drive');
 try{
  park.update(0,opts);
+ check(!park.vehicle.automatic&&park.vehicle.speed===0,'Jeep moved without a driver');
  const animals=[];
  park.scene.traverse(a=>{
    if(a.isGroup&&a.name&&a.children.some(m=>m.isScene||m.isGroup&&m.getObjectByName('Skull'))&&a.getObjectByProperty('isSkinnedMesh',true))animals.push(a);
@@ -48,6 +49,16 @@ try{
  check(seen.size>=31,'Missing meadow families, saw '+seen.size);
  park.next();park.update(.1,opts);
  check(park.chapter==='flight'&&park.vehicle,'No flight after Jeep');
+ const helo=park.scene.getObjectByName('Sprig 01 · Observation helicopter');
+ await helo.userData.ready;
+ const skin=helo.getObjectByName('Riveted enamel · ZOO 01');
+ check(skin.material.map?.image?.width===2048&&skin.material.normalMap?.image?.width===1024,'Unpainted airframe');
+ for(const key of ['position','uv','normal'])check(skin.geometry.attributes[key].array.every(Number.isFinite),'Nonfinite '+key);
+ const canopy=helo.getObjectByName('Panoramic windscreen').parent;
+ park.vehicle.inside=true;park.update(.1,opts);
+ check(!canopy.visible,'Windshield glare in the cockpit');
+ park.vehicle.inside=false;park.update(.1,opts);
+ check(canopy.visible,'Missing exterior glass');
  // Check the overlap between both clearance grids, including the tree
  // crowns just beyond the meadow and a turning rotor beside each crown.
  const m=new T.Matrix4(),s=new T.Vector3(),q=new T.Quaternion();
@@ -69,6 +80,8 @@ try{
    const z=T.MathUtils.lerp(bounds.north,bounds.south,random());
    check(flightFloor(x,z)>ground(x,z)+1,'Skids under terrain at '+x+', '+z);
  }
+ park.next();park.update(.1,opts);park.update(.1,opts);
+ check(park.vehicle.mode==='drive'&&!park.vehicle.automatic&&park.vehicle.speed===0,'Flight did not return to a parked Jeep');
  park.restart('goodbye');park.update(.1,opts);
  check(!park.vehicle&&park.chapter==='goodbye','Replay did not exit the vehicle');
 }finally{park.dispose()}

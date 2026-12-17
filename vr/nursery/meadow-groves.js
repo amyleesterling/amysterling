@@ -1,10 +1,11 @@
 import * as T from 'three';
+import {airlight} from './meadow-airlight.js?v=sprig1';
 import {texture,batch,group,TAU,mix,smooth} from '../cretaceous/field.js';
 import {seed,wildflowers,economical,evergreen,tile} from './landscape.js?v=roost1';
 import {sward} from './sward.js?v=zoo1';
 import {banks,margin,woodland,glade} from './meadow-basin.js?v=roost1';
 import {nearRoad,ground,project,circuit,frame} from './meadow-path.js?v=roost1';
-import {airspace,outerAir} from './meadow-air.js?v=roost1';
+import {airspace,outerAir} from './meadow-air.js?v=sprig1';
 import {bounds,colonies,evergreens,desert} from './island.js?v=range1';
 import {islandPlants} from './island-plants.js?v=roost1';
 import {upland} from './cascade-rock.js?v=roost1';
@@ -61,14 +62,13 @@ function forest(scene){
      stand=vec4(position.y,back,length(ray),fract(hue*71.27));
      vMapUv.x=(.012+uv.x*.976+species)*.25;
    `);
-   s.fragmentShader='varying vec4 stand;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   s.fragmentShader='varying vec4 stand;\n'+airlight+s.fragmentShader.replace('#include <opaque_fragment>',`
      float high=smoothstep(.14,.87,stand.x);
      float light=(.54+.87*high)*(.69+.48*stand.w);
      outgoingLight*=mix(vec3(.66,.78,.99),vec3(1.28,1.12,.83),high)*light;
      outgoingLight+=vec3(.07,.058,.012)*high*stand.y;
-     vec3 mist=mix(vec3(.23,.331,.389),vec3(.835,.661,.426),stand.y);
-     float thin=exp(-stand.z*(.00194+.00186*stand.y)-pow(stand.z*.00125,2.));
-     outgoingLight=mix(mist,outgoingLight,thin);
+     float d=stand.z+min(stand.z,65.)*.48;
+     outgoingLight=throughAir(outgoingLight,d,stand.y,0.);
      #include <opaque_fragment>
    `);
  };

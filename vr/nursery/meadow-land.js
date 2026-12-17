@@ -1,6 +1,7 @@
 // One continuous valley floor. Concentrate the triangles at banks, bends
 // and the visitor clearing. The outer slopes can be sampled much more sparsely.
 import * as T from 'three';
+import {airlight} from './meadow-airlight.js?v=sprig1';
 import {add,group} from '../cretaceous/field.js';
 import {bounds,desert,colonies,outer,evergreens} from './island.js?v=range1';
 import {economical,tile,seed} from './landscape.js?v=roost1';
@@ -107,7 +108,7 @@ export function grassland(scene,shadows,roots){
  const grain=new T.DataTexture(data,256,256,T.RedFormat);
  grain.wrapS=grain.wrapT=T.RepeatWrapping;
  grain.magFilter=grain.minFilter=T.LinearFilter;grain.needsUpdate=true;
- const mat=new T.MeshLambertMaterial();
+ const mat=new T.MeshLambertMaterial({fog:false});
  const green=tile('assets/leafy-grass.webp');
  mat.uniforms={moss:{value:tex},granite:{value:rock},grain:{value:grain},shadows:{value:shadows}};
  mat.uniforms.footing={value:roots};mat.uniforms.turfMap={value:green};
@@ -116,7 +117,7 @@ export function grassland(scene,shadows,roots){
    s.vertexShader='attribute vec3 profile,biome; varying vec3 track,land,zone;\n'+s.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       track=profile;land=position;zone=biome;`);
-   s.fragmentShader=`varying vec3 track,land,zone;
+   s.fragmentShader=airlight+`varying vec3 track,land,zone;
      uniform sampler2D moss,granite,grain,shadows,footing,turfMap;
      float n(vec2 q){return texture2D(grain,q*(1./256.)).r;}
      float field(vec2 q){return .48*n(q)+.29*n(q*2.33)+.16*n(q*5.01)+.07*n(q*12.7);}
@@ -167,6 +168,11 @@ export function grassland(scene,shadows,roots){
       float pool=mix(.66+.45*shade,.54+.51*shade,clearing);
       diffuseColor.rgb=earth*(.67+.58*scud)*light*mix(pool,1.,max(zone.z,trackMix));
       diffuseColor.rgb+=vec3(.008,.017,.019)*(1.-light);
+    `).replace('#include <opaque_fragment>',`
+      vec3 pathToGround=land-cameraPosition;
+      float d=length(pathToGround);
+      outgoingLight=throughAir(outgoingLight,d*smoothstep(9.,105.,d),facingDawn(pathToGround),land.y);
+      #include <opaque_fragment>
     `);
  };
  const floor=group(scene),tiles=floorMesh(floor,mat);

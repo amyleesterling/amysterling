@@ -1,4 +1,4 @@
-import {rexChorus} from './chorus.js?v=holo1';
+import {rexChorus} from './chorus.js?v=sprig1';
 import {siblings} from './siblings.js?v=herd1';
 import {familyWalk} from './promenade.js?v=herd1';
 import {dragonfly} from './darner.js';

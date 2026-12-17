@@ -4,9 +4,9 @@ export const outings={
  garden:{name:'Cretaceous Garden',button:'Garden',home:5,area:'garden',
    open:()=>import('./garden.js?v=roost1')},
  submarine:{name:'Submarine',button:'Submarine',home:18,area:'submarine',
-   open:()=>import('./submarine.js?v=roost1')},
+   open:()=>import('./submarine.js?v=sprig1')},
  finale:{name:'Giants’ Meadow',button:'Finale',home:17,area:'meadow',
-   open:()=>import('./finale.js?v=roost1')}
+   open:()=>import('./finale.js?v=sprig1')}
 };
 export const enabled=Object.fromEntries(Object.keys(outings).map(k=>[k,true]));
 export const isOuting=k=>Object.hasOwn(outings,k);
@@ -20,7 +20,9 @@ export async function excursion(key,load,chapter,progress){
  let jump=true,idle=0,driver=null,display='';
  function choose(chapter){
    if(stage.vehicle&&(chapter==='drive'||chapter==='flight')){
-     driver=stage.vehicle(chapter,!matchMedia('(prefers-reduced-motion: reduce)').matches);
+     // A return from flight always parks in the clearing. Choose Cruise
+     // or steer to leave. A flight respects the visitor's motion setting.
+     driver=stage.vehicle(chapter,chapter==='flight'&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
      jump=true;ended=paused=false;
    }else seek(chapters.indexOf(chapter));
  }

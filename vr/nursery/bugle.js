@@ -1,5 +1,5 @@
 import {BufferAttribute, MathUtils, Vector3} from 'three';
-import {voiceJaw} from './vocal-jaws.js?v=holo1';
+import {voiceJaw} from './vocal-jaws.js?v=sprig1';
 
 // A possible contact call through the nasal tract. The crest is part of the
 // skull. The flexible parts here are the chest and skin under the throat.

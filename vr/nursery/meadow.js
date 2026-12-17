@@ -1,12 +1,13 @@
 import * as T from 'three';
+import {airlight} from './meadow-airlight.js?v=sprig1';
 import {ridges} from './highlands.js?v=roost1';
 import {add,batch,V,C,TAU,smooth,mix} from '../cretaceous/field.js';
 import {seed,bloom,fernBank,economical,daylight} from './landscape.js?v=roost1';
 import {nearRoad,ground as level} from './meadow-path.js?v=roost1';
 import {river,width,meadowRoad,waterY} from './meadow-basin.js?v=roost1';
-import {grassland} from './meadow-land.js?v=roost1';
-import {plantValley} from './meadow-groves.js?v=roost1';
-import {tide} from './island-sea.js?v=range1';
+import {grassland} from './meadow-land.js?v=sprig1';
+import {plantValley} from './meadow-groves.js?v=sprig1';
+import {tide} from './island-sea.js?v=sprig1';
 import {sunbreak} from './sunbreak.js?v=roost1';
 import {sunHaze} from './meadow-sun.js?v=roost1';
 import {roots,riverside} from './meadow-floor-plants.js?v=roost1';
@@ -39,7 +40,7 @@ function channel(scene,back,time,branch=false){
    side:T.DoubleSide,uniforms:{seconds:time,haze:{value:scene.fog.density}},
    vertexShader:`varying vec3 point;varying vec2 stream;
    void main(){point=position;stream=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
-   fragmentShader:`
+   fragmentShader:airlight+`
    varying vec3 point;uniform float seconds,haze;varying vec2 stream;
    float h(vec2 p){
      return fract(sin(dot(p,vec2(78.13,253.2)))*17635.94);
@@ -67,8 +68,7 @@ function channel(scene,back,time,branch=false){
      c+=vec3(.187,.25,.24)*wave*.41;
      c+=vec3(1.,.89,.66)*smoothstep(.69,1.12,.49+wave*.61)*(.36+1.73*shine);
      c=mix(c,vec3(1.,.69,.34),shine*.56);
-     float mist=1.-exp(-pow(haze*dist,2.));
-     gl_FragColor=vec4(mix(c,vec3(1.,.775,.558),mist),1.);
+     gl_FragColor=vec4(throughAir(c,dist,facingDawn(-dir),point.y),1.);
      #include <colorspace_fragment>
    }`
  });

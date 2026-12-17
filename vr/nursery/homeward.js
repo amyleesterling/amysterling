@@ -3,7 +3,7 @@
 // to acknowledge the visitor, a lateral beckon and a family trail home.
 import {steps} from './steps.js?v=herd1';
 import {turnAngle} from './footwork.js?v=herd1';
-import {cue} from './chorus.js?v=holo1';
+import {cue} from './chorus.js?v=sprig1';
 import {smooth} from '../cretaceous/field.js';
 const {atan2,cos,sin,hypot,max,min}=Math;
 const arc=(t,a,b,c,d)=>smooth(t,a,b)-smooth(t,c,d);
