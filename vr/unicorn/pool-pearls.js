@@ -2,10 +2,10 @@
 // slower shuffle and a hint from Miso are available on every round.
 import {shadow} from '../cretaceous/field.js';
 import {coralStone} from './coast-stone.js?v=ripple52';
-import {miso} from './miso.js?v=cove50';
+import {miso} from './miso.js?v=tide55';
 import {detailRange} from './fur-light.js?v=cove50';
 import {Bed,V,C,PI,TAU,group,cos,sin,atan2,min,max,s,clamp,stop,score,
-  gold,butter,cream,lagoon,aqua,navy,coral,ochre,mahogany,inlay,disk,valve} from './coast-jewels.js?v=cove50';
+  gold,butter,cream,lagoon,aqua,navy,coral,ochre,mahogany,inlay,disk,valve} from './coast-jewels.js?v=tide55';
 
 const colors=[C(0xff4d97),C(0x00aace),C(0xffad19)];
 const names=['Pink shell','Blue shell','Gold shell'];

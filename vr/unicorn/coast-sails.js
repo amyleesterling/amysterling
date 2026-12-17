@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,TAU,group,add,halo} from '../cretaceous/field.js';
 import {Inlay,pearl,champagne,gold,teal,lake,plum} from './ornaments.js?v=opal5';
-import {tide} from './coast-plan.js?v=cove50';
+import {tide} from './coast-plan.js?v=tide55';
 const {sin,cos,PI,sqrt,abs,pow}=Math;
 const palette=[0xff6496,0xff9d65,0xffd86a,0x42c9b9,0x598bee,0x946abf];
 const timber=0x815047;

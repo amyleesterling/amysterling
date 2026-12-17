@@ -1,17 +1,19 @@
 import * as T from 'three';
 import {V,batch} from '../cretaceous/field.js';
-import {coastalRandom,sand,coastFloor,coastClear,coastSites,palms,paths} from './coast-plan.js?v=cove50';
-import {plantCoast} from './coast-palm.js?v=cove50';
-import {shallows} from './coast-shallows.js?v=ripple52';
-import {towers} from './coast-towers.js?v=cove50';
-import {sailBay,falls} from './coast-sails.js?v=cove50';
+import {coastalRandom,sand,coastFloor,coastClear,coastSites,palms,paths} from './coast-plan.js?v=tide55';
+import {plantCoast} from './coast-palm.js?v=tide55';
+import {shallows} from './coast-shallows.js?v=tide55';
+import {towers} from './coast-towers.js?v=tide55';
+import {sailBay,falls} from './coast-sails.js?v=tide55';
 import {shower} from './shower.js?v=pearl7';
-import {seashore} from './coast-water.js?v=cove50';
+import {seashore} from './coast-water.js?v=tide55';
 
 import {weather} from './coast-stone.js?v=ripple52';
-import {polishes} from './coast-jewels.js?v=cove50';
-import {turtleCove} from './turtle-cove.js?v=cove50';
-import {pearls} from './pool-pearls.js?v=ripple52';
+import {polishes} from './coast-jewels.js?v=tide55';
+import {turtleCove} from './turtle-cove.js?v=tide55';
+import {dolphinSound} from './dolphin-sound.js?v=tide55';
+import {sandPalace} from './sand-palace.js?v=tide55';
+import {pearls} from './pool-pearls.js?v=tide55';
 
 function headlands(parent,cliff){
  const r=coastalRandom(7636),pieces=[];
@@ -34,7 +36,12 @@ export function coast(parent,options){
  const flora=plantCoast(root,options),magic=shower(root,options.low);
  weather(root,options.scans);
  const mat=polishes();
- const scenes={pools:pearls(root,options.low,mat,options.fauna.miso,options.scans),turtles:turtleCove(root,options.low,mat,options.fauna.kelpie)};
+ const scenes={
+   sails:sandPalace(root,options,mat),
+   pools:pearls(root,options.low,mat,options.fauna.miso,options.scans),
+   turtles:turtleCove(root,options.low,mat,options.fauna.kelpie),
+   dolphins:dolphinSound(root,options)
+ };
  const games=Object.values(scenes);
  const activities=Object.fromEntries(Object.entries(scenes).map(([id,g])=>[id,g.gamePlay]));
  const tick=(t,eye,camera,night)=>{
@@ -54,7 +61,7 @@ export function coast(parent,options){
    return signals.touch(ray,t)||harbor.touch(ray,t);
  }
  function perform(id,t){
-   if(id==='turtles')return scenes.turtles.greet(t);
+   if(scenes[id]?.greet)return scenes[id].greet(t);
    signals.activate(id,t);
    const site=coastSites.find(s=>s.id===id);
    const [x,z]=site.aim;

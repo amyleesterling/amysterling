@@ -2,7 +2,7 @@
 // three-quarter seated pose. Local origins are measured on the bind mesh.
 import * as T from 'three';
 import {animal} from './fur-light.js?v=cove50';
-import {Bed,V,C,PI,TAU,group,cos,sin,max,s,clamp,gold,butter,aqua,cream,navy,lagoon} from './coast-jewels.js?v=cove50';
+import {Bed,V,C,PI,TAU,group,cos,sin,max,s,clamp,gold,butter,aqua,cream,navy,lagoon} from './coast-jewels.js?v=tide55';
 const mm=.000686;
 
 // Slide a tiny cowrie and turquoise beads onto a braided silk cord.

@@ -2,7 +2,7 @@ import {coralStone} from './coast-stone.js?v=ripple52';
 import * as T from 'three';
 import {V,C,TAU,Garden,group,shadow,batch} from '../cretaceous/field.js';
 import {population} from './estate-plants.js?v=vista25';
-import {coastalRandom,coastFloor,pools,sand,surf} from './coast-plan.js?v=cove50';
+import {coastalRandom,coastFloor,pools,sand,surf} from './coast-plan.js?v=tide55';
 import {Inlay,champagne,pearl} from './ornaments.js?v=opal5';
 
 const {sin,cos,PI,abs,sqrt,min,max,pow,hypot}=Math;

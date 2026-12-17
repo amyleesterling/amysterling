@@ -79,6 +79,19 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await p.waitForFunction(()=>meter().gain<.084);
    await p.evaluate(()=>{window.playingInstrument=false});
    await p.waitForFunction(()=>meter().gain>.56);
+   // A spoken invitation should lower the score, finish naturally
+   // and return to the same point in the song without another stream.
+   const at=await p.evaluate(async()=>{
+     const {playLines}=await import('./play-lines.js');
+     window.invite=playLines['pod-pip'];sound.caption(invite);sound.read();
+     return clips[0].currentTime;
+   });
+   await p.waitForFunction(()=>sound.readingLine(invite)&&meter().gain<.17);
+   await p.waitForFunction(()=>!sound.readingLine(invite)&&meter().gain>.55);
+   const elapsed=await p.evaluate(()=>{sound.read();return clips[0].currentTime});
+   assert(elapsed-at>3.2);
+   await playing('unicorn-meadow');
+   console.log('Speech mix and return to the same song passed.');
    for(const name of ['gentle-uplift','welcome-to-the-realm','unicorn-meadow'])await next(name);
    await jump('lagoon');await playing('deep-currents');
    await p.evaluate(()=>sound.ballet('prepare'));await silence();

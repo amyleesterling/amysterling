@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,add} from '../cretaceous/field.js';
-import {sand,tide,greenery,distance,palms,stones} from './coast-plan.js?v=cove50';
+import {sand,tide,greenery,distance,palms,stones} from './coast-plan.js?v=tide55';
 
 const {min,max,hypot,cos,sin,abs}=Math,{smoothstep:s,lerp,clamp}=T.MathUtils;
 const width=242,length=176,x0=-121,z0=-51;

@@ -2,10 +2,10 @@
 // the nest to deep water, including the turns at each end.
 import * as T from 'three';
 import {V,TAU,group,shadow} from '../cretaceous/field.js';
-import {sand,tide,coastalRandom} from './coast-plan.js?v=cove50';
+import {sand,tide,coastalRandom} from './coast-plan.js?v=tide55';
 import {detailRange} from './fur-light.js?v=cove50';
 import {kelpie} from './kelpie.js?v=cove50';
-import {Bed,C,score,cream,butter,coral,gold} from './coast-jewels.js?v=cove50';
+import {Bed,C,score,cream,butter,coral,gold} from './coast-jewels.js?v=tide55';
 
 const {sin,cos,min,max,PI,abs,hypot,atan2,exp}=Math;
 const {smoothstep:s,lerp,clamp}=T.MathUtils;

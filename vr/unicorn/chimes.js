@@ -2,7 +2,7 @@ import {cradleSong} from './cradle-song.js?v=orbit53';
 import {postSounds} from './post-sounds.js?v=post51';
 import {kingdomMusic} from './kingdom-music.js?v=listen54';
 import {footsteps,musicBox} from './garden-sound.js?v=music47';
-import {narrator} from './narrator.js?v=orbit53';
+import {narrator} from './narrator.js?v=tide55';
 import {orchestra} from './tiny-orchestra.js?v=honey43';
 import {coachSounds} from './coach-sounds.js?v=blossom35';
 import {score} from './procession-music.js?v=music47';
@@ -92,6 +92,37 @@ export function chimes() {
      o.connect(g).connect(p);o.start(t);o.stop(t+length+.005);
      o.onended=()=>{o.disconnect();g.disconnect();p.disconnect()};
    }
+ }
+ // Each calf's signature whistle has a different pitch contour.
+ // A short burst of filtered noise gives weight to each landing.
+ function porpoise(pos,id,water=0){
+   if(!ctx||!enabled||interrupted)return;
+   const p=source(pos),t=ctx.currentTime,env=ctx.createGain();
+   p.refDistance=5;
+   env.gain.setValueAtTime(.0001,t);
+   if(water){
+     const wash=ctx.createBufferSource(),edge=ctx.createBiquadFilter();
+     wash.buffer=noise;edge.type='bandpass';edge.Q.value=.746;
+     edge.frequency.setValueAtTime(1274,t);
+     edge.frequency.exponentialRampToValueAtTime(376,t+.52);
+     env.gain.linearRampToValueAtTime(.827*water,t+.041);
+     env.gain.exponentialRampToValueAtTime(.0001,t+.804);
+     wash.connect(edge).connect(env).connect(p);wash.start(t,id*.552);wash.stop(t+.826);
+     wash.onended=()=>{wash.disconnect();edge.disconnect();env.disconnect();p.disconnect()};
+     return;
+   }
+   const o=ctx.createOscillator();
+   const curve=[[721,881,1291,1691,1710,1241,971],[1267,734,846,1151,1130,1668,1834],
+     [791,1573,1462,814,881,1410,875]][id];
+   for(const [i,v] of curve.entries()){
+     if(!i)o.frequency.setValueAtTime(v,t);
+     else o.frequency.exponentialRampToValueAtTime(v,t+i*.074);
+   }
+   env.gain.linearRampToValueAtTime(.13,t+.054);
+   env.gain.linearRampToValueAtTime(.086,t+.322);
+   env.gain.exponentialRampToValueAtTime(.0001,t+.466);
+   o.connect(env).connect(p);o.start(t);o.stop(t+.493);
+   o.onended=()=>{o.disconnect();env.disconnect();p.disconnect()};
  }
  function quack(pos){
    if(!ctx||!enabled)return;
@@ -220,7 +251,7 @@ export function chimes() {
    concert?.hush();
    band??=orchestra(ctx,out);band.note(kind,index,level,transpose);
  }
- return {unlock,toggleMusic,get musicOn(){return background},sing,chirp,bubbles,quack,listen,toggle,journey,hoof,bell,page,lullaby,rainbow,ballet,instrument,pico,cradle,
+ return {unlock,toggleMusic,get musicOn(){return background},sing,chirp,bubbles,porpoise,quack,listen,toggle,journey,hoof,bell,page,lullaby,rainbow,ballet,instrument,pico,cradle,
    get enabled(){return enabled},get reading(){return aloud},
    listenLocal(urls,first){concert?.listenLocal(urls,first)},
    get playingLocal(){return concert?.track?.url?.startsWith('blob:')&&concert.track.name},

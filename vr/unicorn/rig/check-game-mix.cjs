@@ -29,8 +29,8 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        return ramp.call(this,n,t);
      };
    });
-   const begin=async spot=>{
-     await p.goto(base+'?packed&place=lagoon&spot='+spot);
+   const begin=async (spot,place='lagoon')=>{
+     await p.goto(base+'?packed&place='+place+'&spot='+spot);
      await p.locator('#local-play').tap();
      await p.waitForFunction(()=>window.readLevel?.()[1]>.55);
    };
@@ -57,6 +57,15 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    const resumed=await p.evaluate(()=>readLevel());
    assert.equal(resumed[2],reduced[2]);assert(resumed[1]>reduced[1]);assert(!resumed[3]);
    console.log('Jellyfish trio gain',reduced[0],'returns to',resumed[0]);
+   await begin('dolphins','shore');
+   await p.waitForFunction(()=>readLevel()[0]>.55);
+   const sea=await p.evaluate(()=>{window.wakes=0;return readLevel()});
+   for(const i of [0,1,2])await play(i);
+   await p.waitForFunction(()=>wakes>=12);
+   await p.waitForFunction(()=>document.querySelector('#local-game').textContent.includes('Encore'));
+   const done=await p.evaluate(()=>readLevel());
+   assert.equal(sea[2],done[2]);assert(done[0]>.55&&done[1]>sea[1]&&!done[3]);
+   console.log('The dolphin dance completed with distinct calls and a continuous music channel.');
    assert.deepEqual(errors,[]);
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

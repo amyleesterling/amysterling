@@ -119,7 +119,7 @@ Open **Map** beside **Explore** or press **M**. You can also find the map inside
 - Walk into [Honey Lantern Hall](https://amysterling.org/vr/unicorn/?place=hollow&spot=hive), pour tea for the bees, send a dandelion seed on a journey or play the [Bluebell Choir](https://amysterling.org/vr/unicorn/?place=hollow&spot=bells) by tapping flowers or pressing keys 1–7. `node rig/check-hollow.mjs` checks the seven stops across 20,138 m² of Honeybee Hollow.
 - Follow [Lark](https://amysterling.org/vr/unicorn/?place=sky) along her ribbon of light. The [Kite Festival](https://amysterling.org/vr/unicorn/?place=sky&spot=kites), [balloon carousel](https://amysterling.org/vr/unicorn/?place=sky&spot=carousel) and [Rose Pavilion](https://amysterling.org/vr/unicorn/?place=sky&spot=rose) are connected to her pasture by rainbow bridges. The flight lasts about two minutes.
 
-The shore, lagoon and grotto have about 23,450 m², 13,755 m² and 13,305 m² of connected walkable area respectively, measured at one-metre intervals. Ribbon Isles has 6,236 m² sampled on a half-metre grid. The measurements count accessible floor and exclude walls, deep water and scenery beyond the walking limits. Run `node rig/check-coast.mjs`, `node rig/check-reef.mjs`, `node rig/check-starcave.mjs` and `node rig/check-swim.mjs`. For Ribbon Isles, run `node rig/check-ribbon.mjs` and `node rig/check-soar.mjs`. With the site running, `node rig/check-regions.cjs` visits each location and uses its activity. The shore uses the shared Poly Haven CC0 Sand 01 texture and normals, palm bark and botanical atlas from the Egypt project, and the nursery’s Coastal Cliff 02.
+The shore, lagoon and grotto have about 23,435 m², 13,755 m² and 13,305 m² of connected walkable area respectively, measured at one-metre intervals. Ribbon Isles has 6,236 m² sampled on a half-metre grid. The measurements count accessible floor and exclude walls, deep water and scenery beyond the walking limits. Run `node rig/check-coast.mjs`, `node rig/check-reef.mjs`, `node rig/check-starcave.mjs` and `node rig/check-swim.mjs`. For Ribbon Isles, run `node rig/check-ribbon.mjs` and `node rig/check-soar.mjs`. With the site running, `node rig/check-regions.cjs` visits each location and uses its activity. The shore uses the shared Poly Haven CC0 Sand 01 texture and normals, palm bark and botanical atlas from the Egypt project, and the nursery’s Coastal Cliff 02.
 
 ### The castle above the waterfall
 
@@ -132,13 +132,15 @@ In Wildrose Falls, Cherryblossom Court or Honeybee Hollow, tap the distant castl
 
 ### Follow the hearts
 
-A small pink heart on a local map marks a place to play. Tap the gold game button or touch the toys yourself. Point and pinch in VR or use the trigger. On a keyboard, use 1–3 for the choices, then Escape to put the toys away. Drag the bow on the sign or tap it to tuck the sign away.
+Each of the nine realms has four places to play. Look for the pink hearts on the local map. Tap the gold game button or touch the toys yourself. Point and pinch in VR or use the trigger. On a keyboard, use 1–3 for the choices, then Escape to put the toys away. Drag the bow on the sign or tap it to tuck the sign away.
 
 | Realm | Look for | Try this |
 | --- | --- | --- |
 | Starlight Grotto | [Planet nursery](https://amysterling.org/vr/unicorn/?place=grotto&spot=orrery) | Wake an ocean, garden or ember planet. Give it moons, rings or flowers. Each pairing plays a different lullaby. Send your planet around the sun and call it home. |
 | Pearl Lagoon | [Manta Gardens](https://amysterling.org/vr/unicorn/?place=lagoon&spot=mantas) | Lift your left hand, your right or both. Ripple copies you. Teach her all three moves to make a heart of bubbles. |
 | Ribbon Isles | [Sky Post](https://amysterling.org/vr/unicorn/?place=sky&spot=mill) | Choose a picture, a wax seal and a stamp. Follow Pico to the island and watch him present your postcard. |
+| Rainbow Shore | [Silk Sail Bay](https://amysterling.org/vr/unicorn/?place=shore&spot=sails) | Build a sand palace. Choose towers, a flag and treasures. Tap the walls to place each treasure, then lower the bridge to meet Queenie. |
+| Rainbow Shore | [Dolphin Sound](https://amysterling.org/vr/unicorn/?place=shore&spot=dolphins) | Choose a leap, twirl or flip for each calf. Listen for Pip, Lilac and Mint’s whistles. Add a splash, slow down the dance or play it again. |
 | Rainbow Shore | [Starfish Pools](https://amysterling.org/vr/unicorn/?place=shore&spot=pools) | Follow the pearl across three rounds and help Miso earn a crown. Tap Miso to peek or slow down the shuffle. |
 | Rainbow Shore | [Turtle Cove](https://amysterling.org/vr/unicorn/?place=shore&spot=turtles) | Tap the hatchlings in any order. Follow their trails and ask them to draw a heart in the waves. |
 | Cherryblossom Court | [Meet Pomelo](https://amysterling.org/vr/unicorn/?place=court&spot=pagoda) | Feed the red panda three treats and watch him hop to the branches in the order you chose. |
@@ -170,6 +172,12 @@ A small pink heart on a local map marks a place to play. Tap the gold game butto
 | Ribbon Isles | [Cloud Springs](https://amysterling.org/vr/unicorn/?place=sky&spot=springs) | Wash Puff in the hot spring, fluff up her fleece and pick something for her to wear. |
 | Ribbon Isles | [Carousel Court](https://amysterling.org/vr/unicorn/?place=sky&spot=carousel) | Build a balloon. Choose a shape, dye the silk and send a tiny passenger into the sky. |
 | Ribbon Isles | [Kite Festival](https://amysterling.org/vr/unicorn/?place=sky&spot=kites) | Fly a koi kite through a course of flower hoops. Make it dance across the sky or try another course. |
+
+### At the seashore
+
+At [Silk Sail Bay](https://amysterling.org/vr/unicorn/?place=shore&spot=sails), choose the Sand palace button. Try a spiral spire, a heart flag and starfish. Walk around the palace to decorate the far side. **Next gem** changes what you place. Tap the gate or choose **Open gate** to let Queenie out for a wave or a splash.
+
+At [Dolphin Sound](https://amysterling.org/vr/unicorn/?place=shore&spot=dolphins), choose Dolphin dance. Choose one move each for Pip, Lilac and Mint. The third choice starts the show. **Slow down** gives you time to see how the dolphins turn in the air. **Encore** plays your routine again.
 
 ### Manta mirror
 
@@ -294,6 +302,8 @@ If the browser interrupts 3D rendering, the game pauses until the picture return
 The royal journey used 60 Meshy credits, 30 each for [Maribel](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938) and [Ondine](https://github.com/amyleesterling/the-animal-game/actions/runs/49817096510). Dawn and Dusk were built here from existing horse anatomy, with new geometry, materials, skeletons and motion. The coach, gardens, extra landscapes and their inhabitants used no additional Meshy jobs.
 
 Wildrose Falls used 120 Meshy credits for four new 96,000-triangle source sculpts. [Skipper and Brook](https://github.com/amyleesterling/the-animal-game/actions/runs/49928867588) and [the Foxglove family](https://github.com/amyleesterling/the-animal-game/actions/runs/49929110095) each used 60. The two kingfishers have 27 joints apiece. The vixen has 34 and the kits each have 33. Their independent skins share a lower-detail index set for distant views. Run `node rig/check-families.mjs` to check the stance of all eight cub paws through a full visit. The public references are on [the royal model branch](https://github.com/amyleesterling/the-animal-game/tree/9ff51a58edf934cb06075d4e2ff1b4c1e21a0430/references).
+
+[Queenie](sand-keeper.js) and the [three dolphins](dolphin.js) use original articulated meshes built in the browser. There was no Meshy charge. Each calf has a six-joint spine and independently moving flukes, flippers and eyelids. Their [leaps](dolphin-sound.js) follow a ballistic arc. The [palace](sand-moulds.js) has an open tunnel, hinged door and tide pool. Up to 32 [shells, stars and pearls](shell-print.js) stay where you put them until you start over or leave the realm. Run `node rig/check-tide.mjs` to test all 27 tower, flag and treasure combinations, all 27 dolphin routines and the underwater routes.
 
 [Miso and Kelpie](https://github.com/amyleesterling/the-animal-game/actions/runs/49949433052) used 60 Meshy credits, 30 each. [Starfish Pools](pool-pearls.js) uses Miso’s 30-joint skin and a pearl collar bound to her shoulders. [Turtle Cove](turtle-cove.js) gives the three hatchlings independent 22-joint skeletons. Their front flippers change from alternate crawling strokes to paired swimming strokes. The [tidal materials](assets/seashell/SOURCES.md) include real sand, coral, broken shells, palm bark and shore brick scans. Run `node tools/fauna-distance.mjs --shore` with the packages listed in the script to rebuild the distant index sets.
 

@@ -2,7 +2,7 @@
 // seaside workshops. Each site is laid out in the visitor's axes.
 import * as T from 'three';
 import {V,group,TAU} from '../cretaceous/field.js';
-import {coastSites,sand} from './coast-plan.js?v=cove50';
+import {coastSites,sand} from './coast-plan.js?v=tide55';
 export {V,group,TAU};
 export {Bed} from './hollow-botany.js?v=honey43';
 export const {sin,cos,max,min,pow,PI,sqrt,abs,atan2,hypot}=Math;

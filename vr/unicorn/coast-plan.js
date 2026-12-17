@@ -9,8 +9,9 @@ export const coastSites=[
  {id:'inlet',title:'Nereid’s Inlet',entry:[26,-2],aim:[26,-9],friend:'nereid',note:'Nereid left a trail of pink shells to the sea.'},
  {id:'pools',title:'Starfish Pools',entry:[-26,-4],aim:[-27,-10],pitch:.141,lens:.979,portraitLens:.71,playZoom:[1.166,1.083],playHeight:.34,note:'Tap Pepper the crab to hear her click.'},
  {id:'beacon',title:'Sunrise Beacon',entry:[-56.3,10],aim:[-65,-10],pitch:-.357,note:'Tap the beacon to guide the boats home.'},
+ {id:'dolphins',title:'Dolphin Sound',entry:[-49.5,-10.03],aim:[-49.5,-17.33],pitch:.149,lens:1.172,portraitLens:.689,playZoom:[1.241,1.123],note:'Listen for whistles beyond the lighthouse. Make up a dance for the dolphins.'},
  {id:'turtles',title:'Turtle Cove',entry:[41.5,-8.45],aim:[41.5,-12.01],pitch:.354,lens:1,portraitLens:.666,playZoom:[1.123,1.052],playHeight:-.236,note:'Follow three little trails down to the sea.'},
- {id:'sails',title:'Silk Sail Bay',entry:[65,4],aim:[60,-14],pitch:.018,note:'Tap a rainbow sail to greet the skipper.'},
+ {id:'sails',title:'Silk Sail Bay',entry:[69.05,1.41],aim:[67.5,-3.6],pitch:.144,lens:.913,portraitLens:.692,playZoom:[1.006,1.038],playHeight:.134,note:'Build a palace in the sand. Look for the little drawbridge.'},
  {id:'oasis',title:'Hibiscus Springs',entry:[39,40],aim:[47,57],pitch:-.06,note:'Follow the hibiscus flowers to the waterfall.'},
  {id:'mill',title:'Pinwheel Hill',entry:[-27,43],aim:[-38,60],pitch:-.343,note:'Give the windmill a spin.'}
 ];
@@ -36,6 +37,8 @@ export function sand(x,z){
  const banks=.35+.31*cos(.2*x)+.28*sin(.4*z+x*.18)+.23*sin(x*.13-z*.24);
  let y=-.008+.088*min(d-2,0)+rumple*smooth(6.2,11,calm)+terrace*banks;
  y-=1.9*smooth(1,18,-d);
+ // A deep tidal channel for the calves, beyond the shallow walking shelf.
+ y-=3.421*smooth(2.817,4.119,-d)*(1-smooth(5.12,8.22,abs(x+49.5)))*(1-smooth(23,32,-z));
  y+=smooth(2,13,d)*smooth(6,17,calm)*(
    6.32*(1-smooth(.15,1.06,rise(x,z,-38,60,39,34)))+
    3.98*(1-smooth(.2,1,rise(x,z,-65,-10,23)))+
@@ -108,6 +111,7 @@ for(let i=0;i<540;i++){
  if(stones.some(([a,b,r])=>hypot(x-a,z-b)<r+5.2))continue;
  palm(x,z,h,r(0,2*PI),r(.059,.4));
 }
+stones.push([67.5,-3.6,1.741]);
 export function coastClear(x,z,r=.36){
  if(coastFloor(x,z)===null)return false;
  return !stones.some(([a,b,rad])=>(x-a)**2+(z-b)**2<(rad+r)**2);

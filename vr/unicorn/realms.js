@@ -16,7 +16,7 @@ export async function prepareRegion(place,loader,textures){
   }
   case 'shore':{
     const [scene,cliff,grass,scans,fauna]=await Promise.all([
-      import('./coast.js?v=ripple52'),loader.loadAsync('../nursery/assets/coastal_cliff_02.glb'),
+      import('./coast.js?v=tide55'),loader.loadAsync('../nursery/assets/coastal_cliff_02.glb'),
       textures.loadAsync('assets/turf.webp'),import('./coast-stone.js?v=ripple52').then(m=>m.coastMaterials(textures)),
       import('./coast-crew.js?v=cove50').then(m=>m.newFriends(loader))]);
     return (world,ctx)=>scene.coast(world,{...ctx,sand:ctx.grass,grass,cliff,scans,botanical:scans.palms,bark:scans.scars,normal:scans.grains,fauna});
