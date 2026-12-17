@@ -4,8 +4,8 @@ import {perches} from './wildreal-perch.js?v=falls48';
 import * as T from 'three';
 import {V,group,TAU} from '../cretaceous/field.js';
 import {picked} from './little-friends.js?v=forest45';
-import {detailRange} from './fur-light.js?v=brook46';
-import {fisher,nuzzle} from './wildrose-feathers.js?v=brook46';
+import {detailRange} from './fur-light.js?v=cove50';
+import {fisher,nuzzle} from './wildrose-feathers.js?v=cove50';
 
 const {sin,cos,PI,max}=Math;
 const {smoothstep:s,lerp}=T.MathUtils;

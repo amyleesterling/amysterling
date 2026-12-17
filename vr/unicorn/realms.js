@@ -4,8 +4,8 @@ export async function prepareRegion(place,loader,textures){
  switch(place){
   case 'meadow':return (await import('./cloudberry.js?v=pomelo49')).prepareMeadow(loader,textures);
   case 'court':return (await import('./court.js?v=pomelo49')).prepareCourt(loader,textures);
-  case 'frost':return (await import('./frost.js?v=forest45')).frost;
-  case 'grove':return (await import('./wildrose.js?v=falls48')).prepareFalls(loader,textures);
+  case 'frost':return (await import('./frost.js?v=cove50')).prepareFrost(loader,textures);
+  case 'grove':return (await import('./wildrose.js?v=cove50')).prepareFalls(loader,textures);
   case 'hollow':return (await import('./hollow.js?v=pomelo49')).prepareHollow(loader,textures);
   case 'sky':{
     const [scene,bark]=await Promise.all([
@@ -17,11 +17,11 @@ export async function prepareRegion(place,loader,textures){
   case 'grotto':return (await import('./constellations.js?v=forest45')).constellations;
   case 'lagoon':return (await import('./lagoon.js?v=forest45')).lagoon;
   case 'shore':{
-    const [scene,cliff,grass,normal,bark,botanical]=await Promise.all([
-      import('./coast.js?v=vista25'),loader.loadAsync('../nursery/assets/coastal_cliff_02.glb'),
-      textures.loadAsync('assets/turf.webp'),textures.loadAsync('../egypt/sand_01_nor_gl.jpg'),
-      textures.loadAsync('../egypt/estate/palm-n.webp'),textures.loadAsync('../egypt/botanical.webp')]);
-    return (world,ctx)=>scene.coast(world,{...ctx,sand:ctx.grass,grass,cliff,bark,botanical,normal});
+    const [scene,cliff,grass,scans,fauna]=await Promise.all([
+      import('./coast.js?v=cove50'),loader.loadAsync('../nursery/assets/coastal_cliff_02.glb'),
+      textures.loadAsync('assets/turf.webp'),import('./coast-stone.js?v=cove50').then(m=>m.coastMaterials(textures)),
+      import('./coast-crew.js?v=cove50').then(m=>m.newFriends(loader))]);
+    return (world,ctx)=>scene.coast(world,{...ctx,sand:ctx.grass,grass,cliff,scans,botanical:scans.palms,bark:scans.scars,normal:scans.grains,fauna});
   }
   default:return null;
  }

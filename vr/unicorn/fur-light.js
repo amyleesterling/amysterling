@@ -54,13 +54,13 @@ export function animal(parent,source,name,shade=0xffffff,warm=false){
 }
 
 // Near and far share one set of skinned vertices. The optional companion
-// contains only triangle indices, in the same order as the four sculpts.
-export function distanceSets(fauna,data){
+// contains only triangle indices, in the same order as the source sculpts.
+export function distanceSets(fauna,data,order=['brook','skipper','vixen','foxkit']){
   if(!data)return;
   const view=new DataView(data),pending=[];
   let start=0;
   try{
-    for(const key of ['brook','skipper','vixen','foxkit']){
+    for(const key of order){
       const g=fauna[key].geometry;
       const size=view.getUint32(start,true),count=view.getUint32(start+4,true),len=view.getUint32(start+8,true);
       if(size!==g.attributes.position.count||!count||count>g.index.count||count%3)return;

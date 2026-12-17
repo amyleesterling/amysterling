@@ -7,8 +7,9 @@ export function coastalRandom(seed){
 export const coastSites=[
  {id:'sands',title:'Rainbow Sands',entry:[0,2],aim:[0,-5],friend:'sprout',note:'Pet Rainbow Sprout to paint the sky.'},
  {id:'inlet',title:'Nereid’s Inlet',entry:[26,-2],aim:[26,-9],friend:'nereid',note:'Nereid left a trail of pink shells to the sea.'},
- {id:'pools',title:'Starfish Pools',entry:[-26,-4],aim:[-27,-10],pitch:.319,note:'Tap Pepper the crab to hear her click.'},
+ {id:'pools',title:'Starfish Pools',entry:[-26,-4],aim:[-27,-10],pitch:.141,lens:.979,portraitLens:.71,playZoom:[1.166,1.083],playHeight:.34,note:'Tap Pepper the crab to hear her click.'},
  {id:'beacon',title:'Sunrise Beacon',entry:[-56.3,10],aim:[-65,-10],pitch:-.357,note:'Tap the beacon to guide the boats home.'},
+ {id:'turtles',title:'Turtle Cove',entry:[41.5,-8.45],aim:[41.5,-12.01],pitch:.354,lens:1,portraitLens:.666,playZoom:[1.123,1.052],playHeight:-.236,note:'Follow three little trails down to the sea.'},
  {id:'sails',title:'Silk Sail Bay',entry:[65,4],aim:[60,-14],pitch:.018,note:'Tap a rainbow sail to greet the skipper.'},
  {id:'oasis',title:'Hibiscus Springs',entry:[39,40],aim:[47,57],pitch:-.06,note:'Follow the hibiscus flowers to the waterfall.'},
  {id:'mill',title:'Pinwheel Hill',entry:[-27,43],aim:[-38,60],pitch:-.343,note:'Give the windmill a spin.'}

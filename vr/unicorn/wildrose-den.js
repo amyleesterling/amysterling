@@ -1,8 +1,8 @@
 import {oak} from './wildreal-den.js?v=falls48';
 // The four-paw contact solve uses the same level glade as the roots.
 import * as T from 'three';
-import {detailRange} from './fur-light.js?v=brook46';
-import {fox} from './foxglove-family.js?v=brook46';
+import {detailRange} from './fur-light.js?v=cove50';
+import {fox} from './foxglove-family.js?v=cove50';
 
 export function den(parent,art,state){
   const group=new T.Group();group.name='Foxglove Hollow';group.position.set(-46.7,2.73,33);

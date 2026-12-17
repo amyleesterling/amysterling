@@ -11,7 +11,9 @@ await Promise.all([MeshoptDecoder.ready,MeshoptEncoder.ready,simp.ready]);
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS)
  .registerDependencies({'meshopt.decoder':MeshoptDecoder});
 const pieces=[];
-for(const name of ['brook','skipper','vixen','foxkit']){
+const coast=process.argv.includes('--shore');
+const names=coast?['miso','kelpie']:['brook','skipper','vixen','foxkit'];
+for(const name of names){
   const doc=await io.read('assets/'+name+'.glb');
   const prim=doc.getRoot().listMeshes()[0].listPrimitives()[0];
   const raw=prim.getAttribute('POSITION'),p=new Float32Array(raw.getCount()*3);
@@ -36,5 +38,5 @@ for(const name of ['brook','skipper','vixen','foxkit']){
   console.log(name,far.length/3,'triangles');
 }
 const data=Buffer.concat(pieces);
-writeFileSync('assets/roost-distance.bin',data);
+writeFileSync(coast?'assets/coast-distance.bin':'assets/roost-distance.bin',data);
 console.log(data.length,createHash('sha256').update(data).digest('hex').slice(0,8));

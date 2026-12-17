@@ -60,6 +60,7 @@ export const stops={
  shore:{
    pools:['Meet Pepper','Can you make Pepper click her claws?'],
    beacon:['Flash the beacon','The boats are coming home. Can you light the way?'],
+   turtles:['Say hello','Three hatchlings are ready for their first swim.'],
    sails:['Wave to a boat','The skippers wave back with their sails.'],
    oasis:['Make a rainbow','Look for a rainbow in the spray.'],
    mill:['Spin the sails','The wind has gone to sleep. Give it a little nudge!']

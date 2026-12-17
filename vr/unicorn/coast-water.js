@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,add} from '../cretaceous/field.js';
-import {sand,tide,greenery,distance,palms,stones} from './coast-plan.js?v=pearl7';
+import {sand,tide,greenery,distance,palms,stones} from './coast-plan.js?v=cove50';
 
 const {min,max,hypot,cos,sin,abs}=Math,{smoothstep:s,lerp,clamp}=T.MathUtils;
 const width=242,length=176,x0=-121,z0=-51;
@@ -10,9 +10,9 @@ const width=242,length=176,x0=-121,z0=-51;
 // original Y coordinate is the depth even where the shoreline curls back.
 function bed(low){
  const nx=low?166:264,nz=low?130:202;
- const xs=Array.from({length:nx+1},(_,i)=>x0+width*i/nx);
+ const xs = Array.from({length:nx+1},(_,i)=>x0+width*i/nx);
  const zs=Array.from({length:nz+1},(_,i)=>z0+length*i/nz);
- for(const [list,left,right] of [[xs,-35,-18],[xs,16,36],[zs,-16,-4]])for(let i=1;i<list.length-1;i++){
+ for(const [list,left,right] of [[xs,-35,-18],[xs,16,46],[zs,-16,-4]])for(let i=1;i<list.length-1;i++){
    if(list[i]>left&&list[i]<right){list.splice(i,0,(list[i-1]+list[i])*.5);i++}
  }
  const coords=[],uvs=[],data=[],indices=[],sea=[];
@@ -76,29 +76,32 @@ const noise=`
      +.023*cos(.97*p.x+.97*p.y-t*1.26)+.017*sin(p.y*2.22-t*1.89);
  }
 `;
-function shoreMaterial({grass,sand,normal},clock,moon){
+function shoreMaterial({grass,sand,normal,scans}, clock,moon){
  for(const tex of [grass,sand,normal]){
    tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=6;
    if(tex!==normal)tex.colorSpace=T.SRGBColorSpace;
  }
- const mat=new T.MeshStandardMaterial({map:sand,normalMap:normal,normalScale:new T.Vector2(.44,.44),roughness:.8});
- mat.turf=grass; // Keep the injected sampler visible to the scene disposer.
- mat.customProgramCacheKey=()=> 'coral sand 1';
+ const mat=new T.MeshStandardMaterial({map:sand,normalMap:normal,normalScale:new T.Vector2(.68,.68),roughness:.8});
+ mat.grit=scans.grit;mat.turf=grass; // Keep the injected sampler visible to the scene disposer.
+ mat.customProgramCacheKey=()=> 'coral sand 2';
  mat.onBeforeCompile=shader=>{
-   Object.assign(shader.uniforms,{turf:{value:grass},clock,moon});
+   Object.assign(shader.uniforms,{turf:{value:grass},shells:{value:scans.grit},clock,moon});
    const varying='varying vec3 vSand,vDune;\n';
    shader.vertexShader=varying+'attribute vec3 dune;\n'+shader.vertexShader.replace('#include <begin_vertex>',
     '#include <begin_vertex>\nvSand=position;vDune=dune;');
-   shader.fragmentShader=varying+'uniform sampler2D turf;uniform float clock,moon;\n'+noise+shader.fragmentShader
+   shader.fragmentShader=varying+'uniform sampler2D turf,shells;uniform float clock,moon;\n'+noise+shader.fragmentShader
    .replace('#include <map_fragment>',`
      vec2 p=vSand.xz;
      vec3 a=texture2D(map,vMapUv).rgb,b=texture2D(map,mat2(.6,-.8,.8,.6)*vMapUv*.36).rgb;
      float d=vSand.y+${-tide}-comb(p,clock);
      float wet=1.-smoothstep(.054,.214,d+.023*sin(p.x*4.92+p.y*2.1));
-     float grain=.95+.13*waveNoise(p*120.);
-     float tone=dot(.78*a+.22*b,vec3(.27,.53,.2));
-     vec3 beach=mix(vec3(.39,.2,.131),vec3(1.15,.964,.743),smoothstep(.03,.55,tone));
-     beach*=vDune.z*grain*(1.-.28*wet);
+     float grain=.917+.151*waveNoise(p*143.);
+     vec3 grit=texture2D(shells,mat2(.8,.6,-.6,.8)*vMapUv*1.819).rgb;
+     float gritBed=smoothstep(.286,.741,waveNoise(p*.961+.392));
+     float scatter=mix(.056,.52,gritBed);
+     float tone=dot(mix(.841*a+.159*b,grit,scatter),vec3(.27,.53,.2));
+     vec3 beach=mix(vec3(.268,.146,.076),vec3(1.107,.931,.673),smoothstep(.026,.348,tone));
+     beach*=vDune.z*grain*(1.-.32*wet)*(.891+.337*grit.g);
      float blades=smoothstep(.135,.81,vDune.x+.46*(waveNoise(p*5.5)-.5));
      vec3 leaves=texture2D(turf,vMapUv*1.46).rgb*vec3(.8,1.15,1.34);
      float ribbons=sin(2.8*p.x+4.2*p.y+sin(p.y*2.+clock))*sin(3.1*p.y-clock+sin(3.4*p.x));

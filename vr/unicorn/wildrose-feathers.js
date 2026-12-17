@@ -1,7 +1,7 @@
 // Brook and Skipper. The elbow brings the flight feathers alongside
 // the body. The long primaries lag slightly behind each change of stroke.
 import * as T from 'three';
-import {animal} from './fur-light.js?v=brook46';
+import {animal} from './fur-light.js?v=cove50';
 
 const {lerp}=T.MathUtils;
 const {sin,cos}=Math;

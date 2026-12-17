@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,TAU,halo,group,add} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,pearl,teal,lake,rose,plum} from './ornaments.js?v=opal5';
-import {sand} from './coast-plan.js?v=pearl7';
+import {sand} from './coast-plan.js?v=cove50';
 const {sin,cos,PI,abs}=Math,flat=[PI*.5,0,0];
 
 // A stone tower with a flared base. The glass lantern rotates independently

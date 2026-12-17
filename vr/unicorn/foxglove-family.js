@@ -1,7 +1,7 @@
 // A vixen and two kits. Play a full visit on a call and let a second
 // call during the visit turn their ears without resetting their footsteps.
 import * as T from 'three';
-import {animal} from './fur-light.js?v=brook46';
+import {animal} from './fur-light.js?v=cove50';
 const {PI,min,max,sin,cos,abs,floor,sqrt}=Math;
 const {smoothstep:s,lerp,clamp}=T.MathUtils;
 const V=(...a)=>new T.Vector3(...a);

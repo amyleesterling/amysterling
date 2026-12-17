@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,Garden,C,TAU} from '../cretaceous/field.js';
-import {coastalRandom,sand,coastFloor,distance,palms,greenery} from './coast-plan.js?v=pearl7';
+import {coastalRandom,sand,coastFloor,distance,palms,greenery} from './coast-plan.js?v=cove50';
 import {population,bouquets} from './estate-plants.js?v=vista25';
 const {sin,cos,PI,hypot,abs,floor,pow}=Math;
 
@@ -13,9 +13,9 @@ function trunk(type,level,botanical,bark){
    const scar=(v*22+.08*sin(a+.2)+.03*sin(3*a))%1;
    const w=.018+.022*(1-v)**4+.007*v**8+.0028*(scar<.31?scar/.31:1.23-1.29*scar);
    const p=V(w*sin(a)+.031*sin(5*v),v,bendOf(type)*v*(1.62-.62*v)+w*cos(a));
-   uv.push(.012+.086*u,1-((1-v)*3.8)%1);
+   uv.push(u+.026*sin(v*11),3.96*v+.021*sin(a));
    const shade=.69+.34*v+.37*scar**.76;
-   return [p,C(0xffd3a8).multiplyScalar(shade*1.6)];
+   return [p,C(0xffc69d).multiplyScalar(shade*.96)];
  });
  const mesh=g.build(new T.Group(),true,new T.MeshStandardMaterial({map:botanical,vertexColors:true,
    side:T.DoubleSide,normalMap:bark,normalScale:new T.Vector2(.66,.67)}));
@@ -123,7 +123,7 @@ function hibiscus(type,level){
 export function plantCoast(parent,{botanical,bark,low}){
  const wind={value:0},r=coastalRandom(5532);
  botanical.colorSpace=T.SRGBColorSpace;botanical.anisotropy=4;
- bark.wrapS=bark.wrapT=T.RepeatWrapping;bark.repeat.set(9,1);
+ bark.wrapS=bark.wrapT=botanical.wrapS=botanical.wrapT=T.RepeatWrapping;
  const trees=palms.map(([x,y,z,h,a,b])=>[x,y,z,h,a,b>.26?1:0]);
  const wood=population(parent,(type,level)=>trunk(type,level,botanical,bark),trees,[13,42,196],low,10);
  const leaves=population(parent,(type,level)=>frond(type,level,wind),trees,[14,41,196],low,10);

@@ -1,13 +1,13 @@
 import {withRetry} from './asset-retry.js?v=duet23';
-import {lines} from './dialogue.js?v=pomelo49';
+import {lines} from './dialogue.js?v=cove50';
 import {sites,promenade} from './estate-plan.js?v=vista25';
 import {gardenMap} from './estate-map.js?v=vista25';
 import {inCastle,castleName,pointsToCastle,passages} from './castle-route.js?v=falls48';
-import {stopLine} from './landmarks.js?v=falls48';
+import {stopLine} from './landmarks.js?v=cove50';
 import {chart} from './chart.js?v=falls48';
-import {routesFor,outing} from './outings.js?v=silhouette28';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=pomelo49';
-import {journeyStart,shortcuts} from './processional.js?v=pomelo49';
+import {routesFor,outing} from './outings.js?v=cove50';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=cove50';
+import {journeyStart,shortcuts} from './processional.js?v=cove50';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=falls48';
 import {sightings} from './trails.js?v=photo24';
@@ -25,7 +25,7 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=pomelo49";
+import {chimes} from "./chimes.js?v=cove50";
 import {dressBows} from './lagoon-gift.js?v=nacre42';
 import {sign,loadCharms} from './sign.js?v=nacre42';
 import {playDates} from './play-dates.js?v=tart41';
@@ -342,12 +342,12 @@ async function visit(key,friend,path=null,marker){
      Promise.all(ids.map(id=>id==='ondine'?import('./ondine.js?v=nacre30').then(m=>m.ondine(loader)):raspberry(loader,id==='coco'?'cococurl':id==='raspberry'?'sunberry':id))),
      textures.loadAsync('assets/'+(castle?'falls/valley':art(key))+'.webp'),
      ['meadow','shore','sky'].includes(key)?textures.loadAsync('../cretaceous/assets/moonrise.png'):null,
-     textures.loadAsync(key==='frost'?'assets/snow.webp':['court','meadow','hollow','sky'].includes(key)?'assets/turf.webp':key==='shore'?'../egypt/sand_01_diff.jpg':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
+     textures.loadAsync(key==='frost'?'assets/snow.webp':['court','meadow','hollow','sky'].includes(key)?'assets/turf.webp':key==='shore'?'assets/seashell/sand.webp':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
      castle?null:magnoliasFor(key),
      !castle&&['grove','hollow','sky'].includes(key)?loader.loadAsync('../nursery/assets/rock_moss_set_01.glb'):null,
      ['grotto','sky'].includes(key)?textures.loadAsync('assets/gem.webp'):null,castle?null:loadRange(loader,key),
      castle?null:textures.loadAsync('assets/'+reverseArt(key)+'.webp'),
-     castle?import('./waterfall-castle.js?v=pomelo49').then(m=>m.prepareWaterfall(textures)):prepareRegion(key,loader,textures)
+     castle?import('./waterfall-castle.js?v=cove50').then(m=>m.prepareWaterfall(textures)):prepareRegion(key,loader,textures)
    ]);
    for(const tex of [day,moon,grass,reverse])if(tex)tex.colorSpace=T.SRGBColorSpace;
    const land=kingdom(next,day,moon||day,castle?'palace':key,low||xr(),reverse);
@@ -485,7 +485,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=pomelo49');
+   const {journey}=await import('./journey.js?v=cove50');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,onToy:gardenAction,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -967,6 +967,7 @@ canvas.onpointermove=e=>{
  }
  if(pointers.size>1){if(drag.span)lens=clamp(drag.lens*span()/drag.span,.54,3.5);return}
  if(paint){draw(e);return}
+ if(Math.abs(e.x-drag.x)+Math.abs(e.y-drag.y)>2)framedSite=null;
  yaw=drag.yaw+(e.x-drag.x)*.005;pitch=clamp(drag.pitch+(e.y-drag.y)*.004,walk?-.98:-.09,walk?1.05:.68);
 };
 canvas.onpointerup=e=>{
@@ -1040,7 +1041,7 @@ function explore(dt){
  // the saucers. Lift the fixed invitation view only on a flat screen.
  const lift=xr()?0:toyLift;
  eye.position.copy(spot);eye.position.y+=1.53+lift;
- eye.rotation.set(-pitch-Math.atan2(lift,5.86),-yaw,0,'YXZ');
+ eye.rotation.set(-pitch+(xr()?0:toyAim)-Math.atan2(lift,5.86),-yaw,0,'YXZ');
 }
 
 // The board follows the teleport origin, never the orientation of the headset.
@@ -1286,7 +1287,7 @@ canvas.addEventListener('webglcontextrestored',()=>{
 });
 let visible=true;
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncSound()}).observe(canvas);
-let toyZoom=1,toyLift=0;
+let toyZoom=1,toyLift=0,toyAim=0;
 function camera(dt,jump){
  const f=current(),p=f.pivot.position;
  const close=t-focus<3.76&&jump<.02&&!reduced;
@@ -1297,7 +1298,14 @@ function camera(dt,jump){
  // Leave the lens entirely to a walking guest or a tracked headset.
  const focusToy=games.active&&walk&&framedSite===attraction&&attraction?.playZoom&&
    Math.hypot(spot.x-attraction.entry[0],spot.z-attraction.entry[1])<.15;
- const magnify=focusToy?attraction.playZoom[eye.aspect<.78?1:0]:1;
+ // Only the untouched, flat-screen invitation follows a departing
+ // animal. Moving, looking away, or putting on a headset releases it.
+ const focusView=focusToy&&!xr()&&!reduced&&Math.abs(pitch-(attraction.pitch||0))<.001?
+   region?.activities?.[attraction.id]?.framing?.(t,eye.aspect):null;
+ const track=focusView?.turn||0;
+ toyAim=!xr()&&walk&&!reduced?damp(toyAim,track,5,dt):0;
+ if(Math.abs(toyAim-track)<.00017)toyAim=track;
+ const magnify=focusToy?attraction.playZoom[eye.aspect<.78?1:0]*(focusView?.zoom||1):1;
  const high=focusToy&&attraction.playHeight||0;
  toyLift=walk&&!reduced?damp(toyLift,high,6,dt):high;
  if(Math.abs(toyLift-high)<.00023)toyLift=high;

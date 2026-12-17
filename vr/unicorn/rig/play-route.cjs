@@ -1,5 +1,9 @@
 // Shared choice and timing script for desktop, touch and stereo sign tests.
 module.exports={
+ shore:[
+  ['pools','Miso’s shells',[[0,4.48],[0,1.24],[0,5.29],[2,1.15],[0,6.18],[0,1.31],[1,1.17]],'chin rub'],
+  ['turtles','First swim',[[1,2.37],[0,4.12],[2,10.73],[0,1.68],[1,2.8]],'sea stars']
+ ],
  court:[
   ['pagoda','Meet Pomelo',[[1,4.18],[2,4.19],[0,4.14],[1,4.51],[0,1.89]],'blanket'],
   ['dragon','Dragon rally',[[0,1.81],[1,3.12],[0,3.24],[2,1.72],[1,1.16]],'whiskers'],
@@ -40,6 +44,7 @@ module.exports={
   ['echo','Crystal echoes',[[0,4],[0,.37],[1,.21],[2,.58]],'perfect echo']
  ],
  frost:[
+  ['skate','Puffin duet',[[1,.37],[2,.28],[0,2.76],[0,6.87],[1,10.72],[1,1.25]],'A bow for you'],
   ['birches','Find Pipkin',[[1,4],[0,4],[2,4],[1,.91]],'Pipkin jumps'],
   ['fort','Snow choir',[[0,.09],[1,.14],[2,8.55],[1,1.51]],'harmony'],
   ['seals','Seal supper',[[1,2.02],[0,2.05],[2,2.03],[1,.5]],'bounces']

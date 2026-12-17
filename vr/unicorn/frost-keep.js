@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {masonry,frostWindows,finishSnowman} from './frost-masonry.js?v=cove50';
 import {songbirds} from './frost-songbirds.js?v=forest45';
 import {Inlay} from './ornaments.js?v=opal5';
 import {V,C,sin,cos,PI,TAU,atan2,min,lerp,seed} from './frost-plan.js?v=forest45';
@@ -6,7 +7,7 @@ import {V,C,sin,cos,PI,TAU,atan2,min,lerp,seed} from './frost-plan.js?v=forest45
 const cherry=0xc22f57,wine=0x8f2746,wood=0x7a4b40,evergreen=0x16756c,plum=0x562d76;
 const snow=0xe8f6ff,powder=0xaad5ef,coal=0x241c31,gold=0xffc66b;
 function walls(group,art,state){
-  const {low}=art,b=new Inlay(low),rand=seed(61497);
+  const {low}=art,b=new Inlay(low),rand=seed(61497),bricks=masonry(art);
   // Alternating running bond courses, curved around the centre of the
   // court. At each end the wall returns into a circular lookout.
   for(let j=0;j<5;j++){
@@ -14,9 +15,9 @@ function walls(group,art,state){
       const a=(k+(j%2)*.46)*.237;
       const x=8.11*sin(a),z=-8.11*cos(a),h=j*.571+.23;
       const color=C(powder).lerp(C(snow),rand(.31,.91));
-      b.block('stone',color,x,h,z,1.913,.554,1.13,[0,-a,0]);
+      bricks.block(color,x,h,z,1.913,.565,1.13,-a);
       if(j===4&&k%2===0){
-        b.block('stone',snow,x,h+.54,z,1.094,.561,1.21,[0,-a,0]);
+        bricks.block(snow,x,h+.54,z,1.094,.561,1.21,-a);
         b.bead('stone',snow,x,h+.877,z,.714,.127,.716,null,8);
       }
     }
@@ -29,17 +30,20 @@ function walls(group,art,state){
         if(j===9&&k%2)continue;
         const theta=(k+(j%2)*.5)*TAU/12,r=j<8?1.739:1.991;
         const shade=C(powder).lerp(C(snow),rand(.46,1));
-        b.block('stone',shade,x+r*sin(theta),.251+.571*j,z+r*cos(theta),j<8?1.03:1.16,.541,.571,[0,theta,0]);
+        bricks.block(shade,x+r*sin(theta),.251+.571*j,z+r*cos(theta),j<8?1.069:1.211,.561,.563,theta);
       }
     }
+    frostWindows(b,x,z,side,low);
     b.rod('wood',wood,V(x,5.17,z),V(x,8.216,z),.063,.047);
     b.bead('gilt',gold,x,8.271,z,.151);
     b.cloth('silk',side<0?cherry:evergreen,(u,v)=>V(x+1.763*u,7.83-1.041*v-.134*sin(PI*u)+.34*u,
       z+.217*sin(u*TAU)*v),13,3);
   }
+  bricks.finish(group);
   const palace=b.finish(group,false);palace.name='Snow battlements';
 }
-function snowman(group,low){
+function snowman(group,art){
+  const {low}=art;
   const b=new Inlay(low);
   for(const [h,w] of [[.714,1.317],[2.124,1.081],[3.481,.96]])b.bead('stone',snow,0,h,0,w,w*.931,w,null,low?14:24);
   for(const sign of [-1,1]){
@@ -65,7 +69,7 @@ function snowman(group,low){
   for(let j=0;j<8;j++){
     b.block('silk',j%4?cherry:gold,.427+.063*j,2.811-j*.149,1.05,.32,.154,.117,[0,0,.361]);
   }
-  const host=b.finish(group,false);host.name='Bell keeper';
+  const host=b.finish(group,false);host.name='Bell keeper';finishSnowman(host,art);
   return [-1,1].map(k=>{
     const stick=new Inlay(low);
     stick.rod('wood',wood,V(),V(k*1.161,.214,.071),.091,.041);
@@ -106,7 +110,7 @@ export function keep(parent,art,state){
   const group=new T.Group();group.name='Snowball Keep';parent.add(group);
   group.position.set(56,2.13,26);group.rotation.y=atan2(-10,-9);
   walls(group,art,state);
-  const host=snowman(group,art.low),chimes=bells(group,art.low);
+  const host=snowman(group,art),chimes=bells(group,art.low);
   const powderMat=new T.MeshStandardMaterial({map:art.grass,color:snow,roughness:.814});
   const ball=new T.Mesh(new T.SphereGeometry(.273,17,11),powderMat);ball.name='Snowball';group.add(ball);
   const count=art.low?47:89;

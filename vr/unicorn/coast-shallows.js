@@ -1,7 +1,8 @@
+import {coralStone} from './coast-stone.js?v=cove50';
 import * as T from 'three';
 import {V,C,TAU,Garden,group,shadow,batch} from '../cretaceous/field.js';
 import {population} from './estate-plants.js?v=vista25';
-import {coastalRandom,coastFloor,pools,sand,surf} from './coast-plan.js?v=pearl7';
+import {coastalRandom,coastFloor,pools,sand,surf} from './coast-plan.js?v=cove50';
 import {Inlay,champagne,pearl} from './ornaments.js?v=opal5';
 
 const {sin,cos,PI,abs,sqrt,min,max,pow,hypot}=Math;
@@ -91,8 +92,19 @@ function tidecrab(parent,low){
 }
 // Keep the little crab's many moving parts close enough to see. Outside
 // the pool, no linked leg or claw needs to be submitted to the renderer.
-function poolCrab(parent,low){
+function poolCrab(parent,low,scans){
  const {root,arms,feet}=tidecrab(parent,low);
+ // Pepper can still be reached beside the shells when the sign is open.
+ const perch=new Garden(),cx=-25.107,cz=-9.091;
+ const rock=(dx,dz)=>.37-.128*dx*dx-.213*dz*dz+.016*cos(7*dx+4*dz)+.014*sin(9*dz-4*dx);
+ perch.grid(low?56:79,low?26:41,(u,v)=>{
+   const a=u*TAU,r=min(1,v*1.37)*(.968+.079*cos(a*5)+.033*sin(a*8+v*2.7)+.026*cos(a*13-v*5))*(1-.51*max(0,v-.718));
+   const x=r*.979*sin(a),z=r*.676*cos(a);
+   const shade=1-min(1,max(0,(v-.699)*3.561));
+   const tint=C(0x876559).lerp(C(0xffddac),.773*shade+.073*sin(13*a+cos(v*15)));
+   return [V(cx+x,rock(x,z)-7.76*max(0,v-.662)**2,cz+z),tint];
+ });
+ coralStone(perch.build(parent),scans);
  const shade=shadow(parent,0,0,0,.87,.74,.48);
  root.scale.setScalar(1.37);root.name='Pepper the hermit crab';
  let clap=-30;
@@ -101,10 +113,10 @@ function poolCrab(parent,low){
    if(!root.visible)return;
    const active=max(0,1-.51*(t-clap));
    const step=t*.72,gait=t*14.1,swivel=sin(step);
-   const x=-26.56+1.08*swivel,z=-6.84+.19*sin(t*.5);
-   const y=sand(x,z);
+   const x=cx+.441*swivel,z=cz+.114*sin(t*.5);
+   const surface=(u,v)=>rock(u-cx,v-cz),y=surface(x,z);
    root.position.set(x,y+.017*abs(sin(gait))+.124*active*abs(sin(t*5)),z);
-   const dx=sand(x+.2,z)-sand(x-.2,z),dz=sand(x,z+.2)-sand(x,z-.2);
+   const dx=surface(x+.2,z)-surface(x-.2,z),dz=surface(x,z+.2)-surface(x,z-.2);
    root.rotation.set(-Math.atan2(dz,.4),.27+.33*cos(step),Math.atan2(dx,.4),'YXZ');
    shade.position.set(x,y+.017,z);shade.rotation.copy(root.rotation);shade.rotateX(-PI*.5);
    for(const {arm,pincer,k} of arms){
@@ -125,7 +137,7 @@ function poolCrab(parent,low){
  };
  return tick;
 }
-export function shallows(parent,low){
+export function shallows(parent,low,scans){
  const r=coastalRandom(38671),objects=[],stones=[];
  function shell(x,z,size,type){
    const y=sand(x,z);
@@ -163,7 +175,7 @@ export function shallows(parent,low){
  const pebble=batch(parent,new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({roughness:.47}),stones);
  pebble.name='Tidepool pebbles';
  const draws=population(parent,beachFind,objects,[5.7,17.8],low,.42);
- const crab=poolCrab(parent,low);
+ const crab=poolCrab(parent,low,scans);
  const tick=(t,eye,camera)=>{draws(t,eye,camera);crab(t,eye)};
  tick.touch=crab.touch;tick.activate=crab.activate;
  return tick;

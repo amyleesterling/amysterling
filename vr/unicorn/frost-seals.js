@@ -2,29 +2,47 @@ import * as T from 'three';
 import {supper} from './frost-supper.js?v=forest45';
 import {shadow} from '../cretaceous/field.js';
 import {Bed} from './hollow-botany.js?v=forest45';
-import {iceMaterial,crystal,snow,blue,deep,frozen,teal} from './frost-ice.js?v=forest45';
+import {iceMaterial,crystal,snow,blue,deep,frozen,teal} from './frost-ice.js?v=cove50';
 import {V,C,TAU,PI,sin,cos,min,max,s,abs,atan2,lerp,seed,tide} from './frost-plan.js?v=forest45';
 
 const fur=C(0xf1e4cd),grey=C(0x6d8394),cream=C(0xfff7e5),ash=C(0x576670),ink=C(0x151321);
 const pearl=C(0xfffbf0),pink=C(0xf8929e),iris=C(0x6a6455);
-function ocean(group,{sky},state){
+// Sample the built snow triangles once to anchor foam to the irregular
+// waterline. The strip inside the tidal shelf needs the finest texels.
+function depthField(state){
+  const h=224,w=257,bytes=new Uint8Array(w*h);
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++){
+    const x=(i+.5)*53/w-93,z=(j+.5)*46/h-4;
+    const depth=tide-state.snowAt(x,z);
+    bytes[j*w+i]=min(255,max(0,(depth+.093)*127));
+  }
+  const tex=new T.DataTexture(bytes,w,h,T.RedFormat);
+  tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;
+  tex.generateMipmaps=true;tex.needsUpdate=true;
+  return tex;
+}
+
+function ocean(group,{sky,grass,riverArt},state){
   const mat=new T.ShaderMaterial({
-    uniforms:{clock:state.clock,moon:state.night,view:{value:sky},splash:state.pulses[3]},
+    uniforms:{clock:state.clock,moon:state.night,view:{value:sky},splash:state.pulses[3],
+      current:{value:riverArt?.current||grass},chart:{value:depthField(state)}},
     vertexShader:`varying vec3 world;
       void main(){
         vec4 p=modelMatrix*vec4(position,1.);
         world=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;
       }`,
-    fragmentShader:`varying vec3 world;uniform sampler2D view;uniform float clock,moon,splash;
+    fragmentShader:`varying vec3 world;uniform sampler2D view,current,chart;uniform float clock,moon,splash;
       void main(){
         vec2 p=world.xz;
         float d=min(length(p+vec2(54.,-14.)),length(p+vec2(54.,-22.)));
         float r=smoothstep(.4,1.7,d)*(1.-smoothstep(2.6,5.34,d));
         float a=clock*.971+.51*sin(p.x*.691-p.y*1.46);
-        vec2 w=vec2(.046*sin(2.43*p.x+4.19*p.y+a),.026*cos(3.15*p.y-2.44*p.x-1.8*a));
-        w+=.017*cos(13.25*p+clock+2.*sin(p.y*4.17+p.x*11.));
-        float ring=r*(.17+.39*splash)*sin(d*12.-clock*6.+.51*sin(p.x*3.47+p.y*4.1));
-        w.y+=.041*ring;
+        vec3 waves=texture2D(current,p*.121+clock*vec2(.013,.028)).rgb;
+        vec3 detail=texture2D(current,p.yx*.216+clock*vec2(.016,-.027)).rgb;
+        vec2 w=vec2(.029*sin(2.43*p.x+4.19*p.y+a),.019*cos(3.15*p.y-2.44*p.x-1.8*a));
+        w+=(waves.rg+detail.gr-1.)*.149;
+        float ring=r*(.163+.391*splash)*sin(d*12.-clock*6.+.51*sin(p.x*3.47+p.y*4.1));
+        w.y+=.031*ring;
         vec3 ray=normalize(world-cameraPosition);
         vec3 n=normalize(vec3(w.x,1.,w.y));
         vec3 outRay=reflect(ray,n);
@@ -32,9 +50,23 @@ function ocean(group,{sky},state){
         vec3 sky=texture2D(view,uv).rgb;
         float fresnel=pow(1.-max(.0,dot(-ray,n)),3.);
         float sparkle=pow(max(.0,dot(outRay,normalize(vec3(-.86,.29,.29)))),143.);
-        vec3 pool=mix(vec3(.014,.318,.369),vec3(.006,.089,.211),smoothstep(49.,67.,-p.x));
-        pool+=ring*vec3(.091,.141,.16)+.013*cos(a+p.y);
-        vec3 col=mix(pool,sky,.174+.46*fresnel)+vec3(.64,.91,1.)*.41*sparkle;
+        float depth=texture2D(chart,(p+vec2(93.,4.))/vec2(53.,46.)).r;
+        vec3 pool=mix(vec3(.163,.617,.663),vec3(.011,.233,.343),smoothstep(.013,.711,depth));
+        pool=mix(pool,vec3(.003,.093,.239),smoothstep(54.,71.,-p.x));
+        pool+=ring*vec3(.091,.141,.16)+.021*cos(a+p.y);
+        float shoal=1.-smoothstep(.121,.247,depth+.067*waves.g-.041*detail.b);
+        float foam=smoothstep(.637,.951,.61*detail.b+.81*waves.b+.38*(waves.g-.5));
+        vec3 col=mix(pool,sky,.149+.493*fresnel)+vec3(.64,.91,1.)*.341*sparkle;
+        // Darken water just beneath each floating shelf and deposit a
+        // broken fringe of tiny white wave crests at its edge.
+        float side=min(length((p+vec2(54.39,-14.15))*vec2(1.,1.213)),
+          length((p+vec2(54.39,-22.23))*vec2(1.,1.213)))/1.47;
+        float mum=length((p+vec2(56.71,-18.13))*vec2(1.,1.213))/2.;
+        float edge=min(side,mum)-1.+w.x;
+        float turn=1.-smoothstep(.027,.141,edge);
+        col*=1.-.47*(1.-smoothstep(-.037,.347,edge+.071*foam));
+        col=mix(col,vec3(.759,.921,.963),clamp(max(turn,shoal)*(.017+.391*foam),0.,.76));
+        col+=vec3(.031,.119,.137)*smoothstep(.731,.873,waves.r);
         gl_FragColor=vec4(col*(1.-moon*.13),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -43,6 +75,7 @@ function ocean(group,{sky},state){
   const m=new T.Mesh(new T.PlaneGeometry(76,49),mat);
   m.rotation.x=-PI/2;m.position.set(-80,tide,19.5);m.name='Fjord water';group.add(m);
 }
+
 function floe(r,index){
   const b=new Bed(),n=12;
   const heights=[-.87,-.11,.071,.191,.219,.23];
