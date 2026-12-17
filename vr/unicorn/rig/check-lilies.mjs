@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import {T} from './walk-probe.mjs';
 const c=new Proxy({},{get:()=>()=>c});
 document.createElement=()=>({getContext:()=>c});
-const {arcades,bays}=await import('../wish-glass.js');
+const {arcades}=await import('../wish-glass.js');
+const {bays}=await import('../wish-plan.js');
 const {bellLilies}=await import('../bell-lilies.js');
 const {palaceFloor}=await import('../estate-plan.js');
 const v=new T.Vector3(),q=new T.Vector3(),w=new T.Vector3(),matrix=new T.Matrix4();
@@ -14,8 +15,18 @@ for(const low of [false,true]){
   const panes=root.getObjectByName('Glass of the eight wishes');
   assert.equal(panes.material.map,glass);
   assert.equal(panes.count,8);
-  const petals=root.getObjectByName('Opening petals'),positions=petals.geometry.attributes.position;
-  assert.equal(petals.count,240);
+  const layers=['Opening petals','Bell hearts'].map(n=>root.getObjectByName(n));
+  assert.deepEqual(layers.map(m=>m.count),[120,120]);
+  // Prove a sepal stays inside its fifth of the rotation even at its
+  // smallest angle. The two layers have different folded profiles.
+  for(const [j,layer] of layers.entries()){
+    const position=layer.geometry.attributes.position;
+    for(let i=0;i<position.count;i++){
+      const p=v.fromBufferAttribute(position,i);
+      const a=j?.317:.592,radial=p.y*Math.sin(a)+p.z*Math.cos(a);
+      assert(Math.abs(p.x)<radial*Math.tan(Math.PI/5),'neighbouring petals cross');
+    }
+  }
   let gap=9,span=0,drift=0,checks=0;
   const pins=[],starts=[],base=[];
   function check(p){
@@ -25,15 +36,16 @@ for(const low of [false,true]){
   }
   root.updateMatrixWorld(true);
   root.getObjectByName('The bell lilies').traverse(m=>{
-    if(!m.isMesh||m===petals)return;
+    if(!m.isMesh||layers.includes(m))return;
     const attr=m.geometry.attributes.position;
     for(let j=0;j<attr.count;j++)check(q.fromBufferAttribute(attr,j).applyMatrix4(m.matrixWorld));
   });
   for(let j=0;j<=144;j++){
     const time=j/24;
     update(1+time,time);
-    for(let i=0;i<petals.count;i++){
-      petals.getMatrixAt(i,matrix);
+    for(let i=0;i<240;i++){
+      const layer=layers[+(i%10>4)],positions=layer.geometry.attributes.position;
+      layer.getMatrixAt(Math.floor(i/10)*5+i%5,matrix);
       v.setFromMatrixPosition(matrix);
       q.setFromMatrixColumn(matrix,1);
       if(j===0){
@@ -58,7 +70,7 @@ for(const low of [false,true]){
   }
   console.log(low?'Compact':'Full',checks,'points',gap,'aisle gap',span,'extent',drift,'length change');
   assert(gap>.22&&span<5.049&&drift<1e-6);
-  update(8,7,false);assert.equal(petals.parent.visible,false);
+  update(8,7,false);assert(layers.every(m=>!m.parent.visible));
 }
 
 const {bells}=await import('../palace-magic.js');

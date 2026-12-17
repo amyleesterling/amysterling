@@ -133,6 +133,21 @@ function shape(variant){
   return {arms,tips};
 }
 
+function treeMatrix([x,y,z,h,yaw]){
+  return new T.Matrix4().makeRotationY(yaw).scale(V(h,h,h)).setPosition(x,y,z);
+}
+// Sample the first three scaffold branches low on the vase. These use
+// wood()'s arc length parameter and survive even the distant branch mesh.
+// Index in the entire cherry stand, before filtering to a particular row.
+const forks=[];
+export function cherryFork(pose,index,aisleX){
+  const id=index%2,m=treeMatrix(pose);
+  const anchors=forks[id]??=shape(id).arms.filter(a=>a.order===1).slice(0,3)
+    .map(({line},i)=>line.getPointAt([.35,.29,.25][i]));
+  return anchors.map(p=>p.clone().applyMatrix4(m))
+    .sort((a,b)=>Math.abs(a.x-aisleX)-Math.abs(b.x-aisleX))[0];
+}
+
 function wood(arms,level){
   const g=surface(),white=new T.Color();
   for(const {line,w,end,order,phase} of arms){
@@ -257,8 +272,8 @@ export function blossomTrees(parent,bark,poses,low=false,skyline=false,soil,pres
     o.visible=false;o.frustumCulled=false;o.count=0;o.instanceMatrix.setUsage(T.DynamicDrawUsage);
     parent.add(o);return o;
   })));
-  const items=poses.map(([x,y,z,h,yaw,,tone],i)=>{
-    const m=new T.Matrix4().makeRotationY(yaw).scale(V(h,h,h)).setPosition(x,y,z);
+  const items=poses.map((pose,i)=>{
+    const [x,y,z,h,,,tone]=pose,m=treeMatrix(pose);
     const bounds=new T.Sphere(V(x,y+.54*h,z),h*.96);
     if(press){
       const {p,sides,foot}=forms[i%2][+!!low];

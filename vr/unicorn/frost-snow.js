@@ -1,9 +1,9 @@
 // Snow banks, pressed trails and sky-facing crystal grains. The shared
 // marks map is terrain-anchored, so shadows stay put in stereo and turns.
 import * as T from 'three';
-import {canopyLight,trail} from './ranges.js?v=rooted57';
+import {canopyLight,trail} from './ranges.js?v=rose62';
 import {gardenHeight,layers} from './botanic-ground.js';
-import {V,C,sin,cos,hypot,abs,min,max,s,lerp,height,pathGap,obstacles} from './frost-plan.js?v=rooted57';
+import {V,C,sin,cos,hypot,abs,min,max,s,lerp,height,pathGap,obstacles} from './frost-plan.js?v=rose62';
 
 function shadows(art){
   const n=art.low?768:1024;

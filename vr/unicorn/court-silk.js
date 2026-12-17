@@ -1,7 +1,7 @@
 // Paint directly on the folding surface in its original loom coordinates.
 // The mountain inks are translucent. The miniature illustrations are opaque
 // and each gets its own pin-sized metallic highlights.
-import {PI,TAU,sin,cos,seed} from './court-plan.js?v=rooted57';
+import {PI,TAU,sin,cos,seed} from './court-plan.js?v=rose62';
 
 const mulberry='#6b163a',ink='#1a1435',gold='#ffbe40',gilt='#ffea8c',snow='#fff8d8';
 const silks=[

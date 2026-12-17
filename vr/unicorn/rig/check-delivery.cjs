@@ -40,7 +40,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      assert.equal(requests.some(x=>x.includes('/cloudberry.min.js')),packed);
      assert.equal(requests.some(x=>x.includes('/meadow.js')),!packed||trouble);
      assert(!models.some(x=>/dawn|dusk/.test(x)),'Started downloads for the flight team at bedtime');
-     if(mode==='packed')assert.equal(count,2,'Maribel was not retried exactly once');
+     if(mode==='packed')assert.equal(count,2,'Rose was not retried exactly once');
      await page.close();
      return {state,models:[...new Set(models)].sort(),requests:requests.length};
    }

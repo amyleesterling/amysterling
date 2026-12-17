@@ -1,4 +1,4 @@
-import {starflowers} from './starcave-moss.js?v=harp59';
+import {starflowers} from './starcave-moss.js?v=rose62';
 import {orrery,bridge,forest,falls} from './starcave-wonders.js?v=harp59';
 import {stars} from './starcave-stars.js?v=harp59';
 import {crystals} from './starcave-crystals.js?v=harp59';

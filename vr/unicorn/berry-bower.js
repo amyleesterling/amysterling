@@ -2,7 +2,7 @@ import * as T from 'three';
 import {V,TAU,group} from '../cretaceous/field.js';
 import {basket,height} from './cloudberry-plan.js?v=tart41';
 import {s,lerp} from './upland-plan.js?v=swan13';
-import {thicket,cloudberries} from './berry-thicket.js?v=rooted57';
+import {thicket,cloudberries} from './berry-thicket.js?v=rose62';
 import {hamper} from './berry-garland.js?v=pomelo49';
 const {sin,cos,PI,hypot,max}=Math;
 

@@ -3,12 +3,12 @@
 // with the hand-held map, mounted trail and headset teleport probes.
 import {rootZones} from './rootstock.js?v=rooted57';
 import * as T from 'three';
-import {cherryBark,blossomTrees} from './sakura.js?v=rooted57';
+import {cherryBark,blossomTrees} from './sakura.js?v=rose62';
 import {gardenMaps,stoneGround,gardenHeight} from './botanic-ground.js?v=pomelo49';
 import {s} from './upland-plan.js?v=swan13';
 import {pond} from './cloudberry-plan.js?v=tart41';
-import {pears} from './meadow-pears.js?v=rooted57';
-import {meadowBeds} from './meadow-beds.js?v=rooted57';
+import {pears} from './meadow-pears.js?v=rose62';
+import {meadowBeds} from './meadow-beds.js?v=rose62';
 import {lake} from './meadow-lake.js?v=pomelo49';
 
 const {sin,cos,hypot,max}=Math;

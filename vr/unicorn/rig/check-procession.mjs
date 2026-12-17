@@ -36,7 +36,7 @@ function monitor(pony,id){
     for(let j=0;j<4;j++){
       const p=mesh.getVertexPosition(tips[j],v()).applyMatrix4(mesh.matrixWorld);
       const {u,on}=contact[j],previous=old[j];
-      // Maribel occasionally taps one forefoot when idle.
+      // Rose occasionally taps one forefoot when idle.
       const stance=on&&down&&Math.abs(p.y-pony.root.parent.getWorldPosition(v()).y)<.0001;
       const hold=stance&&previous?.stance&&u>=previous.u;
       const plant=hold?previous.plant:p;
@@ -56,7 +56,7 @@ function monitor(pony,id){
 for(const hz of [9,24,60]){
   const scene=new T.Scene();
   const guide=await raspberry(loader,'maribel'),host=hostess(scene,guide,{jaw:()=>0},true);
-  const maribel=monitor(guide,'Maribel');
+  const maribel=monitor(guide,'Rose');
   const ids=['dawn','dusk'],crew=await Promise.all(ids.map(id=>pegasus(flightLoader,id)));
   const pair=crew.map((p,i)=>monitor(p,ids[i]));
   const {team,pose,coach}=procession(scene,crew,true);

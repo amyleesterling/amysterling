@@ -2,9 +2,9 @@
 // lingonberries, seed heads and little tufts of frozen heath, in drifts.
 import * as T from 'three';
 import {Bed} from './hollow-botany.js?v=forest45';
-import {V,C,sin,cos,hypot,abs,min,max,PI,TAU,seed,s,height,pathGap,rink,cove,trees,birches,sites} from './frost-plan.js?v=rooted57';
-import {orchards,trail} from './ranges.js?v=rooted57';
-import {sprig,flowerBeds} from './botanic-shoots.js?v=rooted57';
+import {V,C,sin,cos,hypot,abs,min,max,PI,TAU,seed,s,height,pathGap,rink,cove,trees,birches,sites} from './frost-plan.js?v=rose62';
+import {orchards,trail} from './ranges.js?v=rose62';
+import {sprig,flowerBeds} from './botanic-shoots.js?v=rose62';
 import {blade,flower} from './wildreal-botany.js';
 
 const leaf=C(0x335d71),teal=C(0x6bb9ad),ice=C(0xe8f8ff),shadow=C(0x555675);

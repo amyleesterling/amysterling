@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {V,C,sin,cos,PI,TAU,hypot,min,s,sequence,ground,bank,pathGap,solids,seedHeads,sunflowers,bells,trees,crags,daisies} from './hollow-plan.js?v=honey43';
-import {borders} from './hollow-border.js?v=rooted57';
+import {borders} from './hollow-border.js?v=rose62';
 import {Bed,plots} from './hollow-botany.js?v=forest45';
 import {gardenHeight,stoneGround} from './botanic-ground.js?v=pomelo49';
-import {magnoliaGrove} from './hollow-magnolias.js?v=rooted57';
+import {magnoliaGrove} from './hollow-magnolias.js?v=rose62';
 import {leaf,pollen,stalk,disc} from './hollow-pollen.js?v=pomelo49';
 
 const amber=C(0xffb236),white=C(0xfff9e9);

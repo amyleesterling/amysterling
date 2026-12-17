@@ -4,7 +4,7 @@ import * as T from 'three';
 import {V,C,PI,TAU,sin,cos,s,sequence,trees} from './ribbon-layout.js?v=silk8';
 import {Bed} from './hollow-botany.js?v=forest45';
 import {branch} from './wildreal-surfaces.js';
-import {sprig,lace} from './botanic-shoots.js?v=rooted57';
+import {sprig,lace} from './botanic-shoots.js?v=rose62';
 import {cuticle} from './wildreal-botany.js';
 
 const root=C(0x5e6142),bark=C(0xffebc6),pale=C(0xffebfa),lilac=C(0x8856ca),bud=C(0xb89eec);

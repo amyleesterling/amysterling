@@ -9,7 +9,7 @@ export const lines={
   ...narrated,
   ...walkLines,
   ...playLines,
-  welcome:'I’m Princess Maribel. Will you come to my kingdom?',
+  welcome:'I’m Princess Rose. Will you come to my kingdom?',
   entrance:'Here come Dawn and Dusk!',
   coach:'The step is down. Your seat is under the crown.',
   seated:'Through the rainbow and up to the castle!',

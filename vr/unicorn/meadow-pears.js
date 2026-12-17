@@ -2,7 +2,7 @@ import {trunkSkin,plantTrunk,treeDetail} from './rootstock.js?v=rooted57';
 import * as T from 'three';
 import {Bed,plots} from './hollow-botany.js?v=forest45';
 import {branch} from './wildreal-surfaces.js';
-import {sprig,lace} from './botanic-shoots.js?v=rooted57';
+import {sprig,lace} from './botanic-shoots.js?v=rose62';
 import {rng,s} from './upland-plan.js?v=swan13';
 import {V,C,TAU} from '../cretaceous/field.js';
 const {cos,sin,PI}=Math;

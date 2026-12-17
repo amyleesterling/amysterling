@@ -2,7 +2,7 @@
 // sharing the same choices as the play row and controller signs.
 import * as T from 'three';
 import {Bed} from './hollow-botany.js?v=forest45';
-import {V,C,PI,TAU,sin,cos,s,abs,min,max,lerp,ice} from './frost-plan.js?v=rooted57';
+import {V,C,PI,TAU,sin,cos,s,abs,min,max,lerp,ice} from './frost-plan.js?v=rose62';
 
 const names=['Turquoise spiral','Shooting star','Heart locket'];
 const tones=[C(0x19e8f9),C(0xffdc59),C(0xff5388)],shades=[C(0x102870),C(0x943005),C(0x85184f)];

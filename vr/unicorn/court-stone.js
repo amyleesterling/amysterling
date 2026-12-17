@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {Bed,plots} from './hollow-botany.js?v=forest45';
 import {layers,relief} from './botanic-ground.js?v=pomelo49';
-import {sprig,lace} from './botanic-shoots.js?v=rooted57';
-import {V,C,TAU,PI,sin,cos,abs,s,max,min,seed,karst} from './court-plan.js?v=rooted57';
+import {sprig,lace} from './botanic-shoots.js?v=rose62';
+import {V,C,TAU,PI,sin,cos,abs,s,max,min,seed,karst} from './court-plan.js?v=rose62';
 
 function coat(mat,maps,shaderText,id){
   Object.assign(mat,maps);

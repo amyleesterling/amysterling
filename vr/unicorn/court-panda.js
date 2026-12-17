@@ -2,7 +2,7 @@
 // the ankle socks and tail rings. The paws can grasp the same moving fruit
 // as the screen and headset layers, even during a bow or a chew.
 import * as T from 'three';
-import {V,C,PI,TAU,s,sin,cos,abs,max,min,sqrt,lerp} from './court-plan.js?v=rooted57';
+import {V,C,PI,TAU,s,sin,cos,abs,max,min,sqrt,lerp} from './court-plan.js?v=rose62';
 import {rig} from './little-friends.js?v=honey43';
 import {eyes,socket} from './kin-faces.js?v=honey43';
 

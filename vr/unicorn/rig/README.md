@@ -37,7 +37,7 @@ This renders the nine habitats’ residents, checks treats and leaps, and exerci
 
 Set `VALE` to the absolute path of the repository’s `vr/unicorn` directory. Work in a separate staging directory.
 
-### Maribel
+### Rose
 
 Download the maribel artifact from [the Golden Blossom run](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938) into models/maribel. Copy compress.mjs into a clean staging directory with the dependencies below. The main coat is retained at 2048 px. The shoulder and face transforms in pose.py use separate frames so her head can turn freely while walking. The flower follows the head. Her gaze, eyelids and jaw use the surface of the original model.
 
@@ -98,7 +98,7 @@ node rig/check-pegasi.mjs
 node rig/check-procession.mjs
 ```
 
-[Maribel’s procession planner](../royal-steps.js) schedules alternating diagonal footfalls by the distance each hoof travels, including when she turns on the spot. The procession check samples her arrival and both Pegasi at 9, 24 and 60 frames per second. It checks planted feet, takeoff, the collar rings and a long wait before boarding.
+[Rose’s procession planner](../royal-steps.js) schedules alternating diagonal footfalls by the distance each hoof travels, including when she turns on the spot. The procession check samples her arrival and both Pegasi at 9, 24 and 60 frames per second. It checks planted feet, takeoff, the collar rings and a long wait before boarding.
 
 With the site running and Playwright installed, set VALE_URL to the local /vr/unicorn/ URL and run `node rig/check-coach.cjs`. This loads both flight skins, samples the gap at the wingtips on departure and arrival and checks the wheel motion, moving door and camera path. Run `node rig/check-journey.cjs` for voice, simulated headset and navigation checks. The coach itself is built from [parametric surfaces](../opal-coach.js). Rebuild the door carving separately using `node tools/herald.mjs` with glTF Transform core and meshoptimizer available.
 ## Lark over the islands

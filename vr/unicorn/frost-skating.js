@@ -1,9 +1,9 @@
 // Two Atlantic puffins skate one track. A quarter-cycle lead lets them
 // trade lanes without hitting one another at the crossing.
 import * as T from 'three';
-import {dance} from './frost-dance.js?v=rooted57';
+import {dance} from './frost-dance.js?v=rose62';
 import {Bed} from './hollow-botany.js?v=forest45';
-import {V,C,PI,TAU,sin,cos,s,abs,max,min,lerp,atan2,ice} from './frost-plan.js?v=rooted57';
+import {V,C,PI,TAU,sin,cos,s,abs,max,min,lerp,atan2,ice} from './frost-plan.js?v=rose62';
 
 const coal=C(0x182038),slate=C(0x2f3855),pearl=C(0xfff1df),white=C(0xfffcff),ink=C(0x09091a);
 const carrot=C(0xf46420),lemon=C(0xffc02f),rock=C(0x3f6379),silver=C(0xd6efff);

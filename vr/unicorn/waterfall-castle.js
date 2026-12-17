@@ -1,17 +1,17 @@
 import * as T from 'three';
 import {castleName} from './castle-route.js?v=falls48';
 import {V,sites,floor,clear,routes,trees,obstructed} from './waterfall-plan.js?v=falls48';
-import {cherryBark,blossomTrees} from './sakura.js?v=rooted57';
+import {cherryBark,blossomTrees} from './sakura.js?v=rose62';
 import {stonework,masonry} from './waterfall-stone.js?v=falls48';
 import {exterior} from './waterfall-exterior.js?v=falls48';
-import {hallOfWishes} from './waterfall-hall.js?v=rooted57';
+import {hallOfWishes} from './waterfall-hall.js?v=rose62';
 import {trim} from './waterfall-gallery.js?v=falls48';
 import {wishes} from './waterfall-wishes.js?v=queen60';
 import {playLines} from './play-lines.js?v=queen60';
 import {waterMusic} from './waterfall-song.js?v=queen60';
 import {bellTower} from './waterfall-bells.js?v=queen60';
-import {library} from './waterfall-library.js?v=queen60';
-import {gardens} from './waterfall-gardens.js?v=rooted57';
+import {library} from './waterfall-library.js?v=rose62';
+import {gardens} from './waterfall-gardens.js?v=rose62';
 
 export async function prepareWaterfall(textures){
   const [maps,bark]=await Promise.all([stonework(textures),cherryBark(textures)]);

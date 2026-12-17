@@ -8,7 +8,7 @@ const blush=new T.Color(0xfff5e2),maroon=new T.Color(0x982142);
 const shades=[0xff8ba8,0xffb3ac,0xff7c9c,0xffb68f,0xffdee2,0xf07991];
 
 // One open garden rose, a smaller cupped bud and the five-petal flower
-// from Maribel's mane. +Y points out of the blossom, not along the stem.
+// from Rose's mane. +Y points out of the blossom, not along the stem.
 function flower(type,low){
   const g=new Garden();
   const n=type===2?5:type===1?8:13;

@@ -1,4 +1,4 @@
-import {blossomTrees,cherryBark} from './sakura.js?v=rooted57';
+import {blossomTrees,cherryBark} from './sakura.js?v=rose62';
 import {roseBridge} from './rosebridge.js?v=castle1';
 import * as T from 'three';
 import {arboretum,woodland} from './living-forest.js?v=forest45';

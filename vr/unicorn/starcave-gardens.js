@@ -2,8 +2,8 @@
 // and gently breathing pollinia. Grow directly on the rendered facets.
 import * as T from 'three';
 import {Bed} from './hollow-botany.js?v=forest45';
-import {flowerBeds,sprig} from './botanic-shoots.js?v=rooted57';
-import {seedGrass} from './botanic-groundcover.js?v=rooted57';
+import {flowerBeds,sprig} from './botanic-shoots.js?v=rose62';
+import {seedGrass} from './botanic-groundcover.js?v=rose62';
 import {fern,blade} from './wildreal-botany.js';
 import {sequence,clusters,rocks,pools,trail,mushroomBeds,causewayX,waterY} from './starcave-layout.js?v=harp59';
 const {PI,abs,min,max,sin,cos,hypot}=Math,tau=PI*2;

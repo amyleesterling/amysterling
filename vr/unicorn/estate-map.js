@@ -139,8 +139,8 @@ export function gardenMap(plan,links,visit){
   return (location,book,key,onWalk=false)=>{
     if(!pin)init();
     stamp(book,key,sites);
-    walk.textContent=onWalk?'Resume walk':'Walk with Maribel';
-    walk.title=onWalk?'Return to your walk':'Help Maribel find the chicks’ lullaby on a walk around the garden';
+    walk.textContent=onWalk?'Resume walk':'Walk with Rose';
+    walk.title=onWalk?'Return to your walk':'Help Rose find the chicks’ lullaby on a walk around the garden';
     for(const [i,site] of sites.entries())for(const el of [plan,links]){
       const b=el.querySelector('[data-site="'+site.id+'"]');
       if(location?.where===i)b.setAttribute('aria-current','location');else b.removeAttribute('aria-current');

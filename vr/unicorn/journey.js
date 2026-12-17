@@ -4,21 +4,22 @@ import {pegasus} from './pegasus.js?v=silhouette28';
 import {raspberry} from './raspberry.js?v=canter33';
 import {highView,highCamera,fogEnd} from './estate-skyline.js?v=silhouette28';
 import {airshow,showLength,showLens} from './lookout.js?v=silhouette28';
-import {gardenStory} from './garden-story.js?v=queen60';
+import {gardenStory} from './garden-story.js?v=rose62';
 import {maribelSteps} from './garden-steps.js?v=silhouette28';
-import {royalSteps} from './royal-steps.js?v=queen60';
+import {gardenRoam} from './garden-roam.js?v=rose62';
+import {royalSteps} from './royal-steps.js?v=rose62';
 import {spell} from './magic.js?v=pearl7';
-import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=rooted57';
-import {procession} from './carriage.js?v=tart41';
-import {lines} from './dialogue.js?v=queen60';
-import {sightlines} from './sightlines.js?v=tart41';
+import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=rose62';
+import {procession} from './carriage.js?v=rose62';
+import {lines} from './dialogue.js?v=rose62';
+import {sightlines} from './sightlines.js?v=rose62';
 import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=vista25';
 import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=vista25';
 import {swallowtail} from './swallowtail.js?v=vista25';
-import {orchard} from './gardens.js?v=rooted57';
+import {orchard} from './gardens.js?v=rose62';
 import {satellitePalaces} from './satellite-palaces.js?v=petals36';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=queen60';
-import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye,watchingEye,boardWalk,greetingLength} from './processional.js?v=queen60';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=rose62';
+import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye,watchingEye,boardWalk,greetingLength} from './processional.js?v=rose62';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 
@@ -116,6 +117,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
   const cameraPos=V(),visitor=V(),spot=V(),rayHit=V(),lastEye=V();
   const fog=new T.Fog(0xffe5ee,520,980),day=new T.Color(0xffe5ee),evening=new T.Color(0x957ab1);
   let where=0,moment=null,flight=null,butterfly,frameFamily=false,stroll=null,guidePose;
+  let roam;
   let yaw=0,pitch=0,lens=1,shot,cart=coachAt('welcome',0),trailSign=-1;
   function wantCrew(){
     if(!crewLoad)crewLoad=Promise.all([
@@ -133,12 +135,14 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
     if(!castleLoad)castleLoad=Promise.all([
       sculpt(loader,'coach/gate'),colors(textures,'court'),colors(textures,'grotto'),textures.loadAsync('../egypt/limestone.jpg'),
       sculpt(loader,'coastal_cliff_02','../nursery/assets/'),
-      loader.loadAsync('assets/coach/guardians.glb').catch(()=>null)
-    ]).then(([gate,court,grotto,stone,cliff,pair])=>{
+      loader.loadAsync('assets/coach/guardians.glb').catch(()=>null),
+      textures.loadAsync('assets/coach/rose-loom.webp').catch(()=>null)
+    ]).then(([gate,court,grotto,stone,cliff,pair,loom])=>{
       const guardians=pair?.scene.getObjectByProperty('isMesh',true);
-      if(!running){if(pair)dispose(pair.scene);dispose(gate);dispose(cliff);court.dispose();grotto.dispose();stone.dispose();return}
+      if(!running){if(pair)dispose(pair.scene);dispose(gate);dispose(cliff);court.dispose();grotto.dispose();stone.dispose();loom?.dispose();return}
       companions=satellitePalaces(islands,{stone},low);
-      castle=palace(realm,{...assets,gate,stone,cliff,guardians,prizes,views:[assets.day,court,grotto]},low);
+      roam=gardenRoam(realm,{loader,low,dispose,sound});
+      castle=palace(realm,{...assets,gate,stone,loom,cliff,guardians,prizes,ponyLane:roam.inLane,views:[assets.day,court,grotto]},low);
     }).catch(err=>{castleLoad=null;throw err});
     return castleLoad;
   }
@@ -178,7 +182,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
     return {phase,title:site?.title||section.title,site:garden?where:null,
       text:failure?'The path didn’t load. We can try again.':waiting?(pending==='entrance'?'Calling Dawn and Dusk…':'Finding the castle…'):line,
       primary:failure?'Try again':waiting?'':site?site.action:garden&&trailSign>=0?'Take this trail':instant?'Arrive instantly':returning?'Enter the hall':section.action||'',
-      extra:pending?'':instant?'Play flight':flying&&!xr()?(outside?'Inside view':'Outside view'):board?'Pet Maribel':hall?'Ring the bells':site?(nextSite(where)===0?'To the fountain':'Next stop →'):wandering?'To the fountain':garden?'Make a wish':'',
+      extra:pending?'':instant?'Play flight':flying&&!xr()?(outside?'Inside view':'Outside view'):board?'Pet Rose':hall?'Ring the bells':site?(nextSite(where)===0?'To the fountain':'Next stop →'):wandering?'To the fountain':garden?'Make a wish':'',
       skip:waiting?'':garden?'Garden map':moving?(flying?'Skip flight':'Skip ahead'):!atPalace(phase)?'Go to castle':'',
       pause:moving&&!waiting,paused,free};
   }
@@ -401,7 +405,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
       }
       return;
     }
-    // Wait for the last bell. Let the two chicks call before Maribel
+    // Wait for the last bell. Let the two chicks call before Rose
     // comments on their father's fan. Stay on this line until departure.
     const delay=moment.site===5?2.48:moment.site===10?2.03:moment.site===3?1.51:moment.site===9?2.21:.79;
     // Leave the rainbow reply until after both horses have flown. The full
@@ -557,6 +561,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
     if(phase==='doors'&&open<.12&&ray.intersectObjects(castle.doors,true).length){primary();return}
     if(phase==='garden'){
       const hit=gardenTarget(ray);
+      if(roam?.touch(ray,t,hit?.distance))return;
       if(hit){
         if(hit.stop!==undefined){jumpTo(hit.stop);return}
         if(hit.object.userData.playToy&&onToy){
@@ -583,7 +588,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
     else if(phase==='welcome')p.set(2.79,1.51,.21);
     else if(!atPalace(phase)){
       // Change the origin once on accepting the invitation, leaving the
-      // head free to look from Maribel to the approaching team.
+      // head free to look from Rose to the approaching team.
       p.copy(watchingEye);observer.rotation.y=2.34;
     }
     else{
@@ -649,7 +654,11 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
   function frameDetails(camera){
     if(lookingDown)frame(0);
     if(lawn.visible){meadow(t,visitor,camera);trimOrchard(camera)}
-    if(realm.visible&&castle)castle.update(t,open,s(t-wish,0,.8)*(1-s(t-wish,2.7,4.8)),lastEye,camera,moment,t-lastBell);
+    if(realm.visible&&castle){
+      castle.update(t,open,s(t-wish,0,.8)*(1-s(t-wish,2.7,4.8)),lastEye,camera,moment,t-lastBell);
+      if(open>.015&&lastEye.z< -17)roam.update(t,lastEye,stroll?.leg?.from===1,moment);
+      else roam.hide();
+    }
   }
   function overhead(view,turn,tilt){
     if(phase!=='garden'||!castle)return;
@@ -662,7 +671,7 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
     }
     fog.near=245;fog.far=817;fog.color.copy(day);
     sky(t,view.position,routeLength,false,0,false,true);
-    castle.update(t,open,0,local,view,null);
+    roam.hide();castle.update(t,open,0,local,view,null);
   }
   function frame(delta){
     lookingDown=false;
@@ -786,6 +795,6 @@ export async function journey(root,{loader,textures,sound,eye,observer,xr,detail
       if(key==='welcome')wantCrew().catch(()=>{});
       else wantCastle().catch(()=>{});
     },
-    stop(){running=false;keys.clear();sound.journey();sound.rainbow?.();sound.lullaby?.()}
+    stop(){running=false;roam?.stop();keys.clear();sound.journey();sound.rainbow?.();sound.lullaby?.()}
   };
 }

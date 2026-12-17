@@ -74,30 +74,32 @@ export function flowerBeds(parent,art,state){
     const mark=(a,n)=>{
       a.clearUpdateRanges();a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true;
     };
-    const before=V(1e3,1e3,1e3),q=new T.Quaternion();
-    let aspect=0,fov=0;
+    const before=V(1e3,1e3,1e3),last=new T.Matrix4();
+    let clipped=false;
     return (eye,camera)=>{
       const screen=camera?.isPerspectiveCamera;
       if(screen){
-        const lens=camera.fov/camera.zoom;
-        if(lens===fov&&aspect===camera.aspect&&before.distanceToSquared(eye)<.0025&&abs(camera.quaternion.dot(q))>.999997)return;
-        aspect=camera.aspect;fov=lens;q.copy(camera.quaternion);
         camera.updateMatrixWorld();
-        frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+        pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+        if(clipped&&pv.equals(last)&&before.distanceToSquared(eye)<.0025)return;
+        last.copy(pv);clipped=true;
+        frustum.setFromProjectionMatrix(pv);
       }else{
-        if(!fov&&before.distanceToSquared(eye)<.0049)return;
-        fov=0;
+        if(!clipped&&before.distanceToSquared(eye)<.0049)return;
+        clipped=false;
       }
       before.copy(eye);
       for(const g of groups)g.count=0;
-      const factor=art.low&&!screen?.817:1;
-      const reach=radius*factor;
+      // The compact bed already supplies its own level distances. Changing
+      // them again on lost tracking replaced a visible plant with a
+      // different mesh when the two eyes came back online.
+      const reach=radius;
       const hiX=floor((eye.x+reach)/size),hiZ=floor((eye.z+reach)/size);
       for(let i=floor((eye.x-reach)/size);i<=hiX;i++)for(let j=floor((eye.z-reach)/size);j<=hiZ;j++){
         const cell=bins.get(i+64*j);if(!cell)continue;
         const binDistance=(eye.x-size*(i+.5))**2+(eye.z-size*(j+.5))**2;
         for(const {models,plants,bound} of cell)if(binDistance<bound)for(const {x,y,z,h,s,c,tint} of plants){
-          const d2=((x-eye.x)**2+(z-eye.z)**2+(y-eye.y)**2)/(factor*factor);
+          const d2=(x-eye.x)**2+(z-eye.z)**2+(y-eye.y)**2;
           if(d2>models[models.length-1].distance**2)continue;
           if(screen){
             box.center.set(x,y+.463*h,z);box.radius=1.211*h+.146;

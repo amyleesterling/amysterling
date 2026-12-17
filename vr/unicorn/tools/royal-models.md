@@ -4,7 +4,7 @@ Use these tools after changing a rig, a coat, the feathers or the coach. They bu
 
 | File | Scene scale | Actions |
 | --- | ---: | --- |
-| Maribel.glb | 2.18 | Welcome, Walk, Gallop |
+| Rose.glb | 2.18 | Welcome, Walk, Gallop |
 | Dawn.glb | 2.41 | Flight, Unfurl, Walk, Gallop |
 | Dusk.glb | 2.47 | Flight, Unfurl, Walk, Gallop |
 | Pearl-Coach.glb | 1 | Arrival, Board, Flight, Alight |
@@ -40,13 +40,13 @@ node tools/royal-models.mjs coach
 
 ## Review
 
-Open a file in Blender or a glTF viewer. Play one action at a time. In Blender a single animation can appear as separate object, armature and shape key tracks. Maribel’s smile uses a shape key. For the dance, play `The-Pearl-Ballet.mp3` from the first keyframe of **Pearl Ballet**. The music file is copied with Ondine.
+Open a file in Blender or a glTF viewer. Play one action at a time. In Blender a single animation can appear as separate object, armature and shape key tracks. Rose’s smile uses a shape key. For the dance, play `The-Pearl-Ballet.mp3` from the first keyframe of **Pearl Ballet**. The music file is copied with Ondine.
 
 Scale the outer group once by the value in the table to match the metre scale of the game. Each GLB also records that number in `sceneScale` in the glTF root extras. In the original data, Y is up. The coach faces −Z, the characters face +Z. Turn the horses half a revolution around Y to face the same way as the coach. Blender converts the axes when it imports the files.
 
 ## What travels with each file
 
-- [Royal coats](royal-coats.cjs) runs the shader over each mesh in texture coordinates. It keeps the open eyes and coat colour. [Royal eyes](royal-eyes.mjs) transfers the lid shading into the mesh normals and surface textures. Two dedicated patches keep the irises on Maribel’s face continuous across texture seams. If you resculpt a head or replace its UVs, check these masks and their coordinate ranges before exporting.
+- [Royal coats](royal-coats.cjs) runs the shader over each mesh in texture coordinates. It keeps the open eyes and coat colour. [Royal eyes](royal-eyes.mjs) transfers the lid shading into the mesh normals and surface textures. Two dedicated patches keep the irises on Rose’s face continuous across texture seams. If you resculpt a head or replace its UVs, check these masks and their coordinate ranges before exporting.
 - [Royal models](royal-models.mjs) keeps the skinned legs, feather joints, coronets and tail bows. Each Pegasus carries a harness and two trace anchors. During play the game connects the moving anchors to the carriage. The coach export includes the suspension, four turning wheels, door and retractable steps.
 - Ondine carries her full 32-second path in **Pearl Ballet**. The short swimming clips play in place. The live scene adds the school of fish, ribbons of light and shifting highlights on the silk fins.
 - The files use standard materials and embedded JPEG and PNG textures. The game supplies blinking, voice timing, the palace light and camera movement. The exporter checks the expected clip count and validates every file with the Khronos glTF Validator before replacing an earlier copy.

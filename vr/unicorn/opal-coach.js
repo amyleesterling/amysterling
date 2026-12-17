@@ -1,4 +1,4 @@
-// Maribel's pearl coach. The interior, brass fretwork and outer shell use
+// Rose's pearl coach. The interior, brass fretwork and outer shell use
 // the same curved rim. Model space is in metres with the horses toward -Z.
 import * as T from 'three';
 import {coachRug} from './coach-rug.js?v=blossom35';
@@ -7,7 +7,7 @@ import {Inlay,pendant,gold,champagne,pearl} from './ornaments.js?v=opal5';
 import {cream,petal,sapphire,sides,honey,scroll,acanthus,glassLamp} from './coach-detail.js?v=team6';
 import {salon} from './coach-salon.js?v=team6';
 import {chassis} from './coach-chassis.js?v=nacre30';
-import {garlands} from './rosettes.js?v=tart41';
+import {garlands} from './rosettes.js?v=rose62';
 
 const {sin,cos,abs,PI,max,pow}=Math;
 const {smoothstep:s,lerp}=T.MathUtils;

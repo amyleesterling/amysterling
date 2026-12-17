@@ -1,13 +1,13 @@
 import * as T from 'three';
 import {V,C,sin,cos,TAU,hypot,s,isles,radius,footpath,pasture,sequence} from './ribbon-layout.js?v=silk8';
 import {rootZones} from './rootstock.js?v=rooted57';
-import {blossomTrees} from './sakura.js?v=rooted57';
+import {blossomTrees} from './sakura.js?v=rose62';
 import {plots,Bed} from './hollow-botany.js?v=forest45';
-import {borders} from './ribbon-borders.js?v=rooted57';
-import {orchard} from './ribbon-orchard.js?v=rooted57';
-import {flowerBeds,sprig,lace} from './botanic-shoots.js?v=rooted57';
+import {borders} from './ribbon-borders.js?v=rose62';
+import {orchard} from './ribbon-orchard.js?v=rose62';
+import {flowerBeds,sprig,lace} from './botanic-shoots.js?v=rose62';
 import {daisies,bunch} from './wildreal-botany.js';
-import {seedGrass} from './botanic-groundcover.js?v=rooted57';
+import {seedGrass} from './botanic-groundcover.js?v=rose62';
 
 const petals=[0xffdf74,0xff87be,0xfffff4,0xdec4ff,0xff9757];
 function floret(){

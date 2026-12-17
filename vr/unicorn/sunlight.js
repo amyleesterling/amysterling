@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,halo} from '../cretaceous/field.js';
-import {altitude,routeLength} from './horizon.js?v=rooted57';
+import {altitude,routeLength} from './horizon.js?v=rose62';
 
 // World metering keeps the grain at one scale across columns, jambs and
 // instanced towers. The glaze is warmer on the sunward side of each arch.
@@ -10,11 +10,25 @@ const fragment=`
   float heightFade=smoothstep(0.,1.23,p.y);
   vec3 localLight=mix(vec3(1.),vec3(.68,.62,.79),aisle);
   float bay=abs(mod(p.z+29.,4.)-2.);
-  float column=length(vec2(abs(p.x)-4.89,bay));
+  float column=length(vec2(abs(p.x)-4.906,bay));
   float wall=abs(abs(p.z+27.)-9.);
   float wallEnd=length(vec2(max(0.,2.8-abs(p.x)),wall));
   float foot=mix(.55,1.,smoothstep(.36,1.43,column))*mix(.45,1.,smoothstep(.29,1.51,wallEnd));
   float floorLight=mix(foot,1.,heightFade);
+  // Contact shadow along the stone skirting, including the rounded bases
+  // and the return across each end wall. It fades before reaching the sill.
+  float distanceToFoot=min(4.719-abs(p.x),min(column-.53,wallEnd-.765));
+  floorLight*=1.-.43*aisle*(1.-smoothstep(-.03,.27,distanceToFoot))*(1.-smoothstep(.04,.29,p.y));
+  #ifdef VALE_VELVET
+    float edging=abs(fract(vMapUv.y+.5)-.5);
+    float weave=sin(p.x*439.-cos(196.*p.z))*.5+.5;
+    float fidelity=1.-smoothstep(.002,.021,length(fwidth(p)));
+    float seam=1.-smoothstep(.008,.01+fwidth(edging),edging);
+    vec3 bind=mix(vec3(.195,.025,.061),vec3(1.,.69,.286),
+      (.73+.26*fidelity*weave)*(1.-smoothstep(.0007,.0024+fwidth(edging),abs(edging-.0046))));
+    diffuseColor.rgb=mix(diffuseColor.rgb*(1.+(weave-.5)*.07*fidelity),bind,
+      seam*(1.-smoothstep(1.495,1.565,abs(p.x))));
+  #endif
   #ifdef VALE_MASONRY
     float shade=dot(texture2D(map,vVein).rgb,vec3(.23,.52,.25));
     float band=1.-smoothstep(.04,.68,abs(mod(p.y-.65,1.78)-.89));
@@ -70,7 +84,8 @@ export function courtLight(parent,stone,glass){
     if(!m||done.has(m)||!m.userData.masonry&&!m.userData.pavement)return;
     done.add(m);
     if(m.userData.masonry){m.map=stone;m.defines={...m.defines,VALE_MASONRY:1}}
-    m.customProgramCacheKey=()=>m.userData.masonry?'courtyard-wall':'courtyard-floor';
+    if(m.userData.runner)m.defines={...m.defines,VALE_VELVET:1};
+    m.customProgramCacheKey=()=>m.userData.masonry?'courtyard-wall':m.userData.runner?'courtyard-loom':'courtyard-floor';
     m.onBeforeCompile=shader=>{
       const vars='varying vec3 vPalace; varying vec2 vVein;\n';
       shader.vertexShader=vars+shader.vertexShader.replace('#include <project_vertex>',`
@@ -94,7 +109,7 @@ export function courtLight(parent,stone,glass){
 
 export function candlelight(parent){
   const stars=[];
-  for(const z of [-23.02,-30.95]){
+  for(const z of [-23,-31]){
     for(let i=0;i<12;i++){
       const a=i*Math.PI/6;stars.push(1.485*Math.sin(a),6.33,z+1.485*Math.cos(a));
     }

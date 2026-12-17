@@ -50,8 +50,8 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      };
    });
    const array=[
-     ['welcome','I’m Princess Maribel. Will you come to my kingdom?','Call the carriage','','Go to castle'],
-     ['coach','The step is down. Your seat is under the crown.','Climb aboard','Pet Maribel','Go to castle'],
+     ['welcome','I’m Princess Rose. Will you come to my kingdom?','Call the carriage','','Go to castle'],
+     ['coach','The step is down. Your seat is under the crown.','Climb aboard','Pet Rose','Go to castle'],
      ['board','','','','Skip ahead','Pause'],
      ['seated','Through the rainbow and up to the castle!','Take off','','Go to castle'],
      ['flight','Up we go, over the lake!','','Outside view','Skip flight','Pause'],

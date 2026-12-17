@@ -31,7 +31,11 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
        const data=buffer.getChannelData(0);
        let power=0;
        for(let i=0;i<data.length;i+=8)power+=data[i]**2;
-       test(buffer.duration<5&&buffer.duration>1&&power*8/data.length>.001,'unexpected audio '+url);
+       // The two spoken “one hundred”s take 5.35s in the score explainer.
+       // Keep the original pace check for the other prompts and catch a
+       // truncated ending on this longer clip as well.
+       const [min,max]=id==='echoes-score'?[5.1,5.6]:[1,5];
+       test(buffer.duration<max&&buffer.duration>min&&power*8/data.length>.001,'unexpected audio '+url);
      }
      const voice=narrator(ctx,ctx.destination);
      await voice.say(lines.welcome);
@@ -229,7 +233,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      test(page.stroll&&page.pause&&page.primary==='Skip to stop','missing moving walk controls');
      const first=eye.position.clone();
      frame(7);
-     test(first.distanceTo(eye.position)>2,'Maribel did not set off');
+     test(first.distanceTo(eye.position)>2,'Rose did not set off');
      await action('pause','garden');
      const stopped=progress,held=eye.position.clone();
      frame(7);

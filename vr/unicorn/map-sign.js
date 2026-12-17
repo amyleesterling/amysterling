@@ -2,7 +2,7 @@
 // list on the sign too: a near-vertical controller can miss a small pin.
 import {sign} from './sign.js?v=queen60';
 import {inkTrail} from './footsteps.js?v=starlit58';
-import {gardenSheet} from './estate-map.js?v=starlit58';
+import {gardenSheet} from './estate-map.js?v=rose62';
 import {regionSheet} from './chart.js?v=starlit58';
 import {sites,promenade} from './estate-plan.js';
 
