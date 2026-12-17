@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {Bed} from './hollow-botany.js?v=forest45';
 import {branch} from './wildreal-surfaces.js';
-import {sprig,lace} from './botanic-shoots.js?v=pomelo49';
+import {sprig,lace} from './botanic-shoots.js?v=rooted57';
 import {cuticle} from './wildreal-botany.js';
 import {V,C,sin,cos,PI,TAU,s,sequence,trees,reach} from './hollow-plan.js?v=honey43';
 

@@ -1,21 +1,23 @@
 import {withRetry} from './asset-retry.js?v=duet23';
-import {lines} from './dialogue.js?v=tide55';
+import {lines} from './dialogue.js?v=queen60';
 import {sites,promenade} from './estate-plan.js?v=vista25';
-import {gardenMap} from './estate-map.js?v=vista25';
+import {fieldBook} from './footsteps.js?v=starlit58';
+import {mapSign} from './map-sign.js?v=queen60';
+import {gardenMap} from './estate-map.js?v=starlit58';
 import {inCastle,castleName,pointsToCastle,passages} from './castle-route.js?v=falls48';
 import {stopLine} from './landmarks.js?v=tide55';
-import {chart} from './chart.js?v=falls48';
+import {chart} from './chart.js?v=starlit58';
 import {routesFor,outing} from './outings.js?v=orbit53';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=tide55';
-import {journeyStart,shortcuts} from './processional.js?v=tide55';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=queen60';
+import {journeyStart,shortcuts} from './processional.js?v=queen60';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
-import {visitors} from './visitors.js?v=falls48';
+import {visitors} from './visitors.js?v=rooted57';
 import {sightings} from './trails.js?v=photo24';
-import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=forest45';
+import {wide,inGate,otherSide,loadRange,range,gateZ} from './ranges.js?v=rooted57';
 import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
-import {kingdom} from './kingdom.js?v=falls48';
-import {herd} from './herd.js?v=falls48';
+import {kingdom} from './kingdom.js?v=rooted57';
+import {herd} from './herd.js?v=rooted57';
 
 import {raspberry} from './raspberry.js?v=canter33';
 import {offerVR} from '../enter.js';
@@ -25,17 +27,17 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=tide55";
+import {chimes} from "./chimes.js?v=queen60";
 import {dressBows} from './lagoon-gift.js?v=nacre42';
-import {sign,loadCharms} from './sign.js?v=nacre42';
-import {playDates} from './play-dates.js?v=orbit53';
+import {sign,loadCharms} from './sign.js?v=queen60';
+import {playDates} from './play-dates.js?v=queen60';
 import {playMusic} from './play-music.js?v=charm40';
 import {prismControls} from './prism-controls.js?v=prism37';
 import {storyRibbon} from './story-ribbon.js?v=petals36';
 import {silkHand} from './silk-hand.js?v=forest45';
 import {handLevels} from './hand-levels.js?v=ripple52';
 import {handGrab} from './hand-grab.js?v=nacre42';
-import {signMount} from './sign-mount.js?v=nacre42';
+import {signMount} from './sign-mount.js?v=queen60';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
 const $=s=>document.querySelector(s),canvas=$('canvas'),scene=new T.Scene();
@@ -55,6 +57,7 @@ const {clamp,damp}=T.MathUtils;
 let portrait=null,focus=-30,notice=0,yaw=0,pitch=.07,paint=false,drag,t=0,night=0,dark=false;
 let framedSite=null;
 function siteLens(site){
+ if(site.span)return Math.min(site.lens,eye.aspect*Math.tan(eye.fov*Math.PI/360)*site.span);
  return eye.aspect<.68&&site.portraitLens?site.portraitLens:site.lens??(eye.aspect<.82?.77:.79);
 }
 let roomDrawn=false;
@@ -106,6 +109,10 @@ const atlas=$('#atlas'),names=Object.keys(places),keys=new Set(),pointers=new Ma
 const target=V(),look=V(),spot=V(),step=V(),head=V(),aimPoint=V(),focusPoint=V();
 const params=new URLSearchParams(location.search);
 const preview=params.get('preview')==='1';
+const atlasBook=fieldBook(),mapPoint=V();
+addEventListener('pagehide',atlasBook.flush);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)atlasBook.flush()});
+addEventListener('storage',e=>atlasBook.update(e.key));
 if(preview)document.head.insertAdjacentHTML('beforeend','<style>header,section,main,aside,#crossing{visibility:hidden!important}</style>');
 let recital=null;
 let attraction=null,region=null,tour=null,selected=0,place,pair,world,animate,detail,busy=false,zoom=0,lens=1,walk=false,ride=false,found=false;
@@ -339,7 +346,7 @@ async function visit(key,friend,path=null,marker){
      !castle&&['grove','hollow','sky'].includes(key)?loader.loadAsync('../nursery/assets/rock_moss_set_01.glb'):null,
      key==='grotto'?textures.loadAsync('assets/gem.webp'):null,castle?null:loadRange(loader,key),
      castle?null:textures.loadAsync('assets/'+reverseArt(key)+'.webp'),
-     castle?import('./waterfall-castle.js?v=tide55').then(m=>m.prepareWaterfall(textures)):prepareRegion(key,loader,textures)
+     castle?import('./waterfall-castle.js?v=queen60').then(m=>m.prepareWaterfall(textures)):prepareRegion(key,loader,textures)
    ]);
    for(const tex of [day,moon,grass,reverse])if(tex)tex.colorSpace=T.SRGBColorSpace;
    const land=kingdom(next,day,moon||day,castle?'palace':key,low||xr(),reverse);
@@ -393,7 +400,7 @@ const textButton=(id,label)=>{
 storyRibbon($('#storybook'),$('#story-bow'));
 storyRibbon($('#sight'),$('#sight-bow'));
 const games=playDates({reading:sound.readingLine,time:()=>t,onAction:localSound,caption:localCaption,changed:updateBoard,
- voiceButton:()=>voiceButton(),showMap});
+ voiceButton:()=>voiceButton(),showMap,nextLandmark});
 function rainbowSpot(){
  if(story)return storyPanel?.site===9&&!storyPanel.tour?'clouds':null;
  if(place==='shore'&&attraction?.id==='oasis')return 'oasis';
@@ -477,7 +484,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=tide55');
+   const {journey}=await import('./journey.js?v=queen60');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,onToy:gardenAction,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -551,7 +558,30 @@ for(const [i,path] of tours.entries()){
  b.innerHTML='<b>'+path.name+'</b><em>'+path.stops.map(stop=>places[stop.place].name).join('  ·  ')+'</em><span></span>';
  b.onclick=()=>startTrail(i);$('#paths').append(b);
 }
-let paintMap,mapOwner;
+let paintMap,mapOwner,stepAge=1;
+const atlasKey=()=>region?.castle?'waterfall-castle':place;
+const checkName=(key,site)=>atlasBook.visited(key,site)?'✓ '+site.title:site.title;
+function walkingPoint(){
+ if(xr())return immersive().getWorldPosition(mapPoint);
+ if(walk)return spot;
+ if(ride)return current().pivot.position;
+ // The orbit camera can be on the other side of a stream. Stay at
+ // the named view instead of following the camera or a grazing animal.
+ const site=region.sites.find(s=>s.friend===current().id)||region.sites[0];
+ return mapPoint.set(site.entry[0],0,site.entry[1]);
+}
+function steps(dt=1){
+ if(preview||busy||travelText||atlas.open||bookPage)return;
+ stepAge+=dt;
+ if(stepAge<.117)return;
+ stepAge=0;
+ if(story){
+   const p=story.location;
+   if(p)atlasBook.record('garden',sites,p,sites[p.where]);
+ }else if(region){
+   atlasBook.record(atlasKey(),region.sites,walkingPoint(),attraction);
+ }
+}
 function localCaption(text){
  $('#local-hint').textContent=text;
  syncReading(text);
@@ -617,6 +647,7 @@ function showLandmark(site){
  $('#magic').disabled=false;
  if(atHall())$('#ballet').textContent=recitalLabel();
  if(site){
+   if(!preview)atlasBook.record(atlasKey(),region.sites,walkingPoint(),site);
    const [action,prose]=stopLine(place,site);
    $('#local-title').textContent=site.title;$('#magic').textContent=action;
    localCaption(prose);
@@ -628,6 +659,9 @@ function checkLandmark(){
  if(region.where){showLandmark(region.where(target.x,target.z)||null);return}
  if(recital&&Math.hypot(target.x-12,target.z+18)>3.18){
    showLandmark(null);
+ }
+ if(region.atInstrument?.(target.x,target.z)){
+   showLandmark(region.sites.find(s=>s.id==='echo'));return;
  }
  if(attraction&&Math.hypot(target.x-attraction.entry[0],target.z-attraction.entry[1])<8.72)return;
  showLandmark(region.sites.find(s=>stopLine(place,s)&&Math.hypot(target.x-s.entry[0],target.z-s.entry[1])<5.3)||null);
@@ -687,6 +721,7 @@ function jumpToLandmark(site){
      framedSite=site;lens=siteLens(site);
    }
  }else homeXR();
+ if(!preview)atlasBook.record(atlasKey(),region.sites,{x,z},site);
  if(stopLine(place,site))showLandmark(site);
  updateBoard();syncSound();sound.sing(V(x,y,z),current().spec.pitch);
  message(site.note||site.title,5);
@@ -705,6 +740,7 @@ function gardenChoice(goal){
 function showMap(local=false){
  const here=local===true&&region;
  if(busy)return;
+ steps();atlasBook.flush();
  keys.clear();pointers.clear();drag=null;
  sound.quiet(true);
  if(xr()){bookPage=true;tab=here?'Map':'Garden';storyMap();return}
@@ -713,13 +749,16 @@ function showMap(local=false){
  $('#title').textContent=label;
  const plan=$('#garden-plan'),links=$('#garden-links'),owner=here||sites;
  plan.setAttribute('aria-label','Map of '+label);
- $('#garden-help span').textContent=here?(here.activities?'Pick a stop. Look for pink hearts to find games.':'Pick a stop. Tap the ground to move, or use the arrow keys.'):storyPanel?.stroll?'Choose a stop to meet Maribel there, or resume your walk.':'Tap the ground to walk or a sign to visit a stop.';
+ const page=here?atlasKey():'garden',list=here?.sites||sites;
+ const count=atlasBook.count(page,list);
+ $('#map-progress').textContent=count===list.length?'All '+count+' stops visited!':count+' of '+list.length+' visited';
+ $('#garden-help span').textContent=storyPanel?.stroll?'Choose a stop or resume your walk.':here?.activities?'Follow your mint trail. Pink hearts mark games.':'Pick a stop to visit. The mint trail shows where you’ve been.';
  if(mapOwner!==owner){
    plan.replaceChildren();links.replaceChildren();
    paintMap=here?chart(here,plan,links,jumpToLandmark):gardenMap(plan,links,gardenChoice);
    mapOwner=owner;
  }
- paintMap(here?(walk?spot:current().pivot.position):story?.location,!!storyPanel?.stroll);
+ paintMap(here?walkingPoint():story?.location,atlasBook,page,!!storyPanel?.stroll);
  if(!atlas.open)atlas.showModal();
  atlas.scrollTop=0;
  ($('#garden-links [aria-current=location]')||$('#garden-links button'))?.focus({preventScroll:true});
@@ -732,12 +771,18 @@ function openBook(paths=false){
  keys.clear();pointers.clear();drag=null;
  if(story)sound.journey();
  sound.quiet(true);
+ steps();atlasBook.flush();
  if(xr()){bookPage=true;tab='Guides';storyMap();return}
  delete atlas.dataset.garden;$('#garden-view').hidden=true;
  labels();
  for(const [i,b] of [...$('#paths').children].entries()){
    const path=tours[i],count=keepsakes.count(path);
    b.querySelector('span').textContent=count===3?'✦ '+path.gift:count+' / 3';
+ }
+ for(const b of $('#routes').children){
+   const seen=atlasBook.seen(b.dataset.place);
+   b.toggleAttribute('data-visited',seen);
+   b.setAttribute('aria-label',places[b.dataset.place].name+(seen?' · Visited':''));
  }
  for(const b of $('#stations').children)b.setAttribute('aria-current',b.dataset.station===story?.phase);
  $('#title').textContent=paths?'Choose a trail':'Where to next?';
@@ -761,6 +806,13 @@ function storyBoard(){
  ]);
 }
 function storyMap(){
+ if(tab==='Tracks'||tab==='Garden trail'){
+   const local=tab==='Tracks'&&region;
+   pressBoard=mapSign(board,atlasBook,local?atlasKey():'garden',local,
+     local?walkingPoint():story?.location,local?jumpToLandmark:gardenChoice,
+     ()=>{tab=local?'Map':'Garden';storyMap()},closeStoryMap);
+   return;
+ }
  const rows=[[.2,['Where to next?',null,'heading',41],voiceButton()]];
  if(tab==='Guides'){
    rows[0].splice(2,0,[sound.musicOn?'Music off':'Music on',toggleScore,'',32]);
@@ -769,18 +821,19 @@ function storyMap(){
      rows.push([.18,[path.name+'   ·   '+(n===path.stops.length?path.gift:n+' / '+path.stops.length),()=>startTrail(i)]]);
    }
  }else if(tab==='Places'){
-   const tiles=names.map(key=>[places[key].name,()=>{bookPage=false;visit(key)},'',34]);
+   const tiles=names.map(key=>[(atlasBook.seen(key)?'✓ ':'')+places[key].name,()=>{bookPage=false;visit(key)},'',34]);
    while(tiles.length)rows.push([.18,...tiles.splice(0,3)]);
  }else if(tab==='Map'&&region){
-   rows[0]=[.2,[region.name||places[place].name,null,'heading',40],['All places',()=>{tab='Places';storyMap()}]];
-   const stops=(region.mapSites||region.sites).map(site=>[site.title,()=>jumpToLandmark(site),site.passage?'gold':region.activities?.[site.id]?'game':'',32]);
+   rows[0]=[.2,[region.name||places[place].name,null,'heading',34],
+     ['My trail · '+atlasBook.count(atlasKey(),region.sites)+'/'+region.sites.length,()=>{tab='Tracks';storyMap()},'gold',33],['All places',()=>{tab='Places';storyMap()}]];
+   const stops=(region.mapSites||region.sites).map(site=>[site.passage?site.title:checkName(atlasKey(),site),()=>jumpToLandmark(site),site.passage?'gold':region.activities?.[site.id]?'game':'',32]);
    if(['lagoon','shore'].includes(place))stops.push([place==='shore'?'Dive to lagoon':'To the shore',()=>{bookPage=false;crossSea()},'gold',35]);
    const span=stops.length>6?3:2;
    while(stops.length)rows.push([.18,...stops.splice(0,span)]);
    while(rows.length<4)rows.push([.18,['']]);
  }else if(tab==='Garden'){
-   rows[0]=[.2,['Garden map',null,'heading',39],[storyPanel?.stroll?'Resume walk':'Maribel’s walk',()=>gardenChoice({walk:'start'}),'gold',35],['Fountain',()=>visitStory('garden')]];
-   const stops=promenade.map(i=>[sites[i].title,()=>gardenChoice(i),story?.location?.where===i?'gold':'',34]);
+   rows[0]=[.2,['My trail · '+atlasBook.count('garden',sites)+'/'+sites.length,()=>{tab='Garden trail';storyMap()},'gold',33],[storyPanel?.stroll?'Resume walk':'Maribel’s walk',()=>gardenChoice({walk:'start'}),'gold',35],[(atlasBook.visited('garden',sites[0])?'✓ ':'')+'Fountain',()=>visitStory('garden')]];
+   const stops=promenade.map(i=>[checkName('garden',sites[i]),()=>gardenChoice(i),story?.location?.where===i?'gold':'',34]);
    stops.shift();
    while(stops.length)rows.push([.18,...stops.splice(0,stops.length===4?4:3)]);
  }else{
@@ -1366,9 +1419,10 @@ r.setAnimationLoop(()=>{
    if(xr()&&!busy)gestures(dt);
    story.frame(travelText||bookPage||atlas.open?0:dt);
    if(!busy&&!bookPage&&!atlas.open)gardenGames.tick();
+   steps(dt);
    sound.listen(immersive()||eye,'journey',studio().active);r.render(scene,eye);return;
  }
- const rate=(tour||recital)&&(tour?.held||recital?.held||busy||travelText||bookPage||atlas.open)?0:dt;
+ const rate=(tour||recital||games.active)&&(tour?.held||recital?.held||busy||travelText||bookPage||atlas.open)?0:dt;
  t+=rate;night=damp(night,Number(dark),2.7,dt);
  if(t>notice&&!busy)idle();
  if(!busy&&!bookPage&&!atlas.open)games.tick();
@@ -1392,6 +1446,7 @@ r.setAnimationLoop(()=>{
    }
  }
  if(!busy)checkLandmark();
+ steps(dt);
  if(region&&!xr())eye.updateMatrixWorld();
  animate(t,night,target);detail(t,target);fade(dt);
  const performing=studio().active||attraction?.id==='watermusic'||(games.active&&region?.activities?.[attraction?.id]?.musical);

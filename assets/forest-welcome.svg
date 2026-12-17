@@ -1,10 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660">
+  <title>A pyramidal neuron lights up the winter forest</title>
   <style>
+    .twigs { stroke-width: 1.15; marker-mid: url(#spine) }
+    .limbs { stroke-width: 2.2; marker-mid: url(#pair) }
+    .pulse { display: none }
     @media (prefers-reduced-motion: no-preference) {
       #owl { animation: peek 4s ease-in-out infinite; transform-origin: 715px 452px }
       #eyes { animation: blink 2.6s infinite; transform-origin: 715px 424px }
-      #spark { animation: shimmer 1.7s ease-in-out infinite alternate; transform-origin: 600px 150px }
-      #signals { animation: fire 1.8s ease-out infinite }
+      .glint { animation: shimmer 1.5s ease-in-out infinite alternate }
+      .glint:nth-child(even) { animation-delay: -1.2s }
+      .pulse { display: inline; animation: fire 2.4s linear infinite }
+      #axon-pulse { animation-delay: -1.35s }
+      #flash { animation: shine 2.4s ease-in-out infinite }
       #flakes { animation: drift 7s linear infinite }
     }
     @keyframes peek {
@@ -13,8 +20,13 @@
       47% { transform: rotate(9deg) }
     }
     @keyframes blink { 0%, 39%, 45%, 100% { transform: scaleY(1) } 42% { transform: scaleY(.08) } }
-    @keyframes shimmer { to { transform: scale(1.35); opacity: .75 } }
-    @keyframes fire { from { stroke-dashoffset: 30 } to { stroke-dashoffset: -320 } }
+    @keyframes shimmer { to { opacity: .3 } }
+    @keyframes fire {
+      0% { stroke-dashoffset: 0; opacity: 0 }
+      8%, 39% { opacity: 1 }
+      48%, 100% { stroke-dashoffset: -104; opacity: 0 }
+    }
+    @keyframes shine { 0%, 30%, 66%, 100% { opacity: .12 } 46% { opacity: 1 } }
     @keyframes drift {
       from { transform: translate(-12px,-60px); opacity: 0 }
       25%, 75% { opacity: 1 }
@@ -23,17 +35,34 @@
   </style>
   <defs>
     <radialGradient id="night">
-      <stop stop-color="#22617b"/><stop offset=".56" stop-color="#102d50"/><stop offset="1" stop-color="#060e20"/>
+      <stop stop-color="#153756"/><stop offset=".52" stop-color="#101f40"/><stop offset="1" stop-color="#060e20"/>
     </radialGradient>
     <linearGradient id="snow" x2="0" y2="1">
       <stop stop-color="#79c1dd"/><stop offset=".2" stop-color="#254c72"/><stop offset=".88" stop-color="#060e20"/>
     </linearGradient>
-    <radialGradient id="glow" color="#77f4ff">
-      <stop stop-color="white"/><stop offset=".2" stop-color="currentColor"/>
-      <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+    <radialGradient id="glow">
+      <stop stop-color="#fff9c1"/><stop offset=".2" stop-color="#ffbf48" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#ff7820" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="membrane" cx=".47" cy=".56" r=".42">
+      <stop stop-color="#fffde4"/><stop offset=".3" stop-color="#ffdc70"/>
+      <stop offset=".55" stop-color="#ff9439"/><stop offset="1" stop-color="#fff4a6"/>
+    </radialGradient>
+    <radialGradient id="nucleus" cx=".32" cy=".26" r=".75">
+      <stop stop-color="#fff4cf"/><stop offset=".38" stop-color="#ffa944"/>
+      <stop offset=".85" stop-color="#b94421"/><stop offset="1" stop-color="#ffb145"/>
+    </radialGradient>
+    <marker id="spine" markerUnits="userSpaceOnUse" orient="auto" overflow="visible">
+      <path d="M0 0q2 -1 1 -4" stroke="#ffcd7c" fill="none" stroke-width=".9"/>
+      <circle cx="1" cy="-4" r="1.15" fill="#ffe394"/>
+    </marker>
+    <marker id="pair" markerUnits="userSpaceOnUse" orient="auto" overflow="visible">
+      <path d="M0 0q-1 3 1 5M-4 0l-2 -4" fill="none" stroke="#ffdd7a" stroke-width="1.1"/>
+      <circle cx="1" cy="5" r="1.65" fill="#ffdf86"/>
+      <circle cx="-6" cy="-4" r="1.3" fill="#fff0ba"/>
+    </marker>
     <g id="light">
-      <circle r="16" fill="url(#glow)" opacity=".65"/><circle r="4.5" fill="currentColor"/><circle r="2.5" fill="white"/>
+      <circle r="13" fill="url(#glow)"/><circle r="2.3" fill="#fffde6"/>
     </g>
     <path id="pine" d="M0 0L-20 62 -11 57 -34 105 -19 99 -49 157 -25 148 -62 213 0 195 62 213 25 148 49 157 19 99 34 105 11 57 20 62Z"/>
     <g id="grove">
@@ -55,15 +84,45 @@
       <use href="#stars" x="490" y="78"/><use href="#stars" x="729" y="137"/>
       <use href="#stars" x="932" y="62"/>
     </g>
+    <filter id="bloom" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.2"/>
+    </filter>
+    <!-- A single apical trunk, its oblique branches, and the basal fan. -->
     <g id="arbor" stroke-linecap="round" stroke-linejoin="round" fill="none">
-      <path stroke-width="3.8" d="M600 380Q580 349 546 342T453 303M600 368Q593 311 542 284T502 212M600 317Q588 245 566 236L547 196"/>
-      <path stroke-width="2.3" d="M567 347Q527 325 512 296L469 272M518 304L517 260 488 238M502 328L468 333 445 353M543 342Q513 358 498 382M573 307L567 272 535 240 537 219M558 292L547 311 530 315M584 252L589 212 574 187M589 215L569 212"/>
-      <path stroke-width="1.7" d="M530 348L497 354 476 368M516 277L487 258M544 342L534 374M555 260L553 235M477 317L463 294 444 282M579 356L566 385"/>
+      <path stroke-width="4.6" d="M601 320C594 299 599 280 590 265S589 241 586 233Q580 217 584 202"/>
+      <g class="limbs">
+        <path d="M585 220Q585 207 581 199T575 182T580 166T580 148T586 133T585 117L588 107"/>
+        <path d="M578 189Q564 181 557 179T545 169T532 162T518 153T507 141L499 137"/>
+        <path d="M584 211Q595 206 600 194T617 181T631 168T644 155T659 143L668 134"/>
+        <path d="M585 241Q567 222 552 222T527 212T509 209T489 202T471 193L454 187"/>
+        <path d="M591 267Q598 251 614 249T641 235T661 227T684 215T708 211L718 206"/>
+        <path d="M596 298Q582 280 565 279T544 272T522 268T498 257T479 253T460 245L448 244"/>
+        <path d="M609 315Q622 305 632 291T657 277T676 270T700 270T726 258T750 247L763 237"/>
+        <path d="M594 320Q575 315 559 306T532 299T506 293T481 289T461 286T442 276L428 273"/>
+        <path d="M590 325Q574 328 555 326T526 330T503 334T474 330T448 335T427 334L409 336"/>
+        <path d="M591 329Q579 343 562 346T532 355T511 365T486 369T463 379L446 388"/>
+        <path d="M596 330Q589 347 577 361T555 387T542 401T530 418L516 424"/>
+        <path d="M609 324Q628 323 649 316T684 306T706 308T731 303T752 301T777 290L794 282"/>
+        <path d="M610 328Q627 333 645 335T673 342T698 344T723 350T749 350T773 360L787 365"/>
+        <path d="M606 328Q629 341 636 350T651 367T666 382T683 392L690 401"/>
+        <path d="M600 332Q596 346 604 361T614 384T624 403L627 418"/>
+      </g>
+      <g class="twigs">
+        <path d="M586 133Q576 122 569 119T560 109T546 100L540 95 M568 119L565 108 568 97 564 87 M580 149Q568 139 557 139T542 130L534 118 M580 166Q589 154 600 153T615 141T625 129L627 114 M600 153L605 143 604 132 613 119 615 110 M630 167Q628 155 637 145T645 125L652 113 M644 155L659 154 671 149 683 150 700 145"/>
+        <path d="M544 168Q543 155 534 149T526 137T515 118L505 111 M532 162L516 162 504 156 491 157 479 150 M557 179Q548 186 537 182T521 179L510 172 M617 181Q626 180 637 183T660 177T684 173L697 162 M660 177L664 167 679 164 M599 194L610 195 627 204 645 200 653 193"/>
+        <path d="M554 222Q540 212 536 205T516 194T501 185L487 176 M526 212Q511 220 498 216T476 218T458 211L438 207 M489 202L480 190 465 179 463 168 M471 193Q456 194 441 188L422 191 M614 249Q622 235 631 230T655 212L660 199 M642 234L656 238 678 236 689 243 705 240 M684 215L695 199 712 192 721 184 M707 211L722 216 733 213 748 215"/>
+        <path d="M565 279Q558 262 545 250T523 234L515 222 M544 272Q533 258 521 256T506 242T485 233L472 233 M479 253L467 255 457 252 442 257 430 251 M632 291Q634 277 645 269T665 257L681 252 M676 270Q694 262 709 253T730 238L734 225 M701 270L716 278 731 275 743 280 764 275 M750 247Q763 248 779 241L795 243"/>
+        <path d="M559 306Q544 294 534 284L515 283 M533 299Q516 309 504 305T483 310T465 304L449 305 M480 289L464 295 442 290 423 296 408 292 M442 276Q429 262 409 265L394 259 M555 326Q540 317 526 317L506 313 M527 330Q513 345 500 349T478 350T454 355L434 353 M474 330L461 319 443 318 432 310 413 310 M448 335Q430 345 419 345T402 356L388 357"/>
+        <path d="M563 346Q547 363 542 371T525 385L503 386 M511 365Q508 374 492 383T474 401T458 410L444 415 M486 369L469 368 450 374 426 374 409 383 M577 361Q578 375 567 395T569 414L563 429 M542 401Q528 399 516 408L495 410 M604 361L599 376 587 391 589 402 581 415 M614 384Q630 392 644 409L656 413"/>
+        <path d="M649 316Q663 296 677 294T696 285L713 285 M684 306Q701 318 715 316T742 324T765 322L786 329 M731 303L740 292 756 287 774 288 M777 290L797 297 814 293 M645 335Q670 324 681 328L692 322 M698 344Q718 332 731 335L756 330 M749 350L766 345 784 349 801 344 M636 350Q652 349 666 359T692 362T713 374L734 378 M666 382Q677 376 691 380L708 388 M651 367L651 383 660 402 672 412"/>
+      </g>
     </g>
-    <g id="buds">
-      <g color="#ffaf66"><use href="#light" x="453" y="303"/><use href="#light" x="547" y="196"/><use href="#light" x="530" y="315"/></g>
-      <g color="#82fff0"><use href="#light" x="445" y="353"/><use href="#light" x="502" y="212"/><use href="#light" x="469" y="272"/><use href="#light" x="534" y="374"/></g>
-      <g color="#ff86c8"><use href="#light" x="488" y="238"/><use href="#light" x="498" y="382"/><use href="#light" x="574" y="187"/></g>
+    <path id="axon" pathLength="100" d="M600 331C595 354 619 378 600 404S593 426 572 438Q552 449 521 443T467 454L422 457"/>
+    <g id="distant-cell">
+      <use href="#arbor"/>
+      <use href="#axon" fill="none" stroke-width="2.6"/>
+      <path fill="#65dfff" d="M596 293Q603 320 627 310Q606 323 633 334Q603 324 602 352Q596 325 573 338Q593 321 566 311Q599 324 596 293Z"/>
+      <circle cx="600" cy="323" r="7" fill="#13375c"/>
     </g>
   </defs>
   <path fill="#060e20" d="M0 0h1200v660H0z"/>
@@ -81,21 +140,38 @@
     <use href="#grove" transform="translate(937 257) scale(-.92 .92)"/>
   </g>
   <path fill="url(#snow)" d="M0 367Q251 469 501 431T851 431Q1060 433 1200 349V570H0Z"/>
-  <g stroke="#7cddea">
+  <!-- Dim cells at the forest edge give the central neuron depth. -->
+  <g opacity=".33" stroke="#60ddff">
+    <use href="#distant-cell" transform="translate(-178 154) scale(.69)"/>
+    <use href="#distant-cell" transform="translate(1416 95) scale(-.78 .78)"/>
+  </g>
+  <g stroke="#ff9435" filter="url(#bloom)" opacity=".72">
     <use href="#arbor"/>
-    <use href="#arbor" transform="translate(1200 -9) scale(-1 1)"/>
-    <path fill="#a3f5ff" d="M598 150L603 296Q605 341 622 358Q633 372 614 389L607 403 655 430 605 413 604 439 597 413 551 436 592 403Q590 391 580 382Q569 365 588 351L595 316Z"/>
+    <use href="#axon" fill="none" stroke-width="5"/>
   </g>
-  <g id="signals" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-dasharray="18 332">
-    <path d="M600 370L599 150M600 380Q580 349 546 342T453 303M600 368Q593 311 542 284T502 212M600 371Q620 340 654 333T747 294M600 359Q607 302 658 275T698 203"/>
+  <use href="#arbor" stroke="#ffdc84"/>
+  <g stroke="#ffd474" fill="none" stroke-linecap="round">
+    <use href="#axon" stroke-width="2.6"/>
+    <path stroke-width="1.6" d="M592 420Q572 415 555 428T517 434L486 428M580 432Q588 445 608 447T646 459L681 471M607 390Q618 409 637 423T690 438"/>
   </g>
-  <use href="#buds"/><use href="#buds" transform="translate(1200 -9) scale(-1 1)"/>
-  <circle cx="600" cy="371" r="42" fill="url(#glow)" color="#49ffea"/>
-  <circle cx="600" cy="371" r="10" fill="#134379" stroke="white" stroke-width="2"/>
-  <g id="spark" color="#ffbe62">
-    <circle cx="600" cy="150" r="42" fill="url(#glow)"/>
-    <path fill="#fff9c9" d="M600 123L605 145 622 150 605 155 600 177 595 155 578 150 595 145Z"/>
+  <path fill="url(#membrane)" stroke="#fff1ab" stroke-width="1.4" d="M591 266C604 294 593 281 604 302Q608 312 631 292Q616 306 617 315T653 315Q617 326 621 329L641 335Q611 327 636 350Q603 322 604 344Q597 333 602 355Q595 331 587 346Q593 332 565 345Q589 335 585 329L557 326Q611 329 558 306Q605 326 592 296L583 284Q600 299 591 266Z"/>
+  <ellipse cx="600" cy="322" rx="10" ry="11" fill="url(#nucleus)" stroke="#fff8bd" stroke-width="1.7"/>
+  <circle cx="603" cy="324" r="3.4" fill="#a34226"/>
+  <circle id="flash" cx="600" cy="322" r="52" fill="url(#glow)" opacity=".33"/>
+  <g fill="none" stroke="#fffef1" stroke-linecap="round" stroke-width="4" stroke-dasharray="6 114">
+    <path class="pulse" pathLength="100" d="M454 187L471 193Q481 202 489 202T509 209T527 212T552 222Q567 222 585 241Q584 254 590 265C599 280 594 299 601 320"/>
+    <path class="pulse" pathLength="100" d="M777 290L752 301 731 303 706 308 684 306Q663 310 649 316T600 322"/>
+    <use class="pulse" id="axon-pulse" href="#axon" stroke-width="5"/>
   </g>
+  <g>
+    <use class="glint" href="#light" x="568" y="97"/><use class="glint" href="#light" x="557" y="179"/>
+    <use class="glint" href="#light" x="644" y="155"/><use class="glint" href="#light" x="454" y="187"/>
+    <use class="glint" href="#light" x="684" y="215"/><use class="glint" href="#light" x="532" y="299"/>
+    <use class="glint" href="#light" x="777" y="290"/><use class="glint" href="#light" x="448" y="335"/>
+    <use class="glint" href="#light" x="486" y="369"/><use class="glint" href="#light" x="624" y="403"/>
+    <use class="glint" href="#light" x="698" y="344"/><use class="glint" href="#light" x="750" y="247"/>
+  </g>
+  <g transform="translate(44 0)">
   <g id="owl">
     <path fill="#e2eeee" d="M687 486Q681 459 691 424L688 398 704 407Q715 403 726 407L742 398 739 424Q749 459 743 486Z"/>
     <g fill="#547794"><circle cx="704" cy="424" r="12"/><circle cx="726" cy="424" r="12"/></g>
@@ -106,7 +182,8 @@
     <path fill="#dd8126" d="M710 433L715 441 720 433 715 430Z"/>
     <path fill="none" stroke="#6a8797" stroke-width="2" d="M699 441l5 4 5-4m12 0 5 4 5-4"/>
   </g>
-  <path fill="url(#snow)" d="M0 392Q226 383 500 449T815 431Q971 390 1200 432V592H0Z"/>
-  <path fill="none" stroke="#a3def1" stroke-width="2" d="M0 392Q226 383 500 449T815 431Q971 390 1200 432"/>
+  </g>
+  <path fill="url(#snow)" d="M0 392Q226 383 500 449C800 520 764 435 912 419Q1050 403 1200 432V592H0Z"/>
+  <path fill="none" stroke="#a3def1" stroke-width="2" d="M0 392Q226 383 500 449C800 520 764 435 912 419Q1050 403 1200 432"/>
   <use id="flakes" href="#sky" x="24" y="129"/>
 </svg>

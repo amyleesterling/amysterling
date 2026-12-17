@@ -1,11 +1,11 @@
-import {banks,flowers} from './court-flowers.js?v=pomelo49';
+import {banks,flowers} from './court-flowers.js?v=rooted57';
 import * as T from 'three';
 import {Bed} from './hollow-botany.js?v=forest45';
-import {gardens} from './court-stone.js?v=pomelo49';
-import {grove} from './court-groves.js?v=pomelo49';
+import {gardens} from './court-stone.js?v=rooted57';
+import {grove} from './court-groves.js?v=rooted57';
 import {stoneGround,gardenHeight} from './botanic-ground.js?v=pomelo49';
-import {trail,canopyLight} from './ranges.js?v=petals36';
-import {V,C,sin,cos,max,min,s,abs,hypot,height,shore,pathGap,orchard,bamboo,karst} from './court-plan.js?v=petals36';
+import {trail,canopyLight} from './ranges.js?v=rooted57';
+import {V,C,sin,cos,max,min,s,abs,hypot,height,shore,pathGap,orchard,bamboo,karst} from './court-plan.js?v=rooted57';
 
 function earth(root,art){
   const {low}=art;

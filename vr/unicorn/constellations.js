@@ -1,11 +1,12 @@
-import {cradle,cradleView} from './starcave-cradle.js?v=orbit53';
+import {grottoLife} from './starcave-life.js?v=harp59';
+import {cradle,cradleView} from './starcave-cradle.js?v=harp59';
 import {gardenMaps} from './botanic-ground.js?v=pomelo49';
-import {nursery,openGarden} from './starcave-garden.js?v=orbit53';
-import {echoes} from './starcave-echo.js?v=orbit53';
-import {ballet} from './starcave-ballet.js?v=orbit53';
+import {nursery,openGarden} from './starcave-garden.js?v=harp59';
+import {echoes} from './starcave-echo.js?v=harp59';
+import {ballet} from './starcave-ballet.js?v=harp59';
 import * as T from 'three';
-import {starcave,starSites,starFloor,starClear,starChimes} from './starcave.js?v=orbit53';
-import {cavernY} from './starcave-layout.js?v=pearl7';
+import {starcave,starSites,starFloor,starClear,starChimes} from './starcave.js?v=harp59';
+import {cavernY} from './starcave-layout.js?v=harp59';
 import {shower} from './shower.js?v=pearl7';
 import {V} from '../cretaceous/field.js';
 
@@ -26,6 +27,7 @@ export function constellations(parent,options){
  const worlds=cradle(parent,options);
  const falls=ballet(parent,options),silk=nursery(parent,options);
  const {sound}=options,cave=starcave(parent,options),magic=shower(parent,options.low);
+ const wildlife=grottoLife(parent,options);
  parent.fog=new T.FogExp2(0x2a3271,.027);
  const light=new T.PointLight(0x96d3ff,0,14,1.41);
  const cool=new T.HemisphereLight(0xc7ddff,0x9183f3,.91);
@@ -74,20 +76,22 @@ export function constellations(parent,options){
  }
  function tick(t,eye,camera){
    while(music.length&&music[0][0]<=t){
-     const key=play(music.shift()[1],t);
+     const key=echo.ring(music.shift()[1],t);
      sound.sing(key.at.lerp(eye,.73),key.hz,key.notes,.24);
    }
    echo.tick(t,eye);
    light.intensity=4.5*Math.exp(-Math.max(0,t-flash)*2.8);
    orrery+=Math.max(0,t-last)*2.78*(1-T.MathUtils.smoothstep(t-fast,0,8));last=t;
-   cave(t,eye,camera,orrery);worlds.tick(t,eye);magic(t);falls.tick(t,eye);silk.tick(t,eye);
+   cave(t,eye,camera,orrery);wildlife(t,eye,camera);worlds.tick(t,eye);magic(t);falls.tick(t,eye);silk.tick(t,eye);
  }
  const pitches=[.08,-.125,.141,-.096,-.186,-.112];
  const sites=starSites.map((site,i)=>({...site,pitch:pitches[i],
    ...(site.id==='orrery'?cradleView:{}),
    ...(site.id==='grove'?{aim:[32.991,-33.667],pitch:-.142,lens:.893,portraitLens:.601}:{}),
-   ...(site.id==='echo'?{lens:.748,portraitLens:.373}:{}),
+   ...(site.id==='echo'?{lens:.748,portraitLens:.373,span:1.396}:{}),
    ...(site.id==='falls'?{lens:.754,portraitLens:.596}:{})}));
- return {tick,touch,perform,note,sites,activities:{orrery:worlds.gamePlay,grove:silk.gamePlay,echo:echo.gamePlay,falls:falls.gamePlay},height:cavernY,floor:starFloor,clear:(x,z,r)=>starClear(x,z,r)&&worlds.clear(x,z,r)&&openGarden(x,z,r),
+ return {tick,touch,perform,note,sites,activities:{orrery:worlds.gamePlay,grove:silk.gamePlay,echo:echo.gamePlay,falls:falls.gamePlay},height:cavernY,floor:starFloor,
+   atInstrument:(x,z)=>Math.hypot(x+34,z+32)<8.6,
+   clear:(x,z,r=.38)=>Math.hypot(Math.max(0,Math.abs(x+34)-.79),z+31)>.39+r&&starClear(x,z,r)&&worlds.clear(x,z,r)&&openGarden(x,z,r),
    bounds:[-97,-101,97,91],colors:['#161036','#2358b9','#c7acfa']};
 }

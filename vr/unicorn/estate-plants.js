@@ -1,7 +1,8 @@
+import {rootZones} from './rootstock.js?v=rooted57';
 import * as T from 'three';
 import {sprayBed,sprayTexture} from './garden-sprays.js?v=vista25';
 import {V,TAU,Garden,texture,group,batch} from '../cretaceous/field.js';
-import {onGardenWalk,byWaypost,gardenRandom,gardenHeight,waterline,sites,atSite,paths,pathDistance,inEstate} from './estate-plan.js?v=vista25';
+import {onGardenWalk,byWaypost,gardenRandom,gardenHeight,waterline,sites,atSite,paths,pathDistance,inEstate,plantings} from './estate-plan.js?v=vista25';
 
 const {cos,sin,PI,abs,sqrt,hypot,floor,pow,min,max}=Math;
 const sets=[
@@ -174,7 +175,7 @@ export function bouquets(parent,poses,low=false){
   return (t,eye,camera)=>{wind.value=t;draw(t,eye,camera)};
 }
 export function meadowBeds(root,low,layout){
-  const r=gardenRandom(8701),plants=[];
+  const r=gardenRandom(8701),plants=[],inWood=rootZones(plantings);
   function grow(x,z,h,k){
     if(!inEstate(x,z,1.4)||waterline(x,z)<1.003||hypot(x,z+51)<14.7)return;
     const place=atSite(x,z);
@@ -188,7 +189,8 @@ export function meadowBeds(root,low,layout){
     if(place===2)k=3;
     if(place===1)k=0;
     if(place===8)k=r()>.46?1:4;
-    plants.push([x,gardenHeight(x,z)-.047,z,h,r(0,TAU),k]);
+    const yaw=r(0,TAU);
+    if(!inWood(x,z,.68*h))plants.push([x,gardenHeight(x,z)-.047,z,h,yaw,k]);
   }
   // Two winding herbaceous borders. Each fork has a different colour.
   for(const [index,path] of paths.entries()){

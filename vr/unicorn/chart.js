@@ -1,5 +1,6 @@
 // Draw a shaded relief chart from the same floor the visitor can walk.
 // The paper, icons and route are static. Position and focus are live DOM.
+import {markChart} from './footsteps.js?v=starlit58';
 const {sin,cos,PI,round,min,max}=Math,TAU=2*PI;
 function paint(region,xy,project){
  const sheet=document.createElement('canvas');
@@ -81,16 +82,21 @@ function paint(region,xy,project){
  return sheet;
 }
 
-export function chart(region,plan,links,visit){
+export function regionSheet(region){
  const [x1,z1,x2,z2]=region.bounds,span=max(x2-x1,z2-z1)*1.03;
  const x0=(x1+x2-span)*.5,z0=(z1+z2-span)*.5;
  const project=(x,z)=>[600*(x-x0)/span,600*(z-z0)/span];
+ return {x0,z0,span,project,canvas:paint(region,[span,x0,z0],project)};
+}
+export function chart(region,plan,links,visit){
+ const bounds=regionSheet(region),{span,project}=bounds;
  const position=(node,x,z)=>{
    const [u,v]=project(x,z);node.style.left=u/6+'%';node.style.top=v/6+'%';
  };
  const pin=document.createElement('i'),targets=[];
  pin.title='You are here';pin.setAttribute('aria-hidden','true');
- plan.replaceChildren(paint(region,[span,x0,z0],project));links.replaceChildren();
+ plan.replaceChildren(bounds.canvas);links.replaceChildren();
+ const stamp=markChart(plan,links,bounds);
  for(const site of region.mapSites||region.sites){
    const i=region.sites.indexOf(site);
    for(const node of site.passage?[links]:[plan,links]){
@@ -109,10 +115,11 @@ export function chart(region,plan,links,visit){
    }
  }
  plan.append(pin);
- return ({x,z})=>{
+ return ({x,z},book,key)=>{
+   stamp(book,key,region.sites);
    pin.hidden=false;position(pin,x,z);
    for(const [b,site] of targets){
-     if(Math.hypot(site.entry[0]-x,site.entry[1]-z)<.039*span){
+     if(Math.hypot(site.entry[0]-x,site.entry[1]-z)<5.3){
        pin.hidden=true;b.setAttribute('aria-current','location');
      }else b.removeAttribute('aria-current');
    }

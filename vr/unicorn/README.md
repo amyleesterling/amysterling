@@ -132,7 +132,7 @@ In Wildrose Falls, Cherryblossom Court or Honeybee Hollow, tap the distant castl
 
 ### Follow the hearts
 
-Each of the nine realms has four places to play. Look for the pink hearts on the local map. Tap the gold game button or touch the toys yourself. Point and pinch in VR or use the trigger. On a keyboard, use 1–3 for the choices, then Escape to put the toys away. Drag the bow on the sign or tap it to tuck the sign away.
+Each of the nine realms has four places to play. Look for the pink hearts on the local map. Tap the gold game button or touch the toys yourself. Point and pinch in VR or use the trigger. On a keyboard, use 1–3 for the choices, then Escape to put the toys away. Choose **Next stop** (N) to continue or **Map** (M) to pick a destination while you play. Drag the bow on the sign or tap it to tuck the sign away.
 
 | Realm | Look for | Try this |
 | --- | --- | --- |
@@ -168,14 +168,18 @@ Each of the nine realms has four places to play. Look for the pink hearts on the
 | Aurora Fjord | [Snowball Keep](https://amysterling.org/vr/unicorn/?place=frost&spot=fort) | Send snowballs at the bells to bring three birds to the snowman. Ask Robin for a solo. |
 | Starlight Grotto | [Moonveil Falls](https://amysterling.org/vr/unicorn/?place=grotto&spot=falls) | Compose a three-move ballet for Lumina. Try three leaps in a row. |
 | Starlight Grotto | [Glowcap Grove](https://amysterling.org/vr/unicorn/?place=grotto&spot=grove) | Pair two lanterns to hatch a silk moth. Find all three species to start a wing dance. |
-| Starlight Grotto | [Singing Stones](https://amysterling.org/vr/unicorn/?place=grotto&spot=echo) | Play a phrase back on the crystals. Tap the little harp for another listen. |
+| Starlight Grotto | [Singing Stones](https://amysterling.org/vr/unicorn/?place=grotto&spot=echo) | Play seven rounds of **Crystal echoes** or pluck the harp in **Free play**. Tap **Hear again** or the gold frame to repeat a phrase. |
 | Ribbon Isles | [Cloud Springs](https://amysterling.org/vr/unicorn/?place=sky&spot=springs) | Wash Puff in the hot spring, fluff up her fleece and pick something for her to wear. |
 | Ribbon Isles | [Carousel Court](https://amysterling.org/vr/unicorn/?place=sky&spot=carousel) | Build a balloon. Choose a shape, dye the silk and send a tiny passenger into the sky. |
 | Ribbon Isles | [Kite Festival](https://amysterling.org/vr/unicorn/?place=sky&spot=kites) | Fly a koi kite through a course of flower hoops. Make it dance across the sky or try another course. |
 
 ### At the seashore
 
-At [Silk Sail Bay](https://amysterling.org/vr/unicorn/?place=shore&spot=sails), choose the Sand palace button. Try a spiral spire, a heart flag and starfish. Walk around the palace to decorate the far side. **Next gem** changes what you place. Tap the gate or choose **Open gate** to let Queenie out for a wave or a splash.
+At [Silk Sail Bay](https://amysterling.org/vr/unicorn/?place=shore&spot=sails), choose **Sand palace**. Pick towers, a flag and a starter treasure. Six pieces go on the castle. Use the arrows beside the treasures (or the bracket keys) to look through Beach finds, Reef friends, Royal treasures and Echo gems. The first three trays are open from the start.
+
+Pick a picture and tap the castle to place it. Walk around to decorate the other side. Tap a decoration to move it to the next place you touch, make it bigger or smaller, turn it in 15° steps or remove it. **Done** puts it down. **Undo** steps back through recent edits. The palace can hold 48 pieces. The same pictures work on the floating sign with a controller or pinch.
+
+Tap the drawbridge or choose **Open gate** to meet Queenie. **Wave** and **Splash** play with her. **Decorate** brings back your tools. **Next stop** takes you to [Hibiscus Springs](https://amysterling.org/vr/unicorn/?place=shore&spot=oasis), and **Map** lets you choose where to go. The palace saves in this browser when local storage is available. **Start over → Clear all** resets the palace and keeps your earned jewels.
 
 At [Dolphin Sound](https://amysterling.org/vr/unicorn/?place=shore&spot=dolphins), choose Dolphin dance. Choose one move each for Pip, Lilac and Mint. The third choice starts the show. **Slow down** gives you time to see how the dolphins turn in the air. **Encore** plays your routine again.
 
@@ -303,7 +307,9 @@ The royal journey used 60 Meshy credits, 30 each for [Maribel](https://github.co
 
 Wildrose Falls used 120 Meshy credits for four new 96,000-triangle source sculpts. [Skipper and Brook](https://github.com/amyleesterling/the-animal-game/actions/runs/49928867588) and [the Foxglove family](https://github.com/amyleesterling/the-animal-game/actions/runs/49929110095) each used 60. The two kingfishers have 27 joints apiece. The vixen has 34 and the kits each have 33. Their independent skins share a lower-detail index set for distant views. Run `node rig/check-families.mjs` to check the stance of all eight cub paws through a full visit. The public references are on [the royal model branch](https://github.com/amyleesterling/the-animal-game/tree/9ff51a58edf934cb06075d4e2ff1b4c1e21a0430/references).
 
-[Queenie](sand-keeper.js) and the [three dolphins](dolphin.js) use original articulated meshes built in the browser. There was no Meshy charge. Each calf has a six-joint spine and independently moving flukes, flippers and eyelids. Their [leaps](dolphin-sound.js) follow a ballistic arc. The [palace](sand-moulds.js) has an open tunnel, hinged door and tide pool. Up to 32 [shells, stars and pearls](shell-print.js) stay where you put them until you start over or leave the realm. Run `node rig/check-tide.mjs` to test all 27 tower, flag and treasure combinations, all 27 dolphin routines and the underwater routes.
+[Queenie](sand-keeper.js) has 27 joints, a pair of eyelid shapes, independently moving pincers and legs fitted to the drawbridge. [The three dolphins](dolphin.js) each have a six-joint spine and independently moving flukes, flippers and eyelids. Their [leaps](dolphin-sound.js) follow a ballistic arc. Both sculpts were built locally with no Meshy charge.
+
+The [palace](sand-moulds.js) has a working drawbridge, vaulted windows, three styles of roofs and a saltwater moat. Its [22 treasures](shell-sculpt.js) are rendered from the same geometry for [the tray](tools/treasure-tray.cjs) and [the palace](sand-inlays.js). Run `node rig/check-tide.mjs` for all 27 palace combinations and 27 dolphin routines. Run `node rig/check-sand-inlays.mjs` for placement, spacing and saved games. Run `node rig/check-queenie.mjs` for foot and claw clearance and `node rig/export-queenie.mjs` to export the portable character with four animation clips. With the local server running, `node rig/check-sand-room.cjs` tests the touch controls and reloading. `VALE_PLACES=shore node rig/check-play-signs.cjs` tests the sign, controller and pinch paths.
 
 [Miso and Kelpie](https://github.com/amyleesterling/the-animal-game/actions/runs/49949433052) used 60 Meshy credits, 30 each. [Starfish Pools](pool-pearls.js) uses Miso’s 30-joint skin and a pearl collar bound to her shoulders. [Turtle Cove](turtle-cove.js) gives the three hatchlings independent 22-joint skeletons. Their front flippers change from alternate crawling strokes to paired swimming strokes. The [tidal materials](assets/seashell/SOURCES.md) include real sand, coral, broken shells, palm bark and shore brick scans. Run `node tools/fauna-distance.mjs --shore` with the packages listed in the script to rebuild the distant index sets.
 
@@ -368,6 +374,22 @@ With the server running, `node rig/check-camera.cjs` checks the [camera](camera.
 [Dawn and Dusk](assets/rainbow-duet.mp3) pairs the flute and horn in [an original score](tools/rainbow-duet.py). Run `node rig/check-lookout-flight.mjs` to measure the skinned wings against each other, the rail and the rainbow. `node rig/check-lookout-lens.mjs` checks the featured horse across ten screen proportions. `node rig/check-duet.cjs` verifies the sound cues, pauses, replay, early exit and reuse of the same rigs back at the carriage.
 
 Desktop Chromium and emulated touch checks cover all nine stops, the family meeting, food, spells, lighting, zoom, riding and flight. A separate Chromium run checked the crown, a full trail ride, crossing the arch, terrain heights, pinch zoom and rotating from the court in portrait to the fjord in landscape. The path was sampled from twelve starting angles. Controller and hand events were simulated. Lower detail reduces foliage, pixel ratio and shadow work on small or coarse-pointer devices. One resident group and up to two visitors animate. Measure actual Quest frame timing, memory, controller and hand accuracy, and comfort before raising budgets. On real phones check hot reloads, rotation, audio and tab resume. Inspect hoof sliding at turns, collisions during social encounters, blink alignment, and folded wing transitions. Inspect branch occlusion when orbiting on a trail ride. Check foot placement on steep slopes and step through the palace and garden from both directions.
+
+## Going farther
+
+Choose **Next stop** inside a game to visit the next landmark, or **Map** to choose another. In a headset, open the local map and choose **My trail** to see both the chart and the large stop buttons. A mint trail marks explored ground. Check marks count visits, including walks past a stop. Jumping to a destination leaves the ground between the two places clear. The atlas saves visited patches and stop IDs in this browser, without storing times or names. It starts with the first visit after this update. If the browser blocks storage, the trail lasts until the page closes.
+
+At Starlight Grotto, look around the bridge and pools for star koi, moon owlets and jewel dragonflies. Run `node rig/check-grotto-life.mjs` for motion and clearance, `node rig/check-footsteps.mjs` for saved trails, and `node rig/check-footsteps.cjs` with the game server running for walking, touch, reload and the floating chart. The terrain-fitted cherry and pear roots and the space for understory plants are covered by `node rig/check-rootstock.mjs`.
+
+## Crystal Echoes
+
+At [Singing Stones](https://amysterling.org/vr/unicorn/?place=grotto&spot=echo), choose **Crystal echoes**, then **Play Lullaby**. Listen and watch the jewels before answering. Use the matching buttons or number keys from left to right, or play the crystal columns, pendants or harp strings directly. **Hear again** (H) repeats the phrase. The seven songs grow from three notes to nine. There is no time limit for your answer, and **Free play** makes every string available without a score.
+
+A correct note earns 100 points and the streak adds 20 per note up to 100 more. A perfect song adds 100 points and earns three gems. One miss or replay earns two gems. Finish any song to earn at least one. A replay restarts that song's points. Each concert has one entry on this browser’s **Best scores** board, which keeps the top five without names or accounts. **Next round** resumes a saved concert. To pass the game to someone else before the final song, choose **Best scores → New concert**. You keep the last score and the gems. A perfect concert earns 7,080 points and 21 gems.
+
+Your gem total unlocks new decorations for the [Sand palace](https://amysterling.org/vr/unicorn/?place=shore&spot=sails) in the same browser. The Star opens at 1 gem, Heart at 3, Leaf at 5, Bloom at 8, Kite at 11, Drop at 14 and Sun at 18. Place as many as you like up to the palace limit. You keep every gem you earn.
+
+Run `node rig/check-echo-score.mjs` for the saved scores and `node rig/check-star-play.mjs` for the 3D targets. With the local server running, `node rig/check-crystal-echoes.cjs` exercises touch, keyboard, resizing, pausing and reloading. `VALE_PLACES=grotto node rig/check-play-signs.cjs` plays the concert through the simulated headset sign. Run `node rig/export-harp.mjs` for a GLB of the harp with four material finishes, seven shape keys and an arpeggio. The in-game reflection shader runs in the browser.
 
 ## Superseded meadow models
 

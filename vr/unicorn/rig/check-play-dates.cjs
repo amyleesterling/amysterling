@@ -76,6 +76,14 @@ const visits=require('./play-route.cjs');
     await click('#sight-bow');assert(await p.locator('#local-game').isVisible());
     await p.keyboard.press('Escape');assert(await p.locator('#local-play').isVisible());
     assert.equal((await p.evaluate(()=>window.date())).spot,spot);
+    if(place==='shore'&&spot==='sails'){
+      await click('#local-play');await click('#game-map');
+      await click('#garden-links [data-landmark=sails]');await snap(null);
+      if(!await p.locator('#local-game').isVisible())await click('#local-play');
+      await p.locator('#game-next').tap();await snap(null);
+      assert.equal((await p.evaluate(()=>window.date())).spot,'oasis');
+      assert.equal(new URL(p.url()).searchParams.get('spot'),'oasis');
+    }
     console.log(place,spot,title,'passed');
    }
    await click('#go-back');assert(await p.locator('#sight').isHidden());

@@ -1,12 +1,12 @@
 import * as T from 'three';
 import {V,half,tau,bay,arch,shaft,lamp,rail,rosette,pearl,gold,champagne,alabaster,rose,brass,sea,ink,teal,haze,swirl} from './waterfall-stone.js?v=falls48';
 import {hall,terrace,summit,bridgeLevel,archEnd,front} from './waterfall-plan.js?v=falls48';
-import {dice,driftingPetals} from './gardens.js?v=petals36';
-import {bouquets} from './estate-plants.js?v=vista25';
+import {dice,driftingPetals} from './gardens.js?v=rooted57';
+import {bouquets} from './estate-plants.js?v=rooted57';
 import {halo} from '../cretaceous/field.js';
 import {bloom} from './ornaments.js?v=opal5';
-import {cliffs} from './waterfall-cliffs.js?v=falls48';
-import {cascades} from './waterfall-river.js?v=falls48';
+import {cliffs} from './waterfall-cliffs.js?v=rooted57';
+import {cascades} from './waterfall-river.js?v=rooted57';
 import {trees} from './waterfall-plan.js?v=falls48';
 
 function sunnyBank(root,b,grass,low){

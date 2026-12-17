@@ -3,7 +3,7 @@
 import {V,C,sin,cos,PI,TAU,isles,radius,footpath,pasture,islandAt,sequence,trees,hypot} from './ribbon-layout.js?v=silk8';
 import {garlands,flowerVisibility} from './rosettes.js?v=tart41';
 import {fern,briar,rushes,bells} from './wildreal-botany.js';
-import {scrub} from './botanic-groundcover.js';
+import {scrub} from './botanic-groundcover.js?v=rooted57';
 
 const cheeks=[0xffcfdc,0xffdede,0xffd792,0xdbc7ff,0xfffbdd];
 export function borders(parent,garden,art,state){

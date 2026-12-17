@@ -1,7 +1,7 @@
 // Two small encounters off the main games. The bronze guardian cubs wake
 // for tea, and the little cranes try to keep up with their parents.
 import * as T from 'three';
-import {V,C,PI,TAU,sin,cos,s,max,height} from './court-plan.js?v=petals36';
+import {V,C,PI,TAU,sin,cos,s,max,height} from './court-plan.js?v=rooted57';
 import {rig,picked,velvet} from './little-friends.js?v=honey43';
 import {shadow} from '../cretaceous/field.js';
 

@@ -4,7 +4,7 @@ import {V,half,tau,bay,arch,shaft,lamp,rail,rosette,pearl,gold,champagne,alabast
         rose,brass,sea,ink,teal,haze,swirl} from './waterfall-stone.js?v=falls48';
 import {hall,columns} from './waterfall-plan.js?v=falls48';
 import {pendant,bloom} from './ornaments.js?v=opal5';
-import {dice} from './gardens.js?v=petals36';
+import {dice} from './gardens.js?v=rooted57';
 import {halo} from '../cretaceous/field.js';
 
 const {sin,cos,pow,abs,PI,atan2,sqrt,hypot}=Math;

@@ -59,20 +59,31 @@ for(const low of [false,true]){
  assert(palace.blocked(67.5,-3.6,.36));
  assert(!palace.blocked(eye.x,eye.z,.36));
  const faces=verify(r);
- const prints=['Scallop prints','Starfish prints','Pearl prints'];
+ const prints=['Scallop','Starfish','Pearls'].map(s=>s+' · palace decoration');
  for(let i=0;i<27;i++){
    const roof=i%3,flag=Math.floor(i/3)%3,gem=Math.floor(i/9);
    choose(roof);choose(flag);choose(gem);
    assert.equal(mesh(prints[gem]).count,6);
-   const p=r.localToWorld(V(1.018,.708,.155));
-   pick(p);pick(p,r.localToWorld(V(0,1.5,-4.3)));
-   assert.equal(mesh(prints[gem]).count,8);
+   const p=r.localToWorld(V(1.013,.705,.472));
+   pick(p);
+   assert(q.readout.editing);
+   choose(2);assert.match(q.readout.line,/15°/);
+   choose(3);assert.equal(mesh(prints[gem]).count,5);
+   choose(1);assert.equal(mesh(prints[gem]).count,6);
+   const reverse=r.localToWorld(V(1.013,.705,-.38));
+   pick(reverse,r.localToWorld(V(0,1.5,-4.3)));
+   assert.equal(mesh(prints[gem]).count,7);
+   pick(reverse,r.localToWorld(V(0,1.5,-4.3)));
+   assert(q.readout.editing);
+   choose(4);
    if(!i){
-     for(let k=0;k<3;k++){
-       choose(1);
-       for(let j=0;j<15;j++)pick(p);
-     }
-     assert.equal(prints.reduce((a,n)=>a+mesh(n).count,0),32);
+     answered(q.tray('next'));
+     assert.equal(q.readout.tray.stamp,5);
+     pick(r.localToWorld(V(1.013,1.681,.162)));wait(.71);
+     assert.equal(mesh('Turtle · palace decoration').count,1);
+     choose(1);
+     assert.equal(mesh('Turtle · palace decoration').count,0);
+     answered(q.tray('prev'));
    }
    assert.equal(q.choices[0],'Open gate');
    pick(r.localToWorld(V(0,.859,.579)));wait(.6);
@@ -82,7 +93,11 @@ for(const low of [false,true]){
    const crab=mesh('Queen of Silk Sail Bay');
    assert(crab.visible&&crab.position.z>.954);
    pick(crab.localToWorld(V(0,.324,0)));choose(1);choose(2);
-   for(const n of prints)assert.equal(mesh(n).count,0);
+   assert.equal(mesh(prints[gem]).count,7);
+   choose(2);choose(0);
+   assert.equal(mesh(prints[gem]).count,7);
+   choose(2);choose(1);
+   for(const n of prints)assert(!mesh(n)?.count);
    assert(!crab.visible);
  }
  console.log(low?'Mobile':'Full',faces,'faces across all 27 sand designs. Both sides of the castle, hinged gate and crab passed.');

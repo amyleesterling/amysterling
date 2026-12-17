@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {sequence,cavernY,clusters} from './starcave-layout.js?v=pearl7';
+import {sequence,cavernY,clusters} from './starcave-layout.js?v=harp59';
 
 const {sin,cos,PI}=Math,TAU=PI*2;
 // Extend the cave art over the zenith. Both eyes see distant stars

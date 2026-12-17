@@ -5,7 +5,7 @@ import * as T from 'three';
 import {V,C,group,TAU} from '../cretaceous/field.js';
 import {Bed} from './hollow-botany.js?v=forest45';
 import {picked,charm} from './little-friends.js?v=forest45';
-import {cavernY} from './starcave-layout.js?v=pearl7';
+import {cavernY} from './starcave-layout.js?v=harp59';
 import {silkMoth} from './starcave-moths.js?v=forest45';
 
 const {PI,sin,cos,atan2,max}=Math,{smoothstep:s}=T.MathUtils;

@@ -7,7 +7,7 @@ export function sequence(seed){
 }
 export const starSites=[
   {id:'shore',title:'Twilight Landing',entry:[0,1],aim:[0,-7]},
-  {id:'echo',title:'Singing Stones',entry:[-31,-23],aim:[-34,-34]},
+  {id:'echo',title:'Singing Stones',entry:[-33,-22],aim:[-34,-34]},
   {id:'falls',title:'Moonveil Falls',entry:[-32,19],aim:[-32,36]},
   {id:'bridge',title:'Starfall Bridge',entry:[0,17],aim:[0,37]},
   {id:'orrery',title:'Orrery Point',entry:[33,14],aim:[42,21]},

@@ -8,6 +8,7 @@ const visits=require('./play-route.cjs');
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
  try{
+   const {rounds}=await import('../echo-score.js');
    const p=await b.newPage({hasTouch:true,viewport:{width:820,height:530}});
    p.setDefaultTimeout(125000);
    const errors=[];
@@ -36,15 +37,15 @@ const visits=require('./play-route.cjs');
          window.simulate(dt);
          scene.updateMatrixWorld(true);
        };
-       const input=(x,y,side,pinch)=>{
+       const input=(x,y,side,pinch,point)=>{
          const {c,h}=controllers[side];
          c.visible=h.visible=true;
          c.position.set(side?.241:-.241,-.17,-.154);
-         const aim=board.localToWorld(V((x-.5)*.99,(.5-y)*.49,0));
+         const aim=point||board.localToWorld(V((x-.5)*.99,(.5-y)*.49,0));
          c.quaternion.setFromUnitVectors(V(0,0,-1),observer.worldToLocal(aim).sub(c.position).normalize());
          c.updateMatrix();c.updateWorldMatrix(true,false);aimControl(c);
          const hit=ray.intersectObject(board,false)[0];
-         if(!hit||Math.abs(hit.uv.x-x)+Math.abs(1-hit.uv.y-y)>.0001)throw Error('Ray missed');
+         if(point?hit:!hit||Math.abs(hit.uv.x-x)+Math.abs(1-hit.uv.y-y)>.0001)throw Error('Ray missed');
          if(pinch){
            h.joints['index-finger-tip']=new T.Object3D();h.joints['thumb-tip']=new T.Object3D();
            h.dispatchEvent({type:'pinchstart'});pinches();
@@ -57,7 +58,7 @@ const visits=require('./play-route.cjs');
          step(.01);
        };
        window.playSign=(args)=>{
-         const [stop,title,actions,pass]=args;
+         const [stop,title,actions,pass,concert]=args;
          if(attraction.id!==stop)jumpToLandmark(region.sites.find(s=>s.id===stop));
          step(.12);
          if(games.active||games.title!==title)throw Error(stop+' has '+games.title);
@@ -67,6 +68,23 @@ const visits=require('./play-route.cjs');
          const notes=[line()];
          step(.097);
          for(const [j,[id,dt]] of actions.entries()){
+           if(place==='shore'&&stop==='sails'&&j===3){
+             const game=region.activities.sails;
+             const area=scene.getObjectByName('sails play area');
+             input(6.5/7,.391,1,true);
+             if(game.readout.tray.stamp!==5)throw Error('Next tray missed');
+             input(2.5/7,.391,0,false);
+             if(game.readout.tray.stamp!==6)throw Error('Clownfish missed');
+             input(0,0,0,true,area.localToWorld(V(1.015,1.719,.299)));
+             const slot=JSON.parse(localStorage.getItem('vale.sand-palace.1')).pieces[6];
+             if(slot?.id!==6)throw Error('Placement missed '+line());
+             input(0,0,1,false,area.localToWorld(V(...slot.p)));
+             if(!game.readout.editing)throw Error('Editing missed '+line());
+             input(5/6,.505,0,false);
+             if(!game.readout.line.includes('15°'))throw Error('Spin missed');
+             input(.75,.691,0,true);
+             if(game.readout.editing)throw Error('Done missed');
+           }
            const list=region.activities[stop].choices;
            const origin=(id+.5)/list.length;
            const press=()=>input(origin,.609,(j+pass)%2,(j+pass)%4>1);
@@ -76,6 +94,26 @@ const visits=require('./play-route.cjs');
          }
          const last=line();
          if(!games.active)throw Error(title+' closed early');
+         if(place==='grotto'&&stop==='echo'){
+           for(const [i,[name,keys,tune]] of concert.entries()){
+             if(i===0)continue;
+             input(.161,.609,0,true);
+             step(8.9);
+             if(!line().startsWith('Your turn'))throw Error(name+' missed its cue');
+             const cols=keys.length<=4?keys.length:Math.ceil(keys.length/2);
+             for(const [k,pitch] of tune.entries()){
+               const slot=keys.indexOf(pitch),second=slot>=cols;
+               const colCount=second?keys.length-cols:cols;
+               const x=((slot%cols)+.5)/colCount,y=keys.length<=4?.609:second?.687:.503;
+               input(x,y,k%2,(i+k)%4<2);
+               step(.244);
+             }
+             if(!line().includes('perfect echo'))throw Error(name+' '+line());
+           }
+           input(.5,.609,1,true);
+           const best=region.activities.echo.readout.rows;
+           if(best[0][0]!=='1.   7080 pts'||best[0][2]!=='21 gems')throw Error(JSON.stringify(best));
+         }
          // Play a second round using the joint stream through gestures().
          // A held menu and one lost hand must never teach a new pose.
          if(place==='lagoon'&&stop==='mantas'){
@@ -111,7 +149,10 @@ const visits=require('./play-route.cjs');
            for(const q of controllers)q.h.visible=false;
            easel.reset();step(.2);
          }
-         input(.23,.858,1-pass%2,true);
+         if(place==='shore'&&stop==='sails'){
+           input(.84,.858,1-pass%2,true);
+           if(attraction?.id!=='oasis')throw Error('Next stop should lead to the rainbow');
+         }else input(.23,.858,1-pass%2,true);
          if(games.active)throw Error(title+' did not close');
          return {last,notes};
        };
@@ -127,9 +168,11 @@ const visits=require('./play-route.cjs');
      await p.waitForFunction(()=>window.readyGame?.()||document.getElementById('reload')?.offsetWidth>0);
      assert.deepEqual(errors,[]);
      for(const [spot,title,actions,end] of cases){
-       const result=await p.evaluate(input=>window.playSign(input),[spot,title,actions,tests%4]);
+       const result=await p.evaluate(input=>window.playSign(input),[spot,title,actions,tests%4,rounds]);
        if(end)assert(result.last.includes(end),place+' '+spot+': '+JSON.stringify(result));
        tests++;presses+=2+actions.length;
+       if(spot==='sails')presses+=6;
+       if(spot==='echo')presses+=1+rounds.slice(1).reduce((n,row)=>n+1+row[2].length,0);
        console.log(place,spot,title,'passed');
      }
    }

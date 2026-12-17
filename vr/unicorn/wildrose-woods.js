@@ -1,8 +1,8 @@
 import {bells} from './wildreal-botany.js?v=falls48';
-import {pinkBed,garlands} from './wildreal-plants.js?v=falls48';
+import {pinkBed,garlands} from './wildreal-plants.js?v=rooted57';
 import {woodland} from './living-forest.js?v=forest45';
 import * as T from 'three';
-import {blossomTrees} from './sakura.js?v=petals36';
+import {blossomTrees} from './sakura.js?v=rooted57';
 import {plots} from './hollow-botany.js?v=forest45';
 import {V,C,sin,cos,PI,TAU,abs,s,seed,ground,cherries,firs} from './wildrose-plan.js?v=falls11';
 
@@ -41,7 +41,7 @@ export function foxglove(low){return bells(low?0:1)}
 export function woods(parent,art,state){
   const {bark,fir,low}=art,rand=seed(11267),batch=plots(parent);
   const orchard=cherries.map(([x,z,h])=>[x,ground(x,z)-.057,z,h,rand(0,TAU)]);
-  const canopy=bark?blossomTrees(parent,bark,orchard,low):()=>{};
+  const canopy=bark?blossomTrees(parent,bark,orchard,low,false,art.yAt,art.press):()=>{};
   const pines=firs.map(([x,z,h])=>[x,ground(x,z)-.178,z,h,rand(0,TAU),0xf6ffef]);
   woodland(batch,fir,pines,state.clock,low);
   garlands(parent,art,state,batch);

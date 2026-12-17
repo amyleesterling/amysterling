@@ -2,14 +2,14 @@
 // upright spears at the water, and individual cupped peonies on the paths.
 // All flowering plants stay below knee level on the route.
 import {Bed,plots} from './hollow-botany.js?v=forest45';
-import {flowerBeds,sprig} from './botanic-shoots.js?v=pomelo49';
-import {seedGrass,scrub} from './botanic-groundcover.js?v=pomelo49';
+import {flowerBeds,sprig} from './botanic-shoots.js?v=rooted57';
+import {seedGrass,scrub} from './botanic-groundcover.js?v=rooted57';
 import {blade,flower,fern,bunch} from './wildreal-botany.js';
-import {trail,orchards} from './ranges.js?v=forest45';
-import {bridges,reach} from './court-plan.js?v=forest45';
-import {naturalStone} from './court-stone.js?v=pomelo49';
-import {peony,iris} from './court-blooms.js?v=pomelo49';
-import {V,C,PI,TAU,sin,cos,s,hypot,max,abs,seed,height,pathGap,shore,orchard,level,karst} from './court-plan.js?v=petals36';
+import {trail,orchards} from './ranges.js?v=rooted57';
+import {bridges,reach} from './court-plan.js?v=rooted57';
+import {naturalStone} from './court-stone.js?v=rooted57';
+import {peony,iris} from './court-blooms.js?v=rooted57';
+import {V,C,PI,TAU,sin,cos,s,hypot,max,abs,seed,height,pathGap,shore,orchard,level,karst} from './court-plan.js?v=rooted57';
 
 export const banks=[
   [-76,-34,6],[-72,-47,8],[-80,-10,7],[-86,-13,9],[-83,-58,7],

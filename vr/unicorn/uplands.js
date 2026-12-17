@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {V,group,add,texture,TAU,Garden} from '../cretaceous/field.js';
 import {s,rng} from './upland-plan.js?v=swan13';
-import {bouquets,population} from './estate-plants.js?v=vista25';
-import {blossomTrees} from './sakura.js?v=petals36';
+import {bouquets,population} from './estate-plants.js?v=rooted57';
+import {blossomTrees} from './sakura.js?v=rooted57';
 
 const {sin,cos,abs,PI,hypot,max,min,floor}=Math;
 const extent=224;
@@ -169,7 +169,7 @@ function sedges(root,poses,low){
 export function uplands(parent,plan,{grass,bark,low,formal=false,orchard}){
  const root=group(parent);root.name='Hills and orchards';
  const ground=pasture(root,plan,grass,low,formal),grassTips=undergrowth(root,plan,low);
- const blossoms=blossomTrees(root,bark,plan.stands.filter(p=>!p[5]),low);
+ const blossoms=blossomTrees(root,bark,plan.stands.filter(p=>!p[5]),low,false,plan.ground);
  const trees=orchard(root,plan.stands.filter(p=>p[5]),low,bark);
  const {tufts,buds}=blooms(plan,low,formal),bushes=sedges(root,tufts,low),flowers=bouquets(root,buds,low);
  return (t,eye,camera)=>{

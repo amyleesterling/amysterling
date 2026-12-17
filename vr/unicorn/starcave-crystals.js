@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {sequence,clusters,starChimes,waterY,bank} from './starcave-layout.js?v=pearl7';
+import {sequence,clusters,starChimes,waterY,bank} from './starcave-layout.js?v=harp59';
 
 const {sin,cos,PI,min}=Math;
 const V=(...x)=>new T.Vector3(...x);

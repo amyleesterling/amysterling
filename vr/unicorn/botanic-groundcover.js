@@ -1,5 +1,5 @@
 import {Bed} from './hollow-botany.js?v=forest45';
-import {sprig} from './botanic-shoots.js?v=pomelo49';
+import {sprig} from './botanic-shoots.js?v=rooted57';
 import * as T from 'three';
 const {sin,cos}=Math,V=(...v)=>new T.Vector3(...v);
 

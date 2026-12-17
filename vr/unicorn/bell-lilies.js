@@ -4,7 +4,7 @@
 import * as T from 'three';
 import {V,TAU,group} from '../cretaceous/field.js';
 import {Inlay,gold,champagne,teal} from './ornaments.js?v=opal5';
-import {noteStep} from './chimes.js?v=tide55';
+import {noteStep} from './chimes.js?v=queen60';
 import {bays} from './wish-glass.js?v=lilybells32';
 
 const {sin,cos,PI,abs}=Math;

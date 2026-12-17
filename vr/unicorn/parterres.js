@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {V,Garden,C,texture,TAU} from '../cretaceous/field.js';
 import {gardenHeight,gardenRandom} from './estate-plan.js?v=vista25';
-import {leafTile} from './estate-plants.js?v=vista25';
+import {leafTile} from './estate-plants.js?v=rooted57';
 const {sin,cos,floor,PI,max}=Math;
 const plots=[
   // Centre, outer radius, number of scallops, rotation, flower colour.

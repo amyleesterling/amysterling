@@ -1,7 +1,7 @@
 import {coralStone} from './coast-stone.js?v=ripple52';
 import * as T from 'three';
 import {V,C,TAU,Garden,group,shadow,batch} from '../cretaceous/field.js';
-import {population} from './estate-plants.js?v=vista25';
+import {population} from './estate-plants.js?v=rooted57';
 import {coastalRandom,coastFloor,pools,sand,surf} from './coast-plan.js?v=tide55';
 import {Inlay,champagne,pearl} from './ornaments.js?v=opal5';
 

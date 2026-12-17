@@ -1,17 +1,17 @@
 import * as T from 'three';
 import {castleName} from './castle-route.js?v=falls48';
 import {V,sites,floor,clear,routes,trees,obstructed} from './waterfall-plan.js?v=falls48';
-import {cherryBark,blossomTrees} from './sakura.js?v=petals36';
+import {cherryBark,blossomTrees} from './sakura.js?v=rooted57';
 import {stonework,masonry} from './waterfall-stone.js?v=falls48';
 import {exterior} from './waterfall-exterior.js?v=falls48';
-import {hallOfWishes} from './waterfall-hall.js?v=falls48';
+import {hallOfWishes} from './waterfall-hall.js?v=rooted57';
 import {trim} from './waterfall-gallery.js?v=falls48';
-import {wishes} from './waterfall-wishes.js?v=tide55';
-import {playLines} from './play-lines.js?v=tide55';
-import {waterMusic} from './waterfall-song.js?v=tide55';
-import {bellTower} from './waterfall-bells.js?v=tide55';
-import {library} from './waterfall-library.js?v=tide55';
-import {gardens} from './waterfall-gardens.js?v=falls48';
+import {wishes} from './waterfall-wishes.js?v=queen60';
+import {playLines} from './play-lines.js?v=queen60';
+import {waterMusic} from './waterfall-song.js?v=queen60';
+import {bellTower} from './waterfall-bells.js?v=queen60';
+import {library} from './waterfall-library.js?v=queen60';
+import {gardens} from './waterfall-gardens.js?v=rooted57';
 
 export async function prepareWaterfall(textures){
   const [maps,bark]=await Promise.all([stonework(textures),cherryBark(textures)]);
@@ -25,7 +25,7 @@ export async function prepareWaterfall(textures){
     const shelf=library(root,atelier,sound);
     const gifts=wishes(root,atelier,glass);
     const garden=gardens(root,atelier,grass);
-    const cherry=blossomTrees(root,bark,trees.map(([x,z,r],j)=>[x,floor(x,z),z,r/.46,1.26*j]),low,true);
+    const cherry=blossomTrees(root,bark,trees.map(([x,z,r],j)=>[x,floor(x,z),z,r/.46,1.26*j]),low,true,floor);
     sky.mapping=T.EquirectangularReflectionMapping;
     const environment=sky;
     function tick(t,eye,view,night){

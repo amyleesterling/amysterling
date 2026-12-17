@@ -1,7 +1,7 @@
 import {gardenHeight} from './botanic-ground.js?v=pomelo49';
 import {basalt,moonstone} from './starcave-stone.js?v=orbit53';
 import * as T from 'three';
-import {sequence,cavernY,bank,trail,waterY,pools,rocks,vaults} from './starcave-layout.js?v=pearl7';
+import {sequence,cavernY,bank,trail,waterY,pools,rocks,vaults} from './starcave-layout.js?v=harp59';
 
 const {sin,cos,PI,max,min}=Math;
 const V=(...a)=>new T.Vector3(...a),C=x=>new T.Color(x),TAU=PI*2;

@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {V,batch} from '../cretaceous/field.js';
 import {coastalRandom,sand,coastFloor,coastClear,coastSites,palms,paths} from './coast-plan.js?v=tide55';
-import {plantCoast} from './coast-palm.js?v=tide55';
-import {shallows} from './coast-shallows.js?v=tide55';
+import {plantCoast} from './coast-palm.js?v=rooted57';
+import {shallows} from './coast-shallows.js?v=rooted57';
 import {towers} from './coast-towers.js?v=tide55';
 import {sailBay,falls} from './coast-sails.js?v=tide55';
 import {shower} from './shower.js?v=pearl7';
@@ -11,8 +11,8 @@ import {seashore} from './coast-water.js?v=tide55';
 import {weather} from './coast-stone.js?v=ripple52';
 import {polishes} from './coast-jewels.js?v=tide55';
 import {turtleCove} from './turtle-cove.js?v=tide55';
-import {dolphinSound} from './dolphin-sound.js?v=tide55';
-import {sandPalace} from './sand-palace.js?v=tide55';
+import {dolphinSound} from './dolphin-sound.js?v=queen60';
+import {sandPalace} from './sand-palace.js?v=queen60';
 import {pearls} from './pool-pearls.js?v=tide55';
 
 function headlands(parent,cliff){

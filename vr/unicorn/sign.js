@@ -1,10 +1,11 @@
+import {cuts,outline} from './goldsmith.js?v=harp59';
 import {pearlBow} from './lagoon-gift.js?v=nacre42';
 import {stones} from './rainbow-loom.js?v=prism37';
 import {texture} from '../cretaceous/field.js';
 
 const charms={};
 export function loadCharms(){
- return Promise.all(['maribel','bow','rainbow','heart'].map(async name=>{
+ return Promise.all(['maribel','bow','rainbow','heart','sand-treasures'].map(async name=>{
    const img=new Image();img.src='assets/charms/'+name+'.webp';
    try{await img.decode();charms[name]=img}catch{/* The painted flower is always available. */}
  }));
@@ -36,6 +37,26 @@ function jewel(c,x,y,i,active){
    c.fillStyle=j%2?'#fff6':'#7d144a33';c.fill();
  }
  glint(c,-10,-11,13,'#fff');c.restore();
+}
+function crystal(c,x,y,index,r){
+ const color='#'+cuts[index][1].toString(16).padStart(6,'0');
+ c.save();c.translate(x,y);c.beginPath();
+ for(let j=0;j<60;j++){
+   const p=outline(index,j/60);
+   c.lineTo(p.x*r,-p.y*r);
+ }
+ c.closePath();c.lineJoin='round';
+ c.lineWidth=5;c.strokeStyle='#9c5d42';c.stroke();
+ c.lineWidth=3;c.strokeStyle='#fff1ae';c.stroke();
+ c.fillStyle=silk(c,-r,2*r,'#fff',color,color,'#992a93');c.fill();
+ c.clip();
+ for(let j=0;j<12;j++){
+   c.rotate(Math.PI/6);
+   c.beginPath();c.moveTo(0,0);c.lineTo(0,-r*1.2);c.lineTo(.6*r,-1.1*r);
+   c.fillStyle=j%2?'#fff6':'#5a23713d';c.fill();
+ }
+ glint(c,-.33*r,-.4*r,.53*r,'white');
+ c.restore();
 }
 function glint(c,x,y,r,ink){
  c.save();c.translate(x,y);c.fillStyle=ink;c.beginPath();c.moveTo(0,-r);
@@ -102,7 +123,7 @@ export function sign(board,rows){
    for(const [weight,...cells] of rows){
      const cw=w/cells.length,ch=weight*h,y=top*h;
      for(const [i,[text,press,mode='',size=38]] of cells.entries()){
-       const x=i*cw,gem=mode.startsWith('gem'),gold=mode==='gold'||mode==='gem+',heading=mode==='heading';
+       const x=i*cw,stone=mode.startsWith('stone'),gem=mode.startsWith('gem'),gold=mode==='gold'||mode==='gem+'||(stone||mode.startsWith('tray'))&&mode.endsWith('+'),heading=mode==='heading';
        const cy=y+ch/2+(top===0?16:top+weight>.999?-15:top===.16?6:0);
        const single=heading&&cells.length===1&&weight<=.25;
        if(press){
@@ -114,6 +135,20 @@ export function sign(board,rows){
          panel(c,l,start+5,span,depth,depth/2,gold?'#c87554':'#4f2b69');
          panel(c,l,start,span,depth,depth/2,wash,gold?'#da9049':'#522b74',3);
          panel(c,l+4,start+4,span-8,depth-8,depth/2,'transparent',gold?'#fff8d5':'#f7caff88',3);
+         if(mode.startsWith('tray')&&charms['sand-treasures']){
+           const [id,cost]=mode.slice(4).replace('+','').split('-').map(Number);
+           const side=Math.min(depth-9,span-9);
+           c.save();c.globalAlpha=cost?.56:1;
+           c.drawImage(charms['sand-treasures'],(id%6)*224,Math.floor(id/6)*224,224,224,
+             x+(cw-side)/2,cy-side/2,side,side);c.restore();
+           if(cost){
+             panel(c,l+span-52,cy+5,49,32,15,'#44255e','#ffc86e',2);
+             c.font='700 21px Garden, sans-serif';c.fillStyle='#fff2c1';
+             c.fillText('♦'+cost,l+span-28,cy+22,41);
+           }
+           continue;
+         }
+         if(stone)crystal(c,l+36,cy,Number(mode[5]),Math.min(23,.34*depth));
          if(gem)jewel(c,l+40,cy,i,gold);
          if(mode==='game')charm(c,'heart',l+34,cy,55);
          if(gold&&cells.length===1){
@@ -141,6 +176,11 @@ export function sign(board,rows){
          c.fillStyle='#813670';
        }
        for(const [j,line] of lines.entries()){
+         if(stone){
+           const left=i?6:36,right=i===cells.length-1?36:6;
+           c.fillText(line,x+cw/2+29+(left-right)*.5,cy,cw-left-right-83);
+           continue;
+         }
          c.fillText(line,x+cw/2+(gem?i===0?43:i===cells.length-1?14:29:0),cy+(j-(lines.length-1)/2)*size*1.12,cw-(gem?i===0||i===cells.length-1?116:93:gold&&cells.length===1?342:single&&lines.length===1?326:caption&&lines.length>1?287:cells.length===1?98:68));
        }
      }

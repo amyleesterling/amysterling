@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {foxes} from './frost-foxes.js?v=forest45';
-import {rideViews,V,C,s,height,floor,clear,trees,birches,routes,sites,fjordRide} from './frost-plan.js?v=forest45';
-import {lanterns} from './frost-lanterns.js?v=cove50';
-import {lights} from './frost-lights.js?v=cove50';
-import {forest} from './frost-powder.js?v=cove50';
-import {keep} from './frost-keep.js?v=ripple52';
-import {skating} from './frost-skating.js?v=ripple52';
-import {seals} from './frost-seals.js?v=cove50';
-import {palace} from './frost-palace.js?v=cove50';
+import {foxes} from './frost-foxes.js?v=rooted57';
+import {rideViews,V,C,s,height,floor,clear,trees,birches,routes,sites,fjordRide} from './frost-plan.js?v=rooted57';
+import {lanterns} from './frost-lanterns.js?v=rooted57';
+import {lights} from './frost-lights.js?v=rooted57';
+import {forest} from './frost-powder.js?v=rooted57';
+import {keep} from './frost-keep.js?v=rooted57';
+import {skating} from './frost-skating.js?v=rooted57';
+import {seals} from './frost-seals.js?v=rooted57';
+import {palace} from './frost-palace.js?v=rooted57';
 
 // Keep direct construction for geometry tests. The live realm loads
 // only the maps it also uses for its rock, water and heather surfaces.

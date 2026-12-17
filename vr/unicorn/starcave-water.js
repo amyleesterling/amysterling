@@ -2,7 +2,7 @@
 // sheets and rejoins the lake in a broad plume of atomised water.
 import * as T from 'three';
 import {Bed} from './hollow-botany.js?v=forest45';
-import {sequence,waterY} from './starcave-layout.js?v=pearl7';
+import {sequence,waterY} from './starcave-layout.js?v=harp59';
 const V=(...v)=>new T.Vector3(...v),white=new T.Color(0xffffff);
 const {sin,cos,PI}=Math;
 

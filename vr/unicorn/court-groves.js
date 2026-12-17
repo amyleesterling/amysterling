@@ -1,12 +1,13 @@
 // Split culms at the nodes, pendant shoots on the river willows, and
 // a few companion maples to break the repeated profiles of the sakura.
+import {rootZones} from './rootstock.js?v=rooted57';
 import * as T from 'three';
 import {Bed,plots} from './hollow-botany.js?v=forest45';
-import {blossomTrees} from './sakura.js?v=petals36';
+import {blossomTrees} from './sakura.js?v=rooted57';
 import {branch} from './wildreal-surfaces.js';
-import {sprig,lace} from './botanic-shoots.js?v=pomelo49';
-import {banks} from './court-flowers.js?v=pomelo49';
-import {V,C,TAU,PI,sin,cos,seed,s,shore,height,orchard,bamboo} from './court-plan.js?v=forest45';
+import {sprig,lace} from './botanic-shoots.js?v=rooted57';
+import {banks} from './court-flowers.js?v=rooted57';
+import {V,C,TAU,PI,sin,cos,seed,s,shore,height,orchard,bamboo} from './court-plan.js?v=rooted57';
 
 function bambooBed(level){
   const b=new Bed(),sprays=new Bed(),r=seed(713);
@@ -128,7 +129,8 @@ export function grove(root,art,state){
     }else cherry.push([x,value-.169,z,h,yaw,null,Math.floor(r(0,3))]);
     art.press(x,z,h*.26,.731);
   }
-  const blossom=blossomTrees(root,art.props.sakura,cherry,low);
+  art.inWood=rootZones(cherry);
+  const blossom=blossomTrees(root,art.props.sakura,cherry,low,false,art.yAt,art.press);
   const stems=bamboo.map(([x,z,h])=>{
     art.press(x,z,.187*h,.741);
     return [x,art.yAt(x,z)-.074,z,h,r(0,TAU),shades[Math.floor(r(0,4))]];

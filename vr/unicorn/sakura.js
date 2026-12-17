@@ -1,3 +1,4 @@
+import {trunkSkin,plantTrunk,treeDetail} from './rootstock.js?v=rooted57';
 import * as T from 'three';
 import {petalSilk,sprigs} from './cherry-sprigs.js?v=petals36';
 import {V,TAU,texture} from '../cretaceous/field.js';
@@ -102,11 +103,8 @@ function shape(variant){
   };
   const stem=limb([V(.002,-.037,0),V(-.021,.085,.019),V(-.019,.201,.031),
     V(.029,.321,.008),V(.076,.437,-.021),top],.068,.018,0);
-  for(let j=0;j<8;j++){
-    const a=j*2.4;
-    limb([stem.getPoint(.276),V(.062*sin(a),.047,.069*cos(a)),
-      V(.138*sin(a),.009,.152*cos(a)),V(.24*sin(a),-.018,.24*cos(a))],.031,.006,1);
-  }
+  // Keep the seed sequence of the original flower sprays.
+  for(let j=0;j<8;j++)r();
   for(let j=0;j<11;j++){
     const theta=2.4*j+.47*r()+1.6*variant,u=j/10;
     const base=stem.getPoint(.472+u*.481);
@@ -138,7 +136,7 @@ function shape(variant){
 function wood(arms,level){
   const g=surface(),white=new T.Color();
   for(const {line,w,end,order,phase} of arms){
-    if(order>3-level)continue;
+    if(order>3-level||!order&&level<2)continue;
     const n=[[33,16,6,2],[18,9,3],[8,4],[4]][level][order];
     const sides=[[25,11,6,3],[18,8,4],[7,4],[4]][level][order];
     const f=line.computeFrenetFrames(n,false),offset=g.p.length/3;
@@ -150,6 +148,7 @@ function wood(arms,level){
         const r=base*(1+.13*sin(5*a+2*u+phase)+.057*cos(7*a-u*4)+(!order?.66*(1-u)**7:0));
         const norm=f.normals[j].clone().multiplyScalar(cos(a)).addScaledVector(f.binormals[j],sin(a));
         const point=p.clone().addScaledVector(norm,r);
+        if(!order&&!j)point.y-=.092;
         g.p.push(...point.toArray());g.n.push(...norm.toArray());
         g.uv.push(k/sides*(order?max(.087,w*16):1),phase+3.42*u*length);
         white.setRGB(1.02,.937,1.01).multiplyScalar(.82+.116*sin(a*4+phase+u*2.02)+.13*sin(u*7.3));
@@ -218,7 +217,7 @@ function resources(bark){
       float slit=length(local*vec2(2.7,7.64));
       float lens=1.-smoothstep(.22,1.06,fwidth(uvB.y));
       float lenticel=lens*(1.-smoothstep(.56,1.02,slit))*smoothstep(.63,.83,pore);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.439,.366),lenticel*.46);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.439,.366),lenticel*.31*smoothstep(.41,.78,vColor.g));
     `);
   };
   const wind={value:0};
@@ -247,11 +246,12 @@ function resources(bark){
     if(!level)set.push([sprigs(tips,surface(),variant),open]);
     return set;
   }));
-  const store={templates,wind};cache.set(bark,store);return store;
+  const forms=variants.map(({arms:[{line,phase}]})=>[false,true].map(small=>trunkSkin(u=>line.getPointAt(u),phase,small)));
+  const store={templates,wind,forms,woodMat};cache.set(bark,store);return store;
 }
 const tints=[0xffdee4,0xfffafa,0xffecff];
-export function blossomTrees(parent,bark,poses,low=false,skyline=false){
-  const {templates,wind}=resources(bark);
+export function blossomTrees(parent,bark,poses,low=false,skyline=false,soil,press){
+  const {templates,wind,forms,woodMat}=resources(bark);
   const variants=templates.map((levels,j)=>levels.slice(0,skyline?4:3).map(tpl=>tpl.map(([geo,mat])=>{
     const o=new T.InstancedMesh(geo,mat,Math.ceil(poses.length/2));
     o.visible=false;o.frustumCulled=false;o.count=0;o.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -260,6 +260,15 @@ export function blossomTrees(parent,bark,poses,low=false,skyline=false){
   const items=poses.map(([x,y,z,h,yaw,,tone],i)=>{
     const m=new T.Matrix4().makeRotationY(yaw).scale(V(h,h,h)).setPosition(x,y,z);
     const bounds=new T.Sphere(V(x,y+.54*h,z),h*.96);
+    if(press){
+      const {p,sides,foot}=forms[i%2][+!!low];
+      for(let j=1;j<foot*.47;j+=2)for(let k=0;k<sides;k+=2){
+        const b=3*(j*(sides+1)+k);
+        if(p[b+1]<-.002)continue;
+        const a=m.elements;
+        press(x+p[b]*a[0]+p[b+2]*a[8],z+p[b]*a[2]+p[b+2]*a[10],.088*h,.84);
+      }
+    }
     return {x,z,h,m,bounds,id:i%2,tint:new T.Color(tints[tone??i%3]),lod:-1};
   });
   const frustum=new T.Frustum(),pv=new T.Matrix4();
@@ -273,6 +282,7 @@ export function blossomTrees(parent,bark,poses,low=false,skyline=false){
     for(const levels of variants)for(const batch of levels)for(const m of batch)m.count=0;
     for(const tree of items){
       const {x,z,h,m,bounds,id,tint}=tree;
+      if(tree.stem)tree.stem.visible=false;
       if(camera&&!frustum.intersectsSphere(bounds))continue;
       const d=eye?hypot(x-eye.x,z-eye.z):0;
       if(d>reach)continue;
@@ -285,6 +295,11 @@ export function blossomTrees(parent,bark,poses,low=false,skyline=false){
       const skylineOnly=skyline&&(eye?.y>75||d>(low?89:134));
       const lod=skylineOnly?3:range<(tree.lod===0?2.05:1.84)?0:range<(tree.lod===2?6.2:7.15)?1:2;
       tree.lod=lod;
+      if(lod<2){
+        tree.stem??=plantTrunk(parent,forms[id][+!!low],woodMat,m,soil);
+        tree.stem.visible=true;
+        treeDetail(tree.stem,lod===0);
+      }
       for(const obj of variants[id][lod]){
         obj.setMatrixAt(obj.count,m);
         if(obj.material.map!==bark)obj.setColorAt(obj.count,tint);

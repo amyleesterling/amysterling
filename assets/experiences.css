@@ -29,11 +29,11 @@
   color: #e4f8ff;
   font-size: clamp(1rem, 2cqw, 1.25rem);
   text-align: center;
-  background: #060e20 center / clamp(100%, 174cqh, 310cqw) auto no-repeat;
+  background: #060e20 center / clamp(100%, 174cqh, 250cqw) auto no-repeat;
   pointer-events: none;
 }
 .forest-stage:has(iframe) .forest-welcome {
-  background-image: url("forest-welcome.svg");
+  background-image: url("forest-welcome.svg?v=pyramidal2");
 }
 .forest-stage iframe, .world-stage iframe, .world-poster {
   position: absolute;
