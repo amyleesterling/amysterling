@@ -2,7 +2,7 @@
 // paths. There is no itinerary, stop loader, map or automatic next family.
 import * as T from 'three';
 import {V,smooth,mix} from '../cretaceous/field.js';
-import {build,load,stops} from '../nursery/families.js?v=canyon1';
+import {build,load,stops} from '../nursery/families.js?v=glass1';
 import {valley,bank} from '../nursery/valley.js?v=canyon1';
 import {createJeep} from '../nursery/jeep.js?v=ginkgo1';
 import {shoulder,eyeLine,roadZ} from '../nursery/route.js?v=tidal1';
@@ -11,7 +11,7 @@ import {trailSeconds,trailSeat,walkSeat} from '../nursery/promenade.js?v=spit1';
 import {chapters} from '../nursery/tide.js?v=spit1';
 import {visitorPoint,stepIndex,stepTarget,lastStone,along,pointAt} from '../nursery/point-trail.js?v=ginkgo1';
 import {cycles,flights} from '../nursery/leap.js?v=spit1';
-import {moments} from './moments.js?v=coast3';
+import {moments} from './moments.js?v=coast5';
 
 export const rex=3,spec=stops[rex];
 const clamp=T.MathUtils.clamp;

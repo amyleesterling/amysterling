@@ -1,20 +1,41 @@
 import * as T from 'three';
-import {cockpit} from '../nursery/cockpit.js?v=spit1';
+import {cockpit} from '../nursery/cockpit.js?v=glass1';
 import {headset} from '../nursery/headset.js?v=gate1';
 import {standalone} from '../nursery/quality.js?v=zoo1';
-import {fieldGuide} from '../nursery/fieldguide.js?v=holo1';
+import {fieldGuide} from '../nursery/fieldguide.js?v=glass1';
 import {record} from '../nursery/records.js?v=crest1';
 import {gestures} from '../nursery/zoom.js';
-import {soundscape} from '../nursery/sound.js?v=coast3';
-import {mixer} from '../nursery/safari-mixer.js?v=coast3';
-import {encounter,rex,spec} from './encounter.js?v=coast3';
-import {moments,places,shortcuts,requested,bookmark} from './moments.js?v=coast3';
+import {soundscape} from '../nursery/sound.js?v=coast5';
+import {mixer} from '../nursery/safari-mixer.js?v=coast5';
+import {encounter,rex,spec} from './encounter.js?v=coast5';
+import {moments,places,shortcuts,requested,bookmark} from './moments.js?v=coast5';
 
 const $=selector=>document.querySelector(selector);
 const canvas=$('#world'),menu=$('#family-menu'),sound=$('#sound'),pause=$('#pause');
 const status=$('aside'),params=new URLSearchParams(location.search);
 const camera=new T.PerspectiveCamera(52,1,.035,350),rig=new T.Group();
 rig.add(camera);
+// Match the safari's short blackout across a headset teleport. Keep the
+// horizon steady, including when a visitor moves while the story is paused.
+const veil=new T.Mesh(new T.SphereGeometry(.23,16,10),new T.MeshBasicMaterial({
+ color:0x071914,side:T.BackSide,transparent:true,depthTest:false,fog:false
+}));
+veil.renderOrder=1000;veil.visible=false;rig.add(veil);
+let jump;
+function teleport(move){
+ if(busy||jump)return;
+ if(!xr())return move();
+ jump={move,elapsed:0};
+}
+function transition(dt){
+ if(!jump)return;
+ const progress=(jump.elapsed+=dt)/.36;
+ if(progress>=.5&&jump.move){jump.move();jump.move=null}
+ veil.position.copy(camera.position);
+ veil.material.opacity=Math.max(0,1-Math.abs(2*progress-1));
+ veil.visible=progress<1;
+ if(!veil.visible)jump=null;
+}
 let musicVolume=64,mixing=false;
 try{
  const saved=Number(localStorage.getItem('zoo.musicLevel'));
@@ -130,7 +151,7 @@ function fail(message,error){
  $('#retry').hidden=false;
 }
 async function go(next){
- if(busy||!Object.hasOwn(moments,next))return;
+ if(busy||jump||!Object.hasOwn(moments,next))return;
  notice();
  busy=true;keys.clear();exploring=mixing=false;hover=null;
  const wait=setTimeout(()=>{
@@ -159,7 +180,7 @@ function choose(id){
  if(id==='mix'||id==='mixDone'){mixing=id==='mix';draw();return}
  if(id.startsWith('level-'))return mixPanel.cycle(id.slice(6));
  if(id==='previousStone'||id==='nextStone'){
-   if(!busy&&world.hop(id==='previousStone'?-1:1)){hover=null;draw()}
+   teleport(()=>{if(world.hop(id==='previousStone'?-1:1)){hover=null;draw()}});
    return;
  }
  if(id==='guide')return dash.guide(card);
@@ -223,7 +244,7 @@ window.addEventListener('blur',()=>keys.clear());
 let pointer,hover;
 const ring=new T.Mesh(new T.RingGeometry(.16,.21,40),new T.MeshBasicMaterial({color:0xffdd8e,side:T.DoubleSide}));
 ring.rotation.x=-Math.PI/2;
-function land(p){if(!busy&&p){world.move(p);hover=null;if(key==='rocks')draw()}}
+function land(p){if(p)teleport(()=>{world.move(p);hover=null;if(key==='rocks')draw()})}
 function cast(e){
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
  return world.landing(ray.ray);
@@ -250,13 +271,15 @@ function resize(){
 let previous;
 function frame(now){
  if(document.hidden||renderer.xr.getSession()?.visibilityState==='hidden'){resetClock=true;return}
- const dt=paused||busy||resetClock?0:Math.min((now-previous)/1000,xr()?.075:.18);
+ const elapsed=resetClock||previous==null?0:Math.max(0,Math.min((now-previous)/1000,xr()?.075:.18));
+ transition(elapsed);
+ const dt=paused||busy?0:elapsed;
  previous=now;resetClock=false;
  const scene=world.frame(dt,keys);
  if(caption!==world.moment){caption=world.moment;draw()}
  const p=dash.tick()??(!xr()&&hover);
  if(ring.parent!==scene)scene.add(ring);
- ring.visible=!!p&&!busy;
+ ring.visible=!!p&&!busy&&!jump;
  if(p)ring.position.copy(p).y=.018;
  renderer.render(scene,camera);
  if(world.arrived&&!busy)go('beach');
@@ -273,6 +296,7 @@ async function boot(){
  dash=cockpit(renderer,rig,choose,ray=>!busy&&world.landing(ray),land);
  headset(renderer,resize);
  for(const event of ['sessionstart','sessionend'])renderer.xr.addEventListener(event,()=>{
+   jump=null;veil.visible=false;
    exploring=mixing=false;clearZoom();clean(false);
    audio.session(renderer.xr.getSession());
    if(!busy)world.start(key);
