@@ -23,6 +23,9 @@ const underwater=[
   {url:'assets/music/deep-currents.mp3',gain:.357,title:'Deep Currents'}
 ];
 export function soundscape({familyOnly=false,onTrack}={}){
+ // Optional soundcheck selections belong to this visit only.
+ const scores={park:themes.slice(),submarine:underwater.slice()};
+ let diveStart=null;
  let music,musical=true,lastCall=-10;
  let under=false,diving=false,bookmark=null,musicLevel=.64,mix=1;
  try{musical=localStorage.getItem('zoo.music')!=='off'}catch{}
@@ -87,7 +90,7 @@ export function soundscape({familyOnly=false,onTrack}={}){
  function init(){
    ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;
    master.connect(ctx.destination);
-   if(!familyOnly)music=scorePlayer(ctx,master,themes,{gap:1.85,changed:t=>onTrack?.(t?.title??'')});
+   if(!familyOnly)music=scorePlayer(ctx,master,scores.park,{gap:1.85,changed:t=>onTrack?.(t?.title??'')});
    forest=ctx.createGain();forest.connect(master);coast=surf(ctx,master);
    rolling=ctx.createGain();rolling.gain.value=0;rolling.connect(master);
    bed(rolling,164,.8,.15,.14);bed(rolling,790,1.1,.048,.11);
@@ -159,7 +162,7 @@ export function soundscape({familyOnly=false,onTrack}={}){
  function tune(){
    if(!music||diving===under)return;
    if(under)bookmark=music.bookmark;
-   music.tune(under?underwater:themes,under?null:bookmark);
+   music.tune(under?scores.submarine:scores.park,under?diveStart:bookmark);
    diving=under;
  }
  function sync(){
@@ -176,6 +179,13 @@ export function soundscape({familyOnly=false,onTrack}={}){
  return {
    setVisible(v){visible=v;sync()},
    setMusic(v){musicLevel=v;sync()},
+   scores,
+   get recording(){return music?.track},
+   cueMusic(room,index){
+     const dive=room==='submarine';
+     if(dive)diveStart={index};else bookmark={index};
+     if(dive===diving)music?.tune(scores[room],{index});
+   },
    // A phone may interrupt the context while another app is in front.
    // The next gesture can resume it without changing the mute preference.
    resume(){

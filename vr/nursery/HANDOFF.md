@@ -160,7 +160,9 @@ The local stereo files play in this order, with a short rest between recordings.
 
 Amy Sterling created these instrumentals with Suno. The originals remain in her library. The game streams one MP3 at a time through the Web Audio master bus. Loudness drops during calls. Muting or hiding the ride pauses the track. A failed recording is skipped for the remainder of the session.
 
-Run `node check_music.cjs` with Playwright and `ZOO_URL` pointing to the nursery on a server supporting byte ranges. The test seeks near each ending, listens for a signal on the next track and checks the switches, volume, dive and return. `CHROMIUM` can select a local Chromium binary. Use `ZOO_STATIC=1` to limit drawing during the test on a software renderer.
+[Open Soundcheck](https://amysterling.org/vr/nursery/?soundcheck=1) to compare tracks during the ride. Select Park or Submarine, pick a starting track or add files from your device, then press Play. The selected track starts the rotation for that scene. The panel uses the same volume, fades and animal sounds as the tour. Local songs stay in this tab and clear on reload. The link carries no audio or filenames.
+
+Run `node check_music.cjs` with Playwright and `ZOO_URL` pointing to the nursery on a server supporting byte ranges. The test seeks near each ending, listens for a signal on the next track and checks the switches, volume, dive and return. `CHROMIUM` can select a local Chromium binary. Add `ZOO_SOUNDCHECK=1` to exercise a private recording and verify that reloading clears it. Use `ZOO_STATIC=1` to limit drawing during the test on a software renderer.
 
 ## Credits and related work
 

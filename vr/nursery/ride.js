@@ -17,7 +17,7 @@ import {headset} from './headset.js?v=calf1';
 import {valley,bank} from './valley.js?v=crest1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=herd1';
 import {chapters} from './tide.js?v=herd1';
-import {soundscape} from './sound.js?v=range1';
+import {soundscape} from './sound.js?v=listen1';
 import {gestures} from './zoom.js';
 const audio=soundscape({onTrack:title=>{trackTitle=title;showMusic()}});
 import {createJeep} from './jeep.js?v=calf1';
@@ -45,6 +45,7 @@ ring.rotation.x=-Math.PI/2;scene.add(ring);
 const veil=new T.Mesh(new T.SphereGeometry(.23,16,10),new T.MeshBasicMaterial({color:0x071914,transparent:true,depthTest:false,side:T.BackSide,fog:false}));
 veil.renderOrder=1000;rig.add(veil);
 let outing=null,afterFade=null,homeward=false;
+let soundPanel=null;
 let i=route[0],t=0,crack=Infinity,view='jeep',busy=true,trip=null,fade=null,angle=0,radius=0,pitch=0;
 const query=new URLSearchParams(location.search), galleryPreview=query.get('preview')==='1';
 // Viewpoints never change the travel preference. Old gallery links
@@ -466,7 +467,8 @@ window.addEventListener('blur',()=>keys.clear());
 let soundChosen=false;
 function firstSound(e){
  if(!e.isTrusted||e.target.closest?.('#sound'))return;
- if(soundChosen)audio.resume();else actions.sound();
+ if(soundChosen)audio.resume();
+ else if(!e.target.closest?.('#soundcheck,#open-soundcheck'))actions.sound();
 }
 for(const event of ['click','pointerup','keydown'])window.addEventListener(event,firstSound,true);
 // A side trip temporarily borrows the Jeep, camera and XR dashboard.
@@ -629,7 +631,7 @@ function frameBesideGuide(dt,shot){
 }
 function playVisit(dt){
  const opts=tourOptions(dt);
- const frozen=fade||busy||routePage>=0||$('#stops').open||$('#routes-panel').open||document.hidden;
+ const frozen=fade||busy||routePage>=0||$('#stops').open||$('#routes-panel').open||soundPanel?.open||document.hidden;
  const changed=outing.update(frozen?0:dt,opts);
  const shot=outing.data;
  if(changed){
@@ -669,7 +671,7 @@ try{
  if(saved>0&&saved<=100)musicVolume=saved;
 }catch{}
 audio.setMusic(musicVolume/100);
-for(const before of [menu.querySelector('.tour'),planner.querySelector('nav')]){
+function musicSlider(before){
  const label=document.createElement('label');
  label.className='music-level';
  label.innerHTML=(before.parentElement===menu?'Volume':'Music')+' <span></span><input type="range" min="0" max="100" value="64" aria-label="Music volume">';
@@ -686,6 +688,8 @@ for(const before of [menu.querySelector('.tour'),planner.querySelector('nav')]){
  };
  before.before(label);
 }
+musicSlider(menu.querySelector('.tour'));
+musicSlider(planner.querySelector('nav'));
 showMusic();
 const actions={
  airlift:()=>visit('finale','flight'),
@@ -1040,6 +1044,24 @@ addEventListener('popstate',()=>{
 });
 restorePage(query).then(()=>{
  requestAnimationFrame(window.zooLoad.finish);launchInstalled(query);
+ // Producers can try their own recordings from a dedicated link.
+ // The normal tour doesn't fetch the panel or expose file controls.
+ if(query.get('soundcheck')==='1'&&!galleryPreview){
+   import('./soundcheck.js?v=listen1').then(({soundcheck})=>{
+     const room=()=>outing?.key==='submarine'?'submarine':'park';
+     soundPanel=soundcheck(audio,room,musicSlider,(target,index)=>{
+       if(busy||fade||xr())return false;
+       if(!audio.musicEnabled)actions.music();
+       if($('#sound').getAttribute('aria-pressed')!=='true')actions.sound();
+       audio.cueMusic(target,index);
+       if(room()!==target){
+         if(target==='submarine')visit('submarine');else backToRoad();
+       }
+       return true;
+     });
+     showMusic();
+   }).catch(console.error);
+ }
 },e=>{
  console.error(e);window.zooLoad.error();
 });

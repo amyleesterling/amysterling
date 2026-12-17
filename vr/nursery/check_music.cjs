@@ -41,6 +41,7 @@ const sequence=['dino-5','valley-of-the-young','welcome','dino-2','welcome-again
    await p.waitForFunction(()=>document.querySelector('#sound').onclick);
    await p.locator('#startup').waitFor({state:'hidden'});
    console.log('Jeep ready.');
+   assert.equal(await p.locator('#open-soundcheck').count(),0);
    assert.equal(files.size,0);
    await click('sound');
    const playing=async file=>{
@@ -88,5 +89,28 @@ const sequence=['dino-5','valley-of-the-young','welcome','dino-2','welcome-again
    assert(await p.evaluate(()=>clips[0].currentTime>=54));
    assert.deepEqual(errors,[]);
    console.log('Rotation, both switches, volume, submarine and park resume passed.');
+   if(process.env.ZOO_SOUNDCHECK){
+     const link=new URL(url);link.searchParams.set('soundcheck','1');
+     const name='soundcheck-sample.mp3',sent=[];
+     p.on('request',r=>{if(r.method()!=='GET'||r.url().includes(name))sent.push(r.method())});
+     await p.goto(link.href,{waitUntil:'domcontentloaded'});
+     await p.locator('#soundcheck[open]').waitFor();
+     const count=()=>p.locator('#listen-track option').count();
+     assert.equal(await count(),sequence.length-1);
+     const input=p.locator('#soundcheck [type=file]');
+     await input.setInputFiles({name,mimeType:'audio/mpeg',buffer:require('node:fs').readFileSync(
+       require('node:path').join(__dirname,'assets/music/valley-of-the-young.mp3'))});
+     await p.waitForFunction(()=>document.querySelector('#listen-track').selectedOptions[0].text==='soundcheck-sample');
+     assert.equal(await count(),sequence.length);
+     await p.locator('#soundcheck .play').click();
+     await p.waitForFunction(()=>window.clips?.[0].currentSrc.startsWith('blob:')&&clips[0].currentTime>.3&&peak()>.00008);
+     await p.evaluate(()=>{clips[0].currentTime=clips[0].duration-.8});
+     await playing(sequence[0]);
+     await p.reload({waitUntil:'domcontentloaded'});
+     await p.locator('#soundcheck[open]').waitFor();
+     assert.equal(await count(),sequence.length-1);
+     assert.deepEqual(sent,[]);assert.deepEqual(errors,[]);
+     console.log('Private file, rotation into v5 and clearing on reload passed.');
+   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.stack);process.exitCode=1});
