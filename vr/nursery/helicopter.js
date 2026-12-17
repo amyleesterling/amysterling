@@ -226,7 +226,7 @@ export function helicopter(parent){
    n.position.set(s*.248,2.246,4.54);n.rotation.set(-.13,s*PI/2,-s*.13,'YXZ');
  }
  const pool=shadow(parent,0,.156,0,3.78,7,.46);
- return {model,animate(dt,power,speed,altitude,inside){
+ return {model,animate(dt,power,speed,altitude,inside,surface){
    canopy.visible=!inside;
    rotor.rotation.y+=dt*(4.06*power+.34)*power;tail.rotation.x-=dt*9.4*power;
    const k=smooth(power,.24,.85);
@@ -235,13 +235,17 @@ export function helicopter(parent){
      blade.material.transparent=true;blade.material.opacity=1-.806*k;
      blade.castShadow=power<.52;
    }
-   needles[0].rotation.z=2.2-speed*.303;
+   needles[0].rotation.z=2.2-speed*.135;
    needles[1].rotation.z=model.rotation.z;
-   needles[2].rotation.z=2.17-altitude*.083;
+   needles[2].rotation.z=2.17-3.97*smooth(altitude,0,165);
    needles[3].rotation.z=2.2-power*3.95;
+   // Use height above the local surface for both the dial and the shadow.
+   // A low pass above high ground should still cast a shadow.
    const p=model.position;
-   pool.position.set(p.x+.46*p.y,.142,p.z-.28*p.y);pool.rotation.z=model.rotation.y;
-   pool.material.opacity=.48*(1-smooth(p.y,0,19));
+   const x=p.x+.46*altitude,z=p.z-.28*altitude;
+   const h=surface&&altitude<19?max(0,surface(x,z)):0;
+   pool.position.set(x,h+.142,z);pool.rotation.z=model.rotation.y;
+   pool.material.opacity=.48*(1-smooth(altitude,0,19));
    pool.visible=pool.material.opacity>.02;
  }};
 }

@@ -1,5 +1,5 @@
-import {outings,isOuting,enabled,excursion} from './outings.js?v=crest1';
-import {vehicleInput} from './vehicle-input.js?v=flight1';
+import {outings,isOuting,enabled,excursion} from './outings.js?v=range1';
+import {vehicleInput} from './vehicle-input.js?v=range1';
 import {fieldNote} from './fieldnotes.js?v=herb1';
 import {address,href,requestedId,slug} from './links.js?v=meadow1';
 import {steer} from './road.js?v=flight1';
@@ -17,9 +17,9 @@ import {headset} from './headset.js?v=calf1';
 import {valley,bank} from './valley.js?v=crest1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=herd1';
 import {chapters} from './tide.js?v=herd1';
-import {soundscape} from './sound.js?v=music1';
+import {soundscape} from './sound.js?v=range1';
 import {gestures} from './zoom.js';
-const audio=soundscape();
+const audio=soundscape({onTrack:title=>{trackTitle=title;showMusic()}});
 import {createJeep} from './jeep.js?v=calf1';
 import {build,stops,load} from './families.js?v=crest1';
 import {cockpit} from './cockpit.js?v=herb1';
@@ -473,11 +473,14 @@ for(const event of ['click','pointerup','keydown'])window.addEventListener(event
 // Return them before disposing of the independent habitat's resources.
 let booking=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-function tourOptions(){
- return {aspect:camera.aspect,renderer,car,xr:xr(),reduced:reduced.matches,controls:controls.sample()};
+function tourOptions(dt=0){
+ return {aspect:camera.aspect,renderer,car,xr:xr(),reduced:reduced.matches,controls:controls.sample(dt)};
 }
 function release(){
  if(!outing)return;
+ if(outing.key==='finale'){
+   camera.near=.035;camera.far=350;camera.updateProjectionMatrix();
+ }
  scene.add(car,rig);outing.dispose();outing=null;
  clearZoom();
  document.body.classList.remove('on-tour','finished');
@@ -511,6 +514,9 @@ async function visit(key,chapter='',push=true){
      if(view!=='jeep')place('jeep',null,false);
      keys.clear();follow=false;hover=null;ring.visible=false;
      outing=prepared;outing.scene.add(car,rig);
+     if(outing.key==='finale'){
+       camera.near=.09;camera.far=2700;camera.updateProjectionMatrix();
+     }
      outing.update(0,tourOptions());
      booking=null;busy=false;status();sync();refreshGuide();
      if(!galleryPreview)address(i,outing.name,key,push,outing.chapter);
@@ -622,7 +628,7 @@ function frameBesideGuide(dt,shot){
  if(camera.fov!==shot.fov){camera.fov=shot.fov;camera.updateProjectionMatrix()}
 }
 function playVisit(dt){
- const opts=tourOptions();
+ const opts=tourOptions(dt);
  const frozen=fade||busy||routePage>=0||$('#stops').open||$('#routes-panel').open||document.hidden;
  const changed=outing.update(frozen?0:dt,opts);
  const shot=outing.data;
@@ -643,11 +649,44 @@ function playVisit(dt){
  if(shot.fin)sign.style.opacity=shot.fin;
  veil.position.copy(camera.position);
  dash.tick();
- audio.tick(xr()?renderer.xr.getCamera():camera,5,bank,false,null,outing.paused||frozen?null:shot.voices,outing.paused||frozen?0:shot.drive,outing.key,frozen?0:shot.rotor);
+ audio.tick(xr()?renderer.xr.getCamera():camera,5,bank,false,null,outing.paused||frozen?null:shot.voices,
+   outing.paused||frozen?0:shot.drive,outing.key,frozen?0:shot.rotor,shot.water);
  renderer.render(outing.scene,camera);
 }
 const menu=$('#expedition');
 const planner=$('#routes-panel');
+// One mix for both the Jeep and the helicopter, without another HUD button.
+const levels=[];
+let trackTitle='',musicVolume=64;
+function showMusic(){
+ for(const slider of levels){
+   slider.value=audio.musicEnabled?musicVolume:0;
+   slider.previousElementSibling.textContent=audio.musicEnabled?trackTitle:'Off';
+ }
+}
+try{
+ const saved=Number(localStorage.getItem('zoo.musicLevel'));
+ if(saved>0&&saved<=100)musicVolume=saved;
+}catch{}
+audio.setMusic(musicVolume/100);
+for(const before of [menu.querySelector('.tour'),planner.querySelector('nav')]){
+ const label=document.createElement('label');
+ label.className='music-level';
+ label.innerHTML=(before.parentElement===menu?'Volume':'Music')+' <span></span><input type="range" min="0" max="100" value="64" aria-label="Music volume">';
+ const slider=label.querySelector('input');
+ levels.push(slider);
+ slider.oninput=()=>{
+   const level=+slider.value;
+   if(level){
+     musicVolume=level;audio.setMusic(level/100);
+     try{localStorage.setItem('zoo.musicLevel',String(level))}catch{}
+   }
+   if(!!level!==audio.musicEnabled)actions.music();
+   else showMusic();
+ };
+ before.before(label);
+}
+showMusic();
 const actions={
  airlift:()=>visit('finale','flight'),
  land:()=>{outing?.vehicle?.land();sync()},
@@ -659,7 +698,7 @@ const actions={
  routes:async()=>{
    const current=outing?.vehicle;
    if(!current||busy||fade||planner.open)return;
-   const {locate}=await import('./meadow-map.js?v=flight1');
+   const {locate}=await import('./meadow-map.js?v=range1');
    if(outing?.vehicle!==current||planner.open)return;
    locate(planner,current,name=>{actions.resetView();current.aim(name);sync()});
  },
@@ -683,6 +722,7 @@ const actions={
    }catch{$('#sound').title='Audio unavailable'}
  },music:()=>{
    const on=audio.toggleMusic();
+   showMusic();
    $('#music').setAttribute('aria-checked',String(on));
    if(on&&$('#sound').getAttribute('aria-pressed')!=='true')actions.sound();
    else sync();
@@ -758,7 +798,7 @@ window.onkeydown=e=>{
  if(outing&&e.code==='Space'&&!e.repeat&&!e.target.closest?.('a,button')){e.preventDefault();hold();return}
  if(e.key==='Escape'&&coast){actions.jeep();return}
  if(coast&&['w','a','s','d'].includes(e.key.toLowerCase()))keys.add(e.key.toLowerCase());
- if(e.key.toLowerCase()==='m'&&!e.repeat&&!busy&&!xr())openMap(i,document.activeElement);
+ if(e.key.toLowerCase()==='m'&&!e.repeat&&!busy&&!xr())mapHere(document.activeElement);
  if(e.key==='ArrowRight')actions.next();
  if(e.key==='ArrowLeft')actions.back();
 };
@@ -959,7 +999,11 @@ const openMap=atlas($('#stops'),stops,id=>{
  else if(i!==id)travel(id);
 },{items:enabled,go:visit,vehicles:true,active:()=>outing?.key},()=>!instant);
 $('#choose').onclick=()=>openMap(i,$('#explore'));
-for(const id of ['#map-tool','#guide-map'])$(id).onclick=()=>openMap(i,$(id));
+function mapHere(opener){
+ if(outing?.vehicle?.mode==='flight')actions.routes();
+ else openMap(i,opener);
+}
+for(const id of ['#map-tool','#guide-map'])$(id).onclick=()=>mapHere($(id));
 sync();
 async function restorePage(params){
  release();

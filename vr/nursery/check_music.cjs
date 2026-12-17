@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const url=process.env.ZOO_URL||'http://localhost:8000/vr/nursery/';
-const sequence=['dino-5','valley-of-the-young','dino-2','dino-1','dino-5'];
+const sequence=['dino-5','valley-of-the-young','welcome','dino-2','welcome-again','dino-1','dino-5'];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']});
  try{
@@ -30,7 +30,7 @@ const sequence=['dino-5','valley-of-the-young','dino-2','dino-1','dino-5'];
    // while the real animation, UI, Web Audio graph and audio clocks run.
    if(process.env.ZOO_STATIC)await p.route('**/ride.js*',async route=>{
      const response=await route.fetch();
-     const body=(await response.text()).replace('const audio=soundscape();','const audio=soundscape();let proof=0;').replaceAll('renderer.render(scene,camera)','(proof++===0&&renderer.render(scene,camera))');
+     const body='let proof=0;\n'+(await response.text()).replaceAll('renderer.render(scene,camera)','(proof++===0&&renderer.render(scene,camera))');
      await route.fulfill({response,body});
    });
    await p.goto(url,{waitUntil:'domcontentloaded'});
@@ -46,7 +46,8 @@ const sequence=['dino-5','valley-of-the-young','dino-2','dino-1','dino-5'];
    const playing=async file=>{
      await p.waitForFunction(name=>{
        const a=window.clips?.[0];
-       return a&&!a.paused&&a.currentSrc.endsWith(name+'.mp3')&&a.currentTime>.23&&window.peak()>.00008;
+       return a&&!a.paused&&!a.seeking&&a.readyState>=3&&Number.isFinite(a.duration)
+         &&a.currentSrc.endsWith(name+'.mp3')&&a.currentTime>.23&&window.peak()>.00008;
      },file);
      const [n,length,peak]=await p.evaluate(()=>[clips.length,clips[0].duration,peak()]);
      assert.equal(n,1);assert(length>60&&length<240);
@@ -59,8 +60,16 @@ const sequence=['dino-5','valley-of-the-young','dino-2','dino-1','dino-5'];
    assert.equal(await p.locator('#music').getAttribute('aria-checked'),'false');
    assert.equal(await p.locator('#sound').getAttribute('aria-pressed'),'true');
    const stopped=await p.evaluate(()=>[clips[0].paused,clips[0].currentTime]);
+   assert.equal(await p.locator('#expedition input').inputValue(),'0');
    assert(stopped[0]);await click('music');await playing(sequence[0]);
    assert(await p.evaluate(t=>clips[0].currentTime>=t-.021,stopped[1]));
+   await p.locator('#expedition input').focus();
+   await p.keyboard.press('Home');
+   assert(await p.evaluate(()=>clips[0].paused));
+   assert.equal(await p.locator('#music').getAttribute('aria-checked'),'false');
+   await p.keyboard.press('End');
+   await playing(sequence[0]);
+   assert.equal(await p.locator('#routes-panel input').inputValue(),'100');
    await p.locator('#expedition form button').click();
    await click('sound');assert(await p.evaluate(()=>clips[0].paused));
    await click('sound');await playing(sequence[0]);
@@ -69,7 +78,15 @@ const sequence=['dino-5','valley-of-the-young','dino-2','dino-1','dino-5'];
      await playing(file);
    }
    assert.deepEqual([...files],sequence.slice(0,-1).map(s=>s+'.mp3'));
-   await snap('jeep');assert.deepEqual(errors,[]);
-   console.log('Complete rotation, music switch and master mute passed.');
+   await snap('jeep');
+   // A dive temporarily borrows the one streaming element. On resurfacing
+   // the park song continues from the saved position.
+   await p.evaluate(()=>{clips[0].currentTime=54});
+   await p.waitForFunction(()=>clips[0].currentTime>54.1);
+   await click('explore');await click('submarine');await playing('deep-currents');
+   await click('back');await playing(sequence[0]);
+   assert(await p.evaluate(()=>clips[0].currentTime>=54));
+   assert.deepEqual(errors,[]);
+   console.log('Rotation, both switches, volume, submarine and park resume passed.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.stack);process.exitCode=1});

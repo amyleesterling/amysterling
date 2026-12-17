@@ -52,10 +52,14 @@ export function surf(ctx,master){
      note(out,'noise',.08,1.24,1200,480,200,.28*wet);
    }
  }
- let last=-1,foot=-1,father=-1,active=false;
- return state=>{
+ let last=-1,foot=-1,father=-1,active=false,volume=0;
+ return (state,air=0)=>{
+   const level=state?1:air;
+   if(Math.abs(level-volume)>.012||!level&&volume){
+     volume=level;bus.gain.setTargetAtTime(level,ctx.currentTime,.09);
+   }
    if(active!==!!state){
-     active=!!state;bus.gain.setTargetAtTime(active?1:0,ctx.currentTime,.09);
+     active=!!state;
      last=-1;foot=father=-1;
    }
    if(!state)return;

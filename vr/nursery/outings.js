@@ -6,7 +6,7 @@ export const outings={
  submarine:{name:'Submarine',button:'Submarine',home:18,area:'submarine',
    open:()=>import('./submarine.js?v=horizon1')},
  finale:{name:'Giants’ Meadow',button:'Finale',home:17,area:'meadow',
-   open:()=>import('./finale.js?v=crest1')}
+   open:()=>import('./finale.js?v=range1')}
 };
 export const enabled=Object.fromEntries(Object.keys(outings).map(k=>[k,true]));
 export const isOuting=k=>Object.hasOwn(outings,k);
@@ -50,7 +50,7 @@ export async function excursion(key,load,chapter,progress){
      const delta=jump||paused||ended?0:Math.min(.12,dt);
      if(driver){
        frame=stage.roam(delta,opts);
-       const summary=[frame.id,driver.phase,driver.manual,driver.inside,driver.border,driver.focus?.name,driver.arrived].join('/');
+       const summary=[frame.id,frame.title,driver.phase,driver.manual,driver.inside,driver.border,driver.focus?.name,driver.arrived].join('/');
        const changed=jump||summary!==display;
        display=summary;jump=false;
        return changed;

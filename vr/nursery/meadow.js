@@ -1,80 +1,34 @@
 import * as T from 'three';
-import {add,batch,texture,V,C,TAU,smooth,mix} from '../cretaceous/field.js';
-import {terrain,tile,seed,bloom,fernBank,treeLine,evergreen,economical,daylight} from './landscape.js?v=flight1';
-import {nearRoad} from './meadow-path.js?v=flight1';
+import {add,batch,V,C,TAU,smooth,mix} from '../cretaceous/field.js';
+import {tile,seed,bloom,fernBank,economical,daylight} from './landscape.js?v=range1';
+import {nearRoad,ground as level} from './meadow-path.js?v=range1';
+import {river,width,meadowRoad,waterY} from './meadow-basin.js?v=range1';
+import {grassland} from './meadow-land.js?v=range1';
+import {plantValley} from './meadow-groves.js?v=range1';
+import {tide} from './island-sea.js?v=range1';
+export {level,river,width,meadowRoad};
+export {streamMargin} from './meadow-basin.js?v=range1';
 
-const {abs,sin,cos,sqrt,pow,min,max}=Math;
-const river=(x,back)=>-6.92*(1-smooth(x,-48,-26))+(back?-37.19-.52*max(x,0)-5.28*smooth(x,3,18)-1.54*sin(.16*x+2)
-  :-18.1+1.83*(1-smooth(abs(x+36),5,14))-.72*sin(.31*x-.62)-.4*cos(.53*x));
-const width=(x,back)=>back?2.6+.53*sin(.55*x+3):2.18+.33*sin(.51*x+.4);
-const edge=(x,z,back)=>abs(z-river(x,back))-width(x,back);
-// Signed distance to the nearer water edge within the central run.
-export const streamMargin=(x,z)=>min(z-river(x,true)-width(x,true),river(x,false)-width(x,false)-z);
-const leftShelf=x=>smooth(x,-130,-123);
-const hill=x=>.5+.24*cos(.45*x)+.26*cos(.81*x-.7);
-// A gentle bend brings the Jeep to the pullout behind the clearing.
-export const meadowRoad=x=>9.4*smooth(x,-48,-6);
-export {level,river,width};
-function level(x,z){
- const d=min(edge(x,z,true),edge(x,z,false));
- const distance=sqrt((x+18)**2+z*z);
- const bank=leftShelf(x)*(1-smooth(d,-.2,1.12));
- const apron=smooth(abs(z-meadowRoad(x)),1.2,2.3);
- const noise=.0065*sin(x*2.62+sin(z*2.46))+.006*sin(z*1.87);
- const knoll=sin(.123*x-.14*z)+.44*cos(.22*z+.08*x);
- const bypass=smooth(-z,1,6)*(1-smooth(-z,45,53));
- const hill=smooth(distance,75+bypass*34,105+bypass*26)*(.05*distance+knoll*2.53+2.7*cos(.125*x+2));
- const banks=(smooth(z,12.6,21)+smooth(-z,69,88))*(3.83+knoll*2.16);
- const valley=smooth(abs(x+16),62,100)*(1.45+1.38*cos(.14*x+.19*z));
- const cut=smooth(d,.2,10.8)*(1-smooth(x,64,79))*leftShelf(x);
- const gorge=max(cut,1-leftShelf(x),smooth(x,65,79));
- return (noise-.005)*apron+(max(0,hill)+banks+valley)*gorge-.82*bank;
-}
-// Allocate vertices along the two banks so their contours read from
-// above. Spread the same mesh out under the distant mountain silhouettes.
-const valleyGrid={
- x:u=>u+Math.sign(u)*.079*max(0,abs(u)-79)**2,
- z:(v,x)=>{
-   const t=v/190+.5;
-   const a=river(x,true),b=river(x,false),r=width(x,true),w=width(x,false);
-   const edgeA=r+1.84,edgeB=w+1.84;
-   if(t<.33){
-     const gap=.33-t;
-     return a-edgeA-140*gap-3040*gap**3;
-   }
-   if(t<.43)return a+edgeA*((t-.33)*20-1);
-   if(t<.56)return mix(a+edgeA,b-edgeB,(t-.43)/.13);
-   if(t<.66)return b+edgeB*((t-.56)*20-1);
-   const gap=t-.66;
-   return b+edgeB+119*gap+3300*gap**3;
- }
-};
-function surface(x,z,h){
- const q=hill(x*.52+cos(z*.3)),sand=C(0xffebbb);
- const spring=C(0x70dc95).lerp(C(0xe8ef9f),.5+.44*sin(.26*x+.16*z+q*3));
- spring.multiplyScalar(1.26+.32*cos(x*.2+z*.3)+.26*cos(z*.881+.35*x));
- spring.lerp(C(0x869b7b),.73*smooth(h,3,20));
- spring.lerp(sand,leftShelf(x)*(1-smooth(min(edge(x,z,false),edge(x,z,true)),-.5,.4))*.85);
- spring.lerp(sand,1-smooth(abs(z-meadowRoad(x)-.71+.14*cos(.83*x)),1.39,2.34));
- return spring;
-}
+const {abs,sin,cos,min,max}=Math;
 
+// Both arms are cut into the same ground as the Jeep. Continue the
+// channel past the forest so its end can't be seen from high up.
 function channel(scene,back,time){
- const geo=new T.PlaneGeometry(1,1,253,2),pos=geo.attributes.position;
+ const geo=new T.PlaneGeometry(1,1,economical?1216:2000,2),pos=geo.attributes.position;
  for(let i=0;i<pos.count;i++){
-   const x=pos.getX(i)*213-24;
-   const across=pos.getY(i)*(2*width(x,back)+3.25);
+   const x=pos.getX(i)*1500,w=width(x,back);
+   const across=pos.getY(i)*(2*w+9.5);
    const z=river(x,back)+across;
-   geo.attributes.uv.setXY(i,x,across/(width(x,back)+.78));
-   pos.setXYZ(i,x,-.156,z);
+   geo.attributes.uv.setXY(i,x,across/(w+.78));
+   pos.setXYZ(i,x,waterY,z);
  }
  geo.computeBoundingSphere();
  const mat=new T.ShaderMaterial({
-   side:T.DoubleSide,uniforms:{seconds:time},
+   side:T.DoubleSide,uniforms:{seconds:time,haze:{value:scene.fog.density}},
    vertexShader:`varying vec3 point;varying vec2 stream;
    void main(){point=position;stream=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
    fragmentShader:`
-   varying vec3 point;uniform float seconds;varying vec2 stream;
+   varying vec3 point;uniform float seconds,haze;varying vec2 stream;
    float h(vec2 p){
      return fract(sin(dot(p,vec2(78.13,253.2)))*17635.94);
    }
@@ -86,96 +40,88 @@ function channel(scene,back,time){
      vec2 q=point.xz;vec3 dir=normalize(cameraPosition-point);
      float t=seconds*.83;
      float dist=length(cameraPosition-point);
-     float slow=swirls(vec2(stream.x*.23+t*.12,stream.y*2.8));
+     float slow=swirls(vec2(stream.x*.064+t*.067,stream.y*2.68));
+     float ripple=swirls(q*vec2(.31,1.19)+vec2(t*.44+slow,.29*t));
      float v=swirls(q*vec2(1.46,6.3)+vec2(t*.96,.2*t));
      float b=swirls(q*vec2(2.22,15.)+vec2(1.3*t,v*1.7));
-     float shallow=smoothstep(.49,1.19,abs(stream.y)+.09*(v-.5));
-     float shine=pow(max(dot(dir.xz,vec2(.435,.9)),0.),32.);
-     vec3 c=mix(vec3(.017,.156,.176),vec3(.13,.39,.34),slow);
-     c=mix(c,vec3(.345,.409,.228),shallow*.81);
-     float sheen=pow(1.-abs(dir.y),3.);
-     c=mix(c,vec3(.49,.65,.71),sheen*(.39+.46*v));
-     c+=vec3(.2,.26,.23)*(v+b-.9)*mix(.42,.12,smoothstep(22.,77.,dist));
-     c+=vec3(1.,.89,.66)*smoothstep(.76,1.15,v*.45+b*.61)*(.32+1.62*shine);
+     float nearness=1.-smoothstep(14.,154.,dist);
+     float wave=(ripple-.5)*.31+(v+b-1.)*nearness;
+     float shallow=smoothstep(.56,1.1,abs(stream.y)+.075*wave+.13*(slow-.5));
+     float shine=pow(max(dot(dir.xz,vec2(.465,.885)),0.),32.);
+     vec3 c=mix(vec3(.009,.131,.157),vec3(.046,.341,.34),slow);
+     c=mix(c,vec3(.316,.409,.218),shallow*.85);
+     float sheen=pow(max(0.,1.-abs(dir.y)+.16*wave),3.);
+     c=mix(c,vec3(.49,.65,.71),clamp(sheen*(.5+.23*ripple),0.,.9));
+     c+=vec3(.187,.25,.24)*wave*.41;
+     c+=vec3(1.,.89,.66)*smoothstep(.69,1.12,.49+wave*.61)*(.36+1.73*shine);
      c=mix(c,vec3(1.,.69,.34),shine*.56);
-     gl_FragColor=vec4(mix(c,vec3(.89,.79,.66),smoothstep(15.,148.,dist)*.85),1.);
+     float mist=1.-exp(-pow(haze*dist,2.));
+     gl_FragColor=vec4(mix(c,vec3(1.,.775,.558),mist),1.);
      #include <colorspace_fragment>
    }`
  });
- add(scene,geo,mat,false,false);
+ add(scene,geo,mat,false,false).name=back?'North fork':'South fork';
 }
 
-// Interleaved ridge lines create a long valley behind the last meadow.
-function ridges(scene){
+// A timberline, lighter folds behind it and a high, sunlit divide.
+// Each crest follows its own skyline, even in the rear hemisphere.
+function ridges(scene,wide){
  const stone=tile('assets/forest_ground_04_diff.webp');
- for(const [k,range] of [118,148,173].entries()){
-   const geo=new T.PlaneGeometry(1,1,economical?242:398,economical?8:21);
+ const mountains=[];
+ for(const [k,range] of [908,1104,1396].entries()){
+   const geo=new T.PlaneGeometry(1,1,economical?356:672,economical?9:18);
    const {position:p,uv}=geo.attributes,col=[];
    for(let i=0;i<p.count;i++){
      const f=uv.getX(i),a=(f-.5)*TAU,u=uv.getY(i);
      const freq=a+1.82*k;
      const fold=cos(29*a+u*1.6)*2.3+sin(55*a-u*5)+cos(108*a+u)+cos(17*freq+u*2)*3.8;
-     const r=range-21+u*27+8*sin(a*13+k)+fold;
-     const high=13+k*5+11*sin(6*freq+2)+6*cos(9*freq-.33)+9*cos(13*freq)+3.7*sin(39*a+k*2);
-     const y=-6+u*(10+k*5+.68*abs(high)+fold+1.9*cos(a*46-u*2.19)+1.18*sin(153*a-4*u));
-     p.setXYZ(i,r*sin(a)-24,y,-r*cos(a));
-     uv.setXY(i,17*f,2*u);
+     const r=range-113+u*225+54*sin(a*13+k)+fold*5.9;
+     const high=9+k*4+8*sin(6*freq+2)+6*cos(9*freq-.33)+9*cos(13*freq)+3.7*sin(39*a+k*2);
+     const y=-45+u*(87+k*56+4.7*abs(high)+fold*4.1+13*cos(a*46-u*2.19)+9*sin(153*a-4*u));
+     if(wide)p.setXYZ(i,r*sin(a),y,-.86*r*cos(a)-260);
+     else p.setXYZ(i,r*sin(a)*.13,y*.13,-r*cos(a)*.13);
+     uv.setXY(i,49*f,4*u);
      C(k===0?0x4e8175:0x6e7986).lerp(C(0xffcbac),.21+.14*sin(19*freq)+.28*u).multiplyScalar(1.28+fold*.071).toArray(col,3*i);
    }
    geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.computeVertexNormals();
    const material=new T.MeshLambertMaterial({side:T.DoubleSide,map:stone,fog:false,vertexColors:true});
-   // Blue aerial perspective and a layer of warm mist trapped in the valley.
    material.onBeforeCompile=s=>{
-     s.uniforms.layer={value:k};
+     s.uniforms.layer={value:k};s.uniforms.scaleHill={value:wide?1:.13};
      s.vertexShader='varying vec3 worldHill;\n'+s.vertexShader.replace('#include <begin_vertex>',`
        #include <begin_vertex>
-       worldHill=position;`);
-     s.fragmentShader='varying vec3 worldHill;uniform float layer;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
-       float haze=.39+.11*layer+.33*(1.-smoothstep(1.,37.,worldHill.y));
-       float sunlight=pow(max(dot(normalize(worldHill-cameraPosition),normalize(vec3(-.53,.32,-1.))),0.),7.);
-       vec3 sky=mix(vec3(.39,.49,.62),vec3(.86,.64,.49),sunlight*.83);
+       worldHill=(modelMatrix*vec4(position,1.)).xyz;`);
+     s.fragmentShader='varying vec3 worldHill;uniform float layer,scaleHill;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+       vec3 viewDir=worldHill-cameraPosition;
+       float altitude=worldHill.y/scaleHill;
+       float haze=.34+.093*layer+.24*smoothstep(360.,1520.,length(viewDir)/scaleHill)+.33*(1.-smoothstep(13.,219.,altitude));
+       float sunlight=pow(max(dot(normalize(viewDir),normalize(vec3(-.53,.32,-1.))),0.),7.);
+       vec3 sky=mix(vec3(.39,.49,.62),vec3(.91,.64,.49),sunlight*.83);
+       outgoingLight+=vec3(.42,.34,.26)*smoothstep(262.,388.,altitude+29.*sin(31.*vMapUv.y));
        outgoingLight=mix(outgoingLight,sky,min(haze,.95));
        #include <opaque_fragment>`);
    };
-   add(scene,geo,material,false,false);
+   mountains.push(add(scene,geo,material,false,false));
  }
-}
-export function meadow(scene,time,rocks){
- const weather=daylight(scene);
- ridges(scene);
- terrain(scene,-16,0,228,190,economical?1.55:1.02,level,surface,6.83,undefined,valleyGrid);
- channel(scene,false,time);channel(scene,true,time);
- const rand=seed(732771),r=(a,b)=>mix(a,b,rand());
- const ferns=[],bushes=[],palms=[],petals=[],woods=[],horizon=[],stones=[];
- for(let k=0;k<(economical?416:640);k++){
-   const a=r(0,TAU),radius=r(79,112),x=radius*sin(a)-19,z=radius*cos(a);
-   if(z<0&&z>-77&&(x>-76&&x<35||z>-43))continue;
-   horizon.push([x,level(x,z)-.55,z,r(4,17),Math.atan2(-x,-z),rand()<.5?'#dde4cc':'#9cab9c']);
- }
- // Beyond the lens of the Jeep there is a complete forest around the
- // valley. Smaller trees recede into the mist at the head of each creek.
- const rng=seed(322972),forest=(a,b)=>mix(a,b,rng());
- for(let j=0;j<(economical?660:1470);j++){
-   const x=forest(-125,97),z=forest(-115,72);
-   if((x>-78&&x<52&&z>-78&&z<26)||level(x,z)<-.084)continue;
-   const h=forest(6,19)+3*sin(x*.4+z*.33);
-   horizon.push([x,level(x,z)-.53,z,h,Math.atan2(-x-15,-z-27)+forest(-.47,.47),j%3?'#b9d3a4':'#759680']);
- }
- treeLine(scene,horizon.filter(([x,,z])=>level(x,z)>-.1));
- for(let k=0;k<(economical?51:88);k++){
-   const x=r(-88,54),z=k<10?r(14,27):r(-90,-70);
-   woods.push([x,level(x,z),z,r(7,25),r(0,TAU),k%2?'#70947b':'#9bbc87']);
- }
- for(const [x,z,h] of [[-80,-16,21],[-76,-37,16],[-63,-58,15],[-60,-60,13],[29,-23,11],[26,-24,13],[30,-25,15],[35,-23,16],[-57,-8,7],[-58,-9,10],[8,15.8,12]]){
-   woods.push([x,level(x,z)-.4,z,h,x,'#aeae79']);
- }
- for(let k=0;k<(economical?50:125);k++){
-   const x=k%2?forest(-92,-76):forest(50,83),z=forest(-78,20);
-   if(z<-35&&x<0||x>0&&(z<-19||z>2)){
-     woods.push([x,level(x,z)-.34,z,forest(6.4,21),forest(0,TAU),k%3?'#83a776':'#66876e']);
+ // Distant mainland silhouettes are part of the sky. Keep them beyond
+ // the island and ease them below the horizon as we cross the strait.
+ return eye=>{
+   if(!wide)return;
+   const far=smooth(Math.hypot(eye.x,eye.z+250),400,1070);
+   for(const m of mountains){
+     m.scale.setScalar(1.43);
+     m.position.set(eye.x,-526*far,eye.z+372);
+     m.visible=far<1;
    }
- }
- evergreen(scene,woods.filter(([x,,z])=>!nearRoad(x,z,3.55)&&level(x,z)>-.05&&min(edge(x,z,false),edge(x,z,true))>1.36));
+ };
+}
+export function meadow(scene,time,rocks,wide=true){
+ const weather=daylight(scene,false,wide);
+ const landscape=plantValley(scene,time);
+ const horizon=ridges(scene,wide),land=grassland(scene,landscape.shadows);
+ channel(scene,false,time);channel(scene,true,time);
+ // Keep the foreground of the farewell walk hand-planted.
+ const rand=seed(732771),r=(a,b)=>mix(a,b,rand());
+ const ferns=[],bushes=[],palms=[],petals=[],stones=[];
  for(let k=0;k<(economical?28:72);k++){
    const x=r(-34,58),back=k%3===0;
    const z=river(x,back)+(width(x,back)+r(.05,1.3))*(k%2?1:-1);
@@ -238,5 +184,14 @@ export function meadow(scene,time,rocks){
  const verge=([x,z])=>!nearRoad(x,z);
  fernBank(scene,time,level,ferns.filter(verge),economical?bushes.slice(0,2):bushes,economical?[]:palms.filter(verge));
  bloom(scene,time,level,petals.filter(verge));
- return weather;
+ function update(eye,xr,renderer){
+   weather(eye,xr,renderer);landscape.update(eye);land.update(eye);horizon(eye);
+ }
+ let island=false;
+ update.expand=()=>{
+   if(island)return;
+   land.extend();landscape.extend();tide(scene,time);
+   island=true;
+ };
+ return update;
 }

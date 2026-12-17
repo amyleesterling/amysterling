@@ -1,4 +1,4 @@
-import {scorePlayer} from '../score-player.js?v=music1';
+import {scorePlayer} from '../score-player.js?v=range1';
 import {soundGarden} from './garden-sounds.js?v=herb1';
 import {submerged} from './sub-audio.js?v=deep1';
 import {animalAudio} from './animal-audio.js?v=sand1';
@@ -6,19 +6,25 @@ import {reedCalls} from './crestsound.js?v=zoo3';
 import {impacts} from './impacts.js?v=crest1';
 import {canopyCalls} from './canopy.js';
 import {additions} from './floodplain.js?v=crest1';
-import {surf} from './surf.js?v=deep1';
+import {surf} from './surf.js?v=range1';
 import * as T from 'three';
 
-// The four instrumental pieces stream from the zoo, one at a time.
+// The instrumental pieces stream from the zoo, one at a time.
 // Keep the natural soundscape active when a visitor turns just music off.
 const themes=[
   {url:'assets/music/dino-5.mp3',gain:.352,title:'Baby Dino VR Theme Song v5'},
   {url:'assets/music/valley-of-the-young.mp3',gain:.322,title:'Valley of the Young'},
+  {url:'assets/music/welcome.mp3',gain:.357,title:'Welcome to the Baby Dino Zoo'},
   {url:'assets/music/dino-2.mp3',gain:.332,title:'Baby Dino VR Theme Song v2'},
+  {url:'assets/music/welcome-again.mp3',gain:.357,title:'Welcome to the Baby Dino Zoo'},
   {url:'assets/music/dino-1.mp3',gain:.347,title:'Baby Dino VR Theme Song'}
 ];
-export function soundscape({familyOnly=false}={}){
+const underwater=[
+  {url:'assets/music/deep-currents.mp3',gain:.357,title:'Deep Currents'}
+];
+export function soundscape({familyOnly=false,onTrack}={}){
  let music,musical=true,lastCall=-10;
+ let under=false,diving=false,bookmark=null,musicLevel=.64,mix=1;
  try{musical=localStorage.getItem('zoo.music')!=='off'}catch{}
  let prev=null,song,foley,crests,rolling,motor,animals,rpm=0,rotors,throttle=0;
  let ctx,master,forest,coast,sub,atSea=false,river,canopy,next=0,trill=0,visible=true,enabled=false;
@@ -40,8 +46,8 @@ export function soundscape({familyOnly=false}={}){
    lfo.connect(amount).connect(gain.gain);lfo.start();loop.start();
  }
  // Short irregular phrases from different distances between the trees.
- function chorus(z){
-   const x=(Math.random()<.5?-1:1)*(4+Math.random()*8);
+ function chorus(z,center=0){
+   const x=center+(Math.random()<.5?-1:1)*(4+Math.random()*8);
    const out=source(x,3+Math.random()*6,z-9+Math.random()*18,5);
    const insect=Math.random()<.56,n=insect?7:3,base=(insect?3900:1570)*(.86+Math.random()*.32);
    for(let k=0;k<n;k++){
@@ -81,7 +87,7 @@ export function soundscape({familyOnly=false}={}){
  function init(){
    ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;
    master.connect(ctx.destination);
-   if(!familyOnly)music=scorePlayer(ctx,master,themes,{gap:1.85});
+   if(!familyOnly)music=scorePlayer(ctx,master,themes,{gap:1.85,changed:t=>onTrack?.(t?.title??'')});
    forest=ctx.createGain();forest.connect(master);coast=surf(ctx,master);
    rolling=ctx.createGain();rolling.gain.value=0;rolling.connect(master);
    bed(rolling,164,.8,.15,.14);bed(rolling,790,1.1,.048,.11);
@@ -150,16 +156,26 @@ export function soundscape({familyOnly=false}={}){
      if(j===2)osc.onended=()=>p.disconnect();
    }
  }
+ function tune(){
+   if(!music||diving===under)return;
+   if(under)bookmark=music.bookmark;
+   music.tune(under?underwater:themes,under?null:bookmark);
+   diving=under;
+ }
  function sync(){
    if(!ctx)return;
    const active=enabled&&visible&&!document.hidden;
    master.gain.setTargetAtTime(active?.68:0,ctx.currentTime,.07);
-   music?.allow(active&&musical);
-   if(active&&musical)music?.play();
+   const audible=active&&musical&&musicLevel>0;
+   music?.mix(mix*musicLevel);
+   if(audible)tune();
+   music?.allow(audible);
+   if(audible)music?.play();
  }
  document.addEventListener('visibilitychange',sync);
  return {
    setVisible(v){visible=v;sync()},
+   setMusic(v){musicLevel=v;sync()},
    // A phone may interrupt the context while another app is in front.
    // The next gesture can resume it without changing the mute preference.
    resume(){
@@ -180,7 +196,8 @@ export function soundscape({familyOnly=false}={}){
      if(enabled)next=ctx.currentTime+.8;
      return enabled;
    },
-   tick(cam,index,bank,beach=false,cycle=null,voices=null,drive=0,outing='',rotor=0){
+   tick(cam,index,bank,beach=false,cycle=null,voices=null,drive=0,outing='',rotor=0,water=null){
+     under=outing==='submarine';
      if(!enabled||!visible||!ctx||document.hidden)return;
      if(Math.abs(rotor-throttle)>.012||rotor!==throttle&&(rotor===0||rotor===1)){
        throttle=rotor;
@@ -212,16 +229,18 @@ export function soundscape({familyOnly=false}={}){
        }
      }
      const dive=outing==='submarine';
-     if(voices?.length)lastCall=ctx.currentTime;
-     music?.mix(ctx.currentTime-lastCall<1.1?.48:dive?.6:outing==='garden'?.57:1);
+     if(musical&&musicLevel)tune();
+     if(voices?.some(v=>!v.pos||position.distanceToSquared(v.pos)<50**2))lastCall=ctx.currentTime;
+     mix=ctx.currentTime-lastCall<1.1?.48:dive?.72:outing==='garden'?.57:1;
+     music?.mix(mix*musicLevel);
      if(dive&&!sub)sub=submerged(ctx,master,bed);
      sub?.(dive,position.y);
-     const away=dive||!!beach;
+     const away=dive||!!beach||water?.surf>.64;
      crests?.background(index,away);
      animals(outing==='finale'?outing:outing?null:index===3?'rex':index===2?'triceratops':null,voices);
      if(voices)for(const voice of voices)if(!voice.clip)call(z,index,voice);
      prev=cycle;
-     coast(beach);
+     coast(beach,water?.surf);
      if(atSea!==away){
        atSea=away;forest.gain.setTargetAtTime(atSea?0:1,ctx.currentTime,.08);
      }
@@ -230,11 +249,14 @@ export function soundscape({familyOnly=false}={}){
      // The garden has a fixed cascade across the pond.
      if(outing==='garden'){
        river.refDistance=9;river.setPosition(1,.1,-44.17);
+     }else if(water){
+       river.refDistance=5;river.setPosition(position.x,.1,water.channel??z-900);
      }else{
        river.refDistance=4;river.setPosition(bank(z)+1,.1,z-1.7);
      }
-     canopy.setPosition(-3.8,4,z+1);
-     if(ctx.currentTime>=trill){chorus(z);trill=ctx.currentTime+2.4+Math.random()*3.73}
+     const center=water?position.x:0;
+     canopy.setPosition(center-3.8,4,z+1);
+     if(ctx.currentTime>=trill){chorus(z,center);trill=ctx.currentTime+2.4+Math.random()*3.73}
      if(!outing&&index!==7&&index!==3&&index!==2&&ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
    }
  };

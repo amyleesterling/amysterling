@@ -172,6 +172,10 @@ function cluster(scene,g,list,time,leaf=false){
  layer.name=leaf?'Lily pads':'Water lilies';
  return layer;
 }
+export function lilies(scene,time,leaves,flowers){
+ cluster(scene,pad(),leaves,time,true);
+ cluster(scene,blossom(),flowers,time);
+}
 export function pondGarden(scene,time){
  const mesh=new T.PlaneGeometry(28,25,64,49).rotateX(-PI/2).translate(2.6,lake,-37.6);
  const pos=mesh.attributes.position;
@@ -201,8 +205,7 @@ export function pondGarden(scene,time){
      }
    }
  }
- cluster(scene,pad(),leaves,time,true);
- cluster(scene,blossom(),flowers,time);
+ lilies(scene,time,leaves,flowers);
  const soft=new T.MeshBasicMaterial({map:halo([[0,.72],[.54,.42],[1,0]]),color:0x122710,transparent:true,depthWrite:false});
  batch(scene,new T.PlaneGeometry().rotateX(-PI/2),soft,shade).name='Pad shadows';
 }

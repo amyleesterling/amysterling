@@ -42,7 +42,7 @@ export function scorePlayer(ctx,output,tracks,{gap=2.4,changed=()=>{}}={}){
   function clearPause(){
     if(wake!==null){clearTimeout(wake);wake=null}
   }
-  function select(track){
+  function select(track,time=0){
     revision++;clearPause();pending=false;blocked=false;remaining=0;
     if(!init())return;
     player.pause();volume.gain.cancelScheduledValues(ctx.currentTime);
@@ -50,6 +50,7 @@ export function scorePlayer(ctx,output,tracks,{gap=2.4,changed=()=>{}}={}){
     current=track;
     if(!track){player.removeAttribute('src');player.load();changed(null);return}
     player.src=track.url;player.load();
+    if(time>0)player.currentTime=time;
     changed(track);start();
   }
   function schedule(){
@@ -77,6 +78,21 @@ export function scorePlayer(ctx,output,tracks,{gap=2.4,changed=()=>{}}={}){
   return {
     get track(){return current},
     get playing(){return !!player&&!player.paused&&!pending},
+    // A temporary excursion can borrow the same media element. If we
+    // leave in the quiet gap, come back at the beginning of the next song.
+    get bookmark(){
+      if(!current)return null;
+      return pending?{index:position+1,time:0}:{index:position,time:player.currentTime};
+    },
+    tune(list,at){
+      tracks=list;
+      for(let i=0;i<list.length;i++){
+        position=((at?.index??0)+i)%list.length;
+        const track=list[position];
+        if(track&&!failed.has(track.url)){select(track,i?0:at?.time);return}
+      }
+      position=-1;select(null);
+    },
     play(){
       if(!current&&tracks.length){
         position=tracks.findIndex(track=>!failed.has(track.url));

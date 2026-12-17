@@ -303,9 +303,16 @@ body.riding footer #tip{display:block;font-size:13px;font-weight:550}
  background:linear-gradient(140deg,#133f38,#0a2525);border:1px solid #79aa96;color:#fff7dc;padding:18px;box-shadow:0 20px 50px #0618126b}
 #routes-panel form button{font-size:24px;line-height:1;min-height:42px;width:42px;padding:0}
 #routes-panel h2{margin:0;font-size:clamp(25px,4vw,34px);line-height:1.1;letter-spacing:-.03em}
+#routes-title{display:inline-block;vertical-align:middle}
+#flight-scale{vertical-align:middle;min-height:36px;padding-inline:14px;font-size:13px;margin-left:14px;color:#ffdf95}
+#flight-scale:hover{background:ivory;color:#143531}
 #route-instruction{margin:5px 0 14px;font-size:14px;color:#deede4}
 #routes-panel nav{display:flex;align-items:center;gap:8px;margin-top:14px}
 #routes-panel nav button{font-size:14px}
+.music-level{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;min-width:0;padding-top:6px}
+.music-level span{flex:1;color:#cee6d7;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-level input{accent-color:#ffdc89;width:min(35%,136px);height:30px;margin:0;cursor:pointer}
+#expedition .music-level{padding:0 2px 6px}
 #return-trip{margin-left:auto;background:#ffdc89;color:#173029}
 #return-trip:hover{background:ivory}
 .ground-plan{position:relative;border-radius:12px;isolation:isolate;box-shadow:0 0 0 1px #def0bc56}
@@ -320,6 +327,12 @@ body.riding footer #tip{display:block;font-size:13px;font-weight:550}
 .ground-plan button:is(:hover,:focus-visible){z-index:1}
 .ground-plan button:is(:hover,:focus-visible) span{background:#ffd16f;color:#133b30}
 .ground-plan button:is(:hover,:focus-visible) .plate{transform:translateY(-4%) scale(1.12)}
+.ground-plan .frond{font:normal clamp(24px,56cqw,52px)/1 system-ui;color:#da526a;filter:drop-shadow(0 0 1px ivory) drop-shadow(0 2px 2px #371a29)}
+.ground-plan .you{position:absolute;width:clamp(15px,3.2%,27px);aspect-ratio:1;pointer-events:none;
+ border:2px solid #fffce9;box-shadow:0 2px 6px #001e1abf;background:#062e30;border-radius:50%;z-index:1}
+.ground-plan .you:after{content:"";position:absolute;inset:9% 14%;background:#ffba46;clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%)}
+.ground-plan .bearing{position:absolute;pointer-events:none;height:2px;background:ivory;box-shadow:0 0 3px #043b35;transform-origin:0 50%}
+.ground-plan .bearing:before{content:"";position:absolute;left:-3px;top:-2px;width:6px;height:6px;border-radius:50%;background:#ffba46;box-shadow:0 0 0 1px #062e30}
 @media(max-width:830px){
  body.riding footer #tip{font-size:12px}
  body.riding footer small{letter-spacing:.1em;font-size:11px}
@@ -339,6 +352,8 @@ body.riding footer #tip{display:block;font-size:13px;font-weight:550}
  #flight-tools button{font-size:12px;min-height:38px;padding-inline:12px}
 }
 @media(max-width:450px){
+ #flight-scale{font-size:11px;padding:0 8px;margin-left:4px}
+ #routes-panel:has(#flight-scale:not([hidden])) h2{font-size:clamp(17px,5.4vw,23px)}
  .ground-plan span{font-size:8px;font-weight:600;letter-spacing:-.03em}
  body.on-tour footer .actions{width:100%;gap:4px}
  body.on-tour .actions button{font-size:12px;padding-inline:10px;flex:1 1 auto}
@@ -347,17 +362,25 @@ body.riding footer #tip{display:block;font-size:13px;font-weight:550}
 @media(max-width:365px){
  #routes-panel nav button,body.on-tour .actions button{padding-inline:6px;font-size:11px}
 }
+body.flying #controls{display:flex}
+#controls{justify-content:space-between;align-items:center;position:fixed;bottom:clamp(138px,20vh,176px);
+ inset-inline:3vw;pointer-events:none;--size:108px;user-select:none;-webkit-user-select:none}
+#controls button{touch-action:none;-webkit-touch-callout:none;padding:0;display:grid;place-items:center;color:ivory}
+#controls svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#controls #yoke,#climb{background:#072c29a8;border:1px solid #fff7c791;box-shadow:0 3px 14px #0c292647,inset 0 1px 4px #06151541}
+#controls #yoke{width:var(--size);height:var(--size);border-radius:50%;position:relative;cursor:grab;
+ background:radial-gradient(closest-side,#0c29264d 61%,#ffffdc70 62%,#0c2926aa 65%)}
+#controls #yoke:active{cursor:grabbing}
+#yoke svg{position:absolute;inset:0;width:100%;height:100%;stroke-width:3.1}
+#yoke i{display:block;width:35%;aspect-ratio:1;background:#ffdd8ae0;border:1px solid #fff7c6;border-radius:50%;box-shadow:0 3px 10px #10231c59}
+#climb{display:grid;text-align:center;border-radius:30px}
+#climb span{color:#ffe4a4;font:700 13px/1.35 system-ui;font-variant-numeric:tabular-nums}
+#climb button{width:54px;min-height:44px;background:transparent;border:none}
+#climb svg{width:24px;height:24px;stroke-width:2.25}
+#climb button:hover{color:#ffdd8a}
+#climb button.engaged{background:#ffdd8a;color:#14392b}
 @media(any-pointer:coarse){
- #controls{display:flex;justify-content:space-between;align-items:center;position:fixed;bottom:clamp(104px,18vh,146px);
-  inset-inline:4vw;pointer-events:none;--size:clamp(104px,15vmin,134px);user-select:none;-webkit-user-select:none}
- #controls button{touch-action:none;-webkit-touch-callout:none;padding:0;display:grid;place-items:center;background:#0c292680;
-  border:1px solid #ffffdf94;color:ivory;box-shadow:0 2px 5px #0925243b}
- #controls #yoke{width:var(--size);height:var(--size);border-radius:50%;
-  background:radial-gradient(closest-side,#d2fff918 67%,#ffffff67 68%,#ecfff60f 71%,#10323082 73%)}
- #yoke i{display:block;width:36%;aspect-ratio:1;background:#ffdd8ae0;border:1px solid #fff7c6;border-radius:50%;box-shadow:0 3px 10px #10231c59}
- #climb{display:grid;gap:6px}
- #climb button{width:52px;min-height:48px;font-size:23px}
- #climb button.engaged{background:#ffdd8a;color:#14392b}
+ #controls{display:flex;--size:clamp(108px,15vmin,134px);inset-inline:4vw}
  #flight-tools button{min-height:44px}
  body.riding footer #tip{display:none}
 }
@@ -373,19 +396,17 @@ body.riding footer #tip{display:block;font-size:13px;font-weight:550}
  body.on-tour.riding footer h1{font-size:21px}
  body.on-tour footer small{font-size:10px}
  body.on-tour .actions button{padding-inline:9px;font-size:12px}
- #routes-panel{display:grid;grid-template-columns:1fr minmax(260px,2.35fr);grid-template-rows:auto auto 1fr;gap:6px 12px;width:min(94vw,calc(141dvh * 1.59 - 60px));align-items:start}
+ #routes-panel{display:grid;grid-template-columns:1fr minmax(260px,2.35fr);grid-template-rows:auto auto auto auto 1fr;gap:5px 12px;width:min(94vw,calc(141dvh * 1.59 - 60px));align-items:start}
+ #flight-scale{margin:0;min-height:31px}
  #routes-panel:not([open]){display:none}
  #routes-panel h2{font-size:22px;grid-column:1;padding-right:36px}
  #routes-panel form{position:absolute;left:calc(29% - 30px);top:10px}
  #route-instruction{padding:0}
- .ground-plan{grid-column:2;grid-row:1/4;align-self:center}
+ .ground-plan{grid-column:2;grid-row:1/6;align-self:center}
+ #routes-panel .music-level{padding:0;font-size:12px}
+ #routes-panel .music-level span{display:none}
+ #routes-panel .music-level input{flex:1;min-width:0}
  #routes-panel nav{flex-direction:column;align-items:stretch;margin:0}
  #routes-panel nav button{margin:0;min-height:36px}
 }
 body.riding #scale{top:calc(clamp(12px,3vh,34px) + 110px)}
-@media(max-width:630px){
- .ground-plan button:first-of-type{top:70%!important}
- .ground-plan button:nth-of-type(2){top:81%!important}
- .ground-plan button:nth-of-type(3){top:70%!important}
- .ground-plan button:nth-of-type(4){top:80%!important}
-}

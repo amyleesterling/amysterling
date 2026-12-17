@@ -15,6 +15,18 @@ The park brings animals from different times and places into one landscape. It i
 
 The Jeep pulls off the road. The visitor moves to the clearing. The three youngsters in the foreground peel away from the passing families. Six more come from the two sides and the back. They face inward with different head heights, calls and breathing rhythms. The camera stays under the visitor’s control. Drag or turn your head to find them after Fin. Replay rewinds the drive.
 
+## Touring the island
+
+[Drive the meadow](https://amysterling.org/vr/nursery/?view=finale&scene=drive) or [fly from the helipad](https://amysterling.org/vr/nursery/?view=finale&scene=flight). A 3.74 km road crosses four bridges in a 1,200 by 800 metre meadow. The nine family viewpoints include separate stops for Amber and Cobalt. Choose **Routes → Drive back** to return along the park road.
+
+The guided flight passes the herds low and slow. Holding an arrow takes over. Up and down move forward and back, left and right turn. Use **E** or **Page Up** to climb, **Q** or **Page Down** to descend. Releasing the controls brings the helicopter to a hover. **C** changes cameras, **R** recentres the view and **L** returns to the pad. In VR use the left stick to fly and the right to change altitude. The cockpit follows head motion.
+
+Press **M** during flight to pick a habitat or any point on the island. **Meadow detail** shows the closer family stops. The 4,576 by 3,136 metre flight area includes sea around the island. The readout shows height above the surface. The ceiling is 260 metres above the park datum. [meadow-air.js](meadow-air.js) samples overlapping terrain and canopy grids. Include new trees, rocks and animal paths in the clearance calculation.
+
+The presentation and vehicles share the farewell clearing. The helicopter loads the outer terrain on first flight. Compact, separately animated groups load as you approach their habitats and leave memory when you fly away. The island map and flight use the same coordinates in [island.js](island.js).
+
 ## Checks
+
+Import `./check_scenic.js` to test the road grade, Jeep clearance around families, rotor clearance over the woodland, low guided passes, island destinations and returns from the flight boundary at several frame rates.
 
 Import `./check_finale.js` in the tour’s browser context. It samples the animated meshes, measures their clearance from a padded Jeep and the two waterlines, checks wide-screen entrances and separation of the running groups, tests both jaw openings against the sound cues and verifies the nine positions and headings before Fin. Check landscape, portrait, looking backwards, replay and exit in the browser too. A browser test cannot establish headset frame rate or comfort.

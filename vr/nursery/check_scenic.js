@@ -1,21 +1,31 @@
 // Run with import('./check_scenic.js') in the park. Cover both mobile
 // and desktop rigs using the browser's normal quality selection.
 import * as T from 'three';
-import {excursion} from './outings.js?v=flight1';
-import {load} from './families.js?v=sand1';
-import {Pilot,flightFloor} from './scenic.js?v=flight1';
-import {circuit,pad,nearRoad} from './meadow-path.js?v=flight1';
-import {lookouts} from './meadow-families.js?v=flight1';
-import {level,streamMargin} from './meadow.js?v=flight1';
+import {excursion} from './outings.js?v=range1';
+import {load} from './families.js?v=crest1';
+import {Pilot,flightFloor,itinerary} from './scenic.js?v=range1';
+import {bounds,meadowBounds,destinations} from './island.js?v=range1';
+import {circuit,pad,nearRoad,frame,bridges,ground} from './meadow-path.js?v=range1';
+import {lookouts} from './meadow-families.js?v=range1';
+import {level,streamMargin} from './meadow.js?v=range1';
 const check=(ok,why)=>{if(!ok)throw Error(why)};
+const span=(meadowBounds.east-meadowBounds.west)*(meadowBounds.south-meadowBounds.north);
+check(span>=10*101*71&&circuit>3250,'Meadow has shrunk');
+check(bridges.length===4,'Missing bridge');
+for(let s=0;s<circuit;s+=.73)check(Math.abs(frame(s).pitch)<.135,'Abrupt road grade');
 const car=new T.Group(),rotor={model:new T.Group(),animate(){}};
 const opts={aspect:1.66,car,xr:false,controls:{},renderer:{shadowMap:{}}};
 const park=await excursion('finale',load,'drive');
 try{
  park.update(0,opts);
- const animals=park.scene.children.filter(a=>a.name&&a.getObjectByProperty('isSkinnedMesh',true));
+ const animals=[];
+ park.scene.traverse(a=>{
+   if(a.isGroup&&a.name&&a.children.some(m=>m.isScene||m.isGroup&&m.getObjectByName('Skull'))&&a.getObjectByProperty('isSkinnedMesh',true))animals.push(a);
+ });
  const pt=new T.Vector3(),seen=new Set();
- for(let i=0;i<43;i++){
+ for(let i=0;i<64;i++){
+   // Inspect each section while it is in view, including the back loop.
+   park.vehicle.distance=i*circuit/64;
    for(let j=0;j<10;j++)park.update(.093,opts);
    park.scene.updateMatrixWorld(true);
    for(const a of animals){
@@ -35,9 +45,30 @@ try{
      }
    }
  }
- check(seen.size>=23,'Missing meadow families');
+ check(seen.size>=31,'Missing meadow families, saw '+seen.size);
  park.next();park.update(.1,opts);
  check(park.chapter==='flight'&&park.vehicle,'No flight after Jeep');
+ // Check the overlap between both clearance grids, including the tree
+ // crowns just beyond the meadow and a turning rotor beside each crown.
+ const m=new T.Matrix4(),s=new T.Vector3(),q=new T.Quaternion();
+ let n=0;
+ park.scene.traverse(batch=>{
+   if(batch.name!=='Timberline')return;
+   for(let i=0;i<batch.count;i++){
+     batch.getMatrixAt(i,m);m.decompose(pt,q,s);n++;
+     for(const [a,b] of [[0,0],[10,0],[0,10],[-10,0],[0,-10]]){
+       check(flightFloor(pt.x+a,pt.z+b)>pt.y+s.y,'Rotor in canopy at '+pt.x+', '+pt.z);
+     }
+   }
+ });
+ check(n>100,'No woodland to test');
+ let seed=711;
+ const random=()=>(seed=seed*16807%2147483647)/2147483647;
+ for(let i=0;i<10000;i++){
+   const x=T.MathUtils.lerp(bounds.west,bounds.east,random());
+   const z=T.MathUtils.lerp(bounds.north,bounds.south,random());
+   check(flightFloor(x,z)>ground(x,z)+1,'Skids under terrain at '+x+', '+z);
+ }
  park.restart('goodbye');park.update(.1,opts);
  check(!park.vehicle&&park.chapter==='goodbye','Replay did not exit the vehicle');
 }finally{park.dispose()}
@@ -52,16 +83,22 @@ for(const mode of ['flight','drive']){
    check(pilot.arrived,'No arrival by '+mode+' at '+family.name);
  }
 }
-const all=new Set();
 for(const dt of [1/90,.033,.12]){
+ const all=new Set();
  const p=new Pilot('flight');
- for(let t=0;t<115;t+=dt){
+ const passes=lookouts.map(()=>false);
+ for(let t=0;t<241;t+=dt){
    p.fly(dt,{},false,rotor);
    if(p.phase==='cruise'){
      all.add(p.waypoint);
      check(p.location.y>=flightFloor(p.location.x,p.location.z),'Below safe altitude');
+     lookouts.forEach(({where:a},i)=>{
+       if(Math.hypot(p.location.x-a.x,p.location.z-a.z)<41&&p.clearance<12)passes[i]=true;
+     });
    }
  }
+ check(all.size===itinerary.length,'Air tour incomplete');
+ check(passes.every(Boolean),'Missed low pass at '+lookouts[passes.indexOf(false)]?.title);
  for(let n=0;n<19;n++){
    const d=new Pilot('flight',false);
    d.fly(dt,{},false,rotor);check(d.onPad,'Took off without motion preference');
@@ -70,10 +107,41 @@ for(const dt of [1/90,.033,.12]){
    d.land();
    for(let t=0;t<60&&!d.onPad;t+=dt){
      const before=d.location.clone();d.fly(dt,{},true,rotor);
-     check(before.distanceTo(d.location)<dt*16.5,'Sudden landing movement');
+     check(before.distanceTo(d.location)<dt*44,'Sudden landing movement');
    }
    check(d.onPad&&Math.hypot(d.location.x-pad[0],d.location.z-pad[1])<.01,'Missed landing');
  }
+ const h=new Pilot('flight');
+ const move=(span,input,until)=>{
+   for(let t=0;t<span&&!until?.();t+=dt){
+     const v=h.location.clone();
+     h.fly(dt,input,false,rotor);
+     check(v.distanceTo(h.location)<=dt*45,'Sudden movement in free flight');
+     if(!h.onPad&&!h.locked)check(h.location.y>=flightFloor(h.location.x,h.location.z),'Low free flight');
+   }
+ };
+ move(6,{});
+ const bearing=h.heading;
+ move(1,{turn:1,up:1});
+ check(h.manual&&h.heading<bearing-.55&&h.clearance>10,'No manual control');
+ move(2,{up:-1});
+ move(1,{});
+ check(h.clearance<7,'Could not descend');
+ h.toggle();
+ check(h.automatic,'Could not resume the tour');
+ for(const a of destinations){
+   h.aim(a.name);move(160,{},()=>h.arrived);
+   check(h.arrived,'Missed '+a.name);
+   move(4,{});
+   check(h.clearance<=16,'Too high above '+a.name+' at '+h.clearance);
+ }
+ for(const xy of [[bounds.west+7,bounds.north+7],[bounds.east-7,bounds.south-7]]){
+   h.aim(xy);move(178,{},()=>h.arrived);
+   check(h.arrived&&Math.hypot(h.location.x-xy[0],h.location.z-xy[1])<5,'Missed map point');
+   move(32,{up:1});
+   check(h.location.y>bounds.ceiling-1&&h.location.y<=bounds.ceiling,'Ceiling');
+   h.land();move(158,{},()=>h.onPad);
+   check(h.onPad,'No return from island edge');
+ }
 }
-check(all.size===11,'Air tour incomplete');
-console.log('Passed',Math.round(circuit),'metre loop, nine lookouts, both vehicles and 57 approaches.');
+console.log('Passed',Math.round(circuit),'metre loop, low flight, island visits, steering and returns.');

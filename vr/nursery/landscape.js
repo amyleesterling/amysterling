@@ -31,12 +31,12 @@ export function tile(path,color=true){
  if(color)t.colorSpace=T.SRGBColorSpace;
  return t;
 }
-export function daylight(scene,garden=false){
- scene.fog=new T.FogExp2(garden?0xc4dbc1:0xffe8ce,garden?.036:.0091);
+export function daylight(scene,garden=false,wide=false){
+ scene.fog=new T.FogExp2(garden?0xc4dbc1:wide?0xffe4c5:0xffe8ce,garden?.036:wide?.00147:.0091);
  const sun=new T.DirectionalLight(garden?0xffeda3:0xffdfaa,garden?3.47:2.82);
  sun.shadow.mapSize.setScalar(2048);
  sun.shadow.normalBias=.027;sun.shadow.bias=-.00032;
- const range=garden?14:29;
+ const range=garden?14:wide?47:29;
  Object.assign(sun.shadow.camera,{left:-range,right:range,top:range,bottom:-range,near:.25,far:125});
  sun.shadow.camera.updateProjectionMatrix();
  scene.add(sun,sun.target,new T.HemisphereLight(garden?0xf1ffff:0xe3fbff,garden?0xcaa488:0xe59a73,garden?1.83:1.66));
@@ -86,11 +86,12 @@ export function daylight(scene,garden=false){
  });
  const sky=add(scene,new T.SphereGeometry(244,48,24),mat,false,false);sky.renderOrder=-20;
  return (eye,xr,renderer)=>{
-   sun.castShadow=renderer.shadowMap.enabled=!xr&&!economical;
+   sun.castShadow=renderer.shadowMap.enabled=!xr&&!economical&&(!wide||eye.y<62);
    sky.position.copy(eye);
-   const z=garden?eye.z-4:-17;
-   sun.position.set(eye.x-26,42,z+16);
-   sun.target.position.set(eye.x,0,z);
+   const z=garden?eye.z-4:wide?eye.z:-17;
+   const y=wide?max(0,min(13,eye.y-3)):0;
+   sun.position.set(eye.x-26,y+42,z+16);
+   sun.target.position.set(eye.x,y,z);
  };
 }
 
@@ -163,8 +164,7 @@ function sprays(random){
  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(t,2));
  return [geo,new T.MeshBasicMaterial({map:stamp,side:T.DoubleSide,alphaTest:.32})];
 }
-export function bloom(scene,time,level,positions){
- if(!positions.length)return;
+export function wildflowers(time){
  const [geo,mat]=sprays(seed(3662));
  mat.onBeforeCompile=s=>{
    s.uniforms.breeze=time;
@@ -172,7 +172,10 @@ export function bloom(scene,time,level,positions){
      #include <begin_vertex>
      transformed.x+=.102*position.y*position.y*sin(instanceMatrix[3].x*.77+position.z+1.22*breeze);`);
  };
- batch(scene,geo,mat,positions.map(([x,z,s,yaw,col])=>[x,level(x,z)-.012,z,s,yaw,col]));
+ return (scene,poses)=>{if(poses.length)batch(scene,geo,mat,poses)};
+}
+export function bloom(scene,time,level,positions){
+ if(positions.length)wildflowers(time)(scene,positions.map(([x,z,s,yaw,col])=>[x,level(x,z)-.012,z,s,yaw,col]));
 }
 
 // A panoramic margin of slender, umbrella-crowned conifers. Distant

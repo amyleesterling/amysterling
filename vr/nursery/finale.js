@@ -11,9 +11,9 @@ import {steps} from './steps.js?v=herd1';
 import {body,duplicate} from './wildlife.js?v=herd1';
 import {pterosaur} from './soaring.js?v=herd1';
 import {wetEyes} from './eyes.js?v=crest1';
-import {meadow,meadowRoad} from './meadow.js?v=flight1';
-import {range} from './scenic.js?v=flight1';
-import {ready,disposeScene,economical,seed} from './landscape.js?v=flight1';
+import {meadow,meadowRoad} from './meadow.js?v=range1';
+import {range} from './scenic.js?v=range1';
+import {ready,disposeScene,economical,seed} from './landscape.js?v=range1';
 
 const {PI,sin,cos,min,max,abs,atan2}=Math;
 const right=PI/2,left=-right;
@@ -88,7 +88,7 @@ export async function create({load,rexOnly=false,chapter,progress}){
    ...['lining','papillae'].map(k=>new T.TextureLoader().loadAsync('assets/'+k+'.webp')),
    ...Array.from({length:economical?2:4},worker)
  ]);
- const light=meadow(scene,time,sources.rock_moss_set_01),drift=dust(scene);
+ const light=meadow(scene,time,sources.rock_moss_set_01,!rexOnly),drift=dust(scene);
  const groundShadow=new T.Group();
  scene.add(groundShadow);
  shadow(groundShadow,.37,.016,0,3.28,5.72,.68);
@@ -181,7 +181,7 @@ export async function create({load,rexOnly=false,chapter,progress}){
  const gather=rexOnly?null:circle(animal,voices);
  let safari;
  function vehicle(mode,auto){
-   if(mode&&!safari)safari=range(scene,{time,bodies,wing,speak,roar,light,voices,groundShadow});
+   if(mode&&!safari)safari=range(scene,{time,bodies,wing,speak,roar,light,voices,groundShadow,load});
    lastPhase.clear();prior=-1;
    if(mode)drift(0);
    return safari?.set(mode,auto);
@@ -289,6 +289,6 @@ export async function create({load,rexOnly=false,chapter,progress}){
      duration:days[start+2][0],dispose:()=>disposeScene(scene)};
  }
  return {scene,tick,chapters,vehicle,roam:(dt,opts)=>safari.update(dt,opts),
-   duration:69.3,cues:days.map(d=>d[0]),dispose:()=>disposeScene(scene)};
+   duration:69.3,cues:days.map(d=>d[0]),dispose(){safari?.dispose();disposeScene(scene)}};
 }
 const clamp=v=>Math.max(0,Math.min(1,v));

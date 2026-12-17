@@ -2,10 +2,10 @@
 // off-screen family members. Run in the tour with import('./check_finale.js').
 import * as T from 'three';
 import {visitors} from './goodbye.js?v=herd1';
-import {create} from './finale.js?v=horizon1';
+import {create} from './finale.js?v=range1';
 import {createJeep} from './jeep.js?v=herd1';
-import {load} from './families.js?v=herd1';
-import {streamMargin} from './meadow.js?v=horizon1';
+import {load} from './families.js?v=crest1';
+import {streamMargin} from './meadow.js?v=range1';
 
 const stage=await create({load});
 const car=createJeep(new T.Group());
@@ -13,7 +13,7 @@ const body=new T.Box3().setFromObject(car,true),bound=new T.Box3();
 body.min.y=0;
 body.expandByVector(new T.Vector3(.45,.22,.45));
 const opts={renderer:{shadowMap:{}},aspect:1.74,car,xr:false,reduced:false};
-const point=new T.Vector3(),animals=stage.scene.children.filter(a=>a.isGroup&&a.name);
+const point=new T.Vector3(),animals=stage.scene.children.filter(a=>a.isGroup&&a.name&&a.getObjectByProperty('isSkinnedMesh',true));
 const rex=new Set(['amber','cobalt','cinnamon','pepper']),ids=new Set();
 const heard=new Set(),projection=new T.Matrix4(),wide=new T.PerspectiveCamera(48,2.61,.02,350);
 const hits=new T.Frustum(),seen=new Set(),appeared=new Set(),box=new T.Box3();

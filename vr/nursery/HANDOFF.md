@@ -147,18 +147,20 @@ When publishing, check other work on main, update module version strings in impo
 
 ## Music and animal sounds
 
-Sound starts with a gesture or entry into VR. **Explore → Background music** leaves environmental sound and animal responses on. The setting is saved on this device. The dashboard has the same switch. The Jeep and all three side trips keep their place in one continuous program.
+Sound starts with a gesture or entry into VR. The **Background music** switch in Explore and on the VR dashboard leaves environmental sound and animal responses on. Explore and Routes share a volume slider. The device remembers the switch and the most recent audible setting. The submarine plays *Deep Currents*. On resurfacing, the land playlist resumes from the saved position.
 
 The local stereo files play in this order, with a short rest between recordings.
 
 1. Baby Dino VR Theme Song v5
 2. Valley of the Young
-3. Baby Dino VR Theme Song v2
-4. Baby Dino VR Theme Song
+3. Welcome to the Baby Dino Zoo
+4. Baby Dino VR Theme Song v2
+5. Welcome to the Baby Dino Zoo, second recording
+6. Baby Dino VR Theme Song
 
 Amy Sterling created these instrumentals with Suno. The originals remain in her library. The game streams one MP3 at a time through the Web Audio master bus. Loudness drops during calls. Muting or hiding the ride pauses the track. A failed recording is skipped for the remainder of the session.
 
-Run `node check_music.cjs` with Playwright and `ZOO_URL` pointing to the nursery on a server supporting byte ranges. The test seeks near each ending, listens for a signal on the next track and checks both audio switches. `CHROMIUM` can select a local Chromium binary. Use `ZOO_STATIC=1` to limit drawing during the test on a software renderer.
+Run `node check_music.cjs` with Playwright and `ZOO_URL` pointing to the nursery on a server supporting byte ranges. The test seeks near each ending, listens for a signal on the next track and checks the switches, volume, dive and return. `CHROMIUM` can select a local Chromium binary. Use `ZOO_STATIC=1` to limit drawing during the test on a software renderer.
 
 ## Credits and related work
 
