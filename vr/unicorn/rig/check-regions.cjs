@@ -93,7 +93,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
      for(const [i,id] of ids.entries()){
        if(!i){await click('#area-map')}
        else await page.keyboard.press('m');
-       assert.equal(await page.locator('#garden-links button').count(),ids.length);
+       assert.equal(await page.locator('#garden-links button:not([data-passage])').count(),ids.length);
        await click('#garden-links [data-landmark="'+id+'"]');
        const view=await step(.3);
        assert(!await page.locator('#atlas').isVisible());

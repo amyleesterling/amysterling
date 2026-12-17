@@ -225,6 +225,8 @@ footer{color:#dfd4f4;font-size:13px;margin-top:14px}
 #garden-links button:is(:hover,:focus-visible){background:#79569675}
 #garden-view button:is([aria-current],:hover,:focus-visible) span{background:linear-gradient(#ffefbf,#ffba68);color:#532537;box-shadow:0 0 0 3px #ffe6bd90,0 2px 7px #40225cac}
 #garden-links button[aria-current]{color:var(--gold)}
+#garden-links button[data-passage]{color:#ffe8a9;background:linear-gradient(96deg,#ba508351,#653d7d45);border:1px solid #ffd693a6}
+#garden-links button[data-passage] span{background:linear-gradient(#ffefbf,#ffba68);color:#532537;font-size:17px}
 #garden-help{grid-column:1/-1;display:flex;align-items:center;gap:20px;color:#f1dcff;font-size:14px}
 #explore-all{flex-shrink:0}
 @media(min-width:690px) and (max-height:780px){

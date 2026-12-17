@@ -4,6 +4,7 @@ import {rand,halo,TAU,texture,add} from '../cretaceous/field.js';
 
 const {sin,cos}=Math;
 export function kingdom(scene,day,night,place,low,reverse){
+ const palace=place==='palace';
  const shore=place==='shore',meadow=place==='meadow'||shore;
  const broad=wide(place),frost=place==='frost';
  const sea=place==='lagoon',cave=place==='grotto',skyland=place==='sky';
@@ -48,7 +49,7 @@ export function kingdom(scene,day,night,place,low,reverse){
        vec3 d=normalize(point-cameraPosition);
        float a=atan(d.x,-d.z);
        float pitch=asin(clamp(d.y,-1.,1.));
-       float horizon=${shore?'.255':meadow?'.338':sea?'.43':skyland?'.4':'.345'};
+       float horizon=${palace?'.385':shore?'.255':meadow?'.338':sea?'.43':skyland?'.4':'.345'};
        float v=horizon+pitch*${shore?'1.38':meadow?'1.38':broad?'1.17':'.92'};
        #ifdef LAKE
        vec2 p=point.xz;
@@ -69,6 +70,16 @@ export function kingdom(scene,day,night,place,low,reverse){
          vec3 behind=texture2D(reverseView,vec2(.5+opposite*.288+.054*sin(2.*opposite),h-${shore?'(-.009)':meadow?'.033':'.0'})).rgb;
          daylight=mix(daylight,behind,smoothstep(1.42,1.73,side));
        }
+       ${palace?`
+       // The distant lake is below eye level. Ease the panorama around
+       // the side ridges rather than cutting the view at the corner.
+       float u=.5+.286*asin(.986*d.x/max(.001,length(d.xz)))+.049*d.x;
+       daylight=texture2D(day,vec2(u,h)).rgb;
+       #ifdef LAKE
+       vec2 q=point.xz+time*.9;
+       float sparkle=sin(q.y*2.75+q.x*.62)*sin(q.y*4.56+sin(q.x*.3))+.25*sin(q.x+q.y*9.);
+       daylight+=vec3(.034,.12,.16)*sparkle*farFade;
+       #endif`:''}
        ${frost?'daylight.g+=skyBand*.16*(.55+.45*sin(time*.87+a*16.));':''}
        vec3 col=mix(daylight,${skyland?'panel(night,a,h)':meadow?'daylight*vec3(.095,.195,.43)+.21*panel(night,a,h)*smoothstep(.47,.82,h)':'daylight*vec3(.29,.44,.81)'},blend);
        col=mix(col,mix(${frost?'winterSky(d,time)':sea?'vec3(.03,.67,.73)':cave?'vec3(.02,.01,.12)':'vec3(.21,.60,1.)'},vec3(.01,.013,.074),blend),smoothstep(.85,1.,v));
@@ -83,7 +94,7 @@ export function kingdom(scene,day,night,place,low,reverse){
  const dome=add(scene,new T.SphereGeometry(110,48,24),sky(false),false,false);
  dome.renderOrder=-1000;
  const water=add(scene,new T.PlaneGeometry(680,680),sky(true),false,false);
- water.rotation.x=-Math.PI/2;water.position.y=skyland?-24:-.13;water.visible=!sea&&!shore&&!skyland&&!cave;
+ water.rotation.x=-Math.PI/2;water.position.y=palace?-41:skyland?-24:-.13;water.visible=!sea&&!shore&&!skyland&&!cave;
  if(sea)scene.fog=new T.FogExp2(0x159db7,.033);
  const sun=new T.DirectionalLight(0xffedce,2.7);
  sun.position.set(-7,10,1);sun.target.position.set(0,0,-5);
@@ -99,6 +110,14 @@ export function kingdom(scene,day,night,place,low,reverse){
    mix(sun,0xffeaca,0xa2bdff,blend);mix(ambient,0xe9faff,0x859bec,blend);
    ambient.groundColor.set(0xffdbbf).lerp(color.set(0x8055b0),blend);
    sun.intensity=2.7-1.5*blend;ambient.intensity=1.56-.3*blend;rim.intensity=1.84+.57*blend;
+   if(palace){
+     const room=T.MathUtils.smoothstep(-eye.z,17.4,23.5)*(1-T.MathUtils.smoothstep(-eye.z,37,44));
+     ambient.intensity=1.21-.42*room-.63*blend;
+     sun.intensity=2.84-2.16*blend;
+     rim.intensity=(1.28-.56*room)*(1-.48*blend);
+     ambient.groundColor.set(0xcda998).lerp(color.set(0x654d89),blend);
+     rim.color.set(0xffdae1).lerp(color.set(0x85a5fd),blend);
+   }
    if(place==='grove'){
      ambient.intensity=1.33-.27*blend;
      ambient.groundColor.lerp(color.set(0xc6c981),.43*(1-blend));

@@ -5,7 +5,7 @@ export async function prepareRegion(place,loader,textures){
   case 'meadow':return (await import('./cloudberry.js?v=forest45')).prepareMeadow(loader,textures);
   case 'court':return (await import('./court.js?v=forest45')).court;
   case 'frost':return (await import('./frost.js?v=forest45')).frost;
-  case 'grove':return (await import('./wildrose.js?v=brook46')).prepareFalls(loader,textures);
+  case 'grove':return (await import('./wildrose.js?v=falls48')).prepareFalls(loader,textures);
   case 'hollow':return (await import('./hollow.js?v=forest45')).hollow;
   case 'sky':{
     const [scene,bark]=await Promise.all([
@@ -40,6 +40,7 @@ export function landOnSurface(region,ray,point){
    const y=region.floor(point.x,point.z);
    if(y===null||!(Math.abs(point.y-y)<.081))continue;
    if(region.clear&&!region.clear(point.x,point.z))continue;
+   if(region.obstructed?.(ray.origin,point))return null;
    point.y=y;
    return point;
  }

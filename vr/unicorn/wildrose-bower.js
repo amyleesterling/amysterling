@@ -4,7 +4,7 @@ import * as T from 'three';
 import {group,halo} from '../cretaceous/field.js';
 import {Bed,softPetals} from './hollow-botany.js?v=forest45';
 import {V,C,PI,TAU,sin,cos,pow,abs,s,seed,arborPosts} from './wildrose-plan.js?v=falls11';
-import {rose} from './wildrose-woods.js?v=forest45';
+import {rose} from './wildrose-woods.js?v=falls48';
 
 const dark=C(0x123f35),moss=C(0x3f7928),lime=C(0xadde6a),wood=C(0x704924),bark=C(0x4b2619);
 const blue=C(0x1d609c),petal=C(0xf5669a),cream=C(0xfffae5),pearl=C(0xdafcff),honey=C(0xffb33d);
@@ -159,44 +159,6 @@ function toadstool(b,p,h){
   }
 }
 
-function glades(parent,{low},state,rand){
-  const cave=parent.getObjectByName('Foxglove Hollow'),b=new Bed();
-  const arch=t=>V(2.316*cos(PI*t),.061+2.469*sin(PI*t),1.271+.047*cos(t*21.33));
-  garland(b,arch,79,.136,rand);
-  const oak=cave.getObjectByName('Old oak den');
-  oak.material.emissive.set(0x291413);
-  for(let j=0;j<9;j++){
-    const point=arch(.083+.103*j);
-    const rim=t=>point.clone().add(V(.066*sin(5.81*t),-.236*t-.114*t*t,-.149*sin(t*PI)));
-    b.tube(rim,.017,moss,dark,5,7);
-    for(let k=0;k<5;k++)b.leaf(rim(k/5),j+2.399*k,.131,-.047,.061,dark,lime,.149,3);
-  }
-  for(const d of [-1,1]){
-    for(let j=0;j<4;j++){
-      const p=V(d*(2.11+rand(.037,.557)),.019,1.643+rand(.117,.913));
-      toadstool(b,p,rand(.193,.476));
-    }
-    for(let j=0;j<9;j++){
-      const point=V(d*(2+rand(.216,1.721)),.041,rand(1.51,3.571));
-      for(let k=0;k<6;k++)b.leaf(point,2.399*k,.467,rand(.121,.433),.07,dark,fern,.173,3);
-      rose(b,point.clone().add(V(0,.311,0)),.161,V(.127,.631,.78),j%2,0);
-    }
-    const vine=t=>V(d*(1.517+.112*sin(t*8)),2.023-1.33*t,.817-.323*t*t);
-    b.tube(vine,.047,moss,wood,6,9);
-    for(let i=0;i<21;i++)b.leaf(vine(i/21),i*2.399,.231,-.181,.063,moss,lime,.176,4);
-  }
-  b.build(cave,'Briar roses on the den',softPetals(state.clock));
-  // Warm amber shelves just inside the hollow. The cubs keep the
-  // front of their mossy bed to themselves.
-  const lamps=new Bed();
-  for(let k=0;k<23;k++){
-    const x=1.747*cos(k*2.399),y=.196+.51*abs(x)+.124*sin(5.11*k),z=-1.737+.381*sin(k*2.399);
-    const p=V(x,y,z),a=V(.049,.039,.057);
-    lamps.ellipse(p,a,(_,v)=>honey.clone().lerp(cream,1-v),7,4);
-    lamps.tube(t=>V(x+.237*sin(t*3.141),.041+y*t,z-.014*t),.017,copper,honey,6,7);
-  }
-  lamps.build(cave,'Foxfire',new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,emissive:0xae450b}));
-}
 function hillside(parent,art,state,rand){
   const splash=new Bed();
   for(const side of [-1,1]){
@@ -229,7 +191,6 @@ function hillside(parent,art,state,rand){
 export function bower(parent,art,state){
   const rand=seed(8826416);
   const spring=rockGarden(parent,art,state,rand);
-  glades(parent,art,state,rand);
   const gardens=hillside(parent,art,state,rand);
   return (t,eye,camera)=>{spring(t,eye,camera);gardens(t,eye)};
 }

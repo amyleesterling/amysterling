@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {V,C,sin,cos,PI,TAU,min,max,abs,sqrt,lerp,seed,waterline,course,ground,boulders} from './wildrose-plan.js?v=falls11';
+import {V,C,sin,cos,PI,TAU,min,max,abs,sqrt,seed,waterline,course,width,ground,bank,boulders} from './wildrose-plan.js?v=falls11';
 import {Bed,plots} from './hollow-botany.js?v=forest45';
 
 const spring=course(-57),aqua=C(0x87e5eb),white=C(0xe8fdff);
@@ -20,7 +20,99 @@ function local(f,side,up,out){
   const [x,z,a,y]=f;
   return V(x+side*cos(a)+out*sin(a),y+up,z-side*sin(a)+out*cos(a));
 }
-function cliffs(parent,{rocks,low}){
+// World-space crystalline detail is continuous through the differently
+// scaled source rocks. A wet film extends just above the waterline.
+function riverRock(material,maps){
+  const m=material.clone();
+  m.onBeforeCompile=q=>{
+    q.uniforms.quartz={value:maps.granite};
+    const vary='varying vec3 shorePoint,shoreFace;\n';
+    q.vertexShader=vary+q.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      shorePoint=(instanceMatrix*vec4(position,1.)).xyz;
+      shoreFace=normalize(mat3(instanceMatrix)*normal);
+    `);
+    q.fragmentShader=vary+'uniform sampler2D quartz;\n'+q.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec3 f=shoreFace*shoreFace;
+      f*=f;f/=max(.001,f.x+f.y+f.z);
+      vec3 pos=shorePoint*.471;
+      vec3 detail=texture2D(quartz,pos.xz).rgb*f.y+
+        texture2D(quartz,pos.zy).rgb*f.x+texture2D(quartz,pos.xy).rgb*f.z;
+      float z=shorePoint.z;
+      float level=.156+3.37*(1.-smoothstep(-57.,-24.,z))+.84*(1.-smoothstep(-19.,3.,z))+.536*(1.-smoothstep(9.,34.,z));
+      float wet=1.-smoothstep(.019,.371,shorePoint.y-level+.044*detail.r);
+      float growth=smoothstep(-.41,.691,shoreFace.y+.263*(detail.g-.11));
+      float stone=dot(detail,vec3(.31,.53,.16));
+      vec3 natural=diffuseColor.rgb*(1.311+.641*growth);
+      vec3 mixedStone=detail*mix(vec3(.611,.581,.567),vec3(.831,.943,.77),growth);
+      diffuseColor.rgb=mix(natural,mixedStone,.561)*mix(1.,.619,wet)*(.41+.59*smoothstep(-.31,.11,shorePoint.y-level));
+    `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+      roughnessFactor*=1.-.691*wet;
+    `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      vec3 dp=dFdx(-vViewPosition),dq=dFdy(-vViewPosition);
+      vec3 g=cross(dq,normal),h=cross(normal,dp);
+      float det=dot(dp,g);
+      normal=normalize(normal-.037*sign(det)*(dFdx(stone)*g+dFdy(stone)*h)/max(1.e-7,abs(det)));
+    `);
+  };
+  return m;
+}
+function shingle(parent,art){
+  const rand=seed(764832),low=art.low,bed=plots(parent);
+  const rock=new T.IcosahedronGeometry(1,1);
+  const p=rock.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    const shift=1+.129*sin(8.04*x+4.91*z)*cos(6.91*y);
+    p.setXYZ(i,x*shift,y*shift,z*shift);
+  }
+  rock.computeVertexNormals();
+  const poses=[];
+  for(let i=0;i<(low?117:191);i++){
+    const z=rand(-45,63),a=rand(0,TAU),x=course(z)+(i%2?1:-1)*(width(z)+rand(.13,.644));
+    for(let j=0;j<(low?6:9);j++){
+      const r=rand(.074,.277),tx=x+rand(-.327,.361),tz=z+rand(-.651,.671);
+      const tint=j%3?0xb9a692:0x938e81;
+      const level=ground(tx,tz);
+      poses.push([tx,level-.061,tz,[r,.567*r,r*rand(.664,1.287)],a+j*2.399,tint]);
+      art.press(tx,tz,.297+r,.51);
+    }
+  }
+  // Trace the real shoreline even where two pool equations meet.
+  // The stones mask a long straight cut between successive grid samples.
+  const margins=art.margins=[];
+  for(const [x,z,r] of [[-5.84,-16.18,5.11],[spring,-55.61,9.443],[-53,-21,8.776],[45,28.73,10.181]]){
+    const n=Math.round((low?8:12)*r);
+    for(let j=0;j<n;j++){
+      const a=(j+rand(-.273,.311))*TAU/n;
+      const dx=cos(a),dz=sin(a);
+      if(bank(x+r*dx,z+r*dz)<.517)continue;
+      let left=0,right=r;
+      for(let k=0;k<9;k++){
+        const step=(left+right)*.5;
+        if(bank(x+step*dx,z+step*dz)<.274)left=step;
+        else right=step;
+      }
+      const tx=x+right*dx,tz=z+right*dz;
+      const count=j%5===0?1:low?2:3;
+      for(let k=0;k<count;k++){
+        const px=tx+rand(-.217,.217),pz=tz+rand(-.191,.191);
+        const w=rand(.091,.323),h=w*rand(.407,.741);
+        const tint=j%2?0xcbbca1:0xa8a58f;
+        poses.push([px,ground(px,pz)-.041,pz,[w,h,w*.791],a+k*1.519,tint]);
+        art.press(px,pz,w*1.597,.413);
+      }
+      margins.push([tx+.337*dx,tz+.337*dz]);
+    }
+  }
+  const gravel=new T.MeshStandardMaterial({color:0x877d73,roughness:.79});
+  bed.add('River shingle',rock,riverRock(gravel,art.riverArt),poses,low?14:21);
+  return bed.update;
+}
+
+function cliffs(parent,art,state){
+  const {rocks,low}=art;
   const rand=seed(52456),batch=plots(parent),assets=[];
   rocks.scene.traverse(o=>{if(o.isMesh)assets.push(o)});
   const poses=[[],[],[]];
@@ -90,64 +182,92 @@ function cliffs(parent,{rocks,low}){
     const src=assets[i]||assets[0],geo=src.geometry.clone();
     geo.computeBoundingBox();const size=geo.boundingBox.getSize(V());
     geo.center();geo.scale(2/size.x,2/size.y,2/size.z);
-    batch.add(['Spring cliffs','Grotto vault','Mossy steps'][i],geo,src.material,poses[i],low?29:44);
+    batch.add(['Spring cliffs','Grotto vault','Mossy steps'][i],geo,riverRock(src.material,art.riverArt),poses[i],low?29:44);
   }
+  state.wakes?.(poses);
   return batch.update;
 }
 
-function cascade(group,f,index,low,state){
-  const [x,z,a,y,h,w,d]=f,shape=new Bed();
+function cascade(group,f,index,art,state){
+  const [x,z,a,y,h,w,d]=f,shape=new Bed(),low=art.low;
   const rand=seed(741249+index);
   const veil=index===2;
-  // Position is parameterized by flight time. Vertical displacement
-  // accelerates under gravity as the current travels beyond the lip.
+  // Flight time parameterisation. Accelerating water breaks up into
+  // cords. Neighbouring streams land at slightly different depths.
   for(const sign of [-1,1]){
-    shape.sheet(low?12:28,low?19:34,(u,v)=>{
-      const q=u*sign;
-      const edge=.031*sin(5.43*q+.38)+.027*cos(q*18+.4);
-      const side=w*q*(.493+.057*v*v)+w*v*v*edge;
-      const drift=sin(q*31+.418)*v*.174+cos(q*61)*.102;
+    const slices=Math.ceil((low?1.81:3.973)*w)+9;
+    shape.sheet(slices,low?16:27,(u,v)=>{
+      const q=u*sign,px=w*q*.5;
+      const edge=.013*sin(4.63*px+.38)+.019*cos(px*7.03+.4);
+      const side=px*(.986+.099*v*v)+w*v*v*edge;
+      const drift=sin(px*3.171+.418)*v*.134+cos(px*10.31)*.064+.084*sin(px*17.21);
       const head=h*(1-v*v*1.027)-.041*abs(q);
-      const point=local(f,side,head,-.127+(d+.207)*v+drift);
-      return [point,aqua.clone().lerp(white,abs(q)),sign,q,v];
+      const lurch=.231*v*v*sin(px*11.39)+v*.084*sin(px*13.143);
+      const point=local(f,side,head,-.293+(d+.371)*v+drift+lurch);
+      return [point,white,sign,q,v];
     },false,sign<0);
+  }
+  // Slender secondary cascades break free of the lip in front of the
+  // main body. Render them together with it, once per waterfall.
+  const nStreams=Math.round(w*(low?1.07:2.13));
+  for(let i=0;i<nStreams;i++){
+    const q=(i+.61)/nStreams*1.94-.973;
+    const tissue=rand(.043,.269),reach=rand(.216,.651);
+    const end=rand(.86,1.14);
+    shape.sheet(3,low?8:16,(u,v)=>{
+      const side=q*(.484+.083*v*v)*w+tissue*(u-.5)+.077*v*cos(i*5.71+v*6.34);
+      const head=h*(1.-v*v*end);
+      const out=-.194+(d+.363)*v+reach*v+.093*sin(PI*v);
+      return [local(f,side,head,out),white,q<0?-2-u:2+u,q+.017*u,v];
+    });
   }
   const material=new T.ShaderMaterial({
     uniforms:{
       clock:state.clock,night:state.night,open:veil?state.pulses[1]:{value:0},
-      span:{value:w},lengthFall:{value:h}
+      span:{value:w},lengthFall:{value:h},froth:{value:art.riverArt.current}
     },side:T.DoubleSide,transparent:true,depthWrite:false,
-    vertexShader:`varying vec2 st;attribute float growth;
+    vertexShader:`varying vec2 st;attribute float growth;varying float spray;varying float fringeUV;
       uniform float clock,span,open;
       void main(){
         vec3 p=position;
         st=uv;
+        spray=step(1.5,abs(growth));fringeUV=abs(growth)-2.;
         float fray=sin(31.*uv.x+2.3*clock+3.*uv.y)+.51*sin(13.*uv.x-2.17*clock+uv.y*9.);
-        p.z+=.059*fray*uv.y;
-        p.x+=growth*open*(1.-abs(uv.x))*.367*span*(.74+.23*sin(uv.y*3.14159));
+        p.z+=.053*fray*uv.y;
+        p.x+=sign(growth)*open*(1.-abs(uv.x))*.367*span*(.74+.23*sin(uv.y*3.14159));
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
       }`,
-    fragmentShader:`varying vec2 st;
+    fragmentShader:`varying vec2 st;varying float spray;varying float fringeUV;
       uniform float clock,span,night,open,lengthFall;
-      float strand(float x,float y){
-        return .5+.245*sin(x+1.27*sin(.41*x+1.18*y)+.347*sin(y*3.14))+.246*sin(2.22*x+y*.431);
-      }
+      uniform sampler2D froth;
       void main(){
         float u=st.x,v=st.y;
-        float x=u*span*3.74;
-        float t=v*sqrt(lengthFall)*6.13-clock*13.1;
-        float silk=strand(x,t*.39);
-        float streaks=.41*strand(7.*x+.44*sin(t),.66*t)+.321*strand(21.*x,.71*t)+.27*strand(49.*x,t);
-        float flow=.53*silk+.47*streaks;
-        float impact=smoothstep(.77,1.,v+.097*flow);
-        float whitewater=.227*pow(sin(v*1.571),2.)+impact*.49+.531*pow(streaks,2.);
-        float feather=smoothstep(0.,.112,1.-abs(u)-.036*cos(37.*u+t*.23));
-        feather*=mix(1.,smoothstep(0.,.041,abs(u)+.012*flow),open);
-        float alpha=(.314+.676*flow+.29*impact)*feather;
-        vec3 color=mix(vec3(.04,.385,.476),vec3(.68,.947,1.),.326+.561*silk+.214*flow);
-        color=mix(color,vec3(.943,.984,1.),whitewater);
-        color*=mix(vec3(1.),vec3(.424,.57,.88),night);
-        gl_FragColor=vec4(color,alpha);
+        float across=u*span*.5;
+        float t=v*sqrt(lengthFall*.204)-clock;
+        vec3 broad=texture2D(froth,vec2(.133*across,.076*t)).rgb;
+        float curl=across+.041*v*broad.r+.024*v*broad.g;
+        vec3 threads=texture2D(froth,vec2(1.283*curl,.392*t)).rgb;
+        vec3 beads=texture2D(froth,vec2(.616*curl,1.43*t)).rgb;
+        float mist=clamp(.41*broad.b+.39*threads.b+.2*beads.b,0.,1.);
+        float depth=smoothstep(.096,.673,mist);
+        float crest=1.-smoothstep(.01,.341,v+.11*threads.b);
+        float impact=smoothstep(.691,.983,v+.17*beads.b-.063);
+        float edge=1.-abs(u)-.061*threads.g+.041*broad.g;
+        float fringe=smoothstep(.0,.133,edge);
+        fringe*=mix(1.,smoothstep(.0,.047,abs(u)+.017*threads.b),open);
+        float coverage=smoothstep(.213,.734,mist+.251*v);
+        float strands=smoothstep(.197,.894,threads.b+.104*beads.b);
+        float frothiness=.086*crest+.196*impact+.177*depth+.341*strands+.167*beads.b+.091*v;
+        float needles=.113+.761*strands+.197*impact;
+        float alpha=(.073+.417*coverage+.321*depth+.137*impact)*fringe;
+        float edgeMask=1.-smoothstep(.041,.931,abs(fringeUV*2.-1.));
+        alpha*=mix(1.,edgeMask,spray);
+        alpha*=1.-smoothstep(.939,1.043,v+.054*beads.r);
+        alpha*=mix(.674+.244*needles,needles*max(0.,1.-v*v)*.417,spray);
+        vec3 color=mix(vec3(.021,.197,.257),vec3(.787,.931,.983),clamp(frothiness,0.,1.));
+        color+=vec3(.089,.107,.134)*(threads.r-.41)+vec3(.113,.131,.147)*beads.b*impact;
+        color*=mix(vec3(1.),vec3(.394,.571,.743),night);
+        gl_FragColor=vec4(color,clamp(alpha,0.,.984));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
@@ -183,17 +303,18 @@ function cascade(group,f,index,low,state){
   });
   const drops=new T.Points(g,spray);drops.renderOrder=3;drops.name='Spring spray';group.add(drops);
 }
-function mist(parent,state,low){
+function mist(parent,state,art){
+  const {low}=art;
   const fields=new Bed();
   for(const [i,f] of falls.entries()){
     const [x,z,a,y,h,w,d]=f;
-    fields.sheet(low?9:17,7,(u,v)=>{
-      const p=local(f,w*1.43*(u-.5),-.09+.42*sin(v*PI)*(.81+.41*cos(21*u)),d+.16+(v-.47)*3.24);
+    fields.sheet(low?17:31,10,(u,v)=>{
+      const p=local(f,w*1.43*(u-.5),-.031+.601*sin(v*PI)*(.731+.311*cos(23*u)+.141*sin(37*u+v*4)),d+.16+(v-.47)*3.24);
       return [p,white,i];
     });
   }
   const mat=new T.ShaderMaterial({
-    side:T.DoubleSide,transparent:true,depthWrite:false,uniforms:{clock:state.clock,night:state.night},
+    side:T.DoubleSide,transparent:true,depthWrite:false,uniforms:{clock:state.clock,night:state.night,haze:{value:art.riverArt.current}},
     vertexShader:`attribute float growth;varying vec2 st;varying vec3 point;uniform float clock;
       void main(){
         st=uv;
@@ -201,11 +322,12 @@ function mist(parent,state,low){
         point.y+=.13*sin(clock*2.+3.*position.x+position.z);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(point,1.);
       }`,
-    fragmentShader:`varying vec2 st;varying vec3 point;uniform float clock,night;
+    fragmentShader:`varying vec2 st;varying vec3 point;uniform float clock,night;uniform sampler2D haze;
       void main(){
         float b=sin(point.x*3.+4.64*st.y-clock*1.74)+sin(point.z*3.-st.y*15.+clock*2.1);
         float fringe=length((st-.5)*vec2(1.,.81));
-        float a=(1.-smoothstep(.091,.531,fringe))*(.412+.18*b);
+        float steam=texture2D(haze,vec2(.311*point.x,.361*point.z)-vec2(.171,.113)*clock).b;
+        float a=(1.-smoothstep(.071,.496,fringe+.117*steam))*(.167+.083*b+.247*steam);
         gl_FragColor=vec4(vec3(.751,.941,1.)*(1.-night*.46),a);
         #include <colorspace_fragment>
       }`
@@ -235,15 +357,15 @@ function rainbow(parent){
   return m;
 }
 export function cascades(parent,art,state){
-  const walls=cliffs(parent,art),arcs=rainbow(parent);
+  const walls=cliffs(parent,art,state),scree=shingle(parent,art),arcs=rainbow(parent);
   const groups=falls.map((f,i)=>{
     const group=new T.Group();group.name='Waterfall '+i;parent.add(group);
-    cascade(group,f,i,art.low,state);
+    cascade(group,f,i,art,state);
     return {group,point:local(f,0,0,1.31)};
   });
-  mist(parent,state,art.low);
+  mist(parent,state,art);
   return function tick(t,eye,camera){
-    walls(eye,camera);
+    walls(eye,camera);scree(eye,camera);
     for(const {group,point} of groups)group.visible=point.distanceToSquared(eye)<(art.low?31:51)**2;
     const strength=state.pulses[3].value;
     arcs.material.opacity=.68*strength*(.889+.111*sin(t*1.74));

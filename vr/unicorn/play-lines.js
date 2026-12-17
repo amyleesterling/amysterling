@@ -1,5 +1,16 @@
 // Played on demand when the visitor has chosen Read aloud.
 export const playLines={
+ 'brook-note':'Brook heard a tiny ting beneath the silver bridge.',
+ 'brook-scarlet':'A little bell, tied with a red ribbon, lay among the pebbles.',
+ 'brook-fly':'Brook caught the ribbon and flew straight up the falls.',
+ 'brook-high':'Ting! The great bell answered. Can you ring it, too?',
+ 'wish-brook':'A blue feather for a safe journey home.',
+ 'wish-maribel':'A golden blossom for a wish you keep secret.',
+ 'wish-vixen':'A rose for someone you love.',
+ 'tower-note':'Listen! A tiny bell is answering from the bridge.',
+ 'water-melody':'Can you play it back? Try the seven colored jewels.',
+ 'water-chord':'You’ve taught the waterfall a new song!',
+ 'balcony-light':'Look through the mist for a rainbow over the lake.',
  'dapple-start':'Choose five flowers. Dapple will help you gather them for her crown.',
  'dapple-ready':'A crown for Dapple! Watch her finish the last bloom.',
  'dapple-pat':'A soft pat for Dapple. Her little tail is wagging!',

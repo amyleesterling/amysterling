@@ -117,6 +117,15 @@ Open **Map** beside **Explore** or press **M**. You can also find the map inside
 
 The shore, lagoon and grotto have about 23,450 m², 13,755 m² and 13,305 m² of connected walkable area respectively, measured at one-metre intervals. Ribbon Isles has 6,236 m² sampled on a half-metre grid. The measurements count accessible floor and exclude walls, deep water and scenery beyond the walking limits. Run `node rig/check-coast.mjs`, `node rig/check-reef.mjs`, `node rig/check-starcave.mjs` and `node rig/check-swim.mjs`. For Ribbon Isles, run `node rig/check-ribbon.mjs` and `node rig/check-soar.mjs`. With the site running, `node rig/check-regions.cjs` visits each location and uses its activity. The shore uses the shared Poly Haven CC0 Sand 01 texture and normals, palm bark and botanical atlas from the Egypt project, and the nursery’s Coastal Cliff 02.
 
+### The castle above the waterfall
+
+In Wildrose Falls, Cherryblossom Court or Honeybee Hollow, tap the distant castle or choose **Map → Waterfall Castle**. [Start at the bridge](https://amysterling.org/vr/unicorn/?place=grove&spot=castle) and cross on foot, or use the gold button to reach the steps. Each of the three entrances is open. A return button on the local map takes you back to the valley you came from.
+
+- Choose a stained-glass window in the [Hall of Three Wishes](https://amysterling.org/vr/unicorn/?place=grove&spot=ballad). A feather, blossom or rose rises from the pool.
+- In the [west library](https://amysterling.org/vr/unicorn/?place=grove&spot=library), touch the right page to turn forward, the left to turn back. **Read aloud** follows Brook through the story.
+- In the [east gallery](https://amysterling.org/vr/unicorn/?place=grove&spot=watermusic), play the seven jets with the jewels or the number keys 1–7. Try **Play a tune** and follow the little gold marker to play it back.
+- Either rear staircase leads to the [bell tower](https://amysterling.org/vr/unicorn/?place=grove&spot=summit). Tap the rope and wait for a reply. Turn around for the sun and moon clock. Follow the colonnade back down to [Rainbow balcony](https://amysterling.org/vr/unicorn/?place=grove&spot=fallsview) to call the rainbow.
+
 ### Follow the hearts
 
 A small pink heart on a local map marks a place to play. Tap the gold game button or touch the toys yourself. Point and pinch in VR or use the trigger. On a keyboard, use 1–3 for the choices, then Escape to put the toys away. Drag the bow on the sign or tap it to tuck the sign away.
@@ -265,6 +274,8 @@ The royal journey used 60 Meshy credits, 30 each for [Maribel](https://github.co
 
 Wildrose Falls used 120 Meshy credits for four new 96,000-triangle source sculpts. [Skipper and Brook](https://github.com/amyleesterling/the-animal-game/actions/runs/49928867588) and [the Foxglove family](https://github.com/amyleesterling/the-animal-game/actions/runs/49929110095) each used 60. The two kingfishers have 27 joints apiece. The vixen has 34 and the kits each have 33. Their independent skins share a lower-detail index set for distant views. Run `node rig/check-families.mjs` to check the stance of all eight cub paws through a full visit. The public references are on [the royal model branch](https://github.com/amyleesterling/the-animal-game/tree/9ff51a58edf934cb06075d4e2ff1b4c1e21a0430/references).
 
+Waterfall Castle was built in Three.js. Its [materials](assets/falls/SOURCES.md) and the [Wildrose riverbank materials](assets/wildreal/SOURCES.md) include CC0 surface scans from Poly Haven. The bell, paper rustle and water organ use Web Audio.
+
 [Living forest](living-forest.js) uses [Fir Tree 01](https://polyhaven.com/a/fir_tree_01), [Fir Sapling Medium](https://polyhaven.com/a/fir_sapling_medium) and [Jacaranda Tree](https://polyhaven.com/a/jacaranda_tree) by Rico Cilliers and Rob Tuytel, [Poly Haven CC0](https://polyhaven.com/license). The two fir skeletons preserve the roots, bends and ends of 170 branches from the source meshes. The nearby trees have bark relief and layered needle sprays, with additional shoots when approached. The distant canopy uses three depth slices from each of two orthogonal projections of each source model. It stays in place as the camera moves and shares lighting with the near branches. Winter and summer share the same source textures.
 
 The earlier rig revision used 90 additional Meshy credits. The [first Coco study](https://github.com/amyleesterling/the-animal-game/actions/runs/49576354143) cost 30 and is archived. The [matched character pair](https://github.com/amyleesterling/the-animal-game/actions/runs/49577156347) cost 60. See the [animation-style references](https://github.com/amyleesterling/the-animal-game/tree/63648158f280e4db85f99e45ef4d0c2001478afe/references). The three earlier expansions cost 540 credits in total. The Blender source archive is Cloudberry-Vale-Character-Rigs.zip. It contains the previous 12 armatures, the animated GLBs and the three new source models.
@@ -300,6 +311,8 @@ With the local server running, `node rig/check-delivery.cjs` verifies the compac
 Run `node rig/check-lilies.mjs` to check [the flowers](bell-lilies.js) against the walkway and [the glass](wish-glass.js) on both detail settings. It also tests the three bell pivots and their clappers as the melody plays and restarts. Run `node rig/check-guardians.mjs` to check that the shallow relief fits both palace walls. `node rig/check-rose-arches.mjs` follows the colours and positions of the roses as you turn, zoom and switch between a single camera and a headset. On the approach, `node rig/check-pegasi.mjs` checks that the flying team’s bounds enclose their coats, manes and spread feathers.
 
 Run `node rig/check-return.cjs` to make four round trips through Rainbow Shore, Pearl Lagoon and the royal garden. Chromium draws a small WebGL frame at each destination. The test compares resource counts after the first loop and checks for references to departed worlds after garbage collection.
+
+Run `node rig/check-castle.mjs` to trace paths through the entrances and up both stairways. With the local server running, `node rig/check-castle.cjs` visits all three valley maps, taps the distant castle, turns the book in both directions, plays the water organ, and checks the windows, bell and rainbow.
 
 Run `node rig/check-soundtrack.cjs` with Chromium, Playwright and a local server that supports HTTP byte ranges on MP3 files. Set `VALE_URL` to the game directory. The test measures the audio signal, seeks through the playlists, checks the handoff from carriage to garden and pauses for a performance.
 

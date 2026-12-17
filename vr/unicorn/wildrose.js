@@ -1,8 +1,9 @@
+import {riverArt} from './wildreal-surfaces.js?v=falls48';
 import {menagerie,distanceSets} from './fur-light.js?v=brook46';
 import {arboretum} from './living-forest.js?v=forest45';
-import {bower} from './wildrose-bower.js?v=forest45';
-import {valley} from './wildrose-valley.js?v=forest45';
-import {flightSchool} from './wildrose-kingfishers.js?v=brook46';
+import {bower} from './wildrose-bower.js?v=falls48';
+import {valley} from './wildrose-valley.js?v=falls48';
+import {flightSchool} from './wildrose-kingfishers.js?v=falls48';
 import {rainwing} from './wildrose-veil.js?v=forest45';
 import {scales,table,tableAngle} from './wildrose-scales.js?v=forest45';
 import {wreath,baskets} from './wildrose-wreath.js?v=forest45';
@@ -11,25 +12,25 @@ import {wreath,baskets} from './wildrose-wreath.js?v=forest45';
 import * as T from 'three';
 import {cherryBark} from './sakura.js?v=petals36';
 import {V,C,s,ground,floor,clear,routes,sites,cherries,firs} from './wildrose-plan.js?v=falls11';
-import {shores} from './wildrose-bank.js?v=fawn44';
-import {arbor} from './wildrose-arbor.js?v=forest45';
-import {den} from './wildrose-den.js?v=brook46';
-import {mill} from './wildrose-mill.js?v=forest45';
-import {crossings} from './wildrose-crossings.js?v=forest45';
-import {woods} from './wildrose-woods.js?v=forest45';
-import {cascades} from './wildrose-waterfalls.js?v=forest45';
+import {shores} from './wildrose-bank.js?v=falls48';
+import {arbor} from './wildrose-arbor.js?v=falls48';
+import {den} from './wildrose-den.js?v=falls48';
+import {mill} from './wildrose-mill.js?v=falls48';
+import {crossings} from './wildrose-crossings.js?v=falls48';
+import {woods} from './wildrose-woods.js?v=falls48';
+import {cascades} from './wildrose-waterfalls.js?v=falls48';
 
 export async function prepareFalls(loader,textures){
-  const [fir,river,bark,fauna,lod]=await Promise.all([
+  const [fir,river,bark,scans,fauna,lod]=await Promise.all([
     arboretum(textures),
     textures.loadAsync('../nursery/assets/river_small_rocks.webp'),
-    cherryBark(textures),
+    cherryBark(textures),riverArt(textures),
     menagerie(loader,'brook','skipper','vixen','foxkit'),
     new T.FileLoader().setResponseType('arraybuffer').loadAsync('assets/roost-distance.bin?v=e831d463').catch(()=>null)
   ]);
   distanceSets(fauna,lod);
   river.colorSpace=T.SRGBColorSpace;
-  return (parent,options)=>wildrose(parent,{...options,fir,river,bark,fauna});
+  return (parent,options)=>wildrose(parent,{...options,fir,river,bark,fauna,riverArt:scans});
 }
 const scores=[
   [523.3,[1,1.25,1.5,2,1.5,1.25]],

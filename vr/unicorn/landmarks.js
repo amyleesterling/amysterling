@@ -26,6 +26,13 @@ export const stops={
    lights:['Conduct the lights','Play the harp to color the sky.']
  },
  grove:{
+   castle:['Cross the bridge','Across the falls, the rose steps lead into the castle.'],
+   rosewalk:['Enter the hall','Look up! A flower of glass glows over the door.'],
+   ballad:['Make a wish','Choose a window and whisper a wish.'],
+   library:['Turn the page','What did Brook find beneath the silver bridge?'],
+   watermusic:['Play a tune','Tap the seven streams to make music with the falls.'],
+   summit:['Ring the bell','Can they hear the bell down in Wildrose Falls?'],
+   fallsview:['Call a rainbow','Look at the morning mist just beyond the rail.'],
    veil:['Part the water','Walk behind the silver curtain.'],
    rapids:['Call the trout','See how high a little fish can leap!'],
    rainbow:['Catch a rainbow','Watch the sun shine through the spray.'],

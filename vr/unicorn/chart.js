@@ -91,8 +91,9 @@ export function chart(region,plan,links,visit){
  const pin=document.createElement('i'),targets=[];
  pin.title='You are here';pin.setAttribute('aria-hidden','true');
  plan.replaceChildren(paint(region,[span,x0,z0],project));links.replaceChildren();
- for(const [i,site] of region.sites.entries()){
-   for(const node of [plan,links]){
+ for(const site of region.mapSites||region.sites){
+   const i=region.sites.indexOf(site);
+   for(const node of site.passage?[links]:[plan,links]){
      const b=document.createElement('button'),label=document.createElement('span');
      b.dataset.landmark=site.id;b.title=site.title;b.setAttribute('aria-label',site.title);
      const game=region.activities?.[site.id];
@@ -101,9 +102,10 @@ export function chart(region,plan,links,visit){
        b.title=site.title+' · '+game.title;
        b.setAttribute('aria-label',b.title);
      }
-     label.textContent=i+1;b.append(label);
-     if(node===plan)position(b,...site.entry);else b.append(site.title);
-     b.onclick=()=>visit(site);node.append(b);targets.push([b,site]);
+     if(site.passage)b.dataset.passage=site.id;
+     label.textContent=site.passage?(region.castle?'↩':'♛'):i+1;b.append(label);
+     if(node===plan)position(b,...(site.marker||site.entry));else b.append(site.title);
+     b.onclick=()=>visit(site);node.append(b);if(!site.passage)targets.push([b,site]);
    }
  }
  plan.append(pin);

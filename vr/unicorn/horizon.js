@@ -232,6 +232,16 @@ function rainbows(root){
     g.setAttribute('color',new T.Float32BufferAttribute(colors,4));g.computeBoundingSphere();
     const band=add(shape,g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:T.DoubleSide,
       depthWrite:false,toneMapped:false}),false,false);
+    // Dissolve into the colour just before crossing it. A luminous
+    // sheet cut by the near plane gave a full-screen, one-frame flash.
+    band.material.customProgramCacheKey=()=>'vale-mist-spectrum';
+    band.material.onBeforeCompile=shader=>{
+      const fade='varying float glassDepth;\n';
+      shader.vertexShader=fade+shader.vertexShader.replace('#include <project_vertex>',
+        '#include <project_vertex>\nglassDepth=-mvPosition.z;');
+      shader.fragmentShader=fade+shader.fragmentShader.replace('#include <opaque_fragment>',
+        'diffuseColor.a*=smoothstep(.18,6.9,glassDepth);\n#include <opaque_fragment>');
+    };
     band.material.forceSinglePass=true;band.renderOrder=-2;
     const shimmer=[];
     for(let i=0;i<180;i++){

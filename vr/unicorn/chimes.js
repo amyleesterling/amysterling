@@ -1,6 +1,6 @@
 import {kingdomMusic} from './kingdom-music.js?v=music47';
 import {footsteps,musicBox} from './garden-sound.js?v=music47';
-import {narrator} from './narrator.js?v=music47';
+import {narrator} from './narrator.js?v=falls48';
 import {orchestra} from './tiny-orchestra.js?v=honey43';
 import {coachSounds} from './coach-sounds.js?v=blossom35';
 import {score} from './procession-music.js?v=music47';
@@ -142,13 +142,50 @@ export function chimes() {
      music?.update(phase,age,cart,background&&(phase!=='flight'||cart.air>0&&!concert?.onFlight));effects?.update(phase,age,cart,clock);
    }else{music?.mute();effects?.mute()}
  }
+ // A large tower bell has a hum below the strike, a separate minor
+ // third and several short, bright partials. The little bell below
+ // the bridge answers at the fifth, with a much faster decay.
+ function bell(pos,answer=false,force=1){
+   if(!enabled||interrupted||!ctx)return;
+   concert?.hush(answer?1.12:2.68);
+   const p=source(pos),time=ctx.currentTime,hz=answer?1174.66:261.63;
+   p.refDistance=answer?5.8:6.2;
+   const partials=answer?[[1,.111,1.93],[2.02,.044,.94],[3.14,.021,.47],[4.22,.01,.36]]:
+     [[.498,.141,5.12],[1,.192,4.48],[1.003,.033,3.68],[1.195,.072,3.51],[1.506,.061,2.33],
+      [2.004,.136,3.27],[2.696,.052,1.77],[3.043,.031,1.28],[3.92,.017,.87],[5.081,.012,.4]];
+   let active=partials.length;
+   for(const [part,level,life] of partials){
+     const tone=ctx.createOscillator(),g=ctx.createGain();
+     tone.frequency.value=part*hz;
+     g.gain.setValueAtTime(.00005,time);
+     g.gain.exponentialRampToValueAtTime(level*force,time+.008);
+     g.gain.exponentialRampToValueAtTime(.34*level*force,time+.184*life);
+     g.gain.exponentialRampToValueAtTime(.00005,time+life);
+     tone.connect(g).connect(p);tone.start(time);tone.stop(time+life+.005);
+     tone.onended=()=>{tone.disconnect();g.disconnect();if(!--active)p.disconnect()};
+   }
+ }
+ function page(pos){
+   if(!enabled||interrupted||!ctx)return;
+   const p=source(pos);
+   for(const [delay,len,lo,hi,strength] of [[0,.29,2120,5920,.111],[.192,.489,1680,520,.13],[.74,.214,760,2320,.119]]){
+     const now=ctx.currentTime+delay,sheet=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+     sheet.buffer=noise;sheet.connect(f).connect(g).connect(p);
+     f.type='bandpass';f.frequency.setValueAtTime(lo,now);f.frequency.exponentialRampToValueAtTime(hi,now+len);
+     f.Q.value=.87;g.gain.setValueAtTime(0,now);
+     g.gain.linearRampToValueAtTime(strength,now+len*.36);
+     g.gain.exponentialRampToValueAtTime(.0001,now+len);
+     sheet.start(now,delay*1.17,len);
+     sheet.onended=()=>{sheet.disconnect();f.disconnect();g.disconnect();if(delay>.7)p.disconnect()};
+   }
+ }
  function instrument(kind,index,level,transpose=0){
    if(!kind){band?.stop();return}
    if(!enabled||interrupted||!ctx)return;
    concert?.hush();
    band??=orchestra(ctx,out);band.note(kind,index,level,transpose);
  }
- return {unlock,toggleMusic,get musicOn(){return background},sing,chirp,quack,listen,toggle,journey,hoof,lullaby,rainbow,ballet,instrument,
+ return {unlock,toggleMusic,get musicOn(){return background},sing,chirp,quack,listen,toggle,journey,hoof,bell,page,lullaby,rainbow,ballet,instrument,
    get enabled(){return enabled},get reading(){return aloud},
    read(){aloud=!aloud;if(aloud&&!enabled)toggle();else unlock();speak();return aloud},
    caption(text){caption=text;speak()},
