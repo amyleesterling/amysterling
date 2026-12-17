@@ -2,7 +2,7 @@
 // blossoms and tendrils are visible from behind the counter as well.
 import * as T from 'three';
 import {V,TAU,shadow} from '../cretaceous/field.js';
-import {garlands,flowerVisibility} from './rosettes.js?v=rose62';
+import {garlands,flowerVisibility} from './rosettes.js?v=gate63';
 import {Inlay,gold} from './ornaments.js?v=opal5';
 import {rng} from './upland-plan.js?v=swan13';
 import {houses,height} from './cloudberry-plan.js?v=tart41';

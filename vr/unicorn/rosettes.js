@@ -7,14 +7,55 @@ const zero=V(0,1,0);
 const blush=new T.Color(0xfff5e2),maroon=new T.Color(0x982142);
 const shades=[0xff8ba8,0xffb3ac,0xff7c9c,0xffb68f,0xffdee2,0xf07991];
 
+// Give each petal and each leaflet its own coordinates. Petals curve in
+// different directions, so world-space noise would slide across the veins.
+function bladeMap(mesh,cols,rows,count){
+  const data=new Float32Array(mesh.geometry.attributes.position.count*2).fill(-1);
+  let n=0;
+  for(let blade=0;blade<count;blade++)for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+    data[n++]=2*i/cols-1;data[n++]=j/rows;
+  }
+  mesh.geometry.setAttribute('uv',new T.BufferAttribute(data,2));
+}
+
+function velvet(material,leaf){
+  const mat=material.clone();
+  mat.customProgramCacheKey=()=>leaf?'rose-leaf':'rose-velvet';
+  mat.onBeforeCompile=shader=>{
+    const finish=leaf?`
+      float ribs=v*8.-u*1.42-u*u*.45;
+      float aa=fwidth(ribs);
+      float vein=(1.-smoothstep(.017,.08+aa,abs(fract(ribs+.5)-.5)))*
+                 (1.-smoothstep(.09,.42,aa))*(1.-smoothstep(.44,1.,u));
+      float midrib=1.-smoothstep(.009,.04+fwidth(u),u);
+      outgoingLight*=.94+.137*vein+.23*midrib+.19*smoothstep(.86,1.,u);
+      outgoingLight+=vec3(.014,.026,.003)*(vein+midrib)*(.5+.5*v);
+    `:`
+      float lines=bladeUV.x*(14.+v*2.)+.52*sin(bladeUV.x*12.+v*1.7);
+      float fibers=sin(lines*6.28318)*(1.-smoothstep(.13,.56,fwidth(lines)));
+      float edge=smoothstep(.69,1.,v);
+      float sheen=pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),3.);
+      float tissue=step(0.,v);
+      outgoingLight*=1.+tissue*(.055*fibers-.23*(1.-v)*(1.-v)+.08*edge);
+      outgoingLight+=tissue*vec3(.11,.06,.052)*(edge+.72*sheen);
+    `;
+    shader.vertexShader='varying vec2 bladeUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nbladeUV=uv;');
+    shader.fragmentShader='varying vec2 bladeUV;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',
+      '{float u=abs(bladeUV.x),v=bladeUV.y;'+finish+'}\n#include <opaque_fragment>');
+  };
+  return mat;
+}
+
 // One open garden rose, a smaller cupped bud and the five-petal flower
 // from Rose's mane. +Y points out of the blossom, not along the stem.
-function flower(type,low){
+function flower(type,low,fine){
   const g=new Garden();
+  const cols=fine?(low?6:8):(low?4:6),rows=fine?(low?4:6):(low?3:5);
   const n=type===2?5:type===1?8:13;
   for(let i=0;i<n;i++){
     const theta=type===2?i*TAU/5:i*2.4,f=i/n;
-    g.grid(low?4:6,low?3:5,(u,v)=>{
+    g.grid(cols,rows,(u,v)=>{
       const edge=2*u-1,tip=pow(sin(PI*u),.64);
       const span=type===2?.657:1.337-.59*f;
       const a=theta+edge*span*(.53+.47*sin(PI*.71*v))+.244*v;
@@ -32,26 +73,33 @@ function flower(type,low){
   const core=type===2?.227:.126;
   for(let i=0;i<(type===2?9:5);i++){
     const a=i*2.4,l=core*pow(i/10,.46),h=type===2?.29:.82;
-    g.stem(V(0,.07,0),V(l*cos(a),h+.049*sin(i*3),l*sin(a)),.021,.066,0xd87525,0xffde74,4);
+    const base=V(0,.07,0),tip=V(l*cos(a),h+.049*sin(i*3),l*sin(a));
+    g.stem(base,tip,.021,.066,0xd87525,0xffde74,fine?7:4);
+    if(fine)g.stem(tip,tip.clone().lerp(base,-.074),.066,0,0xffde74,0xffedb3,7);
   }
-  return g.build(new T.Group(),false,new T.MeshStandardMaterial({
+  const mesh=g.build(new T.Group(),false,new T.MeshStandardMaterial({
     side:T.DoubleSide,roughness:.576,vertexColors:true
   }));
+  if(fine)bladeMap(mesh,cols,rows,n);
+  return mesh;
 }
-function leaflet(low){
+function leaflet(low,fine){
   const leaf=new Garden();
+  const cols=fine&&!low?6:4,rows=fine?(low?7:12):(low?4:8);
   for(let j=0;j<3;j++){
     const a=(j-1)*1.21;
-    leaf.grid(4,low?4:8,(u,v)=>{
+    leaf.grid(cols,rows,(u,v)=>{
       const edge=2*u-1,run=1.32*v,curve=pow(sin(PI*v),.72);
       const w=.364*(1+.09*cos(v*PI*7))*curve*edge;
-      const p=V(cos(a)*run-sin(a)*w,.357*v+.185*curve+.194*w*w-.053*abs(edge),sin(a)*run+cos(a)*w);
+      const p=V(cos(a)*run-sin(a)*w,.357*v+.185*curve+.194*w*w-.053*abs(edge)*curve,sin(a)*run+cos(a)*w);
       const color=new T.Color(0x174139).lerp(new T.Color(j===1?0x9fb456:0x589864),v*.93);
       color.multiplyScalar(u===.5?1.231:.83+.19*u);
       return [p,color];
     });
   }
-  return leaf.build(new T.Group(),false,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}));
+  const mesh=leaf.build(new T.Group(),false,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}));
+  if(fine)bladeMap(mesh,cols,rows,3);
+  return mesh;
 }
 
 // A bud at the far end of the walk keeps its real position and colour
@@ -133,6 +181,12 @@ export function garlands(root,low=false,seed=9701){
     const m=new T.Matrix4().compose(p,q,V(size,size,size));
     groups[type].push([m,new T.Color(hue)]);
   };
+  // On shaped branches the leaves and flower heads have independent
+  // attachment points. Loose garlands keep their original paired sprigs.
+  function petals(p,facing,size,type=0,hue=shades[Math.floor(r(0,shades.length))]){
+    add(type,p,facing.clone(),hue,size);
+  }
+  function leaves(p,normal,size){add(3,p,normal.clone(),0xffffff,size)}
   function blossom(p,facing,size,type=0,hue=shades[Math.floor(r(0,shades.length))]){
     const axis=facing.clone().normalize();
     add(type,p,axis,hue,size);
@@ -153,12 +207,13 @@ export function garlands(root,low=false,seed=9701){
       blossom(p,stem,w*r(.74,1.12),j%4===1?2:j%3===0?1:0);
     }
   }
-  function finish(fixed=false){
+  function finish(fixed=false,fine=false){
     const out=[];
     for(const [kind,list] of groups.entries()){
       if(!list.length)continue;
-      const shape=kind===3?leaflet(low):flower(kind,low);
-      const mesh=new T.InstancedMesh(shape.geometry,shape.material,list.length);
+      const shape=kind===3?leaflet(low,fine):flower(kind,low,fine);
+      const material=fine?velvet(shape.material,kind===3):shape.material;
+      const mesh=new T.InstancedMesh(shape.geometry,material,list.length);
       for(const [i,[m,color]] of list.entries()){
         mesh.setMatrixAt(i,m);mesh.setColorAt(i,color);
       }
@@ -178,5 +233,5 @@ export function garlands(root,low=false,seed=9701){
     }
     return out;
   }
-  return {strand,blossom,finish};
+  return {strand,blossom,finish,petals,leaves};
 }

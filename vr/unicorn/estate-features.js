@@ -8,7 +8,7 @@ import {driftingPetals,butterflies} from './gardens.js?v=rose62';
 import {sites,gardenRandom,hedgerows,plantings} from './estate-plan.js?v=vista25';
 import {cherryFork} from './sakura.js?v=rose62';
 import {magicArch} from './wonders.js?v=opal5';
-import {garlands} from './rosettes.js?v=rose62';
+import {garlands} from './rosettes.js?v=gate63';
 import {bouquets,leafTile} from './estate-plants.js?v=rooted57';
 
 const {PI,cos,sin,hypot,abs,min,max}=Math;

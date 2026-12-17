@@ -1,7 +1,7 @@
 // Plant compact, scented drifts on alternate sides of the path.
 // Keep the spring, carousel and flying lanes open to the rider.
 import {V,C,sin,cos,PI,TAU,isles,radius,footpath,pasture,islandAt,sequence,trees,hypot} from './ribbon-layout.js?v=silk8';
-import {garlands,flowerVisibility} from './rosettes.js?v=rose62';
+import {garlands,flowerVisibility} from './rosettes.js?v=gate63';
 import {fern,briar,rushes,bells} from './wildreal-botany.js';
 import {scrub} from './botanic-groundcover.js?v=rose62';
 
