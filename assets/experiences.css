@@ -1,5 +1,6 @@
 .cover-strip .block-head { margin-bottom: 1.25rem; }
-.cover-strip .eyebrow { font-weight: 500; line-height: 1.5; }
+.cover-strip .eyebrow { font-size: .9375rem; font-weight: 500; line-height: 1.5; text-transform: none; }
+.cover-strip .covers.strip .cap { font-size: .875rem; line-height: 1.5; color: var(--ink-2); }
 .forest-stage, .world-stage {
   position: relative;
   isolation: isolate;
@@ -12,7 +13,27 @@
   height: clamp(35rem, 85svh, 58rem);
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at bottom, #183654, #040a14);
+  container-type: size;
+  background: #060e20;
+}
+/* Only request the illustration when the lazy viewer starts. Its load
+   handler removes this status and the animation along with it. */
+.forest-welcome {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: end center;
+  margin: 0;
+  padding: 0 1rem 10cqh;
+  color: #e4f8ff;
+  font-size: clamp(1rem, 2cqw, 1.25rem);
+  text-align: center;
+  background: #060e20 center / clamp(100%, 174cqh, 310cqw) auto no-repeat;
+  pointer-events: none;
+}
+.forest-stage:has(iframe) .forest-welcome {
+  background-image: url("forest-welcome.svg");
 }
 .forest-stage iframe, .world-stage iframe, .world-poster {
   position: absolute;
@@ -98,6 +119,48 @@
 .world-stage:has(video) .world-poster { display: none; }
 @media (max-width: 640px) {
   .world-tools:has(.world-start:not([hidden])) .world-open { flex-basis: 100%; }
+}
+
+/* Keep the entire 16:9 illustration, with the text beside the calf. */
+.world-stage[data-world="nursery"]:not(:has(iframe, video)) {
+  background: #0c1515;
+  min-height: 0;
+  aspect-ratio: 20 / 9;
+}
+.world-stage[data-world="nursery"] .world-poster {
+  left: auto;
+  width: 80%;
+  mask-image: linear-gradient(to right, transparent, #0004 13%, black 34%);
+}
+.world-stage[data-world="nursery"] .world-caption {
+  width: 40%;
+  padding: 3% 0 4% 4%;
+  background: radial-gradient(ellipse at bottom left, #071214 25%, #071214bb 56%, transparent 73%);
+  text-shadow: 0 2px 5px #071214;
+}
+.world-stage[data-world="nursery"] .world-caption p {
+  max-width: min(34ch, 95%);
+  text-wrap: pretty;
+}
+@media (max-width: 900px) {
+  .world-stage[data-world="nursery"]:not(:has(iframe, video)) {
+    display: block;
+    aspect-ratio: auto;
+  }
+  .world-stage[data-world="nursery"] .world-poster {
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    mask-image: linear-gradient(black 83%, transparent);
+  }
+  .world-stage[data-world="nursery"] .world-caption {
+    width: 100%;
+    background: none;
+    margin-top: 0;
+    padding: .5rem 5% 1.5rem;
+  }
+  .world-stage[data-world="nursery"] .world-caption p { max-width: 54ch; }
 }
 
 /* The palace and the miniature carriage are above the title. Reserve the

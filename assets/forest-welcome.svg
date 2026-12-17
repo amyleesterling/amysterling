@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #owl { animation: peek 4s ease-in-out infinite; transform-origin: 715px 452px }
+      #eyes { animation: blink 2.6s infinite; transform-origin: 715px 424px }
+      #spark { animation: shimmer 1.7s ease-in-out infinite alternate; transform-origin: 600px 150px }
+      #signals { animation: fire 1.8s ease-out infinite }
+      #flakes { animation: drift 7s linear infinite }
+    }
+    @keyframes peek {
+      0%, 100% { transform: translateY(52px) }
+      16%, 76% { transform: translateY(0) rotate(-10deg) }
+      47% { transform: rotate(9deg) }
+    }
+    @keyframes blink { 0%, 39%, 45%, 100% { transform: scaleY(1) } 42% { transform: scaleY(.08) } }
+    @keyframes shimmer { to { transform: scale(1.35); opacity: .75 } }
+    @keyframes fire { from { stroke-dashoffset: 30 } to { stroke-dashoffset: -320 } }
+    @keyframes drift {
+      from { transform: translate(-12px,-60px); opacity: 0 }
+      25%, 75% { opacity: 1 }
+      to { transform: translate(15px,60px); opacity: 0 }
+    }
+  </style>
+  <defs>
+    <radialGradient id="night">
+      <stop stop-color="#22617b"/><stop offset=".56" stop-color="#102d50"/><stop offset="1" stop-color="#060e20"/>
+    </radialGradient>
+    <linearGradient id="snow" x2="0" y2="1">
+      <stop stop-color="#79c1dd"/><stop offset=".2" stop-color="#254c72"/><stop offset=".88" stop-color="#060e20"/>
+    </linearGradient>
+    <radialGradient id="glow" color="#77f4ff">
+      <stop stop-color="white"/><stop offset=".2" stop-color="currentColor"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+    </radialGradient>
+    <g id="light">
+      <circle r="16" fill="url(#glow)" opacity=".65"/><circle r="4.5" fill="currentColor"/><circle r="2.5" fill="white"/>
+    </g>
+    <path id="pine" d="M0 0L-20 62 -11 57 -34 105 -19 99 -49 157 -25 148 -62 213 0 195 62 213 25 148 49 157 19 99 34 105 11 57 20 62Z"/>
+    <g id="grove">
+      <use href="#pine" transform="translate(0 55) scale(.8)"/>
+      <use href="#pine" x="59"/>
+      <use href="#pine" transform="translate(117 89) scale(.58)"/>
+      <use href="#pine" transform="translate(156 36) scale(.86)"/>
+      <use href="#pine" transform="translate(203 112) scale(.5)"/>
+    </g>
+    <g id="stars" fill="#d7ffff">
+      <circle cx="12" cy="27" r="1.4"/><circle cx="93" cy="74" r="2.1"/>
+      <circle cx="201" cy="2" r="1.2"/><circle cx="130" cy="112" r="1.5"/>
+      <circle cx="41" cy="168" r="2.2"/><circle cx="70" cy="96" r="1"/>
+      <circle cx="186" cy="86" r="1.7"/><circle cx="229" cy="146" r="1.1"/>
+      <path d="M144 23l1.5 6 5 1-5 1-1.5 6-1.5-6-5-1 5-1z"/>
+    </g>
+    <g id="sky">
+      <use href="#stars" x="30" y="91"/><use href="#stars" x="263" y="165"/>
+      <use href="#stars" x="490" y="78"/><use href="#stars" x="729" y="137"/>
+      <use href="#stars" x="932" y="62"/>
+    </g>
+    <g id="arbor" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path stroke-width="3.8" d="M600 380Q580 349 546 342T453 303M600 368Q593 311 542 284T502 212M600 317Q588 245 566 236L547 196"/>
+      <path stroke-width="2.3" d="M567 347Q527 325 512 296L469 272M518 304L517 260 488 238M502 328L468 333 445 353M543 342Q513 358 498 382M573 307L567 272 535 240 537 219M558 292L547 311 530 315M584 252L589 212 574 187M589 215L569 212"/>
+      <path stroke-width="1.7" d="M530 348L497 354 476 368M516 277L487 258M544 342L534 374M555 260L553 235M477 317L463 294 444 282M579 356L566 385"/>
+    </g>
+    <g id="buds">
+      <g color="#ffaf66"><use href="#light" x="453" y="303"/><use href="#light" x="547" y="196"/><use href="#light" x="530" y="315"/></g>
+      <g color="#82fff0"><use href="#light" x="445" y="353"/><use href="#light" x="502" y="212"/><use href="#light" x="469" y="272"/><use href="#light" x="534" y="374"/></g>
+      <g color="#ff86c8"><use href="#light" x="488" y="238"/><use href="#light" x="498" y="382"/><use href="#light" x="574" y="187"/></g>
+    </g>
+  </defs>
+  <path fill="#060e20" d="M0 0h1200v660H0z"/>
+  <path fill="url(#night)" d="M0 0h1200v520H0z"/>
+  <use href="#sky" opacity=".6"/>
+  <g fill="#10304a">
+    <use href="#grove" x="36" y="241"/><use href="#grove" x="240" y="254"/>
+    <use href="#grove" transform="translate(917 262) scale(-1 1)"/><use href="#grove" x="920" y="225"/>
+  </g>
+  <path fill="#153652" d="M0 347Q257 338 471 436Q736 400 937 363T1200 373V508H0Z"/>
+  <g fill="#091b32">
+    <use href="#grove" transform="translate(0 122) scale(1.68)"/>
+    <use href="#grove" transform="translate(260 301) scale(.8)"/>
+    <use href="#grove" transform="translate(1200 91) scale(-1.73 1.73)"/>
+    <use href="#grove" transform="translate(937 257) scale(-.92 .92)"/>
+  </g>
+  <path fill="url(#snow)" d="M0 367Q251 469 501 431T851 431Q1060 433 1200 349V570H0Z"/>
+  <g stroke="#7cddea">
+    <use href="#arbor"/>
+    <use href="#arbor" transform="translate(1200 -9) scale(-1 1)"/>
+    <path fill="#a3f5ff" d="M598 150L603 296Q605 341 622 358Q633 372 614 389L607 403 655 430 605 413 604 439 597 413 551 436 592 403Q590 391 580 382Q569 365 588 351L595 316Z"/>
+  </g>
+  <g id="signals" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-dasharray="18 332">
+    <path d="M600 370L599 150M600 380Q580 349 546 342T453 303M600 368Q593 311 542 284T502 212M600 371Q620 340 654 333T747 294M600 359Q607 302 658 275T698 203"/>
+  </g>
+  <use href="#buds"/><use href="#buds" transform="translate(1200 -9) scale(-1 1)"/>
+  <circle cx="600" cy="371" r="42" fill="url(#glow)" color="#49ffea"/>
+  <circle cx="600" cy="371" r="10" fill="#134379" stroke="white" stroke-width="2"/>
+  <g id="spark" color="#ffbe62">
+    <circle cx="600" cy="150" r="42" fill="url(#glow)"/>
+    <path fill="#fff9c9" d="M600 123L605 145 622 150 605 155 600 177 595 155 578 150 595 145Z"/>
+  </g>
+  <g id="owl">
+    <path fill="#e2eeee" d="M687 486Q681 459 691 424L688 398 704 407Q715 403 726 407L742 398 739 424Q749 459 743 486Z"/>
+    <g fill="#547794"><circle cx="704" cy="424" r="12"/><circle cx="726" cy="424" r="12"/></g>
+    <g id="eyes">
+      <g fill="#10223a" stroke="#ffc373" stroke-width="3"><circle cx="705" cy="424" r="8"/><circle cx="725" cy="424" r="8"/></g>
+      <g fill="white"><circle cx="702" cy="421" r="2"/><circle cx="722" cy="421" r="2"/></g>
+    </g>
+    <path fill="#dd8126" d="M710 433L715 441 720 433 715 430Z"/>
+    <path fill="none" stroke="#6a8797" stroke-width="2" d="M699 441l5 4 5-4m12 0 5 4 5-4"/>
+  </g>
+  <path fill="url(#snow)" d="M0 392Q226 383 500 449T815 431Q971 390 1200 432V592H0Z"/>
+  <path fill="none" stroke="#a3def1" stroke-width="2" d="M0 392Q226 383 500 449T815 431Q971 390 1200 432"/>
+  <use id="flakes" href="#sky" x="24" y="129"/>
+</svg>
