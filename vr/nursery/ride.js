@@ -23,7 +23,7 @@ import {gestures} from './zoom.js';
 const audio=soundscape({audition:new URLSearchParams(location.search).get('soundcheck')==='1',onTrack:title=>{trackTitle=title;showMusic()}});
 import {createJeep} from './jeep.js?v=sunny1';
 import {build,stops,load} from './families.js?v=take1';
-import {cockpit} from './cockpit.js?v=gate1';
+import {cockpit} from './cockpit.js?v=pin2';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
@@ -590,7 +590,7 @@ function showRoadMap(){
  const k=route[routePage];
  dash.showMap(routePage,slot(i));
  dash.set(number(k)+'  ·  '+stops[k].title+'  ·  '+habitat(k).name,[
-   ['prevPin','←'],['nextPin','→'],['goPin',k===i&&!outing?'Here':instant?'Visit':'Drive'],['closeMap','Done']]);
+   ['prevPin','←'],['nextPin','→'],['goPin','Jump'],['closeMap','Done']]);
  return true;
 }
 function syncVisit(){
@@ -734,7 +734,14 @@ const actions={
  closeMap:()=>{routePage=-1;sync()},
  prevPin:()=>{routePage=(routePage+route.length-1)%route.length;sync()},
  nextPin:()=>{routePage=(routePage+1)%route.length;sync()},
- goPin:()=>{const k=route[routePage];actions.closeMap();if(outing)backToRoad(k);else travel(k)},
+ goPin:()=>{
+   if(routePage<0||busy||fade)return;
+   const k=route[routePage];
+   actions.closeMap();
+   if(outing)backToRoad(k,true,k);
+   else if(k===i){if(view!=='jeep')jump('jeep')}
+   else travel(k,false,true);
+ },
  guide:()=>dash.guide(guideRecord()),explore:()=>{
  if(xr()){exploring=!exploring;sync()}
  else menu.showModal();
@@ -797,11 +804,13 @@ const dash=cockpit(renderer,rig,key=>{
  if(key==='retry'){if(opening)$('#retry').click();return}
  if(key.startsWith('level-')){mixPanel.cycle(key.slice(6));sync();return}
  if(key.startsWith('station')&&routePage>=0){
-   routePage=Number(key.slice(7));sync();return;
+   routePage=Number(key.slice(7));actions.goPin();return;
  }
  if(exploring&&key!=='explore'&&key!=='motion'&&key!=='music'){exploring=false;sync()}
  actions[key]();
-},landing,p=>jump('ground',p));
+},landing,p=>jump('ground',p),pin=>{
+ if(routePage>=0&&!busy&&pin!==routePage){routePage=pin;showRoadMap()}
+});
 for(const [id,fn] of Object.entries(actions))if($('#'+id))$('#'+id).onclick=fn;
 menu.addEventListener('click',e=>{
  if(e.target.closest('button[id]:not(#motion):not(#music)'))menu.close();

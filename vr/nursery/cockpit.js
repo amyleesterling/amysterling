@@ -10,7 +10,7 @@ const depth=1.5,tilt=.507,top=.265,px=1.5/W;
 const light=0xffe3a1;
 const overlay={transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false};
 const forward=new T.Vector3(0,0,-1);
-export function cockpit(renderer,rig,selectAction,landing,visit){
+export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
  const xr=renderer.xr,stand=new T.Group();
  rig.add(stand);
  function display(w,h,width){
@@ -77,7 +77,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
  card.plane.position.set(-.36,.107,-1.49);card.plane.rotation.y=.21;
  const atlas=new Image();
  let parkImage;
- let plan=null,station=-1,origin=-1;
+ let plan=null,station=-1,origin=-1,hoverPin=-1;
  function repaint(){
    if(!plan||station<0)return;
    drawPark(plan.ctx,parkImage,station,origin);
@@ -92,6 +92,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
    }
    if(!plan)return;
    station=index;origin=here;
+   if(index<0)hoverPin=-1;
    plan.plane.visible=index>=0;
    card.plane.visible=!!info&&index<0;
    repaint();
@@ -147,7 +148,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
    ctx.font='34px sans-serif';ctx.fillStyle='#b4eee6';
    const hint=exitFailed?'Try the door again or open the headset menu':
      ending?'Leaving the safari…':lights.includes('|exit|')?'Select the door or look at it for 2 seconds to leave':
-     'Aim the dot and press the trigger or pinch';
+     station>=0?'Point to preview. Press or pinch a dot to jump.':'Aim the dot and press the trigger or pinch';
    ctx.fillText(hint,38,134,exitX-60);
    ctx.textAlign='center';
    for(const {key,label,x,y,w,h} of buttons){
@@ -244,7 +245,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
      const hit=ray.intersectObject(plan.plane,false)[0];
      if(!hit)return {};
      const index=mapPick(1500*hit.uv.x,1000*(1-hit.uv.y));
-     return {key:index!=null?'station'+index:null,distance:hit.distance};
+     return {key:index!=null?'station'+index:null,pin:index,distance:hit.distance};
    }
    if(info){
      const close=ray.intersectObject(card.plane,false)[0];
@@ -361,7 +362,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
        for(const pad of pads)reset(pad);
        return;
      }
-     let lit=gaze(now)?'|exit|':'',point;
+     let lit=gaze(now)?'|exit|':'',point,pin=-1;
      for(const pad of pads){
        const {c,hand,laser,tip,rim}=pad;
        if(!c.visible){pad.last=null;pad.pending=false;continue}
@@ -372,6 +373,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
          }
        }
        const hit=aim(c);
+       if(hit.pin!=null&&(pin<0||hit.pin===hoverPin))pin=hit.pin;
        pad.last=hit.key?{key:hit.key,at:now}:null;
        pad.direction.copy(ray.ray.direction);pad.origin.copy(ray.ray.origin);
        if(hit.key)lit+='|'+hit.key+'|';
@@ -386,6 +388,10 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
          rim.scale.setScalar(r*1.35);tip.scale.setScalar(r);
          tip.material.color.setHex(hit.key?0x52ffdf:light);
        }
+     }
+     if(station>=0&&hoverPin!==pin){
+       hoverPin=pin;
+       if(pin>=0&&pin!==station)previewStation?.(pin);
      }
      if(lit!==lights){lights=lit;draw()}
      if(!lit)return point;
