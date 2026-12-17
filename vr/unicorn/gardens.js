@@ -1,14 +1,15 @@
 import * as T from 'three';
 import {V,TAU,add,batch,Garden,halo,texture} from '../cretaceous/field.js';
-import {blossomTrees} from './sakura.js?v=petals36';
+import {rootZones} from './rootstock.js?v=rooted57';
+import {blossomTrees} from './sakura.js?v=rooted57';
 import {softGrass} from './boughs.js?v=garden4';
-import {bouquets} from './estate-plants.js?v=vista25';
+import {bouquets} from './estate-plants.js?v=rooted57';
 
 const {sin,cos,PI,hypot,abs}=Math,{smoothstep:s}=T.MathUtils;
 export function dice(seed){
   return (lo=0,hi=1)=>lo+(hi-lo)*((seed=seed*16807%2147483647)-1)/2147483646;
 }
-export function trees(root,tree,poses,low){
+export function trees(root,tree,poses,low,ground){
   const o=new T.Object3D();
   const shade=new T.MeshBasicMaterial({map:halo([[0,.81],[.47,.69],[.88,.16],[1,0]]),color:0x351239,
     transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetUnits:-4,opacity:.47});
@@ -18,7 +19,7 @@ export function trees(root,tree,poses,low){
     o.position.set(x,Math.max(.019,y+.03),z);o.rotation.x=-PI/2;o.scale.set(2.48*h,2*h,1);
     o.updateMatrix();shadows.setMatrixAt(i,o.matrix);
   });
-  return blossomTrees(root,tree,poses,low);
+  return blossomTrees(root,tree,poses,low,false,ground);
 }
 
 export function roses(root,poses,low){
@@ -159,7 +160,7 @@ export function orchard(root,{tree,grass},low){
   soil.setAttribute('color',new T.Float32BufferAttribute(rgb,3));soil.computeVertexNormals();
   grass.wrapS=grass.wrapT=T.RepeatWrapping;grass.repeat.set(12,13);grass.anisotropy=4;
   add(root,soil,new T.MeshStandardMaterial({map:grass,bumpMap:grass,bumpScale:.033,vertexColors:true}));
-  const wind=trees(root,tree,treesAt.map(([x,,z,h,r])=>[x,level(x,z)-.089,z,h,r]),low);
+  const wind=trees(root,tree,treesAt.map(([x,,z,h,r])=>[x,level(x,z)-.089,z,h,r]),low,level);
   const patches=[],shrubs=[];
   for(let i=0;i<(low?435:945);i++){
     const x=rnd(-9,9),z=rnd(-13,13),edge=s(abs(x),2.12,5.15);
@@ -173,7 +174,9 @@ export function orchard(root,{tree,grass},low){
     if(z>-2.8||x<1.81)continue;
     patches.push([x,level(x,z),z,rnd(.16,.38)]);
   }
-  const beds=roses(root,shrubs,low),breeze=wildflowers(root,patches,low);
+  const inWood=rootZones(treesAt);
+  const clear=([x,,z,h])=>!inWood(x,z,h*.81);
+  const beds=roses(root,shrubs.filter(clear),low),breeze=wildflowers(root,patches.filter(clear),low);
   const petals=driftingPetals(root,low?94:182,8,V(0,0,-1.5));
   const flutter=butterflies(root,4,V(5.43,1.16,-5.57),1.32);
   return (t,eye,camera)=>{petals(t);flutter(t);wind(t,eye,camera);beds(t,eye,camera);breeze(t)};

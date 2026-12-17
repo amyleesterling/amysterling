@@ -1,5 +1,6 @@
 // Bent, overlapping sprays of individual photographed leaves. Each sheet
 // follows a live branch in world space. No camera-facing geometry.
+import {spread} from './rootstock.js?v=rooted57';
 import * as T from 'three';
 import {cuticle} from './wildreal-botany.js';
 const {sin,cos,PI,max,min,floor,ceil,abs}=Math;
@@ -48,7 +49,9 @@ export function flowerBeds(parent,art,state){
       groups.push(q);radius=max(radius,distance);return q;
     });
     const reach=models[models.length-1].distance;
+    const wide=art.inWood?spread(levels):0;
     return (x,y,z,h,angle=0,tint=0xffffff)=>{
+      if(art.inWood?.(x,z,h*wide))return;
       const key=floor(x/size)+64*floor(z/size);
       let cell=bins.get(key);if(!cell){cell=[];bins.set(key,cell)}
       let clump=cell.find(q=>q.models===models);

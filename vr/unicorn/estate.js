@@ -1,19 +1,19 @@
 import * as T from 'three';
 import {V,add,group,texture,TAU} from '../cretaceous/field.js';
-import {subdivisions} from './garden-steps.js?v=silhouette28';
+import {subdivisions,walkingSurface} from './garden-steps.js?v=silhouette28';
 import {skyCrag} from './sky-crag.js?v=vista25';
 import {skyline} from './estate-skyline.js?v=silhouette28';
 import {directions} from './wayfinding.js?v=vista25';
 import {wayposts,estate,sites,paths,plantings,hedgerows,gardenRandom,pillars,
   gardenSurface,waterline,inEstate} from './estate-plan.js?v=vista25';
-import {blossomTrees} from './sakura.js?v=petals36';
-import {groves,meadowBeds} from './estate-plants.js?v=vista25';
+import {blossomTrees} from './sakura.js?v=rooted57';
+import {groves,meadowBeds} from './estate-plants.js?v=rooted57';
 import {waterGardens} from './estate-water.js?v=silhouette28';
-import {parterres,coverMap} from './parterres.js?v=vista25';
+import {parterres,coverMap} from './parterres.js?v=rooted57';
 import {fireflies} from './fireflies.js?v=vista25';
 import {peacockBorder} from './peacock-border.js?v=vista25';
 import {peafowl} from './garden-peafowl.js?v=lullaby22';
-import {landmarks} from './estate-features.js?v=forest45';
+import {landmarks} from './estate-features.js?v=rooted57';
 
 const {hypot,sin,cos,abs,PI,max}=Math;
 const {smoothstep:s}=T.MathUtils;
@@ -198,7 +198,7 @@ export function estateGardens(parent,assets,low){
   const beds=meadowBeds(root,low,parterres);
   const underside=skyCrag(root,assets.stone,low);
   const terrain=ground(root,assets,low,beds.plants),cliffs=valley(root,assets);
-  const cherries=blossomTrees(root,assets.tree,plantings.filter(p=>p[5]==='cherry'),low,true);
+  const cherries=blossomTrees(root,assets.tree,plantings.filter(p=>p[5]==='cherry'),low,true,walkingSurface(low));
   const cypresses=groves(root,plantings.filter(p=>p[5]==='cypress'),low);
   const water=waterGardens(root,assets,low);
   const stops=landmarks(root,assets,low);

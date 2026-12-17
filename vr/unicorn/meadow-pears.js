@@ -1,7 +1,8 @@
+import {trunkSkin,plantTrunk,treeDetail} from './rootstock.js?v=rooted57';
 import * as T from 'three';
 import {Bed,plots} from './hollow-botany.js?v=forest45';
 import {branch} from './wildreal-surfaces.js';
-import {sprig,lace} from './botanic-shoots.js?v=pomelo49';
+import {sprig,lace} from './botanic-shoots.js?v=rooted57';
 import {rng,s} from './upland-plan.js?v=swan13';
 import {V,C,TAU} from '../cretaceous/field.js';
 const {cos,sin,PI}=Math;
@@ -21,18 +22,13 @@ function fruit(b,top,size,a,level){
   },true);
 }
 
+const spine=t=>V(.014*cos(7.317*t)-.031*sin(11.741*t),-.077+t*.943,.021*cos(t*7.21));
 function tree(level){
   const b=new Bed(),leaves=new Bed(),crop=new Bed();
   const tone=(u,v,p)=>shade.clone().lerp(ivory,s(p.y,-.037,.347)).multiplyScalar(.437+1.311*s(p.y,-.081,.271));
-  const spine=t=>V(.014*cos(7.317*t)-.031*sin(11.741*t),-.077+t*.943,.021*cos(t*7.21));
   const limb=(path,width,n,k,rough=.127)=>branch(b,path,width,{tone,rough,
     n:n[level],k:k[level],span:.311,scale:.327});
-  limb(spine,t=>.015+.071*(1-t)**1.44+.056*s(1-t,.764,.987),[6,9,19],[5,11,26]);
-  if(level)for(let j=0;j<8;j++){
-    const a=2.39996*j;
-    limb(t=>spine(.211-.143*t).add(V(.161*t*cos(a+.214*t),-.137*t*t,.166*t*sin(a+.214*t))),
-      t=>.033-.027*t,[3,4,8],[2,3,7]);
-  }
+  if(!level)limb(spine,t=>.015+.071*(1-t)**1.44+.056*s(1-t,.764,.987),[6,9,19],[5,11,26]);
   // The oldest branches sweep out and then up, with fruit hanging
   // from the shorter downward-facing spurs between the leaves.
   for(let i=0;i<11;i++){
@@ -88,5 +84,20 @@ export function pears(root,art,stands){
     grove.add('Pear leaves',leaves,green,places,far,near);
     if(pears)grove.add('Ripe pears',pears,fruit,places,far,near);
   }
-  return grove.update;
+  const form=trunkSkin(spine,2.23,low,true);
+  const trunks=places.map(([x,y,z,size,a])=>{
+    const center=V(x,y,z),m=new T.Matrix4().makeRotationY(a).scale(V(...size)).setPosition(center);
+    return {center,m};
+  });
+  return (eye,camera)=>{
+    grove.update(eye,camera);
+    for(const tree of trunks){
+      const d=eye.distanceToSquared(tree.center);
+      if(d>0&&d<=range[2]**2){
+        tree.mesh??=plantTrunk(root,form,wood,tree.m,art.yAt);
+        tree.mesh.visible=true;
+        treeDetail(tree.mesh,d<=range[1]**2);
+      }else if(tree.mesh)tree.mesh.visible=false;
+    }
+  };
 }

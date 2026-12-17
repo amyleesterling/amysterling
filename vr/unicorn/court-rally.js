@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {Bed} from './hollow-botany.js?v=honey43';
 import {picked} from './little-friends.js?v=honey43';
-import {V,C,PI,TAU,sin,cos,s,clamp,max} from './court-plan.js?v=petals36';
+import {V,C,PI,TAU,sin,cos,s,clamp,max} from './court-plan.js?v=rooted57';
 
 const menu=['Three beats','Five beats','Seven beats'];
 const patterns=['Peony','Sun','Wave'];

@@ -1,7 +1,7 @@
 // Cool, light-loving leaves and star-shaped flowers along the waterline.
 // Only a handful of whorls near the paths are submitted on any frame.
 import * as T from 'three';
-import {dewGarden} from './starcave-gardens.js?v=orbit53';
+import {dewGarden} from './starcave-gardens.js?v=rooted57';
 import {clusters,cavernY,starClear,sequence,mushroomBeds,pools,trail,causewayX} from './starcave-layout.js?v=pearl7';
 
 const {sin,cos,PI,hypot}=Math,TAU=2*PI;

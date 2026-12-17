@@ -3,13 +3,13 @@ import {pollenMaps} from './hollow-pollen.js?v=pomelo49';
 // so continuing along a trail won't stop the show at the previous garden.
 import * as T from 'three';
 import {V,C,s,ground,floor,clear,ridePan,paths,sites,trees} from './hollow-plan.js?v=honey43';
-import {field} from './hollow-field.js?v=pomelo49';
+import {field} from './hollow-field.js?v=rooted57';
 import {bees} from './hollow-bees.js?v=forest45';
 import {drift} from './hollow-drift.js?v=pomelo49';
 import {pond} from './hollow-pond.js?v=pomelo49';
 import {chimes} from './hollow-chimes.js?v=pomelo49';
 import {tea} from './hollow-tea.js?v=pomelo49';
-import {hive} from './hollow-hive.js?v=pomelo49';
+import {hive} from './hollow-hive.js?v=rooted57';
 
 import {lanternStudio} from './lantern-studio.js?v=forest45';
 import {pollen} from './sunny-flight.js?v=forest45';

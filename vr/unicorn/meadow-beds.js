@@ -1,7 +1,7 @@
 import {V,C,TAU} from '../cretaceous/field.js';
 import {Bed} from './hollow-botany.js?v=forest45';
-import {seedGrass,scrub} from './botanic-groundcover.js?v=pomelo49';
-import {flowerBeds,sprig} from './botanic-shoots.js?v=pomelo49';
+import {seedGrass,scrub} from './botanic-groundcover.js?v=rooted57';
+import {flowerBeds,sprig} from './botanic-shoots.js?v=rooted57';
 import {blade,briar,fern,flower,bells,daisies,bunch,rushes,meadowBlade} from './wildreal-botany.js';
 import {s,rng} from './upland-plan.js?v=swan13';
 import {houses,bushes,pond} from './cloudberry-plan.js?v=tart41';
@@ -122,7 +122,7 @@ export function meadowBeds(root,art,plan){
   for(const [i,[x,,z,h]] of plan.stands.entries()){
     const k=min(1.241,h*.179);
     for(let j=0;j<4;j++){
-      const a=2.4*j+i,d=k*(.741+.39*cos(i*3.47+j));
+      const a=2.4*j+i,d=.291*h+k*(.87+.36*cos(i*3.47+j));
       const u=x+d*cos(a),v=z+d*sin(a);
       if(!meadowAt(u,v))continue;
       plant(j%2?leaves:fronds,u,v,k*r(.51,1.01));
@@ -214,6 +214,24 @@ export function meadowBeds(root,art,plan){
     else if(j%4===1)plant(fronds,x,z,h);
     else plant(grass,x,z,h*.674);
     press(x,z,h*.916,.694);
+  }
+  // Keep a loose fringe of flowers and fern tips just beyond the flare.
+  // Keep these draws independent so adding a fern never relocates a bed.
+  const edgeRand=rng(64276);
+  for(const [x,,z,h,,pear] of plan.stands){
+    const edge=h*(pear?.284:.238)+.068,offset=edgeRand(0,TAU);
+    for(let j=0;j<12;j++){
+      const a=offset+j*2.4,k=min(1,h*.16)*edgeRand(.53,.94);
+      const d=edge+edgeRand(.72,1.04)*k,u=x+d*cos(a),v=z+d*sin(a);
+      if(!meadowAt(u,v,1.71))continue;
+      const base=yAt(u,v)-.021;
+      if(j%4===0)fronds(u,base,v,.88*k,a,0xc8df7c);
+      else if(j%4===1)foxgloves(u,base,v,.99*k,a,0xffd6ec);
+      else if(j%4===2)flowers(u,base,v,k,a,0xffbd76);
+      else roses(u,base,v,k,a,0xffe7f2);
+      if(j%2)grass(u,base,v,.366*k,a,0xc6e69b);
+      press(u,v,k*.73,.58);
+    }
   }
   const tick=finish();
   // A tint changes the petals alone on multicoloured wildflower drifts.

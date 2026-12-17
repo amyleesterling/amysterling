@@ -2,7 +2,7 @@
 // with a separate bark UV set and sculpted fruit only in the near stand.
 import * as T from 'three';
 import {V,C,Garden,TAU,texture} from '../cretaceous/field.js';
-import {population} from './estate-plants.js?v=vista25';
+import {population} from './estate-plants.js?v=rooted57';
 import {rng} from './upland-plan.js?v=swan13';
 const {sin,cos,PI,sqrt}=Math;
 function spray(){

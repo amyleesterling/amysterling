@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {cherryBark} from './sakura.js?v=petals36';
+import {cherryBark} from './sakura.js?v=rooted57';
 import {V,TAU,group,add,texture,halo} from '../cretaceous/field.js';
 
 export const routeLength=222, altitude=34;

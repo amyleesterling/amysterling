@@ -1,13 +1,14 @@
 // One continuous height field under the meadow, the lake and every
 // planted border. Keep the route elevations and cherry placements shared
 // with the hand-held map, mounted trail and headset teleport probes.
+import {rootZones} from './rootstock.js?v=rooted57';
 import * as T from 'three';
-import {cherryBark,blossomTrees} from './sakura.js?v=petals36';
+import {cherryBark,blossomTrees} from './sakura.js?v=rooted57';
 import {gardenMaps,stoneGround,gardenHeight} from './botanic-ground.js?v=pomelo49';
 import {s} from './upland-plan.js?v=swan13';
 import {pond} from './cloudberry-plan.js?v=tart41';
-import {pears} from './meadow-pears.js?v=pomelo49';
-import {meadowBeds} from './meadow-beds.js?v=pomelo49';
+import {pears} from './meadow-pears.js?v=rooted57';
+import {meadowBeds} from './meadow-beds.js?v=rooted57';
 import {lake} from './meadow-lake.js?v=pomelo49';
 
 const {sin,cos,hypot,max}=Math;
@@ -90,7 +91,8 @@ export function meadowDells(parent,plan,art){
   art.state=state;
   meadowFloor(root,plan,art);
   const cherries=plan.stands.filter(p=>!p[5]);
-  const march=blossomTrees(root,art.bark,cherries,art.low);
+  art.inWood=rootZones(plan.stands);
+  const march=blossomTrees(root,art.bark,cherries,art.low,false,art.yAt,art.press);
   const orchard=pears(root,art,plan.stands.filter(p=>p[5]));
   const borders=meadowBeds(root,art,plan);
   // The 680 m panorama plane is camera-centred, so two coincident

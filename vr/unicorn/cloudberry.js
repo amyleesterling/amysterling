@@ -2,10 +2,10 @@ import * as T from 'three';
 import {paintersPeak} from './painters-peak.js?v=tart41';
 import {balloonFair} from './balloon-fair.js?v=tart41';
 import {jamJar} from './jam-jar.js?v=forest45';
-import {berryBower} from './berry-bower.js?v=pomelo49';
+import {berryBower} from './berry-bower.js?v=rooted57';
 import {cotton} from './cotton-hills.js?v=forest45';
 import {swans} from './swan-lake.js?v=forest45';
-import {orchardArt,meadowDells} from './meadow-dells.js?v=pomelo49';
+import {orchardArt,meadowDells} from './meadow-dells.js?v=rooted57';
 import {prairie} from './cloudberry-plan.js?v=tart41';
 export async function prepareMeadow(loader,textures){
  const ground=await orchardArt(textures);

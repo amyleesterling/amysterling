@@ -3,7 +3,7 @@
 // the lake. The visitor sees water from the side as well as from above.
 import * as T from 'three';
 import {V,half,tau,sea,gold,pearl,teal} from './waterfall-stone.js?v=falls48';
-import {dice} from './gardens.js?v=petals36';
+import {dice} from './gardens.js?v=rooted57';
 import {halo} from '../cretaceous/field.js';
 const {sin,cos,pow,abs,PI}=Math;
 

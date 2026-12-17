@@ -1,5 +1,6 @@
 // Grounded riparian and woodland understory. The old trail grid still
 // supplies every height. A small spatial index only visits nearby beds.
+import {rootZones,spread} from './rootstock.js?v=rooted57';
 import * as T from 'three';
 import {V,C,PI,TAU,cos,sin,abs,lerp,hypot,s,min,max,seed,bank,pathGap,cherries,ground,
   boulders,course,width,spans} from './wildrose-plan.js?v=falls11';
@@ -10,6 +11,7 @@ function border(parent,art,state){
   const frustum=new T.Frustum(),pv=new T.Matrix4(),sphere=new T.Sphere();
   const matrix=new T.Matrix4();
   const living=cuticle(art,state.clock),lace=cuticle(art,state.clock,1,true);
+  const inWood=rootZones(cherries.map(([x,z,h])=>[x,0,z,h]));
   const cells=new Map(),layers=[],tile=7;
   let range=0;
   function bed(name,spec,leaf=false){
@@ -19,7 +21,9 @@ function border(parent,art,state){
       views.push(row);layers.push(row);
       range=max(distance,range);
     }
+    const wide=spread(spec);
     return (x,y,z,size,angle,tint=0xffffff)=>{
+      if(inWood(x,z,wide*size))return;
       const col=Math.floor(x/tile),row=Math.floor(z/tile);
       const id=(col+24)+(row+24)*48;
       let cell=cells.get(id);

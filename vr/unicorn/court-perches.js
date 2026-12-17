@@ -1,12 +1,12 @@
 // A little orchard of three heights. The two front paws reach a real
 // piece of fruit, then keep it at the chin as Pomelo chews.
 import * as T from 'three';
-import {V,C,PI,TAU,sin,cos,s,lerp,min,max,atan2,seed} from './court-plan.js?v=petals36';
+import {V,C,PI,TAU,sin,cos,s,lerp,min,max,atan2,seed} from './court-plan.js?v=rooted57';
 import {blade,flower as floret} from './wildreal-botany.js';
 import {Bed} from './hollow-botany.js?v=honey43';
 import {group,shadow} from '../cretaceous/field.js';
 import {picked} from './little-friends.js?v=honey43';
-import {panda} from './court-panda.js?v=pomelo49';
+import {panda} from './court-panda.js?v=rooted57';
 
 const wood=C(0x733225),cedar=C(0xbc5b2f),caramel=C(0xf2a552),rice=C(0xffe0a4);
 const gold=C(0xffc23e),orange=C(0xdc471c),blush=C(0xff8c94),pearl=C(0xfffbdb);

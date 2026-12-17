@@ -4,11 +4,11 @@ import {bellBunny} from './bell-bunny.js?v=forest45';
 import {plinth} from './garden-steps.js?v=silhouette28';
 import {V,TAU,group,add,texture,halo,batch} from '../cretaceous/field.js';
 import {Inlay,pendant,repeat,gold,champagne,pearl,teal,lake,rose,iris} from './ornaments.js?v=opal5';
-import {driftingPetals,butterflies} from './gardens.js?v=petals36';
+import {driftingPetals,butterflies} from './gardens.js?v=rooted57';
 import {sites,gardenRandom,hedgerows} from './estate-plan.js?v=vista25';
 import {magicArch} from './wonders.js?v=opal5';
 import {garlands} from './rosettes.js?v=tart41';
-import {bouquets,leafTile} from './estate-plants.js?v=vista25';
+import {bouquets,leafTile} from './estate-plants.js?v=rooted57';
 
 const {PI,cos,sin,hypot,abs,min,max}=Math;
 const {smoothstep:s}=T.MathUtils;

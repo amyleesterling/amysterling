@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {Bed} from './hollow-botany.js?v=forest45';
 import {layers} from './botanic-ground.js';
-import {V,C,sin,cos,PI,TAU,seed} from './frost-plan.js?v=forest45';
+import {V,C,sin,cos,PI,TAU,seed} from './frost-plan.js?v=rooted57';
 
 const gold=0xffc25f,wine=0x862a4e,powder=0xfff7fc,rose=0xf64d6f,aqua=0x298783;
 function snowPack(art){

@@ -4,7 +4,7 @@ import {nursery,openGarden} from './starcave-garden.js?v=orbit53';
 import {echoes} from './starcave-echo.js?v=orbit53';
 import {ballet} from './starcave-ballet.js?v=orbit53';
 import * as T from 'three';
-import {starcave,starSites,starFloor,starClear,starChimes} from './starcave.js?v=orbit53';
+import {starcave,starSites,starFloor,starClear,starChimes} from './starcave.js?v=rooted57';
 import {cavernY} from './starcave-layout.js?v=pearl7';
 import {shower} from './shower.js?v=pearl7';
 import {V} from '../cretaceous/field.js';

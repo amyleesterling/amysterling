@@ -1,4 +1,4 @@
-import {understory} from './wildreal-plants.js?v=falls48';
+import {understory} from './wildreal-plants.js?v=rooted57';
 // Wild rose thickets along the rapids, alder and spruce at the skyline.
 // The same ground triangles are sampled here as in the terrain renderer,
 // including the steeper edges above the stream and below the falls.
@@ -52,6 +52,7 @@ function hillsides(batch,y,low,rand,fir,clock){
 export function valley(parent,art,state){
   const {low,fir}=art;
   const batch=plots(parent),y=soil(parent),rand=seed(2723812);
+  art.yAt=y;
   hillsides(batch,y,low,rand,fir,state.clock);
   const plants=understory(parent,art,state,y);
   return (t,eye,camera)=>{batch.update(eye,camera);plants(t,eye,camera)};

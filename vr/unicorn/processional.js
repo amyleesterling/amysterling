@@ -4,7 +4,7 @@
 import * as T from 'three';
 import {lines} from './dialogue.js?v=tide55';
 import {V} from '../cretaceous/field.js';
-import {elevation,altitude,routeLength} from './horizon.js?v=falls48';
+import {elevation,altitude,routeLength} from './horizon.js?v=rooted57';
 
 const {smoothstep:s,clamp,lerp}=T.MathUtils;
 const {sin,cos,PI}=Math;

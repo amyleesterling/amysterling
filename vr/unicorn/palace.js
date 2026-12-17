@@ -1,21 +1,21 @@
 import * as T from 'three';
 import {spireLight,embroidery,gallery,stonePair} from './palace-glass.js?v=glass26';
-import {estateGardens} from './estate.js?v=forest45';
+import {estateGardens} from './estate.js?v=rooted57';
 import {branchWalks} from './wayfinding.js?v=vista25';
 import {onGardenWalk,gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPortal} from './estate-plan.js?v=vista25';
 export {palaceFloor,gardenPortal,arches};
 import {sightlines} from './sightlines.js?v=tart41';
-import {terraces} from './terraces.js?v=petals36';
+import {terraces} from './terraces.js?v=rooted57';
 import {arcades,bays} from './wish-glass.js?v=lilybells32';
 import {bellLilies} from './bell-lilies.js?v=tide55';
 import {bells} from './palace-magic.js?v=tide55';
 import {gateGarden} from './palace-roses.js?v=tart41';
 import {fountain} from './fountain.js?v=tide55';
-import {courtLight,candlelight} from './sunlight.js?v=falls48';
+import {courtLight,candlelight} from './sunlight.js?v=rooted57';
 import {tours} from './tours.js?v=peacock15';
 import {V,TAU,group,add,texture,batch,halo} from '../cretaceous/field.js';
 import {Inlay,bloom,pendant,gold,champagne,pearl,rose,teal,lake,repeat} from './ornaments.js?v=opal5';
-import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens.js?v=petals36';
+import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens.js?v=rooted57';
 
 const {sin,cos,abs,hypot,sqrt,PI}=Math;
 const {smoothstep:s}=T.MathUtils;

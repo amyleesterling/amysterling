@@ -1,12 +1,13 @@
 import * as T from 'three';
 import {V,C,sin,cos,TAU,hypot,s,isles,radius,footpath,pasture,sequence} from './ribbon-layout.js?v=silk8';
-import {blossomTrees} from './sakura.js?v=petals36';
+import {rootZones} from './rootstock.js?v=rooted57';
+import {blossomTrees} from './sakura.js?v=rooted57';
 import {plots,Bed} from './hollow-botany.js?v=forest45';
-import {borders} from './ribbon-borders.js?v=post51';
-import {orchard} from './ribbon-orchard.js?v=post51';
-import {flowerBeds,sprig,lace} from './botanic-shoots.js';
+import {borders} from './ribbon-borders.js?v=rooted57';
+import {orchard} from './ribbon-orchard.js?v=rooted57';
+import {flowerBeds,sprig,lace} from './botanic-shoots.js?v=rooted57';
 import {daisies,bunch} from './wildreal-botany.js';
-import {seedGrass} from './botanic-groundcover.js';
+import {seedGrass} from './botanic-groundcover.js?v=rooted57';
 
 const petals=[0xffdf74,0xff87be,0xfffff4,0xdec4ff,0xff9757];
 function floret(){
@@ -46,7 +47,8 @@ export function meadows(parent,art,state){
   const {low,bark}=art;
   const rand=sequence(5272),batch=plots(parent);
   const cherries=orchard(batch,art,state);
-  const blossom=bark&&blossomTrees(parent,bark,cherries,low,true);
+  art.inWood=rootZones(cherries);
+  const blossom=bark&&blossomTrees(parent,bark,cherries,low,true,art.yAt);
   const garden=flowerBeds(parent,art,state);
   const grass=garden.bed('Wind in the grass',[[seedGrass(),low?18:26]],1);
   const tuft=garden.bed('Seed heads',[[bunch(0),low?7.7:12.7]]);

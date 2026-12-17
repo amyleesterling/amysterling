@@ -1,8 +1,8 @@
 import {riverArt} from './wildreal-surfaces.js?v=falls48';
 import {menagerie,distanceSets} from './fur-light.js?v=cove50';
 import {arboretum} from './living-forest.js?v=forest45';
-import {bower} from './wildrose-bower.js?v=falls48';
-import {valley} from './wildrose-valley.js?v=falls48';
+import {bower} from './wildrose-bower.js?v=rooted57';
+import {valley} from './wildrose-valley.js?v=rooted57';
 import {flightSchool} from './wildrose-kingfishers.js?v=cove50';
 import {rainwing} from './wildrose-veil.js?v=forest45';
 import {scales,table,tableAngle} from './wildrose-scales.js?v=forest45';
@@ -10,14 +10,14 @@ import {wreath,baskets} from './wildrose-wreath.js?v=forest45';
 // Wildrose Falls. The falls and games are independent, so a visitor can
 // start the wheel and watch it from the opposite bank.
 import * as T from 'three';
-import {cherryBark} from './sakura.js?v=petals36';
+import {cherryBark} from './sakura.js?v=rooted57';
 import {V,C,s,ground,floor,clear,routes,sites,cherries,firs} from './wildrose-plan.js?v=falls11';
 import {shores} from './wildrose-bank.js?v=falls48';
-import {arbor} from './wildrose-arbor.js?v=falls48';
+import {arbor} from './wildrose-arbor.js?v=rooted57';
 import {den} from './wildrose-den.js?v=cove50';
-import {mill} from './wildrose-mill.js?v=falls48';
+import {mill} from './wildrose-mill.js?v=rooted57';
 import {crossings} from './wildrose-crossings.js?v=falls48';
-import {woods} from './wildrose-woods.js?v=falls48';
+import {woods} from './wildrose-woods.js?v=rooted57';
 import {cascades} from './wildrose-waterfalls.js?v=falls48';
 
 export async function prepareFalls(loader,textures){
@@ -50,8 +50,8 @@ export function wildrose(parent,options){
   const art={...options,river:options.river||options.grass};
   shores(root,art,state);
   const falls=cascades(root,art,state);
-  const forest=woods(root,art,state);
   const spring=valley(root,art,state);
+  const forest=woods(root,art,state);
   const bridges=crossings(root,art,state);
   const cottage=mill(root,art,state);
   const family=den(root,art,state);

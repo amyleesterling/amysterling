@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {Inlay} from './ornaments.js?v=opal5';
-import {V,PI,TAU,sin,cos,s,seed} from './court-plan.js?v=forest45';
-import {canopy,column,pinnacle,red,gold,wine,teal,ink,linen,cedar,lantern} from './court-roofs.js?v=forest45';
+import {V,PI,TAU,sin,cos,s,seed} from './court-plan.js?v=rooted57';
+import {canopy,column,pinnacle,red,gold,wine,teal,ink,linen,cedar,lantern} from './court-roofs.js?v=rooted57';
 
 const cobalt=0x164787,porcelain=0xfffcf2,rose=0xf66888,tea=0x9c511d,leaf=0x398962;
 const tabletop=1.173,seats=[.347,PI*.5,PI-.347];

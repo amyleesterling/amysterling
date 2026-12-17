@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {V,batch} from '../cretaceous/field.js';
 import {coastalRandom,sand,coastFloor,coastClear,coastSites,palms,paths} from './coast-plan.js?v=tide55';
-import {plantCoast} from './coast-palm.js?v=tide55';
-import {shallows} from './coast-shallows.js?v=tide55';
+import {plantCoast} from './coast-palm.js?v=rooted57';
+import {shallows} from './coast-shallows.js?v=rooted57';
 import {towers} from './coast-towers.js?v=tide55';
 import {sailBay,falls} from './coast-sails.js?v=tide55';
 import {shower} from './shower.js?v=pearl7';

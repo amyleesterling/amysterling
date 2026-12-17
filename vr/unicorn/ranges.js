@@ -1,4 +1,4 @@
-import {blossomTrees,cherryBark} from './sakura.js?v=petals36';
+import {blossomTrees,cherryBark} from './sakura.js?v=rooted57';
 import {roseBridge} from './rosebridge.js?v=castle1';
 import * as T from 'three';
 import {arboretum,woodland} from './living-forest.js?v=forest45';
@@ -88,7 +88,7 @@ export function range(group,key,props,low,terrain=hill){
  const breeze={value:0};
  const grove=frost?plots(group):null;
  if(frost)woodland(grove,tree,trees,breeze,low,{snow:true});
- const blossoms=frost?null:blossomTrees(group,tree,trees,low);
+ const blossoms=frost?null:blossomTrees(group,tree,trees,low,false,terrain);
  gate.scale.setScalar(5.65);gate.position.set(0,.105,gateZ);group.add(gate);
  const stars=new T.BufferGeometry();
  stars.setAttribute('position',new T.Float32BufferAttribute(light,3));

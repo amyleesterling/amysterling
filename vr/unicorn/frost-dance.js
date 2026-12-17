@@ -1,7 +1,7 @@
 // A rehearsal line across the near end of the rink. Free skating stays
 // on the original figure eight and reaches the line without a camera cut.
-import {PI,TAU,sin,cos,s,abs,min,max,lerp,atan2,hypot,ice} from './frost-plan.js?v=forest45';
-import {charms} from './frost-tokens.js?v=cove50';
+import {PI,TAU,sin,cos,s,abs,min,max,lerp,atan2,hypot,ice} from './frost-plan.js?v=rooted57';
+import {charms} from './frost-tokens.js?v=rooted57';
 
 const front=atan2(7,11),a=sin(front),b=cos(front);
 const lineup=3.92,count=3,measure=4.21,duration=count*measure+1.68;
