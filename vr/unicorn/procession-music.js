@@ -75,7 +75,7 @@ export function score(ctx,out,noise){
     if(mode===null)return;
     mode=null;room.gain.setTargetAtTime(0,ctx.currentTime,.051);breeze.gain.value=0;
   }
-  function update(phase,t,cart){
+  function update(phase,t,cart,underscore=true){
     if(mode!==phase){
       mode=phase;bar=beat=hoof=-1;room.gain.setTargetAtTime(1,ctx.currentTime,.12);
     }
@@ -88,6 +88,7 @@ export function score(ctx,out,noise){
       if(hoof!==pulse&&cart.speed>.15)strike(pulse);
       hoof=pulse;
     }
+    if(!underscore)return;
     if(tour){
       // A slower celesta part with alternating bass and answering phrases.
       const i=Math.floor(t/4)%13,j=Math.floor(t*1.5)%6;

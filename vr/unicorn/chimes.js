@@ -1,11 +1,14 @@
-import {footsteps,musicBox} from './garden-sound.js?v=duet23';
-import {narrator} from './narrator.js?v=fawn44';
+import {kingdomMusic} from './kingdom-music.js?v=music47';
+import {footsteps,musicBox} from './garden-sound.js?v=music47';
+import {narrator} from './narrator.js?v=music47';
 import {orchestra} from './tiny-orchestra.js?v=honey43';
 import {coachSounds} from './coach-sounds.js?v=blossom35';
-import {score} from './procession-music.js?v=lily18';
+import {score} from './procession-music.js?v=music47';
 export const noteStep=.14;
 // One listener, a softly filtered water loop, and short-lived positional voices.
 export function chimes() {
+ let concert,background=true;
+ try{background=localStorage.getItem('vale.music')!=='off'}catch{}
  let clop,box,noise,duet,viola,effects,band;
  let ctx,out,water,stream,shoreline,music,voice,enabled=true,aloud=false,interrupted=false,caption='';
  function speak(){
@@ -22,6 +25,7 @@ export function chimes() {
    if(!enabled||!window.AudioContext)return;
    if(!ctx){
      ctx=new AudioContext();out=ctx.createGain();out.gain.value=interrupted?0:.36;out.connect(ctx.destination);
+     concert=kingdomMusic(ctx,out);concert.allow(background&&!interrupted);
      const b=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=b.getChannelData(0);
      for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
      noise=b;
@@ -32,7 +36,7 @@ export function chimes() {
      n.buffer=b;n.loop=true;n.connect(f).connect(water).connect(shoreline);n.start();
    }
    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
-   speak();
+   concert?.resume();speak();
  }
  function sing(pos,hz,notes=[1,1.5,2],vol=.16){
    if(!enabled||!ctx)return;
@@ -74,9 +78,11 @@ export function chimes() {
      o.connect(filter).connect(g).connect(p);o.start(at);o.stop(at+.17);o.onended=()=>p.disconnect();
    }
  }
- function listen(camera,place){
+ function listen(camera,place,performing=false){
    if(!ctx||!enabled)return;
    if(place!=='journey'){music?.mute();effects?.mute()}
+   concert?.solo(!!(box?.performing||duet?.performing||viola));
+   concert?.listen(place,voice?.speaking,performing);
    const m=camera.matrixWorld.elements,l=ctx.listener;
    l.setPosition(m[12],m[13],m[14]);l.setOrientation(-m[8],-m[9],-m[10],m[4],m[5],m[6]);
    const shore=place==='shore',dive=place==='lagoon',time=ctx.currentTime;
@@ -84,8 +90,11 @@ export function chimes() {
    const swell=.5-.5*Math.cos(time*1.32+.63*Math.sin(time*.41));
    if(shore)shoreline.setPosition(m[12]+2.7*Math.sin(time*.56),-.18,Math.min(-11,m[14]-1));
    else if(dive)shoreline.setPosition(m[12]+1,m[13]+1.6,m[14]-2);
-   else shoreline.setPosition(-4,1,-9);
-   const amount=shore?.34+.33*swell:place==='grove'?.45:dive?.22:.08;
+   else if(place==='palace'){
+     const bank=m[12]>0?13.2:-13.2;
+     shoreline.setPosition(bank,-.6,7.7);
+   }else shoreline.setPosition(-4,1,-9);
+   const amount=shore?.34+.33*swell:place==='grove'?.45:place==='palace'?.647:dive?.22:.08;
    water.gain.setTargetAtTime(amount,time,.16);
    stream.frequency.setTargetAtTime(dive?246+43*swell:shore?672+swell*846:1100,time,.27);
  }
@@ -112,7 +121,15 @@ export function chimes() {
    viola??=musicBox(ctx,out,'assets/pearl-ballet.mp3');
    viola.update(time,play);
  }
+ function toggleMusic(){
+   background=!background;
+   try{localStorage.setItem('vale.music',background?'on':'off')}catch{}
+   if(background&&!enabled)toggle();
+   else{unlock();volume()}
+   return background;
+ }
  function volume(){
+   concert?.allow(background&&enabled&&!interrupted);
    viola?.mute(!enabled||interrupted);
    duet?.mute(!enabled||interrupted);
    box?.mute(!enabled||interrupted);
@@ -120,16 +137,18 @@ export function chimes() {
  }
  function toggle(){enabled=!enabled;unlock();volume();speak();return enabled}
  function journey(phase,age,cart,clock=age){
+   concert?.journey(phase,enabled&&!interrupted?cart:null);
    if(enabled&&!interrupted&&cart){
-     music?.update(phase,age,cart);effects?.update(phase,age,cart,clock);
+     music?.update(phase,age,cart,background&&(phase!=='flight'||cart.air>0&&!concert?.onFlight));effects?.update(phase,age,cart,clock);
    }else{music?.mute();effects?.mute()}
  }
  function instrument(kind,index,level,transpose=0){
    if(!kind){band?.stop();return}
    if(!enabled||interrupted||!ctx)return;
+   concert?.hush();
    band??=orchestra(ctx,out);band.note(kind,index,level,transpose);
  }
- return {unlock,sing,chirp,quack,listen,toggle,journey,hoof,lullaby,rainbow,ballet,instrument,
+ return {unlock,toggleMusic,get musicOn(){return background},sing,chirp,quack,listen,toggle,journey,hoof,lullaby,rainbow,ballet,instrument,
    get enabled(){return enabled},get reading(){return aloud},
    read(){aloud=!aloud;if(aloud&&!enabled)toggle();else unlock();speak();return aloud},
    caption(text){caption=text;speak()},

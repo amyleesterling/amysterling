@@ -211,7 +211,7 @@ footer{color:#dfd4f4;font-size:13px;margin-top:14px}
  nav:has(#recital:not([hidden])) :is(#paint,#reset){grid-column:span 1}
 }
 #atlas[data-garden]{width:min(810px,95vw);background:radial-gradient(ellipse at 35% 32%,#624582,#2d1f4a 53%,#21152e)}
-#atlas[data-garden]>:is(#stations,#garden-map,#camera-map,#landmarks,article,h3,#routes,#paths,#seen,footer){display:none}
+#atlas[data-garden]>:is(#stations,#garden-map,#camera-map,#vale-music,#landmarks,article,h3,#routes,#paths,#seen,footer){display:none}
 #garden-view{clear:both;display:grid;grid-template-columns:minmax(0,1fr) minmax(182px,29%);align-items:center;column-gap:21px;row-gap:15px}
 #garden-plan{position:relative;aspect-ratio:1;width:100%;align-self:center;justify-self:center;max-width:526px}
 #garden-plan canvas{position:absolute;width:100%;height:100%;touch-action:pan-y}
@@ -393,7 +393,8 @@ body.riding nav{display:flex;flex-wrap:nowrap}
 
 /* Capture directly from the scene. The controls live outside the WebGL canvas. */
 #camera{padding:0;width:43px;color:#ffe4a4}
-#camera-map{color:#ffe4a4;margin-top:8px;min-height:39px;font-size:14px}
+#vale-music[aria-pressed="true"]{background:linear-gradient(135deg,#ffddab,#ffacd1);color:#56204e}
+#vale-music,#camera-map{color:#ffe4a4;margin-top:8px;min-height:39px;font-size:14px}
 #snapshot{inset:0;margin:0;border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;background:transparent;border-radius:0;box-shadow:none;user-select:none}
 #snapshot::backdrop{background:transparent;backdrop-filter:none}
 body:has(#snapshot[open]) :is(header,section,main,aside){visibility:hidden}

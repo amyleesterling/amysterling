@@ -24,7 +24,7 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=fawn44";
+import {chimes} from "./chimes.js?v=music47";
 import {dressBows} from './lagoon-gift.js?v=nacre42';
 import {sign,loadCharms} from './sign.js?v=nacre42';
 import {playDates} from './play-dates.js?v=tart41';
@@ -300,7 +300,7 @@ function dispose(group){
 let travelText='',retryTravel=null;
 function syncSound(){
  recital?.resync();
- sound.quiet(restoring||document.hidden||busy||atlas.open||photos.active||bookPage||!!travelText);
+ sound.quiet(restoring||(!visible&&!xr())||document.hidden||busy||atlas.open||photos.active||bookPage||!!travelText);
 }
 function travelNotice(text='',retry=null){
  travelText=text;retryTravel=retry;
@@ -468,7 +468,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=forest45');
+   const {journey}=await import('./journey.js?v=music47');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,onToy:gardenAction,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -744,6 +744,7 @@ function storyBoard(){
 function storyMap(){
  const rows=[[.2,['Where to next?',null,'heading',41],voiceButton()]];
  if(tab==='Guides'){
+   rows[0].splice(2,0,[sound.musicOn?'Music off':'Music on',toggleScore,'',32]);
    for(const [i,path] of tours.entries()){
      const n=keepsakes.count(path);
      rows.push([.18,[path.name+'   ·   '+(n===path.stops.length?path.gift:n+' / '+path.stops.length),()=>startTrail(i)]]);
@@ -793,6 +794,16 @@ function readAloud(){
  updateBoard();
 }
 $('#voice').onclick=readAloud;
+function showMusic(){
+ $('#vale-music').setAttribute('aria-pressed',String(sound.musicOn));
+ $('#vale-music span').textContent=sound.musicOn?'Music on':'Music off';
+}
+function toggleScore(){
+ sound.toggleMusic();showMusic();
+ $('#audio').setAttribute('aria-pressed',String(sound.enabled));
+ if(xr())updateBoard();
+}
+showMusic();$('#vale-music').onclick=toggleScore;
 $('#audio').onclick=()=>$('#audio').setAttribute('aria-pressed',sound.toggle());
 atlas.addEventListener('close',syncSound);
 document.addEventListener('visibilitychange',syncSound);
@@ -1244,7 +1255,7 @@ canvas.addEventListener('webglcontextrestored',()=>{
  graphics.close();syncSound();
 });
 let visible=true;
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting}).observe(canvas);
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncSound()}).observe(canvas);
 let toyZoom=1,toyLift=0;
 function camera(dt,jump){
  const f=current(),p=f.pivot.position;
@@ -1312,7 +1323,7 @@ r.setAnimationLoop(()=>{
    if(xr()&&!busy)gestures(dt);
    story.frame(travelText||bookPage||atlas.open?0:dt);
    if(!busy&&!bookPage&&!atlas.open)gardenGames.tick();
-   sound.listen(immersive()||eye,'journey');r.render(scene,eye);return;
+   sound.listen(immersive()||eye,'journey',studio().active);r.render(scene,eye);return;
  }
  const rate=(tour||recital)&&(tour?.held||recital?.held||busy||travelText||bookPage||atlas.open)?0:dt;
  t+=rate;night=damp(night,Number(dark),2.7,dt);
@@ -1340,7 +1351,7 @@ r.setAnimationLoop(()=>{
  if(!busy)checkLandmark();
  if(region&&!xr())eye.updateMatrixWorld();
  animate(t,night,target);detail(t,target);fade(dt);
- sound.listen(immersive()||eye,place);r.render(scene,eye);
+ sound.listen(immersive()||eye,place,studio().active||!!games.active);r.render(scene,eye);
 });
 const start=params.get('place'),friend=params.get('friend'),path=routeFor(params.get('trail'));
 const destination=friend==='nereid'&&start==='lagoon'?'shore':Object.hasOwn(places,start)?start:names.find(k=>places[k].residents.includes(friend));

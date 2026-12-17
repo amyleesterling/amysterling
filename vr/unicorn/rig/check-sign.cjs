@@ -53,7 +53,7 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
          }
        };
        window.signState=()=>({mode:story?.phase||place,trail:trail?.id,page:bookPage?tab:'',busy,
-         paused:storyPanel?.paused,reading:sound.reading,night:dark,friend:pair&&current().id,
+         score:sound.musicOn,paused:storyPanel?.paused,reading:sound.reading,night:dark,friend:pair&&current().id,
          gardenPlay:gardenGames.active,playing:games.active,game:games.title,playHint:$('#local-hint').textContent,music:concert.active,site:storyPanel?.site,landmark:attraction?.id,ready:!!board.material.map,done:encountered,
          ballet:recital?recital.held?'held':'playing':'off'});
        window.dragSign=()=>{
@@ -294,6 +294,8 @@ const base=process.env.VALE_URL||'http://localhost:8000/vr/unicorn/';
    await point(.5,.87,{page:'Garden'});
    await point(.83,.095,{page:'',mode:'garden',site:0});
    await point(.54,.58,{page:'Guides'},true);
+   await point(.49,.09,{score:false,page:'Guides'});
+   await point(.49,.09,{score:true,page:'Guides'});
    await point(.76,.09,{reading:false,page:'Guides'});
    await point(.3,.89,{page:'Places'});
    await point(.54,.64,{mode:'lagoon',page:''});

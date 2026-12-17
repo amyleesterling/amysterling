@@ -64,6 +64,7 @@ export function musicBox(ctx,out,filename){
     }
   }
   return {
+    get performing(){return reading&&!ended},
     update(age,run){
       if(!ticket)load();
       if(age==='prepare')return;

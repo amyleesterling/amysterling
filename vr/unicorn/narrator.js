@@ -40,5 +40,5 @@ export function narrator(ctx,out){
     for(const value of samples)energy+=(value-128)**2;
     return Math.min(1,Math.sqrt(energy/samples.length)*.048);
   }
-  return {say,jaw};
+  return {say,jaw,get speaking(){return !!source}};
 }
