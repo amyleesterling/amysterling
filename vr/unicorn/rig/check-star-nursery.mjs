@@ -10,6 +10,8 @@ registerHooks({resolve(name,ctx,next){
 const ctx=new Proxy({},{get:()=>()=>ctx});
 globalThis.document={createElement:()=>({getContext:()=>ctx})};
 const T=await import('three');
+const {sculptLoader}=await import('./sculpt-loader.mjs');
+T.FileLoader.prototype.loadAsync=async path=>Uint8Array.from(readFileSync(new URL('../'+path,import.meta.url))).buffer;
 const {prepareGrotto}=await import('../constellations.js');
 const {cradle,cradleView}=await import('../starcave-cradle.js');
 const {starSites,cavernY,starFloor}=await import('../starcave-layout.js');
@@ -17,7 +19,7 @@ const {ways,views}=await import('../scenic-ways.js');
 const {trailRide}=await import('../gallop.js');
 const {hypot,abs,max,min}=Math;
 const V=(...a)=>new T.Vector3(...a);
-const lampCenters=[],maps=new Map(),visit=await prepareGrotto(null,{async loadAsync(file){
+const lampCenters=[],maps=new Map(),visit=await prepareGrotto(sculptLoader(),{async loadAsync(file){
   const bytes=readFileSync(new URL('../'+file,import.meta.url));
   assert(bytes.length>80);
   const m=new T.Texture();maps.set(file,m);return m;
@@ -32,6 +34,8 @@ const cert=event=>assert(event?.text&&event.hz&&event.notes?.length&&event.at.is
 for(const low of [true,false]){
   const root=new T.Group(),sound={sing(){}};
   const region=visit(root,{sky:new T.Texture(),grass:new T.Texture(),gem:new T.Texture(),low,sound});
+  assert(root.getObjectByName('Moon owlet')?.isSkinnedMesh);
+  assert(region.clear(...region.owlView.entry,.38));
   assert.deepEqual(Object.keys(region.activities).sort(),['echo','falls','grove','orrery']);
   for(const {entry,id} of region.sites)assert(region.clear(...entry,.9),id+' blocked');
   const find=n=>at(root,n),desk=find('Crescent cradle');

@@ -395,6 +395,14 @@ Choose **Next stop** inside a game to visit the next landmark, or **Map** to cho
 
 At Starlight Grotto, look around the bridge and pools for star koi, moon owlets and jewel dragonflies. Run `node rig/check-grotto-life.mjs` for motion and clearance, `node rig/check-footsteps.mjs` for saved trails, and `node rig/check-footsteps.cjs` with the game server running for walking, touch, reload and the floating chart. The terrain-fitted cherry and pear roots and the space for understory plants are covered by `node rig/check-rootstock.mjs`.
 
+### Meet the moon owlets
+
+From the [Kingdom Atlas](https://amysterling.org/vr/unicorn/atlas/#grotto) choose [Meet the moon owlet](https://amysterling.org/vr/unicorn/?place=grotto&owl=1). Approach any of the 38 moonflower branches in Starlight Grotto. The owlet turns to listen. Tap the bird or point and select, then let it finish before greeting it again. The three answers are a bow, a whistle and a pair of ear twitches. This is a wildlife encounter on the existing map and leaves the atlas at 83 stops.
+
+Each bird has its own 14-bone pose. Five Blender actions in [moonowlet.glb](assets/moonowlet.glb) supply the resting breaths, the first greeting and three replies. Head tracking and eyelids follow the visitor in the game. The 96,000-triangle close model and 5,292-triangle distance model share textures, weights and joints. Rebuild the optional index file with `node tools/fauna-distance.mjs --owl`.
+
+Run `node rig/check-moon-owlet.mjs` for skin weights, planted feet, eye stability, stretching and calls. Set `BLENDER_POSES` to the exported pose sample JSON to compare the clip matrices against Blender. With the local server running, `node rig/check-owlet.cjs` exercises each tap and checks the framing in desktop, portrait and landscape views.
+
 ## Crystal Echoes
 
 At [Singing Stones](https://amysterling.org/vr/unicorn/?place=grotto&spot=echo), choose **Crystal echoes**, then **Play Lullaby**. Listen and watch the jewels before answering. Use the matching buttons or number keys from left to right, or play the crystal columns, pendants or harp strings directly. **Hear again** (H) repeats the phrase. The seven songs grow from three notes to nine. There is no time limit for your answer, and **Free play** makes every string available without a score.

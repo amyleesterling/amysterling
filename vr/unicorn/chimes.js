@@ -40,6 +40,42 @@ export function chimes() {
    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
    concert?.resume();speak();
  }
+ // A soft pair of breaths. Detune with body size and open the short
+ // second call into a whistle. Each hoot owns its own positional tail.
+ function hoot(pos,answer=0,size=1){
+   if(!enabled||interrupted||!ctx)return;
+   const voice=1/Math.sqrt(size);
+   const calls=[
+     [[0,538,.303],[.429,445,.503]],
+     [[0,465,.235],[.374,626,.641]],
+     [[0,613,.241],[.345,548,.256],[.639,482,.422]]
+   ][answer];
+   for(const [at,note,length] of calls){
+     const p=source(pos),start=ctx.currentTime+at,hz=voice*note;
+     const gain=ctx.createGain(),filter=ctx.createBiquadFilter(),air=ctx.createBufferSource();
+     air.buffer=noise;filter.type='bandpass';filter.frequency.value=hz*1.7;filter.Q.value=2.4;
+     const breath=ctx.createGain();breath.gain.value=.176;
+     air.connect(filter).connect(breath).connect(gain);air.start(start,.32,length);
+     gain.connect(p);
+     gain.gain.setValueAtTime(.0001,start);
+     gain.gain.linearRampToValueAtTime(.204,start+.048);
+     gain.gain.linearRampToValueAtTime(.149,start+.41*length);
+     gain.gain.exponentialRampToValueAtTime(.0001,start+length);
+     for(const [harmonic,volume] of [[1,1],[2.001,.134],[3.006,.031]]){
+       const o=ctx.createOscillator(),level=ctx.createGain(),f=hz*harmonic;
+       level.gain.value=volume;
+       o.frequency.setValueAtTime(f*.826,start);
+       o.frequency.exponentialRampToValueAtTime(f*1.069,start+length*.198);
+       o.frequency.exponentialRampToValueAtTime(f,start+length*.548);
+       o.frequency.exponentialRampToValueAtTime(f*.884,start+length);
+       o.connect(level).connect(gain);
+       o.start(start);o.stop(start+length+.009);
+       o.onended=()=>{o.disconnect();level.disconnect()};
+     }
+     air.onended=()=>{air.disconnect();filter.disconnect();breath.disconnect();gain.disconnect();p.disconnect()};
+   }
+ }
+
  function sing(pos,hz,notes=[1,1.5,2],vol=.16){
    if(!enabled||!ctx)return;
    const p=source(pos);
@@ -251,7 +287,7 @@ export function chimes() {
    concert?.hush();
    band??=orchestra(ctx,out);band.note(kind,index,level,transpose);
  }
- return {unlock,toggleMusic,get musicOn(){return background},sing,chirp,bubbles,porpoise,quack,listen,toggle,journey,hoof,bell,page,lullaby,rainbow,ballet,instrument,pico,cradle,
+ return {unlock,toggleMusic,get musicOn(){return background},sing,chirp,hoot,bubbles,porpoise,quack,listen,toggle,journey,hoof,bell,page,lullaby,rainbow,ballet,instrument,pico,cradle,
    get enabled(){return enabled},get reading(){return aloud},
    listenLocal(urls,first){concert?.listenLocal(urls,first)},
    get playingLocal(){return concert?.track?.url?.startsWith('blob:')&&concert.track.name},

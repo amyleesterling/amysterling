@@ -1,4 +1,4 @@
-// Three little nocturnal species. Units are metres, faces point along
+// The owlets’ nests and two little nocturnal species. Units are metres, faces point along
 // +Z. Each surface belongs to one moving part and has a local UV chart.
 import * as T from 'three';
 import {Bed} from './hollow-botany.js?v=forest45';
@@ -42,153 +42,88 @@ function eye(b,center,size,yaw,n,k){
   },true);
 }
 
-function feather(b,start,end,w,curve,base,tip,n,k){
-  b.sheet(n,k,(u,v)=>{
-    const a=u*TAU;
-    const h=sin(v*PI)**.67;
-    const p=start.clone().lerp(end,v).addScaledVector(curve,h);
-    p.x+=w*cos(a)*h;p.z+=w*sin(a)*h*.49;
-    const c=base.clone().lerp(tip,.17*v+.82*v**3);
-    return [p,c];
+// A single elliptical saddle under both feet. In the middle 44 cm its
+// section is fixed, matching the curled toes of the bind pose. The lower
+// stem penetrates the quartz even on the steepest of the tilted spires.
+export function moonBough(level,low){
+  const b=new Model(),full=level&&!low,n=full?32:level?18:9;
+  const bark=C(0x512d43),umber=C(0xb16c65),cream=C(0xffcf8b),moss=C(0x23717a);
+  const crown=C(0x9be6d2);
+  b.part(0,1,.02);
+  const stem=v=>V(-.046*sin(PI*v),-.399+.458*v,.027*v);
+  b.tube(stem,v=>.111-.046*sin(PI*v)+.043*v**6,bark,umber,n,full?14:7);
+  // Leave a level grip under each foot, then follow a lopsided fork.
+  // The gold tendrils use the same cross sections as the wood below them.
+  const limb=(x,a,lift=0)=>{
+    const w=T.MathUtils.smoothstep(abs(x),.204,.563);
+    const flute=.027*sin(6*a-5*x)+.02*sin(13*a+17*x);
+    const r=(1-.971*w)*(1+flute*(1-.8*T.MathUtils.smoothstep(sin(a),0,.8)));
+    const k=w*(.12+.039*x)+.018*w*sin(15*x);
+    return V(x,.048+k+(.106*r+lift)*sin(a),.032-.096*w+(.16*r+lift)*cos(a));
+  };
+  b.part(0,2,.014);
+  b.sheet(n,full?32:16,(u,v)=>{
+    const x=1.106*(v-.5),a=TAU*u;
+    const c=bark.clone().lerp(umber,.39+.27*sin(a)+.105*sin(11*a+2*PI*v));
+    return [limb(x,a),c];
   },true);
-}
-
-function nest(b,full){
-  const bark=C(0x422a68),dusk=C(0x253675),bronze=C(0xaa6855);
-  b.part(0,2,.03);
-  const arm=t=>V((t-.5)*.923,.056+.069*sin(2.1*PI*t)**2-.067*sin(PI*t)**4,-.061*cos(2*PI*t));
-  b.tube(arm,t=>.026+.043*sin(PI*t),bronze,bark,full?9:5,full?18:10);
-  b.tube(t=>V(-.11*sin(PI*t),.069*t-.421*(1-t),.042*(2*t-1)),t=>.118-.031*t,bark,bronze,full?9:5,6);
-  for(const side of sideways){
-    const twig=t=>V(side*(.213+.364*t),.083+.097*t*t,-.021-.374*t+.047*sin(PI*t));
-    b.tube(twig,t=>.033-.027*t,bark,dusk,full?6:4,6);
-    b.part(0,3,.18);
-    for(let j=0;j<(full?6:3);j++){
-      const a=side*.471+2.39997*j;
-      const root=twig(.28+.119*j);
-      b.leaf(root,a,.213+.057*sin(a),.148+.064*cos(a),.081,dusk,j%2?ice:orchid,0,full?4:2);
-    }
-    for(let i=0;i<(full?4:2);i++){
-      const root=twig(.867+.037*i);
-      const p=root.clone().add(V(.053*cos(i*2.4),.031+.063*sin(i*2.4),.043));
-      b.part(0,2,.087);
-      b.tube(t=>root.clone().lerp(p,t),.01,bark,bronze,4,2);
-      b.part(0,0,.641);
-      b.ellipse(p,V(.033,.037,.036),(u,v)=>gold.clone().lerp(i%2?peach:shell,v),full?8:5,full?6:4);
-    }
-    b.part(0,2,.03);
+  // Two small collars of electrum follow the grain into the quartz.
+  b.part(0,0,.119);
+  for(const v of [.413,.46]){
+    const p=stem(v);
+    b.tube(t=>p.clone().add(V(.071*cos(TAU*t),.006*sin(2*TAU*t),.071*sin(TAU*t))),.0055,cream,gold,5,n);
   }
-}
-
-export function owlet(level,low){
-  const b=new Model(),full=level&&!low;
-  const n=level?low?18:26:10,k=level?low?11:16:6;
-  nest(b,full);
-  // The three front toes curl over the same bough, even at rest.
-  for(const side of sideways){
-    const x=side*.106;
-    b.part(0);
-    b.ellipse(V(x,.173,.072),V(.069,.086,.087),gold,level?9:6,5);
-    for(let i=-1;i<=1;i++){
-      b.tube(t=>V(x+.037*i*(.71+.45*t),.153-.088*t*t,.059+.096*sin(1.736*t)),
-        t=>.024-.013*t,gold,peach,level?5:3,level?6:3);
-    }
-  }
-  // Curved mantle, bleached bib and a row of scalloped throat feathers.
-  b.part(5,1,.069);
-  b.ellipse(V(0,.412,-.018),V(.292,.309,.255),(u,v)=>violet.clone().lerp(plum,v),n,k);
-  b.part(5,3,.037);
-  b.ellipse(V(0,.408,.08),V(.232,.251,.18),(u,v)=>shell.clone().lerp(sky,v**4*.42),n,k);
-  if(level)for(let row=0;row<3;row++){
-    const count=3+row%2;
-    for(let j=0;j<count;j++){
-      const x=(j-(count-1)*.5)*.077,y=.297+.076*row+.13*x*x;
-      const z=.08+.18*sqrt(max(0,1-(x/.232)**2-((y-.408)/.251)**2));
-      b.part(5,1,.117);
-      b.tube(t=>{
-        const f=x+.061*(t-.5),h=y-.024*sin(PI*t);
-        return V(f,h,.086+.18*sqrt(max(0,1-(f/.232)**2-((h-.408)/.251)**2)));
-      },t=>.005+.009*sin(PI*t),blue,sky,4,6);
-      b.part(5,0,.487);
-      b.ellipse(V(x,y+.009,z+.004),V(.007,.013,.006),gold,5,4);
-    }
-  }
-  b.part(6,2,.116);
-  for(let i=-1;i<=1;i++){
-    feather(b,V(.067*i,.429,-.193),V(.137*i,.047,-.581+.054*abs(i)),.083,V(0,.003,-.077),
-      navy,i?sky:ice,level?8:4,level?8:4);
-  }
-  for(const side of sideways){
-    const joint=side*3;
-    b.part(joint,1,.091);
-    b.ellipse(V(side*.246,.438,-.04),V(.106,.189,.207),violet,level?14:7,level?9:5);
-    // Each layer narrows to a separate tapered primary.
-    for(let j=0;j<(level?6:4);j++){
-      const f=j/(level?5:3);
-      const base=V(side*(.204+.074*f),.554-.021*f,.118-.133*f);
-      const end=V(side*(.282+.022*f),.224-.087*f,.076-.341*f);
-      b.part(joint,2,.124);
-      feather(b,base,end,level?.057:.083,V(.071*side,.013,-.036),
-        violet,f>.72?orchid:ice,level?8:5,level?9:4);
-      if(level){
-        const p=base.clone().lerp(end,.589).add(V(.114*side,-.014,-.038));
-        // A smaller overlapping layer of spotted coverts.
-        b.part(joint,2,.071);
-        feather(b,base.clone().add(V(.032*side,.018,0)),base.clone().lerp(end,.509).add(V(.122*side,0,0)),
-          .039,V(.041*side,.017,.004),sky,violet,6,7);
-        b.part(joint,0,.47);
-        b.ellipse(p,V(.014,.018,.013),snow,6,4);
-      }
-    }
-  }
-  b.part(1,1,.067);
-  b.ellipse(V(0,.748,.006),V(.377,.306,.297),(u,v)=>violet.clone().lerp(blue,.43*sin(PI*v)),n,k);
-  for(const side of sideways){
-    // Ear tufts, soft rounded cheeks and pearl eyebrows.
-    b.part(1,2,.112);
-    for(let j=0;j<(level?3:2);j++){
-      feather(b,V(.211*side,.899,.016),V(side*(.34+.041*j),1.174-.079*j,-.074),
-        .082,V(.024*side,.009,-.011),violet,j?orchid:shell,level?9:5,level?8:4);
-    }
-    const x=.153*side;
-    b.part(1,3,.053);
-    b.ellipse(V(x,.742,.186),V(.184,.204,.115),(u,v)=>shell.clone().lerp(snow,.673*v),n,k);
-    b.part(1,2,.081);
-    const brow=t=>V(side*(.053+.241*t),.887+.047*sin(PI*t)+.047*t,.258-.111*t*t);
-    b.tube(brow,t=>.004+.027*sin(t*PI)**.843,shell,snow,level?8:4,level?14:5);
-    if(level)for(const j of [0,1]){
-      const tuft=t=>V(side*(.226+.133*t),.698+j*.063+.093*t-.03*sin(PI*t),.202-.119*t);
-      b.tube(tuft,t=>.042*(1-t)**.53+.001,shell,snow,6,7);
+  for(const sign of sideways){
+    const twig=t=>V(sign*(.331+.242*t),.098+.131*t-.052*sin(PI*t),-.017-.332*t);
+    b.part(0,1,.015);
+    b.tube(twig,t=>.043-.036*t,umber,bark,full?10:6,7);
+    for(let i=0;i<(full?7:4);i++){
+      const v=.092+.844*i/(full?6:3),base=twig(v);
+      const angle=sign*(i%2?1.644:3.83);
+      b.part(0,3,.166);
+      b.leaf(base,angle,.145+.033*sin(i),.109+.043*v,.068,moss,i%3?crown:ice,0,full?6:3);
     }
     if(level){
-      b.part(1,0,.097);
-      b.ellipse(V(.224*side,.654,.281),V(.048,.024,.016),peach,10,5);
-      for(let j=0;j<3;j++){
-        b.part(1,0,.47);
-        b.ellipse(V((.202+.022*j)*side,.651+.014*(j%2),.292),V(.005,.006,.006),snow,5,4);
+      // Twining stems, one bright bud at the tip of each turn.
+      const vine=(t,offset=0)=>limb(sign*(.275+t*.167),t*TAU*1.78+offset+.38,.002);
+      b.part(0,0,.093);
+      b.tube(v=>vine(v),v=>.0065-.003*v,gold,cream,full?6:4,full?42:23);
+      for(const t of [0,.467,1]){
+        const q=vine(t);
+        b.ellipse(q,V(.012,.014,.014),cream,7,4);
       }
     }
-    b.part(2,4);
-    eye(b,V(x,.759,.279),V(.107,.121,.079),side*.083,n+2,k+2);
-  }
-  b.part(1,0,.137);
-  b.sheet(level?13:7,level?9:5,(u,v)=>{
-    const r=.069*(.014+sin(PI*v)**.746*(.48+.667*v));
-    return [V(r*cos(TAU*u),.613+.129*v,.346-.051*v+.059*sin(PI*v)+r*sin(TAU*u)),peach.clone().lerp(gold,v)];
-  },true);
-  // A small waxing crescent and its crown of stars follow the skull.
-  const forehead=(x,y)=>V(x,y,.01+.297*sqrt(max(0,1-(x/.377)**2-((y-.748)/.306)**2)));
-  b.part(1,0,.529);
-  b.sheet(level?5:3,level?22:10,(u,v)=>{
-    const x=(v-.5)*.132,y=.984-(.027+.028*u)*sin(PI*v)**.817;
-    return [forehead(x,y),gold.clone().lerp(snow,.671*u)];
-  });
-  if(level)for(let j=-2;j<=2;j++){
-    const p=forehead(.039*j,.985+.031*cos(j*1.07));
-    b.ellipse(p,V(.006,.01,j===0?.014:.008),j===0?snow:gold,7,4);
+    const tip=limb(.55*sign,0);
+    b.part(0,0,.173);
+    b.ellipse(tip,V(.026,.029,.025),cream,10,5);
+    for(let i=0;i<(full?5:3);i++){
+      const a=2.4*i,p=twig(.833+.039*i),q=p.clone().add(V(.064*cos(a),.033+.076*sin(a),.069));
+      b.tube(t=>p.clone().lerp(q,t),.0053,gold,cream,4,2);
+      b.part(0,0,.51);
+      b.ellipse(q,V(.022,.026,.022),i%2?ice:orchid,full?9:5,full?6:4);
+      b.part(0,0,.105);
+    }
+    // Snowdrops follow the tips of the bough, away from the wings.
+    const base=tip.clone().add(V(.055*sign,-.151,.124));
+    b.tube(v=>tip.clone().lerp(base,v).add(V(.028*sign*sin(PI*v),0,.079*sin(PI*v))),.005,cream,gold,5,full?10:5);
+    b.part(0,0,.319);
+    b.ellipse(base,V(.026,.03,.026),gold,9,5);
+    b.part(0,0,.733);
+    b.ellipse(base.clone().add(V(0,-.078,0)),V(.024,.044,.024),cream,9,6);
+    b.part(0,3,.176);
+    for(let i=0;i<5;i++){
+      const a=TAU*i/5;
+      b.sheet(full?6:3,full?7:4,(u,v)=>{
+        const k=a+(u-.5)*1.58*Math.pow(sin(v*PI),.54);
+        const d=.009+.059*v+.024*v**4+.009*sin(PI*u)*sin(PI*v);
+        const fall=.007-.139*v+.047*v**5;
+        return [base.clone().add(V(d*cos(k),fall,d*sin(k))),violet.clone().lerp(ice,v**.67)];
+      });
+    }
   }
   return b.finish();
 }
+
 
 function veil(b,point,n,k,base,tip){
   b.sheet(n,k,(u,v)=>{
