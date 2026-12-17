@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {smooth,V} from '../cretaceous/field.js';
-import {body} from './wildlife.js?v=sprig1';
+import {body} from './wildlife.js?v=spit1';
 
 const {sin,cos,sqrt,max,PI}=Math;
 const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);

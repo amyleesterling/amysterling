@@ -54,6 +54,7 @@ export function surf(ctx,master,animals=master){
    }
  }
  let last=-1,foot=-1,father=-1,active=false,volume=0;
+ const pads=[-1,-1];
  return (state,air=0)=>{
    // At submersion, fade the existing wash on the shared land bus.
    const level=state?1:(air??volume);
@@ -67,7 +68,7 @@ export function surf(ctx,master,animals=master){
    }
    if(!state)return;
    const {time:u,head,body,chick,wet,phase}=state;
-   if(u<last||u-last>.6){last=u-.04;foot=father=-1}
+   if(u<last||u-last>.6){last=u-.04;foot=father=-1;pads.fill(-1)}
    const cross=x=>last<x&&u>=x;
    if(cross(6.85))impact(body,0,1.26);
    if(cross(11.95))note(at(head),'noise',0,1.23,330,720,265,.26);
@@ -75,6 +76,15 @@ export function surf(ctx,master,animals=master){
    if(foot>=0&&step>foot)impact(body,wet,1-.82*wet);
    if(father>=0&&state.cobaltStep>father)impact(state.cobaltPosition,0,1.14);
    father=state.cobaltStep;
+   if(state.landings)for(let j=0;j<2;j++){
+     const contact=state.landings[j];
+     if(pads[j]>=0&&contact>pads[j]){
+       const p=at(j?state.pepper:chick,9);
+       note(p,'noise',0,.162,j?630:720,330,120,.15,.037);
+       note(p,'noise',.034,.25,2340,1520,440,.077,.074);
+     }
+     pads[j]=contact;
+   }
    if(cross(19.6)||cross(31.8))impact(body,1,.32);
    // Shell-bed scuffs replace the forest landing cues.
    if(cross(4.5)||cross(17.4)||cross(31.2))note(at(chick),'noise',0,.31,750,1440,540,.074);

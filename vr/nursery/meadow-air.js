@@ -3,7 +3,7 @@
 import {mix,smooth} from '../cretaceous/field.js';
 import {bounds,colonies} from './island.js?v=range1';
 import {ground} from './meadow-path.js?v=roost1';
-import {protectAnimals} from './meadow-families.js?v=sprig1';
+import {protectAnimals} from './meadow-families.js?v=spit1';
 import {protectShelf} from './cascade-site.js?v=roost1';
 const {min,max,abs,ceil,floor}=Math;
 const local={west:-800,north:-864,east:800,south:352};

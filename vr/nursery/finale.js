@@ -1,22 +1,22 @@
 // The last turnout. Jeep +x, the visitors' view down -z. West of the
 // creek is an open giant paddock. East of it the two arms of the stream
 // put the Rex family in a separate run, between two grazing meadows.
-import {across,runningPose,familyLane,chickFeet} from './meadow-stride.js?v=herd1';
-import {mouth} from './mouth.js?v=herd1';
-import {cue} from './chorus.js?v=sprig1';
-import {mothers,curtain,familyAt} from './homeward.js?v=sprig1';
-import {lateLight} from './meadow-sun.js?v=roost1';
-import {circle,visitors} from './goodbye.js?v=sprig1';
+import {across,runningPose,familyLane,chickFeet} from './meadow-stride.js?v=spit1';
+import {mouth} from './mouth.js?v=spit1';
+import {cue} from './chorus.js?v=spit1';
+import {mothers,curtain,familyAt} from './homeward.js?v=spit1';
+import {lateLight} from './meadow-sun.js?v=spit1';
+import {circle,visitors} from './goodbye.js?v=spit1';
 import * as T from 'three';
 import {V,C,smooth,halo,shadow} from '../cretaceous/field.js';
-import {steps} from './steps.js?v=herd1';
+import {steps} from './steps.js?v=spit1';
 import {asset} from './load-asset.js?v=sprig1';
-import {body,duplicate} from './wildlife.js?v=sprig1';
-import {pterosaur} from './soaring.js?v=sprig1';
+import {body,duplicate} from './wildlife.js?v=spit1';
+import {pterosaur} from './soaring.js?v=spit1';
 import {wetEyes} from './eyes.js?v=crest1';
-import {meadow,meadowRoad} from './meadow.js?v=sprig1';
-import {range} from './scenic.js?v=sprig1';
-import {ready,disposeScene,economical,seed} from './landscape.js?v=roost1';
+import {meadow,meadowRoad} from './meadow.js?v=spit1';
+import {range} from './scenic.js?v=spit1';
+import {ready,disposeScene,economical,seed} from './landscape.js?v=spit1';
 
 const {PI,sin,cos,min,max,abs,atan2}=Math;
 const right=PI/2,left=-right;

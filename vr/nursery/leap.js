@@ -7,10 +7,12 @@ const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>x*x*(3-2*x);
 
 export function leap(time,cycle,distance,height,scale,worldScale=1){
- const g=9.81/worldScale;
  const up=time<cycle*.52;
  const {start,air}=flights[up?0:1];
- const t=time-cycle*start;
+ return flight(time-cycle*start,air,distance,height,scale,worldScale,up);
+}
+export function flight(t,air,distance,height,scale,worldScale=1,up=true){
+ const g=9.81/worldScale;
  const f=clamp(t/air);
  const dy=up?height:-height;
  const v0=dy/air+g*air/2,impact=g*air-v0;

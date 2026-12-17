@@ -1,7 +1,7 @@
-import {footwork,course,passage,turnAngle} from './footwork.js?v=herd1';
-import {steps} from './steps.js?v=herd1';
-import {pace} from './trails.js?v=herd1';
-import {strand} from './coastground.js?v=roar1';
+import {footwork,course,passage,turnAngle} from './footwork.js?v=spit1';
+import {steps} from './steps.js?v=spit1';
+import {pace} from './trails.js?v=spit1';
+import {strand} from './coastground.js?v=spit1';
 import {smooth,V} from '../cretaceous/field.js';
 
 const {sin,cos,PI,atan2}=Math;

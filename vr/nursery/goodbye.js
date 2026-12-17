@@ -1,10 +1,10 @@
 // The parking bay is at the origin. The three young animals nearest the
 // creek leave the procession in view. The rest wander in from the sides
 // and back of the bay. Their marks are on the grass, never on the Jeep.
-import {homecoming} from './homeward.js?v=sprig1';
-import {cue} from './chorus.js?v=sprig1';
+import {homecoming} from './homeward.js?v=spit1';
+import {cue} from './chorus.js?v=spit1';
 import {smooth} from '../cretaceous/field.js';
-import {turnAngle} from './footwork.js?v=herd1';
+import {turnAngle} from './footwork.js?v=spit1';
 
 const {atan2,cos,sin}=Math;
 const pose=(time,x,z,offset=0)=>[time,x,z,atan2(-x,-z)+offset];

@@ -3,9 +3,9 @@
 import * as T from 'three';
 import {group,batch,TAU} from '../cretaceous/field.js';
 import {crown} from '../cretaceous/botany.js?v=forest1';
-import {lilies} from './garden-water.js?v=roost1';
+import {lilies} from './garden-water.js?v=spit1';
 import {ground} from './meadow-path.js?v=roost1';
-import {economical,tile,wildflowers} from './landscape.js?v=roost1';
+import {economical,tile,wildflowers} from './landscape.js?v=spit1';
 import {colonies,sea} from './island.js?v=range1';
 import {sward,seed} from './sward.js?v=zoo1';
 const {sin,cos,abs,hypot}=Math;

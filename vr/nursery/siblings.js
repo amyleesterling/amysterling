@@ -1,7 +1,7 @@
-import {footwork,turnAngle} from './footwork.js?v=herd1';
-import {steps} from './steps.js?v=herd1';
+import {footwork,turnAngle} from './footwork.js?v=spit1';
+import {steps} from './steps.js?v=spit1';
 import {smooth,mix} from '../cretaceous/field.js';
-import {cycles} from './leap.js?v=giants1';
+import {cycles} from './leap.js?v=spit1';
 
 const {sin,cos,atan2,min,max}=Math;
 const pulse=(u,a,b,c,d)=>smooth(u,a,b)-smooth(u,c,d);

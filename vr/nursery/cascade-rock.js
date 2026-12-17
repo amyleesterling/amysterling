@@ -3,7 +3,7 @@
 // as the highlands. No shadow-map pass for the distant cliffs in either eye.
 import * as T from 'three';
 import {V,add,smooth,TAU,mix} from '../cretaceous/field.js';
-import {seed,economical,tile} from './landscape.js?v=roost1';
+import {seed,economical,tile} from './landscape.js?v=spit1';
 import {ground} from './meadow-path.js?v=roost1';
 import {cliff,shelf,lip,springX,springZ,bed,pool,tributaryMargin} from './cascade-site.js?v=roost1';
 const {sin,cos,abs,min,max,floor,pow}=Math;

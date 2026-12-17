@@ -33,13 +33,13 @@ svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:
 #sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
 .actions{gap:8px}
 #explore{gap:9px}
-#next,#follow{background:#ffdc89;color:#173029;border-color:#fff5c2}
-#next:hover,#follow:hover{background:ivory}
+#next,#follow,#rockHop{background:#ffdc89;color:#173029;border-color:#fff5c2}
+#next:hover,#follow:hover,#rockHop:hover{background:ivory}
 #back{display:none}
 body:has(#field-card[open]) #back:not([disabled]){display:block}
 body:has(#field-card[open]) footer section{display:none}
 body:has(#field-card[open]) footer{justify-content:flex-end}
-#follow:not([hidden])~#next{color:ivory;background:#0b2926e8;border-color:#fff6}
+:is(#follow,#rockHop):not([hidden])~#next{color:ivory;background:#0b2926e8;border-color:#fff6}
 #scale{position:fixed;top:max(72px,12vh);right:3vw;z-index:2;padding:9px 14px}
 small{font:bold 12px system-ui;letter-spacing:.15em;text-transform:uppercase;color:#ffe3a8}
 h1{font:normal clamp(34px,4.15vw,70px)/1.02 Georgia;letter-spacing:-.04em;margin:6px 0 0}
@@ -468,6 +468,10 @@ body.riding #scale{top:calc(clamp(12px,3vh,34px) + 110px)}
 #expedition #walk{grid-column:span 2}
 #expedition #moments button{padding-inline:5px}
 #expedition #moments #rocks{grid-column:span 3}
+@media(max-width:420px){
+ .actions:has(#rockHop:not([hidden])) button{font-size:12px;padding-inline:10px}
+ #rockHop:not([hidden])~#explore svg{display:none}
+}
 @media(max-height:755px){
  #expedition{padding:14px 18px}
  #expedition p{margin:12px 0 7px}

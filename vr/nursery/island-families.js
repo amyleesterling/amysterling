@@ -5,9 +5,9 @@ import {group,smooth} from '../cretaceous/field.js';
 import {stops} from './directory.js?v=crest1';
 import {wetEyes} from './eyes.js?v=crest1';
 import {colonies} from './island.js?v=range1';
-import {body,duplicate,retire} from './wildlife.js?v=sprig1';
-import {cue} from './chorus.js?v=sprig1';
-import {economical} from './landscape.js?v=roost1';
+import {body,duplicate,retire} from './wildlife.js?v=spit1';
+import {cue} from './chorus.js?v=spit1';
+import {economical} from './landscape.js?v=spit1';
 
 const {hypot,sin,cos}=Math;
 const voices={frill:'frill',amber:'croon',runner:'flock',anky:'rumble',stego:'stego',brachio:'patago',para:'crestAdult'};

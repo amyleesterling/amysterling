@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {V,C,TAU,add,batch,group,texture,smooth,mix} from '../cretaceous/field.js';
 import {crown} from '../cretaceous/botany.js?v=forest1';
-import {boughs} from './woodland.js?v=tidal1';
+import {boughs} from './woodland.js?v=spit1';
 import {standalone} from './quality.js?v=zoo1';
 import {seed,sward} from './sward.js?v=zoo1';
 export {seed};

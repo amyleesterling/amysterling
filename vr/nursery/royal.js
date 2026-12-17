@@ -1,22 +1,26 @@
-import {rexChorus} from './chorus.js?v=sprig1';
-import {siblings} from './siblings.js?v=herd1';
-import {familyWalk} from './promenade.js?v=herd1';
+import {rexChorus} from './chorus.js?v=spit1';
+import {siblings} from './siblings.js?v=spit1';
+import {familyWalk} from './promenade.js?v=spit1';
 import {dragonfly} from './darner.js';
-import {invitation} from './invitation.js?v=herd1';
+import {invitation} from './invitation.js?v=spit1';
 import {plumage} from './plumage.js?v=holo1';
-import {beachPlay,watch} from './family_beach.js?v=herd1';
-import {leap} from './leap.js?v=giants1';
-import {tide} from './tide.js?v=herd1';
-import {mouth} from './mouth.js?v=herd1';
+import {beachPlay,watch} from './family_beach.js?v=spit1';
+import {leap} from './leap.js?v=spit1';
+import {tide} from './tide.js?v=spit1';
+import {mouth} from './mouth.js?v=spit1';
 import * as T from 'three';
 import {group,V,shadow,smooth,mix,meshes} from '../cretaceous/field.js';
 import {hatchery} from './hatch.js?v=holo1';
-import {gaitFor,padTurn} from './legs.js?v=cobalt1';
-import {shoreline} from './shore.js?v=sand1';
+import {gaitFor,padTurn} from './legs.js?v=spit1';
+import {shoreline} from './shore.js?v=spit1';
+import {articulate} from './rex-digits.js?v=spit1';
+import {followToPoint} from './rock-hop.js?v=spit1';
+import {investigate,scentEnd} from './scent.js?v=spit1';
 
 function actor(parent,model,name,height,stride){
  const root=group(parent),skin=model.scene;
  root.name=name;root.add(skin);skin.scale.setScalar(height);
+ articulate(skin,name);
  for(const m of meshes(skin)){m.frustumCulled=false;m.castShadow=m.receiveShadow=true}
  const [neck,upper,head,tail,tip]=['Neck','UpperNeck','Skull','Tail','TailTip'].map(k=>skin.getObjectByName(k));
  const step=gaitFor(skin,stride);
@@ -97,6 +101,8 @@ export async function royal(root,load){
  const speak=mouth(mom.skin,lining,relief),invite=invitation(mom);
  const roar=mouth(dad.skin,lining,relief);roar(0);
  const scene=tide(mom);
+ const sniff=investigate(mom);
+ let sniffAt=Infinity;
  // Project the two pads separately. A single shadow under the pelvis
  // cannot show which foot is carrying her weight during a turn.
  const pads=['HindLToes','HindRToes'].map(name=>({
@@ -107,6 +113,7 @@ export async function royal(root,load){
  const [logY,rockY,log,stone]=playground(root,rocks,wood,red,dark);
  const shorePlay=beachPlay(root,red,dark,dad,scene.sound,roar);
  const walk=familyWalk(mom,red,dark,dad,scene.sound);
+ const crossing=followToPoint(root,mom,red,dark,scene.sound);
  const viewer=V();
  const fly=dragonfly(root);
 
@@ -116,8 +123,9 @@ export async function royal(root,load){
  const calls=rexChorus(mom,red,dark,little,dad,speak);
  const beach=shoreline(root,rocks,wood,[mom,red,dark,dad]);
  const home=V(10.8*Math.sin(.64),0,-78-10.8*Math.cos(.64));
- let promenade=null,start=0,onBeach=false,leaving=false;
+ let promenade=null,start=0,onBeach=false,leaving=false,station=0;
  function coast(active){
+   if(active)sniffAt=Infinity;
    nursery.visible=log.visible=stone.visible=!active;
    if(!active){promenade=null;beach.clear()}
    onBeach=active;beach.group.visible=active;
@@ -165,26 +173,48 @@ export async function royal(root,load){
    });
    used.forEach(item=>item.dispose());
  }
- return {root,coast,voices:calls.voices,chirp:calls.chirp,prepareCoast:beach.prepare,dispose,excursion(mode,t){calls.reset();promenade=mode;start=t},get leaving(){return leaving},sound:scene.sound,settle(t){calls.reset();if(t===undefined)coast(false);start=t??Infinity},arrive(t){calls.reset();promenade=null;start=t;leaving=false},tick(t,dt,sinceCrack,eye){
+ return {root,coast,voices:calls.voices,chirp:calls.chirp,prepareCoast:beach.prepare,dispose,
+   stone(k){station=k},
+   exploring(active,t){
+     if(!active||onBeach){sniffAt=Infinity;return}
+     if(!Number.isFinite(start))start=t;
+     if(!Number.isFinite(sniffAt))sniffAt=Math.max(t+.45,start+9);
+   },
+   excursion(mode,t){calls.reset();promenade=mode;start=t;station=0},
+   get leaving(){return leaving},sound:scene.sound,
+   settle(t){calls.reset();sniffAt=Infinity;if(t===undefined)coast(false);start=t??Infinity},
+   arrive(t){calls.reset();sniffAt=Infinity;promenade=null;start=t;leaving=false},
+   tick(t,dt,sinceCrack,eye){
    const age=Math.max(0,t-start);
    leaving=!onBeach&&age>5.15;
    if(!onBeach&&age>2.5)beach.prepare();
    let wake;
    if(eye)root.worldToLocal(viewer.copy(eye));else viewer.set(0,1.8,10.58);
-   if(onBeach&&promenade)wake=walk(promenade==='trail',t,age);
+   const rocks=onBeach&&promenade==='rocks';
+   const scent=scene.sound.scent=t-sniffAt;
+   const inspecting=!onBeach&&scent>=0&&scent<scentEnd;
+   let effects;
+   scene.sound.landings=null;
+   if(rocks)wake=crossing(t,age);
+   else if(onBeach&&promenade)wake=walk(promenade==='trail',t,age);
    else if(onBeach)wake=scene.animate(t,age);
    else{
      scene.reset();
-     invite(t,age);
+     if(inspecting)effects=sniff(t,scent,scene.sound);
+     else invite(t,scent>=scentEnd?scent-scentEnd+9:age);
    }
-   if(!promenade)watch(mom,viewer,t,age,onBeach,wake?.rest);
+   if(!promenade)watch(mom,viewer,t,age,onBeach,wake?.rest,
+      1-smooth(scent,0,.96)+smooth(scent,scentEnd-1.38,scentEnd));
    for(const {toe,shade} of pads){
-     shade.visible=mom.shade.visible;
+     shade.visible=rocks||mom.shade.visible;
      if(!shade.visible)continue;
      toe.getWorldPosition(shade.position);
+     if(rocks)root.worldToLocal(shade.position);
+     const surface=rocks?wake.stepHeight(shade.position.x,shade.position.z):0;
+     if(rocks)root.localToWorld(shade.position);
      mom.root.worldToLocal(shade.position);
      shade.material.opacity=.63*(1-smooth(shade.position.y,.098,.39));
-     shade.position.y=.004;
+     shade.position.y=.004+(rocks?surface-mom.root.position.y:0);
    }
    shorePlay(onBeach&&!promenade,t,age);
    if(onBeach)fly(t,null);
@@ -192,11 +222,12 @@ export async function royal(root,load){
    // Honey stretches above the rim to watch. Preserve the original Hatch replay.
    const crack=Number.isFinite(sinceCrack)?sinceCrack:age-.7;
    if(!onBeach)hatch(t,crack);
-   calls.tick(t,age,onBeach,!!promenade,crack);
+   calls.tick(t,age,onBeach,!!promenade,crack,rocks,inspecting?scent:-1);
+   if(effects)calls.voices.push(...effects);
    if(onBeach){
      red.root.getWorldPosition(scene.sound.chick);
      dark.root.getWorldPosition(scene.sound.pepper);
-     beach.tick(t,wake,viewer.z);
+     beach.tick(t,wake,viewer.z,rocks?station:null);
    }
  }};
 }

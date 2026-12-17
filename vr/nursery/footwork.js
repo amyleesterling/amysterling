@@ -137,6 +137,7 @@ export function footwork(model){
      l.dz=s*x+c*z-hip.z;
      l.twist=turnAngle(p.yaw+f*turnAngle(q.yaw-p.yaw)-yaw);
      const reach=hypot(p.x-q.x,p.z-q.z)/height;
+     l.chain[4]?.bone.flexDigits?.(swing,min(1,reach/.38));
      const tuck=state.tuck??0;
      l.lift=lift*min(l.down*(quad?.108:.125),reach*.22+.008)+tuck*l.down*.21;
      if(state.ground)l.lift+=((1-f)*state.ground(p.x,p.z)+f*state.ground(q.x,q.z)-actor.position.y)/height;
@@ -150,6 +151,8 @@ export function footwork(model){
        // foot levels with the beach before it has to carry the next load.
        const arc=sin(PI*swing)**1.55,extension=min(1,reach/.37);
        l.lift+=l.down*extension*(.158*arc-.125*lift);
+       // Leave room below the flexing digits until the nail tips uncurl.
+       if(l.chain[4]?.bone.flexDigits)l.lift+=extension*arc*.028;
        l.pitch=arc*extension*(.19+.34*cos(PI*swing));
        l.curl=arc*extension*(-.25+.14*sin(PI*swing));
      }

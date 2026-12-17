@@ -5,6 +5,21 @@ const family=await build(3),{root}=family;
 const batch=root.getObjectByName('Tracks in the sand');
 const point=new Vector3(),matrix=new Matrix4();
 function check(ok,what){if(!ok)throw Error(what)}
+function checkBed(clear){
+ const {compression,recovery}=root.getObjectByName('Amber Coast sand').geometry.attributes;
+ let depth=0,rim=0,slopes=0;
+ for(let i=0;i<compression.count;i++){
+   const y=compression.getY(i);
+   if(!Number.isFinite(y))throw Error('Invalid sand surface');
+   if(!y)continue;
+   depth=Math.min(depth,y);rim=Math.max(rim,y);
+   if(Math.abs(compression.getX(i))+Math.abs(compression.getZ(i))>.01)slopes++;
+   const decay=recovery.getY(i);
+   check(decay>=1/36.01&&decay<1/6.99,'Sand recovery outside 7–36 seconds');
+ }
+ if(clear)check(depth===0&&rim===0,'Sand was still compressed on return');
+ else check(depth<-.023&&depth>=-.059&&rim>.001&&slopes>14,'Missing foot depression or damp sand rim');
+}
 function test(mode,span,fps){
  const stamped=new Map(),feet=[];
  for(const name of ['Amber','Pepper','Cinnamon','Cobalt']){
@@ -17,6 +32,7 @@ function test(mode,span,fps){
  family.coast(false);family.coast(true);family.arrive(0);
  if(mode!=='beach')family.excursion(mode,0);
  check(!batch.count,'Old tracks on a new visit');
+ checkBed(true);
  const totals={},life=batch.geometry.attributes.life;
  for(let i=0;i<fps*span;i++){
    const time=i/fps;
@@ -49,6 +65,7 @@ function test(mode,span,fps){
    for(const side of ['L','R'])check(totals[name+side]>=4,'Missing steps for '+name+side+' in '+mode);
  }
  check(batch.count<=batch.instanceMatrix.count,'Unbounded tracks');
+ checkBed(false);
  console.log(mode,fps,JSON.stringify(totals));
 }
 try{
@@ -58,5 +75,6 @@ try{
  test('walk',82,24); // Second pass exercises recycling after the sand has faded.
  test('beach',60,24);
  family.coast(false);
+ checkBed(true);
  check(!batch.count,'Left sand on return to forest');
 }finally{family.dispose()}

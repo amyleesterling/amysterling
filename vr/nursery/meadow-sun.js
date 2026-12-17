@@ -2,7 +2,7 @@
 // view space so light on scales follows the skeleton in either eye.
 import * as T from 'three';
 import {V,smooth,add,TAU} from '../cretaceous/field.js';
-import {seed,economical} from './landscape.js?v=roost1';
+import {seed,economical} from './landscape.js?v=spit1';
 
 const lit=new WeakSet();
 export function lateLight(actor){

@@ -1,15 +1,15 @@
 import {scoop} from './bill.js?v=tidal1';
 import {voiceJaw} from './vocal-jaws.js?v=sprig1';
-import {clawDisplay} from './fan.js?v=herd1';
+import {clawDisplay} from './fan.js?v=spit1';
 import {bugle} from './bugle.js?v=sprig1';
-import {converse} from './reunion.js?v=sprig1';
-import {drink} from './marsh.js?v=herd1';
-import {glance} from './browsing.js?v=herd1';
-import {curiosity} from './peek.js?v=herd1';
+import {converse} from './reunion.js?v=spit1';
+import {drink} from './marsh.js?v=spit1';
+import {glance} from './browsing.js?v=spit1';
+import {curiosity} from './peek.js?v=spit1';
 import {swing} from './timber.js?v=scale1';
 import {perch} from './perch.js';
 import {collar} from './ruff.js?v=sprig1';
-import {riverside} from './riverside.js?v=herd1';
+import {riverside} from './riverside.js?v=spit1';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
 
@@ -273,7 +273,7 @@ export function familyLife(scene,i){
      if(!j&&perchGame&&!ford.active)perchGame.land(t,age);
    }
    // A visitor's chirp can turn the neck again after the scripted pose.
-   if(i===3)for(const voice of voices)voice.key.getWorldPosition(voice.pos);
+   if(i===3)for(const voice of voices)if(voice.clip)voice.key.getWorldPosition(voice.pos);
    scene.effect?.(age,voices,ford?.active);
    previous=t;
  };

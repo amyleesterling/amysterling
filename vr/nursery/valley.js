@@ -1,13 +1,13 @@
 import {geology} from './geology.js?v=tidal1';
 import {lane} from './road.js?v=tidal1';
-import {cove} from './passage.js?v=sprig1';
+import {cove} from './passage.js?v=spit1';
 import {inletZ} from './route.js?v=tidal1';
 import {waterClear} from './basin.js?v=tidal1';
 import {riverMaps} from './wetland.js?v=zoo3';
 import {standalone} from './quality.js?v=zoo1';
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';
-import {woodland} from './woodland.js?v=crest1';
+import {woodland} from './woodland.js?v=spit1';
 import {impressions} from './tracks.js';
 import {air} from './air.js?v=tidal1';
 
@@ -225,6 +225,25 @@ function river(scene,time){
        col=mix(col,mist,1.-exp(-.00068*dot(point-cameraPosition,point-cameraPosition)));
       #else
        col=mix(col,mist,.97-.74*smoothstep(.025,.34,d.y));
+       // The coastal set is east of the valley. Only sample the sky
+       // above the photographed treetops. The lower sky meets open sea.
+       if(cameraPosition.x>150.){
+         vec2 coast=vec2(dot(d.xz,vec2(.802096,.597195)),dot(d.xz,vec2(-.597195,.802096)));
+         float h=clamp(d.y,0.,1.);
+         float skyV=clamp(.658+.711*h,.661,.991);
+         vec3 clouds=texture2D(panorama,vec2(.51+.386*coast.x-.067*coast.y,skyV)).rgb;
+         vec3 sunray=normalize(vec3(-.394,.223,-.897));
+         float toward=clamp(dot(vec3(coast.x,d.y,coast.y),sunray),0.,1.);
+         vec3 line=mix(vec3(.48,.742,.829),vec3(1.,.765,.481),pow(toward,6.));
+         vec3 skyColor=mix(line,clouds*vec3(1.08,.954,.973),smoothstep(.032,.31,h)*.89);
+         col=mix(skyColor,vec3(.109,.302,.547),smoothstep(.215,.706,h));
+         col+=vec3(1.,.627,.214)*(.213*pow(toward,14.)+.57*pow(toward,92.)+1.01*pow(toward,1542.));
+         col+=vec3(1.,.937,.731)*1.51*smoothstep(.999709,.999817,toward);
+         // Beyond the end of the wave mesh keep the ocean on the
+         // horizon, including when viewed from the high stones.
+         float cap=1.-smoothstep(-.008,-.005,d.y);
+         col=mix(col,mix(vec3(.094,.28,.405),line,.37),cap);
+       }
       #endif
       gl_FragColor=vec4(col,1.);
       #include <colorspace_fragment>

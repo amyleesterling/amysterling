@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {smooth,V} from '../cretaceous/field.js';
-import {footwork,course,passage} from './footwork.js?v=herd1';
-import {steps} from './steps.js?v=herd1';
-import {pace} from './trails.js?v=herd1';
-import {strand} from './coastground.js?v=roar1';
+import {footwork,course,passage} from './footwork.js?v=spit1';
+import {steps} from './steps.js?v=spit1';
+import {pace} from './trails.js?v=spit1';
+import {strand} from './coastground.js?v=spit1';
 
 const path=new T.CatmullRomCurve3([
  V(.48,0,-1.46),V(-2.35,0,-1.46),V(-4.2,0,-3.7),V(-4.7,0,-7.6),
@@ -12,7 +12,7 @@ const path=new T.CatmullRomCurve3([
 ]);
 const pulse=(u,a,b,c,d)=>smooth(u,a,b)-smooth(u,c,d);
 const {sin,atan2}=Math;
-export const chapters={call:0,rest:4.5,swim:19,visit:31.8};
+export const chapters={call:0,rest:4.5,swim:19,visit:18.1};
 export function tide(mom){
  const {root,skin,shade,tail,tip}=mom;
  const skull=skin.getObjectByName('Skull');

@@ -27,19 +27,21 @@ export function fieldMenu(page,{i,coast,next,first,muted,view,driver,outing,play
  if(page==='outings')return sheet('Side trips','Your Jeep will be waiting at this stop.',[...trips,goBack]);
  if(page==='audioPage')return sheet('Sound','Hear the name or adjust each layer.',[notes,sound,settings,goBack]);
  if(page==='views')return sheet('Get closer','Point to open ground and pinch or press the trigger to move.',[
-   ['baby',i===3?'Play':'Baby'],['side','Side'],['chirp','Call'],...(i===3&&!coast?[['hatch','Hatch']]:[]),goBack]);
+   ['baby',i===3?'Play':'Baby'],['side',i===3&&!coast?'Forest':'Side'],['chirp','Call'],...(i===3&&!coast?[['hatch','Hatch']]:[]),goBack]);
  if(page==='beachMore')return sheet('Amber Coast','Choose a moment with the family.',[
-   ['walk','Walk'],['call','Call'],['swim','Swim'],['rest','Rest'],['visit','Dad'],goBack]);
+   ['walk','Walk'],['rocks','Rock hop'],['visit','Dad'],['call','Call'],['swim','Swim'],['rest','Rest']]);
  if(outing){
    const mead=outing==='finale';
    return sheet('More',mead?'Stay in the meadow or choose Park road to leave.':'Your Jeep is waiting for you.',[
      ...(mead&&!driver?[['meadowDrive','Drive'],['airlift','Fly']]:[]),
      ...(driver?[['watch','Film']]:[]),['audioPage','Sound'],...(mead?[['parkJump','Park road']]:[['back','Jeep']])]);
  }
- const tip=view==='jeep'?'Jump out of the Jeep to explore. Point at open ground to move.':
+ const tip=view==='rocks'?'Pinch a gold footprint to hop. Squeeze to recall the panel.':
+   view==='jeep'?'Jump out of the Jeep to explore. Point at open ground to move.':
    'Grip the stake or panel to move it. Squeeze away from it to recall it.';
  return sheet(coast?'Explore Amber Coast':'Explore',tip,[
    view==='jeep'?['groundNear','Get out']:['jeep','Jeep'],
+   ...(view==='rocks'?[['river','Beach']]:[]),
    ...(coast?[['beachMore','Family']]:[[canFollow?'follow':'river',i===3?'Beach':i===15?'Landing':i===18?'Shore':'River']]),
    ['views','Views'],['outings','Trips'],['audioPage','Sound']]);
 }

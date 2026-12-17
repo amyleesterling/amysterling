@@ -22,7 +22,7 @@ function check(actor,mode,start,end,minimum){
  for(let i=0;i<position.count;i++){
    if(position.getY(i)>.023)continue;
    const bone=mesh.skeleton.bones[skinIndex.getX(i)];
-   if(!/^Hind[LR](Toes|Foot)$/.test(bone.name))throw Error('Wrong sole weights on '+actor.name);
+   if(!/^Hind[LR](Toes|Foot|Digit[1-4](Claw)?)$/.test(bone.name))throw Error('Wrong sole weights on '+actor.name);
    feet[+bone.name.startsWith('HindR')].push(i);
  }
  if(feet.some(ids=>ids.length<30))throw Error('Missing foot skin weights');
@@ -32,9 +32,17 @@ function check(actor,mode,start,end,minimum){
  const jaw=actor.getObjectByName('Jaw');
  const arms=['L','R'].map(s=>['Arm','Elbow','Hand'].map(k=>actor.getObjectByName(s+k)));
  const initial=arms.map(chain=>chain.map(b=>b.position.length()));
+ const digits=mesh.skeleton.bones.filter(b=>/^Hind[LR]Digit/.test(b.name));
+ if(digits.length!==14)throw Error('Expected two sets of four digits and three claw joints');
+ const weighted=new Set(),moving=new Set();
+ const weights=mesh.geometry.attributes.skinWeight;
+ for(let j=0;j<position.count;j++)for(let k=0;k<4;k++)
+   if(weights.getComponent(j,k)>.06)weighted.add(mesh.skeleton.bones[skinIndex.getComponent(j,k)]);
+ if(digits.some(b=>!weighted.has(b)))throw Error('Unweighted digit on '+actor.name);
  for(let n=0;n<=Math.round(30*(end-start));n++){
    const t=start+n/30;
    frame(t);
+   for(const b of digits)if(Math.abs(b.quaternion.w)<.99999)moving.add(b);
    if(dad.visible!==(actor===dad))throw Error('Unexpected cast on '+mode);
    nearest=Math.min(nearest,actor.position.x);furthest=Math.max(furthest,actor.position.x);
    let support=false;
@@ -71,13 +79,14 @@ function check(actor,mode,start,end,minimum){
  }
  if(lifts.some(n=>n<minimum)||(mode!=='trail'&&furthest-nearest<11))throw Error('Missing steps or approach on '+mode);
  if(actor===dad&&(gape<.57||reach<.3))throw Error('Missing jaw or arm movement in the roar');
+ if(moving.size!==digits.length)throw Error(actor.name+' has static digits '+digits.filter(b=>!moving.has(b)).map(b=>b.name));
  console.log(actor.name,mode,'steps',lifts,'maximum support drift (m)',maxSlip);
 }
 try{
  scene.arrive(0);
  scene.coast(true);
  root.updateMatrixWorld(true);
- check(dad,'visit',28.1,56.2,14);
+ check(dad,'visit',0,75,23);
  scene.excursion('trail',0);
  check(mom,'trail',0,18.6,12);
  scene.excursion('walk',0);

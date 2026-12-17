@@ -73,8 +73,11 @@ export function gaitFor(model,stride){
          leg.curl-=action.roll;
        }
        if(action.bias){
-         leg.z-=action.bias*Math.sin(action.yaw);
-         leg.dx-=action.bias*Math.cos(action.yaw);
+         if(action.forward)leg.z-=action.bias;
+         else{
+           leg.z-=action.bias*Math.sin(action.yaw);
+           leg.dx-=action.bias*Math.cos(action.yaw);
+         }
        }
      }
      if(action?.brace && leg.offset===.5){
@@ -131,6 +134,7 @@ export function gaitFor(model,stride){
      l.foot.rotation.set(l.pitch,l.twist,0,'YXZ');
      l.foot.quaternion.premultiply(orientation);
      if(l.toes)l.toes.rotation.x=l.curl;
+     l.toes?.flexDigits?.(0,0,action?.swim??0);
    }
  };
 }

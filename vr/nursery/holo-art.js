@@ -37,12 +37,14 @@ export const paths={
 Object.assign(paths,{views:paths.side,audioPage:paths.chirp,closeMenu:paths.closeMenu,skip:paths.jump,beach:paths.river,swim:paths.river,rock:paths.finale,walk:paths.groundNear,call:paths.chirp,
  sayName:paths.chirp,visit:paths.baby,backMore:paths.back,sound:paths.chirp,meadowDrive:paths.drive,beachMore:paths.outings,parkJump:paths.jump});
 Object.assign(paths,{
+ rocks:'M2 19h7l-1-4-4-1zM15 16h7l-2-4-4 1zM6 10a6 6 0 0 1 11-3m-4 1 5 1V4',
  rest:'M16 3a9 9 0 1 0 5 13A10 10 0 0 1 16 3Z',
  visit:'M2 17l6-6 2-6 6-1 6 4v4l-10 1-4 6m6-12h.1M3 21l4-3 4 1 2 2',
  swim:'M2 15q3 3 6 0t6 0t7 0M2 20q3 3 6 0t6 0t7 0M5 11l7-7 5 1M9 7l4 5m5-4a2 2 0 1 0 .01 0',
  submarine:'M2 14q0-6 10-6t10 6q0 5-10 5T2 14ZM10 8V3h4M8 13h.1M12 13h.1M16 13h.1',
  garden:'M4 20q0-15 16-16Q21 22 4 20Zm-2 2 13-13m-4 4 5 1m-8 2-1-4',
 });
+paths.rockHop=paths.rocks;
 const icons=new Map();
 export function tab(c,b,lit,primary,selected){
  const {x,y,w,h,key,label}=b,bright=primary||lit;

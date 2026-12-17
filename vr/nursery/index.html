@@ -9,7 +9,7 @@
 <title>Baby Dinosaur Zoo · Jeep safari</title>
 <meta name="description" content="Ride a Jeep through Baby Dinosaur Zoo. Visit 19 prehistoric families from Fern Prairie to Glider Grove and explore the illustrated zoo map.">
 <link rel="preload" href="assets/brand/march.webp" as="image">
-<link rel="stylesheet" href="ride.css?v=sprig1">
+<link rel="stylesheet" href="ride.css?v=spit1">
 <link rel="stylesheet" href="atlas.css?v=portrait1">
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
 <canvas id="world" aria-label="Dinosaur safari. Pinch to zoom. Drag to look around, tap the ground to move or use the viewpoint buttons."></canvas>
@@ -100,6 +100,7 @@ window.zooLoad=(()=>{
   <button id="airlift" hidden>Fly</button>
   <button id="routes" hidden aria-haspopup="dialog" aria-controls="routes-panel">Routes</button>
   <button id="hold" hidden>Pause</button>
+  <button id="rockHop" hidden>Hop →</button>
   <button id="explore" aria-haspopup="dialog" aria-controls="expedition"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7 17 3-7 7-3-3 7Z"/></svg>Explore</button>
   <button id="next">Next stop →</button>
  </div>
@@ -128,7 +129,7 @@ window.zooLoad=(()=>{
  <nav aria-label="Viewpoint"><button id="jeep">Jeep</button><button id="baby">Baby</button><button id="side">Side</button><button id="river">River</button></nav>
  <p>Family moments</p>
  <div class="choices"><button id="chirp" hidden>Chirp</button><button id="hatch" hidden>Hatch</button>
-  <div id="moments" hidden><button id="walk">Walk with them</button><button id="call">Call</button><button id="rest">Rest</button><button id="swim">Swim</button><button id="visit">Dad</button></div>
+  <div id="moments" hidden><button id="walk">Walk with them</button><button id="call">Call</button><button id="rest">Rest</button><button id="swim">Swim</button><button id="visit">Dad</button><button id="rocks">Rock hop</button></div>
  </div>
  <details id="expeditions"><summary>Side trips</summary>
  <nav id="outings" aria-label="Side trips"><button id="garden">Cretaceous Garden</button><button id="submarine">Submarine</button><button id="finale">Giants’ Meadow</button></nav></details>
@@ -184,5 +185,5 @@ window.zooLoad=(()=>{
 <p><a target="_top">Open this stop directly ↗</a></p>
 <button id="recheck">Check again</button> <button id="copy">Copy link</button>
 </dialog>
-<script type="module" src="ride.js?v=sprig1" onerror="zooLoad.retryEntry()"></script>
+<script type="module" src="ride.js?v=spit1" onerror="zooLoad.retryEntry()"></script>
 </html>

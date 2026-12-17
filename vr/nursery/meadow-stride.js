@@ -1,6 +1,6 @@
 // One continuous ground track per animal. Travel past the edge of the
 // view, including in a wide headset, before easing to a stop.
-import {course,passage} from './footwork.js?v=herd1';
+import {course,passage} from './footwork.js?v=spit1';
 import {smooth} from '../cretaceous/field.js';
 import * as T from 'three';
 

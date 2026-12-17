@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {V,smooth,mix,shadow} from '../cretaceous/field.js';
-import {footwork} from './footwork.js?v=herd1';
-import {steps} from './steps.js?v=herd1';
+import {footwork,course,passage} from './footwork.js?v=spit1';
+import {steps} from './steps.js?v=spit1';
+import {pace} from './trails.js?v=spit1';
 import {shellBank} from './shells.js?v=zoo1';
 
 const {sin,cos,PI}=Math;
@@ -9,9 +10,9 @@ const pulse=(u,a,b,c,d)=>smooth(u,a,b)-smooth(u,c,d);
 
 // Carry the gaze between the viewer and the young. Body turns take part
 // of the yaw so the neck never has to rotate through a half circle.
-export function watch(mom,viewer,t,age,onBeach,rest=0){
+export function watch(mom,viewer,t,age,onBeach,rest=0,strength=1){
  const u=onBeach?age%60:age%18;
- const focus=onBeach?pulse(u,2.4,4.5,12.13,14.8):pulse(u,1.2,3.25,14.4,17.64);
+ const focus=strength*(onBeach?pulse(u,2.4,4.5,12.13,14.8):pulse(u,1.2,3.25,14.4,17.64));
  if(!focus)return;
  const down=onBeach?pulse(u,6.1,7.34,8.96,10.35):pulse(u,5.6,7.52,9.68,11.69);
  const tilt=pulse(u,4.05,4.86,5.36,6.22)-.84*pulse(u,10.8,11.54,12.34,13.46);
@@ -29,6 +30,37 @@ export function watch(mom,viewer,t,age,onBeach,rest=0){
  }
 }
 
+// The route runs continuously behind the west headland. Cobalt walks to the
+// waterline, rounds the rock and curves up the beach. Keep the same approach
+// when a visitor looks over his shoulder, or stays through another tide.
+function westPoint(height){
+ const stride=height*.438;
+ function path(q){
+   const x=-49.5+45*q;
+   const turn=Math.min(1,q/.195);
+   const z=-1.45-.77*sin(PI*q)+6.95*(1-smooth(q,0,.195));
+   const tangent=-.77*PI*cos(PI*q)-6.95*6*turn*(1-turn)/.195;
+   const yaw=mix(Math.atan2(45,tangent),1.13,smooth(q,.865,1));
+   return {x,z,yaw};
+ }
+ const hide=path(0),back=path(1);
+ const inbound=passage(course(path,height),stride);
+ const outbound=passage(course(u=>{
+   const p=path(1-u);
+   p.yaw+=-PI+.71*(1-smooth(u,0,.09));
+   return p;
+ },height),stride);
+ const pivot=steps([[35.7,back.x,back.z,back.yaw,11.3],[49.65,back.x,back.z,back.yaw-PI+.71]],height,.438);
+ const round=steps([[69.78,hide.x,hide.z,hide.yaw-PI],[73.3,hide.x,hide.z,hide.yaw]],height,.438);
+ return (root,age)=>{
+   const time=age>=13.3?(age-13.3)%60+13.3:age;
+   if(time<35.7)return inbound(root,pace((time-13.3)/22.4));
+   if(time<49.65)return pivot(root,time);
+   if(time<69.78)return outbound(root,pace((time-49.65)/20.13));
+   return round(root,time);
+ };
+}
+
 export function beachPlay(root,red,dark,dad,sound,roar){
  const shells=shellBank(root);
  const plantDad=footwork(dad.skin);
@@ -38,11 +70,8 @@ export function beachPlay(root,red,dark,dad,sound,roar){
    const shade=shadow(dad.root,0,.003,0,1.24,1.64,.6);
    return {bone,shade};
  });
- sound.cobaltPosition=V();sound.cobaltHead=V();
- const walkDad=steps([
-   [28,-17.6,-1.45,PI/2],[35.7,-4.5,-1.45,1.13,11.3],
-   [49.5,-4.5,-1.45,-1.12],[50.6,-5.68,-1.25,-1.52],[56.3,-18.5,-1.58,-PI/2]
- ],dad.skin.scale.y,.438);
+ sound.cobaltPosition=V();sound.cobaltHead=V();sound.west=dad.root.position;
+ const walkDad=westPoint(dad.skin.scale.y);
  // Cinnamon slows to inspect a shell, leads a chase up the strand, crouches
  // in the wrack, ambushes her brother, then tiptoes up to Cobalt.
  const fox=steps([
@@ -87,12 +116,13 @@ export function beachPlay(root,red,dark,dad,sound,roar){
    const cinnamon=pulse(u,41.2,43.1,44.8,46.8);
    young(red,0,t,u,fox,cinnamon);
    young(dark,1,t,u,coal,pepper);
-   if(u<=28||u>=56.3){roar(0);return}
    dad.root.visible=true;
-   const at=walkDad(dad.root,u);
+   const at=walkDad(dad.root,age);
    const bow=pepper+cinnamon;
-   const turn=smooth(u,47,50.6);
-   dad.pose(t,-.39*(1-2*turn),.14+.06*sin(t*.93),.074*sin(t),at.phase,at.motion);
+   const turn=age<13.3?0:1-smooth(u,9.78,13.3)+smooth(u,47,50.6);
+   const early=pulse(u,19.6,20.2,20.68,21.49);
+   const look=.39*pulse(u,25,33.12,50.6,57.8)+.068;
+   dad.pose(t,-look*(1-2*turn),.14+.06*sin(t*.93)-.115*early,.074*sin(t),at.phase,at.motion);
    // Brace on the last stride, inhale, then answer the little ones in
    // two voiced pulses. The head settles before the first nose rub.
    const breath=pulse(u,33.92,34.22,34.3,34.77);
@@ -101,7 +131,7 @@ export function beachPlay(root,red,dark,dad,sound,roar){
    const call=pulse(u,34.34,34.85,35.25,35.76)
       +.84*pulse(u,35.27,35.83,36.13,36.95);
    const shiver=.56*sin(33.5*u)+.34*sin(47*u)+.1*sin(16.2*u);
-   roar(Math.min(1,.118*breath+(.22+.017*shiver)*swell+.78*call));
+   roar(Math.min(1,.215*early+.118*breath+(.22+.017*shiver)*swell+.78*call));
    dad.forearms(t,at.phase,at.motion,.4*breath+swell);
    for(const [j,b] of dad.gaze.entries()){
      const amount=[.45,.36,.19][j];

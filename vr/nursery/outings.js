@@ -2,11 +2,11 @@
 // return stop and their chosen sound, map and field guide settings.
 export const outings={
  garden:{name:'Cretaceous Garden',button:'Garden',home:5,area:'garden',
-   open:()=>import('./garden.js?v=roost1')},
+   open:()=>import('./garden.js?v=spit1')},
  submarine:{name:'Submarine',button:'Submarine',home:18,area:'submarine',
-   open:()=>import('./submarine.js?v=sprig1')},
+   open:()=>import('./submarine.js?v=spit1')},
  finale:{name:'Giants’ Meadow',button:'Finale',home:17,area:'meadow',
-   open:()=>import('./finale.js?v=sprig1')}
+   open:()=>import('./finale.js?v=spit1')}
 };
 export const enabled=Object.fromEntries(Object.keys(outings).map(k=>[k,true]));
 export const isOuting=k=>Object.hasOwn(outings,k);

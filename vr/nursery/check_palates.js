@@ -1,8 +1,10 @@
 // Run as a browser module from the nursery. Both production mesh budgets
 // must have intact UVs, articulated tissue and independently callable clones.
-import {load} from './families.js?v=herd1';
-import {voiceJaw} from './vocal-jaws.js?v=song1';
-import {duplicate} from './wildlife.js?v=herd1';
+import {load} from './families.js?v=spit1';
+// Use the same module instance as load-asset and wildlife. It owns the
+// mapping from a particular clone's mandible to its lining mesh.
+import {voiceJaw} from './vocal-jaws.js?v=sprig1';
+import {duplicate} from './wildlife.js?v=spit1';
 import {Vector3} from 'three';
 
 const mouths='crest chick patago argentino dread anky maia maiakid pachy pachykid theri therikid dilo dilokid micro microkid sino sinokid ankykid honey pepper cinnamon para parakid spino spinokid pip fern sorrel stego stegokid frill calf brachio brachiokid psitta psittakid runner stripe'.split(' ');

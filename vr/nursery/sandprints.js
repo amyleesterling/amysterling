@@ -51,8 +51,8 @@ const soles={
 // The approach alone leaves 267 contacts in 18.6 s. Keep room for the
 // next walk too, so looking back never reveals holes in the unfaded trail.
 const limit=512;
-export function sandprints(group,family){
- const clock={value:0},stamp=relief();
+export function sandprints(group,family,clock={value:0}){
+ const stamp=relief();let bed;
  const marks=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
  const times=new T.InstancedBufferAttribute(new Float32Array(limit*2),2).setUsage(T.DynamicDrawUsage);
  marks.setAttribute('life',times);
@@ -77,6 +77,10 @@ export function sandprints(group,family){
          return;
        }
        weight=life.y*(1.-smoothstep(end*.5,end,age))*smoothstep(-3.74,-3.51,p.z);
+       // Keep the high-frequency claw edges. In the walkable part of
+       // the beach the sand itself supplies most of the depression.
+       float relief=(1.-smoothstep(12.,14.,abs(p.x)))*smoothstep(-3.6,-3.4,p.z)*(1.-smoothstep(5.4,5.7,p.z));
+       weight*=1.-.58*relief*smoothstep(.68,1.35,length(instanceMatrix[0].xyz));
        coord=vec2(uv.x,1.-uv.y);
        vec2 f=normalize(instanceMatrix[2].xz);
        light=vec2(-.83*f.x-.56*f.y,-.56*f.x+.83*f.y);
@@ -116,7 +120,7 @@ export function sandprints(group,family){
  const inverse=new T.Matrix4(),matrix=new T.Matrix4(),point=new T.Vector3(),scale=new T.Vector3();
  let cursor=0;
  function clear(){
-   cursor=batch.count=0;
+   cursor=batch.count=0;bed?.clear();
    for(const p of probes)p.previous.set(Infinity,0,0);
  }
  function tick(t){
@@ -139,11 +143,12 @@ export function sandprints(group,family){
      matrix.makeRotationY(angle).scale(scale.setScalar(size));
      matrix.setPosition(point.x,.001,point.z);
      batch.setMatrixAt(cursor,matrix);
+     bed?.press(point.x,point.z,angle,size,t,stamp);
      times.setXY(cursor,t,size>1?1:.91);
      cursor=(cursor+1)%limit;
      batch.count=Math.min(batch.count+1,limit);dirty=true;
    }
    if(dirty){times.needsUpdate=true;batch.instanceMatrix.needsUpdate=true}
  }
- return {clear,tick,dispose:()=>stamp.dispose()};
+ return {clear,tick,bed:value=>{bed=value},dispose:()=>stamp.dispose()};
 }

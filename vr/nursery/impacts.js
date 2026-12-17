@@ -93,6 +93,19 @@ export function impacts(ctx){
    }
    return buffer;
  }
+ function sniff(){
+   const buffer=ctx.createBuffer(1,Math.ceil(sr*.56),sr),a=buffer.getChannelData(0);
+   let low=0,mid=0,high=0;
+   for(let j=0;j<a.length;j++){
+     const t=j/a.length,x=Math.random()*2-1;
+     const pass=f=>1-Math.exp(-2*Math.PI*f/sr);
+     low+=pass(125)*(x-low);mid+=pass(540+260*t)*(x-mid);
+     high+=pass(1180+1700*t)*(x-high);
+     const envelope=Math.sin(Math.PI*t)**1.42*(1-.45*t)*(.95+.05*Math.sin(51*t));
+     a[j]=envelope*(.48*(mid-low)+.14*(high-mid));
+   }
+   return buffer;
+ }
  const sounds={
    // Both feet find the perch, then a last shiver of feathers.
    perch:make(.38,[
@@ -137,6 +150,7 @@ export function impacts(ctx){
    ])
  };
  return (kind,pan,rate=1)=>{
+   if(kind==='sniff'&&!sounds.sniff)sounds.sniff=sniff();
    if((kind==='wing'||kind==='glide')&&!sounds[kind])sounds[kind]=feathers(kind==='glide');
    if((kind==='patter'||kind==='wade')&&!sounds[kind])sounds[kind]=water(kind==='patter');
    if(kind==='spill'&&!sounds[kind])sounds[kind]=pour();

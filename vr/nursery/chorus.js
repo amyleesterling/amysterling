@@ -59,18 +59,35 @@ export function rexChorus(mom,red,dark,little,dad,speak){
      heads[j].rotation.z+=(j%2?1:-1)*.067*height;
    }
  }
- function tick(t,age,shore,walking,crack){
+ function tick(t,age,shore,walking,crack,rocks=false,scent=-1){
    list.length=0;
    for(let k=1;k<=3;k++)voiceJaw(heads[k]);
    const since=t-heard,u=age%60,view=walking?age%20.5:shore?u:age%42;
    let jaw=0;
+   if(rocks){
+     // Amber checks over her shoulder before each stretch. Keep the leap
+     // itself quiet. The little voices answer after the landing scuffs.
+     jaw=opening(list,heads[0],'croon',age-1.24,1.05,.48,.85);
+     jaw+=opening(list,heads[0],'greet',age-14.61,1.09,.61,.79);
+     jaw+=opening(list,heads[0],'croon',age-30.12,.96,.5,.79);
+     for(const [time,index,rate] of [[4.08,1,1.11],[7.71,2,.98],[10.95,1,.94],[16.86,2,1.05],
+       [20.11,1,1.08],[23.66,2,1.11],[27.03,1,.99],[30.01,2,1.04],[32.19,1,1.08]])
+       if(age>=time&&age<time+.75)reply(index,age-time,rate);
+     if(age>40){
+       const hush=(age-40)%19;
+       reply(1,hush,1.08);reply(2,hush-2.03,.98);
+     }
+     speak(jaw);return;
+   }
    if(!shore){
      jaw=opening(list,heads[0],'greet',age-3.8,1,.72);
-     if(age>9)jaw+=opening(list,heads[0],'croon',(age-9)%18-2.09,1,.51,.83);
+     if(scent>=0)jaw+=opening(list,heads[0],'croon',scent-23.95,1.12,.39,.71);
+     else if(age>9)jaw+=opening(list,heads[0],'croon',(age-9)%18-2.09,1,.51,.83);
    }else if(!walking){
      jaw=opening(list,heads[0],'amber',u-.92,1);
      jaw+=opening(list,heads[0],'croon',u-9.3,1.49/1.9,.52,.81);
      if(dad.root.visible){
+       cue(list,heads[4],'cobaltQuiet',u-19.6,.87,1.28);
        cue(list,heads[4],'cobalt',u-33.92);
        // Cobalt folds his neck down to Pepper after the show call. Leave
        // the gap after the roar and the next baby's reply unobstructed.
@@ -82,7 +99,7 @@ export function rexChorus(mom,red,dark,little,dad,speak){
      reply(1,since-.16,1.08);
      reply(2,since-1.26,.98);
      if(trio)reply(3,since-2.34,1.06);
-     if(!jaw&&!walking&&(!shore||u<15||u>43))
+     if(!jaw&&!walking&&(scent<0||scent>14)&&(!shore||u<15||u>43))
        jaw=opening(list,heads[0],'croon',since-(trio?3.42:2.43),1.09,.47,.75);
    }else{
      const notes=walking?stroll:shore?beach:nest;

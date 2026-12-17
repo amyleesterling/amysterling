@@ -234,6 +234,16 @@ export function woodland(scene,floor,bank,tile,time,focusZ){
    }
    if(i>=0&&i<18){
      const places=[[],[],[]];
+     if(i===3){
+       // A broad, mossy bole just across the drive from Amber's nest.
+       // Keep it with the middle-distance trees on a walk down the road.
+       const [x,z]=local(-15.4*1.5,.2*1.5),y=floor(x,z);
+       specimen(1,...local(-15.72*1.5,1.29*1.5),2.91,-.55);
+       specimen(1,...local(-16.51*1.5,-.17*1.5),4.3,-1.05);
+       specimens[0].then(ms=>{
+         for(const m of ms)batch(near,m.geometry,m.material,[[x,y-.91,z,8.3,-.64,'#e2debd']],true).name='Scent tree';
+       });
+     }
      function specimen(k,x,z,h,rotation){
        if(arid&&(k!==2||prairie)||largeGlade(x,z,h*.52))return;
        if(x>1.85&&x<14.7||x< -2.25)places[k].push([x,floor(x,z)-.036*h,z,h,rotation,'#f2ebce']);

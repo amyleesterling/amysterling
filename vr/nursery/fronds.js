@@ -2,7 +2,7 @@
 // on the tree fern are alpha-tested leaflets along curved, load-bearing ribs.
 import * as T from 'three';
 import {V,C,add,batch,mix,TAU,texture,Garden} from '../cretaceous/field.js';
-import {economical,seed} from './landscape.js?v=roost1';
+import {economical,seed} from './landscape.js?v=spit1';
 
 const {sin,cos,pow,PI,abs,max,min,sqrt}=Math;
 function repeat(scene,g,places,material,cast=true){

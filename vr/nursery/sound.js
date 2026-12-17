@@ -2,12 +2,12 @@ import {narrator} from './name-guide.js?v=holo1';
 import {scorePlayer} from '../score-player.js?v=roost1';
 import {soundGarden} from './garden-sounds.js?v=herb1';
 import {submerged} from './sub-audio.js?v=dive1';
-import {animalAudio} from './animal-audio.js?v=sprig1';
+import {animalAudio} from './animal-audio.js?v=spit1';
 import {safariStage} from './safari-stage.js?v=quiet1';
-import {impacts} from './impacts.js?v=crest1';
+import {impacts} from './impacts.js?v=spit1';
 import {canopyCalls} from './canopy.js';
 import {additions} from './floodplain.js?v=crest1';
-import {surf} from './surf.js?v=dive1';
+import {surf} from './surf.js?v=spit1';
 import * as T from 'three';
 
 // The instrumental pieces stream from the zoo, one at a time.

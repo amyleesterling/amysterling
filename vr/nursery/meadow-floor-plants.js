@@ -3,7 +3,7 @@
 // shadows share a single top-down map in the clearing for both eyes.
 import * as T from 'three';
 import {V,texture,TAU,mix,smooth,batch} from '../cretaceous/field.js';
-import {economical,tile,seed} from './landscape.js?v=roost1';
+import {economical,tile,seed} from './landscape.js?v=spit1';
 import {nearRoad,ground} from './meadow-path.js?v=roost1';
 import {river,width} from './meadow-basin.js?v=roost1';
 import {tributary,span,springZ} from './cascade-site.js?v=roost1';

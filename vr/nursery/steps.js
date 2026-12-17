@@ -1,5 +1,5 @@
-import {course,passage,turnAngle} from './footwork.js?v=herd1';
-import {pace} from './trails.js?v=herd1';
+import {course,passage,turnAngle} from './footwork.js?v=spit1';
+import {pace} from './trails.js?v=spit1';
 
 const {sin,cos,hypot,atan2}=Math;
 // Plan a series of short walks between resting poses. When the next point

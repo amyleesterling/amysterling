@@ -2,7 +2,7 @@
 // A translucent scan sits a centimetre in front of the glass with real
 // stereo parallax. Repaint only when the field record changes.
 import * as T from 'three';
-import {pane,beam} from './holo-art.js?v=holo1';
+import {pane,beam} from './holo-art.js?v=spit1';
 export function dashboard(cabin){
  const mount=new T.Group();
  mount.name='Field scanner';mount.position.set(.601,1.305,-.585);mount.rotation.y=.39;

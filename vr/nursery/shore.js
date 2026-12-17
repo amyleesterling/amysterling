@@ -1,16 +1,19 @@
 import {standalone} from './quality.js?v=zoo1';
-import {cove} from './cove.js?v=tidal1';
-import {sandHeight} from './coastground.js?v=roar1';
-import {sandprints} from './sandprints.js';
+import {cove} from './cove.js?v=spit1';
+import {tideSand} from './tide-sand.js?v=spit1';
+import {sandprints} from './sandprints.js?v=spit1';
 import * as T from 'three';
+import {seaFlight} from './coast-flight.js?v=spit1';
+import {stonePoint} from './point-trail.js?v=spit1';
 import {group,add} from '../cretaceous/field.js';
 
 // A separate stretch of coast lets the same rigged family play at the tideline.
 export function shoreline(root,rocks,wood,family){
  const g=group(root);g.visible=false;
+ const glide=seaFlight(g);
  const clock={value:0},trail={value:new T.Vector4()},foam={value:0};
- let spray,detail;
- const prints=sandprints(g,family);
+ let spray,detail,steps;
+ const prints=sandprints(g,family,clock);
  let ready;
  function prepare(){
    if(ready)return ready;
@@ -25,29 +28,15 @@ export function shoreline(root,rocks,wood,family){
        surface.needsUpdate=true;
      }));
    }
-   const width=standalone?72:124;
-   const sand=new T.PlaneGeometry(96,96,width,132).rotateX(-Math.PI/2);
-   const p=sand.attributes.position,colors=[];
-   for(let i=0;i<p.count;i++){
-     // Concentrate the triangles in the breaker zone and along the
-     // backshore. The dry, flat walking strip needs very few rings.
-     const row=Math.floor(i/(width+1));
-     const x=p.getX(i),z=row<14?-48+row*2.75:row<50?-9.5+(row-14)/6:
-       row<60?-3.5+(row-50)*1.15:8+(row-60)*(40/72);
-     p.setZ(i,z);sand.attributes.uv.setY(i,.5-z/96);
-     p.setY(i,sandHeight(x,z));
-     const wet=.98-.56*T.MathUtils.smoothstep(-z+.18*Math.sin(2*x),1.23,4.67);
-     const scrub=T.MathUtils.smoothstep(z+Math.sin(x*.54)+Math.cos(x*.87),9.4,24.4);
-     const line=.55+.45*Math.sin(x*.89+.37*Math.sin(z));
-     colors.push(wet*(1-.52*scrub*line),wet*(.93-.39*scrub*line),wet*(.82-.57*scrub*line));
-   }
-   sand.computeVertexNormals();sand.setAttribute('color',new T.Float32BufferAttribute(colors,3));
    const surface=new T.MeshStandardMaterial({color:0xc3a77d,normalScale:new T.Vector2(.58,.58),vertexColors:true});
    tile('Diffuse','map');tile('nor_gl','normalMap');
-   add(g,sand,surface);
-   const sea=new T.PlaneGeometry(190,96,standalone?72:104,standalone?72:128).rotateX(-Math.PI/2).translate(0,0,-50);
+   const bed=tideSand(surface,clock);
+   prints.bed(bed);
+   add(g,bed.geometry,surface).name='Amber Coast sand';
+   steps=stonePoint(g);
+   const sea=new T.PlaneGeometry(282,125,standalone?98:154,standalone?90:160).rotateX(-Math.PI/2).translate(0,0,-64.5);
    const mat=new T.ShaderMaterial({
-     uniforms:{clock,trail,foam},side:T.DoubleSide,
+     uniforms:{clock,trail,foam,shoals:{value:steps.shoals}},side:T.DoubleSide,
      vertexShader:`varying vec3 pt;varying vec3 eye;uniform float clock;
        void main(){
         pt=position;float x=pt.x,z=pt.z;
@@ -58,7 +47,7 @@ export function shoreline(root,rocks,wood,family){
         gl_Position=projectionMatrix*modelViewMatrix*vec4(pt,1.);
        }`,
      fragmentShader:`varying vec3 pt;varying vec3 eye;uniform float clock;
-       uniform vec4 trail;uniform float foam;
+       uniform vec4 trail;uniform float foam;uniform sampler2D shoals;
        float hash(vec2 p){return fract(sin(dot(p,vec2(71.63,199.11)))*4348.82);}
        float noise(vec2 p){
         vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);
@@ -89,7 +78,35 @@ export function shoreline(root,rocks,wood,family){
         float ripple=sin(14.*fan+2.*t+n*4.)*.5+.5;
         water*=1.-foam*.43*(1.-smoothstep(.75,2.,dist));
         water=mix(water,vec3(.89,.98,.94),foam*clamp((bow+crest)*(.41+.72*ripple)*n,0.,1.));
-        gl_FragColor=vec4(mix(water,vec3(.527,.76,.836),smoothstep(12.,86.,length(eye))),1.);
+        // The warm lane of broken light is tied to the coastal sun and
+        // the viewing direction. It travels across the water as you walk.
+        vec2 e=normalize(vec2(.802096*eye.x+.597195*eye.z,-.597195*eye.x+.802096*eye.z));
+        float spec=max(0.,dot(e,normalize(vec2(-.394,-.897))));
+        float d=length(eye);
+        float breeze=noise(q*vec2(1.57,12.)+vec2(.53,.71)*t);
+        float fine=sin(1.3*q.x+q.y*21.+3.25*t+3.9*breeze+.85*chop);
+        float rough=.35*glint+.14*noise(q*vec2(1.,21.))+.16*breeze+.27*fine+.17;
+        float reflectSky=smoothstep(4.,15.,-pt.z);
+        vec3 depth=mix(vec3(.024,.174,.247),vec3(.142,.425,.48),rough);
+        depth+=.107*fine*vec3(.31,.65,.72);
+        water=mix(water,depth,reflectSky*.92);
+        float blade=smoothstep(.678,.931,rough)*.956;
+        float line=pow(spec,94.)*(.31+2.45*blade);
+        water+=vec3(1.,.673,.328)*(line+.35*pow(spec,16.)*glint)*smoothstep(3.,12.,-pt.z);
+        if(q.x>4.&&q.x<36.&&q.y>-29.){
+          vec2 uv=vec2(q.x-4.,3.-q.y)/32.;
+          float stone=texture2D(shoals,uv).r;
+          float shade=texture2D(shoals,uv+vec2(-.012,.019)).r;
+          float shelter=smoothstep(.08,.86,stone);
+          water*=1.-.57*shelter;
+          water=mix(water,vec3(.014,.083,.092),.53*smoothstep(.16,.93,shade));
+          float contact=stone+.104*(n-.8)+.066*wave;
+          float wash=smoothstep(.41,.76,contact)*smoothstep(.48,1.18,n+.13*fine+.18*wave);
+          water=mix(water,vec3(.82,.939,.86),wash*.86);
+        }
+        vec3 far=mix(vec3(.185,.398,.508),vec3(.808,.621,.427),pow(spec,8.));
+        water=mix(water,far,.73*smoothstep(44.,164.,d));
+        gl_FragColor=vec4(water,1.);
         #include <colorspace_fragment>
        }`
    });
@@ -100,9 +117,9 @@ export function shoreline(root,rocks,wood,family){
    return ready=Promise.allSettled([...pending,detail.ready]);
  }
  const dot=new T.Object3D();
- return {group:g,prepare,clear:prints.clear,dispose(){detail?.dispose();prints.dispose()},tick(t,{pos,dir,wet,swim},viewZ){
+ return {group:g,prepare,clear:prints.clear,dispose(){detail?.dispose();prints.dispose();steps?.shoals.dispose()},tick(t,{pos,dir,wet,swim},viewZ,stone){
    if(!ready)prepare();
-   detail.tick(viewZ);prints.tick(t);clock.value=t;
+   detail.tick(viewZ);prints.tick(t);clock.value=t;glide(t);steps.tick(t,stone);
    trail.value.set(pos.x,pos.z,dir.x,dir.z);foam.value=wet;
    spray.visible=wet>0;
    if(!spray.visible)return;

@@ -2,8 +2,9 @@ import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {batch,group,meshes,C,TAU} from '../cretaceous/field.js';
 import {crown} from '../cretaceous/botany.js?v=forest1';
-import {boughs} from './woodland.js?v=tidal1';
-import {sandHeight} from './coastground.js?v=roar1';
+import {boughs} from './woodland.js?v=spit1';
+import {sandHeight} from './coastground.js?v=spit1';
+import {bluff} from './strand-rock.js?v=spit1';
 
 const {sin,cos,abs}=Math;
 function seedRandom(seed){
@@ -16,6 +17,7 @@ export function cove(parent,rocks,wood){
  const loader=new GLTFLoader(),random=seedRandom(9169);
  const outcrops=group(parent),forest=group(parent);
  outcrops.name='Basalt shelves';forest.name='Coastal woodland';
+ bluff(outcrops);
  let removed=false;
  // Keep each stand small enough for frustum culling. A single forest
  // instance batch wraps around the camera, including when facing the sea.
@@ -39,27 +41,25 @@ export function cove(parent,rocks,wood){
  };
  const ready=Promise.allSettled([
    model('coastal_cliff_01',[
-     [-44,-2.4,-40,[.84,.86,1.3],.82,'#c1c4ba'],
-     [44,-.94,-40,[.8,.97,1.3],-.94,'#d9d9cb'],
      [3,-1.6,49,[.81,1.15,1.7],3.07,'#b9c0a6']
    ]),
    model('coastal_cliff_02',[
-     [-32,-1.07,-10,[1.13,1.1,1.19],1.24,'#d5cdc0'],
-     [32,-1.28,-13,[1.46,.94,1.58],-1.21,'#dbd3ba'],
-     [-27,-1.28,18,[1.15,1.05,1.24],1.67,'#d9d4b2'],
-     [28,-.85,22,[1.06,1.3,1.71],-1.88,'#d4ccaf']
+     [-72,-1.07,-8,[1.13,1.1,1.19],1.24,'#d5cdc0'],
+     [57,-1.28,-4,[1.46,.94,1.58],-1.21,'#dbd3ba'],
+     [-45,-1.28,30,[1.15,1.05,1.24],1.67,'#d9d4b2'],
+     [41,-.85,29,[1.06,1.3,1.71],-1.88,'#d4ccaf']
    ]),
    model('coast_land_rocks_02',[
-     [-14.25,-.14,4.8,[1.19,1.12,1.07],.75,'#eadbc5'],
-     [14.1,-.24,4.18,[1.3,1.33,1.05],-.81,'#eadbc5'],
-     [-18.9,-.62,-9.4,[2.5,2.2,1.34],.25,'#b7ab98'],
-     [19.8,-.76,-8.2,[1.9,2.45,1.81],-.57,'#d9ccbd'],
-     [-13.6,-.09,10.7,[1.45,1.06,1.97],1.92,'#e8d9b7'],
-     [16.5,-.03,11.4,[1.31,1.22,1.56],-1.43,'#cec7a5']
+     [-26.8,-.14,6.65,[1.65,1.54,1.18],.75,'#eadbc5'],
+     [22.1,-.24,9.18,[1.3,1.33,1.05],-.81,'#eadbc5'],
+     [-38.9,-.92,-15.4,[2.5,2.2,1.34],.25,'#b7ab98'],
+     [36.8,-.76,-12.2,[2.4,2.65,1.81],-.57,'#d9ccbd'],
+     [-19.6,-.09,15.7,[1.45,1.06,1.97],1.92,'#e8d9b7'],
+     [16.5,-.03,16.4,[1.31,1.22,1.56],-1.43,'#cec7a5']
    ],true),
    model('sand_rocks_small_01',[
      [-5.82,-.066,4.11,.78,.12,'#f7e6ce'],[5.76,-.054,4.16,.86,-.97,'#fde8d7'],
-     [-7.85,-.043,.94,.88,1.11,'#dfd4be'],[9.25,-.072,.86,.94,.85,'#dfd4be'],
+     [-12.85,-.043,5.56,.88,1.11,'#dfd4be'],[12.25,-.072,7.86,.94,.85,'#dfd4be'],
      [3.82,-.042,6.82,.64,-.7,'#e5daba'],[-5.24,-.047,8.23,.85,1.9,'#d8c6a7']
    ])
  ]).then(out=>{for(const item of out)if(item.status==='rejected')console.warn('Coast detail unavailable',item.reason)});
@@ -69,7 +69,7 @@ export function cove(parent,rocks,wood){
  ledges.forEach((r,j)=>{
    const spots=[];
    for(const side of [-1,1])for(let k=0;k<6;k++){
-     const z=-random(5.4,39),x=side*(random(12,22)+.21*abs(z)),scale=random(.58,2.75);
+     const z=-random(9.4,33),x=side*(random(33,51)+.21*abs(z)),scale=random(.58,2.75);
      spots.push([x,-.35,z,[scale,scale*random(.63,1.46),scale*random(1.1,2.2)],random(0,TAU),'#b8b8af']);
    }
    stands(outcrops,r.geometry,r.material,spots,false,90);
@@ -84,7 +84,7 @@ export function cove(parent,rocks,wood){
  }
  batch(parent,new T.IcosahedronGeometry(.91,0),new T.MeshStandardMaterial({roughness:.83,flatShading:false}),grit);
  const trunk=meshes(wood.scene)[0];
- batch(parent,trunk.geometry,trunk.material,[[6.85,-.06,3.34,1.15,-.3],[-5.6,-.04,3.59,.82,1.3],[-8.6,-.14,11,2.2,1.62]],true);
+ batch(parent,trunk.geometry,trunk.material,[[14.41,-.06,8.05,1.15,-.3],[-5.6,-.04,3.59,.82,1.3],[-8.6,-.14,11,2.2,1.62]],true);
  // A forest seen in the round, including from the water. Keep the track
  // flat and open between stands of conifers, cycads and low ferns.
  const tile=url=>{
@@ -96,9 +96,8 @@ export function cove(parent,rocks,wood){
  const pine=new T.MeshStandardMaterial({map:bark,bumpMap:bark,bumpScale:.135});
  const spray=new T.MeshLambertMaterial({map:tile('assets/needles.webp'),side:T.DoubleSide,alphaTest:.36});
  const stems=[],crowns=[],shoots=[],palms=[];
- for(let j=0;j<157;j++){
-   const x=(j%2?1:-1)*random(7.72,25),z=(j<129?random(10.1,43.5):random(3,14))+2*cos(x*.47);
-   if(z<9&&abs(x)<16)continue;
+ for(let j=0;j<219;j++){
+   const x=(j%2?1:-1)*random(9.42,56),z=random(18.9,45.7)+2*cos(x*.47);
    const y=sandHeight(x,z),h=random(7.3,20.1),w=h*random(.017,.04);
    stems.push([x,y+h*.5-.24,z,[w,h,w],random(0,TAU),'#afa496']);
    crowns.push([x,y,z,[h*.24,h,h*.24],random(0,TAU),C('#466458').lerp(C('#b0aa75'),random())]);
@@ -112,7 +111,7 @@ export function cove(parent,rocks,wood){
  stands(forest,boughs(),spray,crowns);
  const green=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.73});
  for(let j=0;j<63;j++){
-   const x=(j%2?1:-1)*random(7.9,17),z=random(9.4,37.6);
+   const x=(j%2?1:-1)*random(9.5,33),z=random(15.4,37.6);
    const h=random(.75,1.95);
    (j%4?shoots:palms).push([x,sandHeight(x,z)-.073,z,h,j,j%5?'#d3daa5':'#b4c9bc']);
  }
