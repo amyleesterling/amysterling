@@ -60,6 +60,11 @@ dialog h2{font-size:34px}
 #family-menu nav.settings{border-top:1px solid #fff4;margin-top:16px;padding-top:8px}
 #family-menu .settings button{background:none;border:none;padding:3px}
 #family-menu .settings button:hover{color:var(--gold)}
+#family-menu .settings button{flex:1 0 43%}
+#family-menu .full-safari{display:block;text-align:center;border-top:1px solid #fff4;color:var(--gold);padding:16px 0 4px;margin-top:6px;font-weight:700}
+#mix-note{font-size:14px;line-height:1.4;margin:12px 0 0;color:var(--gold)}
+.actions [data-go=nextStone]:enabled{color:var(--ink);background:var(--gold)}
+#family-menu{max-height:calc(100dvh - var(--bottom) - max(env(safe-area-inset-top),12px));overflow:auto;overscroll-behavior:contain}
 #helpbox p{line-height:1.5}
 #helpbox summary{margin-top:18px;font-weight:750}
 #field-card small{display:block;margin-right:26px}

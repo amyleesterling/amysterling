@@ -1,7 +1,7 @@
 // The same channel levels drive the flat-screen controls and Quest dashboard.
 const labels={animals:'Animals',guide:'Guide',habitat:'Habitat',vehicle:'Vehicles',music:'Music'};
 const defaults={animals:100,guide:85,habitat:100,vehicle:0,music:0};
-export function mixer(audio,{music,setMusic,onChange}){
+export function mixer(audio,{music,setMusic,onChange,vehicles=true}){
  const panel=document.querySelector('#mix'),controls=panel.querySelector('.channels');
  const values=new Map();
  const read=key=>key==='music'?music():Math.round(audio.levels[key]*100);
@@ -18,13 +18,14 @@ export function mixer(audio,{music,setMusic,onChange}){
    }
  }
  for(const [key,title] of Object.entries(labels)){
+   if(key==='vehicle'&&!vehicles)continue;
    const label=document.createElement('label'),input=document.createElement('input'),output=document.createElement('output');
    label.className='channel';label.append(title,input,output);
    input.type='range';input.min=0;input.max=100;input.dataset.channel=key;
    input.setAttribute('aria-label',title+' volume');input.oninput=()=>change(key,+input.value);
    values.set(key,{input,output});controls.append(label);
  }
- panel.querySelector('.reset').onclick=()=>{for(const key in defaults)change(key,defaults[key])};
+ panel.querySelector('.reset').onclick=()=>{for(const key of values.keys())change(key,defaults[key])};
  panel.querySelector('.done').onclick=()=>panel.close();
  function show(){sync();if(!panel.open)panel.showModal()}
  // Some side trips have neither Explore nor Routes. Keep the usual tap
@@ -50,7 +51,7 @@ export function mixer(audio,{music,setMusic,onChange}){
    b.onclick=show;row.append(b);
  }
  function buttons(){
-   return [...Object.entries(labels).map(([key,title])=>['level-'+key,title+' '+(read(key)?read(key)+'%':'off')]),['mixDone','Done']];
+   return [...Array.from(values.keys(),key=>['level-'+key,labels[key]+' '+(read(key)?read(key)+'%':'off')]),['mixDone','Done']];
  }
  function cycle(key){
    const n=read(key);

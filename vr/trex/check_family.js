@@ -1,10 +1,11 @@
 // Browser console on the family page: await import('/vr/trex/check_family.js')
 // Exercise the real animations without a second WebGL context or audio device.
 import * as T from 'three';
-import {encounter,rex} from './encounter.js?v=1';
-import {moments,requested} from './moments.js?v=1';
-import {familyDuration} from '../nursery/chorus.js?v=herd1';
-import {trailSeconds} from '../nursery/promenade.js?v=herd1';
+import {encounter,rex} from './encounter.js?v=coast2';
+import {moments,requested} from './moments.js?v=coast2';
+import {familyDuration} from '../nursery/chorus.js?v=spit1';
+import {trailSeconds} from '../nursery/promenade.js?v=spit1';
+const calls=new Set([...Object.keys(familyDuration),'cobaltQuiet']);
 
 const camera=new T.PerspectiveCamera(52,16/9,.035,350),rig=new T.Group();
 rig.add(camera);
@@ -19,7 +20,7 @@ const audio={tick(listener,index,bank,beach,cycle,voices,motor){
    const id=voice.clip||voice.sound;
    check(id&&voice.pos.toArray().every(Number.isFinite),'invalid sound');
    if(voice.clip){
-     check(Object.hasOwn(familyDuration,id),'unexpected call '+id);
+     check(calls.has(id),'unexpected call '+id);
      clips.add(id);
    }
    events[id]=(events[id]??0)+1;
@@ -51,23 +52,35 @@ for(const id of ['forest','jeep','side','play','hatch','hatch']){
  const honey=scene.getObjectByName('Honey');
  check(!honey.visible,'egg already open');
  run(6);
- heard('greet','honey','cinnamon','pepper','rustle','step');
+ heard('greet','cinnamon','pepper','rustle','step');
  check(honey.visible&&events.shell===1,'hatch playback');
  check(events.step===4,'jump landings');
  frame(0);frame(0);
  check(events.step===4&&events.shell===1,'replayed while paused');
- events={};world.chirp();run(3);
- heard('cinnamon','pepper','honey','croon');
+ // The quiet gaps for Honey avoid the older siblings' cheeps.
+ run(3.6);heard('honey');
+ events={};world.chirp();run(4.4);
+ heard('cinnamon','pepper','honey');
+ // Amber waits for the two sniffs to finish before answering.
+ if(id==='side'){run(22);check(events.sniff===2,'scent walk')}
+ heard('croon');
 }
 await start('follow');run(trailSeconds-.1);
 check(!world.arrived&&drive>0,'ride duration or engine');
 run(.2);check(world.arrived,'did not reach the beach');
+await start('rocks');
+check(!world.hop(-1)&&world.stone===0,'first stone');
+for(let n=1;n<=world.lastStone;n++){
+ run(3.2);check(world.hop(1)&&world.stone===n,'stone '+n);
+}
+check(!world.hop(1)&&world.hop(-1),'trail bounds');
+heard('croon','cinnamon','pepper');
 for(const id of ['beach','walk','pups','shore','rest','swim','call','visit']){
  await start(id);
  run(7);
  check(!events.shell&&!events.honey,'hatchling at sea');
  if(id==='call')heard('amber');
- if(id==='visit')heard('cobalt');
+ if(id==='visit'){heard('cobaltQuiet');run(12);heard('cobalt')}
 }
 const before=rig.position.clone();
 keys.add('a');run(.5);keys.clear();
@@ -92,5 +105,5 @@ for(const id of ['meadow','chicks']){
 await start('forest');run(3);
 check(events.shell===1,'could not return to the nest');
 check(visited.size===Object.keys(moments).length,'view skipped');
-check(clips.size===Object.keys(familyDuration).length,'call skipped');
+check(clips.size===calls.size,'call skipped');
 console.log('Passed all '+visited.size+' views, '+clips.size+' calls, hatch, jumps, ride, walking and replay.');

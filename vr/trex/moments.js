@@ -2,18 +2,19 @@
 export const moments={
  forest:['forest','Amber’s nest','Chirp and listen for Cinnamon and Pepper.'],
  jeep:['forest','From the Jeep','Drag to look around. Tap open ground to step out.'],
- side:['forest','Beside Amber','Drag to look around the family.'],
+ side:['forest','On the scent','Watch Amber cross the road. Can you hear her sniff?'],
  hatch:['forest','Honey hatches','Watch the egg wobble. Can you hear the shell crack?'],
  play:['forest','The chase','Who will catch the dragonfly first?'],
  follow:['beach','Follow Amber','Ride with the family down to the sea.'],
  beach:['beach','At the beach','Watch the little ones explore the shells.'],
  walk:['beach','Walk together','Tap open sand to step away. Drag to look around.'],
+ rocks:['beach','Stepping stones','Follow the little ones out to the point. Tap a glowing track to move.'],
  pups:['beach','At the water’s edge','Watch Pepper run along the shore.'],
  shore:['beach','Beside the sea','Drag to look around the family.'],
  call:['beach','Amber calls','Listen for a low rumble.'],
  rest:['beach','Time for a rest','Watch Amber tuck her legs beneath her.'],
  swim:['beach','Amber swims','Follow her wake out to sea.'],
- visit:['beach','Here comes Dad','Listen for Cobalt, then watch him greet the little ones.'],
+ visit:['beach','Here comes Dad','Look toward the headland. Listen for Cobalt’s rumble and roar.'],
  meadow:['meadow','Across the creek','Listen for Cobalt answering Amber.'],
  chicks:['meadow','Little runners','Can you find both youngsters following their parents?']
 };
@@ -22,12 +23,13 @@ export const shortcuts={
  forest:['hatch','play','follow','chirp'],
  beach:['visit','swim','call','chirp'],
  follow:['beach'],
+ rocks:['previousStone','nextStone','beach'],
  meadow:['meadow','chicks']
 };
 export function requested(params){
  const key=params.get('view');
  if(Object.hasOwn(moments,key))return key;
- const aliases={trail:'follow',baby:'play',river:'beach',dad:'visit',amber:'meadow'};
+ const aliases={trail:'follow',baby:'play',river:'beach',dad:'visit',amber:'meadow',scent:'side',point:'rocks'};
  return Object.hasOwn(aliases,key)?aliases[key]:'forest';
 }
 export function bookmark(key){

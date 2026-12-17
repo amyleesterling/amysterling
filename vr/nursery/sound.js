@@ -39,7 +39,8 @@ export function soundscape({familyOnly=false,onTrack,audition=false,sunbreak=fal
  const buses={},levels={habitat:1,vehicle:0,animals:1,guide:.85};
  // Vehicle effects are opt-in. Ignore the old engine mix on a returning visit.
  const gainKey=key=>'zoo.gain.'+(key==='vehicle'?'vehicle.v2':key);
- if(!familyOnly)for(const key of Object.keys(levels)){
+ for(const key of Object.keys(levels)){
+   if(familyOnly&&key==='vehicle')continue;
    try{
      const v=localStorage.getItem(gainKey(key));
      if(v!==null&&v!==''&&+v>=0&&+v<=1)levels[key]=+v;
@@ -66,9 +67,9 @@ export function soundscape({familyOnly=false,onTrack,audition=false,sunbreak=fal
  function init(){
    ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;
    master.connect(ctx.destination);
-   if(!familyOnly)music=scorePlayer(ctx,master,scores.park,{gap:1.85,changed:t=>onTrack?.(t?.title??'')});
+   music=scorePlayer(ctx,master,scores.park,{gap:1.85,changed:t=>onTrack?.(t?.title??'')});
    for(const [key,level] of Object.entries(levels))buses[key]=bus(master,level);
-   if(!familyOnly)names=narrator(ctx,buses.guide);
+   names=narrator(ctx,buses.guide);
    land=bus(buses.habitat);
    forest=bus(land);coast=surf(ctx,land,buses.animals);
    const distant=bus(forest,.39);
@@ -210,7 +211,9 @@ export function soundscape({familyOnly=false,onTrack,audition=false,sunbreak=fal
        return;
      }
      const paused=!voices||under&&water?.cut;
-     safari.tick(index,outing,drive,rotor,mode,inside,paused);
+     // The standalone creek crossing uses the meadow clock and score,
+     // but never needs the voices of the rest of the parade.
+     safari.tick(index,familyOnly?'':outing,drive,rotor,mode,inside,paused);
      cam.getWorldPosition(position);cam.getWorldQuaternion(orientation);
      forward.set(0,0,-1).applyQuaternion(orientation);up.set(0,1,0).applyQuaternion(orientation);
      const l=ctx.listener,z=position.z;
@@ -228,7 +231,7 @@ export function soundscape({familyOnly=false,onTrack,audition=false,sunbreak=fal
      if(!listeningStop)music?.mix(mix*musicLevel);
      if(under&&!sub)sub=submerged(ctx,buses,land,safari.bank);
      sub?.(under,position.y,paused);
-     animals(outing==='finale'?outing:outing?null:index===3?'rex':index===2?'triceratops':null,voices,position);
+     animals(familyOnly?'rex':outing==='finale'?outing:outing?null:index===3?'rex':index===2?'triceratops':null,voices,position);
      if(voices)for(const voice of voices)if(!voice.clip)call(index,voice);
      // Let the same land bus carry either the forest or the surf through
      // the waterline. No land positions are updated against the dive camera.

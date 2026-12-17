@@ -2,15 +2,16 @@
 // paths. There is no itinerary, stop loader, map or automatic next family.
 import * as T from 'three';
 import {V,smooth,mix} from '../cretaceous/field.js';
-import {build,load,stops} from '../nursery/families.js?v=crest1';
-import {valley,bank} from '../nursery/valley.js?v=grove1';
-import {createJeep} from '../nursery/jeep.js?v=herd1';
+import {build,load,stops} from '../nursery/families.js?v=ginkgo1';
+import {valley,bank} from '../nursery/valley.js?v=ginkgo1';
+import {createJeep} from '../nursery/jeep.js?v=ginkgo1';
 import {shoulder,eyeLine,roadZ} from '../nursery/route.js?v=tidal1';
-import {cabinOffset,seatHeight,seatYaw,roadLens,fieldOfView} from '../nursery/seating.js?v=crest1';
-import {trailSeconds,trailSeat,walkSeat} from '../nursery/promenade.js?v=herd1';
-import {chapters} from '../nursery/tide.js?v=herd1';
-import {cycles,flights} from '../nursery/leap.js?v=giants1';
-import {moments} from './moments.js?v=1';
+import {cabinOffset,seatHeight,seatYaw,roadLens,fieldOfView,lookHeight} from '../nursery/seating.js?v=crest1';
+import {trailSeconds,trailSeat,walkSeat} from '../nursery/promenade.js?v=spit1';
+import {chapters} from '../nursery/tide.js?v=spit1';
+import {visitorPoint,stepIndex,stepTarget,lastStone,along,pointAt} from '../nursery/point-trail.js?v=ginkgo1';
+import {cycles,flights} from '../nursery/leap.js?v=spit1';
+import {moments} from './moments.js?v=coast2';
 
 export const rex=3,spec=stops[rex];
 const clamp=T.MathUtils.clamp;
@@ -18,7 +19,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const openSand=p=>Math.abs(p.x)<10.65&&p.z>=4.3&&p.z<=9.84&&!(p.z<5.48&&Math.abs(p.x-6.85)<.73);
 const ground=new T.Plane(V(0,1,0),0);
 
-export async function encounter(renderer,rig,camera,audio){
+export async function encounter(renderer,rig,camera,audio,listener){
  const forest=new T.Scene(),familyPromise=build(rex);
  const weather=valley(forest,renderer,roadZ(rex));
  const car=createJeep(forest);
@@ -31,7 +32,7 @@ export async function encounter(renderer,rig,camera,audio){
  const xr=()=>renderer.xr.isPresenting;
  let key,coast,run,meadow,started=0,elapsed=0,time=0,age=0,prior=0;
  let track=false,onFoot=false,yaw=0,pitch=0,orbitAngle=0,radius=0;
- let yawOffset=0,pitchOffset=0;
+ let yawOffset=0,pitchOffset=0,perch=0;
  const look=()=>{
    offset.subVectors(aim,rig.position);
    yaw=Math.atan2(-offset.x,-offset.z);
@@ -49,6 +50,7 @@ export async function encounter(renderer,rig,camera,audio){
  function resize(){
    const a=camera.aspect;
    if(key==='jeep')lens(roadLens(rex,spec,a));
+   else if(key==='rocks')lens(clamp(Math.atan(.875/a)*360/Math.PI,75,99));
    else if(!run)lens(fieldOfView(null,a,false));
  }
  // The run uses the same two chapters as the full meadow finale. Load it
@@ -56,7 +58,7 @@ export async function encounter(renderer,rig,camera,audio){
  async function prepare(next){
    const place=moments[next][0];
    if(place==='meadow'&&!meadow){
-     const {create}=await import('../nursery/finale.js?v=run1');
+     const {create}=await import('../nursery/finale.js?v=ginkgo1');
      meadow=await create({load,rexOnly:true});
    }
    if(place==='beach'){
@@ -65,6 +67,32 @@ export async function encounter(renderer,rig,camera,audio){
      try{await Promise.race([family.prepareCoast(),new Promise(resolve=>{timer=setTimeout(resolve,4200)})])}
      finally{clearTimeout(timer)}
    }
+ }
+ function watchPoint(){
+   const {body,chick,pepper}=family.sound;
+   root.worldToLocal(point.copy(body).lerp(chick,.33).lerp(pepper,.32));
+   aim.copy(localPoint(along(point.x,point.z)+1.03,1.15,1.53));look();
+ }
+ function localPoint(s,n,y){return root.localToWorld(pointAt(s,n,y))}
+ function landOnStone(index,first=false){
+   if(key!=='rocks'||!Number.isInteger(index)||index<0||index>lastStone||(!first&&index===perch))return false;
+   const p=visitorPoint(index);
+   family.stone(index);perch=index;
+   rig.position.copy(local(p.x,p.y,p.z));rig.position.y+=1.46;
+   track=!xr()&&!reduced.matches&&index===lastStone&&elapsed<29;
+   if(track)watchPoint();
+   else if(first||!xr()){
+     aim.copy(localPoint(Math.min(22.5,along(p.x,p.z)+(first?4.05:4.66)),2.31,p.y+.79));look();
+   }
+   return true;
+ }
+ function frameDad(first=false){
+   const {time:u,west}=family.sound;
+   const progress=first?0:smooth(u,30.9,37.2);
+   const lift=first?0:.55*(smooth(u,32.7,34.78)-smooth(u,35.9,37.2));
+   const x=first||u<22?-33:Math.min(-4.5,west.x+2);
+   const focus=track||xr()?mix(mix(-33,x,first?0:smooth(u,22,26)),-.55,progress):-.55;
+   angle(-2.65,1.26/root.scale.y,8.17,focus,2.03+lift,-.57);
  }
  function start(next){
    key=next;started=time;elapsed=0;onFoot=false;
@@ -83,6 +111,7 @@ export async function encounter(renderer,rig,camera,audio){
    family.coast(coast);
    age=chapters[key]??0;prior=age;
    family.arrive(time-age);
+   family.exploring(key==='side',time);
    if(key==='follow'||key==='walk')family.excursion(key==='follow'?'trail':'walk',time);
    switch(key){
      case 'jeep':
@@ -94,13 +123,15 @@ export async function encounter(renderer,rig,camera,audio){
      case 'hatch':angle(-1.48,xr()?1.25:.603,xr()?3.65:2.79,-1.24,.424,2.02);break;
      case 'play':angle(.036,xr()?1.1:.58,track?6.56:7.28,.65,.73,1.75);break;
      case 'swim':angle(0,2.42,3.42,.1,.55,-9.6);break;
-     case 'visit':angle(-2.65,1.26/root.scale.y,8.17,track?-6.25:-1.34,2.03,-.57);break;
+     case 'visit':frameDad(true);break;
+     case 'rocks':family.excursion('rocks',time);landOnStone(0,true);break;
      case 'pups':angle(0,.63,camera.aspect<.75?8.42:6.66,0,.82,1.15);break;
      case 'shore':angle(-4.23,.55,5.11,0,1.74,0);break;
      case 'follow':case 'walk':
        yaw=root.rotation.y;pitch=key==='follow'?.042:.108;break;
      default:angle(-.72,1.13/root.scale.y,6.56,-.25,1.78,0);
    }
+   if(xr()&&['side','pups','shore','play'].includes(key)&&rig.position.y<=.681)rig.position.y+=.3048;
    resize();
  }
  // Track only until the visitor touches the camera. Never steer a headset.
@@ -118,17 +149,28 @@ export async function encounter(renderer,rig,camera,audio){
    }else if(key==='swim'){
      const {body,head}=family.sound;
      aim.copy(body).lerp(head,.69);aim.y=Math.max(.55,head.y*.64);look();
-   }else if(key==='visit'&&elapsed<5.8){
-     const lift=.55*(smooth(elapsed,1.42,2.98)-smooth(elapsed,4.1,5.4));
-     aim.copy(local(mix(-6.25,-.28,smooth(elapsed,0,5.4)),2.03+lift,-.57));look();
+   }else if(key==='rocks'){
+     watchPoint();if(elapsed>=30)track=false;
+   }else if(key==='side'){
+     const {body,head,scent:u}=family.sound;
+     const weight=smooth(u,.1,4.68)-smooth(u,21.14,26.5);
+     if(weight>0||u>=26.5){
+       aim.copy(local(0,lookHeight(spec),0)).lerp(point.copy(body).lerp(head,.53+.25*smooth(u,4.47,7.84)),weight);
+       aim.y=mix(aim.y,.46*head.y+.74,weight);look();
+       if(u>=26.5)track=false;
+     }
+   }else if(key==='visit'&&elapsed<=37.3-chapters.visit){
+     frameDad();
    }else if(['beach','call','rest'].includes(key)){
-     const u=family.sound.time,wide=smooth(u,23.82,31.54)-smooth(u,50.48,57.2);
-     const center=-.25-.49*wide-1.57*(smooth(u,28,31.34)-smooth(u,31.42,37));
+     const u=family.sound.time,wide=smooth(u,18.2,26.14)-smooth(u,50.48,57.2);
+     const drift=smooth(u,19.64,25.48)-smooth(u,25.48,36.9);
+     const center=-.25-.49*wide-8.93*Math.tan(drift*.924);
      angle(-.72-1.3*wide,1.13/root.scale.y,6.56+1.77*wide,center,1.78+.18*wide,-.6*wide);
    }
  }
  function landing(ray){
    if(run||key==='follow')return;
+   if(key==='rocks')return stepTarget(root,ray,perch);
    const hit=ray.intersectPlane(ground,V());
    if(!hit||hit.distanceTo(rig.position)>19)return;
    if(coast){
@@ -143,11 +185,12 @@ export async function encounter(renderer,rig,camera,audio){
  }
  function move(p){
    if(!p)return;
+   if(key==='rocks')return landOnStone(stepIndex(root,p));
    track=false;onFoot=true;rig.position.copy(p);rig.position.y=coast?1.46:xr()?1.32:.78;
-   if(!coast){car.visible=false;aim.copy(local(0,1.5,.5));look()}
+   if(!coast){family.exploring(true,time);car.visible=false;aim.copy(local(0,1.5,.5));look()}
  }
  function step(keys,dt){
-   if(!coast||key==='follow'||xr()||!keys.size)return;
+   if(!coast||key==='follow'||key==='rocks'||xr()||!keys.size)return;
    const x=+keys.has('d')-keys.has('a'),z=+keys.has('s')-keys.has('w');
    if(!x&&!z)return;
    point.set(x,0,z).normalize().applyQuaternion(rig.quaternion).multiplyScalar(Math.min(dt,.09)*2.6).add(rig.position);
@@ -173,7 +216,7 @@ export async function encounter(renderer,rig,camera,audio){
  // re-trigger when paused, seeking to a chapter or unmuting mid-animation.
  function effects(crack){
    const hit=(at,sound,obj,rate=1)=>{
-     if(prior<at&&age>=at)family.voices.push({sound,pos:obj.getWorldPosition(V()),rate});
+     if(prior<at&&age>=at)family.voices.push({sound,pos:obj.getWorldPosition(V()),rate,mass:1});
    };
    const hatch=age-crack;
    hit(hatch+.42,'rustle',egg,1.32);hit(hatch+1.82,'shell',egg);hit(hatch+2.58,'rustle',egg);
@@ -206,10 +249,13 @@ export async function encounter(renderer,rig,camera,audio){
    }
    rig.rotation.y=xr()&&run?0:yaw;
    if(!xr()){camera.position.set(0,0,0);camera.rotation.set(pitch,0,0)}
-   audio.tick(xr()?renderer.xr.getCamera():camera,rex,bank,coast?family.sound:null,null,voices,drive);
+   audio.identify?.(rex,!run);
+   audio.tick(xr()?(listener??renderer.xr.getCamera()):camera,rex,bank,coast?family.sound:null,null,voices,drive,
+     run?'finale':'',0,null,run?'':key,false,run?age:null);
    return run?meadow.scene:forest;
  }
  return {prepare,start,resize,frame,drag,move,landing,chirp:()=>family.chirp(time),
+   get stone(){return perch},get lastStone(){return lastStone},hop:direction=>landOnStone(perch+direction),
    get moment(){return run?(age>=meadow.cues[1]?'chicks':'meadow'):key},
    get arrived(){return key==='follow'&&elapsed>=trailSeconds}};
 }
