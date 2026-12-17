@@ -40,7 +40,7 @@ export function atlas(dialog,stops,go,extra,driving=()=>true){
  dialog.setAttribute('aria-labelledby','atlas-heading');
  dialog.innerHTML=`
   <div class="map-heading">
-   <img class="park-logo" src="assets/brand/sunny.webp" alt="Baby Dinosaur Zoo">
+   <img class="park-logo" src="assets/brand/sunny-title.webp" alt="Baby Dinosaur Zoo">
    <h2 id="atlas-heading">Zoo map</h2>
    <div class="paper-switch" role="group" aria-label="Map style">
     ${Object.entries(styles).map(([key,name])=>'<button aria-label="'+name+'" title="'+name+'" data-style-id="'+key+'">'+glyph(key)+'<span>'+name+'</span></button>').join('')}

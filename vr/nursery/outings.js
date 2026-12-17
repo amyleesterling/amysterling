@@ -4,9 +4,9 @@ export const outings={
  garden:{name:'Cretaceous Garden',button:'Garden',home:5,area:'garden',
    open:()=>import('./garden.js?v=horizon1')},
  submarine:{name:'Submarine',button:'Submarine',home:18,area:'submarine',
-   open:()=>import('./submarine.js?v=dive1')},
+   open:()=>import('./submarine.js?v=holo1')},
  finale:{name:'Giants’ Meadow',button:'Finale',home:17,area:'meadow',
-   open:()=>import('./finale.js?v=take1')}
+   open:()=>import('./finale.js?v=holo1')}
 };
 export const enabled=Object.fromEntries(Object.keys(outings).map(k=>[k,true]));
 export const isOuting=k=>Object.hasOwn(outings,k);

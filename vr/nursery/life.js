@@ -1,13 +1,14 @@
 import {scoop} from './bill.js?v=tidal1';
+import {voiceJaw} from './vocal-jaws.js?v=holo1';
 import {clawDisplay} from './fan.js?v=herd1';
-import {bugle} from './bugle.js?v=take1';
-import {converse} from './reunion.js?v=take1';
+import {bugle} from './bugle.js?v=holo1';
+import {converse} from './reunion.js?v=holo1';
 import {drink} from './marsh.js?v=herd1';
 import {glance} from './browsing.js?v=herd1';
 import {curiosity} from './peek.js?v=herd1';
 import {swing} from './timber.js?v=scale1';
 import {perch} from './perch.js';
-import {collar} from './ruff.js?v=take1';
+import {collar} from './ruff.js?v=holo1';
 import {riverside} from './riverside.js?v=herd1';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
@@ -240,6 +241,7 @@ export function familyLife(scene,i){
      }
      if(i===8&&!kid)return; // The collar itself cues the adult.
      const when=i===17?called+.14+j*1.04:chirping?called+delay+.47:t-(i===8?age%16:cycle)+note;
+     if(i!==7&&i!==3&&bones.Skull)voiceJaw(bones.Skull.bone,(!chirping||j<4)?pulse(t-when,kid?.47:.86):0);
      if(i!==7&&i!==3&&previous<when&&when<=t&&t-when<.55&&(!chirping||j<4)){
        const anchor=bones.Skull?.bone??actor;
        if(i===17){

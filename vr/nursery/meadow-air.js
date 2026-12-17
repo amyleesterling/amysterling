@@ -3,7 +3,7 @@
 import {mix,smooth} from '../cretaceous/field.js';
 import {bounds,colonies} from './island.js?v=range1';
 import {ground} from './meadow-path.js?v=range1';
-import {protectAnimals} from './meadow-families.js?v=take1';
+import {protectAnimals} from './meadow-families.js?v=holo1';
 const {min,max,abs,ceil,floor}=Math;
 const local={west:-800,north:-864,east:800,south:352};
 let valley,island;

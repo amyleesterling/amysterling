@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,TAU,group,smooth,mix} from '../cretaceous/field.js';
-import {duplicate} from './wildlife.js?v=herd1';
-import {basin,dive} from './pelagic.js?v=horizon1';
+import {duplicate} from './wildlife.js?v=holo1';
+import {basin,dive} from './pelagic.js?v=holo1';
 import {submersible} from './vessel.js?v=deep1';
 import {disposeScene,ready} from './landscape.js?v=horizon1';
 
@@ -69,12 +69,13 @@ function swimmer(scene,gltf,name,scale,optics){
      const stroke=phase-(rear?1.07:0);
      // A broad, lift-producing stroke in the plesiosaur. The mosasaur's
      // smaller adjustments trim its course, leaving thrust to the tail.
-     const beat=amount*(long?(rear?.49:.75):.103);
-     bend(key,Y,s*(long?.138+.21*sin(stroke-.57):.36+.072*sin(stroke)));
-     bend(key,Z,s*(-.07+beat*cos(stroke)));
-     bend(key,X,(long?-.27:-.068)*sin(stroke));
+     const trim=long?0:sin(.65*u-.56)*s*.043;
+     const beat=amount*(long?(rear?.49:.75):rear?.13:.208);
+     bend(key,Y,s*(long?.138+.21*sin(stroke-.57):.132+.122*sin(stroke)+trim));
+     bend(key,Z,s*((long?-.07:rear?-.129:-.191)+beat*cos(stroke)+trim));
+     bend(key,X,(long?-.27:-.142)*sin(stroke)+trim-(long?0:.134));
      bend(key+'Tip',Z,s*.32*beat*cos(stroke-.61));
-     bend(key+'Tip',X,(long?-.15:-.052)*sin(stroke-.53));
+     bend(key+'Tip',X,(long?-.15:-.088)*sin(stroke-.53));
    }
    if(long){
      const gaze=.42*sin(.34*u)+.087*sin(.91*u);
@@ -96,7 +97,11 @@ function swimmer(scene,gltf,name,scale,optics){
        bend('Tail'+k,X,.018*cos(.54*u-.43*k));
      }
    }
-   bend('Jaw',X,.003*(1+sin(1.26*u)));
+   // A slight parting of the jaws on the bank. These swimmers
+   // breathe air. No bubbles or vocalizations come from their mouths.
+   const glance=long?fade(u,4.36,5.27,5.74,6.46):fade(u,30.15,31.08,31.98,33.1);
+   const drift=small?.026+.022*sin(2.51*u):.017+.006*sin(1.26*u);
+   bend('Jaw',X,drift+(small?.033:long?.08:.116)*glance);
  }
  return {pose,anchor:parent};
 }

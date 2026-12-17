@@ -15,6 +15,7 @@ export function fieldGuide(link,current){
    text('small',section?section+'   ·   '+place:approaching?'Approaching stop '+n:'Stop '+n+'   ·   '+place);
    if(shown===id)return;
    shown=id;
+   const listen=card.querySelector('#sayName');if(listen)listen.hidden=!!data.plant;
    text('h2',title);text('strong',period);text('time',date);
    text('figcaption',data.caption??(data.length?(id===15?'Wingspan ≈ ':page?data.measure+' ≈ ':'≈ ')+data.length:'Length uncertain'));
    card.querySelector('figure').setAttribute('aria-label',data.caption??(data.length?'Estimated '+data.measure.toLowerCase()+' '+data.length:'Body length uncertain'));
@@ -108,5 +109,9 @@ export function drawRecord(ctx,data,atlas){
    ctx.fillText(row,283,y);y+=76;
  }
  ctx.fillStyle='#ffdfa2';ctx.textAlign='center';ctx.font='bold 36px sans-serif';
- ctx.fillText('Select this card to close',550,1000);
+ if(!data.plant){
+   ctx.fillStyle='#83ede3';ctx.beginPath();ctx.roundRect(40,927,429,106,24);ctx.fill();
+   ctx.fillStyle='#08252b';ctx.fillText('Hear the name',254,993);
+ }
+ ctx.fillStyle='#ffdfa2';ctx.fillText('Close guide',data.plant?550:781,993);
 }

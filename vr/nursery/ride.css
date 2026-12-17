@@ -440,3 +440,33 @@ body.riding #scale{top:calc(clamp(12px,3vh,34px) + 110px)}
  #mix .listen-actions{margin-top:8px;padding-top:8px}
  #routes-panel .mix-open{padding-inline:8px;min-height:33px}
 }
+#field-card #sayName{width:auto;height:auto;display:inline-flex;font:700 13px/1.1 system-ui;gap:7px;padding:7px 12px;margin-top:10px}
+#field-card #sayName svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+#field-card #sayName[hidden]{display:none}
+#expedition :is(nav,.choices) button{gap:6px;display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;min-height:43px;border-radius:15px}
+#expedition :is(nav,.choices) button[hidden],#expedition #moments[hidden]{display:none}
+#expedition :is(nav,.choices) svg{width:19px;height:19px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none;flex:none}
+#expedition :is(nav,.choices) button:not([aria-pressed=true]):not(:hover) svg{color:#8ce8dd}
+#expedition nav[aria-label=Viewpoint]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#expedition nav[aria-label=Viewpoint] button{padding:9px 0 8px;display:flex;flex-direction:column;white-space:normal;font-size:13px}
+#expedition #outings button{font-size:12px;gap:5px;padding-inline:8px}
+#expedition p{margin:15px 0 8px}
+#expedition{max-height:92dvh;overflow:auto}
+@media(max-height:660px){
+ #expedition{padding:14px 18px}
+ #expedition :is(nav,.choices) button{min-height:38px;padding-block:5px}
+ #expedition p{margin-top:9px}
+ #expedition #outings button svg{display:none}
+}
+#expeditions{margin-top:10px}
+#expeditions summary{cursor:pointer;padding-block:10px;color:#ffde9c;font:650 11px/1.35 system-ui;text-transform:uppercase;letter-spacing:.15em}
+#expedition:not(:has(#moments[hidden])) .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#expedition #walk{grid-column:span 2}
+#expedition #moments button{padding-inline:5px}
+#expedition #moments #rocks{grid-column:span 3}
+@media(max-height:755px){
+ #expedition{padding:14px 18px}
+ #expedition p{margin:12px 0 7px}
+ #expedition :is(#motion,#music){margin:5px 0;min-height:38px}
+ #expedition .tour{padding-top:6px}
+}

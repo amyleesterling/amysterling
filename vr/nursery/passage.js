@@ -6,6 +6,7 @@ import {water,metres} from './currents.js?v=tidal1';
 import {inletZ} from './route.js?v=tidal1';
 import {standalone} from './quality.js?v=zoo1';
 import {silhouettes} from './wetland.js?v=zoo3';
+import {voiceJaw} from './vocal-jaws.js?v=holo1';
 const {sin,cos,PI}=Math;
 
 export function cove(scene){
@@ -188,13 +189,14 @@ export async function seaFamily(root,load,ocean){
      voices.length=0;
      if(own)ocean.tick(age);
      school.tick(age);
-     if(age-previous>0&&age-previous<.55){
-       for(const k of [0,1]){
-         const a=age-call-(k?.39:1.53);
-         const b=(age-(k?2.43:10.34)+28)%28;
-         if((a>=0&&a<age-previous||b>=0&&b<age-previous)&&head(k).getWorldPosition(temp).y>.32)
-           voices.push({pitch:k?1.86:.87,anchor:head(k),pos:temp.clone()});
-       }
+     for(const k of [0,1]){
+       const a=age-call-(k?.39:1.53),b=(age-(k?2.43:10.34)+28)%28;
+       const u=Math.min(a<0?Infinity:a,b),skull=head(k);
+       const clear=skull.getWorldPosition(temp).y>.32;
+       const length=k?.43:1.08;
+       voiceJaw(skull,clear&&u<length?Math.sin(Math.PI*(u/length)**.71):0);
+       if(clear&&age-previous>0&&age-previous<.55&&u<age-previous)
+         voices.push({pitch:k?1.86:.87,anchor:skull,pos:temp.clone(),offset:u});
      }
      previous=age;
    },

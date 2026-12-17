@@ -9,14 +9,15 @@ export function plumage(skin,name){
  m.material.roughness=.96;
  let seed=name.charCodeAt(0);
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const silk=name==='Honey';
  const canvas=document.createElement('canvas');canvas.width=canvas.height=96;
  const ctx=canvas.getContext('2d');
  ctx.fillStyle='black';ctx.fillRect(0,0,96,96);
- for(let i=0;i<48;i++){
+ for(let i=0;i<(silk?24:48);i++){
    const x=12+random()*72,y=4+random()*42,bend=(random()-.5)*18;
    const grad=ctx.createLinearGradient(0,y,0,96);
-   grad.addColorStop(0,'#0000');grad.addColorStop(.42,'#fffb');grad.addColorStop(1,'#fff');
-   ctx.strokeStyle=grad;ctx.lineWidth=.72+random()*1.24;
+   grad.addColorStop(0,'#0000');grad.addColorStop(.42,silk?'#fff9':'#fffb');grad.addColorStop(1,'#fff');
+   ctx.strokeStyle=grad;ctx.lineWidth=(silk?1.02:.72)+random()*1.24;
    ctx.beginPath();ctx.moveTo(48+(x-48)*.7,96);
    ctx.bezierCurveTo(x-bend,69,x+bend,y+12,x+bend*.6,y);ctx.stroke();
  }
@@ -50,10 +51,12 @@ export function plumage(skin,name){
    if(random()>cover*Math.min(1,(standalone?4800:raptor?17200:24000)/position.count)||!cover)continue;
    axis.fromBufferAttribute(normal,i).normalize();
    side.set(random()-.5,random()-.5,random()-.5).cross(axis).normalize();
-   const h=cover*(.026+.017*random()),base=p.length/3;
+   const h=cover*(silk?.014+.025*random():.026+.017*random()),base=p.length/3;
+   const width=(standalone?.048:.035)*(silk?.62:1);
    for(const [u,w] of [[0,0],[1,0],[1,1],[0,1]]){
-     point.copy(v).addScaledVector(axis,w*h-.004).addScaledVector(side,(u-.5)*(standalone?.048:.035));
+     point.copy(v).addScaledVector(axis,w*h-.004).addScaledVector(side,(u-.5)*width);
      point.z-=w*h*.47;
+     if(silk)point.y-=w*h*.32*(1-Math.abs(axis.y));
      p.push(...point);n.push(...axis);colorUV.push(uv.getX(i),uv.getY(i));strandUV.push(u,w);
      for(let k=0;k<4;k++){joints.push(skinIndex.getComponent(i,k));weights.push(skinWeight.getComponent(i,k))}
    }

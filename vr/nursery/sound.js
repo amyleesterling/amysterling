@@ -1,7 +1,8 @@
+import {narrator} from './name-guide.js?v=holo1';
 import {scorePlayer} from '../score-player.js?v=range1';
 import {soundGarden} from './garden-sounds.js?v=herb1';
 import {submerged} from './sub-audio.js?v=dive1';
-import {animalAudio} from './animal-audio.js?v=take1';
+import {animalAudio} from './animal-audio.js?v=holo1';
 import {safariStage} from './safari-stage.js?v=quiet1';
 import {impacts} from './impacts.js?v=crest1';
 import {canopyCalls} from './canopy.js';
@@ -26,13 +27,13 @@ export function soundscape({familyOnly=false,onTrack,audition=false}={}){
  // Optional soundcheck selections belong to this visit only.
  const scores={park:auditions.slice(0,audition?undefined:1),submarine:underwater.slice()};
  let diveStart=null;
- let music,musical=false,lastCall=-10;
+ let names,music,musical=false,lastCall=-10;
  let listeningStop=false,settleMusic=0;
  let under=false,diving=false,bookmark=null,musicLevel=.64,mix=1,session=null;
  const listening=()=>enabled&&visible&&(session?session.visibilityState==='visible':!document.hidden);
  // Music is an explicit choice on each visit. A previous mix cannot enable it.
  let prev=null,song,foley,animals,safari;
- const buses={},levels={habitat:1,vehicle:0,animals:1};
+ const buses={},levels={habitat:1,vehicle:0,animals:1,guide:.85};
  // Vehicle effects are opt-in. Ignore the old engine mix on a returning visit.
  const gainKey=key=>'zoo.gain.'+(key==='vehicle'?'vehicle.v2':key);
  if(!familyOnly)for(const key of Object.keys(levels)){
@@ -44,6 +45,7 @@ export function soundscape({familyOnly=false,onTrack,audition=false}={}){
  function setLevel(key,value){
    if(!Object.hasOwn(levels,key)||!Number.isFinite(value))return;
    levels[key]=T.MathUtils.clamp(value,0,1);
+   if(key==='guide')names?.enable(levels.guide>0&&listening());
    buses[key]?.gain.setTargetAtTime(levels[key],ctx.currentTime,.025);
    try{localStorage.setItem(gainKey(key),String(levels[key]))}catch{}
  }
@@ -63,6 +65,7 @@ export function soundscape({familyOnly=false,onTrack,audition=false}={}){
    master.connect(ctx.destination);
    if(!familyOnly)music=scorePlayer(ctx,master,scores.park,{gap:1.85,changed:t=>onTrack?.(t?.title??'')});
    for(const [key,level] of Object.entries(levels))buses[key]=bus(master,level);
+   if(!familyOnly)names=narrator(ctx,buses.guide);
    land=bus(buses.habitat);
    forest=bus(land);coast=surf(ctx,land,buses.animals);
    const distant=bus(forest,.39);
@@ -128,6 +131,7 @@ export function soundscape({familyOnly=false,onTrack,audition=false}={}){
  function sync(){
    if(!ctx)return;
    const active=listening();
+   names?.enable(active&&levels.guide>0);
    master.gain.setTargetAtTime(active?.68:0,ctx.currentTime,.07);
    if(!active){safari?.hush();animals?.(null,null)}
    const audible=active&&musical&&musicLevel>0&&!listeningStop;
@@ -138,6 +142,9 @@ export function soundscape({familyOnly=false,onTrack,audition=false}={}){
  }
  document.addEventListener('visibilitychange',sync);
  return {
+   identify(id,playing=true){names?.visit(id,playing)},
+   pronounce(id){return names?.say(id)},
+   get speaking(){return !!names?.speaking},
    prepareDive(){if(ctx&&listening())safari.bank.warm('Submerged')},
    setVisible(v){visible=v;sync()},
    session(next){
@@ -219,7 +226,7 @@ export function soundscape({familyOnly=false,onTrack,audition=false}={}){
        lastCall=ctx.currentTime;
        if(voices.some(v=>v.pos&&!v.sound&&position.distanceToSquared(v.pos)<20**2))safari.close(.13);
      }
-     mix=levels.animals&&(ctx.currentTime-lastCall<1.1||safari.greeting)?.48:under?.72:outing==='garden'?.57:1;
+     mix=names?.speaking?.23:levels.animals&&(ctx.currentTime-lastCall<1.1||safari.greeting)?.48:under?.72:outing==='garden'?.57:1;
      if(!listeningStop)music?.mix(mix*musicLevel);
      if(under&&!sub)sub=submerged(ctx,buses,land,safari.bank);
      sub?.(under,position.y,paused);

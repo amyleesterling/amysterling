@@ -1,4 +1,5 @@
 import {BufferAttribute, MathUtils, Vector3} from 'three';
+import {voiceJaw} from './vocal-jaws.js?v=holo1';
 
 // A possible contact call through the nasal tract. The crest is part of the
 // skull. The flexible parts here are the chest and skin under the throat.
@@ -138,6 +139,8 @@ export function bugle(cast){
    turn('Neck',-.23*lift,.34*yaw,0);
    turn('UpperNeck',-.3*lift,.34*yaw,.25*cant);
    turn('Skull',-.47*lift,.32*yaw,.75*cant);
+   // The bill parts with the same exhalation driving the throat pouch.
+   voiceJaw(head,breathing[1]);
    if(cue){head.getWorldPosition(cue.pos);voices.push(cue)}
  };
 }

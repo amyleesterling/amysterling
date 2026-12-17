@@ -181,7 +181,7 @@ function monitor(){
    await page.evaluate(()=>{begin();visible('visible');return session.end()});
    assert(await page.evaluate(()=>peak()<.000001&&contexts.size===1));
    assert.equal(await page.evaluate(()=>stems.filter(s=>s.loop).length),3);
-   assert.deepEqual(await page.evaluate(()=>tour.audio.levels),{habitat:.72,vehicle:.31,animals:1});
+   assert.deepEqual(await page.evaluate(()=>tour.audio.levels),{habitat:.72,vehicle:.31,animals:1,guide:.85});
    console.log('Simulated XR start, blur, hide, resume and muted return passed. One context, three persistent loops.');
    assert(files.every(f=>/^(Trike-|Baby-trot|Breeze|Stream|Insects)/.test(f)));
    assert(files.length<=14&&new Set(files).size===files.length);
@@ -220,7 +220,7 @@ function monitor(){
    }
    await page.reload({waitUntil:'domcontentloaded'});
    await wait(()=>window.tour);
-   assert.deepEqual(await page.evaluate(()=>tour.audio.levels),{habitat:.72,vehicle:.31,animals:1});
+   assert.deepEqual(await page.evaluate(()=>tour.audio.levels),{habitat:.72,vehicle:.31,animals:1,guide:.85});
    assert.deepEqual(errors,[]);
    console.log('Saved mix and on-demand loading passed.');
    if(process.env.ZOO_VEHICLES){
@@ -241,7 +241,7 @@ function monitor(){
      await page.locator('#routes').click();
      await page.locator('#routes-panel .mix-open').click();
      await page.locator('#mix .reset').click();
-     assert.deepEqual(await page.evaluate(()=>tour.audio.levels),{habitat:1,vehicle:0,animals:1});
+     assert.deepEqual(await page.evaluate(()=>tour.audio.levels),{habitat:1,vehicle:0,animals:1,guide:.85});
      await page.locator('#mix .done').click();
      await page.locator('#routes-panel form button').click();
      await wait(()=>stems.some(s=>s.name==='Heli-rotor.wav'&&s.amp.gain.value>.8));

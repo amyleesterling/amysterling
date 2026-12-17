@@ -3,16 +3,16 @@
 // put the Rex family in a separate run, between two grazing meadows.
 import {across,runningPose,familyLane,chickFeet} from './meadow-stride.js?v=herd1';
 import {mouth} from './mouth.js?v=herd1';
-import {cue} from './chorus.js?v=take1';
-import {circle,visitors} from './goodbye.js?v=take1';
+import {cue} from './chorus.js?v=holo1';
+import {circle,visitors} from './goodbye.js?v=holo1';
 import * as T from 'three';
 import {V,C,smooth,halo,shadow} from '../cretaceous/field.js';
 import {steps} from './steps.js?v=herd1';
-import {body,duplicate} from './wildlife.js?v=herd1';
-import {pterosaur} from './soaring.js?v=herd1';
+import {body,duplicate} from './wildlife.js?v=holo1';
+import {pterosaur} from './soaring.js?v=holo1';
 import {wetEyes} from './eyes.js?v=crest1';
-import {meadow,meadowRoad} from './meadow.js?v=range1';
-import {range} from './scenic.js?v=take1';
+import {meadow,meadowRoad} from './meadow.js?v=holo1';
+import {range} from './scenic.js?v=holo1';
 import {ready,disposeScene,economical,seed} from './landscape.js?v=range1';
 
 const {PI,sin,cos,min,max,abs,atan2}=Math;

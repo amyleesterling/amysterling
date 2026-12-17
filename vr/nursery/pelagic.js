@@ -6,7 +6,7 @@ const {sin,cos,min,max,abs,pow,exp,sqrt}=Math;
 // Focus sun rays from a set of overlapping, periodic wave slopes
 // into a single repeating irradiance map. No GPU render passes.
 function lens(){
- const n=256,rays=new Float32Array(n*n);
+ const n=256,rays=new Float32Array(n*n),data=new Uint8Array(n*n*4);
  const rand=seed(9851);
  const waves=Array.from({length:14},(_,k)=>{
    const theta=rand()*TAU,f=1.6+rand()*6;
@@ -22,6 +22,13 @@ function lens(){
        const v=w*sin(TAU*(i*a/n)+y);off[i]+=a*v;gain[i]+=b*v;
      }
    }
+   // Retain the two signed slopes. The surface reflects the same waves
+   // that project the lens pattern onto the skin and the reef below.
+   if(!(j&1))for(let i=0;i<n;i++){
+     const k=4*(j/2*n+i);
+     data[k+1]=min(255,max(0,128+off[i]*139));
+     data[k+2]=min(255,max(0,128+gain[i]*139));
+   }
    for(let i=0;i<n*2;i++){
      const u=i*.5,k=u|0,l=(k+1)%n;
      const x=u+n+mix(off[k],off[l],u-k)*n*.047;
@@ -33,12 +40,11 @@ function lens(){
      rays[((b+1)%n)*n+(a+1)%n]+=dx*dy;
    }
  }
- const data=new Uint8Array(n*n*4);
  for(let i=0;i<n*n;i++){
    const y=i/n|0,x=i%n;
    const sample=(a,b)=>rays[((y+b+n)%n)*n+(x+a+n)%n];
    data[4*i]=min(255,(2*rays[i]+sample(-1,0)+sample(1,0)+sample(0,-1)+sample(0,1))*3.7);
-   data[4*i+1]=rand()*255;data[4*i+2]=rays[i]*2;data[4*i+3]=255;
+   data[4*i+3]=255;
  }
  const tex=new T.DataTexture(data,n,n,T.RGBAFormat,T.UnsignedByteType);
  tex.generateMipmaps=true;tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipMapLinearFilter;
@@ -81,16 +87,29 @@ export function waterLight(scene,time){
        vec2 water=cameraPosition.xz-d.xz*cameraPosition.y/max(.025,d.y);
        float ripple=beams(water*1.6);
        float dotSun=dot(d,seaSun);
-       float w=texture2D(caustic,water*.046+moment*.01).r-.4;
+       vec3 lens=texture2D(caustic,water*.046+moment*.01).rgb;
+       vec2 swellTilt=lens.gb-.5;
+       float w=lens.r-.4;
        float glare=pow(max(.0,dotSun+.015*w),52.);
        vec3 tone=mist(d);
        // Viewed from below, the sky sits in Snell's window.
-       float portal=smoothstep(.643,.727,d.y+.109*w);
+       float tilted=d.y+dot(swellTilt,d.xz)*.56;
+       float portal=smoothstep(.625,.742,tilted+.029*w);
        vec3 surface=mix(tone,vec3(.23,.69,.77),portal*.89);
        surface+=ripple*vec3(.16,.39,.39)*(.45+portal*.51);
+       float swell=texture2D(caustic,water*.014+vec2(.012,.007)*moment).r;
+       float ripples=texture2D(caustic,water*.069+vec2(-.017,.027)*moment+.06*swell).r;
+       surface+=(swell+.6*ripples-.376)*vec3(.18,.32,.28);
        surface+=glare*vec3(1.74,1.74,1.53);
-       surface*=1.+.73*w;
-       vec3 col=mix(tone,surface,(1.-.72*deep)*smoothstep(.05,.52,d.y));
+       surface*=1.+.46*w+.77*(tilted-d.y);
+       vec3 col=mix(tone,surface,(1.-.63*deep)*smoothstep(.04,.46,d.y));
+       // Project a fan of diffuse surface light through the water.
+       // The source is above the viewer and the streaks converge there.
+       vec2 sector=normalize(d.xz-seaSun.xz*d.y+vec2(.00002));
+       vec2 fan=sector*.187+vec2(.002,-.002)*moment;
+       float flash=texture2D(caustic,fan+.026*d.yx,1.4).r+
+                   .73*texture2D(caustic,fan.yx*1.29-.041*d.yz,1.6).r;
+       col+=vec3(.008,.026,.024)*flash*(.16+.84*max(.0,dotSun))*smoothstep(-.32,.44,d.y);
        gl_FragColor=vec4(col,1.);
        #include <tonemapping_fragment>
        #include <colorspace_fragment>
@@ -123,12 +142,31 @@ export function waterLight(scene,time){
        float travel=length(v);
        float hit=beams(marinePos.xz-marinePos.y*seaSun.xz*1.2);
        float depth=clamp(-marinePos.y*.021,0.,1.);
-       ${skin?`vec3 p=basePos*67.;
-       float scales=texture2D(caustic,(p.zy+vec2(p.x,p.x*.44))*.006).g;
-       outgoingLight*=1.58+.51*scales;
-       // Soft travelling fill from the viewing dome.
-       float port=pow(max(0.,dot(normal,normalize(vViewPosition))),2.);
-       outgoingLight+=diffuseColor.rgb*vec3(1.,.81,.63)*port*.7;`:''}
+       ${skin?`// Let the embossed skin pick up the moving silver ceiling.
+       // Reflect in world space, including after a change of eye in XR.
+       vec3 n=inverseTransformDirection(normal,viewMatrix);
+       vec3 ray=normalize(v);
+       vec3 reflected=reflect(ray,n);
+       float facing=clamp(-dot(ray,n),0.,1.);
+       float grazing=pow(1.-facing,3.5);
+       float sky=smoothstep(-.22,.92,reflected.y);
+       float cloud=texture2D(caustic,reflected.xz*.25+marinePos.xz*.029+vec2(.009,.005)*moment).r;
+       float crest=max(0.,dot(n,seaSun));
+       float bounce=pow(facing,2.);
+       float sheen=(.017+.184*grazing)*(.59+.97*cloud)*sky;
+       vec3 softbox=vec3(.36,.781,.9)*sheen;
+       float wet=1.-smoothstep(.08,.49,roughnessFactor);
+       outgoingLight*=1.59+.29*crest;
+       outgoingLight+=diffuseColor.rgb*vec3(.98,.85,.71)*bounce*.56;
+       outgoingLight+=softbox*(1.+.83*wet)+vec3(.038,.082,.092)*crest*crest*hit;
+       #ifdef USE_MAP
+         // The two inset atlas strips hold the palate and tongue. These
+         // surfaces lie in the bill's shadow even with the mouth open.
+         float inside=step(.625,vMapUv.x)*step(.85,vMapUv.y)*(1.-step(.982,vMapUv.y));
+         outgoingLight=mix(outgoingLight,diffuseColor.rgb*.96+.063*outgoingLight,inside);
+         hit*=1.-inside;
+       #endif
+       hit*=.16+.83*crest;`:''}
        outgoingLight*=(1.08+1.58*hit*(1.-depth))*mix(vec3(1.,1.,1.),vec3(.15,.63,.89),depth);
        vec3 tint=exp(-vec3(.08,.041,.029)*travel*${skin?'.45':'1.'});
        vec3 glow=mist(normalize(v));
@@ -332,7 +370,7 @@ function gardens(scene,light,perches){
 }
 
 function motes(scene,light){
- const n=economical?1260:2390,rand=seed(212);
+ const n=economical?1510:4210,rand=seed(212);
  const g=new T.BufferGeometry(),p=[];
  for(let k=0;k<n;k++)p.push(rand()*40,rand()*21,rand()*32);
  g.setAttribute('position',new T.Float32BufferAttribute(p,3));
@@ -344,8 +382,9 @@ function motes(scene,light){
        vec3 p=position+vec3(.16*sin(.5*moment+position.y),moment*.097,.047*moment);
        p=mod(p-e+.5*span,span)-.5*span;
        float dist=length(p);
-       veil=smoothstep(.41,1.75,dist)*(1.-smoothstep(5.,14.,dist))*.26;
-       gl_PointSize=clamp(16./dist,1.,5.);
+       float size=.56+.61*fract(position.x*2.82);
+       veil=smoothstep(.41,1.75,dist)*(1.-smoothstep(5.,14.,dist))*.42*size;
+       gl_PointSize=clamp(18.*size/dist,1.,6.);
        gl_Position=projectionMatrix*viewMatrix*vec4(p+e,1.);
      }`,
    fragmentShader:`varying float veil;

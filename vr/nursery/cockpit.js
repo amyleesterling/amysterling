@@ -1,6 +1,8 @@
 import {drawPark,mapPick,artwork} from './reserve.js?v=deep1';
 import * as T from 'three';
-import {drawRecord} from './fieldguide.js?v=herb1';
+import {drawRecord} from './fieldguide.js?v=holo1';
+import {pane,tab} from './holo-art.js?v=holo1';
+import {surveyPost} from './survey-post.js?v=holo1';
 
 // Coordinates shared by the printed labels, the raycaster and the dwell bar.
 // At 1.5 m each action is at least 23 x 17 cm. Even while loading the
@@ -73,6 +75,28 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
  }
  const bar=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({...overlay,color:0x83ffea}));
  bar.renderOrder=1012;bar.visible=false;stand.add(bar);bar.rotation.x=-tilt;
+ const post=surveyPost(stand,rig,panel,bar);
+ const shelf=display(W,header+row,W*px);
+ shelf.plane.name='Choices';shelf.plane.renderOrder=1011;
+ let extra=null,manual=null,lastDock=false,caption='',selected='';
+ function choices(data){
+   extra=data;selected=data?.key??'';
+   shelf.plane.visible=!!data;
+   if(!extra)return;
+   const w=W/extra.items.length;
+   extra.buttons=extra.items.map(([key,label],k)=>({key,label,x:k*w,y:header,w,h:row}));
+   drawShelf();
+ }
+ function drawShelf(){
+   if(!extra)return;
+   const c=shelf.ctx;
+   c.clearRect(0,0,W,header+row);pane(c,W,header+row);
+   c.font='bold 52px sans-serif';c.fillStyle='#ffffef';c.fillText(extra.title,39,74,W-220);
+   c.font='36px sans-serif';c.fillStyle='#b0eee9';c.fillText(extra.hint,39,134,W-220);
+   tab(c,{key:'closeMenu',label:'Close',x:W-180,y:0,w:178,h:170},lights.includes('|closeMenu|'));
+   for(const b of extra.buttons)tab(c,b,lights.includes('|'+b.key+'|'),b.key===extra.primary);
+   shelf.tex.needsUpdate=true;
+ }
  const card=display(1100,1060,1.04);
  card.plane.position.set(-.36,.107,-1.49);card.plane.rotation.y=.21;
  const atlas=new Image();
@@ -118,14 +142,36 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
  function slide(mesh,x,y){
    mesh.position.set(x*px,-depth*Math.sin(tilt)+y*Math.cos(tilt),-depth*Math.cos(tilt)-y*Math.sin(tilt));
  }
- function layout(title,list){
+ function align(){
+   const dock=post.active;
+   const s=dock?.735:manual?.628:1;
+   panel.rotation.x=bar.rotation.x=dock?-.105:-tilt;
+   panel.scale.set(s,s*H/(header+2*row),1);
+   shelf.plane.scale.setScalar(s);
+   if(dock){
+     panel.position.set(0,0,0);
+     shelf.plane.rotation.x=0;
+     shelf.plane.position.set(0,(H+header+row)*px*s/2+.025,.016);
+     plan?.plane.position.set(0,.676,.025);
+     card.plane.position.set(0,.686,.02);card.plane.rotation.y=0;
+   }else{
+     slide(panel,manual?-804:0,manual?.174:top-H*px/2);
+     shelf.plane.rotation.x=-.207;shelf.plane.position.set(0,-.218,-1.506);
+     plan?.plane.position.set(0,.11,-1.64);
+     card.plane.position.set(-.36,.107,-1.49);card.plane.rotation.y=.21;
+   }
+   lastDock=dock;
+ }
+ function layout(title,list,options={}){
    panel.name=title;
+   caption=options.note??'';
+   manual=options.manual;
+   choices(options.sheet);
    const rows=Math.ceil(list.length/6);
    const cols=Math.ceil(list.length/(rows||1));
    H=header+row*rows;
    // The upper edge stays in place when Explore expands or the Jeep moves.
-   panel.scale.y=H/(header+2*row);
-   slide(panel,0,top-H*px/2);
+   align();
    buttons=[{key:'exit',x:exitX,y:0,w:W-exitX,h:header}];
    list.forEach(([key,label],i)=>{
      const line=Math.floor(i/cols);
@@ -136,19 +182,19 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    for(const pad of pads)pad.last=null;
    draw();
  }
- function box(x,y,w,h,r,color){
-   ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=color;ctx.fill();
- }
+
  function draw(){
    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,ctx.canvas.height);
    ctx.scale(1,ctx.canvas.height/H);
-   box(0,0,W,H,44,'#062421f7');
+   pane(ctx,W,H);
    ctx.textAlign='left';ctx.fillStyle='#fff4d6';ctx.font='bold 49px sans-serif';
    ctx.fillText(panel.name||'Baby Dinosaurs',38,77,exitX-58);
    ctx.font='34px sans-serif';ctx.fillStyle='#b4eee6';
    const hint=exitFailed?'Try the door again or open the headset menu':
      ending?'Leaving the safari…':lights.includes('|exit|')?'Select the door or look at it for 2 seconds to leave':
-     station>=0?'Point to preview. Press or pinch a dot to jump.':'Aim the dot and press the trigger or pinch';
+     station>=0?'Point to preview. Press or pinch a dot to jump.':
+     post.active?'Grab the panel or stake. Open your hand to plant it.':
+     caption||'Point and pinch, or press the trigger';
    ctx.fillText(hint,38,134,exitX-60);
    ctx.textAlign='center';
    for(const {key,label,x,y,w,h} of buttons){
@@ -167,10 +213,9 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
        ctx.stroke();ctx.restore();
        continue;
      }
-     box(x+8,y+8,w-16,h-16,32,lit?'#f5fff8':gold?'#ffdc86':'#24554e');
-     ctx.fillStyle=lit||gold?'#082922':'white';
-     ctx.font='bold 48px sans-serif';ctx.fillText(label,x+w/2,y+h/2+16,w-30);
+     tab(ctx,{key,label,x,y,w,h},lit,gold||key==='openNext',key===selected);
    }
+   drawShelf();
    tex.needsUpdate=true;
  }
  async function leave(){
@@ -198,6 +243,13 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
      const cam=xr.getCamera();head.copy(cam.position);orientation.copy(cam.quaternion);
    }
    look.copy(forward).applyQuaternion(orientation);
+   if(post.place(listener,now)){
+     active=turning=false;
+     if(!lastDock){align();draw()}
+     stand.updateWorldMatrix(true,true);
+     return;
+   }
+   if(lastDock){align();draw()}
    const yaw=Math.atan2(-look.x,-look.z);
    const delta=T.MathUtils.euclideanModulo(yaw-stand.rotation.y+Math.PI,Math.PI*2)-Math.PI;
    if(!active){stand.rotation.y=yaw;stand.position.copy(head);active=true}
@@ -219,7 +271,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    if(!hit)return;
    const x=hit.uv.x*W,y=(1-hit.uv.y)*H;
    const button=buttons.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
-   return {key:button?.key,distance:hit.distance};
+   return {key:button?.key,distance:hit.distance,post:post.active};
  }
  function gaze(now){
    ray.ray.origin.copy(head).applyMatrix4(rig.matrixWorld);
@@ -230,8 +282,9 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    lookStart??=now;
    const amount=Math.min(1,(now-lookStart)/exitTime);
    const width=(W-exitX-46)*amount;
-   bar.visible=true;bar.scale.set(width*px,.015,1);
-   slide(bar,exitX-W/2+23+width/2,top-155*px);
+   bar.visible=true;bar.scale.set(width*px*panel.scale.x,.015,1);
+   bar.position.set((exitX-W/2+23+width/2)*px*panel.scale.x,(H/2-155)*px*panel.scale.x,.003)
+     .applyQuaternion(panel.quaternion).add(panel.position);
    if(amount===1)leave();
    return true;
  }
@@ -241,6 +294,15 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    ray.ray.direction.copy(forward).transformDirection(c.matrixWorld);
    const hit=readPanel();
    if(hit)return hit;
+   const handle=post.hit(ray);
+   if(handle)return {post:true,distance:handle.distance};
+   if(extra){
+     const q=ray.intersectObject(shelf.plane,false)[0];
+     if(!q)return {};
+     const x=q.uv.x*W,y=(1-q.uv.y)*(header+row);
+     const key=y<header?(x>=W-180?'closeMenu':null):extra.buttons.find(b=>x<=b.x+b.w)?.key;
+     return {key,distance:q.distance,post:post.active};
+   }
    if(station>=0){
      const hit=ray.intersectObject(plan.plane,false)[0];
      if(!hit)return {};
@@ -249,7 +311,8 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    }
    if(info){
      const close=ray.intersectObject(card.plane,false)[0];
-     return close?{key:'close',distance:close.distance}:{};
+     const voice=close&&!info.plant&&close.uv.x<.44&&close.uv.y<.151;
+     return close?{key:voice?'sayName':'close',distance:close.distance}:{};
    }
    // A near miss on the dashboard mustn't move the visitor.
    const local=panel.worldToLocal(ray.ray.origin.clone());
@@ -266,11 +329,12 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    return xr.isPresenting&&(!state||state==='visible');
  }
  function fire(pad){
-   if(ending||!focused()||!pad.c.visible||!panel.visible)return;
+   if(ending||!focused()||!pad.c.visible||!panel.visible||post.held||pad.consumed)return;
    const now=performance.now();
    if(now-pad.fired<280)return;
    stand.updateWorldMatrix(true,true);
    let hit=aim(pad.c);
+   if(!hit.key&&manual?.grab(pad,'select'))return;
    // Use the last visible dot when pressing the trigger nudges the hand.
    // Only hold the same target within a small angular tolerance.
    if(pad.last&&now-pad.last.at<145&&pad.last.key!==hit.key&&
@@ -300,43 +364,60 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    // runs BEFORE its target-ray update, so defer that fallback to tick.
    c.addEventListener('selectstart',()=>{
      pad.native=true;pad.pending=false;
-     if(!pad.used)fire(pad);
+     if(!pad.used){
+       if(post.active&&pad.armed){pad.deferred=performance.now();pad.pending=true}
+       else fire(pad);
+     }
    });
    c.addEventListener('select',()=>{
      if(!pad.native&&!pad.used&&performance.now()-pad.ended>100)fire(pad);
      pad.native=false;
    });
    c.addEventListener('selectend',()=>{
+     manual?.drop(pad,'select');
      // Runtimes can send select after selectend. A long press must not
      // select again on the newly opened menu when the trigger is released.
      pad.native=false;pad.ended=performance.now();
    });
    hand.addEventListener('pinchstart',()=>{
-     if(!pad.native&&focused())pad.pending=true;
+     if(!pad.native&&focused()){
+       pad.pending=true;
+       if(post.active&&pad.armed)pad.deferred=performance.now();
+     }
    });
-   hand.addEventListener('pinchend',()=>{pad.pending=pad.used=false});
+   hand.addEventListener('pinchend',()=>{pad.deferred=null;pad.pending=pad.used=false;manual?.drop(pad,'select')});
    c.addEventListener('squeezestart',()=>{
      if(!focused())return;
      pad.grip=true;
-     if(pads.every(p=>p.grip)){
+     pad.consumed=!!(manual?.grab(pad,'grip')||post.squeeze(pad,aim));
+     if(pads.every(p=>p.grip&&!p.consumed)){
        for(const p of pads)p.paired=true;
        clearTimeout(gripTimer);gripTimer=setTimeout(leave,1200);
      }
    });
    c.addEventListener('squeeze',()=>{
-     if(focused()&&!pad.paired&&!ending){if(station>=0)selectAction('closeMap');else if(info)dismiss();else selectAction('cycle')}
+     if(focused()&&!pad.paired&&!ending&&!pad.consumed){
+       if(station>=0)selectAction('closeMap');
+       else if(info)dismiss();
+       else if(extra)selectAction('closeMenu');
+       else if(post.active)post.recall();
+       else if(!manual)selectAction('cycle');
+     }
    });
    c.addEventListener('squeezeend',()=>{
+     post.clear(pad);manual?.drop(pad,'grip');pad.consumed=false;
      clearTimeout(gripTimer);pad.grip=pad.paired=false;
    });
    c.addEventListener('disconnected',()=>reset(pad));
  }
  function reset(pad){
+   post.clear(pad);manual?.drop(pad);pad.consumed=false;pad.deferred=null;
    clearTimeout(gripTimer);pad.grip=pad.paired=pad.pending=pad.native=pad.used=false;
    pad.fired=pad.ended=-Infinity;pad.last=null;
    pad.laser.visible=pad.rim.visible=pad.tip.visible=false;
  }
  function resetConsole(){
+   post.set(null);post.place();choices(null);
    for(const pad of pads)reset(pad);
    active=turning=ending=exitFailed=panel.visible=bar.visible=false;
    lights='';lookStart=null;dismiss();showMap(-1);
@@ -351,7 +432,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
  });
  return {
    guide,dismiss,updateGuide,showMap,leave,listener,get reading(){return !!info},
-   set:layout,boarding,boarded,
+   set:layout,boarding,boarded,anchor:post.set,recall:post.recall,
    tick(now=performance.now()){
      panel.visible=xr.isPresenting;
      if(!panel.visible)return;
@@ -365,8 +446,13 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
      let lit=gaze(now)?'|exit|':'',point,pin=-1;
      for(const pad of pads){
        const {c,hand,laser,tip,rim}=pad;
-       if(!c.visible){pad.last=null;pad.pending=false;continue}
-       if(pad.pending){
+       const carrying=post.track(pad,now,aim);
+       if(!c.visible||carrying||manual?.holding(pad)){
+         laser.visible=tip.visible=rim.visible=false;
+         pad.last=null;pad.pending=false;continue
+       }
+       if(pad.pending&&(pad.deferred==null||performance.now()-pad.deferred>=110)){
+         pad.deferred=null;
          pad.pending=false;
          if(hand.joints['index-finger-tip']?.visible&&hand.joints['thumb-tip']?.visible){
            pad.used=true;fire(pad);

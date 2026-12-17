@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {group,shadow,V} from '../cretaceous/field.js';
 import {footwork} from './footwork.js?v=herd1';
+import {bindPalate,voiceJaw} from './vocal-jaws.js?v=holo1';
 
 // A second animal needs its own bones even when the two skins share
 // textures. The reference nodes can include grafted eye and feather meshes.
@@ -11,6 +12,7 @@ export function duplicate(source){
    const skeleton=m.skeleton.clone();
    skeleton.bones=m.skeleton.bones.map(b=>scene.getObjectByName(b.name));
    m.bind(skeleton,m.bindMatrix);
+   bindPalate(m);
  });
  return {scene,animations:source.animations};
 }
@@ -26,7 +28,7 @@ export function body(parent,source,size,name,flight=false){
    if(b.isSkinnedMesh){
      b.frustumCulled=false;b.castShadow=b.receiveShadow=true;
      b.material.metalness=0;b.material.roughness=.85;
-     if(b.material.vertexColors)b.material.color.setRGB(1.58,1.83,2.14);
+     if(b.material.vertexColors&&!b.userData.palate)b.material.color.setRGB(1.58,1.83,2.14);
    }
    if(!b.isBone)return;
    bones[b.name]=b;
@@ -48,6 +50,7 @@ export function body(parent,source,size,name,flight=false){
  }
  function reset(){
    for(const [bone,q,p] of rest){bone.quaternion.copy(q);bone.position.copy(p)}
+   if(bones.Mandible)voiceJaw(bones.Skull);
    actor.getWorldQuaternion(orientation);
  }
  // Pose axes are in the animal's own frame, independent of the bone

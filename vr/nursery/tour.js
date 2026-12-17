@@ -1,4 +1,5 @@
 import {address,href,flag,requestedId} from './links.js?v=meadow1';
+import {recording} from './name-guide.js?v=holo1';
 import {record} from './records.js?v=crest1';
 import {route,pullouts,badgeNo,slot} from './route.js?v=tidal1';
 import * as T from 'three';
@@ -53,9 +54,17 @@ chart.addEventListener('click',e=>{
  const r=chart.getBoundingClientRect();
  if(e.target===chart&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))chart.close();
 });
+const readName=new Audio(),speaker=document.createElement('button');
+speaker.className='name-button';speaker.textContent='Hear the name';
+speaker.onclick=()=>{
+ window.speechSynthesis?.cancel();
+ readName.src=recording(route[index]);readName.play().catch(()=>{});
+};
+$('small').after(speaker);
+addEventListener('pagehide',()=>readName.pause());
 let index=0,refresh=()=>{};
 function show(i,push=true){
- index=(i+stops.length)%stops.length;
+ readName.pause();index=(i+stops.length)%stops.length;
  const [pic,place,title,prompt,note,alt]=stops[route[index]];
  window.speechSynthesis?.cancel();
  $('details').open=false;
@@ -95,6 +104,7 @@ addEventListener('keydown',e=>{if(chart.open)return;if(e.key==='ArrowLeft')show(
 if(window.speechSynthesis){
  $('#voice').hidden=false;
  $('#voice').onclick=()=>{
+   readName.pause();
    speechSynthesis.cancel();
    const id=route[index],[,place,title]=stops[id],data=record(id,{place,title});
    const length=data.metres?'Estimated '+data.measure.toLowerCase()+', '+data.metres+' metres.':'';

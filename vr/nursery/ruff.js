@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {voiceJaw} from './vocal-jaws.js?v=holo1';
 import {lagoon} from './coats.js?v=crest1';
 const {sin,cos,PI}=Math;
 const {smoothstep:s,clamp}=T.MathUtils;
@@ -90,7 +91,7 @@ export function collar(actor){
  frame.matrixAutoUpdate=false;
  skull.add(frame);frame.add(fan);
  const q=new T.Quaternion(),dir=new T.Vector3(),target=new T.Vector3(),origin=new T.Vector3();
- let last=0,request=-Infinity,previous=0;
+ let last=0,request=-Infinity,previous=0,hoot=-Infinity;
  return (age,turn,eye,voices,reply,atRiver)=>{
    const t=age%16;
    // Let the little blue dragonfly settle on the wrist between displays.
@@ -118,9 +119,15 @@ export function collar(actor){
      const x=attention*(clamp(dir.y-target.y,-.3,.43)-.126*open+.06*cos(phase*6));
      for(const [part,amt] of [['Neck',.32],['UpperNeck',.32],['Skull',.36]])turn(part,x*amt,y*amt,amt*open*.069*cos(phase*5));
      if(last<.035&&open>=.035)voices.push({sound:'unfurl',role:'Fan-open',anchor:skull,pos:origin.clone()});
-     if(last<.86&&open>=.86)voices.push({role:'Fan-hoot',anchor:skull,pos:origin.clone(),pitch:.78});
+     if(last<.86&&open>=.86){
+       hoot=age;
+       voices.push({role:'Fan-hoot',anchor:skull,pos:origin.clone(),pitch:.78});
+     }
      if(last>.84&&open<=.84)voices.push({sound:'fold',role:'Fan-fold',dryOnly:true,anchor:skull,pos:origin.clone()});
    }
+   if(open<.1||age<hoot)hoot=-Infinity;
+   const voice=age-hoot;
+   voiceJaw(skull,s(voice,0,.139)-s(voice,.424,.889));
    last=open;
  };
 }

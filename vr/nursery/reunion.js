@@ -1,7 +1,8 @@
 import {smooth} from '../cretaceous/field.js';
 import {course} from './footwork.js?v=herd1';
 import {track} from './arrival.js?v=herd1';
-import {cue} from './chorus.js?v=take1';
+import {cue} from './chorus.js?v=holo1';
+import {voiceJaw} from './vocal-jaws.js?v=holo1';
 
 // The calf calls first, the cow answers as she approaches, and they
 // trade softer notes at nose contact. Leave more space as they graze.
@@ -15,15 +16,16 @@ const grazing=[
 ];
 const response=[[[1.12,1.05,.76]],[[.19,1.13,1.23]]];
 export function converse(voices,head,kid,age,sinceChirp,turn){
+ voiceJaw(head);
  const reply=sinceChirp<2.64;
  const at=reply?sinceChirp:age<duration?age:(age-duration)%15;
  const score=reply?response:age<duration?reunion:grazing;
  for(const [start,rate,gain] of score[+kid]){
    const u=cue(voices,head,kid?'coo':'frill',at-start,rate,gain);
    if(!u)continue;
-   // These two rigs have a solid beak. Lift the frill with the breath
-   // and keep the noses touching through the two rubs.
+   // Keep the noses touching through the two rubs.
    const breath=Math.sin(Math.PI*u)**2*(kid?1-.38*Math.cos(12*u):1);
+   voiceJaw(head,Math.sqrt(Math.max(0,breath)));
    const free=age<duration&&age>3.33&&age<7.4?.12:1;
    turn('UpperNeck',-breath*free*(kid?.073:.045),0,0);
    turn('Skull',-.023*breath*free,0,(kid?.043:-.017)*breath*free);

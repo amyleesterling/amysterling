@@ -1,4 +1,5 @@
 import {smooth,V} from '../cretaceous/field.js';
+import {voiceJaw} from './vocal-jaws.js?v=holo1';
 
 // All entries report their current pose time, not a one-frame trigger.
 // Someone turning on sound halfway through a bellow hears the right part.
@@ -10,6 +11,10 @@ export const duration={
 export function cue(list,head,clip,t,rate=1,gain=1,key=head){
  const age=t*rate;
  if(!(age>=0&&age<duration[clip]))return 0;
+ if(head.isBone&&head.name==='Skull'){
+   const f=age/duration[clip];
+   voiceJaw(head,(smooth(f,0,.215)-smooth(f,.69,1))*(.86+.096*Math.sin(14*f)));
+ }
  const pos=head.isObject3D?head.getWorldPosition(V()):head;
  list.push({clip,age,pos,rate,gain,key,dryOnly:clip==='cobaltQuiet'||clip==='giantCalf'||clip==='crestCalf'||clip==='crestAdult'});
  return age/duration[clip];
@@ -49,12 +54,14 @@ export function rexChorus(mom,red,dark,little,dad,speak){
      // Contact peeps have a short upward flick, followed by a second
      // chin movement at the higher answering note.
      const height=Math.sin(Math.PI*u)*(.67+.33*Math.sin(13*u));
+     voiceJaw(heads[j],Math.sqrt(Math.max(0,height)));
      heads[j].rotation.x-=.118*height;
      heads[j].rotation.z+=(j%2?1:-1)*.067*height;
    }
  }
  function tick(t,age,shore,walking,crack){
    list.length=0;
+   for(let k=1;k<=3;k++)voiceJaw(heads[k]);
    const since=t-heard,u=age%60,view=walking?age%20.5:shore?u:age%42;
    let jaw=0;
    if(!shore){
@@ -86,7 +93,7 @@ export function rexChorus(mom,red,dark,little,dad,speak){
        // Honey's second push through the shell has its own cheep. Use
        // actual playback lengths for the silence between siblings, even
        // if a visitor reopens Hatch partway through the nest cycle.
-       for(const dt of [crack-4.23,crack>=8.24?(crack-8.24)%14:-1]){
+       for(const dt of [crack-2.10,crack-4.23,crack>=8.24?(crack-8.24)%14:-1]){
          if(dt<0||dt>=duration.honey/1.06)continue;
          const onset=(view-dt+42)%42;
          const overlaps=nest.some(([at,k,rate])=>{

@@ -1,10 +1,11 @@
 import * as T from 'three';
+import {ridges} from './highlands.js?v=holo1';
 import {add,batch,V,C,TAU,smooth,mix} from '../cretaceous/field.js';
-import {tile,seed,bloom,fernBank,economical,daylight} from './landscape.js?v=range1';
+import {seed,bloom,fernBank,economical,daylight} from './landscape.js?v=range1';
 import {nearRoad,ground as level} from './meadow-path.js?v=range1';
 import {river,width,meadowRoad,waterY} from './meadow-basin.js?v=range1';
 import {grassland} from './meadow-land.js?v=range1';
-import {plantValley} from './meadow-groves.js?v=range1';
+import {plantValley} from './meadow-groves.js?v=holo1';
 import {tide} from './island-sea.js?v=range1';
 export {level,river,width,meadowRoad};
 export {streamMargin} from './meadow-basin.js?v=range1';
@@ -63,59 +64,9 @@ function channel(scene,back,time){
  add(scene,geo,mat,false,false).name=back?'North fork':'South fork';
 }
 
-// A timberline, lighter folds behind it and a high, sunlit divide.
-// Each crest follows its own skyline, even in the rear hemisphere.
-function ridges(scene,wide){
- const stone=tile('assets/forest_ground_04_diff.webp');
- const mountains=[];
- for(const [k,range] of [908,1104,1396].entries()){
-   const geo=new T.PlaneGeometry(1,1,economical?356:672,economical?9:18);
-   const {position:p,uv}=geo.attributes,col=[];
-   for(let i=0;i<p.count;i++){
-     const f=uv.getX(i),a=(f-.5)*TAU,u=uv.getY(i);
-     const freq=a+1.82*k;
-     const fold=cos(29*a+u*1.6)*2.3+sin(55*a-u*5)+cos(108*a+u)+cos(17*freq+u*2)*3.8;
-     const r=range-113+u*225+54*sin(a*13+k)+fold*5.9;
-     const high=9+k*4+8*sin(6*freq+2)+6*cos(9*freq-.33)+9*cos(13*freq)+3.7*sin(39*a+k*2);
-     const y=-45+u*(87+k*56+4.7*abs(high)+fold*4.1+13*cos(a*46-u*2.19)+9*sin(153*a-4*u));
-     if(wide)p.setXYZ(i,r*sin(a),y,-.86*r*cos(a)-260);
-     else p.setXYZ(i,r*sin(a)*.13,y*.13,-r*cos(a)*.13);
-     uv.setXY(i,49*f,4*u);
-     C(k===0?0x4e8175:0x6e7986).lerp(C(0xffcbac),.21+.14*sin(19*freq)+.28*u).multiplyScalar(1.28+fold*.071).toArray(col,3*i);
-   }
-   geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.computeVertexNormals();
-   const material=new T.MeshLambertMaterial({side:T.DoubleSide,map:stone,fog:false,vertexColors:true});
-   material.onBeforeCompile=s=>{
-     s.uniforms.layer={value:k};s.uniforms.scaleHill={value:wide?1:.13};
-     s.vertexShader='varying vec3 worldHill;\n'+s.vertexShader.replace('#include <begin_vertex>',`
-       #include <begin_vertex>
-       worldHill=(modelMatrix*vec4(position,1.)).xyz;`);
-     s.fragmentShader='varying vec3 worldHill;uniform float layer,scaleHill;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
-       vec3 viewDir=worldHill-cameraPosition;
-       float altitude=worldHill.y/scaleHill;
-       float haze=.34+.093*layer+.24*smoothstep(360.,1520.,length(viewDir)/scaleHill)+.33*(1.-smoothstep(13.,219.,altitude));
-       float sunlight=pow(max(dot(normalize(viewDir),normalize(vec3(-.53,.32,-1.))),0.),7.);
-       vec3 sky=mix(vec3(.39,.49,.62),vec3(.91,.64,.49),sunlight*.83);
-       outgoingLight+=vec3(.42,.34,.26)*smoothstep(262.,388.,altitude+29.*sin(31.*vMapUv.y));
-       outgoingLight=mix(outgoingLight,sky,min(haze,.95));
-       #include <opaque_fragment>`);
-   };
-   mountains.push(add(scene,geo,material,false,false));
- }
- // Distant mainland silhouettes are part of the sky. Keep them beyond
- // the island and ease them below the horizon as we cross the strait.
- return eye=>{
-   if(!wide)return;
-   const far=smooth(Math.hypot(eye.x,eye.z+250),400,1070);
-   for(const m of mountains){
-     m.scale.setScalar(1.43);
-     m.position.set(eye.x,-526*far,eye.z+372);
-     m.visible=far<1;
-   }
- };
-}
 export function meadow(scene,time,rocks,wide=true){
  const weather=daylight(scene,false,wide);
+ if(wide){scene.fog.color.setHex(0xc8c3b8);scene.fog.density=.00117}
  const landscape=plantValley(scene,time);
  const horizon=ridges(scene,wide),land=grassland(scene,landscape.shadows);
  channel(scene,false,time);channel(scene,true,time);
