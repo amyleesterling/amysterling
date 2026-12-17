@@ -77,7 +77,7 @@ At stop 3, **Follow to beach** starts an [3.6-second ride](https://amysterling.o
 
 Cobalt uses [steps.js](steps.js) with the stance solver directly, including during his bow. Passing a compression-only action into the old jump solver used to reset his walking pose. For regression testing, run `await import('./check_beach.js')` from the safari console. This samples the weighted sole vertices, tests planted contact, counts alternating lifts and checks that the nest stays in the forest. Confirm both nuzzles, the footfall sound and the return turn in **Explore → Dad**.
 
-In [Dad’s visit](https://amysterling.org/vr/nursery/?stop=tyrannosaurus-rex&view=visit), Cobalt turns to the visitor and gives a two-part roar before nuzzling Pepper and Cinnamon. The replay starts 31.8 seconds into the shore loop. His inhale starts at 33.37, the spatial audio at 33.92 and the first jaw peak at 34.85. [roar.py](roar.py) generates the sound from scratch with NumPy, SciPy and ffmpeg. It is an imagined call. [surf.js](surf.js) plays it once and fades it when visitors leave or replay. To hear it, enable sound and select **Explore → Dad**.
+In [Dad’s visit](https://amysterling.org/vr/nursery/?stop=tyrannosaurus-rex&view=visit), Cobalt turns to the visitor and gives a two-part roar before nuzzling Pepper and Cinnamon. The replay starts 31.8 seconds into the shore loop. His inhale starts at 33.37, the spatial audio at 33.92 and the first jaw peak at 34.85. [chorus.js](chorus.js) cues the 4.2-second `Cobalt-bellow.wav` at his head and `Cobalt-nuzzle` for the quieter greeting. [animal-audio.js](animal-audio.js) seeks within that same take if a frame slips. The earlier [roar.py](roar.py) call is a fallback if the WAV fails to load. To hear it, enable sound and select **Explore → Dad**.
 
 The toe shadows track the bones independently. The outermost claw sweeps to z = -3.42 on the [walk](https://amysterling.org/vr/nursery/?stop=tyrannosaurus-rex&view=walk). Keep the level shelf in [coastground.js](coastground.js) at least that wide, with room for the rendered sand triangles. Check both 180 degree turns as well as the transition from wading to paddling.
 
@@ -89,7 +89,7 @@ The **Field guide** stays open through Back, Next, Restart, arrow keys and the s
 
 ## Family play and sound
 
-Use **Chirp** from the page or headset dashboard. The young turn first and the adults answer. The visible response works on mute. [life.js](life.js) adds gestures after the existing encounter tick and restores the joint rotations before the next tick. Keep that order so offsets never accumulate. [trails.js](trails.js) handles walking routes for nine families. [crossing.js](crossing.js) handles the nest, aerial chase, stream and ground games. [sound.js](sound.js) places synthesized replies at the skulls. Gestures and calls are artistic interpretations.
+Use **Chirp** from the page or headset dashboard. The young turn first and the adults answer. The visible response works on mute. [life.js](life.js) adds gestures after the existing encounter tick and restores the joint rotations before the next tick. Keep that order so offsets never accumulate. [trails.js](trails.js) handles walking routes for nine families. [crossing.js](crossing.js) handles the nest, aerial chase, stream and ground games. [sound.js](sound.js) places the dry recordings at the moving skulls. Animals without matching recordings keep their earlier voices. Gestures and calls are artistic interpretations.
 
 Try [the nest colony](https://amysterling.org/vr/nursery/?stop=maiasaura&view=baby&v=visor1), [the claw imitation](https://amysterling.org/vr/nursery/?stop=therizinosaurus&v=visor1) and [the dragonfly chase](https://amysterling.org/vr/nursery/?stop=dilophosaurus&view=baby). In Baby view the browser pans after the lead on walking routes. Touch the canvas to take over. Headsets and reduced-motion mode skip automatic panning.
 
@@ -148,6 +148,21 @@ When publishing, check other work on main, update module version strings in impo
 ## Music and animal sounds
 
 Sound starts with a gesture or entry into VR. The **Background music** switch in Explore and on the VR dashboard leaves environmental sound and animal responses on. Explore and Routes share a volume slider. The device remembers the switch and the most recent audible setting. The submarine plays *Deep Currents*. On resurfacing, the land playlist resumes from the saved position.
+
+Hold the speaker, press **B**, or choose **Mix** in Explore or Routes. Animals, Habitat, Vehicles and Music have separate saved levels. In VR, tap a channel to cycle through 75%, 50%, 25%, off and full volume. The master speaker toggles all four together.
+
+### Spatial sound
+
+Use `python3 import_safari.py /path/to/outputs --verify` from this directory to check the installation against the supplied archive. To import an updated pack, omit `--verify`, check the resulting diff and update the browser cache keys for changed modules. The importer reads the dry manifest and cue sheet plus the habitat loop list. It keeps all 88 mono WAVs and three stereo habitat loops at 48 kHz, 24 bit. The soundboard and stereo safari are listening references only.
+
+- [safari-cues.js](safari-cues.js) maps gestures to stems. [safari-bank.js](safari-bank.js) loads nearby cues after sound starts and rotates three-take sets. Preserve the relative levels of the masters, especially the quiet air pass.
+- [safari-stage.js](safari-stage.js) places steps at ground contact and branch movement at the perch. For Microraptor, listen for two launches 1.38 seconds apart, the quiet crossing, two braking beats, grip and a chirp after landing.
+- The seven continuous loops run to the decoded buffer end. The rotor fades in 4.7 seconds into the lift. Cabin air belongs inside the cockpit. A nearby greeting lowers the vehicle group about 3 dB.
+- [cockpit.js](cockpit.js) puts the listener at the tracked viewer pose in the moving rig. On a headset, turn your head during a Triceratops reply, open the system menu, resume and exit. Check that the calf stays in place by ear, the sound returns once and a muted ride stays muted.
+
+In a separate browser tab at the zoo, run `await import('./check_safari.js')` in the console. This diagnostic intentionally fetches all 91 WAVs. It checks the take sets and renders two loop joins at 44.1 and 48 kHz. With Playwright installed and `ZOO_URL` pointing at the nursery, run `ZOO_VEHICLES=1 node check_safari.cjs` for playback, mix, mute, helicopter and simulated WebXR checks. Use the same `CHROMIUM` and `ZOO_STATIC` options as the music test below.
+
+### Music
 
 The local stereo files play in this order, with a short rest between recordings.
 
