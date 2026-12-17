@@ -1,0 +1,23 @@
+<svg viewBox="0 0 540 482" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="shine" d="M0-8C.9-1.5 1.5-.9 6 0 1.5.9.9 1.5 0 8-.9 1.5-1.5.9-6 0-1.5-.9-.9-1.5 0-8Z"/>
+    <g id="dust">
+      <circle r="1.1" cx="11" cy="65"/><circle cx="110" cy="28" r=".9"/><circle cx="155" cy="94" r="1.3"/>
+      <circle r="1" cx="56" cy="158"/><circle cx="19" cy="174" r="1.5"/><circle r=".8" cx="85" cy="177"/>
+      <circle r="1.2" cx="52" cy="37"/><circle r=".75" cx="73" cy="144"/><circle r="1" cx="26" cy="87"/>
+      <circle r=".8" cx="82" cy="40"/><circle cx="142" cy="157" r=".8"/><circle cx="118" cy="204" r="1.3"/>
+    </g>
+  </defs>
+  <g fill="#fff5ce">
+    <g opacity=".52">
+      <use href="#dust"/><use href="#dust" transform="translate(125 42) scale(.83)"/>
+      <use href="#dust" transform="translate(300 5)"/><use href="#dust" transform="translate(384 100) scale(.84)"/>
+      <use href="#dust" transform="translate(106 227) rotate(-10)"/><use href="#dust" transform="translate(-24 220) scale(1.2)"/>
+      <use href="#dust" transform="translate(271 236) scale(.8)"/><use href="#dust" transform="translate(371 268)"/>
+    </g>
+    <use href="#shine" transform="translate(70 78) scale(.75)"/><use href="#shine" transform="translate(244 308)"/>
+    <use href="#shine" transform="translate(282 311) scale(.37)"/><use href="#shine" transform="translate(517 142) scale(.64)"/>
+    <use href="#shine" transform="translate(338 68) scale(.43)"/><use href="#shine" transform="translate(153 413) scale(.6)"/>
+    <use href="#shine" transform="translate(16 327) scale(.54)"/><use href="#shine" transform="translate(456 406) scale(.85)"/>
+  </g>
+</svg>
