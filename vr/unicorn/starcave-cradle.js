@@ -2,7 +2,7 @@
 // carries a miniature of the decoration or action it offers.
 import * as T from 'three';
 import {Inlay,champagne,pearl,gold} from './ornaments.js?v=opal5';
-import {cavernY,sequence} from './starcave-layout.js?v=pearl7';
+import {cavernY,sequence} from './starcave-layout.js?v=harp59';
 import {globeMaterial,charm,accessories,worldling} from './starcave-planet.js?v=orbit53';
 const {PI,sin,cos,atan2,max,min,abs,hypot}=Math,tau=2*PI;
 const {smoothstep:s,lerp}=T.MathUtils;

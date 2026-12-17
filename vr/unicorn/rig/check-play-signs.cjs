@@ -8,6 +8,7 @@ const visits=require('./play-route.cjs');
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
  try{
+   const {rounds}=await import('../echo-score.js');
    const p=await b.newPage({hasTouch:true,viewport:{width:820,height:530}});
    p.setDefaultTimeout(125000);
    const errors=[];
@@ -57,7 +58,7 @@ const visits=require('./play-route.cjs');
          step(.01);
        };
        window.playSign=(args)=>{
-         const [stop,title,actions,pass]=args;
+         const [stop,title,actions,pass,concert]=args;
          if(attraction.id!==stop)jumpToLandmark(region.sites.find(s=>s.id===stop));
          step(.12);
          if(games.active||games.title!==title)throw Error(stop+' has '+games.title);
@@ -76,6 +77,26 @@ const visits=require('./play-route.cjs');
          }
          const last=line();
          if(!games.active)throw Error(title+' closed early');
+         if(place==='grotto'&&stop==='echo'){
+           for(const [i,[name,keys,tune]] of concert.entries()){
+             if(i===0)continue;
+             input(.161,.609,0,true);
+             step(8.9);
+             if(!line().startsWith('Your turn'))throw Error(name+' missed its cue');
+             const cols=keys.length<=4?keys.length:Math.ceil(keys.length/2);
+             for(const [k,pitch] of tune.entries()){
+               const slot=keys.indexOf(pitch),second=slot>=cols;
+               const colCount=second?keys.length-cols:cols;
+               const x=((slot%cols)+.5)/colCount,y=keys.length<=4?.609:second?.687:.503;
+               input(x,y,k%2,(i+k)%4<2);
+               step(.244);
+             }
+             if(!line().includes('perfect echo'))throw Error(name+' '+line());
+           }
+           input(.5,.609,1,true);
+           const best=region.activities.echo.readout.rows;
+           if(best[0][0]!=='1.   7080 pts'||best[0][2]!=='21 gems')throw Error(JSON.stringify(best));
+         }
          // Play a second round using the joint stream through gestures().
          // A held menu and one lost hand must never teach a new pose.
          if(place==='lagoon'&&stop==='mantas'){
@@ -130,9 +151,10 @@ const visits=require('./play-route.cjs');
      await p.waitForFunction(()=>window.readyGame?.()||document.getElementById('reload')?.offsetWidth>0);
      assert.deepEqual(errors,[]);
      for(const [spot,title,actions,end] of cases){
-       const result=await p.evaluate(input=>window.playSign(input),[spot,title,actions,tests%4]);
+       const result=await p.evaluate(input=>window.playSign(input),[spot,title,actions,tests%4,rounds]);
        if(end)assert(result.last.includes(end),place+' '+spot+': '+JSON.stringify(result));
        tests++;presses+=2+actions.length;
+       if(spot==='echo')presses+=1+rounds.slice(1).reduce((n,row)=>n+1+row[2].length,0);
        console.log(place,spot,title,'passed');
      }
    }

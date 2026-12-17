@@ -12,18 +12,21 @@ globalThis.document={createElement(tag){assert.equal(tag,'canvas');return {getCo
 const T=await import('three');
 const {constellations}=await import('../constellations.js');
 const {starChimes}=await import('../starcave-layout.js');
+const {rounds,scorebook}=await import('../echo-score.js');
+const {cuts}=await import('../goldsmith.js');
 const V=(...p)=>new T.Vector3(...p);
 
 for(const low of [false,true]){
   const root=new T.Scene(),sounded=[],sound={sing:(p,hz,notes)=>sounded.push(hz)};
-  const region=constellations(root,{low,grass:new T.Texture(),gem:new T.Texture(),sound});
+  const book=scorebook(()=>null);
+  const region=constellations(root,{low,book,grass:new T.Texture(),gem:new T.Texture(),sound});
   const find=n=>{const a=root.getObjectByName(n);assert(a,n);return a};
   const eye=V();let ui,t=0;
   function step(dt=0){
     t+=dt;region.tick(t,eye,null);
     root.updateMatrixWorld(true);
     for(const q of Object.values(region.activities)){
-      assert(q.choices.length===3&&q.choices.every(label=>label.length<=16));
+      assert(q.choices.length>=3&&q.choices.length<=7&&q.choices.every(label=>label.length<=16));
       assert(q.prompt.length<=80,q.prompt);
     }
   }
@@ -81,28 +84,59 @@ for(const low of [false,true]){
   for(let u=0;u<1;u+=.01)assert(region.clear(30+10*u,-26-12*u,.7));
 
   go('echo');
-  const keys=['Star','Leaf','Heart'];
-  for(const [j,tune] of [[0,1,2],[1,0,1,2],[2,1,0,2,1]].entries()){
-    choose(j);
-    assert.deepEqual(ui.choices,keys);
+  assert(!region.clear(-34,-31,.4),'guest can walk through the frame');
+  let total=0;
+  const wires=find('Seven plucked strings'),xy=wires.geometry.attributes.position;
+  const rest=xy.array.slice(),perString=xy.count/7;
+  for(const [j,[name,keys,tune,pace]] of rounds.entries()){
+    choose(0);
+    assert(ui.prompt.includes(name),ui.prompt);
+    assert.deepEqual(ui.choices,keys.map(i=>cuts[i][0]));
     assert.match(choose(1).text,/Listen/);
-    const expected=tune.map(i=>starChimes[2*i+1].hz);
+    const expected=tune.map(i=>starChimes[i].hz);
     sounded.length=0;
     for(let i=0;i<7*tune.length;i++)step(.164);
     assert.deepEqual(sounded,expected);
-    assert.match(choose((tune[0]+1)%3).text,/Try/);
+    assert.match(ui.prompt,/Your turn/);
+    assert.match(choose(keys.indexOf(tune[0])?0:1).text,/Try/);
+    if(j===2){
+      ui.tool(t);
+      for(let i=0;i<7*tune.length;i++)step(.164);
+      assert.match(ui.prompt,/Your turn/);
+    }
     for(const [k,i] of tune.entries()){
-      const e=k%2===0?tap(keys[i]+' chime'):region.note(i*2+1,t);
-      assert.equal(e.hz,expected[k]);
+      const at=Math.floor(perString/2)+i*perString;
+      const e=k%3===0?tap(cuts[i][0]+' chime'):k%3===1?region.note(i,t):
+        tap('Seven plucked strings',V().fromBufferAttribute(xy,at));
+      assert.equal(e.hz,expected[k],e.text);
       assert(!e.text.includes('Try'),e.text);
       step(.19);
+      assert.notEqual(xy.getX(at),rest[at*3],'pluck missed string '+i);
     }
-    assert.equal(ui.choices[0],'Lullaby');assert(find('Crystal refrain').visible);
+    total+=tune.reduce((n,_,k)=>n+100+20*Math.min(k,5),0);
+    assert.equal(book.run.points,total);
+    assert.equal(book.top.length,1);
+    assert.equal(book.bank,(j+1)*2-Number(j>=2));
+    assert.equal(ui.choices[0],j===6?'Play again':'Next round');
+    assert(find('Crystal refrain').visible);
+    assert(!ui.prompt.includes('perfect'));
+    step(1.36);
+    assert.deepEqual(xy.array,rest);
   }
-  for(const [i,q] of starChimes.entries())assert.equal(region.note(i,t).hz,q.hz);
+  choose(1);
+  assert.equal(ui.readout.rows.length,1);
+  assert.match(ui.readout.rows[0][0],new RegExp(total+' pts'));
+  choose(2);
+  for(const [i,q] of starChimes.entries()){
+    assert.equal(region.note(i,t).hz,q.hz);
+    assert.equal(choose(i).hz,q.hz);
+    assert.equal(tap(cuts[i][0]+' chime').hz,q.hz);
+    assert.equal(tap('Seven plucked strings',V().fromBufferAttribute(xy,Math.floor(perString*(i+.5)))).hz,q.hz);
+  }
+  assert.equal(book.run.points,total);
   sounded.length=0;region.perform('echo',t);step(5.1);
   assert.equal(sounded.length,12);
   go('shore');
   for(const n of ['Moonveil ballet','Glowcap nursery','Crystal echoes'])assert(!find(n).visible);
-  console.log('Grotto',low?'mobile':'desktop','✓ three dances and encore, three moth species, three tunes and free keys');
+  console.log('Grotto',low?'mobile':'desktop','✓ three dances and encore, three moth species, seven scored rounds, vibrating strings, ranked concert and free keys');
 }

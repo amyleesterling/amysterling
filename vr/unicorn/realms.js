@@ -8,7 +8,7 @@ export async function prepareRegion(place,loader,textures){
   case 'grove':return (await import('./wildrose.js?v=rooted57')).prepareFalls(loader,textures);
   case 'hollow':return (await import('./hollow.js?v=rooted57')).prepareHollow(loader,textures);
   case 'sky':return (await import('./skyways.js?v=rooted57')).prepareSky(loader,textures);
-  case 'grotto':return (await import('./constellations.js?v=starlit58')).prepareGrotto(loader,textures);
+  case 'grotto':return (await import('./constellations.js?v=harp59')).prepareGrotto(loader,textures);
   case 'lagoon':{
     const [scene,scans]=await Promise.all([import('./lagoon.js?v=ripple52'),
       import('./coast-stone.js?v=ripple52').then(m=>m.coastMaterials(textures,['grit','grains','cavities','coral']))]);
@@ -16,7 +16,7 @@ export async function prepareRegion(place,loader,textures){
   }
   case 'shore':{
     const [scene,cliff,grass,scans,fauna]=await Promise.all([
-      import('./coast.js?v=rooted57'),loader.loadAsync('../nursery/assets/coastal_cliff_02.glb'),
+      import('./coast.js?v=harp59'),loader.loadAsync('../nursery/assets/coastal_cliff_02.glb'),
       textures.loadAsync('assets/turf.webp'),import('./coast-stone.js?v=ripple52').then(m=>m.coastMaterials(textures)),
       import('./coast-crew.js?v=cove50').then(m=>m.newFriends(loader))]);
     return (world,ctx)=>scene.coast(world,{...ctx,sand:ctx.grass,grass,cliff,scans,botanical:scans.palms,bark:scans.scars,normal:scans.grains,fauna});

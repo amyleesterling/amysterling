@@ -11,8 +11,8 @@ import {seashore} from './coast-water.js?v=tide55';
 import {weather} from './coast-stone.js?v=ripple52';
 import {polishes} from './coast-jewels.js?v=tide55';
 import {turtleCove} from './turtle-cove.js?v=tide55';
-import {dolphinSound} from './dolphin-sound.js?v=tide55';
-import {sandPalace} from './sand-palace.js?v=tide55';
+import {dolphinSound} from './dolphin-sound.js?v=harp59';
+import {sandPalace} from './sand-palace.js?v=harp59';
 import {pearls} from './pool-pearls.js?v=tide55';
 
 function headlands(parent,cliff){

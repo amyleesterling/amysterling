@@ -1,7 +1,7 @@
 // Life along the crystal shore. The moon owlets live on individual
 // quartz tips and bridge finials. Flying animals do not need new barriers.
 import * as T from 'three';
-import {clusters,cavernY,bank,trail,starClear,causewayX,causewayY,sequence} from './starcave-layout.js?v=pearl7';
+import {clusters,cavernY,bank,trail,starClear,causewayX,causewayY,sequence} from './starcave-layout.js?v=harp59';
 import {ways} from './scenic-ways.js?v=orbit53';
 import {owlet,starKoi,dragonfly} from './starcave-fauna.js?v=starlit58';
 import {lustre} from './starcave-lustre.js?v=starlit58';

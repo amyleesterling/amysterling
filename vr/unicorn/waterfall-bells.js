@@ -5,7 +5,7 @@ import {V,half,tau,arch,shaft,lamp,rail,rosette,pearl,gold,champagne,alabaster,
   rose,brass,sea,ink,teal,haze,swirl} from './waterfall-stone.js?v=falls48';
 import {summit as y,towerFeet} from './waterfall-plan.js?v=falls48';
 import {spire} from './waterfall-exterior.js?v=falls48';
-import {playLines} from './play-lines.js?v=tide55';
+import {playLines} from './play-lines.js?v=harp59';
 import {halo} from '../cretaceous/field.js';
 
 const {sin,cos,PI,abs,exp}=Math;

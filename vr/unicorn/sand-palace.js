@@ -6,7 +6,7 @@ import {coastSites} from './coast-plan.js?v=tide55';
 import {keep,pierY} from './sand-moulds.js?v=tide55';
 import {keeper} from './sand-keeper.js?v=tide55';
 import {pressings,pennant} from './shell-print.js?v=tide55';
-import {playLines} from './play-lines.js?v=tide55';
+import {playLines} from './play-lines.js?v=harp59';
 
 const line=id=>playLines['queenie-'+id];
 const prints=['prints','stars','drops'];

@@ -5,7 +5,7 @@ import {Bed} from './hollow-botany.js?v=forest45';
 import {flowerBeds,sprig} from './botanic-shoots.js?v=rooted57';
 import {seedGrass} from './botanic-groundcover.js?v=rooted57';
 import {fern,blade} from './wildreal-botany.js';
-import {sequence,clusters,rocks,pools,trail,mushroomBeds,causewayX,waterY} from './starcave-layout.js?v=pearl7';
+import {sequence,clusters,rocks,pools,trail,mushroomBeds,causewayX,waterY} from './starcave-layout.js?v=harp59';
 const {PI,abs,min,max,sin,cos,hypot}=Math,tau=PI*2;
 const V=(...p)=>new T.Vector3(...p),C=q=>new T.Color(q),up=V(0,1,0);
 const base=C(0x112550),leaf=C(0x2096a4),tips=C(0x69e0c7);

@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {moonveil} from './starcave-water.js?v=orbit53';
+import {moonveil} from './starcave-water.js?v=harp59';
 import {Inlay,gold,champagne,pearl,teal} from './ornaments.js?v=opal5';
-import {mushroomBeds,cavernY,causewayX,causewayY,starChimes,sequence} from './starcave-layout.js?v=pearl7';
+import {mushroomBeds,cavernY,causewayX,causewayY,starChimes,sequence} from './starcave-layout.js?v=harp59';
 
 const {sin,cos,PI,hypot,abs,max,min}=Math,TAU=PI*2;
 const V=(...a)=>new T.Vector3(...a),C=c=>new T.Color(c);

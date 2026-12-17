@@ -168,7 +168,7 @@ Each of the nine realms has four places to play. Look for the pink hearts on the
 | Aurora Fjord | [Snowball Keep](https://amysterling.org/vr/unicorn/?place=frost&spot=fort) | Send snowballs at the bells to bring three birds to the snowman. Ask Robin for a solo. |
 | Starlight Grotto | [Moonveil Falls](https://amysterling.org/vr/unicorn/?place=grotto&spot=falls) | Compose a three-move ballet for Lumina. Try three leaps in a row. |
 | Starlight Grotto | [Glowcap Grove](https://amysterling.org/vr/unicorn/?place=grotto&spot=grove) | Pair two lanterns to hatch a silk moth. Find all three species to start a wing dance. |
-| Starlight Grotto | [Singing Stones](https://amysterling.org/vr/unicorn/?place=grotto&spot=echo) | Play a phrase back on the crystals. Tap the little harp for another listen. |
+| Starlight Grotto | [Singing Stones](https://amysterling.org/vr/unicorn/?place=grotto&spot=echo) | Play seven rounds of **Crystal echoes** or pluck the harp in **Free play**. Tap **Hear again** or the gold frame to repeat a phrase. |
 | Ribbon Isles | [Cloud Springs](https://amysterling.org/vr/unicorn/?place=sky&spot=springs) | Wash Puff in the hot spring, fluff up her fleece and pick something for her to wear. |
 | Ribbon Isles | [Carousel Court](https://amysterling.org/vr/unicorn/?place=sky&spot=carousel) | Build a balloon. Choose a shape, dye the silk and send a tiny passenger into the sky. |
 | Ribbon Isles | [Kite Festival](https://amysterling.org/vr/unicorn/?place=sky&spot=kites) | Fly a koi kite through a course of flower hoops. Make it dance across the sky or try another course. |
@@ -374,6 +374,14 @@ Desktop Chromium and emulated touch checks cover all nine stops, the family meet
 Choose **Next stop** inside a game to visit the next landmark, or **Map** to choose another. In a headset, open the local map and choose **My trail** to see both the chart and the large stop buttons. A mint trail marks explored ground. Check marks count visits, including walks past a stop. Jumping to a destination leaves the ground between the two places clear. The atlas saves visited patches and stop IDs in this browser, without storing times or names. It starts with the first visit after this update. If the browser blocks storage, the trail lasts until the page closes.
 
 At Starlight Grotto, look around the bridge and pools for star koi, moon owlets and jewel dragonflies. Run `node rig/check-grotto-life.mjs` for motion and clearance, `node rig/check-footsteps.mjs` for saved trails, and `node rig/check-footsteps.cjs` with the game server running for walking, touch, reload and the floating chart. The terrain-fitted cherry and pear roots and the space for understory plants are covered by `node rig/check-rootstock.mjs`.
+
+## Crystal Echoes
+
+At [Singing Stones](https://amysterling.org/vr/unicorn/?place=grotto&spot=echo), choose **Crystal echoes**, then **Play Lullaby**. Listen and watch the jewels before answering. Use the matching buttons or number keys from left to right, or play the crystal columns, pendants or harp strings directly. **Hear again** (H) repeats the phrase. The seven songs grow from three notes to nine. There is no time limit for your answer, and **Free play** makes every string available without a score.
+
+A correct note earns 100 points and the streak adds 20 per note up to 100 more. A perfect song adds 100 points and earns three gems. One miss or replay earns two gems. Finish any song to earn at least one. A replay restarts that song's points. Each concert has one entry on this browser’s **Best scores** board, which keeps the top five without names or accounts. **Next round** resumes a saved concert. To pass the game to someone else before the final song, choose **Best scores → New concert**. You keep the last score and the gems. A perfect concert earns 7,080 points and 21 gems.
+
+Run `node rig/check-echo-score.mjs` for the saved scores and `node rig/check-star-play.mjs` for the 3D targets. With the local server running, `node rig/check-crystal-echoes.cjs` exercises touch, keyboard, resizing, pausing and reloading. `VALE_PLACES=grotto node rig/check-play-signs.cjs` plays the concert through the simulated headset sign. Run `node rig/export-harp.mjs` for a GLB of the harp with four material finishes, seven shape keys and an arpeggio. The in-game reflection shader runs in the browser.
 
 ## Superseded meadow models
 

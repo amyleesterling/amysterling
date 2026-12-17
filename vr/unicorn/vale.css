@@ -789,3 +789,79 @@ body #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){point
  #garden-plan button[data-visited] span:before{width:15px;height:15px;left:-5px;bottom:-4px;font-size:11px}
  #garden-links button[data-visited] span:before{width:12px;height:12px;font-size:10px;bottom:-4px}
 }
+
+/* A real score and a small matching jewel on every key. */
+#play-stat,#play-tally{font:700 14px/1.3 var(--body);color:#74204e;text-shadow:0 1px white}
+#sight:has(#play-stat:not([hidden])) #local-hint{margin-bottom:4px}
+#play-stat{margin:0 auto 9px;letter-spacing:.01em}
+#play-stat:before{content:"";display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:7px;
+ background:conic-gradient(from 90deg,#c761ef,#ff99d5,#b74ce6,#9224d4,#ff4fa1,#c761ef);
+ border:1px solid #e5906c;box-shadow:inset 1px 1px white;transform:rotate(45deg);border-radius:4px}
+#play-tally{
+ margin:1px auto 11px;padding:4px 12px;max-width:23em;list-style:none;
+ border-radius:19px;background:linear-gradient(120deg,#fbdaee,#efdbff);border:1px solid #dfa7bf
+}
+#play-tally li{display:grid;grid-template-columns:1.17fr 1fr .82fr;gap:5px;padding:4px 3px;align-items:center}
+#play-tally li:not(:last-child){border-bottom:1px solid #ae6e934a}
+#play-tally li span:first-child{color:#61317a;text-align:left}
+#play-tally li span:last-child{text-align:right}
+#play-options{display:contents}
+#sight.keys #local-game,#sight.keys #play-options{display:flex;justify-content:center;flex-wrap:wrap;align-items:stretch;gap:6px}
+#sight.keys #play-options{width:100%;margin-bottom:3px}
+#sight.keys:not(.tucked){padding:11px 18px 15px}
+#sight.keys #play-tool{background:linear-gradient(#ad4a9e,#75167c);border-color:#e788b3}
+#sight.keys #local-game button[data-stone]{
+ color:white;padding:6px 12px 6px 8px;gap:6px;min-width:80px;
+ background:linear-gradient(#724896,#382260 74%,#4c2263);
+ border:1px solid #ffcb8a;box-shadow:0 2px #6e3c70,inset 0 0 0 2px #ffffff33;
+ transition:transform .12s ease-out
+}
+#sight.keys #local-game [data-stone]:before{
+ content:"";display:block;flex:none;width:25px;height:25px;clip-path:var(--cut);
+ background:
+   radial-gradient(ellipse 24% 19% at 36% 24%,#ffffffe6,transparent),
+   repeating-conic-gradient(from 18deg at 44% 58%,#ffffff91,#fffa 17deg,#ad266533 18deg,#6300bb66 36deg,transparent 36deg,#fff9 47deg),
+   var(--stone)
+}
+#sight.keys #local-game button[data-stone]:is(:focus-visible,:hover){border-color:white}
+#sight.keys #local-game button[data-cue]{
+ color:#472343;background:linear-gradient(#fffacc,#fed377);transform:translateY(-3px);
+ box-shadow:0 0 15px 3px #ffaa20ad,0 3px #ad4b89,inset 0 0 0 2px #fff
+}
+@media(max-width:740px),(max-height:460px){
+ #sight.keys:not(.tucked){padding:7px 10px 12px}
+ #sight.keys #local-game,#sight.keys #play-options{gap:4px}
+ #sight.keys #local-game button{font-size:12px;padding:4px 7px}
+ #sight.keys #local-game button[data-stone]{font-size:12px;min-width:0;padding:5px 7px 5px 5px;gap:3px}
+ #sight.keys #local-game button[data-stone]:before{width:20px;height:20px}
+ #play-stat,#play-tally{font-size:13px;margin-bottom:6px}
+}
+@media(max-width:451px){
+ #sight.keys #local-game button[data-stone]{flex-direction:column;gap:2px;padding:3px 1px;min-width:37px;flex:1;max-width:82px;font-size:11px;border-radius:17px}
+ #sight.keys #local-game button{padding:5px 4px;font-size:12px}
+}
+@media(max-width:361px){
+ #sight.keys #local-game button[data-stone]{min-width:47px;max-width:72px}
+ #sight.keys #local-game button{overflow-wrap:anywhere;max-width:26%;font-size:11px}
+ #play-tally{padding:4px;font-size:12px}
+}
+@media(max-height:460px){
+ #sight.keys #local-game button[data-stone]{padding:2px 4px}
+ #play-tally li{padding:1px}
+ #sight:has(#play-stat:not([hidden])):not(.tucked){padding-block:6px 9px}
+}
+@media(prefers-reduced-motion:reduce){
+ #sight.keys #local-game button[data-stone]{transition:none;transform:none}
+}
+
+@media(min-width:790px){
+ #sight.keys:not(.tucked){min-width:654px}
+ #sight.keys #local-game:has([data-choice="4"][hidden]) #play-options{width:auto;margin:0 5px 0 0}
+ #sight.keys #local-game:has([data-choice="4"][hidden]){flex-wrap:nowrap}
+ #sight.keys #local-game:has([data-choice="4"][hidden]) button{padding-inline:9px}
+ #sight.keys #local-game:not(:has([data-choice="4"])) #play-options{width:auto;margin:0 5px 0 0}
+}
+@media(max-height:550px) and (min-width:630px){
+ #sight:has(#play-stat:not([hidden])) #local-title{display:none}
+ #sight:has(#play-stat:not([hidden])) #local-hint{margin-bottom:1px;font-size:15px}
+}
