@@ -302,7 +302,9 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
    s.beam.visible=!!r&&!carrying.isHolding(s)&&!s.pinched
    s.dot.visible=false
    if(!s.beam.visible)continue
-   const menu=tools.button(r),hit=!menu&&tools.nearest(r)
+   // A button blocks the world ray. Use a missing hit, never the boolean
+   // false, so hovering a control cannot throw and stop the XR frame loop.
+   const menu=tools.button(r),hit=menu?null:tools.nearest(r)
    const onItem=hit?.object.userData.goods&&hit.distance<=carrying.reach(hit.object)
    const length=menu?.distance??hit?.distance??2.6
    s.beam.scale.z=Math.min(length,onItem?8:5.5)

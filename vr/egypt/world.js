@@ -71,7 +71,7 @@ function profile(actor){
  el.hidden=false
  window.dispatchEvent(new Event('egypt-role-opened'))
 }
-import {trackedInput} from './tracked.js?v=20'
+import {trackedInput} from './tracked.js?v=22'
 let hands=null,makingLot=false,tracking=null
 import {footsteps} from './footpaths.js?v=14'
 import {soundEffect,musician,gardenMusic} from './music.js?v=14'

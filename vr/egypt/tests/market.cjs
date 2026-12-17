@@ -151,6 +151,9 @@ function marketChecks(){
    right.controller.updateWorldMatrix(true,false)
    beam.setFromXRController(right.controller)
    check(xrMenu.hover(beam)?.object===step,'aim free controller at Step back')
+   // A real frame hovers before a press. A direct click skips that path.
+   frame()
+   check(right.dot.visible,'aiming the free hand at a button must keep the pointer live')
    fire(right,'selectstart');fire(right,'select');fire(right,'selectend')
    check(hands.isHolding(left)&&!hands.isHolding(right)&&near(state(),atStart),'step back while holding')
    fire(left,'squeezeend');returned()
