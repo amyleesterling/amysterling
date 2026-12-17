@@ -119,7 +119,12 @@ export function familyLife(scene,i){
          case 1: yaw=.33*sin(age*1.65);pitch=-.21*a+.15*b;roll=.15*cos(age*1.65);break;
          case 2: roll=(kid?.18:-.11)*pulse(beat-10,1.42);pitch=.12*pulse(beat-10.75,1.5);break;
          case 3: roll=.14*a;pitch=-.11*b;break;
-         case 4: roll=(j===2?-1:1)*.26*pulse(beat-4,1.42);note+=4;break;
+         case 4:
+           roll=(j===2?-1:1)*.26*pulse(beat-4,1.42);
+           // Pip lands first. Fern answers from her own side of the
+           // clearing. Both are quiet while their feet leave the ground.
+           note=j===2?(cycle<3?1.55:5.59):j===1?(cycle<3.82?2.70:4.30):6.31;
+           break;
          case 5: pitch=(kid?.18:.29)*b;yaw=.2*sin(.63*age)*a;tail=.16*b;break;
          case 6:{
            swing(age,j,turn);
@@ -240,10 +245,25 @@ export function familyLife(scene,i){
        return converse(voices,bones.Skull.bone,kid,age,t-called,turn);
      }
      if(i===8&&!kid)return; // The collar itself cues the adult.
+     if(i===4&&!kid&&!ford.active){
+       const jump=age%16;
+       for(const [mark,role,gain] of [[4.468,'Feather-flick',.48],[4.764,'Push-off',.41],[5.519,'Baby-step',.72]]){
+         const late=jump-mark;
+         if(late<0||t-late<=previous||late>.32)continue;
+         const anchor=bones.Pelvis.bone;
+         voices.push({anchor,role,gain,offset:late,dryOnly:true,pos:anchor.getWorldPosition(new T.Vector3())});
+       }
+     }
      const when=i===17?called+.14+j*1.04:chirping?called+delay+.47:t-(i===8?age%16:cycle)+note;
      if(i!==7&&i!==3&&bones.Skull)voiceJaw(bones.Skull.bone,(!chirping||j<4)?pulse(t-when,kid?.47:.86):0);
      if(i!==7&&i!==3&&previous<when&&when<=t&&t-when<.55&&(!chirping||j<4)){
        const anchor=bones.Skull?.bone??actor;
+       if(i===4){
+         const rate=kid?(j===1?.946:1.084):.693;
+         voices.push({anchor,role:kid?'Chirp-small':'Chirp-big',rate,
+           offset:(t-when)*rate,pos:anchor.getWorldPosition(new T.Vector3()),dryOnly:true});
+         return;
+       }
        if(i===17){
          if(actor.userData.canReply)voices.push({anchor,role:kid?'Chirp-small':'Chirp-big',
            pitch:kid?1.83:.93,pos:anchor.getWorldPosition(new T.Vector3())});

@@ -15,7 +15,7 @@ import {body,duplicate,meadowBounds} from './wildlife.js?v=ginkgo1';
 import {pterosaur} from './soaring.js?v=ginkgo1';
 import {wetEyes} from './eyes.js?v=crest1';
 import {meadow,meadowRoad} from './meadow.js?v=ginkgo1';
-import {range} from './scenic.js?v=ginkgo1';
+import {range} from './scenic.js?v=canyon1';
 import {ready,disposeScene,economical,seed} from './landscape.js?v=ginkgo1';
 
 const {PI,sin,cos,min,max,abs,atan2}=Math;

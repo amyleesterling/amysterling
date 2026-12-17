@@ -2,7 +2,7 @@
 // approach and release them after leaving the habitat. Every group has
 // a separate level clearing and a protected area above it.
 import {group,smooth} from '../cretaceous/field.js';
-import {stops} from './directory.js?v=crest1';
+import {stops} from './directory.js?v=canyon1';
 import {wetEyes} from './eyes.js?v=crest1';
 import {colonies} from './island.js?v=range1';
 import {body,duplicate,retire} from './wildlife.js?v=ginkgo1';

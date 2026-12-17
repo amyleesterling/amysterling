@@ -15,7 +15,7 @@ async function idle(bank){
  }
 }
 
-const stops=[[2,'','jeep'],[3,'','trail'],[7,'','jeep'],[8,'','side'],[11,'','baby'],
+const stops=[[2,'','jeep'],[3,'','trail'],[4,'','jeep'],[7,'','jeep'],[8,'','side'],[11,'','baby'],
  [17,'','jeep'],[5,'finale','drive'],[5,'finale','flight'],[5,'submarine','']];
 const active=role=>!role.startsWith('Jeep-');
 const loops=Object.keys(library).filter(k=>library[k].loop&&active(k));

@@ -1,4 +1,4 @@
-import {geology} from './geology.js?v=ginkgo1';
+import {geology} from './geology.js?v=canyon1';
 import {lane} from './road.js?v=tidal1';
 import {cove} from './passage.js?v=spit1';
 import {inletZ} from './route.js?v=tidal1';
@@ -225,6 +225,18 @@ function river(scene,time){
        col=mix(col,mist,1.-exp(-.00068*dot(point-cameraPosition,point-cameraPosition)));
       #else
        col=mix(col,mist,.97-.74*smoothstep(.025,.34,d.y));
+       // The cylindrical panorama runs out of elevation on the steep
+       // look up through the canyon. Project the upper cloud bank onto
+       // the sky dome, keeping the same ray in both eyes at the zenith.
+       float high=smoothstep(.34,.61,d.y)*(1.-smoothstep(20.,45.,abs(cameraPosition.z+117.)));
+       if(high>0.&&cameraPosition.x<75.){
+         vec2 overhead=vec2(.565,.881)+vec2(.062*d.x+.016*d.z,.115*d.z-.024*d.x);
+         vec3 cirrus=texture2D(panorama,overhead).rgb;
+         vec3 deep=mix(vec3(.127,.297,.445),vec3(.256,.472,.605),1.-d.y);
+         float veil=smoothstep(.048,.365,cirrus.r-cirrus.b*.63);
+         vec3 blue=mix(deep,cirrus*vec3(1.02,1.055,1.12),.22+.56*veil);
+         col=mix(col,blue,high);
+       }
        // The coastal set is east of the valley. Only sample the sky
        // above the photographed treetops. The lower sky meets open sea.
        if(cameraPosition.x>150.){

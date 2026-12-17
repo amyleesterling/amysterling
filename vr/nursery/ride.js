@@ -1,4 +1,4 @@
-import {outings,isOuting,enabled,excursion} from './outings.js?v=ginkgo1';
+import {outings,isOuting,enabled,excursion} from './outings.js?v=canyon1';
 import {vehicleInput} from './vehicle-input.js?v=range1';
 import {fieldNote} from './fieldnotes.js?v=herb1';
 import {address,href,requestedId,slug} from './links.js?v=meadow1';
@@ -7,6 +7,7 @@ import {helm} from './helm.js?v=holo1';
 import {paths} from './holo-art.js?v=spit1';
 import {illustrate,fieldMenu,homeRow,pages} from './field-menu.js?v=spit1';
 import {steer} from './road.js?v=flight1';
+import {passSeconds,passView} from './canyon.js?v=canyon1';
 import {wayside} from './wayside.js?v=flight1';
 import {habitat} from './reserve.js?v=deep1';
 import {atlas} from './atlas.js?v=holo1';
@@ -18,18 +19,18 @@ import {route,slot,roadZ,inletZ,seaward,together,stopNo,badgeNo,pullouts,sameSto
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=gate1';
-import {valley,bank} from './valley.js?v=ginkgo1';
+import {valley,bank} from './valley.js?v=canyon1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=spit1';
 import {chapters} from './tide.js?v=spit1';
 import {visitorPoint,stepIndex,stepTarget,lastStone,along,pointAt} from './point-trail.js?v=ginkgo1';
-import {soundscape} from './sound.js?v=spit1';
+import {soundscape} from './sound.js?v=canyon1';
 import {mixer} from './safari-mixer.js?v=holo1';
 import {gestures} from './zoom.js';
 const audio=soundscape({audition:new URLSearchParams(location.search).get('soundcheck')==='1',
   sunbreak:new URLSearchParams(location.search).get('score')==='sunbreak',
   onTrack:title=>{trackTitle=title;showMusic()}});
 import {createJeep} from './jeep.js?v=ginkgo1';
-import {build,stops,load} from './families.js?v=ginkgo1';
+import {build,stops,load} from './families.js?v=canyon1';
 import {cockpit} from './cockpit.js?v=spit1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -201,7 +202,8 @@ function sync(){
    const shown=trip.approaching?trip.k:i;
    $('small').textContent='Stop '+number(shown)+' / '+pullouts.length+'  ·  '+habitat(shown).name;
    $('h1').textContent=stops[shown].title;
-   $('#tip').textContent='Jeep route  ·  Destination '+number(trip.goal)+'  ·  '+stops[trip.goal].title;
+   $('#tip').textContent=trip.ridge&&!trip.skipping?'Look up for two Velociraptors leaping across the road.':
+     'Jeep route  ·  Destination '+number(trip.goal)+'  ·  '+stops[trip.goal].title;
 
  }
  $('#next').disabled=busy&&(!trip||trip.skipping);
@@ -416,6 +418,7 @@ function jump(mode,p){
 }
 function arrive(k,push=true){
  wheel.stop();
+ trip?.ridge?.end();
  const continuing=trip&&!trip.skipping&&trip.goal!==k;
  const goal=trip?.goal,heading=rig.rotation.y;
  const pull=trip?.pull&&!trip.skipping;
@@ -430,6 +433,7 @@ function arrive(k,push=true){
  loaded.forEach((o,j)=>{
    if(together(i).includes(j))return;
    scene.remove(o.root);
+   o.releasePass?.();
    if(o.dispose)o.dispose();
    else{
      const used=new Set();
@@ -477,6 +481,13 @@ async function travel(goal,rolling=false,restart=false,manual=false){
      const endPitch=Math.atan2(lookHeight(stops[k])*scale-seatHeight,jeepRange(k,distance))-.044;
      const yaw=Math.atan2(Math.sin(rig.rotation.y),Math.cos(rig.rotation.y));
      trip={start:t,k,goal,rolling,manual,pitch,yaw,endPitch,bay,pull,seconds:bay?(i===7||k===7?10.9:7.6):pull?3.94:6.5};
+     if((i===4&&k===0)||(i===0&&k===4)){
+       trip.seconds=passSeconds;
+       trip.ridge=loaded[4].crossing();
+       scene.add(trip.ridge.root);
+       trip.ridge.begin();
+       trip.ridge.tick(t,0,reverse,manual,0);
+     }
      if(manual){
        wheel.start(Math.abs(roadZ(i)-roadZ(k)));
        rig.position.x=car.position.x;rig.rotation.y=car.rotation.y;
@@ -1061,6 +1072,7 @@ renderer.setAnimationLoop(()=>{
    // the inlet have their own stretch of water between two headlands.
    if(!trip.pull)showFamily(f<(bay&&i===18?.62:.39)?i:trip.k);
    rig.position.z=car.position.z=mix(roadZ(i),roadZ(trip.k),f);
+   trip.ridge?.tick(t,u,homeward,trip.manual,wheel.speed);
    const look=steer(rig,car,rig.position.z,mix(cabinOffset(i),cabinOffset(trip.k),f),bend,mix(seatOffset(i),seatOffset(trip.k),f),homeward);
    if(drive){
      rig.position.x=car.position.x+=drive.drift;
@@ -1084,8 +1096,12 @@ renderer.setAnimationLoop(()=>{
      // Ease into the higher view of the long neck as the Jeep turns.
      // Compute both limits with the current aspect if a phone rotates.
      const from=roadView(i),to=roadView(trip.k);
-     if(from!==to){
-       camera.fov=mix(from,to,f);
+     if(from!==to||trip.ridge){
+       let fov=mix(from,to,f);
+       if(trip.ridge&&!drive&&!reduced.matches){
+         [rig.rotation.y,pitch,fov]=passView(u,homeward,rig.rotation.y,pitch,fov);
+       }
+       camera.fov=fov;
        camera.updateProjectionMatrix();
      }
    }
@@ -1182,7 +1198,8 @@ renderer.setAnimationLoop(()=>{
  scanner.tick(t,view==='jeep');
  const p=dash.tick()??(!xr()&&hover);
  ring.visible=!!p&&!busy&&!fade;if(p)ring.position.copy(p);
- audio.tick(xr()?dash.listener:camera,i,bank,coast?loaded[3].sound:null,i===4?loaded[i]?.cycle:null,busy?null:loaded[i]?.voices,
+ const crossing=trip&&!trip.skipping&&trip.ridge;
+ audio.tick(xr()?dash.listener:camera,crossing?4:i,bank,coast?loaded[3].sound:null,i===4&&!trip?loaded[i]?.cycle:null,crossing?crossing.voices:busy?null:loaded[i]?.voices,
    trip?4*smooth((t-trip.start)/trip.seconds)*(1-smooth((t-trip.start)/trip.seconds)):
    view==='trail'?.54*(smooth(t-began,.55,2.4)-smooth(t-began,15.8,trailSeconds)):0,'',0,null,view);
  if(loaded[18]?.root.visible)loaded[18].reflect(renderer,camera);

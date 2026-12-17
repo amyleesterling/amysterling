@@ -113,9 +113,13 @@ At [stop 6](https://amysterling.org/vr/nursery/?stop=ankylosaurus) the club conn
 
 ## Velociraptor
 
-The 40 fps Blender clips in [raptor_rig.py](raptor_rig.py) include shoulder, elbow and wrist joints on both sides. [flight_feathers.py](flight_feathers.py) adds individually weighted flight feathers to the mother. [down.py](down.py) relaxes the spiky relief on the chicks before skinning. The short down in [plumage.js](plumage.js) moves with the chicks. This is a wing-assisted leap, an imagined behavior. It does not imply Velociraptor could fly.
+At [Red Rock Canyon](https://amysterling.org/vr/nursery/?stop=velociraptor&travel=drive), watch Sorrel and the chicks, then drive toward Corythoraptor and look up. Flint and Sienna take turns leaping between sandstone shelves. The return drive also works. Jump skips the crossing. The field guide separates fossil evidence for feathers from the imagined glide.
 
-From this directory run `blender -b -t 2 --python-exit-code 1 -P raptor_rig.py -- /path/to/work` with the original model folders inside `work/models`. Resize the exported GLB textures to 2048 pixels on each side or smaller. Keep both skinned meshes on Sorrel and update the rig version in families.js. The world scale of 1.38 is included in the jump calculation. The in-browser test `await import('./check_raptors.js')` measures wing opening, the jump arc, both landing contacts and loop continuity.
+[sorrel_sculpt.py](sorrel_sculpt.py) rebuilds the flanks under the folded arms. The 40 fps Blender clips in [raptor_rig.py](raptor_rig.py) articulate both shoulders, elbows and wrists. Each foot has three flexing toes and a raised two-part sickle claw. [flight_feathers.py](flight_feathers.py) weights six banks of flight feathers on each arm. [down.py](down.py) smooths the chicks before skinning. [plumage.js](plumage.js) moves their down with them.
+
+[canyon.js](canyon.js) derives the flight paths from the shelf coordinates in [ledges.js](ledges.js). Manual driving triggers each crouch by distance and speed. Once an animal commits, elapsed time carries it to the opposite shelf even if the driver brakes. Only the desktop camera follows the gliders automatically. Keep the calls in the clearing and the glide quiet. Launch and landing use spatial recordings.
+
+Run `blender -b -t 2 --python-exit-code 1 -P raptor_rig.py -- /path/to/work` with the original folders in `work/models`. Resize exported GLB textures to 2048 pixels or smaller. Keep the body, the new flank material and the separate skinned flight feathers together. Rebuild the mobile copy with [standalone.mjs](standalone.mjs), which locks the shared edge between materials. Update both model URLs in families.js. The world scale of 1.38 is included in the clearing jump. Run `await import('./check_raptors.js')` in a fresh browser session to check toe flexion, wing opening, planting, gravity, loop continuity, both canyon crossings, braking and sound cues.
 
 ## Forest details
 

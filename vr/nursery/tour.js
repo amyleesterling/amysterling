@@ -16,7 +16,7 @@ const stops=[
  ['rex','North America','Tyrannosaurus rex','Can you spot the dragonfly Cinnamon is chasing? Pepper watches from a rock while Honey peeks out of the shell.',
  'Fossils show that young T. rex had more slender builds than adults. The down, colors and family play are artistic interpretations.', 'Amber watches three youngsters at the beach, one leaping after a dragonfly, one on a rock and one in an egg'],
  ['raptors','Mongolia','Velociraptor','How do the chicks balance? Watch Pip spread both wings, then look for Fern’s smaller hop.',
- 'Quill knobs on a forearm fossil from Mongolia show that Velociraptor had long feathers on its arms. The colors and this family lesson are imagined.','A feathered mother with blue-green wing feathers watches two striped chicks practice jumping'],
+ 'Quill knobs on a forearm fossil from Mongolia show that Velociraptor had long feathers on its arms. We imagined the colors, the family lesson and the glides across the canyon.','A feathered mother with blue-green wing feathers watches two striped chicks practice jumping'],
  ...additions.map(s=>['portraits/'+s.key,s.place,s.title,s.prompt,s.note+' Colors and behavior are imagined.',s.title+' character study'])
 ];
 // Render only when opened. These are orthographic views, so a metre has

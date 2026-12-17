@@ -4,6 +4,7 @@ import {riverMaps} from './wetland.js?v=zoo3';
 import {roadZ} from './route.js?v=tidal1';
 import {C,V,add,group} from '../cretaceous/field.js';
 import {standalone} from './quality.js?v=zoo1';
+import {shelves} from './ledges.js?v=canyon1';
 const {cos,sin,PI,max}=Math;
 
 // Build the canyon walls as eroded strata, the bluffs from fractured
@@ -116,6 +117,7 @@ export function geology(scene,time){
    const root=group(scene);sites.push({root,z,distance});
    return root;
  }
+ shelves(area(roadZ(4)-13,standalone?39:54),stone);
  for(const id of [4,0,8,9,10,11,12]){
    const z=roadZ(id),root=area(z-10,standalone?48:69);
    const walls=[],canyon=id===4||id===0;
