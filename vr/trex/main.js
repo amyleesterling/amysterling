@@ -5,10 +5,10 @@ import {standalone} from '../nursery/quality.js?v=zoo1';
 import {fieldGuide} from '../nursery/fieldguide.js?v=holo1';
 import {record} from '../nursery/records.js?v=crest1';
 import {gestures} from '../nursery/zoom.js';
-import {soundscape} from '../nursery/sound.js?v=coast2';
-import {mixer} from '../nursery/safari-mixer.js?v=coast2';
-import {encounter,rex,spec} from './encounter.js?v=coast2';
-import {moments,places,shortcuts,requested,bookmark} from './moments.js?v=coast2';
+import {soundscape} from '../nursery/sound.js?v=coast3';
+import {mixer} from '../nursery/safari-mixer.js?v=coast3';
+import {encounter,rex,spec} from './encounter.js?v=coast3';
+import {moments,places,shortcuts,requested,bookmark} from './moments.js?v=coast3';
 
 const $=selector=>document.querySelector(selector);
 const canvas=$('#world'),menu=$('#family-menu'),sound=$('#sound'),pause=$('#pause');

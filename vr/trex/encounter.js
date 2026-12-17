@@ -2,8 +2,8 @@
 // paths. There is no itinerary, stop loader, map or automatic next family.
 import * as T from 'three';
 import {V,smooth,mix} from '../cretaceous/field.js';
-import {build,load,stops} from '../nursery/families.js?v=ginkgo1';
-import {valley,bank} from '../nursery/valley.js?v=ginkgo1';
+import {build,load,stops} from '../nursery/families.js?v=canyon1';
+import {valley,bank} from '../nursery/valley.js?v=canyon1';
 import {createJeep} from '../nursery/jeep.js?v=ginkgo1';
 import {shoulder,eyeLine,roadZ} from '../nursery/route.js?v=tidal1';
 import {cabinOffset,seatHeight,seatYaw,roadLens,fieldOfView,lookHeight} from '../nursery/seating.js?v=crest1';
@@ -11,7 +11,7 @@ import {trailSeconds,trailSeat,walkSeat} from '../nursery/promenade.js?v=spit1';
 import {chapters} from '../nursery/tide.js?v=spit1';
 import {visitorPoint,stepIndex,stepTarget,lastStone,along,pointAt} from '../nursery/point-trail.js?v=ginkgo1';
 import {cycles,flights} from '../nursery/leap.js?v=spit1';
-import {moments} from './moments.js?v=coast2';
+import {moments} from './moments.js?v=coast3';
 
 export const rex=3,spec=stops[rex];
 const clamp=T.MathUtils.clamp;
@@ -58,7 +58,7 @@ export async function encounter(renderer,rig,camera,audio,listener){
  async function prepare(next){
    const place=moments[next][0];
    if(place==='meadow'&&!meadow){
-     const {create}=await import('../nursery/finale.js?v=ginkgo1');
+     const {create}=await import('../nursery/finale.js?v=canyon1');
      meadow=await create({load,rexOnly:true});
    }
    if(place==='beach'){

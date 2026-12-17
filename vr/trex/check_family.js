@@ -1,8 +1,8 @@
 // Browser console on the family page: await import('/vr/trex/check_family.js')
 // Exercise the real animations without a second WebGL context or audio device.
 import * as T from 'three';
-import {encounter,rex} from './encounter.js?v=coast2';
-import {moments,requested} from './moments.js?v=coast2';
+import {encounter,rex} from './encounter.js?v=coast3';
+import {moments,requested} from './moments.js?v=coast3';
 import {familyDuration} from '../nursery/chorus.js?v=spit1';
 import {trailSeconds} from '../nursery/promenade.js?v=spit1';
 const calls=new Set([...Object.keys(familyDuration),'cobaltQuiet']);
