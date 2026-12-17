@@ -1,9 +1,10 @@
 
 // Original, speculative animal voices and coastal Foley. One reusable noise
 // buffer, short envelopes and a separate bus that fades on leaving the beach.
-export function surf(ctx,master){
+export function surf(ctx,master,animals=master){
  const bus=ctx.createGain();
  bus.gain.value=0;bus.connect(master);
+ const contacts=ctx.createGain();contacts.gain.value=0;contacts.connect(animals);
  const noise=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate);
  const samples=noise.getChannelData(0);
  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
@@ -20,7 +21,7 @@ export function surf(ctx,master){
  wash(.57,2900,.311,.046);wash(-.52,4300,.305,.032);
  function at(point,reach=11){
    const p=ctx.createPanner();
-   p.panningModel='HRTF';p.refDistance=reach;p.setPosition(point.x,point.y,point.z);p.connect(bus);
+   p.panningModel='HRTF';p.refDistance=reach;p.setPosition(point.x,point.y,point.z);p.connect(contacts);
    return p;
  }
  function note(out,type,delay,duration,hz,peak,end,level,attack=.22){
@@ -60,6 +61,7 @@ export function surf(ctx,master){
    }
    if(active!==!!state){
      active=!!state;
+     contacts.gain.setTargetAtTime(active?1:0,ctx.currentTime,.068);
      last=-1;foot=father=-1;
    }
    if(!state)return;

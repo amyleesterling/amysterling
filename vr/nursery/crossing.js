@@ -9,7 +9,7 @@ import {trail,approach,ringtails} from './trails.js?v=herd1';
 import {footwork} from './footwork.js?v=herd1';
 import {brace,timber} from './timber.js?v=scale1';
 import {streamGame} from './stream.js?v=herd1';
-import {glider} from './gliding.js?v=crest1';
+import {glider} from './gliding.js?v=take1';
 import {roost} from './roost.js?v=crest1';
 import * as T from 'three';
 import {group,shadow} from '../cretaceous/field.js';

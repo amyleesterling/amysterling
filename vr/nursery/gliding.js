@@ -67,7 +67,7 @@ export function glider(root,model,actor,j,shade){
  const [rock,limb]=ledges[j],move=pose(model,j);
  const lamp=shadow(root,0,.01,0,.95,.68,.23);
  const point=V(),q=V(),duration=j?1.71:1.87;
- const start=2.46+j*.89,home=9.84+(1-j)*.88;
+ const start=2.46+j*1.38,home=9.84+(1-j)*.88;
  const place=(p,angle,height)=>{
    point.copy(p);point.z+=bankZ;point.y+=height;
    actor.position.copy(root.worldToLocal(point));
@@ -79,12 +79,23 @@ export function glider(root,model,actor,j,shade){
    move(t,open,.32*flare+.14*sin(t*9)*(1-open),.27*flare,0,
      .046*(s(t,2.96,3.16)-s(t,3.16,3.58)),1-s(t,1.72,2.91),open,0,.32*sin(t*1.19));
  };
- let events=[];
+ const head=model.getObjectByName('Skull'),foot=model.getObjectByName('LFoot')||actor;
+ // Rock, moving animal and fixed bough are separate sources. Each short
+ // braking stroke is synchronized to its own downbeat before touchdown.
+ const rockPoint=rock.clone(),branch=limb.clone();
+ rockPoint.z+=bankZ;branch.z+=bankZ;
+ const events=[],prev=[];
+ let returning=false,count=0;
+ function at(role,elapsed,anchor,effect,limit){
+   const e=events[count++]??={};
+   e.role=role;e.elapsed=elapsed;e.anchor=anchor;e.effect=effect;e.limit=limit;
+ }
  function tick(t,atBank=false){
-   events.length=0;
+   count=0;
+   actor.userData.gliding=false;actor.userData.canReply=false;
    if(atBank&&j)return poseAtBank(t);
    const age=(atBank?0:t)%period;
-   const returning=age>=home-1;
+   returning=age>=home-1;
    const dir=returning?1:-1;
    const a=returning?limb:rock,b=returning?rock:limb;
    const elapsed=age-(returning?home:start);
@@ -98,7 +109,9 @@ export function glider(root,model,actor,j,shade){
    const flare=s(land,-.52,-.15)-s(land,-.15,.48);
    const glide=s(elapsed,.3,.67)*(1-s(land,-.69,-.33));
    const assist=returning?.28*sin(u*PI*5.8)*aloft:.058*sin(PI*2*u);
-   const lift=.79*beat-.34*(s(elapsed,.05,.31)-s(elapsed,.31,.61))+.48*flare+assist;
+   const brake=u=>s(u,-.09,.024)-s(u,.024,.145);
+   const strokes=.25*brake(land+.425)+.19*brake(land+.178);
+   const lift=-strokes+.79*beat-.34*(s(elapsed,.05,.31)-s(elapsed,.31,.61))+.48*flare+assist;
    const bend=.22*spread-.19*beat+.27*flare-.23*assist;
    const bank=sin(2*PI*u)*aloft*(j?-.19:.16);
    const pitch=-.16*aloft+.221*glide-.27*flare*aloft;
@@ -131,15 +144,28 @@ export function glider(root,model,actor,j,shade){
      lamp.position.set(actor.position.x,.009,actor.position.z);
      lamp.material.opacity=.154*flight;
    }
-   events.push(elapsed,elapsed-duration*.52,land);
+   actor.userData.gliding=elapsed>-.24&&land<.41;
+   actor.userData.canReply=elapsed<-.67||land>1.59&&(returning||age<home-.82);
+   at(returning?'Branch-settle':'Stone-scrape',elapsed+.34,returning?branch:rockPoint);
+   at('Push-off',elapsed,foot,'wing');
+   at('Feather-flick',elapsed-.12,actor);
+   at('Glide-air',elapsed-.248,actor,'glide',duration-.248);
+   at('Brake-one',land+.425,actor);
+   at('Brake-two',land+.178,actor);
+   at(returning?'Stone-scrape':'Bark-grip',land,foot,'perch');
+   at(j?'Chirp-small':'Chirp-big',land-(returning?.69:j?1.02:.69),head,'contact');
+   if(!returning)at('Branch-settle',land-.107,branch);
  }
- const prev=[0,0,0];
  function effect(voices){
-   for(let k=0;k<events.length;k++){
-     const elapsed=events[k];
-     if(prev[k]<0&&elapsed>=0&&elapsed<.34){
-       const pos=actor.getWorldPosition(V());
-       voices.push({sound:['wing','glide','perch'][k],pos,rate:j?1.18:.96});
+   for(let k=0;k<count;k++){
+     const {role,elapsed,anchor,effect,limit}=events[k];
+     if(prev[k]<0&&elapsed>=0&&elapsed<.34&&elapsed-prev[k]<.5){
+       const pos=anchor.isObject3D?anchor.getWorldPosition(V()):anchor;
+       const voice={role,pos,offset:elapsed,limit,gain:j?.82:1};
+       if(anchor.isObject3D)voice.anchor=anchor;
+       if(effect==='contact')voice.pitch=j?1.92:.93;
+       else {voice.sound=effect||role;voice.dryOnly=!effect}
+       voices.push(voice);
      }
      prev[k]=elapsed;
    }

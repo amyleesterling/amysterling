@@ -1,7 +1,7 @@
 // The parking bay is at the origin. The three young animals nearest the
 // creek leave the procession in view. The rest wander in from the sides
 // and back of the bay. Their marks are on the grass, never on the Jeep.
-import {cue} from './chorus.js?v=herd1';
+import {cue} from './chorus.js?v=take1';
 import {smooth} from '../cretaceous/field.js';
 import {turnAngle} from './footwork.js?v=herd1';
 
@@ -27,10 +27,10 @@ const group=[
 export const visitors=group.map(g=>g[0]);
 // Call around the bay, from the flanks to the three little faces in front.
 const calls=[
-  [1,49.18,'coo',.89],[0,43.28,'pip',.87],[2,56.31,'squeak',.83],
-  [3,58.77,'trill',1.14],[7,59.89,'pip',1.19],[2,60.81,'pip',.96],
-  [0,61.95,'coo',1.06],[5,62.86,'squeak',1.03],[1,63.31,'trill',.94],
-  [4,63.94,'pip',1.11],[6,64.27,'coo',.83],[8,64.9,'squeak',1.06]
+  [0,43.28,'coo',.98],[1,49.18,'trill',.94],[2,53.13,'squeak',.94],
+  [3,55.43,'crestCalf',1],[7,57.47,'pip',1.08],[5,58.56,'squeak',1.03],
+  [2,59.55,'pip',.96],[0,60.7,'coo',1.06],[4,62.01,'pip',1.06],
+  [6,63.09,'giantCalf',1.04]
 ];
 export function circle(animal,voices){
  const herd=group.map(([name,height,reach,marks])=>
@@ -55,7 +55,7 @@ export function circle(animal,voices){
      a.visit(t,dt,dip,turn,roll,clock);
    }
    for(const [j,when,voice,rate] of calls){
-     if(t<when||t>when+1.06)continue;
+     if(t<when||t>when+1.7)continue;
      const calf=herd[j],u=cue(voices,calf.bones.Skull,voice,t-when,rate,j===2?.92:.78);
      calf.tilt('Skull',-.094*sin(Math.PI*u));
    }

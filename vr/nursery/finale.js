@@ -3,8 +3,8 @@
 // put the Rex family in a separate run, between two grazing meadows.
 import {across,runningPose,familyLane,chickFeet} from './meadow-stride.js?v=herd1';
 import {mouth} from './mouth.js?v=herd1';
-import {cue} from './chorus.js?v=herd1';
-import {circle,visitors} from './goodbye.js?v=herd1';
+import {cue} from './chorus.js?v=take1';
+import {circle,visitors} from './goodbye.js?v=take1';
 import * as T from 'three';
 import {V,C,smooth,halo,shadow} from '../cretaceous/field.js';
 import {steps} from './steps.js?v=herd1';
@@ -12,7 +12,7 @@ import {body,duplicate} from './wildlife.js?v=herd1';
 import {pterosaur} from './soaring.js?v=herd1';
 import {wetEyes} from './eyes.js?v=crest1';
 import {meadow,meadowRoad} from './meadow.js?v=range1';
-import {range} from './scenic.js?v=range1';
+import {range} from './scenic.js?v=take1';
 import {ready,disposeScene,economical,seed} from './landscape.js?v=range1';
 
 const {PI,sin,cos,min,max,abs,atan2}=Math;
@@ -113,9 +113,17 @@ export async function create({load,rexOnly=false,chapter,progress}){
      const motion=follow(a.actor,t);
      a.gait(clock,motion,dip,turn,roll);
      if(motion.run)runningPose(a,motion);
-     const beat=Math.floor(2*(motion.phase-(motion.swingHalf??.25)+.25));
-     if(dt>0&&dt<.3&&motion.motion>.52&&lastPhase.has(a)&&lastPhase.get(a)!==beat){
-       voices.push({sound:'step',pos:a.actor.position.clone(),mass:height});
+     // Use the same swing end as footwork(). The right hind foot lands
+     // at phase .75 + half, the left half a cycle later. Freeze the print
+     // in the ground plane so the sound does not follow the lifted foot.
+     const quad=!!a.bones.ForeLFoot;
+     const half=motion.swingHalf??(quad?.204:.214);
+     const beat=Math.floor(2*(motion.phase-half+.25));
+     if(dt>0&&dt<.3&&motion.motion>.52&&lastPhase.has(a)&&beat>lastPhase.get(a)){
+       const side=beat%2?'L':'R';
+       const pad=a.bones['Hind'+side+'Foot']??a.bones[side+'Foot']??a.actor;
+       const pos=pad.getWorldPosition(V());pos.y=.025;
+       voices.push({sound:'step',pos,mass:height,gain:motion.run==='swift'?.38:1});
      }
      lastPhase.set(a,beat);
    };
@@ -213,7 +221,8 @@ export async function create({load,rexOnly=false,chapter,progress}){
      const browse=sin((t+idle)*.38-j);
      const look=[.16,-.29,.19][j]*cos(t*.22);
      const [at,clip,rate,gain]=moans[j];
-     const swell=fade(t,at-.31,at+.68,at+1.58,at+2.98);
+     const end=at+(clip==='delta'?3.35:4.46);
+     const swell=fade(t,at-.31,at+.68,end-1.27,end);
      a.visit(t,change,browse*.24-.08-swell*.121,look,.09*cos(t*.7+j),t+idle);
      cue(voices,a.bones.Skull,clip,t-at,rate,gain);
      if(j===1)cue(voices,a.bones.Skull,'patago',t-49.18,.88,.8);
@@ -241,8 +250,8 @@ export async function create({load,rexOnly=false,chapter,progress}){
    cue(voices,cobalt.bones.Skull,'cobalt',t-28.84,1,1.22);
    for(const [k,c] of chicks.entries()){
      c.visit(t,change,.061+.094*sin(t*3.3+k),k?-.16:.11);
-     cue(voices,c.bones.Skull,k?'cinnamon':'pepper',t-32.82-k*.83,1,1.73);
-     cue(voices,c.bones.Skull,k?'cinnamon':'pepper',t-35.74-k*.79,1.11,1.63);
+     cue(voices,c.bones.Skull,k?'cinnamon':'pepper',t-33.39-k*1.07,1,1.73);
+     cue(voices,c.bones.Skull,k?'cinnamon':'pepper',t-35.78-k*1.06,1.11,1.63);
    }
    for(const [j,a] of parade.entries()){
      const at=[40.76,47.22,54.23][j];

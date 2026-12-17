@@ -1,7 +1,7 @@
 import {smooth} from '../cretaceous/field.js';
 import {course} from './footwork.js?v=herd1';
 import {track} from './arrival.js?v=herd1';
-import {cue} from './chorus.js?v=herd1';
+import {cue} from './chorus.js?v=take1';
 
 // The calf calls first, the cow answers as she approaches, and they
 // trade softer notes at nose contact. Leave more space as they graze.

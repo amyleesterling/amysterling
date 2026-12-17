@@ -70,7 +70,7 @@ export async function landing(root,load){
      if(a>=0&&a<dt)impact(bird,'Foot',k?.68:1.46,k);
      if(fold>=.87&&smooth(a-dt,.18,k?1.74:2.12)<.87)impact(bird,'Wrist',k?.43:.81,k);
      if(age>=0&&age<dt||a>=2.67&&a-dt<2.67||next>=1.23&&next-dt<1.23)
-       voices.push({pitch:k?1.94:.83,pos:bones.Skull.getWorldPosition(V())});
+       voices.push({pitch:k?1.94:.83,anchor:bones.Skull,pos:bones.Skull.getWorldPosition(V())});
    }
    tips[k](t,dt,voices);
  }

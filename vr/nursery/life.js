@@ -1,13 +1,13 @@
 import {scoop} from './bill.js?v=tidal1';
 import {clawDisplay} from './fan.js?v=herd1';
-import {bugle} from './bugle.js?v=zoo3';
-import {converse} from './reunion.js?v=sand1';
+import {bugle} from './bugle.js?v=take1';
+import {converse} from './reunion.js?v=take1';
 import {drink} from './marsh.js?v=herd1';
 import {glance} from './browsing.js?v=herd1';
 import {curiosity} from './peek.js?v=herd1';
 import {swing} from './timber.js?v=scale1';
 import {perch} from './perch.js';
-import {collar} from './ruff.js?v=crest1';
+import {collar} from './ruff.js?v=take1';
 import {riverside} from './riverside.js?v=herd1';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
@@ -62,7 +62,7 @@ export function familyLife(scene,i){
      called=previous=-Infinity;original.call(scene,t);
    };
  }
- scene.chirp=t=>{if(t-called>1.6){called=t;replyToVisitor?.(t)}};
+ scene.chirp=t=>{if(t-called>(i===7||i===3?4:i===11?6.8:1.6)){called=t;replyToVisitor?.(t)}};
  const players=cast.map((actor,j)=>{
    const kid=actor.userData.young??(j>0&&j!==4);
    const display=i===13?clawDisplay(actor,cast[kid?0:1],kid):null;
@@ -87,10 +87,14 @@ export function familyLife(scene,i){
      if(!actor.visible||(i===3&&j===3&&!actor.parent.parent.visible))return;
      actor.getWorldQuaternion(basis);
      const cycle=age%periods[i],n=j-1;
-     const delay=kid?.17+.22*(n%4):1.18;
+     // Space replies around the heads that actually turn. The larger
+     // crests, the rex family and the reunion have their own scores.
+     const exchange=![2,3,7].includes(i);
+     const gap=i===11?2.15:i===8?1.26:exchange?.82:.22;
+     const delay=kid?.17+gap*(n%4):exchange?Math.max(1.18,.19+gap*Math.min(3,cast.length-1)):1.18;
      const reply=t-called-delay;
      const listen=i===7&&!kid?0:pulse(reply,2.1)*(i===11&&!kid?.16:1);
-     const chirping=t-called<3.6;
+     const chirping=t-called<(i===11?6.8:3.6);
      const beat=cycle-delay;
      const a=pulse(beat,1.35),b=pulse(beat-2.5,1.6);
      // Look across at a moving playmate, not a fixed point on the stage.
@@ -132,7 +136,11 @@ export function familyLife(scene,i){
            roll=(j===2?-.38:.31)*a+.115*hold;
            yaw=.27*sin(age*1.65-.34*j)*(1-hold)+.42*hold;
            pitch=-.22*b+(kid?-.42:.51)*hold;
-           note+=3.73;break;
+           // A little echo after each fold. Leave the insect's visit quiet.
+           note=kid?(age%16<8?3.85:14.42):Infinity;
+           if(kid&&j!==1+(age%16>=8?1:0))note=Infinity;
+           if(kid&&Number.isFinite(note))pitch-=.19*pulse(age%16-note+.08,.97);
+           break;
          }
          case 9:{
            if(!ford.active)curiosity(cycle,j,turn);
@@ -156,7 +164,9 @@ export function familyLife(scene,i){
              yaw=.17*sin(.53*age)+.69*pulse(peek-12.26,4.64);
              roll=.27*pulse(peek-7.35,2.17)-.17*pulse(peek-9.57,1.69);
            }
-           note+=kid?7.28:9.5;break;
+           note=kid?6.92+2.24*n:1.49;
+           if(!kid)pitch-=.18*pulse(cycle-note+.18,4.84);
+           break;
          }
          case 12:{
            const nest=Math.floor((j-2)/7),peek=cycle-1.65-nest*2.1-(j%7)*.13;
@@ -164,7 +174,7 @@ export function familyLife(scene,i){
            yaw=kid?.27*sin(clock*.56):.3*sin(.39*age);
            note=j===0?10:j>=2&&(j-2)%7===0?2.3+nest*2.1:Infinity;break;
          }
-         case 13: note=kid?7.42:4.02;break;
+         case 13: note=kid?7.42+n*.89:4.02;break;
          case 14: note=kid?(age%25<12.5?11.83:9.66):9.73;break;
          case 16:{
            const dart=pulse((age+4.5-.16*(j%3))%4.5-3.01,1.45);
@@ -174,7 +184,8 @@ export function familyLife(scene,i){
            break;
          }
          case 17:{
-           yaw=.131*sin(age*1.93-j*.68);pitch=.095*b;note+=2;
+           // Perch contact triggers the voice. No calls in a glide.
+           yaw=.131*sin(age*1.93-j*.68);pitch=.095*b;note=Infinity;
            break;
          }
        }
@@ -217,11 +228,27 @@ export function familyLife(scene,i){
      if(display&&!ford.active)display(age,turn,listen);
      turn('Tail',0,tail*.65,0);
      turn('TailTip',0,tail*.55,0);
-     if(i===2)return converse(voices,bones.Skull.bone,kid,age,t-called,turn);
-     const when=chirping?called+delay+.47:t-cycle+note;
+     if(i===2){
+       // The seven-step recording follows the calf leaving the nose rub.
+       const dt=t-previous,offset=age-7.68;
+       if(kid&&!ford.active&&offset>=0&&offset<dt&&dt<.45){
+         const rate=2.55/(10-7.68);
+         voices.push({sound:'trot',role:'Baby-trot',anchor:actor,rate,offset:offset*rate,
+           dryOnly:true,pos:actor.getWorldPosition(new T.Vector3())});
+       }
+       return converse(voices,bones.Skull.bone,kid,age,t-called,turn);
+     }
+     if(i===8&&!kid)return; // The collar itself cues the adult.
+     const when=i===17?called+.14+j*1.04:chirping?called+delay+.47:t-(i===8?age%16:cycle)+note;
      if(i!==7&&i!==3&&previous<when&&when<=t&&t-when<.55&&(!chirping||j<4)){
-       const pos=(bones.Skull?.bone??actor).getWorldPosition(new T.Vector3());
-       voices.push({pos,pitch:kid?1.74+.17*(j%3):.91});
+       const anchor=bones.Skull?.bone??actor;
+       if(i===17){
+         if(actor.userData.canReply)voices.push({anchor,role:kid?'Chirp-small':'Chirp-big',
+           pitch:kid?1.83:.93,pos:anchor.getWorldPosition(new T.Vector3())});
+         return;
+       }
+       const pos=anchor.getWorldPosition(new T.Vector3());
+       voices.push({anchor,pos,pitch:kid?1.74+.17*(j%3):.91,offset:t-when});
      }
    };
  });

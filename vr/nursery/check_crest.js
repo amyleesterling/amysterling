@@ -9,7 +9,7 @@ const cast=scene.root.children.filter(a=>a.getObjectByName('Skull'));
 const skin=cast.map(a=>a.getObjectByProperty('isSkinnedMesh',true));
 const heads=cast.map(a=>a.getObjectByName('Skull'));
 const pads=[0,4].flatMap(i=>['HindLFoot','HindRFoot'].map(name=>cast[i].getObjectByName(name)));
-const poses=[[0,6.68,'summon'],[4,9.36,'answer'],[1,12.47,'peep'],[2,13.63,'pip'],[0,15.16,'hum']];
+const poses=[[0,6.68,'summon'],[2,10.17,'peep'],[4,12.23,'answer'],[1,15.72,'pip']];
 const pt=new Vector3();
 const sample=(t,dt=.04)=>{
  scene.tick(t,dt,Infinity,eye);
@@ -30,12 +30,12 @@ try{
  scene.arrive(0);
  let index=0,slip=0,spills=0;
  const last=pads.map(()=>new Vector3());
- const peak=new Array(5).fill(0),rise=new Array(5).fill(0),baseline=new Array(5).fill(0);
+ const peak=new Array(poses.length).fill(0),rise=new Array(poses.length).fill(0),baseline=new Array(poses.length).fill(0);
  for(let frame=0;frame<2*24*25;frame++){
    const t=frame/25;
    const emitted=sample(t),phase=t%24;
    for(const cue of emitted){
-     const [who,at,name]=poses[index%5];
+     const [who,at,name]=poses[index%poses.length];
      assert(cue.crest===name&&Math.abs((phase-cue.offset)-at)<1e-6,'Call mistimed at '+t);
      assert(cue.pos.distanceTo(heads[who].getWorldPosition(pt))<.15,'Incorrect caller');
      assert(cue.pos.y>.1,'Submerged caller');
@@ -56,7 +56,7 @@ try{
      last[j].copy(pt);
    }
  }
- assert(index===10,'Expected two five-call phrases');
+ assert(index===poses.length*2,'Expected two pairs of adult and calf calls per cycle');
  assert(spills>=4,'Lost a feeding dip');
  assert(peak.every(p=>p>.61),'No throat motion');
  assert(rise.every(h=>h>.047),'Bill failed to lift');

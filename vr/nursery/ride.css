@@ -22,7 +22,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffe09f;outline-offset:3p
 .tools,.actions,#explore,.tools>*{display:flex;align-items:center}
 .tools{background:#082723eb;border:1px solid #ebffe959;border-radius:40px;pointer-events:auto;overflow:hidden;box-shadow:0 2px 13px #09141025}
 .tools>a,.tools>button{background:none;border:none;gap:8px;font-size:14px;padding-inline:16px;text-shadow:none}
-.tools #sound{padding:0 13px;border-radius:0;position:relative}
+.tools #sound{padding:0 13px;border-radius:0;position:relative;touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
 #sound::before,#sound::after{content:"";position:absolute;top:25%;height:50%;width:1px;background:#f5fff342;left:0}
 #sound::after{left:auto;right:0}
 .tools #sound[aria-pressed]{color:ivory}
@@ -410,3 +410,33 @@ body.flying #controls{display:flex}
  #routes-panel nav button{margin:0;min-height:36px}
 }
 body.riding #scale{top:calc(clamp(12px,3vh,34px) + 110px)}
+
+/* Sound levels stay inside the existing menus. */
+.music-level .mix-open,#expedition .mix-open,#routes-panel .mix-open{margin:0;min-height:35px;font-size:13px;line-height:1;padding:5px 13px;color:#ffdf9a}
+#expedition .music-level .mix-open{width:auto}
+.music-level input{min-width:0}
+#expedition .music-level{display:grid;grid-template-columns:auto minmax(80px,1fr) auto;row-gap:0}
+#expedition .music-level input{grid-area:2/2;width:100%}
+#expedition .music-level span{grid-area:1/1/2/4}
+#expedition .music-level button{grid-area:2/3}
+#mix{background:linear-gradient(135deg,#133f3a,#082423);color:ivory;width:min(92vw,427px);padding:clamp(16px,4vw,26px);border:1px solid #d1ffef47;box-shadow:0 14px 76px #03191578}
+#mix::backdrop{background:#01131280}
+#mix form button{line-height:1;min-height:40px;font-size:24px;width:40px;padding:0}
+#mix h2{font:35px/1.13 Georgia,serif;letter-spacing:-.035em;margin:0 0 17px}
+#mix .channel{display:grid;grid-template-columns:auto 1fr 40px;align-items:center;min-height:48px;gap:15px;font-size:14px;font-weight:600}
+#mix .channel input{width:100%;min-width:0;height:36px;accent-color:#ffdc88;margin:0}
+#mix .channel output{font-size:12px;color:#b6e9df;text-align:right;font-variant-numeric:tabular-nums}
+#mix .channels{display:grid;grid-template-columns:max-content 1fr max-content;column-gap:14px}
+#mix .channels .channel{grid-column:1/-1;grid-template-columns:subgrid}
+#mix .listen-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid #defde62e}
+#mix .done{padding-inline:24px;color:#0d302b;background:#ffdd94}
+#mix .done:hover{background:ivory}
+#mix .reset{border:0;background:none;padding-inline:2px;color:#b1ece0}
+#mix .reset:hover{color:white}
+@media(max-height:520px){
+ #mix{padding:14px 18px}
+ #mix h2{font-size:27px;margin:4px 0 10px}
+ #mix .channel{min-height:36px}
+ #mix .listen-actions{margin-top:8px;padding-top:8px}
+ #routes-panel .mix-open{padding-inline:8px;min-height:33px}
+}

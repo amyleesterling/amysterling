@@ -6,13 +6,13 @@ import {BufferAttribute, MathUtils, Vector3} from 'three';
 const {smoothstep:s}=MathUtils;
 const windowed=(t,a,b,c,d)=>s(t,a,b)-s(t,c,d);
 // [actor, time, clip, attack, first peak, last peak, fade]
-// The lighter answering voice has a shorter second swell.
+// Each 2.91 s call leaves just over half a second for the other bank
+// to listen, then a 1.43 s reply. The pairs alternate across the pond.
 const phrases=[
- [0,6.68,'summon',.18,.47,1.46,2.17],
- [4,9.36,'answer',.12,.5,1.17,1.93],
- [1,12.47,'peep',.03,.14,.46,.74],
- [2,13.63,'pip',.02,.19,.417,.56],
- [0,15.16,'hum',.08,.32,.98,1.51]
+ [0,6.68,'summon',.15,.54,2.05,2.91],
+ [2,10.17,'peep',.045,.27,1.02,1.43],
+ [4,12.23,'answer',.16,.56,2.05,2.91],
+ [1,15.72,'pip',.045,.27,1.02,1.43]
 ];
 
 // Neck extension and the calves' hops reveal vertices along the dorsal
@@ -79,28 +79,27 @@ export function bugle(cast){
    // Start the audio once, at the position of the actual calling head.
    // A late frame enters the sample at the same offset as the pose.
    function note(name,u,attack,peak,last,release){
-     const quiet=name==='hum';
      const inhale=windowed(u,kid?-.22:-.57,attack,attack,release);
      const voice=windowed(u,attack,peak,last,release);
-     const valley=quiet||kid?0:windowed(u,peak,(peak+last)*.53,(peak+last)*.53,last);
+     const valley=kid?0:windowed(u,peak,(peak+last)*.53,(peak+last)*.53,last);
      const pip=name==='pip';
      const double=pip?windowed(u,.28,.33,.33,.417):0;
      const pressure=voice*(1-.41*valley-.54*double);
      if(pip)cant-=.126*windowed(u,.33,.43,.47,.79);
      const posture=windowed(u,kid?-.07:-.18,peak,last,release+(kid?.2:.42));
      const dip=windowed(u,kid?-.22:-.57,0,0,peak);
-     const high=(kid?.33:quiet?.32:.58)*(posture*.76+.24*pressure);
+     const high=(kid?.33:.58)*(posture*.76+.24*pressure);
      breathing[0]=Math.max(breathing[0],inhale);
-     breathing[1]=Math.max(breathing[1],pressure*(quiet?.65:1));
+     breathing[1]=Math.max(breathing[1],pressure);
      lift+=high-(kid?.1:.115)*dip;
      breast+=(kid?.032:.07)*(posture+.25*inhale);
      // The first two raised heads turn toward one another in sequence.
      if(!kid){
-       yaw+=side*(quiet?-.24:.58)*windowed(u,-.63,.35,last,release+.49);
+       yaw+=side*.58*windowed(u,-.63,.35,last,release+.49);
        cant+=side*.105*posture*(1-1.3*valley);
      }
      if(u>=0&&u<.5&&u<age-previous){
-       cue={crest:name,pos:new Vector3(),offset:u};
+       cue={crest:name,anchor:head,pos:new Vector3(),offset:u,gain:name==='answer'?.84:1};
      }
    }
    if(!river){
@@ -116,8 +115,8 @@ export function bugle(cast){
        cant+=(j===1?-1:1)*(.2*hear+.19*windowed(t,7+.11*j,7.51+.13*j,8.12,8.73));
        if(j===3)cant+=.29*windowed(t,12.54,13.05,13.84,14.48);
      }else{
-       const partner=j===4?windowed(t,7.95,8.45,8.86,9.32):windowed(t,9.34,9.9,10.87,11.78);
-       const calf=windowed(t,12.61,13.39,14.11,15.06);
+       const partner=j===4?windowed(t,7.8,8.54,9.36,10.02):windowed(t,12.16,12.61,14.1,15.42);
+       const calf=windowed(t,10.18,10.63,11.16,11.94)+windowed(t,15.6,16.15,16.51,17.35);
        yaw+=side*.33*partner+(j===0?.62:-.12)*calf;
        cant+=side*(.154*partner-.173*calf);
        lift-=.135*calf;
@@ -126,10 +125,10 @@ export function bugle(cast){
    // Chirp still gets an immediate reply while both adults are foraging
    // below the surface. The first calf also answers at the river.
    const tapped=(age-sinceChirp+24)%24;
-   if(j===1&&sinceChirp<1.5&&(river||tapped<10.97||tapped>13.31)){
-     note('peep',sinceChirp-.44,.03,.14,.46,.74);
+   if(river||tapped<2.65||tapped>17.48){
+     if(j===1&&sinceChirp<2.1)note('peep',sinceChirp-.44,.045,.27,1.02,1.43);
+     if(j===3&&!river&&sinceChirp<4)note('pip',sinceChirp-2.37,.045,.27,1.02,1.43);
    }
-   if(j===3&&!river&&sinceChirp<2)note('pip',sinceChirp-1.1,.02,.19,.417,.56);
    if(breast){
      // Hinge the breast about the hips without shifting planted feet.
      turn('Pelvis',-breast,0,0);

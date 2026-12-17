@@ -133,7 +133,12 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
      if(xr.getSession()===session){ending=false;exitFailed=true;lookStart=null;draw()}
    }
  }
- const ray=new T.Raycaster(),pads=[],head=new T.Vector3(),orientation=new T.Quaternion(),look=new T.Vector3();
+ // The XR viewer pose is local to the vehicle. Before renderer.render()
+ // the ArrayCamera still contains the first eye in reference-space units.
+ // Share the actual head centre with the mixer, in this rig's world frame.
+ const listener=new T.Object3D();
+ rig.add(listener);
+ const ray=new T.Raycaster(),pads=[],head=listener.position,orientation=listener.quaternion,look=new T.Vector3();
  // Keep the console stable during a reach. Recenter it on broad turns,
  // including turning around on the beach. Never tilt it away from a gaze.
  function position(now){
@@ -291,7 +296,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
    });
  });
  return {
-   guide,dismiss,updateGuide,showMap,leave,get reading(){return !!info},
+   guide,dismiss,updateGuide,showMap,leave,listener,get reading(){return !!info},
    set:layout,
    tick(now=performance.now()){
      panel.visible=xr.isPresenting;

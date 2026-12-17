@@ -6,11 +6,13 @@ import {stops} from './directory.js?v=crest1';
 import {wetEyes} from './eyes.js?v=crest1';
 import {colonies} from './island.js?v=range1';
 import {body,duplicate,retire} from './wildlife.js?v=herd1';
-import {cue} from './chorus.js?v=herd1';
+import {cue} from './chorus.js?v=take1';
 import {economical} from './landscape.js?v=range1';
 
 const {hypot,sin,cos}=Math;
-const voices={frill:'frill',amber:'croon',runner:'flock',anky:'rumble',stego:'stego',brachio:'patago'};
+const voices={frill:'frill',amber:'croon',runner:'flock',anky:'rumble',stego:'stego',brachio:'patago',para:'crestAdult'};
+const calves={2:'coo',7:'crestCalf',11:'giantCalf'};
+const chicks=['cinnamon','pepper','honey'];
 function herd(site,groupNode,adult,baby){
  const {x,y,z,id,young,water}=site;
  const spec=stops[id],family=[];
@@ -26,14 +28,21 @@ function herd(site,groupNode,adult,baby){
    const height=water?(index?-.4*size:y):y+.005;
    pl.actor.position.set(a,height,b);pl.actor.rotation.y=yaw;
    const still={sample:(_,o)=>Object.assign(o,{x:a,z:b,yaw}),phase:0,motion:0,loop:false,count:2};
+   // Time each family once, with room for the longer calls of an adult
+   // sauropod or a resonating crest before the calves take their turns.
+   const babyCall=id===3?chicks[index-1]:calves[id];
+   const call=index?(babyCall??'pip'):voices[key];
+   const wait=id===11?5:id===7?3.49:2;
+   const gap=id===11?2.16:id===7?2:1.41;
+   const start=1.46+(index?wait+(index-1)*gap:0);
    pl.tick=(time,out)=>{
      const t=time+index*1.29;
-     const call=index?'pip':voices[key];
-     const vocal=call?cue(out,pl.bones.Skull,call,time%13-1.46-index*1.41,1,index?.66:.8):0;
+     const vocal=call?cue(out,pl.bones.Skull,call,time%13-start,1,index?.66:.8):0;
      const dip=.24*smooth(cos(.58*t),-.27,1)-.09-vocal*.16;
      const glance=.29*sin(.69*t)+.12*sin(.3*t);
      if(water)pl.actor.position.y=height+.061*sin(2*t);
      pl.gait(t,still,dip,glance,.055*sin(t*1.26));
+     if(vocal)pl.bones.Skull.getWorldPosition(out.at(-1).pos);
    };
    family.push(pl);
  }

@@ -102,7 +102,7 @@ export function collar(actor){
    // through its stroke. The wrist stays clear while the insect visits.
    const show=t<7?t-.82:t-11.46,answer=age-request;
    const look=u=>s(u,-.74,.22)-s(u,2.47,3.36);
-   const fanOut=u=>s(u,.02,.53)-s(u,1.72,2.77);
+   const fanOut=u=>s(u,.02,.56)-s(u,2.15,2.67);
    const attention=Math.max(look(show),s(answer,0,.54)-s(answer,2.77,3.36));
    const pulse=Math.max(fanOut(show),fanOut(answer-.34)),phase=age-.82;
    const open=atRiver?0:pulse*(.954+.038*sin(7*phase)+.008*sin(19*phase));
@@ -117,8 +117,9 @@ export function collar(actor){
      const y=attention*(clamp(yaw,-1.03,1.03)+.107*sin(3.6*phase));
      const x=attention*(clamp(dir.y-target.y,-.3,.43)-.126*open+.06*cos(phase*6));
      for(const [part,amt] of [['Neck',.32],['UpperNeck',.32],['Skull',.36]])turn(part,x*amt,y*amt,amt*open*.069*cos(phase*5));
-     if(last<.19&&open>=.19)voices.push({sound:'unfurl',pos:origin.clone()});
-     if(last<.75&&open>=.75)voices.push({pos:origin.clone(),pitch:.78});
+     if(last<.035&&open>=.035)voices.push({sound:'unfurl',role:'Fan-open',anchor:skull,pos:origin.clone()});
+     if(last<.86&&open>=.86)voices.push({role:'Fan-hoot',anchor:skull,pos:origin.clone(),pitch:.78});
+     if(last>.84&&open<=.84)voices.push({sound:'fold',role:'Fan-fold',dryOnly:true,anchor:skull,pos:origin.clone()});
    }
    last=open;
  };

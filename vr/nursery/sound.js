@@ -1,12 +1,12 @@
 import {scorePlayer} from '../score-player.js?v=range1';
 import {soundGarden} from './garden-sounds.js?v=herb1';
-import {submerged} from './sub-audio.js?v=deep1';
-import {animalAudio} from './animal-audio.js?v=sand1';
-import {reedCalls} from './crestsound.js?v=zoo3';
+import {submerged} from './sub-audio.js?v=take1';
+import {animalAudio} from './animal-audio.js?v=take1';
+import {safariStage} from './safari-stage.js?v=take1';
 import {impacts} from './impacts.js?v=crest1';
 import {canopyCalls} from './canopy.js';
 import {additions} from './floodplain.js?v=crest1';
-import {surf} from './surf.js?v=range1';
+import {surf} from './surf.js?v=take1';
 import * as T from 'three';
 
 // The instrumental pieces stream from the zoo, one at a time.
@@ -27,15 +27,33 @@ export function soundscape({familyOnly=false,onTrack}={}){
  const scores={park:themes.slice(),submarine:underwater.slice()};
  let diveStart=null;
  let music,musical=true,lastCall=-10;
- let under=false,diving=false,bookmark=null,musicLevel=.64,mix=1;
+ let under=false,diving=false,bookmark=null,musicLevel=.64,mix=1,session=null;
+ const listening=()=>enabled&&visible&&(session?session.visibilityState==='visible':!document.hidden);
  try{musical=localStorage.getItem('zoo.music')!=='off'}catch{}
- let prev=null,song,foley,crests,rolling,motor,animals,rpm=0,rotors,throttle=0;
- let ctx,master,forest,coast,sub,atSea=false,river,canopy,next=0,trill=0,visible=true,enabled=false;
+ let prev=null,song,foley,animals,safari;
+ const buses={},levels={habitat:1,vehicle:1,animals:1};
+ if(!familyOnly)for(const key of Object.keys(levels)){
+   try{
+     const v=localStorage.getItem('zoo.gain.'+key);
+     if(v!==null&&v!==''&&+v>=0&&+v<=1)levels[key]=+v;
+   }catch{}
+ }
+ function setLevel(key,value){
+   if(!Object.hasOwn(levels,key)||!Number.isFinite(value))return;
+   levels[key]=T.MathUtils.clamp(value,0,1);
+   buses[key]?.gain.setTargetAtTime(levels[key],ctx.currentTime,.025);
+   try{localStorage.setItem('zoo.gain.'+key,String(levels[key]))}catch{}
+ }
+ let ctx,master,forest,coast,sub,atSea=false,river,visible=true,enabled=false;
  const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
- function source(x,y,z,reach,pan='HRTF'){
+ function source(x,y,z,reach,pan='HRTF',dest=forest){
    const p=ctx.createPanner();
    p.panningModel=pan;p.distanceModel='inverse';p.refDistance=reach;p.rolloffFactor=1.15;
-   p.setPosition(x,y,z);p.connect(forest);return p;
+   p.setPosition(x,y,z);p.connect(dest);return p;
+ }
+ const local=(x,y,z,reach,pan)=>source(x,y,z,reach,pan,buses.animals);
+ function bus(out,volume=1){
+   const g=ctx.createGain();g.gain.value=volume;g.connect(out);return g;
  }
  function bed(out,center,band,level,speed){
    const buf=ctx.createBuffer(1,ctx.sampleRate*7,ctx.sampleRate),samples=buf.getChannelData(0);
@@ -48,83 +66,33 @@ export function soundscape({familyOnly=false,onTrack}={}){
    lfo.frequency.value=speed;amount.gain.value=level*.52;
    lfo.connect(amount).connect(gain.gain);lfo.start();loop.start();
  }
- // Short irregular phrases from different distances between the trees.
- function chorus(z,center=0){
-   const x=center+(Math.random()<.5?-1:1)*(4+Math.random()*8);
-   const out=source(x,3+Math.random()*6,z-9+Math.random()*18,5);
-   const insect=Math.random()<.56,n=insect?7:3,base=(insect?3900:1570)*(.86+Math.random()*.32);
-   for(let k=0;k<n;k++){
-     const osc=ctx.createOscillator(),env=ctx.createGain();
-     const a=ctx.currentTime+.03+k*(insect?.078:.21),d=insect?.051:.18;
-     const freq=base*(insect?1:[1,1.2,.93][k]);
-     osc.frequency.setValueAtTime(freq,a);
-     osc.frequency.exponentialRampToValueAtTime(freq*(insect?1.06:1.32),a+d*.35);
-     osc.frequency.exponentialRampToValueAtTime(freq*(insect?.99:.85),a+d);
-     env.gain.setValueAtTime(0,a);
-     env.gain.linearRampToValueAtTime((insect?.009:.021)*(1-k/n*.57),a+.014);
-     env.gain.exponentialRampToValueAtTime(.00001,a+d);
-     osc.connect(env).connect(out);osc.start(a);osc.stop(a+d+.01);
-     if(k===n-1)osc.onended=()=>out.disconnect();
-   }
- }
- // The broad thump is air passing the three main blades. Modulate the
- // filtered wash at blade-pass frequency, with a much softer turbine.
- // Create this graph once, only for guests who actually fly with sound.
- function airframe(){
-   const level=ctx.createGain(),wash=ctx.createGain(),chop=ctx.createOscillator(),depth=ctx.createGain();
-   level.gain.value=0;level.connect(master);
-   wash.gain.value=.63;wash.connect(level);depth.gain.value=.46;
-   chop.connect(depth).connect(wash.gain);chop.start();
-   bed(wash,91,2.1,.85,.12);bed(wash,314,1.35,.192,.23);
-   bed(level,1470,1.2,.038,.13);
-   const turbine=ctx.createOscillator(),tone=ctx.createGain();
-   tone.gain.value=.012;
-   turbine.connect(tone).connect(level);turbine.start();
-   return power=>{
-     const t=ctx.currentTime;
-     chop.frequency.setTargetAtTime(16.12*power,t,.07);
-     turbine.frequency.setTargetAtTime(89+206*power,t,.13);
-     level.gain.setTargetAtTime(.62*power,t,.075);
-   };
- }
  function init(){
    ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;
    master.connect(ctx.destination);
    if(!familyOnly)music=scorePlayer(ctx,master,scores.park,{gap:1.85,changed:t=>onTrack?.(t?.title??'')});
-   forest=ctx.createGain();forest.connect(master);coast=surf(ctx,master);
-   rolling=ctx.createGain();rolling.gain.value=0;rolling.connect(master);
-   bed(rolling,164,.8,.15,.14);bed(rolling,790,1.1,.048,.11);
-   motor=ctx.createOscillator();motor.type='triangle';motor.frequency.value=45;
-   const idle=ctx.createGain();idle.gain.value=.056;
-   motor.connect(idle).connect(rolling);motor.start();
-   animals=animalAudio(ctx,master);
-   song=canopyCalls(ctx,source);
-   if(!familyOnly)crests=reedCalls(ctx,forest,source);
+   for(const [key,level] of Object.entries(levels))buses[key]=bus(master,level);
+   forest=bus(buses.habitat);coast=surf(ctx,buses.habitat,buses.animals);
+   const distant=bus(forest,.39);
+   song=canopyCalls(ctx,(x,y,z,r)=>source(x,y,z,r,'equalpower',distant));
    foley=impacts(ctx);
-   // Diffuse stereo foliage continues even far from the bank.
-   for(const side of [-1,1]){
-     const pan=ctx.createStereoPanner();pan.pan.value=.78*side;pan.connect(forest);
-     bed(pan,420+side*53,.83,.075,.066+side*.023);
-     bed(pan,3650+side*390,6,.024,.22+side*.067);
-   }
-   river=source(17,0,0,4);canopy=source(-4,4,0,4);
-   bed(river,370,.46,.22,.12);bed(river,2450,.7,.075,.34);
-   bed(canopy,980,.64,.081,.16);bed(canopy,4800,.91,.038,.51);
+   river=source(17,0,0,4);
+   safari=safariStage(ctx,{...buses,river,forest});
+   animals=animalAudio(ctx,buses.animals,safari);
  }
- function call(z,i,voice){
-   lastCall=ctx.currentTime;
+ function call(i,voice){
    if(voice?.pond)return soundGarden(ctx,source,position,voice);
-   if(voice?.crest)return crests?.call(voice);
+   if(safari.sound(voice,i,position)||voice.dryOnly||voice.sound==='glide')return;
+   if(voice.crest)return;
    if(voice?.sound==='step'){
      const {pos,mass}=voice;
      const light=mass<2;
      if(pos.distanceToSquared(position)>(light?700:2250))return;
-     const pan=source(pos.x,.15,pos.z,light?3.9:11,'equalpower');
+     const pan=local(pos.x,.15,pos.z,light?3.9:11,'equalpower');
      return foley(light?'rustle':'step',pan,voice.rate??(.94+.13*Math.random())*(light?1.09:mass>4?.79:1));
    }
    if(voice?.sound==='farewell'){
      const {pos}=voice;
-     const pan=source(pos.x,.88,pos.z,5);
+     const pan=local(pos.x,.88,pos.z,5);
      // A short, rising two-note contact call from the last calf.
      for(const [offset,seconds,note] of [[0,.22,432],[.25,.38,517]]){
        for(let j=1;j<=4;j++){
@@ -141,19 +109,18 @@ export function soundscape({familyOnly=false,onTrack}={}){
      }
      return;
    }
-   const p=voice?source(voice.pos.x,voice.pos.y,voice.pos.z,6,voice.sound==='patter'?'equalpower':'HRTF'):
-     source((Math.random()>.5?1:-1)*(7+Math.random()*8),1.7,z-9+Math.random()*16,5);
+   const p=local(voice.pos.x,voice.pos.y,voice.pos.z,6,voice.sound==='patter'?'equalpower':'HRTF');
    if(voice?.sound)return foley(voice.sound,p,voice.rate);
-   if(voice){p.disconnect();p.connect(master)}
-   const hz=(voice?.pitch??1)*([520,340,103,67,620][i]??additions[i-5].hz)*(.91+Math.random()*.21);
-   const duration=voice?(voice.pitch>1?.31:i===7?1.57:.73):(hz>240)?.39:1.94;
+   const hz=(voice.pitch??1)*([520,340,103,67,620][i]??additions[i-5].hz)*(.91+Math.random()*.21);
+   const duration=voice.pitch>1?.31:i===7?1.57:.73;
+   safari.follow(p,voice.anchor,duration+.08);
    for(let j=0;j<3;j++){
      const osc=ctx.createOscillator(),amp=ctx.createGain(),f=hz*(j+1),start=ctx.currentTime+.025;
      osc.type='sine';osc.frequency.setValueAtTime(f*.83,start);
      osc.frequency.exponentialRampToValueAtTime(f*1.27,start+duration*.38);
      osc.frequency.exponentialRampToValueAtTime(f*.69,start+duration);
      amp.gain.setValueAtTime(.0001,start);
-     amp.gain.exponentialRampToValueAtTime((voice?.052:hz>240?.064:.154)/(j+1),start+.18*duration);
+     amp.gain.exponentialRampToValueAtTime(.052/(j+1),start+.18*duration);
      amp.gain.exponentialRampToValueAtTime(.0001,start+duration);
      osc.connect(amp).connect(p);osc.start(start);osc.stop(start+duration+.04);
      if(j===2)osc.onended=()=>p.disconnect();
@@ -167,8 +134,9 @@ export function soundscape({familyOnly=false,onTrack}={}){
  }
  function sync(){
    if(!ctx)return;
-   const active=enabled&&visible&&!document.hidden;
+   const active=listening();
    master.gain.setTargetAtTime(active?.68:0,ctx.currentTime,.07);
+   if(!active){safari?.hush();animals?.(null,null)}
    const audible=active&&musical&&musicLevel>0;
    music?.mix(mix*musicLevel);
    if(audible)tune();
@@ -178,6 +146,12 @@ export function soundscape({familyOnly=false,onTrack}={}){
  document.addEventListener('visibilitychange',sync);
  return {
    setVisible(v){visible=v;sync()},
+   session(next){
+     session?.removeEventListener('visibilitychange',sync);
+     session=next;session?.addEventListener('visibilitychange',sync);
+     sync();
+   },
+   setLevel,get levels(){return {...levels}},
    setMusic(v){musicLevel=v;sync()},
    scores,
    get recording(){return music?.track},
@@ -203,21 +177,12 @@ export function soundscape({familyOnly=false,onTrack}={}){
      enabled=!enabled;
      if(enabled)ctx.resume().catch(()=>{});
      sync();
-     if(enabled)next=ctx.currentTime+.8;
      return enabled;
    },
-   tick(cam,index,bank,beach=false,cycle=null,voices=null,drive=0,outing='',rotor=0,water=null){
+   tick(cam,index,bank,beach=false,cycle=null,voices=null,drive=0,outing='',rotor=0,water=null,mode='',inside=false){
      under=outing==='submarine';
-     if(!enabled||!visible||!ctx||document.hidden)return;
-     if(Math.abs(rotor-throttle)>.012||rotor!==throttle&&(rotor===0||rotor===1)){
-       throttle=rotor;
-       rotors??=airframe();rotors(rotor);
-     }
-     if(Math.abs(drive-rpm)>.014||(!drive&&rpm)){
-       rpm=drive;
-       motor.frequency.setTargetAtTime(45+26*drive,ctx.currentTime,.09);
-       rolling.gain.setTargetAtTime(drive,ctx.currentTime,.08);
-     }
+     if(!ctx||!listening())return;
+     safari.tick(index,outing,drive,rotor,mode,inside,!voices);
      cam.getWorldPosition(position);cam.getWorldQuaternion(orientation);
      forward.set(0,0,-1).applyQuaternion(orientation);up.set(0,1,0).applyQuaternion(orientation);
      const l=ctx.listener,z=position.z;
@@ -226,7 +191,7 @@ export function soundscape({familyOnly=false,onTrack}={}){
      if(cycle!=null&&prev!=null&&cycle-prev<.5){
        for(const [time,x,hz] of [[1.51,2.22,1180],[2.69,1.87,915],[4.29,2.22,1320],[5.54,1.87,995],[6.86,2.1,1080]]){
          if(prev>=time||cycle<time)continue;
-         const p=source(x,.32,-107.45,3),start=ctx.currentTime+.01;
+         const p=local(x,.32,-107.45,3),start=ctx.currentTime+.01;
          const bird=ctx.createOscillator(),gain=ctx.createGain();
          bird.frequency.setValueAtTime(hz*.71,start);
          bird.frequency.exponentialRampToValueAtTime(hz,start+.043);
@@ -240,22 +205,24 @@ export function soundscape({familyOnly=false,onTrack}={}){
      }
      const dive=outing==='submarine';
      if(musical&&musicLevel)tune();
-     if(voices?.some(v=>!v.pos||position.distanceToSquared(v.pos)<50**2))lastCall=ctx.currentTime;
-     mix=ctx.currentTime-lastCall<1.1?.48:dive?.72:outing==='garden'?.57:1;
+     if(levels.animals&&voices?.some(v=>v.pos&&!v.sound&&position.distanceToSquared(v.pos)<50**2)){
+       lastCall=ctx.currentTime;
+       if(voices.some(v=>v.pos&&!v.sound&&position.distanceToSquared(v.pos)<20**2))safari.close(.13);
+     }
+     mix=levels.animals&&(ctx.currentTime-lastCall<1.1||safari.greeting)?.48:dive?.72:outing==='garden'?.57:1;
      music?.mix(mix*musicLevel);
-     if(dive&&!sub)sub=submerged(ctx,master,bed);
+     if(dive&&!sub)sub=submerged(ctx,buses.vehicle,bed,buses.habitat);
      sub?.(dive,position.y);
      const away=dive||!!beach||water?.surf>.64;
-     crests?.background(index,away);
-     animals(outing==='finale'?outing:outing?null:index===3?'rex':index===2?'triceratops':null,voices);
-     if(voices)for(const voice of voices)if(!voice.clip)call(z,index,voice);
+     animals(outing==='finale'?outing:outing?null:index===3?'rex':index===2?'triceratops':null,voices,position);
+     if(voices)for(const voice of voices)if(!voice.clip)call(index,voice);
      prev=cycle;
      coast(beach,water?.surf);
      if(atSea!==away){
        atSea=away;forest.gain.setTargetAtTime(atSea?0:1,ctx.currentTime,.08);
      }
      if(away)return;
-     song(position);
+     if(index!==17&&mode!=='flight'&&ctx.currentTime>3.5&&ctx.currentTime-lastCall>2.2)song(position);
      // The garden has a fixed cascade across the pond.
      if(outing==='garden'){
        river.refDistance=9;river.setPosition(1,.1,-44.17);
@@ -264,10 +231,6 @@ export function soundscape({familyOnly=false,onTrack}={}){
      }else{
        river.refDistance=4;river.setPosition(bank(z)+1,.1,z-1.7);
      }
-     const center=water?position.x:0;
-     canopy.setPosition(center-3.8,4,z+1);
-     if(ctx.currentTime>=trill){chorus(z,center);trill=ctx.currentTime+2.4+Math.random()*3.73}
-     if(!outing&&index!==7&&index!==3&&index!==2&&ctx.currentTime>=next){call(z,index);next=ctx.currentTime+5.5+Math.random()*6}
    }
  };
 }

@@ -2,7 +2,7 @@
 // on the original cast. Each Rex parent has a chick on the same river island.
 import {V,smooth} from '../cretaceous/field.js';
 import {steps} from './steps.js?v=herd1';
-import {cue} from './chorus.js?v=herd1';
+import {cue} from './chorus.js?v=take1';
 import {body,duplicate} from './wildlife.js?v=herd1';
 import {river,width} from './meadow-basin.js?v=range1';
 const {sin,cos,PI,atan2}=Math;
@@ -12,11 +12,11 @@ const marks={
  dread:[-60,-15,1.47,.22,'dread',5.2,0],
  stego:[-301,37,1.27,.37,'stego',6.82,0],
  stegokid:[-299.6,42,.26,.44,'squeak',8.6,1.16],
- brachiokid:[-293,39,1.03,.3,'coo',17.9,0],
+ brachiokid:[-293,39,1.03,.3,'giantCalf',17.9,0],
  frill:[-489,-48,.074,.37,'frill',1.23,0],
  calf:[-496,-47,-.69,.49,'coo',2.73,1.47],
- parakid:[-493,-54,-.86,.45,'trill',4.1,1.29],
- maiakid:[-489,-59,.41,.38,'pip',4.88,1.48],
+ parakid:[-493,-54,-.86,.45,'crestCalf',4.1,1.29],
+ maiakid:[-489,-59,.41,.38,'pip',6.07,1.48],
  patago:[-483,-455,-.27,.28,'patago',7.3,0],
  anky:[-217,-497,-1.67,.36,'rumble',10.28,0],
  ankykid:[-218,-502,.92,.39,'pip',11.6,1.33],
@@ -121,12 +121,13 @@ export function meadowResidents(base,bodies,wing,speak,roar){
      a.actor.position.set(x,.003,z);a.actor.rotation.set(0,yaw,0);
      const stride=walk?.(a.actor,t)??still;
      const giant=a.size>=8;
-     const u=sound?cue(voices,a.bones.Skull,sound,r-at,1,giant?.94:name==='cobalt'?.54:.71):0;
+     const u=sound?cue(voices,a.bones.Skull,sound,r-at,1,giant?.94:name==='cobalt'?.67:.71):0;
      const call=smooth(u,.012,.28)-smooth(u,.61,1);
      const browse=smooth(cos(.427*q),.08,1);
      const dip=(giant?.33:name==='stego'?.265:.224)*browse-.083-.18*call;
      const yawStep=swing*sin(.79*q)+.046*cos(2.27*q);
      a.gait(q,stride,dip-(name==='cobalt'?.36:0)*call,yawStep,.048*sin(1.428*q));
+     if(u) a.bones.Skull.getWorldPosition(voices.at(-1).pos);
      if(name==='amber')speak(.44*call);
      else if(name==='cobalt')roar(call*(.866+.036*sin(t*18)));
    }

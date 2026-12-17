@@ -1,4 +1,4 @@
-import {outings,isOuting,enabled,excursion} from './outings.js?v=range1';
+import {outings,isOuting,enabled,excursion} from './outings.js?v=take1';
 import {vehicleInput} from './vehicle-input.js?v=range1';
 import {fieldNote} from './fieldnotes.js?v=herb1';
 import {address,href,requestedId,slug} from './links.js?v=meadow1';
@@ -17,12 +17,13 @@ import {headset} from './headset.js?v=calf1';
 import {valley,bank} from './valley.js?v=crest1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=herd1';
 import {chapters} from './tide.js?v=herd1';
-import {soundscape} from './sound.js?v=listen1';
+import {soundscape} from './sound.js?v=take1';
+import {mixer} from './safari-mixer.js?v=take1';
 import {gestures} from './zoom.js';
 const audio=soundscape({onTrack:title=>{trackTitle=title;showMusic()}});
 import {createJeep} from './jeep.js?v=calf1';
-import {build,stops,load} from './families.js?v=crest1';
-import {cockpit} from './cockpit.js?v=herb1';
+import {build,stops,load} from './families.js?v=take1';
+import {cockpit} from './cockpit.js?v=take1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
@@ -85,7 +86,7 @@ function refreshGuide(){
  guide.refresh();
  if(dash.reading)dash.updateGuide(guideRecord());
 }
-let invited=false,routePage=-1;
+let invited=false,routePage=-1,mixing=false;
 const number=badgeNo;
 async function get(k){
  if(!weather){
@@ -110,6 +111,10 @@ function status(msg='',waiting=false){
  if(waiting)label.prepend($('#startup .march').cloneNode(true));
 }
 function sync(){
+ if(mixing&&xr()){
+   dash.set('Sound mix · Tap to change',mixPanel.buttons());
+   return;
+ }
  if(!outing?.vehicle)controls.sync(null);
  $('#airlift').hidden=outing?.key!=='finale'||!!outing.vehicle;
  $('header a').href='guide.html'+href(i);
@@ -160,7 +165,7 @@ function sync(){
      list.push(['motion',instant?'Drive off':'Drive on']);
      for(const [id,trip] of Object.entries(outings))list.push([id,trip.button]);
    }
-   list.push(['music',audio.musicEnabled?'Music off':'Music on'],['route','Map'],['explore','Done']);
+   list.push(['mixPanel','Mix'],['route','Map'],['explore','Done']);
  }else{
    list.push(['guide','Guide'],['sound',$('#sound').getAttribute('aria-pressed')==='true'?'Mute':'Sound'],['explore','Explore']);
    if(!$('#follow').hidden)list.push(['follow','Follow']);
@@ -468,7 +473,7 @@ let soundChosen=false;
 function firstSound(e){
  if(!e.isTrusted||e.target.closest?.('#sound'))return;
  if(soundChosen)audio.resume();
- else if(!e.target.closest?.('#soundcheck,#open-soundcheck'))actions.sound();
+ else if(!e.target.closest?.('#soundcheck,#open-soundcheck,#mix'))actions.sound();
 }
 for(const event of ['click','pointerup','keydown'])window.addEventListener(event,firstSound,true);
 // A side trip temporarily borrows the Jeep, camera and XR dashboard.
@@ -609,7 +614,7 @@ function syncVisit(){
    if(driver.mode==='flight'&&!driver.onPad&&!driver.returning)buttons.push(['land','Land']);
    buttons.push(['route','Map']);
  }
- buttons.push(['music',audio.musicEnabled?'Music off':'Music on']);
+ buttons.push(['mixPanel','Mix']);
  if(showRoadMap())return;
  dash.showMap(-1);
  dash.set(busy?$('aside').textContent:finale?'Fin':data.title,busy?[['back','Cancel']]:buttons);
@@ -631,7 +636,8 @@ function frameBesideGuide(dt,shot){
 }
 function playVisit(dt){
  const opts=tourOptions(dt);
- const frozen=fade||busy||routePage>=0||$('#stops').open||$('#routes-panel').open||soundPanel?.open||document.hidden;
+ const frozen=fade||busy||routePage>=0||$('#stops').open||$('#routes-panel').open&&!mixPanel.open||
+   soundPanel?.open&&!mixPanel.open||!xr()&&document.hidden;
  const changed=outing.update(frozen?0:dt,opts);
  const shot=outing.data;
  if(changed){
@@ -651,8 +657,8 @@ function playVisit(dt){
  if(shot.fin)sign.style.opacity=shot.fin;
  veil.position.copy(camera.position);
  dash.tick();
- audio.tick(xr()?renderer.xr.getCamera():camera,5,bank,false,null,outing.paused||frozen?null:shot.voices,
-   outing.paused||frozen?0:shot.drive,outing.key,frozen?0:shot.rotor,shot.water);
+ audio.tick(xr()?dash.listener:camera,5,bank,false,null,outing.paused||frozen?null:shot.voices,
+   outing.paused||frozen?0:shot.drive,outing.key,shot.rotor,shot.water,outing.vehicle?.mode,xr()||outing.vehicle?.inside);
  renderer.render(outing.scene,camera);
 }
 const menu=$('#expedition');
@@ -671,27 +677,33 @@ try{
  if(saved>0&&saved<=100)musicVolume=saved;
 }catch{}
 audio.setMusic(musicVolume/100);
+function setVolume(level){
+ if(level){
+   musicVolume=level;audio.setMusic(level/100);
+   try{localStorage.setItem('zoo.musicLevel',String(level))}catch{}
+ }
+ if(!!level!==audio.musicEnabled)actions.music(true);
+ else showMusic();
+}
+const mixPanel=mixer(audio,{
+ music:()=>audio.musicEnabled?musicVolume:0,setMusic:setVolume
+});
 function musicSlider(before){
- const label=document.createElement('label');
+ const label=document.createElement('div');
  label.className='music-level';
  label.innerHTML=(before.parentElement===menu?'Volume':'Music')+' <span></span><input type="range" min="0" max="100" value="64" aria-label="Music volume">';
  const slider=label.querySelector('input');
  levels.push(slider);
- slider.oninput=()=>{
-   const level=+slider.value;
-   if(level){
-     musicVolume=level;audio.setMusic(level/100);
-     try{localStorage.setItem('zoo.musicLevel',String(level))}catch{}
-   }
-   if(!!level!==audio.musicEnabled)actions.music();
-   else showMusic();
- };
+ slider.oninput=()=>setVolume(+slider.value);
+ mixPanel.addButton(label);
  before.before(label);
 }
 musicSlider(menu.querySelector('.tour'));
 musicSlider(planner.querySelector('nav'));
 showMusic();
 const actions={
+ mixPanel:()=>{mixing=true;sync()},
+ mixDone:()=>{mixing=false;sync()},
  airlift:()=>visit('finale','flight'),
  land:()=>{outing?.vehicle?.land();sync()},
  resetView:()=>{if(outing)outing.yaw=outing.pitch=0;clearZoom()},
@@ -722,13 +734,13 @@ const actions={
    try{
      const active=audio.toggle();
      $('#sound').setAttribute('aria-pressed',String(active));
-     $('#sound').title=active?'Mute sound':'Turn on sound';sync();
+     $('#sound').title=(active?'Mute sound':'Turn on sound')+' · Hold for mix (B)';sync();
    }catch{$('#sound').title='Audio unavailable'}
- },music:()=>{
+ },music:(fromSlider=false)=>{
    const on=audio.toggleMusic();
    showMusic();
    $('#music').setAttribute('aria-checked',String(on));
-   if(on&&$('#sound').getAttribute('aria-pressed')!=='true')actions.sound();
+   if(!fromSlider&&on&&$('#sound').getAttribute('aria-pressed')!=='true')actions.sound();
    else sync();
  },next:()=>{
    if(outing)return seek(()=>outing.next());
@@ -773,6 +785,7 @@ for(const key of Object.keys(chapters))actions[key]=()=>{
 };
 const controls=vehicleInput(()=>outing,renderer,actions);
 const dash=cockpit(renderer,rig,key=>{
+ if(key.startsWith('level-')){mixPanel.cycle(key.slice(6));sync();return}
  if(key.startsWith('station')&&routePage>=0){
    routePage=Number(key.slice(7));sync();return;
  }
@@ -797,6 +810,7 @@ window.addEventListener('pagehide',()=>window.speechSynthesis?.cancel());
 window.onkeydown=e=>{
  if(e.defaultPrevented||document.querySelector('dialog:modal')||e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='Escape'&&xr()){dash.leave();return}
+ if(e.key.toLowerCase()==='b'&&!xr()&&!e.repeat){mixPanel.show();return}
  if(e.key==='Escape'&&(booking||outing)){if(booking)cancelBooking();else backToRoad();return}
  if(controls.keys(e))return;
  if(outing&&e.code==='Space'&&!e.repeat&&!e.target.closest?.('a,button')){e.preventDefault();hold();return}
@@ -842,6 +856,7 @@ const clearZoom=gestures(canvas,camera,()=>busy||fade||xr(),{
 canvas.onpointerleave=()=>hover=null;
 window.onresize=()=>{if(!xr()){clearZoom();resize()}};resize();
 renderer.xr.addEventListener('sessionstart',()=>{
+ audio.session(renderer.xr.getSession());
  guide.dismiss();follow=false;hover=null;clearZoom();audio.setVisible(true);
  // An installed Quest launch has no initial click to unlock audio.
  if(!soundChosen)actions.sound();
@@ -850,7 +865,10 @@ renderer.xr.addEventListener('sessionstart',()=>{
  if(!busy&&view==='ground')rig.position.y=Math.max(1.1,rig.position.y);
  sync();
 });
-renderer.xr.addEventListener('sessionend',()=>{routePage=-1;exploring=false;sync();audio.setVisible(onscreen)});
+renderer.xr.addEventListener('sessionend',()=>{
+ routePage=-1;exploring=mixing=false;sync();
+ audio.setVisible(onscreen);audio.session(null);
+});
 const launchInstalled=headset(renderer,()=>{resize();if(!busy&&!outing)place(view==='jeep'?'jeep':'side')},()=>slug(i));
 let onscreen=true;
 new IntersectionObserver(([entry])=>{onscreen=entry.isIntersecting;audio.setVisible(onscreen||xr())}).observe(canvas);
@@ -991,9 +1009,9 @@ renderer.setAnimationLoop(()=>{
  }
  const p=dash.tick()??(!xr()&&hover);
  ring.visible=!!p&&!busy&&!fade;if(p)ring.position.copy(p);
- audio.tick(xr()?renderer.xr.getCamera():camera,i,bank,coast?loaded[3].sound:null,i===4?loaded[i]?.cycle:null,busy?null:loaded[i]?.voices,
+ audio.tick(xr()?dash.listener:camera,i,bank,coast?loaded[3].sound:null,i===4?loaded[i]?.cycle:null,busy?null:loaded[i]?.voices,
    trip?4*smooth((t-trip.start)/trip.seconds)*(1-smooth((t-trip.start)/trip.seconds)):
-   view==='trail'?.54*(smooth(t-began,.55,2.4)-smooth(t-began,15.8,trailSeconds)):0);
+   view==='trail'?.54*(smooth(t-began,.55,2.4)-smooth(t-began,15.8,trailSeconds)):0,'',0,null,view);
  if(loaded[18]?.root.visible)loaded[18].reflect(renderer,camera);
  else loaded[i]?.reflect?.(renderer,camera,!busy&&!trip&&view!=='river');
  renderer.render(scene,camera);

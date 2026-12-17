@@ -9,7 +9,7 @@
 <title>Baby Dinosaur Zoo · Jeep safari</title>
 <meta name="description" content="Ride a Jeep through Baby Dinosaur Zoo. Visit 19 prehistoric families from Fern Prairie to Glider Grove and explore the illustrated zoo map.">
 <link rel="preload" href="assets/brand/march.webp" as="image">
-<link rel="stylesheet" href="ride.css?v=range1">
+<link rel="stylesheet" href="ride.css?v=take1">
 <link rel="stylesheet" href="atlas.css?v=calf1">
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
 <canvas id="world" aria-label="Dinosaur safari. Pinch to zoom. Drag to look around, tap the ground to move or use the viewpoint buttons."></canvas>
@@ -18,7 +18,7 @@
  <div class="tools">
   <a href="guide.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Field guide</a>
   <button id="map-tool" aria-haspopup="dialog" aria-controls="stops" aria-label="Zoo map" title="Zoo map (M)" aria-keyshortcuts="m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17"/></svg>Map</button>
-  <button id="sound" aria-label="Sound" title="Sound off" aria-pressed="false">
+  <button id="sound" aria-label="Sound" title="Sound off · Hold for mix (B)" aria-pressed="false">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5Z"/><path class="on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg>
   </button>
   <button id="vr" aria-label="VR setup">VR</button>
@@ -98,6 +98,15 @@ window.zooLoad=(()=>{
  <div class="ground-plan"><canvas width="1152" height="724" aria-hidden="true"></canvas></div>
  <nav><button id="park-map">Zoo map</button><button id="watch">Replay finale</button><button id="return-trip">Drive back</button></nav>
 </dialog>
+<dialog id="mix" aria-labelledby="mix-title">
+ <form method="dialog"><button aria-label="Close sound mix">×</button></form>
+ <h2 id="mix-title">Sound mix</h2>
+ <div class="channels"></div>
+ <div class="listen-actions">
+  <button type="button" class="reset">Reset levels</button>
+  <button type="button" class="done">Done</button>
+ </div>
+</dialog>
 <dialog id="expedition" aria-labelledby="explore-title">
  <form method="dialog"><button aria-label="Close menu">×</button></form>
  <h2 id="explore-title">Explore</h2>
@@ -119,7 +128,7 @@ window.zooLoad=(()=>{
 <p>In Giants’ Meadow, choose Jeep for a loop around the grazing families or Fly for a helicopter tour. Use Routes to pick a dinosaur, replay the finale or drive back through the park. Park takes you back to the stop you left.</p>
 <p>Take over the helicopter anytime. Hold ↑ or ↓ to fly forward or back, ← or → to turn. Press E to climb and Q to descend, or use Page Up and Page Down. W, A, S and D work too. With a mouse or touchscreen, drag the stick and hold the double arrows to change height. In VR, steer with the left stick and change altitude with the right stick.</p>
 <p>Release the controls to hover. Fly across the island or choose Routes for a guided visit. The helicopter climbs over trees and dinosaurs automatically. Choose Tour to rejoin the flight, C to switch cameras, R to look ahead or L to land back at the pad.</p>
-<p>Open Explore or Routes to adjust the music. Turn off Background music to hear the park on its own. The submarine has its own soundtrack. Your song resumes when you surface.</p>
+<p>Tap the speaker to mute or restore all sound. Hold it to adjust the animals, habitat, vehicles and music separately. You can also choose Mix in Explore or Routes, or press B. In VR, choose Mix and tap a channel to change its level. Your park song resumes when you surface from the submarine.</p>
 <p>Tap Chirp to get the family’s attention. Watch for head tilts and turn on sound to hear their replies. Pinch with two fingers to zoom around a detail, or scroll in the full-page tour. Tap the zoom level to reset. Tap Jeep while seated to replay the family’s arrival scene. At T. rex, choose Play for the dragonfly chase, Hatch to see Honey emerge in the forest, or Follow to beach when Amber looks back at you. At Triceratops, tap Baby to replay the nose nuzzle. Drag to look from the Jeep. Tap the ground for a new angle, then drag to orbit the family. Use Jeep to return to your seat. Arrow keys change stops.</p>
 <p>Open Field guide for the animal’s age, diet and fossil clues. Leave it open to see each new family as you travel. Choose River and a youngster will walk over to you. Tap River again to replay the visit. Drag to look along the bank. At Velociraptor, tap Chicks to replay their practice jumps. On the T. rex beach, choose Call, Rest or Swim to replay a moment with Amber. Choose Dad to hear Cobalt roar, then watch him bend down to greet both chicks. Sounds start after your first interaction. Use Sound to mute or restore water, leaves and imagined dinosaur calls. Headphones help you locate each sound.</p>
 <p>In VR, look just below eye level for the dashboard. Aim the dot and pinch or press the trigger. Point at the ground to move to the ring. Squeeze one grip to change views. Choose Explore and Map to see the route. Point to a stop or use the arrows, then select Drive. The pale ring marks your current stop. Stay seated while driving.</p>
@@ -158,5 +167,5 @@ window.zooLoad=(()=>{
 <p><a target="_top">Open this stop directly ↗</a></p>
 <button id="recheck">Check again</button> <button id="copy">Copy link</button>
 </dialog>
-<script type="module" src="ride.js?v=listen1" onerror="zooLoad.error()"></script>
+<script type="module" src="ride.js?v=take1" onerror="zooLoad.error()"></script>
 </html>

@@ -193,7 +193,7 @@ export async function seaFamily(root,load,ocean){
          const a=age-call-(k?.39:1.53);
          const b=(age-(k?2.43:10.34)+28)%28;
          if((a>=0&&a<age-previous||b>=0&&b<age-previous)&&head(k).getWorldPosition(temp).y>.32)
-           voices.push({pitch:k?1.86:.87,pos:temp.clone()});
+           voices.push({pitch:k?1.86:.87,anchor:head(k),pos:temp.clone()});
        }
      }
      previous=age;

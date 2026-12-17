@@ -1,11 +1,12 @@
 // The little research sub. Low propeller harmonics and water past the
 // hull. The soft depth sounder belongs to the vessel, not the animals.
-export function submerged(ctx,master,bed){
+export function submerged(ctx,master,bed,habitat=master){
  const hull=ctx.createGain();
  hull.gain.value=0;hull.connect(master);
+ const sea=ctx.createGain();sea.gain.value=0;sea.connect(habitat);
  const sides=[-1,1].map(dir=>{
    const p=ctx.createStereoPanner();
-   p.pan.value=dir*.66;p.connect(hull);
+   p.pan.value=dir*.66;p.connect(sea);
    bed(p,121+26*dir,.79,.34,.094+.023*dir);
    bed(p,552+59*dir,2.6,.095,.26+.06*dir);
    return p;
@@ -30,12 +31,13 @@ export function submerged(ctx,master,bed){
    if(active!==aboard){
      aboard=active;deep=false;next=t+.33;
      hull.gain.setTargetAtTime(active?1:0,t,.18);
+     sea.gain.setTargetAtTime(active?1:0,t,.18);
    }
    if(!active)return;
    if(y>-8)deep=false;
    if(!deep&&y<-11){
      deep=true;
-     for(let i=0;i<4;i++)bead(i?sides[i%2]:hull,t+i*.29,778,1.6,.061/(1+i*i),.994);
+     for(let i=0;i<4;i++)bead(hull,t+i*.29,778,1.6,.061/(1+i*i),.994);
    }
    if(t<next)return;
    const side=sides[Math.random()<.5?0:1];

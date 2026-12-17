@@ -1,10 +1,11 @@
-import {duration,familyDuration} from './chorus.js?v=herd1';
+import {duration,familyDuration} from './chorus.js?v=take1';
+import {voiceRole} from './safari-cues.js?v=take1';
 
 const casts={rex:Object.keys(familyDuration),triceratops:['frill','coo'],finale:Object.keys(duration)};
 
 // One spatial source per speaking head. A shared buffer cache serves the
 // forest, beach and final drive. Seek on a jump, fade on a cut or pause.
-export function animalAudio(ctx,master){
+export function animalAudio(ctx,master,stage){
  const sounds=new Map(),playing=new Map(),fallbacks=new Map();
  let serial=0;
  function warm(key){
@@ -35,47 +36,68 @@ export function animalAudio(ctx,master){
    fallbacks.set(key,buffer);return buffer;
  }
  function off(s){
+   if(s.ended){playing.delete(s.key);return}
    s.amp.gain.setTargetAtTime(0,ctx.currentTime,.014);
    s.src.stop(ctx.currentTime+.08);
    playing.delete(s.key);
  }
- function start(v){
+ function start(v,reuse){
    const {clip,age,key,rate,gain}=v;
-   warm(clip);
-   const buffer=sounds.get(clip)??backup(clip);
-   if(age>=buffer.duration-.01)return;
+   const role=voiceRole(v),dry=reuse?.dry??stage.bank.available(role);
+   let buffer=reuse?.src.buffer;
+   if(!buffer&&dry){
+     buffer=stage.bank.take(role);
+     if(!buffer)return;
+   }else if(!buffer){
+     if(v.dryOnly)return;
+     warm(clip);
+     buffer=sounds.get(clip)??backup(clip);
+   }
+   const offset=age;
+   if(offset>=buffer.duration-.005)return;
    const now=ctx.currentTime,src=ctx.createBufferSource(),amp=ctx.createGain();
-   const out=ctx.createPanner(),young=duration[clip]<1;
-   out.panningModel='equalpower';
+   const out=ctx.createPanner(),young=duration[clip]<1||clip==='giantCalf'||clip==='crestCalf';
+   out.panningModel=dry&&playing.size<5?'HRTF':'equalpower';
    out.distanceModel='inverse';out.rolloffFactor=.74;
-   out.refDistance=young?10:19;
+   out.refDistance=young?10:role?.startsWith('Giant-')?28:19;
    out.setPosition(v.pos.x,v.pos.y,v.pos.z);
    src.buffer=buffer;src.playbackRate.value=rate;
    amp.gain.value=0;
-   amp.gain.setTargetAtTime(gain*(young?.24:clip==='cobalt'?.82:.78),now,.006);
+   const level=dry?(young?.45:clip==='cobalt'?.89:.75):(young?.24:clip==='cobalt'?.82:.78);
+   amp.gain.setTargetAtTime(gain*level,now,.006);
    src.connect(amp).connect(out).connect(master);
-   const s={src,amp,out,key,clip,rate,origin:now-age/rate,serial};
+   const s={src,amp,out,key,clip,rate,age,dry,origin:now-age/rate,serial};
    playing.set(key,s);
    src.onended=()=>{
-     if(playing.get(key)===s)playing.delete(key);
+     // Keep the gesture marked until it ends. A short take must never
+     // start again just because the head remains raised a little longer.
+     s.ended=true;
      src.disconnect();amp.disconnect();out.disconnect();
    };
-   src.start(now,age);
+   src.start(now,offset);
    return s;
  }
- return (family,voices)=>{
-   if(family)for(const key of casts[family])warm(key);
+ return (family,voices,ear)=>{
+   if(family)for(const key of casts[family]){
+     if(!voiceRole({clip:key}))warm(key);
+   }
    ++serial;
    if(voices)for(const v of voices){
      if(!v.clip)continue;
      let s=playing.get(v.key);
+     // A flight may include several herds hundreds of metres apart.
+     // Reserve the HRTF voices for nearby heads. Let a live call finish.
+     if(!s&&family==='finale'&&ear&&v.pos.distanceToSquared(ear)>
+       (voiceRole(v)?.startsWith('Giant-')?235:140)**2)continue;
      if(s&&(s.clip!==v.clip||s.rate!==v.rate||Math.abs((ctx.currentTime-s.origin)*s.rate-v.age)>.24)){
-       off(s);s=null;
-     }
-     if(!s)s=start(v);
+       // A long frame can put the pose behind the audio clock. Seeking
+       // within the same call must keep the same take and timbre.
+       const same=s.clip===v.clip&&v.age>=s.age;
+       off(s);s=start(v,same?s:null);
+     }else if(!s)s=start(v);
      if(!s)continue;
-     s.serial=serial;
-     s.out.setPosition(v.pos.x,v.pos.y,v.pos.z);
+     s.serial=serial;s.age=v.age;
+     if(!s.ended)s.out.setPosition(v.pos.x,v.pos.y,v.pos.z);
    }
    for(const s of playing.values())if(s.serial!==serial)off(s);
  };
