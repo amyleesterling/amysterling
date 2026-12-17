@@ -2,7 +2,7 @@
 // realm, no music from the journey (or any other realm) is downloaded.
 import {scorePlayer} from '../score-player.js?v=music1';
 
-const piece=(name,gain=.61,fadeIn=.64)=>({url:'assets/music/'+name+'.mp3',gain,fadeIn});
+const piece=(name,gain=.61,fadeIn=.64)=>({name,url:'assets/music/'+name+'.mp3',gain,fadeIn});
 const wonder=piece('rainbow-wonder',1.054,.104);
 const garden=[piece('unicorn-meadow'),piece('gentle-uplift',.58),piece('welcome-to-the-realm',.596)];
 const fjord=[piece('glassy-haze',.56),piece('aurora-over-winter',.57)];
@@ -16,12 +16,37 @@ export function kingdomMusic(ctx,out){
   const stream=scorePlayer(ctx,out,garden,{gap:4.36});
   let phase,launched=false,allowed=true,live=false,featured=false,hush=0;
   function audible(){stream.allow(allowed&&live&&!featured)}
-  function enter(list){
+  let session,first;
+  // An optional soundcheck can audition WAVs in just this tab. Use fresh
+  // song objects and leave the public rotation and flight cue untouched.
+  function listenLocal(urls,name){
+    session=null;first=name;
+    if(urls?.size){
+      session=new Map();
+      const copies=new Map();
+      for(const list of [garden,fjord,stars,isles,lagoon]){
+        session.set(list,list.map(song=>{
+          const url=urls.get(song.name);
+          if(!url)return song;
+          if(!copies.has(song))copies.set(song,{...song,url});
+          return copies.get(song);
+        }));
+      }
+    }
+    if(stream.track!==wonder)stream.stop();
+  }
+  function enter(publicList){
     if(!allowed||!live||featured)return;
+    const list=session?.get(publicList)||publicList;
+    if(first){
+      const index=list.findIndex(song=>song.name===first);
+      if(index>=0){first=null;stream.tune(list,{index});return}
+    }
     stream.rotation(list);
     if(!stream.track)stream.play();
   }
   return {
+    listenLocal,
     get active(){return stream.playing},
     get track(){return stream.track},
     get onFlight(){return launched&&stream.track===wonder},
@@ -43,7 +68,7 @@ export function kingdomMusic(ctx,out){
       if(!key){live=false;audible();return}
       if(phase!==key&&departure.includes(key)){
         launched=false;
-        stream.stop();stream.rotation(garden);
+        stream.stop();stream.rotation(session?.get(garden)||garden);
       }
       phase=key;audible();
       if(!live||!allowed||departure.includes(key))return;

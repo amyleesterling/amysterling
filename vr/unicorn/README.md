@@ -20,6 +20,10 @@ When the team leaves the ground, *Rainbow Wonder* plays once. The nine soundtrac
 
 To listen to the birds and waterfalls on their own, tap the pink **Music on** button in **Explore**. In VR choose **Explore → Guides → Music off**. The game remembers this setting. The sound button controls all audio, including narration.
 
+The [Music room](https://amysterling.org/vr/unicorn/?place=lagoon&soundcheck=1) lets you try the original WAVs in their worlds. Select **Choose folder** or **Pick WAVs**. Choose a realm beside a song to start there. The other selected recordings join their usual rotations. The carriage keeps its own takeoff cue.
+
+The browser compares audio samples with the originals, so a renamed WAV can still match. Pick a take if there are two copies. **Review matches** shows the titles and durations. **Copy matches** copies that list. The files stay on the device and are cleared by **Use game music** or a reload. The regular game loads without the file picker.
+
 The carriage has [a pearl shell](opal-coach.js), crystal lanterns, a hinged door and retracting stairs. The carved seal on the door is [Lark](tools/herald.mjs) in mid-leap. The two Pegasi have their own [flight rigs](rig/pegasus-flight.js). Their feathers start to unfold as their hooves push off. The harness rings rise with their shoulders. Each strap curves around its horse as the pair spread out, and the bows follow their tails. Lark is a wingless unicorn on [Ribbon Isles](https://amysterling.org/vr/unicorn/?friend=lark).
 
 | The royal carriage | Over the lake | Landing at the castle |

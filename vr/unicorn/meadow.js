@@ -25,7 +25,7 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=orbit53";
+import {chimes} from "./chimes.js?v=listen54";
 import {dressBows} from './lagoon-gift.js?v=nacre42';
 import {sign,loadCharms} from './sign.js?v=nacre42';
 import {playDates} from './play-dates.js?v=orbit53';
@@ -57,8 +57,10 @@ let framedSite=null;
 function siteLens(site){
  return eye.aspect<.68&&site.portraitLens?site.portraitLens:site.lens??(eye.aspect<.82?.77:.79);
 }
+let roomDrawn=false;
 function resize(){
  if(r.xr.isPresenting)return;
+ roomDrawn=false;
  // Retain the detail in eyes, blossoms and narrow carriage trim on HiDPI
  // screens. Keep a ceiling on drawing-buffer memory for large displays.
  const budget=low?3_500_000:9_000_000;
@@ -292,10 +294,10 @@ function dispose(group){
 }
 // Retain the last successful world and its controls until all required
 // assets arrive. A failed request can be retried from the sign or the page.
-let travelText='',retryTravel=null;
+let travelText='',retryTravel=null,musicCheck;
 function syncSound(){
  recital?.resync();
- sound.quiet(restoring||(!visible&&!xr())||document.hidden||busy||atlas.open||photos.active||bookPage||!!travelText);
+ sound.quiet(restoring||(!visible&&!xr())||document.hidden||busy||atlas.open||musicCheck?.open||photos.active||bookPage||!!travelText);
 }
 function travelNotice(text='',retry=null){
  travelText=text;retryTravel=retry;
@@ -475,7 +477,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=orbit53');
+   const {journey}=await import('./journey.js?v=listen54');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,onToy:gardenAction,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -1352,6 +1354,12 @@ r.setAnimationLoop(()=>{
  if(restoring||!visible&&!xr())return;
  if(photos.active){photos.draw();return}
  if(!pair&&!story){if(xr())r.render(scene,eye);return}
+ // Hold on a single rendered frame during a file scan. Draw again when
+ // the window changes shape or the room closes.
+ if(musicCheck?.open&&!busy&&!xr()){
+   if(roomDrawn)return;
+   roomDrawn=true;
+ }else roomDrawn=false;
  concert.tick(atlas.open||bookPage?0:dt,musicSpot());
  prism.tick(storyPanel?.paused||atlas.open||bookPage?0:dt,rainbowSpot());
  if(story){
@@ -1400,4 +1408,26 @@ else{
  visitStory(journeyStart(start)?start:'welcome',above?0:stop).then(()=>{
    if(above&&story?.phase==='garden')photos.open(true);
  });
+}
+// Keep the optional WAV picker off the ordinary route, including in the
+// packed build. No file is opened without a selection in the Music room.
+if(params.get('soundcheck')==='1'){
+ const module='./music-check.js?v=listen54';
+ import(module).then(({musicCheckPanel})=>{
+   musicCheck=musicCheckPanel({
+     sync:syncSound,
+     current:()=>sound.playingLocal,
+     ready:()=>!busy&&!xr()&&!photos.active&&!studio().active&&!recital&&!travelText,
+     play(urls,slot,realm){
+       if(urls?.size){
+         if(!sound.musicOn)toggleScore();
+         if(!sound.enabled)$('#audio').click();
+         sound.unlock();
+       }
+       if(realm&&(story||place!==realm||region?.castle))visit(realm);
+       sound.listenLocal(urls,slot);syncSound();
+     }
+   });
+   syncSound();
+ }).catch(e=>{console.error(e);message('The music picker could not load. Please refresh the page.')});
 }

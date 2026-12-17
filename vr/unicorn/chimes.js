@@ -1,6 +1,6 @@
 import {cradleSong} from './cradle-song.js?v=orbit53';
 import {postSounds} from './post-sounds.js?v=post51';
-import {kingdomMusic} from './kingdom-music.js?v=music47';
+import {kingdomMusic} from './kingdom-music.js?v=listen54';
 import {footsteps,musicBox} from './garden-sound.js?v=music47';
 import {narrator} from './narrator.js?v=orbit53';
 import {orchestra} from './tiny-orchestra.js?v=honey43';
@@ -222,6 +222,8 @@ export function chimes() {
  }
  return {unlock,toggleMusic,get musicOn(){return background},sing,chirp,bubbles,quack,listen,toggle,journey,hoof,bell,page,lullaby,rainbow,ballet,instrument,pico,cradle,
    get enabled(){return enabled},get reading(){return aloud},
+   listenLocal(urls,first){concert?.listenLocal(urls,first)},
+   get playingLocal(){return concert?.track?.url?.startsWith('blob:')&&concert.track.name},
    read(){aloud=!aloud;if(aloud&&!enabled)toggle();else unlock();speak();return aloud},
    caption(text){caption=text;speak()},
    readingLine(text){return text===caption&&voice?.busy},
