@@ -48,7 +48,9 @@ function fixture(overrides={}) {
     }
     return {location:response.headers.get('location'),status:response.status,html:await response.text()};
   }
+  const verify = () => deliver(undefined,{id:'cs_live_validationcharge',payment_intent:'pi_merchantcheck'});
   async function start(to='/vr/trex/?view=visit') {
+    await verify();
     await visit(to);
     const result = await visit(checkout,{adult:'yes',to,amount:1,mode:'subscription'});
     assert.equal(result.status,303);
@@ -57,7 +59,7 @@ function fixture(overrides={}) {
     assert.match(session.client_reference_id,/^dino_[0-9a-f]{64}$/);
     assert.ok(!result.location.includes(cookies.get('__Host-checkout').split('.')[0]));
   }
-  return {visit,deliver,start,cookies,records,data,session};
+  return {visit,deliver,start,cookies,records,data,session,verify};
 }
 
 test('purchase disabled until every launch setting is present',async()=>{
@@ -68,6 +70,29 @@ test('purchase disabled until every launch setting is present',async()=>{
     assert.doesNotMatch(html,/id="world"|action="\/pass\/checkout"/);
     assert.equal((await visit(checkout,{adult:'yes'})).status,503);
   }
+});
+
+test('the sales setting alone cannot expose checkout before a signed paid delivery or during an outage',async()=>{
+  const {visit,verify,deliver,records} = fixture();
+  const ready = async()=>JSON.parse((await visit('/pass/status')).html).checkout;
+  assert.equal(await ready(),false);
+  await deliver(undefined,{payment_link:'plink_another'});
+  await deliver(undefined,{payment_status:'unpaid'});
+  await deliver(undefined,{amount_subtotal:599,amount_total:599});
+  assert.equal(await ready(),false);
+  assert.equal((await visit(checkout,{adult:'yes'})).status,503);
+  await verify();
+  assert.equal(await ready(),true);
+  await visit('/pass');
+  const other = fixture({records,link:'plink_different'});
+  assert.equal(JSON.parse((await other.visit('/pass/status')).html).checkout,false);
+  const rotated = fixture({records,secret:'whsec_'+randomBytes(18).toString('hex')});
+  assert.equal(JSON.parse((await rotated.visit('/pass/status')).html).checkout,false);
+  records.read=async()=>{throw Error('storage unavailable')};
+  assert.equal(await ready(),false);
+  const stopped=await visit(checkout,{adult:'yes'});
+  assert.equal(stopped.status,503);
+  assert.equal(stopped.location,null);
 });
 
 test('direct entries, gallery, headset hint and fabricated returns are all gated',async()=>{
@@ -85,7 +110,8 @@ test('direct entries, gallery, headset hint and fabricated returns are all gated
 });
 
 test('requires an adult, cookies and a same-origin form. Returns to the same view after cancellation',async()=>{
-  const {visit,start} = fixture();
+  const {visit,start,verify} = fixture();
+  await verify();
   assert.equal((await visit(checkout,{adult:'yes'},'https://other.example')).status,403);
   assert.equal((await visit(checkout,{adult:'yes'})).status,400);
   assert.equal((await visit(checkout,{amount:4})).status,400);
@@ -99,10 +125,11 @@ test('requires an adult, cookies and a same-origin form. Returns to the same vie
 test('one paid event opens both complete players. A private code restores after forgetting',async()=>{
   const {visit,cookies,start,deliver,data} = fixture();
   await start('/vr/nursery/?stop=triceratops&view=jeep&preview=1');
+  const before = data.size;
   assert.match((await visit('/pass/complete')).html,/waiting for payment/);
   assert.equal(await deliver(),200);
   assert.equal(await deliver(),200);
-  assert.equal(data.size,2);
+  assert.equal(data.size,before+2);
   const success = await visit('/pass/complete');
   assert.equal(success.status,303);
   assert.ok(!success.location.includes(id));
@@ -111,7 +138,7 @@ test('one paid event opens both complete players. A private code restores after 
   assert.match(pass.html,/href="\/vr\/nursery\/\?view=jeep&amp;stop=triceratops"/);
   const code = pass.html.match(/<code>([^<]+)<\/code>/)[1];
   assert.equal(readCode(code).length,30);
-  for (const value of [readCode(code),id,pi]) assert.ok(!JSON.stringify([...data]).includes(value));
+  for (const value of [readCode(code),id,pi,secret]) assert.ok(!JSON.stringify([...data]).includes(value));
   for(const player of ['trex','nursery']) {
     const result=await visit('/vr/'+player+'/');
     assert.match(result.html,/id="world"/);
@@ -164,6 +191,7 @@ test('refunds, disputes and delayed failures block both players, even with out-o
 test('reject forged or stale signatures and ignore unrelated, unpaid, test or incorrect purchases',async()=>{
   const {start,deliver,data}=fixture();
   await start();
+  const before = [...data];
   assert.equal(await deliver(undefined,{},{},{secret:'different'}),400);
   assert.equal(await deliver(undefined,{},{},{timestamp:Math.floor(Date.now()/1000)-901}),400);
   for(const change of [{payment_status:'unpaid'},{payment_link:'plink_other'},{amount_total:99},
@@ -174,7 +202,7 @@ test('reject forged or stale signatures and ignore unrelated, unpaid, test or in
   await deliver(undefined,{},{livemode:false});
   await deliver(undefined,{},{account:'acct_other'});
   await deliver('other.event');
-  assert.equal(data.size,0);
+  assert.deepEqual([...data],before);
 });
 
 test('storage errors request Stripe retry without erasing a valid pass or prompting another charge',async()=>{
@@ -216,7 +244,7 @@ test('cutover leaves both public players alone while checkout is off, then prepa
       await assert.rejects(access(join(root,'vr',name,file)),{code:'ENOENT'});
       await access(join(root,'_dino-pass','players',name,file));
       const html=await readFile(join(root,'vr',name,'index.html'),'utf8');
-      assert.ok(html.includes('soph-coco-dino-safari.vercel.app/vr/'+name+'/'));
+      assert.ok(html.includes((process.env.PASS_ORIGIN || 'https://soph-coco-dino-safari.vercel.app')+'/vr/'+name+'/'));
       assert.doesNotMatch(html,/id="world"|source=quest|localStorage/);
     }
   } finally {

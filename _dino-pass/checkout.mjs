@@ -1,4 +1,4 @@
-import {createHash, randomBytes} from 'node:crypto';
+import {createHash, createHmac, randomBytes} from 'node:crypto';
 import Stripe from 'stripe';
 
 export const paymentLink = 'https://buy.stripe.com/3cIdR80IJ8vDgtMfqg3Ru02';
@@ -11,7 +11,7 @@ export const readCode = value => {
 };
 export const formatCode = code => code.match(/.{5}/g).join('-').toUpperCase();
 const digest = text => createHash('sha256').update(text).digest('hex');
-const proof = code => digest('dino-safari-v1/' + code);
+export const proof = code => digest('dino-safari-v1/' + code);
 const validSession = /^cs_live_[A-Za-z0-9]{12,128}$/;
 export const returnCode = id => validSession.test(id || '') ? digest('return/' + id).slice(0,30) : '';
 export const paymentURL = code => paymentLink + '?client_reference_id=dino_' + proof(code);
@@ -37,10 +37,27 @@ function eligible(session, link) {
 export function passes({link, secret, records}) {
   if (!records || !/^plink_[a-zA-Z0-9]+$/.test(link || '') || !secret?.startsWith('whsec_')) return null;
 
-  async function active(code) {
-    if (!readCode(code)) return false;
+  // An environment flag alone cannot open the sale. The endpoint must have
+  // handled a valid live payment with this configuration and private store.
+  const verification = 'verified/' + createHmac('sha256',secret)
+    .update(JSON.stringify([link,paymentLink,'usd',amount])).digest('hex');
+  const verified = async () => (await records.read(verification)) === '1';
+
+  async function activePayment(code) {
+    if (!readCode(code)) return null;
     const payment = await records.read('pass/' + proof(code));
-    return !!payment && !(await records.read('revoked/' + payment));
+    return payment && !(await records.read('revoked/' + payment)) ? payment : null;
+  }
+  const active = async code => !!(await activePayment(code));
+
+  // Only a browser already holding a paid pass may approve a device.
+  // Both codes refer to the same payment, including any future reversal.
+  async function approveDevice(code, deviceHash) {
+    if (!/^[0-9a-f]{64}$/.test(deviceHash || '')) return false;
+    const payment = await activePayment(code);
+    if (!payment) return false;
+    await records.write('pass/' + deviceHash,payment);
+    return true;
   }
 
   async function webhook(request) {
@@ -72,6 +89,7 @@ export function passes({link, secret, records}) {
         await records.write('pass/' + proof(returnCode(data.id)),payment);
         const ref = /^dino_([a-f0-9]{64})$/.exec(data.client_reference_id || '');
         if (ref) await records.write('pass/' + ref[1],payment);
+        if (!await verified()) await records.write(verification,'1');
       }
       return accepted;
     } catch {
@@ -79,5 +97,5 @@ export function passes({link, secret, records}) {
       return new Response(null,{status:503});
     }
   }
-  return {active,webhook};
+  return {active,webhook,approveDevice,verified};
 }

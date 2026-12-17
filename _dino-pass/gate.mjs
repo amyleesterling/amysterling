@@ -4,19 +4,22 @@ import {page, destination} from './pages.mjs';
 const session = '__Host-safari';
 const pending = '__Host-checkout';
 const seed = '__Host-visit';
+const device = '__Host-safari-device';
 const month = 30 * 86400;
 const player = /^\/vr\/(trex|nursery)\/(?:index\.html)?$/;
 const readCookies = request => Object.fromEntries((request.headers.get('Cookie') || '')
   .split(';').map(pair => pair.trim().split('=')));
+export const savedCode = req => readCode(readCookies(req)[session]);
 const cookie = (name, value, age) =>
   name + '=' + value + '; Secure; HttpOnly; Path=/; SameSite=Lax; Max-Age=' + age;
 
-export function gate({origin, players, sales=false, ...config}) {
+export function gate({origin, players, sales=false, localArt=false, devices, ...config}) {
   const store = passes(config);
-  const ready = !!store && sales;
   return async function serve(req) {
     const url = new URL(req.url);
     const path = url.pathname;
+    const pairing = devices && path === '/pass/device';
+    const approving = devices && path === '/pass/approve';
     if (path === '/pass/stripe') return store ? store.webhook(req) : new Response(null,{status:503});
     const get = req.method === 'GET' || req.method === 'HEAD';
     const match = player.exec(path);
@@ -36,12 +39,15 @@ export function gate({origin, players, sales=false, ...config}) {
     };
     const set = (name,value='',age=0) => headers.append('Set-Cookie',cookie(name,value,age));
     if (!get && req.method !== 'POST') return respond('Method not allowed',405);
+    // Check again on form submission, even if the customer had an open
+    // checkout page when the store or Stripe settings changed.
+    const ready = !!store && sales && await store.verified().catch(()=>false);
     if (path === '/pass/status' && get) {
       headers.set('Content-Type','application/json');
       return respond(JSON.stringify({checkout:ready}));
     }
     if (get && /^\/vr\/(trex|nursery)$/.test(path)) return redirect(path + '/' + url.search);
-    if (get && !match && !['/','/pass','/pass/','/pass/complete'].includes(path)) return respond('Not found',404);
+    if (get && !match && !pairing && !['/','/pass','/pass/','/pass/complete'].includes(path)) return respond('Not found',404);
     let form;
     if (!get) {
       if (req.headers.get('Origin') !== origin) return respond('Wrong origin',403);
@@ -54,25 +60,31 @@ export function gate({origin, players, sales=false, ...config}) {
       form = new URLSearchParams(body);
       if (path === '/pass/forget') {
         set(session); set(pending); set(seed);
+        if (devices) {
+          devices.cancel(readCode(readCookies(req)[device]));
+          set(device);
+        }
         return redirect('/pass');
       }
-      if (!['/pass/restore','/pass/checkout','/pass/cancel'].includes(path)) return respond('Not found',404);
+      if (!pairing && !approving && !['/pass/restore','/pass/checkout','/pass/cancel'].includes(path)) return respond('Not found',404);
     }
 
     const jar = readCookies(req);
-    const token = readCode(jar[session]);
+    const token = savedCode(req);
+    const receiver = devices && readCode(jar[device]);
     const [waiting, encoded] = (jar[pending] || '').split('.');
     const secret = readCode(waiting);
     let next = destination(match ? path + url.search : form?.get('to') || url.searchParams.get('to') || '');
     if (secret && !form && !match && encoded) next = destination(Buffer.from(encoded,'base64url').toString());
     const remember = code => set(pending, code + '.' + Buffer.from(next).toString('base64url'),month);
     const show = (options={}, status) => {
-      headers.set('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src https://amysterling.org; font-src https://amysterling.org; form-action 'self' https://buy.stripe.com https://checkout.stripe.com; base-uri 'none'; frame-ancestors 'none'");
-      return respond(page({next,ready,returning:!!store, ...options}),status);
+      headers.set('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self' https://amysterling.org; font-src 'self' https://amysterling.org; form-action 'self' https://buy.stripe.com https://checkout.stripe.com; base-uri 'none'; frame-ancestors 'none'");
+      return respond(page({next,ready,localArt,returning:!!store,pairOrigin:devices && store && origin, ...options}),status);
     };
     const admit = code => {
       set(session, code, 12 * month);
       set(pending); set(seed);
+      if (receiver) { devices.cancel(receiver); set(device); }
       return redirect('/pass?to=' + encodeURIComponent(next));
     };
     const recover = () => show({notice:'We couldn’t confirm your pass yet.',retry:next},503);
@@ -88,10 +100,19 @@ export function gate({origin, players, sales=false, ...config}) {
     try {
       if (token && await store.active(token)) {
         if (match && get) return respond(players[match[1]]);
+        if (approving) {
+          const hash = devices.claim(form.get('number'));
+          if (!hash || !(await store.approveDevice(token,hash))) {
+            return show({code:token,approve:true,notice:'Check the number on your other screen. It may have expired.'},422);
+          }
+          return show({code:token,notice:'Device connected. Both adventures will open on your other screen.'});
+        }
         return show({code:token});
       }
       if (jar[session]) set(session);
+      if (approving) return show({restore:true,notice:'Restore your own pass before connecting a device.'},403);
       if (secret && await store.active(secret)) return admit(secret);
+      if (receiver && await store.active(receiver)) return admit(receiver);
       if (path === '/pass/restore') {
         const code = readCode(form.get('code'));
         if (code && await store.active(code)) return admit(code);
@@ -104,6 +125,24 @@ export function gate({origin, players, sales=false, ...config}) {
       if (secret) {
         const checks = Number(url.searchParams.get('check')) || 0;
         return show({retry:'/pass/complete',waiting:true,checks:Math.max(0,Math.floor(checks))});
+      }
+      if (pairing) {
+        const number = devices.number(receiver);
+        if (get) {
+          if (number) return show({number});
+          return show({restore:true,notice:'This number expired. Request a new one on this device.'});
+        }
+        if (form.get('cancel')) {
+          devices.cancel(receiver);
+          set(device);
+          return redirect(next);
+        }
+        if (!number) {
+          const code = newCode();
+          if (!devices.begin(code)) return show({restore:true,notice:'Please try again in a few minutes or use your pass code.'},503);
+          set(device,code,360);
+        }
+        return redirect('/pass/device?to=' + encodeURIComponent(next));
       }
       if (path === '/pass/checkout') {
         if (!ready) return show({},503);
