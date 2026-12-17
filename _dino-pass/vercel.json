@@ -1,0 +1,57 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "redirects": [
+    {
+      "source": "/vr/:area(nursery|cretaceous)/assets/:file(.+\\.(?:glb|wav))",
+      "destination": "https://amysterling.org/vr/:area/assets/:file",
+      "permanent": false
+    },
+    {
+      "source": "/vr/nursery/:doc(guide|map).html",
+      "destination": "https://amysterling.org/vr/nursery/:doc.html",
+      "permanent": false
+    },
+    {
+      "source": "/vr/zoo/:path*",
+      "destination": "https://amysterling.org/vr/zoo/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/vr/cretaceous/",
+      "destination": "https://amysterling.org/vr/cretaceous/",
+      "permanent": false
+    },
+    {
+      "source": "/vr/",
+      "destination": "https://amysterling.org/vr/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/vr/:area(trex|nursery)/:file(main\\.js|ride\\.js|index\\.html)",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/vr/:area(trex|nursery)/",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/vr/:area(trex|nursery)",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/vr/:file(.+\\.(?:js|svg|png|jpg|webp|css|mp3|ogg|mp4|wav|woff2|webmanifest|json|glb|bin|avif|ktx2))",
+      "destination": "https://amysterling.org/vr/:file"
+    },
+    {
+      "source": "/pass/:path*",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/",
+      "destination": "/api/index"
+    }
+  ]
+}

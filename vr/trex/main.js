@@ -1,20 +1,63 @@
 import * as T from 'three';
-import {cockpit} from '../nursery/cockpit.js?v=herb1';
-import {headset} from '../nursery/headset.js?v=family1';
+import {cockpit} from '../nursery/cockpit.js?v=glass1';
+import {headset} from '../nursery/headset.js?v=gate1';
 import {standalone} from '../nursery/quality.js?v=zoo1';
-import {fieldGuide} from '../nursery/fieldguide.js?v=crest1';
+import {fieldGuide} from '../nursery/fieldguide.js?v=glass1';
 import {record} from '../nursery/records.js?v=crest1';
 import {gestures} from '../nursery/zoom.js';
-import {soundscape} from '../nursery/sound.js?v=crest1';
-import {encounter,rex,spec} from './encounter.js?v=crest1';
-import {moments,places,shortcuts,requested,bookmark} from './moments.js?v=1';
+import {soundscape} from '../nursery/sound.js?v=coast5';
+import {mixer} from '../nursery/safari-mixer.js?v=coast5';
+import {encounter,rex,spec} from './encounter.js?v=coast5';
+import {moments,places,shortcuts,requested,bookmark} from './moments.js?v=coast5';
 
 const $=selector=>document.querySelector(selector);
 const canvas=$('#world'),menu=$('#family-menu'),sound=$('#sound'),pause=$('#pause');
 const status=$('aside'),params=new URLSearchParams(location.search);
 const camera=new T.PerspectiveCamera(52,1,.035,350),rig=new T.Group();
 rig.add(camera);
-const audio=soundscape({familyOnly:true});
+// Match the safari's short blackout across a headset teleport. Keep the
+// horizon steady, including when a visitor moves while the story is paused.
+const veil=new T.Mesh(new T.SphereGeometry(.23,16,10),new T.MeshBasicMaterial({
+ color:0x071914,side:T.BackSide,transparent:true,depthTest:false,fog:false
+}));
+veil.renderOrder=1000;veil.visible=false;rig.add(veil);
+let jump;
+function teleport(move){
+ if(busy||jump)return;
+ if(!xr())return move();
+ jump={move,elapsed:0};
+}
+function transition(dt){
+ if(!jump)return;
+ const progress=(jump.elapsed+=dt)/.36;
+ if(progress>=.5&&jump.move){jump.move();jump.move=null}
+ veil.position.copy(camera.position);
+ veil.material.opacity=Math.max(0,1-Math.abs(2*progress-1));
+ veil.visible=progress<1;
+ if(!veil.visible)jump=null;
+}
+let musicVolume=64,mixing=false;
+try{
+ const saved=Number(localStorage.getItem('zoo.musicLevel'));
+ if(saved>0&&saved<=100)musicVolume=saved;
+}catch{}
+const audio=soundscape({familyOnly:true,onTrack:updateMix});
+audio.setMusic(musicVolume/100);
+const mixPanel=mixer(audio,{
+ vehicles:false,music:()=>audio.musicEnabled?musicVolume:0,
+ setMusic(level){
+   if(level){
+     musicVolume=level;audio.setMusic(level/100);
+     try{localStorage.setItem('zoo.musicLevel',String(level))}catch{}
+   }
+   if(!!level!==audio.musicEnabled)audio.toggleMusic();
+ },onChange:()=>draw()
+});
+function updateMix(){
+ const note=muted?'Sound is muted. Tap the speaker to listen.':paused?'Resume to hear the mix.':
+   audio.musicEnabled?(audio.recording?.title||'Music on'):'Turn up Music to hear the score.';
+ $('#mix-note').textContent=note;
+}
 const keys=new Set(),ray=new T.Raycaster();
 let renderer,world,dash,paused=false,muted=true,chosen=false,exploring=false;
 let key=requested(params),caption=key,busy=true,hidden=false,resetClock=true;
@@ -22,32 +65,37 @@ const xr=()=>renderer?.xr.isPresenting;
 const card=record(rex,spec);
 const guide=fieldGuide($('#guide'),()=>({id:rex,spec,section:'Field notes'}));
 const areas={forest:'Forest',beach:'Beach',meadow:'Meadow'};
-const names={...areas,jeep:'Jeep',side:'Side',hatch:'Hatch',play:'Play',follow:'Follow',walk:'Walk',pups:'Young',
+const names={...areas,jeep:'Jeep',side:'Scent',hatch:'Hatch',play:'Play',follow:'Follow',walk:'Walk',pups:'Young',
+ rocks:'Rocks',previousStone:'Back',nextStone:'Hop',
  shore:'Side',call:'Call',rest:'Rest',swim:'Swim',visit:'Dad',chicks:'Little ones',chirp:'Chirp'};
 function draw(){
  const [place,title,hint]=moments[caption];
- const choices=shortcuts[key==='follow'?'follow':place];
+ const choices=shortcuts[key]??shortcuts[place];
+ const end=world&&key==='rocks'&&world.stone===world.lastStone;
+ updateMix();
  $('#caption h2').textContent=title;
- $('#caption p').textContent=hint;
+ $('#caption p').textContent=end?'You made it to the point. Watch for the little ones.':hint;
+ $('.actions [data-go=beach]').textContent=key==='rocks'?'Beach':'Skip ride';
  for(const button of document.querySelectorAll('[data-go]')){
    const id=button.dataset.go;
    if(button.closest('.actions'))button.hidden=!choices.includes(id);
-   if(id!=='chirp')button.setAttribute('aria-pressed',String(button.closest('#places')?id===place:id===caption));
-   button.disabled=busy;
+   if(Object.hasOwn(moments,id))button.setAttribute('aria-pressed',String(button.closest('#places')?id===place:id===caption));
+   button.disabled=busy||(id==='previousStone'&&!world?.stone)||(id==='nextStone'&&!!end);
  }
  $('#more').disabled=busy;
  document.body.classList.toggle('paused',paused);
  pause.title=paused?'Resume':'Pause';
  pause.setAttribute('aria-label',pause.title);
  sound.setAttribute('aria-pressed',String(!muted));
- sound.title=muted?'Turn on sound':'Mute sound';
+ sound.title=(muted?'Turn on sound':'Mute sound')+' · Hold for mix (B)';
  sound.querySelector('span').textContent=muted?'Sound off':'Sound on';
  if(!dash)return;
+ if(mixing){dash.set('Sound mix',mixPanel.buttons());return}
  const items=exploring?
-   [...places,...(place==='forest'?['jeep','side','play','hatch','follow']:place==='beach'?['walk','pups','shore','rest','swim','call','visit']:['chicks'])]:
+   [...places,...(place==='forest'?['jeep','side','play','hatch','follow']:place==='beach'?['walk','rocks','pups','shore','rest','swim','call','visit']:['chicks'])]:
    choices;
- const list=items.map(id=>[id,names[id]]);
- if(!exploring)list.push(['guide','Guide'],['sound',muted?'Sound':'Mute'],['pause',pause.title]);
+ const list=items.filter(id=>(id!=='previousStone'||world?.stone)&&(id!=='nextStone'||!end)).map(id=>[id,names[id]]);
+ if(!exploring)list.push(['guide','Guide'],['sound',muted?'Sound':'Mute'],['mix','Mix'],['pause',pause.title]);
  list.push(['more',exploring?'Done':'More']);
  dash.set(busy?'Finding the family…':title,busy?[]:list);
 }
@@ -103,9 +151,9 @@ function fail(message,error){
  $('#retry').hidden=false;
 }
 async function go(next){
- if(busy||!Object.hasOwn(moments,next))return;
+ if(busy||jump||!Object.hasOwn(moments,next))return;
  notice();
- busy=true;keys.clear();exploring=false;
+ busy=true;keys.clear();exploring=mixing=false;hover=null;
  const wait=setTimeout(()=>{
    status.hidden=false;status.textContent='Finding the '+moments[next][0]+'…';
    draw();visibility();
@@ -129,6 +177,12 @@ function chirp(){
  world.chirp();
 }
 function choose(id){
+ if(id==='mix'||id==='mixDone'){mixing=id==='mix';draw();return}
+ if(id.startsWith('level-'))return mixPanel.cycle(id.slice(6));
+ if(id==='previousStone'||id==='nextStone'){
+   teleport(()=>{if(world.hop(id==='previousStone'?-1:1)){hover=null;draw()}});
+   return;
+ }
  if(id==='guide')return dash.guide(card);
  if(id==='sound')return toggleSound();
  if(id==='pause')return togglePause();
@@ -142,6 +196,13 @@ for(const button of document.querySelectorAll('[data-go]'))button.onclick=()=>{
  choose(button.dataset.go);
 };
 $('#more').onclick=()=>{keys.clear();menu.showModal()};
+$('#openMix').onclick=()=>{menu.close();mixPanel.show()};
+$('#sayName').onclick=()=>{
+ if(paused)togglePause();
+ if(muted)toggleSound();
+ if(!audio.levels.guide)notice('Turn up Guide in the sound mix.');
+ else audio.pronounce(rex);
+};
 $('#reset').onclick=()=>{menu.close();go(key)};
 $('#hide').onclick=()=>{menu.close();clean(true)};
 $('#reveal').onclick=()=>clean(false);
@@ -164,8 +225,12 @@ window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&hidden)return clean(false);
  if(e.key==='Escape'&&moments[key][0]==='beach')return go('forest');
  const letter=e.key.toLowerCase();
+ if(key==='rocks'&&(letter==='w'||letter==='s')){
+   e.preventDefault();if(!e.repeat)choose(letter==='w'?'nextStone':'previousStone');return;
+ }
  if(['w','a','s','d'].includes(letter))keys.add(letter);
  if(e.repeat)return;
+ if(letter==='b'){keys.clear();mixPanel.show();return}
  if(letter==='h')clean(!hidden);
  if(e.code==='Space'&&!e.target.closest?.('button,a')){e.preventDefault();togglePause()}
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
@@ -179,7 +244,7 @@ window.addEventListener('blur',()=>keys.clear());
 let pointer,hover;
 const ring=new T.Mesh(new T.RingGeometry(.16,.21,40),new T.MeshBasicMaterial({color:0xffdd8e,side:T.DoubleSide}));
 ring.rotation.x=-Math.PI/2;
-function land(p){if(!busy&&p){world.move(p);hover=null}}
+function land(p){if(p)teleport(()=>{world.move(p);hover=null;if(key==='rocks')draw()})}
 function cast(e){
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
  return world.landing(ray.ray);
@@ -206,13 +271,15 @@ function resize(){
 let previous;
 function frame(now){
  if(document.hidden||renderer.xr.getSession()?.visibilityState==='hidden'){resetClock=true;return}
- const dt=paused||busy||resetClock?0:Math.min((now-previous)/1000,xr()?.075:.18);
+ const elapsed=resetClock||previous==null?0:Math.max(0,Math.min((now-previous)/1000,xr()?.075:.18));
+ transition(elapsed);
+ const dt=paused||busy?0:elapsed;
  previous=now;resetClock=false;
  const scene=world.frame(dt,keys);
  if(caption!==world.moment){caption=world.moment;draw()}
  const p=dash.tick()??(!xr()&&hover);
  if(ring.parent!==scene)scene.add(ring);
- ring.visible=!!p&&!busy;
+ ring.visible=!!p&&!busy&&!jump;
  if(p)ring.position.copy(p).y=.018;
  renderer.render(scene,camera);
  if(world.arrived&&!busy)go('beach');
@@ -229,13 +296,15 @@ async function boot(){
  dash=cockpit(renderer,rig,choose,ray=>!busy&&world.landing(ray),land);
  headset(renderer,resize);
  for(const event of ['sessionstart','sessionend'])renderer.xr.addEventListener(event,()=>{
-   exploring=false;clearZoom();guide.dismiss();clean(false);
+   jump=null;veil.visible=false;
+   exploring=mixing=false;clearZoom();clean(false);
+   audio.session(renderer.xr.getSession());
    if(!busy)world.start(key);
    visibility();draw();
  });
  const bar=$('progress');
  T.DefaultLoadingManager.onProgress=(_,done,total)=>{bar.value=Math.max(bar.value,.95*done/total)};
- world=await encounter(renderer,rig,camera,audio);
+ world=await encounter(renderer,rig,camera,audio,dash.listener);
  try{await world.prepare(key)}
  catch(error){console.warn(error);caption=key='forest';notice('Try the other view again when the connection improves.')}
  world.start(key);bookmark(key);

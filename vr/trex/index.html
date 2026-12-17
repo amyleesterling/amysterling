@@ -13,13 +13,12 @@
 <base href="../nursery/">
 <link rel="icon" type="image/svg+xml" href="assets/rex.svg">
 <link rel="preload" as="image" href="../images/worlds/cretaceous.webp">
-<link rel="stylesheet" href="ride.css?v=herb1">
-<link rel="stylesheet" href="../trex/family.css?v=1">
+<link rel="stylesheet" href="ride.css?v=spit1">
+<link rel="stylesheet" href="../trex/family.css?v=coast5">
 <script type="importmap">
 {"imports":{
   "three":"../cretaceous/assets/three.module.js",
-  "./quality.js?v=zoo1":"./quality.js?v=compact1",
-  "./woodland.js?v=tidal1":"./woodland.js?v=grove1"
+  "./quality.js?v=zoo1":"./quality.js?v=compact1"
 }}
 </script>
 </head>
@@ -70,6 +69,8 @@
   <button data-go="swim" hidden>Swim</button>
   <button data-go="call" hidden>Call</button>
   <button data-go="chirp">Chirp</button>
+  <button data-go="previousStone" hidden>Back</button>
+  <button data-go="nextStone" hidden>Hop</button>
   <button data-go="beach" hidden>Skip ride</button>
   <button data-go="meadow" hidden>Run again</button>
   <button data-go="chicks" hidden>Little ones</button>
@@ -81,23 +82,34 @@
  <form method="dialog"><button aria-label="Close menu">×</button></form>
  <h2 id="explore-title">Explore</h2>
  <h3>In the forest</h3>
- <nav><button data-go="jeep">Jeep</button><button data-go="side">Side</button><button data-go="play">Play</button><button data-go="hatch">Hatch</button><button data-go="follow">Follow to beach</button></nav>
+ <nav><button data-go="jeep">Jeep</button><button data-go="side">Follow a scent</button><button data-go="play">Play</button><button data-go="hatch">Hatch</button><button data-go="follow">Follow to beach</button></nav>
  <h3>At the beach</h3>
- <nav><button data-go="beach">Beach</button><button data-go="walk">Walk with them</button><button data-go="pups">Youngsters</button><button data-go="shore">Side</button><button data-go="call">Call</button><button data-go="rest">Rest</button><button data-go="swim">Swim</button><button data-go="visit">Dad</button></nav>
+ <nav><button data-go="beach">Beach</button><button data-go="walk">Walk with them</button><button data-go="rocks">Stepping stones</button><button data-go="pups">Youngsters</button><button data-go="shore">Side</button><button data-go="call">Call</button><button data-go="rest">Rest</button><button data-go="swim">Swim</button><button data-go="visit">Dad</button></nav>
  <h3>Across the meadow</h3>
  <nav><button data-go="meadow">Amber &amp; Cobalt</button><button data-go="chicks">Little ones</button></nav>
  <nav class="settings">
   <button id="reset">Reset view</button><button id="hide" aria-keyshortcuts="h">Hide controls</button>
+  <button id="openMix" aria-keyshortcuts="b" aria-haspopup="dialog" aria-controls="mix">Sound mix</button>
   <button id="help">How to play</button>
  </nav>
+ <a class="full-safari" href="./?stop=tyrannosaurus-rex">Explore the whole safari ↗</a>
+</dialog>
+<dialog id="mix" aria-labelledby="mix-title">
+ <form method="dialog"><button aria-label="Close sound mix">×</button></form>
+ <h2 id="mix-title">Sound mix</h2>
+ <div class="channels"></div>
+ <p id="mix-note" role="status"></p>
+ <div class="listen-actions"><button type="button" class="reset">Reset levels</button><button type="button" class="done">Done</button></div>
 </dialog>
 <dialog id="helpbox" aria-labelledby="help-title">
  <form method="dialog"><button>Close</button></form>
  <h2 id="help-title">Meet the family</h2>
+ <p>Choose <b>Follow a scent</b> to watch Amber sniff along the forest road. At the <b>Stepping stones</b>, tap a golden track or choose <b>Hop</b> to follow the family to the point. W and S take you forward and back.</p>
  <p>Choose <b>Play</b> to follow Cinnamon and Pepper as they chase a dragonfly. <b>Hatch</b> brings you close to Honey’s egg. Try <b>Chirp</b> and wait for the little ones to answer.</p>
  <p><b>Follow</b> takes you down to the sea with Amber. Or go straight to <b>Beach</b>. Watch Dad greet both youngsters. In the <b>Meadow</b>, listen for the two adults calling to each other.</p>
  <p>Tap a place or a moment again to replay it. Drag to look around. Pinch or scroll to zoom. Tap open ground to move, or use W, A, S and D on the beach. Tap the sound button to mute or restore the calls and water.</p>
  <p>Use the arrow keys to change places, Space to pause and H to hide or show controls. In VR, point and pinch or press the trigger, squeeze a grip to change views, and select the door to leave. Stay seated during the ride.</p>
+ <p>Hold the speaker button or press B to balance the guide, animals and habitat. Turn up Music to hear the theme in the forest and <i>Sunbreak</i> in the meadow.</p>
  <p id="fact"></p><button id="listen" hidden>Listen</button>
  <details><summary>Credits</summary>
  <p>Created by Amy Sterling. The colors, sounds, eggs and family behavior are imagined. The models use OpenAI images and Meshy with original rigging and animation. Built with <a href="../cretaceous/assets/THREE-LICENSE.txt">Three.js</a>.</p>
@@ -106,7 +118,8 @@
 </dialog>
 <dialog id="field-card" aria-labelledby="animal-name">
  <form method="dialog"><button aria-label="Close field guide">×</button></form>
- <small></small><h2 id="animal-name"></h2>
+ <small></small><h2 id="animal-name" aria-live="polite" aria-atomic="true"></h2>
+ <button id="sayName" type="button">Hear the name</button>
  <figure><div class="scan" aria-hidden="true"></div><figcaption></figcaption></figure>
  <strong></strong><time></time><div class="era" aria-hidden="true"><span>Jurassic <span style="padding:0">Cretaceous</span></span></div>
  <dl><dt>Diet</dt><dd class="diet"></dd><dt>Movement</dt><dd class="movement"></dd><dt>Fossil clue</dt><dd class="fossil"></dd><dt>Fossil site</dt><dd class="find"></dd></dl>
@@ -118,7 +131,7 @@
  <p><a target="_top">Open the T. rex family directly ↗</a></p>
  <button id="recheck">Check again</button> <button id="copy">Copy link</button>
 </dialog>
-<script type="module" src="../trex/main.js?v=crest1" onerror="
+<script type="module" src="../trex/main.js?v=coast5" onerror="
  document.querySelector('#arrival p').textContent='The family could not load. Check your connection and try again.';
  document.querySelector('progress').hidden=true;
  document.querySelector('#retry').hidden=false;

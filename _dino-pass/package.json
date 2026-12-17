@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "@vercel/blob": "2.9.0",
+    "stripe": "23.4.0"
+  },
+  "name": "soph-coco-dino-safari",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node checkout.test.mjs"
+  }
+}
