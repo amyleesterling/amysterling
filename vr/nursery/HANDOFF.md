@@ -145,6 +145,21 @@ Run `await import('./check_cockpit.js')` to check every dashboard control and th
 
 When publishing, check other work on main, update module version strings in importers, watch the GitHub Pages deployment, and verify served HTML, JS and GLBs match the commit. Avoid overwriting unrelated VR projects.
 
+## Music and animal sounds
+
+Sound starts with a gesture or entry into VR. **Explore → Background music** leaves environmental sound and animal responses on. The setting is saved on this device. The dashboard has the same switch. The Jeep and all three side trips keep their place in one continuous program.
+
+The local stereo files play in this order, with a short rest between recordings.
+
+1. Baby Dino VR Theme Song v5
+2. Valley of the Young
+3. Baby Dino VR Theme Song v2
+4. Baby Dino VR Theme Song
+
+Amy Sterling created these instrumentals with Suno. The originals remain in her library. The game streams one MP3 at a time through the Web Audio master bus. Loudness drops during calls. Muting or hiding the ride pauses the track. A failed recording is skipped for the remainder of the session.
+
+Run `node check_music.cjs` with Playwright and `ZOO_URL` pointing to the nursery on a server supporting byte ranges. The test seeks near each ending, listens for a signal on the next track and checks both audio switches. `CHROMIUM` can select a local Chromium binary. Use `ZOO_STATIC=1` to limit drawing during the test on a software renderer.
+
 ## Credits and related work
 
 The recent 1,000-credit Meshy allocation covered 120 for Velociraptors, 780 for the next 26 models and 60 for two Cobalt versions. That leaves **40 of this allocation**. The account balance may differ. [Muted run](https://github.com/amyleesterling/the-animal-game/actions/runs/49593371146) and [display run](https://github.com/amyleesterling/the-animal-game/actions/runs/49593813015). Keep API credentials in GitHub Actions. Retrieve existing models before considering another paid generation.

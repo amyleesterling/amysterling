@@ -9,7 +9,7 @@
 <title>Baby Dinosaur Zoo · Jeep safari</title>
 <meta name="description" content="Ride a Jeep through Baby Dinosaur Zoo. Visit 19 prehistoric families from Fern Prairie to Glider Grove and explore the illustrated zoo map.">
 <link rel="preload" href="assets/brand/march.webp" as="image">
-<link rel="stylesheet" href="ride.css?v=flight1">
+<link rel="stylesheet" href="ride.css?v=music1">
 <link rel="stylesheet" href="atlas.css?v=calf1">
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
 <canvas id="world" aria-label="Dinosaur safari. Pinch to zoom. Drag to look around, tap the ground to move or use the viewpoint buttons."></canvas>
@@ -103,6 +103,7 @@ window.zooLoad=(()=>{
  <p>Side trips</p>
  <nav id="outings" aria-label="Side trips"><button id="garden">Cretaceous Garden</button><button id="submarine">Submarine</button><button id="finale">Giants’ Meadow</button></nav>
  <button id="motion" role="switch" aria-checked="true">Drive between stops<span aria-hidden="true"></span></button>
+ <button id="music" role="switch" aria-checked="true">Background music<span aria-hidden="true"></span></button>
  <div class="tour"><button id="previous" aria-label="Previous stop">← Back</button><button id="choose" aria-haspopup="dialog" aria-controls="stops">Zoo map</button><button id="help" aria-haspopup="dialog">Help</button></div>
 </dialog>
 <dialog id="helpbox"><form method="dialog"><button>Close</button></form><h2>Baby Dinosaur Zoo</h2>
@@ -110,6 +111,7 @@ window.zooLoad=(()=>{
 <p>Choose a side trip on the map or in Explore. Follow a dragonfly through the Cretaceous Garden or watch the herds cross Giants’ Meadow. The submarine visits Elasmosaurus and Mosasaurus, two marine reptiles that came up for air. Pause to look around, then tap Play to continue.</p>
 <p>In Giants’ Meadow, choose Jeep for a loop around the grazing families or Fly for a helicopter tour. Use Routes to pick a dinosaur, replay the finale or drive back through the park. Park takes you back to the stop you left.</p>
 <p>On a touchscreen, push the stick to move and use the arrows to change height. On a keyboard, W and S move, A and D turn or look, and E and Q climb or descend. Press C to switch cameras, R to look ahead or L to land. In VR, move with the left stick and adjust altitude with the right stick. Land brings the helicopter back to its pad.</p>
+<p>Use Sound to hear the zoo. To listen to just the animals and landscape, turn off Background music in Explore.</p>
 <p>Tap Chirp to get the family’s attention. Watch for head tilts and turn on sound to hear their replies. Pinch with two fingers to zoom around a detail, or scroll in the full-page tour. Tap the zoom level to reset. Tap Jeep while seated to replay the family’s arrival scene. At T. rex, choose Play for the dragonfly chase, Hatch to see Honey emerge in the forest, or Follow to beach when Amber looks back at you. At Triceratops, tap Baby to replay the nose nuzzle. Drag to look from the Jeep. Tap the ground for a new angle, then drag to orbit the family. Use Jeep to return to your seat. Arrow keys change stops.</p>
 <p>Open Field guide for the animal’s age, diet and fossil clues. Leave it open to see each new family as you travel. Choose River and a youngster will walk over to you. Tap River again to replay the visit. Drag to look along the bank. At Velociraptor, tap Chicks to replay their practice jumps. On the T. rex beach, choose Call, Rest or Swim to replay a moment with Amber. Choose Dad to hear Cobalt roar, then watch him bend down to greet both chicks. Sounds start after your first interaction. Use Sound to mute or restore water, leaves and imagined dinosaur calls. Headphones help you locate each sound.</p>
 <p>In VR, look just below eye level for the dashboard. Aim the dot and pinch or press the trigger. Point at the ground to move to the ring. Squeeze one grip to change views. Choose Explore and Map to see the route. Point to a stop or use the arrows, then select Drive. The pale ring marks your current stop. Stay seated while driving.</p>
@@ -128,6 +130,7 @@ window.zooLoad=(()=>{
 <a href="https://polyhaven.com/a/fir_tree_01">conifer needles</a>,
 <a href="https://polyhaven.com/a/rock_moss_set_01">mossy stones</a> and
 <a href="https://polyhaven.com/a/dead_tree_trunk">fallen timber</a>.</p>
+<p>Music by Amy Sterling with Suno. Baby Dino VR Theme Song v5 opens the ride, followed by Valley of the Young, v2 and the original theme.</p>
 <p>New forest models created with OpenAI reference images and Meshy. The beach uses <a href="https://polyhaven.com/a/coast_sand_01">Coast Sand 01</a>. The cove uses <a href="https://polyhaven.com/a/coastal_cliff_01">Coastal Cliff 01</a>, <a href="https://polyhaven.com/a/coastal_cliff_02">Coastal Cliff 02</a>, <a href="https://polyhaven.com/a/coast_land_rocks_02">Coast Land Rocks 02</a> and <a href="https://polyhaven.com/a/sand_rocks_small_01">Sand Rocks Small 01</a>. Additional CC0 surfaces from Poly Haven include <a href="https://polyhaven.com/a/mud_forest">forest mud</a> and <a href="https://polyhaven.com/a/river_small_rocks">river gravel</a>. The tracks, mist, insects and sounds are artistic reconstructions. The park is an imagined zoo. The species in a habitat may come from different continents and periods. Titanosaur lengths are estimates from the Natural History Museum entries for <a href="https://www.nhm.ac.uk/discover/dino-directory/patagotitan.html">Patagotitan</a> and <a href="https://www.nhm.ac.uk/discover/dino-directory/argentinosaurus.html">Argentinosaurus</a> and the description of <a href="https://www.nature.com/articles/srep06196">Dreadnoughtus</a>.</p>
 </details><p><a href="../" target="_top">Explore more VR worlds ↗</a></p></dialog>
 <dialog id="stops"></dialog>
@@ -147,5 +150,5 @@ window.zooLoad=(()=>{
 <p><a target="_top">Open this stop directly ↗</a></p>
 <button id="recheck">Check again</button> <button id="copy">Copy link</button>
 </dialog>
-<script type="module" src="ride.js?v=crest1" onerror="zooLoad.error()"></script>
+<script type="module" src="ride.js?v=music1" onerror="zooLoad.error()"></script>
 </html>

@@ -59,11 +59,11 @@ summary{cursor:pointer}
 #expedition button{font-size:14px;padding-inline:14px;flex:auto;border-color:#cfede756}
 #expedition button:not(:hover):not([aria-pressed=true]){background:#e1fff10b}
 #moments{display:contents}
-#expedition #motion{display:flex;width:100%;align-items:center;justify-content:space-between;margin:12px 0 3px;padding:4px 2px;background:none;color:ivory;border:none;border-radius:6px}
-#motion span{width:40px;height:23px;padding:3px;background:#6a827e;border-radius:20px}
-#motion span::after{content:"";display:block;width:17px;height:17px;border-radius:50%;background:ivory}
-#motion[aria-checked=true] span{background:#ffda85}
-#motion[aria-checked=true] span::after{margin-left:auto;background:#0c302e}
+#expedition :is(#motion,#music){display:flex;width:100%;align-items:center;justify-content:space-between;margin:12px 0 3px;padding:4px 2px;background:none;color:ivory;border:none;border-radius:6px}
+:is(#motion,#music) span{width:40px;height:23px;padding:3px;background:#6a827e;border-radius:20px}
+:is(#motion,#music) span::after{content:"";display:block;width:17px;height:17px;border-radius:50%;background:ivory}
+:is(#motion,#music)[aria-checked=true] span{background:#ffda85}
+:is(#motion,#music)[aria-checked=true] span::after{margin-left:auto;background:#0c302e}
 .tour{margin-top:4px;border-top:1px solid #d1fdff43;padding-top:14px}
 #expedition .tour button{border:none;background:none;padding:0 8px}
 #expedition .tour button:hover{background:#e1fff120;color:ivory}

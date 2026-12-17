@@ -1,0 +1,75 @@
+// Run with Playwright and a static server at ZOO_URL. Monitor the actual
+// media source in the Jeep, advance recordings close to their natural ends,
+// and verify that the next track starts and the playlist cycles back to v5.
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const url=process.env.ZOO_URL||'http://localhost:8000/vr/nursery/';
+const sequence=['dino-5','valley-of-the-young','dino-2','dino-1','dino-5'];
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']});
+ try{
+   const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+   const errors=[],files=new Set();
+   p.setDefaultTimeout(120000);
+   p.on('pageerror',e=>{errors.push(e.message);console.warn(e.message)});
+   p.on('response',res=>{if(res.status()>=400)console.warn(res.status(),res.url().split('/').at(-1))});
+   p.on('request',r=>{if(r.url().includes('/assets/music/'))files.add(r.url().split('/').at(-1))});
+   await p.addInitScript(()=>{
+     const source=AudioContext.prototype.createMediaElementSource;
+     AudioContext.prototype.createMediaElementSource=function(a){
+       const node=source.call(this,a);
+       if(!window.clips)window.clips=[];
+       window.clips.push(a);
+       const analyser=this.createAnalyser();node.connect(analyser);analyser.fftSize=2048;
+       const buf=new Float32Array(analyser.fftSize);
+       window.peak=()=>{analyser.getFloatTimeDomainData(buf);return Math.max(...buf)};
+       return node;
+     };
+   });
+   // Optional software-renderer mode. Retain the first finished frame
+   // while the real animation, UI, Web Audio graph and audio clocks run.
+   if(process.env.ZOO_STATIC)await p.route('**/ride.js*',async route=>{
+     const response=await route.fetch();
+     const body=(await response.text()).replace('const audio=soundscape();','const audio=soundscape();let proof=0;').replaceAll('renderer.render(scene,camera)','(proof++===0&&renderer.render(scene,camera))');
+     await route.fulfill({response,body});
+   });
+   await p.goto(url,{waitUntil:'domcontentloaded'});
+   const snap=async id=>{
+     if(process.env.ZOO_CAPTURE)await p.screenshot({path:'/tmp/'+process.env.ZOO_CAPTURE+'-'+id+'.jpg',quality:92});
+   };
+   const click=id=>p.locator('#'+id).click();
+   await p.waitForFunction(()=>document.querySelector('#sound').onclick);
+   await p.locator('#startup').waitFor({state:'hidden'});
+   console.log('Jeep ready.');
+   assert.equal(files.size,0);
+   await click('sound');
+   const playing=async file=>{
+     await p.waitForFunction(name=>{
+       const a=window.clips?.[0];
+       return a&&!a.paused&&a.currentSrc.endsWith(name+'.mp3')&&a.currentTime>.23&&window.peak()>.00008;
+     },file);
+     const [n,length,peak]=await p.evaluate(()=>[clips.length,clips[0].duration,peak()]);
+     assert.equal(n,1);assert(length>60&&length<240);
+     console.log(file,length.toFixed(2)+'s, audio peak',peak.toFixed(4));
+   };
+   await playing(sequence[0]);
+   assert.equal(files.size,1);
+   await click('explore');await snap('controls');
+   await click('music');
+   assert.equal(await p.locator('#music').getAttribute('aria-checked'),'false');
+   assert.equal(await p.locator('#sound').getAttribute('aria-pressed'),'true');
+   const stopped=await p.evaluate(()=>[clips[0].paused,clips[0].currentTime]);
+   assert(stopped[0]);await click('music');await playing(sequence[0]);
+   assert(await p.evaluate(t=>clips[0].currentTime>=t-.021,stopped[1]));
+   await p.locator('#expedition form button').click();
+   await click('sound');assert(await p.evaluate(()=>clips[0].paused));
+   await click('sound');await playing(sequence[0]);
+   for(const file of sequence.slice(1)){
+     await p.evaluate(()=>{const a=clips[0];a.currentTime=a.duration-.83});
+     await playing(file);
+   }
+   assert.deepEqual([...files],sequence.slice(0,-1).map(s=>s+'.mp3'));
+   await snap('jeep');assert.deepEqual(errors,[]);
+   console.log('Complete rotation, music switch and master mute passed.');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e.stack);process.exitCode=1});

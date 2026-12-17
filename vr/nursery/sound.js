@@ -1,3 +1,4 @@
+import {scorePlayer} from '../score-player.js?v=music1';
 import {soundGarden} from './garden-sounds.js?v=herb1';
 import {submerged} from './sub-audio.js?v=deep1';
 import {animalAudio} from './animal-audio.js?v=sand1';
@@ -8,8 +9,17 @@ import {additions} from './floodplain.js?v=crest1';
 import {surf} from './surf.js?v=deep1';
 import * as T from 'three';
 
-// All sources, including the imagined animal calls, are generated locally.
+// The four instrumental pieces stream from the zoo, one at a time.
+// Keep the natural soundscape active when a visitor turns just music off.
+const themes=[
+  {url:'assets/music/dino-5.mp3',gain:.352,title:'Baby Dino VR Theme Song v5'},
+  {url:'assets/music/valley-of-the-young.mp3',gain:.322,title:'Valley of the Young'},
+  {url:'assets/music/dino-2.mp3',gain:.332,title:'Baby Dino VR Theme Song v2'},
+  {url:'assets/music/dino-1.mp3',gain:.347,title:'Baby Dino VR Theme Song'}
+];
 export function soundscape({familyOnly=false}={}){
+ let music,musical=true,lastCall=-10;
+ try{musical=localStorage.getItem('zoo.music')!=='off'}catch{}
  let prev=null,song,foley,crests,rolling,motor,animals,rpm=0,rotors,throttle=0;
  let ctx,master,forest,coast,sub,atSea=false,river,canopy,next=0,trill=0,visible=true,enabled=false;
  const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
@@ -71,6 +81,7 @@ export function soundscape({familyOnly=false}={}){
  function init(){
    ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;
    master.connect(ctx.destination);
+   if(!familyOnly)music=scorePlayer(ctx,master,themes,{gap:1.85});
    forest=ctx.createGain();forest.connect(master);coast=surf(ctx,master);
    rolling=ctx.createGain();rolling.gain.value=0;rolling.connect(master);
    bed(rolling,164,.8,.15,.14);bed(rolling,790,1.1,.048,.11);
@@ -92,6 +103,7 @@ export function soundscape({familyOnly=false}={}){
    bed(canopy,980,.64,.081,.16);bed(canopy,4800,.91,.038,.51);
  }
  function call(z,i,voice){
+   lastCall=ctx.currentTime;
    if(voice?.pond)return soundGarden(ctx,source,position,voice);
    if(voice?.crest)return crests?.call(voice);
    if(voice?.sound==='step'){
@@ -140,14 +152,26 @@ export function soundscape({familyOnly=false}={}){
  }
  function sync(){
    if(!ctx)return;
-   master.gain.setTargetAtTime(enabled&&visible&&!document.hidden ? .68 : 0,ctx.currentTime,.07);
+   const active=enabled&&visible&&!document.hidden;
+   master.gain.setTargetAtTime(active?.68:0,ctx.currentTime,.07);
+   music?.allow(active&&musical);
+   if(active&&musical)music?.play();
  }
  document.addEventListener('visibilitychange',sync);
  return {
    setVisible(v){visible=v;sync()},
    // A phone may interrupt the context while another app is in front.
    // The next gesture can resume it without changing the mute preference.
-   resume(){if(enabled&&ctx?.state!=='running')ctx.resume().catch(()=>{})},
+   resume(){
+     if(enabled&&ctx?.state!=='running')ctx.resume().catch(()=>{});
+     if(enabled)music?.resume();
+   },
+   get musicEnabled(){return musical},
+   toggleMusic(){
+     musical=!musical;
+     try{localStorage.setItem('zoo.music',musical?'on':'off')}catch{}
+     sync();return musical;
+   },
    toggle(){
      if(!ctx)init();
      enabled=!enabled;
@@ -188,6 +212,8 @@ export function soundscape({familyOnly=false}={}){
        }
      }
      const dive=outing==='submarine';
+     if(voices?.length)lastCall=ctx.currentTime;
+     music?.mix(ctx.currentTime-lastCall<1.1?.48:dive?.6:outing==='garden'?.57:1);
      if(dive&&!sub)sub=submerged(ctx,master,bed);
      sub?.(dive,position.y);
      const away=dive||!!beach;

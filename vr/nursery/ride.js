@@ -17,7 +17,7 @@ import {headset} from './headset.js?v=calf1';
 import {valley,bank} from './valley.js?v=crest1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=herd1';
 import {chapters} from './tide.js?v=herd1';
-import {soundscape} from './sound.js?v=crest1';
+import {soundscape} from './sound.js?v=music1';
 import {gestures} from './zoom.js';
 const audio=soundscape();
 import {createJeep} from './jeep.js?v=calf1';
@@ -145,6 +145,7 @@ function sync(){
  $('#follow').hidden=!invited||coast||busy||i!==3||view==='hatch';
  $('#hatch').setAttribute('aria-pressed',String(view==='hatch'));
  $('#motion').setAttribute('aria-checked',String(!instant));
+ $('#music').setAttribute('aria-checked',String(audio.musicEnabled));
  const list=[];
  for(const id of ['jeep','baby','side','river'])$('#'+id).setAttribute('aria-pressed',String(id===view));
  $('#chirp').hidden=busy||!loaded[i];
@@ -158,7 +159,7 @@ function sync(){
      list.push(['motion',instant?'Drive off':'Drive on']);
      for(const [id,trip] of Object.entries(outings))list.push([id,trip.button]);
    }
-   list.push(['route','Map'],['explore','Done']);
+   list.push(['music',audio.musicEnabled?'Music off':'Music on'],['route','Map'],['explore','Done']);
  }else{
    list.push(['guide','Guide'],['sound',$('#sound').getAttribute('aria-pressed')==='true'?'Mute':'Sound'],['explore','Explore']);
    if(!$('#follow').hidden)list.push(['follow','Follow']);
@@ -600,6 +601,7 @@ function syncVisit(){
    if(driver.mode==='flight'&&!driver.onPad&&!driver.returning)buttons.push(['land','Land']);
    buttons.push(['route','Map']);
  }
+ buttons.push(['music',audio.musicEnabled?'Music off':'Music on']);
  if(showRoadMap())return;
  dash.showMap(-1);
  dash.set(busy?$('aside').textContent:finale?'Fin':data.title,busy?[['back','Cancel']]:buttons);
@@ -679,6 +681,11 @@ const actions={
      $('#sound').setAttribute('aria-pressed',String(active));
      $('#sound').title=active?'Mute sound':'Turn on sound';sync();
    }catch{$('#sound').title='Audio unavailable'}
+ },music:()=>{
+   const on=audio.toggleMusic();
+   $('#music').setAttribute('aria-checked',String(on));
+   if(on&&$('#sound').getAttribute('aria-pressed')!=='true')actions.sound();
+   else sync();
  },next:()=>{
    if(outing)return seek(()=>outing.next());
    if(trip)return skipDrive();
@@ -725,12 +732,12 @@ const dash=cockpit(renderer,rig,key=>{
  if(key.startsWith('station')&&routePage>=0){
    routePage=Number(key.slice(7));sync();return;
  }
- if(exploring&&key!=='explore'&&key!=='motion'){exploring=false;sync()}
+ if(exploring&&key!=='explore'&&key!=='motion'&&key!=='music'){exploring=false;sync()}
  actions[key]();
 },landing,p=>jump('ground',p));
 for(const [id,fn] of Object.entries(actions))if($('#'+id))$('#'+id).onclick=fn;
 menu.addEventListener('click',e=>{
- if(e.target.closest('button[id]:not(#motion)'))menu.close();
+ if(e.target.closest('button[id]:not(#motion):not(#music)'))menu.close();
  if(e.target===menu){
    const r=menu.getBoundingClientRect();
    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close();
