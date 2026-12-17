@@ -13,7 +13,8 @@ const io=new NodeIO().registerExtensions(ALL_EXTENSIONS)
 const pieces=[];
 const coast=process.argv.includes('--shore');
 const courier=process.argv.includes('--post');
-const names=courier?['postbird']:coast?['miso','kelpie']:['brook','skipper','vixen','foxkit'];
+const owl=process.argv.includes('--owl');
+const names=owl?['moonowlet']:courier?['postbird']:coast?['miso','kelpie']:['brook','skipper','vixen','foxkit'];
 for(const name of names){
   const doc=await io.read('assets/'+name+'.glb');
   const prim=doc.getRoot().listMeshes()[0].listPrimitives()[0];
@@ -27,7 +28,7 @@ for(const name of names){
   }
   // Preserve the outlines of the scalloped feathers and the faces.
   const src=Uint32Array.from(prim.getIndices().getArray());
-  const [far]=simp.simplifyWithAttributes(src,p,3,attrs,7,[.014,.014,.014,.035,.036,.054,.084],null,13056*3,.181,['Permissive','Prune']);
+  const [far]=simp.simplifyWithAttributes(src,p,3,attrs,7,[.014,.014,.014,.035,.036,.054,.084],null,(owl?5296:13056)*3,.181,['Permissive','Prune']);
   assert(far.length<src.length*.52&&far.every(i=>i<raw.getCount()),name);
   const data=MeshoptEncoder.encodeIndexSequence(new Uint8Array(far.buffer,far.byteOffset,far.byteLength),far.length,4);
   const back=new Uint8Array(far.byteLength);
@@ -39,5 +40,5 @@ for(const name of names){
   console.log(name,far.length/3,'triangles');
 }
 const data=Buffer.concat(pieces);
-writeFileSync(courier?'assets/post-distance.bin':coast?'assets/coast-distance.bin':'assets/roost-distance.bin',data);
+writeFileSync(owl?'assets/owl-distance.bin':courier?'assets/post-distance.bin':coast?'assets/coast-distance.bin':'assets/roost-distance.bin',data);
 console.log(data.length,createHash('sha256').update(data).digest('hex').slice(0,8));

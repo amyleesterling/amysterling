@@ -1,4 +1,5 @@
-import {grottoLife} from './starcave-life.js?v=harp59';
+import {grottoLife} from './starcave-life.js?v=owls65';
+import {moonSculpt} from './moon-owlet.js?v=owls65';
 import {cradle,cradleView} from './starcave-cradle.js?v=harp59';
 import {gardenMaps} from './botanic-ground.js?v=pomelo49';
 import {nursery,openGarden} from './starcave-garden.js?v=harp59';
@@ -12,7 +13,9 @@ import {V} from '../cretaceous/field.js';
 
 const tunes=[0,2,3,4,3,1,0,3,5,6,4,5];
 export async function prepareGrotto(loader,textures){
- const [riverArt,...stone]=await Promise.all([gardenMaps(textures),
+ const [moon,riverArt,...stone]=await Promise.all([
+   moonSculpt(loader).catch(error=>{console.warn('Moon owlets unavailable',error);return null}),
+   gardenMaps(textures),
    ...['cliff','marble','slate'].map(name=>textures.loadAsync('assets/lotus/'+name+'.webp'))
  ]);
  for(const m of stone){
@@ -20,7 +23,7 @@ export async function prepareGrotto(loader,textures){
    m.wrapS=m.wrapT=T.RepeatWrapping;
  }
  [riverArt.cliff,riverArt.marble,riverArt.slate]=stone;
- return (parent,options)=>constellations(parent,{...options,riverArt});
+ return (parent,options)=>constellations(parent,{...options,moon,riverArt});
 }
 
 export function constellations(parent,options){
@@ -54,7 +57,7 @@ export function constellations(parent,options){
      const d=pointer.distanceTo(ray.origin);
      if(d<closest){n=i;closest=d}
    }
-   if(n===-1)return;
+   if(n===-1)return wildlife.hello(ray,t);
    music=[];return note(n,t);
  }
  let orrery=0,fast=-34,last=0;
@@ -90,7 +93,9 @@ export function constellations(parent,options){
    ...(site.id==='grove'?{aim:[32.991,-33.667],pitch:-.142,lens:.893,portraitLens:.601}:{}),
    ...(site.id==='echo'?{lens:.748,portraitLens:.373,span:1.396}:{}),
    ...(site.id==='falls'?{lens:.754,portraitLens:.596}:{})}));
- return {tick,touch,perform,note,sites,activities:{orrery:worlds.gamePlay,grove:silk.gamePlay,echo:echo.gamePlay,falls:falls.gamePlay},height:cavernY,floor:starFloor,
+ // A close view off the path, in easy tapping range of the first owlet.
+ const owlView=options.moon?{id:'owl',entry:[4.079,-11.08],aim:[5.2,-12.98],pitch:-.134,lens:.94,portraitLens:.703,title:'Tap the moon owlet to say hello.'}:null;
+ return {tick,touch,perform,note,sites,owlView,activities:{orrery:worlds.gamePlay,grove:silk.gamePlay,echo:echo.gamePlay,falls:falls.gamePlay},height:cavernY,floor:starFloor,
    atInstrument:(x,z)=>Math.hypot(x+34,z+32)<8.6,
    clear:(x,z,r=.38)=>Math.hypot(Math.max(0,Math.abs(x+34)-.79),z+31)>.39+r&&starClear(x,z,r)&&worlds.clear(x,z,r)&&openGarden(x,z,r),
    bounds:[-97,-101,97,91],colors:['#161036','#2358b9','#c7acfa']};

@@ -8,7 +8,7 @@ import {inCastle,castleName,pointsToCastle,passages} from './castle-route.js?v=f
 import {stopLine} from './landmarks.js?v=tide55';
 import {chart} from './chart.js?v=starlit58';
 import {routesFor,outing} from './outings.js?v=orbit53';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=rose62';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=owls65';
 import {journeyStart,shortcuts} from './processional.js?v=rose62';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=rose62';
@@ -27,7 +27,7 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=rose62";
+import {chimes} from "./chimes.js?v=owls65";
 import {dressBows} from './lagoon-gift.js?v=nacre42';
 import {sign,loadCharms} from './sign.js?v=queen60';
 import {playDates} from './play-dates.js?v=queen60';
@@ -234,7 +234,7 @@ function center(keepPosition=false){
  }
  portrait=null;yaw=0;pitch=.07;focus=-30;notice=0;paint=walk=ride=false;zoom=0;lens=1;
  $('#paint').setAttribute('aria-pressed',false);labels();if(keepPosition!==true)homeXR();
- if(!busy&&!preview&&location.search.includes('spot='))history.replaceState(null,'','?place='+place+(region?.castle?'&spot=forecourt':'')+(selected===2?'&friend=nereid':'')+(trail?'&trail='+trail.id:''));
+ if(!busy&&!preview&&(location.search.includes('spot=')||location.search.includes('owl=')))history.replaceState(null,'','?place='+place+(region?.castle?'&spot=forecourt':'')+(selected===2?'&friend=nereid':'')+(trail?'&trail='+trail.id:''));
 }
 function pick(i){
  portrait=null;
@@ -325,7 +325,7 @@ async function visit(key,friend,path=null,marker){
  if(busy||!Object.hasOwn(places,key))return;
  const castle=inCastle(key,marker);
  if(!story&&place===key&&!!region?.castle===castle&&path===trail&&(!friend||current().id===friend)){
-   const chosen=region?.sites.find(site=>site.id===marker);
+   const chosen=marker==='owl'&&region?.owlView?region.owlView:region?.sites.find(site=>site.id===marker);
    if(chosen)jumpToLandmark(chosen);else center();
    atlas.close();bookPage=false;stay();return;
  }
@@ -384,7 +384,7 @@ async function visit(key,friend,path=null,marker){
    $('nav').hidden=$('p').hidden=false;message(data.note);guided();
    if(!preview)history.replaceState(null,'','?place='+key+(friend?'&friend='+encodeURIComponent(friend):'')+(trail?'&trail='+trail.id:''));
    travelNotice();sound.sing(current().pivot.position,current().spec.pitch);
-   const chosen=region?.sites.find(site=>site.id===marker);if(chosen)jumpToLandmark(chosen);
+   const chosen=marker==='owl'&&region?.owlView?region.owlView:region?.sites.find(site=>site.id===marker);if(chosen)jumpToLandmark(chosen);
  }catch(e){
    console.error(e);dispose(next);
    travelNotice('We couldn’t reach '+name+'.',()=>visit(key,friend,path,marker));
@@ -721,11 +721,11 @@ function jumpToLandmark(site){
      framedSite=site;lens=siteLens(site);
    }
  }else homeXR();
- if(!preview)atlasBook.record(atlasKey(),region.sites,{x,z},site);
+ if(!preview)atlasBook.record(atlasKey(),region.sites,{x,z},site===region.owlView?null:site);
  if(stopLine(place,site))showLandmark(site);
  updateBoard();syncSound();sound.sing(V(x,y,z),current().spec.pitch);
  message(site.note||site.title,5);
- if(!preview)history.replaceState(null,'','?place='+place+'&spot='+site.id+(trail?'&trail='+trail.id:''));
+ if(!preview)history.replaceState(null,'','?place='+place+(site===region.owlView?'&owl=1':'&spot='+site.id)+(trail?'&trail='+trail.id:''));
 }
 function gardenChoice(goal){
  if(storyPanel?.stroll){
@@ -1455,7 +1455,7 @@ r.setAnimationLoop(()=>{
 const start=params.get('place'),friend=params.get('friend'),path=routeFor(params.get('trail'));
 const destination=friend==='nereid'&&start==='lagoon'?'shore':Object.hasOwn(places,start)?start:names.find(k=>places[k].residents.includes(friend));
 if(path&&(!destination||path.stops.some(stop=>stop.place===destination)))startTrail(tours.indexOf(path),destination,params.get('spot'));
-else if(destination)visit(destination,friend,null,params.get('spot')).then(()=>{
+else if(destination)visit(destination,friend,null,params.get('spot')||(destination==='grotto'&&params.get('owl')==='1'?'owl':null)).then(()=>{
   if(params.get('map')==='1'&&place===destination&&region)showMap(true);
 });
 else{

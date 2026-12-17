@@ -109,6 +109,7 @@ function extras({id, sheet, trail}) {
     const twin = byId(id === 'shore' ? 'lagoon' : 'shore');
     html += link('#'+twin.id, twin.title);
   } else {
+    if (id === 'grotto') html += link('../?place=grotto&owl=1', 'Meet the moon owlet');
     html += link('../?trail='+trail.id, 'Start the '+trail.name);
   }
   find('#extras').innerHTML = html;

@@ -3,14 +3,15 @@
 import * as T from 'three';
 import {clusters,cavernY,bank,trail,starClear,causewayX,causewayY,sequence} from './starcave-layout.js?v=harp59';
 import {ways} from './scenic-ways.js?v=orbit53';
-import {owlet,starKoi,dragonfly} from './starcave-fauna.js?v=starlit58';
-import {lustre} from './starcave-lustre.js?v=starlit58';
+import {moonBough,starKoi,dragonfly} from './starcave-fauna.js?v=owls65';
+import {featheredFriend} from './moon-owlet.js?v=owls65';
+import {lustre} from './starcave-lustre.js?v=owls65';
 
 const {sin,cos,PI,abs,hypot,atan2,min,max}=Math,TAU=PI*2;
 const {smoothstep:s,damp,clamp}=T.MathUtils;
 const V=(...p)=>new T.Vector3(...p);
-const labels=['Moon owlets','Star koi','Jewel dragonflies'];
-const models=[owlet,starKoi,dragonfly];
+const labels=['Moonflower branches','Star koi','Jewel dragonflies'];
+const models=[moonBough,starKoi,dragonfly];
 const colors=[
   [0x9357ef,0x1679ae,0xcc6a95,0x349487,0xc67139],
   [0xff6844,0x4693ff,0xffad3e,0xd147c5,0x28d6b5],
@@ -118,15 +119,16 @@ function attention(f,t,eye,dt){
 
 function bird(f,t,eye,dt){
   attention(f,t,eye,dt);
-  const a=f.phase,d=t-f.greet;
-  const dx=eye.x-f.p.x,dz=eye.z-f.p.z,dy=eye.y-f.p.y-.713*f.size;
+  const a=f.phase;
+  const dx=eye.x-f.p.x,dz=eye.z-f.p.z,dy=eye.y-f.p.y-.907*f.size;
   const u=atan2(dx,dz)-f.yaw;
   const q=clamp(atan2(sin(u),cos(u)),-1.123,1.123);
   const curious=sin(a*.591+.14*cos(a))*.241;
-  const bow=d<2.61?.193*sin(d*PI*2.23)*sin(d*PI/2.61):0;
   const head=max(.0,min(1,(cos(u)+1)*1.27))*f.awake;
   f.look=damp(f.look,curious+(q-curious)*head,6.17,dt);
-  f.tilt=damp(f.tilt,.017+.061*sin(.443*a)+bow-.51*head*clamp(atan2(dy,hypot(dx,dz)),-1,1),6.11,dt);
+  // The little owl is higher than a seated player. Follow their eyes
+  // rather than looking horizontally over the top of the headset.
+  f.tilt=damp(f.tilt,.014+.047*sin(.443*a)-1.56*head*clamp(atan2(dy,hypot(dx,dz)),-.37,.37),6.11,dt);
   const blink=abs(sin(a*.357));
   f.lid=.061+.939*s(blink,.022,.13);
 }
@@ -272,8 +274,9 @@ function flock(root,type,count,low){
   });
 }
 
-export function grottoLife(parent,{low}){
+export function grottoLife(parent,{low,moon,sound}){
   const all=habitats();
+  if(moon)for(const f of all[0])f.friend=featheredFriend(parent,moon,f);
   const group=new T.Group();group.name='Starlight wildlife';parent.add(group);
   const birds=all.map((a,i)=>flock(group,i,a.length,low));
   const sprites=glimmers(group,all.reduce((n,q)=>n+q.length*10,0));
@@ -281,7 +284,7 @@ export function grottoLife(parent,{low}){
   const far=low?[24,32,14.3]:[33,41,22.3];
   const marker=new T.Object3D(),frustum=new T.Frustum(),vp=new T.Matrix4(),bound=new T.Sphere();
   let last=-1;
-  return (t,eye,camera)=>{
+  const tick=(t,eye,camera)=>{
     const dt=last<0?.084:clamp(t-last,0,.126);last=t;
     const cull=camera?.isPerspectiveCamera&&!camera.isArrayCamera;
     if(cull)frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
@@ -289,6 +292,7 @@ export function grottoLife(parent,{low}){
       const passes=birds[i];
       for(const q of passes)q.mesh.count=0;
       for(const f of all[i]){
+        if(f.friend)f.friend.mesh.visible=false;
         const reach=f.reach||1;
         if(f.home.distanceToSquared(eye)>(far[i]+reach+2)**2){
           f.near=false;f.awake=0;f.look=f.tilt=0;f.greet=-50;
@@ -299,6 +303,13 @@ export function grottoLife(parent,{low}){
         if(d>far[i])continue;
         bound.center.copy(f.p);bound.radius=(i===2?.71:1.62)*f.size;
         if(cull&&!frustum.intersectsSphere(bound))continue;
+        if(f.friend){
+          // Preserve the full detail through the whole near field of
+          // either eye. A little hysteresis prevents dancing outlines.
+          const range=(low?4.95:7.75)*f.size;
+          f.distant=d>range+(f.distant?0:.97);
+          f.friend.pose(t,f.distant);
+        }
         const {mesh,alive,palette}=passes[d<near[i]?1:0];
         marker.position.copy(f.p);marker.rotation.set(f.pitch,f.yaw,f.roll,'YXZ');
         marker.scale.setScalar(f.size);
@@ -316,4 +327,25 @@ export function grottoLife(parent,{low}){
     }
     sprites.finish();
   };
+  const head=V(),breast=V(),hit=V();
+  tick.hello=(ray,t)=>{
+    let best=null,distance=7.4;
+    for(const f of all[0]){
+      if(!f.friend?.mesh.visible)continue;
+      head.copy(f.p);head.y+=.89*f.size;
+      breast.copy(f.p);breast.y+=.45*f.size;
+      if(ray.distanceSqToSegment(head,breast,hit)>(.351*f.size)**2)continue;
+      const d=hit.distanceTo(ray.origin);
+      if(d<distance){best=f;distance=d}
+    }
+    if(!best)return;
+    if(t-(best.called??-30)<1.38)return {};
+    best.called=t;
+    best.count=(best.count||0)+1;
+    const variant=(best.count-1)%3;
+    head.copy(best.p);head.y+=.89*best.size;
+    sound?.hoot?.(head,variant,best.size);
+    return {text:['Hoo, hoo! The moon owlet bows to you.','One little whistle, then a long one.','Did you see those tiny ears twitch?'][variant]};
+  };
+  return tick;
 }

@@ -2,36 +2,6 @@
 // instance supplies its own phase, attention, pose, iris and coat colour.
 import * as T from 'three';
 
-const owl=`
-  float side=sign(which),partID=abs(which);
-  if(partID<.5)return;
-  float breath=.011*sin(phase*.421)+.014*energy*sin(phase);
-  p.y+=breath;
-  if(partID<2.5){
-    if(partID>1.5){
-      float lid=palette.w;
-      float brow=abs(abs(p.x)-.153);
-      p.y=.758+breath+(p.y-.758-breath)*lid+(1.-lid)*(.97*brow*brow-.009);
-      p.z-=(1.-lid)*.033;
-    }
-    vec3 base=vec3(.0,.718,.026);
-    p-=base;
-    hinge(p.xy,n.xy,.117*sin(phase*.313)+.108*energy);
-    hinge(p.yz,n.yz,alive.w);
-    hinge(p.zx,n.zx,alive.z);
-    p+=base;
-  }else if(partID<3.5){
-    vec3 base=vec3(.237*side,.531,-.04);
-    p-=base;
-    float flutter=smoothstep(.17,.87,sin(phase*.49));
-    float hold=.113+(.284+.249*sin(phase*3.18))*flutter;
-    hinge(p.xy,n.xy,side*(.071+.039*sin(phase)+energy*hold));
-    hinge(p.yz,n.yz,.081*energy*cos(phase*3.18));
-    p+=base;
-  }else if(partID>5.5){
-    p.y+=.067*sin(phase*.687)*smoothstep(.194,.581,-p.z);
-  }
-`;
 const koi=`
   // Fans hinge at their roots before the wave travels down the spine.
   if(abs(which)>.5){
@@ -66,43 +36,36 @@ const chart=`
   varying vec4 hue;
 `;
 
-const feather=`
-  if(mark>.5&&mark<3.5){
-    vec3 pigment=base;
-    if(mark<2.5){
-      float lightness=max(base.r,max(base.g,base.b));
-      pigment=mix(base,mix(base*coat,coat*lightness,.773),.841);
-      pigment=mix(pigment,base,.71*smoothstep(.62,.891,min(base.g,base.r)));
+const bough=`
+  if(mark>.5 && mark<2.5){
+    // All angular frequencies are whole turns so the grain closes around
+    // the branch. Light wood curls around a knot below the left foot.
+    float a=6.2831853*chart.x;
+    float y=chart.y;
+    float knot=length(vec2(1.8*sin(a*.5+.29),6.6*(y-.39)));
+    float s=sin(3.*a+6.9*y+1.6*sin(4.3*y));
+    float g=a+.093*s+.052*sin(a*6.-y*8.)+.02*cos(16.*y+a*4.);
+    if(mark>1.5)g+=.097*sin(21.*knot)*exp(-2.7*knot);
+    float grain=sin(g*26.+.7*sin(7.*g+16.*y));
+    float v=1.-smoothstep(.04,.41,fwidth(g)*4.);
+    float fissure=pow(max(.0,.42-.58*grain),4.)*v;
+    float fine=sin(96.*g+1.2*sin(34.*y))*(1.-smoothstep(.04,.31,fwidth(g)*12.));
+    base*=1.17+.19*sin(11.*g)+.19*grain*v-.49*fissure+.124*fine;
+    base+=vec3(.085,.034,.009)*smoothstep(.55,.95,grain)*v;
+    if(mark>1.5){
+      float x=abs(y-.5);
+      float grip=exp(-404.*(x-.11)*(x-.11))*smoothstep(.21,.97,sin(a));
+      base*=1.-.67*grip;
     }
-    float strand=chart.x*178.+.247*cos(chart.y*27.+chart.x*38.);
-    float detail=1.-smoothstep(.23,.72,fwidth(strand));
-    float fine=.153*sin(6.28318*strand)+.071*cos(13.47*strand-17.42*chart.y);
-    pigment*=1.+fine*detail;
-    if(mark<1.5||mark>2.5){
-      // Overlapping rows of tiny scallops, softer on the ivory bib.
-      vec2 tiles=vec2(32.,13.)*vec2(chart.x,1.-chart.y);
-      float row=floor(tiles.y);
-      float x=fract(tiles.x+.5*mod(row,2.)+.193*sin(row*13.75))-.5;
-      float d=fract(tiles.y)-.817+1.742*x*x;
-      float edge=1.-smoothstep(.0,.213,abs(d));
-      float strength=1.-smoothstep(.06,.34,length(fwidth(tiles)));
-      float fluffy=sin(11.423*chart.y+2.47*cos(14.52*chart.x));
-      pigment*=1.+.073*fluffy;
-      float contour=smoothstep(.046,.231,chart.y)*(1.-smoothstep(.76,.951,chart.y));
-      contour*=mark<1.5?.91:.51;
-      pigment=mix(pigment,pigment*vec3(.54,.541,.687),.37*contour*strength*edge);
-      pigment+=mix(coat,vec3(1.),.49)*.093*strength*contour*(1.-smoothstep(.0,.117,abs(d+.13)));
-    }
-    if(mark>1.5&&mark<2.5){
-      float line=1.-smoothstep(.003,.039,abs(sin(12.56637*(chart.x+.009*sin(chart.y*6.28318)))));
-      pigment+=vec3(.317,.217,.186)*line*detail;
-      float lip=smoothstep(.756,.797,chart.y+.073*sin(6.28*chart.x));
-      pigment=mix(pigment,mix(coat,vec3(1.),.66),lip*.253);
-    }
-    if(mark<1.5)pigment*=.742+.319*chart.y;
-    base=pigment;
+  }
+  if(mark>2.5){
+    float rib=abs(chart.x-.5);
+    base=mix(base,coat,.15*chart.y);
+    base+=.19*vec3(.51,.99,.87)*exp(-42.*rib);
+    base+=.097*vec3(.36,.8,.64)*cos(46.*(chart.y-.34*rib));
   }
 `;
+
 const scales=`
   if(mark>4.5&&mark<5.5){
     float a=chart.x*6.28318;
@@ -173,10 +136,10 @@ const eyes=`
 `;
 
 export function lustre(kind){
-  const bend=[owl,koi,fly][kind];
+  const bend=['',koi,fly][kind];
   const iris=['vec3(.942,.349,.054)','vec3(1.,.69,.24)','vec3(.223,.979,.994)'][kind];
   const cornea='vec3 irisGold='+iris+'; float pupilRadius='+(kind===0?'.647':'.704')+';\n';
-  const details=[feather,scales+glass,glass][kind]+cornea+eyes;
+  const details=kind===0?bough:(kind===1?scales+glass:glass)+cornea+eyes;
   const mat=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.411,metalness:.109});
   mat.customProgramCacheKey=()=> 'cave-animal-'+kind;
   mat.onBeforeCompile=shader=>{
@@ -216,8 +179,9 @@ export function lustre(kind){
         float spark=pow(max(0.,dot(facing,normalize(vec3(-.31,.772,.69)))),14.);
         outgoingLight*=.871;
         outgoingLight+=diffuseColor.rgb*(.129+paint.w*(.61+.713*hue.w));
-        outgoingLight+=rim*mix(coat,vec3(.531,.749,.986),pearl)*(.211+paint.w);
-        outgoingLight+=spark*vec3(.517,.361,.414)*(.177+paint.w);
+        float bark=mark>.5&&mark<2.5?.14:1.;
+        outgoingLight+=rim*mix(coat,vec3(.531,.749,.986),pearl)*(.211+paint.w)*bark;
+        outgoingLight+=spark*vec3(.517,.361,.414)*(.177+paint.w)*bark;
         if(mark>3.5&&mark<4.5)outgoingLight=diffuseColor.rgb*.94+outgoingLight*.206;
         if(mark>4.5)outgoingLight+=vec3(.087,.173,.271)*pearl*(.477+rim);
         #include <opaque_fragment>`);
