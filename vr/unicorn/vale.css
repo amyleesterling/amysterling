@@ -759,3 +759,33 @@ body #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){point
  #storybook.offering #journey-actions button,#garden-game button{font-size:12px;min-height:33px;padding:5px 8px}
  #garden-game{display:flex}
 }
+
+/* Exploring leaves an aquamarine trail, a check for a stop, and the
+   existing gold focus ring at the guest's current position. */
+#garden-plan canvas.footsteps{pointer-events:none;inset:0}
+#garden-index{min-width:0}
+#map-progress{
+ display:flex;align-items:center;gap:8px;padding:0 8px 9px;
+ font-size:14px;font-weight:700;color:#abffea;letter-spacing:.015em
+}
+#map-progress:before,#garden-view button[data-visited] span:before,#routes button[data-visited]:after{
+ content:"✓";display:grid;place-items:center;color:#153d4b;font:900 13px/1 Arial,sans-serif;
+ background:linear-gradient(145deg,#fcffde,#6ef7de 66%,#65dcdf);
+ border:1.5px solid #fff5bb;border-radius:50%;width:18px;height:18px;flex:none;box-shadow:0 1px 5px #1f284d88
+}
+#garden-view button[data-visited] span{position:relative}
+#garden-view button[data-visited] span:before{position:absolute;left:-6px;bottom:-5px;pointer-events:none}
+#garden-view button[data-visited]:not(:hover,:focus-visible,[aria-current]) span{
+ background:linear-gradient(155deg,#248c93,#1e4567);border-color:#96ffed;box-shadow:0 0 0 2px #75ffdc55,0 3px 9px #19225277
+}
+#garden-plan button[data-visited] span:before{left:-7px;bottom:-6px}
+#garden-links button[data-visited] span:before{width:14px;height:14px;font-size:11px}
+#garden-links button[data-visited]:not([aria-current]){color:#afffea}
+#routes button[data-visited]{position:relative;padding-right:33px}
+#routes button[data-visited]:after{position:absolute;right:9px;top:9px}
+#routes button[data-visited] b{color:#b5ffef}
+@media(max-width:689px){
+ #map-progress{padding:1px 4px 5px;font-size:13px;justify-content:center}
+ #garden-plan button[data-visited] span:before{width:15px;height:15px;left:-5px;bottom:-4px;font-size:11px}
+ #garden-links button[data-visited] span:before{width:12px;height:12px;font-size:10px;bottom:-4px}
+}

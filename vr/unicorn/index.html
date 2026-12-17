@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="Princess Maribel and the pearl carriage flying to a castle above the clouds">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/webp" href="assets/charms/maribel.webp">
-<link rel="stylesheet" href="vale.css?v=onward56">
+<link rel="stylesheet" href="vale.css?v=starlit58">
 <link rel="modulepreload" href="../cretaceous/assets/three.module.js">
 <script>
 {
@@ -173,7 +173,7 @@
  <small>Cloudberry Vale</small><h2 id="title">Where to next?</h2>
  <div id="garden-view" hidden>
    <div id="garden-plan" role="group" aria-label="Map of the royal garden"></div>
-   <div id="garden-links"></div>
+   <div id="garden-index"><div id="map-progress" role="status"></div><div id="garden-links"></div></div>
    <div id="garden-help"><button id="explore-all">← Explore</button><span>Tap the ground to walk or a sign to visit a stop.</span></div>
  </div>
  <div id="stations" class="actions">
@@ -237,8 +237,8 @@
  // The HTTPS release combines the scene modules, while local development
  // works directly from the same source with any ordinary static server.
  const params=new URLSearchParams(location.search);
- const source=()=>import('./meadow.js?v=rooted57');
- const bundle='./cloudberry.min.js?v=9d1aa14e11fa60';
+ const source=()=>import('./meadow.js?v=starlit58');
+ const bundle='./cloudberry.min.js?v=9b1f5227b6196b';
  async function start(){
    if(params.has('modules')||location.protocol!=='https:'&&!params.has('packed'))return source();
    try{return await import(bundle)}

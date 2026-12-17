@@ -1,3 +1,4 @@
+import {markChart} from './footsteps.js?v=starlit58';
 import {sites,promenade,lakes,paths,gardenWalks,plantings,hedgerows,gardenRandom,estate} from './estate-plan.js?v=vista25';
 
 // A painter's view of the terrain, north up. One map unit is one metre.
@@ -79,8 +80,9 @@ function paint(){
   c.font='bold 11px Georgia';c.textAlign='center';c.fillStyle='#ffe8ad';c.fillText('N',0,-20);
   return sheet;
 }
+export const gardenSheet=()=>({x0,z0:top,span,canvas:paint()});
 export function gardenMap(plan,links,visit){
-  let pin,walk,overlay;
+  let pin,walk,overlay,stamp;
   function showWalk(location){
     if(!location?.leg){if(overlay)overlay.hidden=true;return}
     if(!overlay){
@@ -104,7 +106,9 @@ export function gardenMap(plan,links,visit){
     c.strokeStyle='#fff1a9';c.lineWidth=3.6;c.setLineDash([3.5,6.5]);c.stroke();
   }
   function init(){
-    plan.append(paint());
+    const bounds=gardenSheet();
+    plan.append(bounds.canvas);
+    stamp=markChart(plan,links,bounds);
     for(const [order,i] of promenade.entries()){
       const site=sites[i];
       for(const el of [plan,links]){
@@ -132,8 +136,9 @@ export function gardenMap(plan,links,visit){
     links.append(tour,walk);
     pin=document.createElement('i');pin.title='You are here';pin.setAttribute('aria-hidden','true');plan.append(pin);
   }
-  return (location,onWalk=false)=>{
+  return (location,book,key,onWalk=false)=>{
     if(!pin)init();
+    stamp(book,key,sites);
     walk.textContent=onWalk?'Resume walk':'Walk with Maribel';
     walk.title=onWalk?'Return to your walk':'Help Maribel find the chicks’ lullaby on a walk around the garden';
     for(const [i,site] of sites.entries())for(const el of [plan,links]){

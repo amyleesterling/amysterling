@@ -1,3 +1,4 @@
+import {grottoLife} from './starcave-life.js?v=starlit58';
 import {cradle,cradleView} from './starcave-cradle.js?v=orbit53';
 import {gardenMaps} from './botanic-ground.js?v=pomelo49';
 import {nursery,openGarden} from './starcave-garden.js?v=orbit53';
@@ -26,6 +27,7 @@ export function constellations(parent,options){
  const worlds=cradle(parent,options);
  const falls=ballet(parent,options),silk=nursery(parent,options);
  const {sound}=options,cave=starcave(parent,options),magic=shower(parent,options.low);
+ const wildlife=grottoLife(parent,options);
  parent.fog=new T.FogExp2(0x2a3271,.027);
  const light=new T.PointLight(0x96d3ff,0,14,1.41);
  const cool=new T.HemisphereLight(0xc7ddff,0x9183f3,.91);
@@ -80,7 +82,7 @@ export function constellations(parent,options){
    echo.tick(t,eye);
    light.intensity=4.5*Math.exp(-Math.max(0,t-flash)*2.8);
    orrery+=Math.max(0,t-last)*2.78*(1-T.MathUtils.smoothstep(t-fast,0,8));last=t;
-   cave(t,eye,camera,orrery);worlds.tick(t,eye);magic(t);falls.tick(t,eye);silk.tick(t,eye);
+   cave(t,eye,camera,orrery);wildlife(t,eye,camera);worlds.tick(t,eye);magic(t);falls.tick(t,eye);silk.tick(t,eye);
  }
  const pitches=[.08,-.125,.141,-.096,-.186,-.112];
  const sites=starSites.map((site,i)=>({...site,pitch:pitches[i],
