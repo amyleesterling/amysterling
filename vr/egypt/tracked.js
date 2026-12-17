@@ -80,6 +80,13 @@ export function updatePose(s){
  }
  return true
 }
+let lastFault=-Infinity
+export function reportXRInputError(error){
+ const now=performance.now()
+ if(now-lastFault<3000)return
+ lastFault=now
+ console.error('Skipped a VR input update. Tracking will retry on the next frame.',error)
+}
 export function trackedInput(renderer,rig,controllers,carrying,tools){
  const xr=renderer.xr,ray=new T.Raycaster(),slots=[]
  const cancel=s=>{
@@ -227,94 +234,108 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
   for(const s of slots){s.pressed='cradle';s.wave.reset();s.beam.visible=s.dot.visible=false}
  }
  const side=V(),heading=V()
+ function missing(s,clay,dt){
+  s.tracked=false
+  s.beam.visible=s.dot.visible=false
+  s.wave.reset()
+  carrying.lost(s,dt)
+  // A closed pinch seen again after an occlusion isn't a new press.
+  // Wait for it to open before grabbing or activating anything else.
+  if(!carrying.isHolding(s)){s.pressed=null;s.lock=false}
+  if(clay){s.crafting=null;s.lastStudio=null;clay.cancel(s)}
+ }
+ function sample(s,t,dt,camera,clay,previewed){
+  s.tracked=updatePose(s)
+  if(!s.tracked)return missing(s,clay,dt)
+  const isHand=!!s.source.hand
+  if(clay){
+   if(clay!==tools.clay?.()||!tools.enabled())return
+   if(carrying.holding){
+    s.beam.visible=s.dot.visible=false
+    if(carrying.isHolding(s)){
+     if(isHand&&s.span>.035){
+      carrying.releaseHand(s);s.pinched=false;clay.cancel(s)
+     }else carrying.updateGrip(s)
+    }
+    return
+   }
+   // A pinch that opened the wheel is still down. Don't stamp with
+   // that same pinch on the first frame after the view changes.
+   if(isHand&&s.pinched&&s.lastStudio!==clay&&s.span<.035)return
+   s.lastStudio=clay
+   const tip=isHand?pinchWorld.copy(get(s,'index-finger-tip').position).applyMatrix4(rig.matrixWorld):null
+   if(isHand)s.pinched=s.span<(s.pinched?.035:.021)
+   clay.frame(s,pointRay(s),tip)
+   s.wave.reset()
+   if(isHand)s.suppress=performance.now()+250
+   return
+  }
+  s.lastStudio=null
+  if(isHand&&s.pressed!=='cradle'){
+   if(!s.pinched&&s.span<.021){
+    s.pinched=true
+    if(!grab(s,'pinch')&&pointRay(s)&&!carrying.holding){
+     // Some browsers send only joint poses for a pinch. Deliver one
+     // selection here, then suppress the browser's duplicate select.
+     if(performance.now()>s.suppress)tools.choose(ray)
+     s.suppress=performance.now()+400
+    }
+   }else if(s.pinched&&s.span>.035){
+    s.pinched=false;letGo(s,'pinch')
+    s.suppress=performance.now()+220
+   }
+  }
+  if(carrying.isHolding(s))carrying.updateGrip(s)
+  if(tools.onBoat()){
+   const raised=!s.pressed&&!s.pinched&&!s.source.gamepad?.buttons?.some(b=>b.pressed)
+   if(s.wave.update(t*.001,wavePoint,camera.position,camera.quaternion,raised))tools.wave()
+  }else s.wave.reset()
+  const axes=s.source.gamepad?.axes
+  if(axes?.length>=2&&!tools.busy()&&tools.enabled()){
+   const x=axes[axes.length-2],y=axes[axes.length-1]
+   // A fast reversal may cross the dead zone between rendered frames.
+   // Count it once, just as if the stick had first returned to center.
+   const mag=Math.hypot(x,y)
+   if(mag<.34)s.lock=false
+   if(mag>.73&&(!s.lock||(x*s.lastX+y*s.lastY)<-.5*mag)){
+    s.lock=true;s.lastX=x/mag;s.lastY=y/mag
+    heading.copy(zAxis).applyQuaternion(camera.quaternion);heading.y=0;heading.normalize()
+    side.set(-heading.z,0,heading.x)
+    tmp.copy(heading).multiplyScalar(-y).addScaledVector(side,x).applyQuaternion(rig.quaternion)
+    tools.stride(tmp.x,tmp.z)
+   }
+  }
+  const r=pointRay(s)
+  s.beam.visible=!!r&&!carrying.isHolding(s)&&!s.pinched
+  s.dot.visible=false
+  if(!s.beam.visible)return
+  // A button blocks the world ray. Use a missing hit, never the boolean
+  // false, so hovering a control cannot throw and stop the XR frame loop.
+  const menu=tools.button(r),hit=menu?null:tools.nearest(r)
+  const onItem=hit?.object.userData.goods&&hit.distance<=carrying.reach(hit.object)
+  const length=menu?.distance??hit?.distance??2.6
+  s.beam.scale.z=Math.min(length,onItem?8:5.5)
+  s.beam.material.opacity=isHand?.29:.53
+  if(onItem||menu){
+   s.dot.visible=true
+   s.dot.position.z=-length+.012
+   s.dot.scale.setScalar(Math.max(.007,.008*length))
+  }
+  if(!menu&&!hit&&!previewed&&!carrying.holding)return tools.floor(r.ray)
+ }
  function frame(t,dt,camera){
   let previewed=false
   const clay=tools.clay?.()
   if(clay)rig.updateWorldMatrix(true,false)
   for(const s of slots){
-   s.tracked=updatePose(s)
-   if(!s.tracked){
-    if(clay){clay.cancel(s);s.crafting=null}
-    s.beam.visible=s.dot.visible=false
-    s.wave.reset();carrying.lost(s,dt)
-    if(!carrying.isHolding(s)){s.pinched=false;s.pressed=null;s.lock=false}
-    continue
+   try{
+    if(sample(s,t,dt,camera,clay,previewed))previewed=true
+   }catch(error){
+    // Apply normal tracking-loss grace to just this hand. Its partner
+    // can keep holding a pot, and both hands get fresh poses next frame.
+    reportXRInputError(error)
+    missing(s,clay,dt)
    }
-   const isHand=!!s.source.hand
-   if(clay){
-    if(clay!==tools.clay?.()||!tools.enabled())continue
-    if(carrying.holding){
-     s.beam.visible=s.dot.visible=false
-     if(carrying.isHolding(s)){
-      if(isHand&&s.span>.035){
-       carrying.releaseHand(s);s.pinched=false;clay.cancel(s)
-      }else carrying.updateGrip(s)
-     }
-     continue
-    }
-    // A pinch that opened the wheel is still down. Don't stamp with
-    // that same pinch on the first frame after the view changes.
-    if(isHand&&s.pinched&&s.lastStudio!==clay&&s.span<.035)continue
-    s.lastStudio=clay
-    const tip=isHand?pinchWorld.copy(get(s,'index-finger-tip').position).applyMatrix4(rig.matrixWorld):null
-    if(isHand)s.pinched=s.span<(s.pinched?.035:.021)
-    clay.frame(s,pointRay(s),tip)
-    s.wave.reset()
-    if(isHand)s.suppress=performance.now()+250
-    continue
-   }
-   s.lastStudio=null
-   if(isHand&&s.pressed!=='cradle'){
-    if(!s.pinched&&s.span<.021){
-     s.pinched=true
-     if(!grab(s,'pinch')&&pointRay(s)&&!carrying.holding){
-      // Some browsers send only joint poses for a pinch. Deliver one
-      // selection here, then suppress the browser's duplicate select.
-      if(performance.now()>s.suppress)tools.choose(ray)
-      s.suppress=performance.now()+400
-     }
-    }else if(s.pinched&&s.span>.035){
-     s.pinched=false;letGo(s,'pinch')
-     s.suppress=performance.now()+220
-    }
-   }
-   if(carrying.isHolding(s))carrying.updateGrip(s)
-   if(tools.onBoat()){
-    const raised=!s.pressed&&!s.pinched&&!s.source.gamepad?.buttons?.some(b=>b.pressed)
-    if(s.wave.update(t*.001,wavePoint,camera.position,camera.quaternion,raised))tools.wave()
-   }else s.wave.reset()
-   const axes=s.source.gamepad?.axes
-   if(axes?.length>=2&&!tools.busy()&&tools.enabled()){
-    const x=axes[axes.length-2],y=axes[axes.length-1]
-    // A fast reversal may cross the dead zone between rendered frames.
-    // Count it once, just as if the stick had first returned to center.
-    const mag=Math.hypot(x,y)
-    if(mag<.34)s.lock=false
-    if(mag>.73&&(!s.lock||(x*s.lastX+y*s.lastY)<-.5*mag)){
-     s.lock=true;s.lastX=x/mag;s.lastY=y/mag
-     heading.copy(zAxis).applyQuaternion(camera.quaternion);heading.y=0;heading.normalize()
-     side.set(-heading.z,0,heading.x)
-     tmp.copy(heading).multiplyScalar(-y).addScaledVector(side,x).applyQuaternion(rig.quaternion)
-     tools.stride(tmp.x,tmp.z)
-    }
-   }
-   const r=pointRay(s)
-   s.beam.visible=!!r&&!carrying.isHolding(s)&&!s.pinched
-   s.dot.visible=false
-   if(!s.beam.visible)continue
-   // A button blocks the world ray. Use a missing hit, never the boolean
-   // false, so hovering a control cannot throw and stop the XR frame loop.
-   const menu=tools.button(r),hit=menu?null:tools.nearest(r)
-   const onItem=hit?.object.userData.goods&&hit.distance<=carrying.reach(hit.object)
-   const length=menu?.distance??hit?.distance??2.6
-   s.beam.scale.z=Math.min(length,onItem?8:5.5)
-   s.beam.material.opacity=isHand?.29:.53
-   if(onItem||menu){
-    s.dot.visible=true
-    s.dot.position.z=-length+.012
-    s.dot.scale.setScalar(Math.max(.007,.008*length))
-   }
-   if(!menu&&!hit&&!previewed&&!carrying.holding)previewed=tools.floor(r.ray)
   }
   if(!clay)cradleLift()
   else cradle=null

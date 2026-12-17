@@ -154,7 +154,7 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
    add('Hear','Egyptian',.29,hear)
   }
   card.material.map.needsUpdate=true
-  inspection={remove:()=>remove(card)}
+  inspection={card,dismiss:close,remove:()=>remove(card)}
   if(act)add(info.label,'',.363,()=>{close();act()})
   add('Done','',.246,close,true)
   let left=-widthOf(buttons)/2
@@ -242,7 +242,13 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
   select(raycaster){
    if(!root.visible)return false
    const hit=raycaster.intersectObjects(buttons,false)[0]
-   if(!hit)return !!inspection
+   if(!hit){
+    if(!inspection)return false
+    // A pinch beside a job card closes it without requiring a button.
+    // Consume the pinch here so it cannot also move or select the scene.
+    if(inspection.card&&!raycaster.intersectObject(inspection.card,false).length)inspection.dismiss()
+    return true
+   }
    hit.object.userData.click()
    return true
   },

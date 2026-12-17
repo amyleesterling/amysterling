@@ -31,6 +31,45 @@ function marketChecks(){
    s.controller.quaternion.identity();s.grip.quaternion.identity()
   }
   source(left);source(right)
+  // Exercise real hand samples, not only the inventory functions. Touch
+  // the centre of each object while the free hand hovers over a button.
+  const otherButton=rig.getObjectByName('View')
+  const testRay=new T.Raycaster()
+  const touchItem=(s,point,span)=>{
+   s.source={hand:{},handedness:s===left?'left':'right'}
+   s.hand.visible=true;s.controller.visible=false
+   for(const id of ['index-finger-tip','thumb-tip','wrist']){
+    const part=s.hand.joints[id]??=new T.Group()
+    part.visible=true;part.position.copy(point)
+    if(id==='wrist')part.position.z+=.13
+    else part.position.x+=(id==='thumb-tip'?-.5:.5)*span
+   }
+  }
+  for(const [i,h] of goods.entries()){
+   const hand=i%2?left:right,other=i%2?right:left
+   source(other)
+   rig.position.copy(h.position);rig.position.y=0;rig.position.z+=.48
+   rig.updateWorldMatrix(true,true)
+   xrMenu.update(cam,performance.now(),[],testRay)
+   other.controller.position.set(.12,1.23,-.12)
+   const dir=rig.worldToLocal(otherButton.getWorldPosition(v())).sub(other.controller.position).normalize()
+   other.controller.quaternion.setFromUnitVectors(v(0,0,-1),dir)
+   other.controller.updateMatrix()
+   const point=rig.worldToLocal(h.position.clone())
+   touchItem(hand,point,.055);frame()
+   touchItem(hand,point,.012);frame()
+   check(hands.active===h&&other.dot.visible,'hand pickup with menu hover '+h.userData.title)
+   if(i===0){
+    hand.hand.joints.wrist.visible=false
+    for(let j=0;j<10;j++)frame()
+    check(!hands.holding,'lost grip returns item')
+    touchItem(hand,point,.012);frame()
+    check(!hands.holding,'reacquired pinch must not silently pick it up again')
+   }
+   touchItem(hand,point,.055);frame()
+   check(!hands.holding&&!h.userData.away,'open hand returns '+h.userData.title)
+  }
+  tracking.reset();source(left);source(right)
   const push=(x,y)=>{left.source.gamepad.axes=[0,0,x,y];frame()}
   lookAtStop(8,0);cam.quaternion.identity()
   const start=state()

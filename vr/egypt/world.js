@@ -10,7 +10,7 @@ import {bakery} from './bakery.js?v=14'
 import {masonry} from './masonry.js?v=14'
 import {orchard} from './orchard.js?v=14'
 import {palace,palaceFloor} from './palace.js?v=21'
-import {createNavigation} from './xr-navigation.js?v=21'
+import {createNavigation} from './xr-navigation.js?v=23'
 import {objects} from './treasures.js?v=16'
 import {houseSkin,sunMap,vesselSurface,hollowShade,tableLinen} from './surfaces.js?v=16'
 import {homes,courtyard,foldedCloth} from './street.js?v=16'
@@ -71,7 +71,7 @@ function profile(actor){
  el.hidden=false
  window.dispatchEvent(new Event('egypt-role-opened'))
 }
-import {trackedInput} from './tracked.js?v=22'
+import {trackedInput,reportXRInputError} from './tracked.js?v=23'
 let hands=null,makingLot=false,tracking=null
 import {footsteps} from './footpaths.js?v=14'
 import {soundEffect,musician,gardenMusic} from './music.js?v=14'
@@ -1595,10 +1595,15 @@ function frame(t){
  }
  if(inVR()&&xrMenu){
   const xrCam=renderer.xr.getCamera()
-  seatVisitor(xrCam)
-  xrMenu.working(!!workshop())
-  xrMenu.update(xrCam,performance.now(),controllers,hoverRay)
-  tracking.frame(t,clock.delta,xrCam)
+  // Three schedules the next XR frame only after this callback returns.
+  // Keep rendering the head pose even when a menu or gesture fails.
+  try{
+   seatVisitor(xrCam)
+   xrMenu.working(!!workshop())
+   xrMenu.update(xrCam,performance.now(),controllers,hoverRay)
+  }catch(error){reportXRInputError(error)}
+  try{tracking.frame(t,clock.delta,xrCam)}
+  catch(error){reportXRInputError(error)}
  }
  if(dirty||inVR()){renderer.render(scene,cam);dirty=false}
  const quiet=!clear||!!workshop()||!!hands?.inspecting||!!(xrMenu?.inspecting&&!selectedActor)
