@@ -23,6 +23,54 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
  }
  const {plane:panel,ctx,tex}=display(W,header+row*2,W*px);
  panel.rotation.x=-tilt;
+ // A DOM splash is invisible once the headset starts presenting. Reuse
+ // the page's walk cycle above the real dashboard so its door, grips and
+ // gaze exit still work even when the first habitat is slow to download.
+ let welcome;
+ function boarding(title,note,retry,still,now=performance.now()){
+   if(!welcome){
+     welcome=display(880,300,1.78);
+     welcome.plane.name='Zoo entrance';
+     welcome.plane.position.set(0,.06,-1.95);
+     welcome.plane.visible=true;
+     welcome.line=new Image();
+     welcome.line.src=new URL('./assets/brand/march.webp',import.meta.url);
+   }
+   const {ctx:c,tex:map,line}=welcome;
+   if(panel.name!==note||welcome.retry!==retry){
+     layout(note,retry?[['retry','Try again']]:[]);
+     welcome.retry=retry;
+   }
+   const ready=line.naturalWidth>0;
+   const frame=still?0:Math.floor(now/65);
+   if(welcome.frame===frame&&welcome.ready===ready)return;
+   welcome.frame=frame;welcome.ready=ready;
+   c.clearRect(0,0,880,300);
+   c.fillStyle='#fffae7';c.textAlign='center';c.font='bold 66px Georgia,serif';
+   c.fillText(title,440,248,840);
+   if(ready){
+     const w=line.naturalWidth/16,h=line.naturalHeight;
+     let x=(frame*2)%880-880;
+     for(let j=0;j<10;j++){
+       const width=[160,130,194,145,211][j%5],height=width*h/w;
+       const step=Math.floor(frame*1040/[900,720,1060,790,1140][j%5]+[8,2,4,6,0][j%5])%16;
+       c.drawImage(line,step*w,0,w,h,x,170-height,width,height);
+       x+=width+8;
+     }
+     c.globalCompositeOperation='destination-in';
+     const edge=c.createLinearGradient(0,0,880,0);
+     for(const [p,a] of [[0,0],[.065,1],[.935,1],[1,0]])edge.addColorStop(p,'rgba(0,0,0,'+a+')');
+     c.fillStyle=edge;c.fillRect(0,0,880,300);
+     c.globalCompositeOperation='source-over';
+   }
+   map.needsUpdate=true;
+ }
+ function boarded(){
+   if(!welcome)return;
+   const {plane,tex}=welcome;
+   plane.removeFromParent();plane.geometry.dispose();plane.material.dispose();tex.dispose();
+   welcome=null;
+ }
  const bar=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({...overlay,color:0x83ffea}));
  bar.renderOrder=1012;bar.visible=false;stand.add(bar);bar.rotation.x=-tilt;
  const card=display(1100,1060,1.04);
@@ -212,8 +260,12 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
    const point=landing(ray.ray);
    return point?{point,distance:point.distanceTo(ray.ray.origin)}:{};
  }
+ function focused(){
+   const state=xr.getSession()?.visibilityState;
+   return xr.isPresenting&&(!state||state==='visible');
+ }
  function fire(pad){
-   if(ending||!xr.isPresenting||!pad.c.visible||!panel.visible)return;
+   if(ending||!focused()||!pad.c.visible||!panel.visible)return;
    const now=performance.now();
    if(now-pad.fired<280)return;
    stand.updateWorldMatrix(true,true);
@@ -259,10 +311,11 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
      pad.native=false;pad.ended=performance.now();
    });
    hand.addEventListener('pinchstart',()=>{
-     if(!pad.native)pad.pending=true;
+     if(!pad.native&&focused())pad.pending=true;
    });
    hand.addEventListener('pinchend',()=>{pad.pending=pad.used=false});
    c.addEventListener('squeezestart',()=>{
+     if(!focused())return;
      pad.grip=true;
      if(pads.every(p=>p.grip)){
        for(const p of pads)p.paired=true;
@@ -270,7 +323,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
      }
    });
    c.addEventListener('squeeze',()=>{
-     if(!pad.paired&&!ending){if(station>=0)selectAction('closeMap');else if(info)dismiss();else selectAction('cycle')}
+     if(focused()&&!pad.paired&&!ending){if(station>=0)selectAction('closeMap');else if(info)dismiss();else selectAction('cycle')}
    });
    c.addEventListener('squeezeend',()=>{
      clearTimeout(gripTimer);pad.grip=pad.paired=false;
@@ -297,7 +350,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit){
  });
  return {
    guide,dismiss,updateGuide,showMap,leave,listener,get reading(){return !!info},
-   set:layout,
+   set:layout,boarding,boarded,
    tick(now=performance.now()){
      panel.visible=xr.isPresenting;
      if(!panel.visible)return;

@@ -2,7 +2,7 @@ import {stations} from './reserve.js?v=deep1';
 // Exercise the real raycaster without requiring a headset or a WebGL context.
 // From the safari page console, run await import('./check_cockpit.js?v=herb1').
 import * as T from 'three';
-import {cockpit} from './cockpit.js?v=herb1';
+import {cockpit} from './cockpit.js?v=gate1';
 
 const V=(...v)=>new T.Vector3(...v);
 const equal=(actual,want)=>{
@@ -80,6 +80,15 @@ for(const keys of [main,extra,[]]){
  aim(.92,keys===extra?.17:keys===main?.25:.5,1);trigger(1);
 }
 equal(exits,3);
+menu([]);
+dash.boarding('Baby Dinosaur Zoo','Finding Stegosaurus…',false,false);
+tick();equal(!!consoleRoot.getObjectByName('Zoo entrance'),true);
+dash.boarding('Baby Dinosaur Zoo','Check your connection',true,true);
+aim(.42,.75);session.visibilityState='visible-blurred';trigger();
+controller[0].dispatchEvent({type:'squeeze'});
+equal(hits.length,0);session.visibilityState='visible';
+tick();trigger();equal(hits.pop(),'retry');
+dash.boarded();equal(!!consoleRoot.getObjectByName('Zoo entrance'),false);
 menu([]);
 const goal=panel.localToWorld(V(.56,0,0));
 const direction=rig.worldToLocal(goal).sub(pose.position).normalize();

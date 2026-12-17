@@ -13,7 +13,7 @@ import {record} from './records.js?v=crest1';
 import {route,slot,roadZ,inletZ,seaward,together,stopNo,badgeNo,pullouts,sameStop,shoulder,jeepRange,eyeLine,seatOffset} from './route.js?v=tidal1';
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
-import {headset} from './headset.js?v=calf1';
+import {headset} from './headset.js?v=gate1';
 import {valley,bank} from './valley.js?v=crest1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=herd1';
 import {chapters} from './tide.js?v=herd1';
@@ -23,7 +23,7 @@ import {gestures} from './zoom.js';
 const audio=soundscape({onTrack:title=>{trackTitle=title;showMusic()}});
 import {createJeep} from './jeep.js?v=calf1';
 import {build,stops,load} from './families.js?v=take1';
-import {cockpit} from './cockpit.js?v=take1';
+import {cockpit} from './cockpit.js?v=gate1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
@@ -785,6 +785,7 @@ for(const key of Object.keys(chapters))actions[key]=()=>{
 };
 const controls=vehicleInput(()=>outing,renderer,actions);
 const dash=cockpit(renderer,rig,key=>{
+ if(key==='retry'){if(opening)$('#retry').click();return}
  if(key.startsWith('level-')){mixPanel.cycle(key.slice(6));sync();return}
  if(key.startsWith('station')&&routePage>=0){
    routePage=Number(key.slice(7));sync();return;
@@ -855,17 +856,27 @@ const clearZoom=gestures(canvas,camera,()=>busy||fade||xr(),{
 });
 canvas.onpointerleave=()=>hover=null;
 window.onresize=()=>{if(!xr()){clearZoom();resize()}};resize();
+let opening=true,entrance,firstFrame;
+function clearEntrance(){
+ if(!entrance)return;
+ if(rig.parent===entrance)scene.add(rig);
+ dash.boarded();entrance=null;
+}
 renderer.xr.addEventListener('sessionstart',()=>{
  audio.session(renderer.xr.getSession());
  guide.dismiss();follow=false;hover=null;clearZoom();audio.setVisible(true);
  // An installed Quest launch has no initial click to unlock audio.
  if(!soundChosen)actions.sound();
  renderer.xr.getSession()?.addEventListener('selectstart',()=>audio.resume());
+ // RAF can stop entirely while the system menu is open. Discard that
+ // interval instead of applying a jump in the Jeep or helicopter.
+ renderer.xr.getSession()?.addEventListener('visibilitychange',()=>clock.getDelta());
  // Reopen at a readable seat height if the spectator was on the ground.
  if(!busy&&view==='ground')rig.position.y=Math.max(1.1,rig.position.y);
  sync();
 });
 renderer.xr.addEventListener('sessionend',()=>{
+ clearEntrance();clock.getDelta();
  routePage=-1;exploring=mixing=false;sync();
  audio.setVisible(onscreen);audio.session(null);
 });
@@ -886,7 +897,20 @@ canvas.addEventListener('webglcontextrestored',()=>location.reload());
 const clock=new T.Clock();
 renderer.setAnimationLoop(()=>{
  if(!onscreen&&!xr()&&document.hidden){clock.getDelta();return}
- if(xr()&&renderer.xr.getSession()?.visibilityState==='hidden'){clock.getDelta();return}
+ const visibility=xr()&&renderer.xr.getSession()?.visibilityState;
+ if(visibility&&visibility!=='visible'){clock.getDelta();return}
+ if(opening){
+   clock.getDelta();
+   if(!xr())return;
+   if(!entrance){
+     entrance=new T.Scene();entrance.background=new T.Color(0x0d3534);
+     veil.visible=false;entrance.add(rig);
+   }
+   dash.boarding($('#destination').textContent,$('#loading-note').textContent,!$('#recovery').hidden,reduced.matches);
+   dash.tick();renderer.render(entrance,camera);
+   firstFrame?.();
+   return;
+ }
  const dt=Math.min(xr()?.075:.5,clock.getDelta());t+=dt;
  if(fade){
    const u=(t-fade.start)/.36;
@@ -1060,8 +1084,21 @@ addEventListener('popstate',()=>{
  $('dialog:modal')?.close();busy=true;sync();
  restorePage(new URLSearchParams(location.search)).catch(()=>location.reload());
 });
-restorePage(query).then(()=>{
- requestAnimationFrame(window.zooLoad.finish);launchInstalled(query);
+async function startTour(){
+ // Request installed-app XR before constructing the valley or waiting
+ // on model downloads. A missing/denied session still gets the web tour.
+ if(query.get('source')==='quest'&&window.getDigitalGoodsService){
+   const painted=new Promise(resolve=>{firstFrame=resolve});
+   launchInstalled(query);
+   await Promise.race([painted,new Promise(resolve=>setTimeout(resolve,500))]);
+   firstFrame=null;
+ }
+ await restorePage(query);
+ opening=false;clearEntrance();
+ // Window RAF can be suspended during presentation.
+ if(xr())window.zooLoad.finish();else requestAnimationFrame(window.zooLoad.finish);
+}
+startTour().then(()=>{
  // Producers can try their own recordings from a dedicated link.
  // The normal tour doesn't fetch the panel or expose file controls.
  if(query.get('soundcheck')==='1'&&!galleryPreview){

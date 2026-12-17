@@ -47,9 +47,22 @@ export function headset(renderer,onEnd,stop){
  };
  // Immersive Horizon OS PWAs can enter XR without a click. A shared link
  // in a regular browser must still wait for the visitor to choose VR.
+ function onVisible(callback){
+   const resume=()=>{
+     if(document.hidden)return;
+     document.removeEventListener('visibilitychange',resume);
+     callback();
+   };
+   document.addEventListener('visibilitychange',resume);
+ }
  return async function launchInstalled(params){
    if(params.get('source')!=='quest'||!window.getDigitalGoodsService||!navigator.xr?.isSessionSupported)return;
-   if(entered||await probe()||entered||button.disabled||dialog.open||document.hidden)return;
+   if(entered||button.disabled||dialog.open)return;
+   // A cold launch can start behind the OS splash screen. Never start
+   // while hidden, or re-enter after the visitor has left a session.
+   if(document.hidden)return onVisible(()=>launchInstalled(params));
+   if(await probe()||entered||button.disabled||dialog.open)return;
+   if(document.hidden)return onVisible(()=>launchInstalled(params));
    await enter();
  };
 }
