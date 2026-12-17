@@ -2,9 +2,9 @@
 // forward-facing visitor. Distances along the path are in metres.
 import * as T from 'three';
 import {V,C,TAU,batch,smooth,mix,Garden} from '../cretaceous/field.js';
-import {tile,seed,terrain,economical,bloom,fernBank,evergreen,treeLine} from './landscape.js?v=horizon1';
-import {depth,lake} from './garden-water.js?v=horizon1';
-import {ferns,horsetails,coneBranch} from './fronds.js?v=horizon1';
+import {tile,seed,terrain,economical,bloom,fernBank,evergreen,treeLine} from './landscape.js?v=roost1';
+import {depth,lake} from './garden-water.js?v=roost1';
+import {ferns,horsetails,coneBranch} from './fronds.js?v=roost1';
 
 const {PI,cos,sin,pow,abs,min,max}=Math;
 export const track=d=>mix(1.3*sin(.262*d)-.65*sin(.403*d),1.63,smooth(d,22.83,26.15));

@@ -2,8 +2,9 @@
 // meadow passes. The coarser island grid is only needed by aircraft.
 import {mix,smooth} from '../cretaceous/field.js';
 import {bounds,colonies} from './island.js?v=range1';
-import {ground} from './meadow-path.js?v=range1';
-import {protectAnimals} from './meadow-families.js?v=holo1';
+import {ground} from './meadow-path.js?v=roost1';
+import {protectAnimals} from './meadow-families.js?v=sprig1';
+import {protectShelf} from './cascade-site.js?v=roost1';
 const {min,max,abs,ceil,floor}=Math;
 const local={west:-800,north:-864,east:800,south:352};
 let valley,island;
@@ -39,7 +40,10 @@ function grid(box,step,groves){
  for(const grove of groves)for(const [x,y,z,size] of grove)protect(x,z,size*.28,y+size+2.3);
  if(wide){
    for(const {id,x,y,z} of colonies)protect(x,z,id===11?19:10,y+(id===11?16:id===18?10:8));
- }else protectAnimals(protect);
+ }else{
+   protectAnimals(protect);
+   protectShelf(protect);
+ }
  // Bound the slope of the approach from both directions, including
  // diagonals. Begin climbing before the nose reaches a moving neck.
  const slope=(wide?.424:.34)*step;

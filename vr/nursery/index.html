@@ -9,7 +9,7 @@
 <title>Baby Dinosaur Zoo · Jeep safari</title>
 <meta name="description" content="Ride a Jeep through Baby Dinosaur Zoo. Visit 19 prehistoric families from Fern Prairie to Glider Grove and explore the illustrated zoo map.">
 <link rel="preload" href="assets/brand/march.webp" as="image">
-<link rel="stylesheet" href="ride.css?v=holo1">
+<link rel="stylesheet" href="ride.css?v=sprig1">
 <link rel="stylesheet" href="atlas.css?v=portrait1">
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
 <canvas id="world" aria-label="Dinosaur safari. Pinch to zoom. Drag to look around, tap the ground to move or use the viewpoint buttons."></canvas>
@@ -52,14 +52,28 @@ window.zooLoad=(()=>{
    else timer=setTimeout(()=>{exit.hidden=false},15000);
  }
  function error(){report('We couldn’t open the zoo. Check your connection and try again.',true)}
+ // An unavailable static import poisons the document's module map.
+ // Only retry the initial, unopened page. Never reload an active ride.
+ const retryKey='zoo.entryRetry';
+ function retryEntry(){
+   if(screen.hidden||failed)return;
+   if(!navigator.onLine)return error();
+   try{
+     if(Date.now()-Number(sessionStorage.getItem(retryKey))<60000)return error();
+     sessionStorage.setItem(retryKey,String(Date.now()));
+   }catch{return error()}
+   report('Trying the gate again…');
+   setTimeout(()=>{if(!screen.hidden&&!failed)location.reload()},720);
+ }
  function finish(){
+   try{sessionStorage.removeItem(retryKey)}catch{}
    clearTimeout(timer);
    screen.hidden=true;
    window.removeEventListener('error',error);
  }
  window.addEventListener('error',error);
  report(title?'Opening the gate…':'Gathering the herd…');
- return {report,finish,error};
+ return {report,finish,error,retryEntry};
 })();
 </script>
 <aside role="status" hidden></aside>
@@ -170,5 +184,5 @@ window.zooLoad=(()=>{
 <p><a target="_top">Open this stop directly ↗</a></p>
 <button id="recheck">Check again</button> <button id="copy">Copy link</button>
 </dialog>
-<script type="module" src="ride.js?v=holo1" onerror="zooLoad.error()"></script>
+<script type="module" src="ride.js?v=sprig1" onerror="zooLoad.retryEntry()"></script>
 </html>

@@ -1,8 +1,8 @@
 import {narrator} from './name-guide.js?v=holo1';
-import {scorePlayer} from '../score-player.js?v=range1';
+import {scorePlayer} from '../score-player.js?v=roost1';
 import {soundGarden} from './garden-sounds.js?v=herb1';
 import {submerged} from './sub-audio.js?v=dive1';
-import {animalAudio} from './animal-audio.js?v=holo1';
+import {animalAudio} from './animal-audio.js?v=sprig1';
 import {safariStage} from './safari-stage.js?v=quiet1';
 import {impacts} from './impacts.js?v=crest1';
 import {canopyCalls} from './canopy.js';
@@ -23,13 +23,16 @@ const auditions=[
 const underwater=[
   {url:'assets/music/deep-currents.mp3',gain:.357,title:'Deep Currents'}
 ];
-export function soundscape({familyOnly=false,onTrack,audition=false}={}){
+export function soundscape({familyOnly=false,onTrack,audition=false,sunbreak=false}={}){
  // Optional soundcheck selections belong to this visit only.
- const scores={park:auditions.slice(0,audition?undefined:1),submarine:underwater.slice()};
- let diveStart=null;
+ const scores={park:auditions.slice(0,audition?undefined:1),submarine:underwater.slice(),
+   meadow:[{url:'assets/music/sunbreak.mp3',gain:.46,fadeIn:.194,title:'Sunbreak'}]};
+ const picks={park:null,submarine:null};
+ let room='park',playingRoom='park',meadowClock=null,holdScore=false;
  let names,music,musical=false,lastCall=-10;
  let listeningStop=false,settleMusic=0;
- let under=false,diving=false,bookmark=null,musicLevel=.64,mix=1,session=null;
+ let under=false,musicLevel=.64,mix=1,session=null;
+ const wantsScore=()=>musical||sunbreak&&room==='meadow';
  const listening=()=>enabled&&visible&&(session?session.visibilityState==='visible':!document.hidden);
  // Music is an explicit choice on each visit. A previous mix cannot enable it.
  let prev=null,song,foley,animals,safari;
@@ -123,10 +126,11 @@ export function soundscape({familyOnly=false,onTrack,audition=false}={}){
    }
  }
  function tune(){
-   if(!music||diving===under)return;
-   if(under)bookmark=music.bookmark;
-   music.tune(under?scores.submarine:scores.park,under?diveStart:bookmark);
-   diving=under;
+   if(!music||playingRoom===room)return;
+   if(playingRoom==='park')picks.park=music.bookmark;
+   const start=room==='meadow'?{index:0,time:meadowClock??0}:picks[room];
+   playingRoom=room;
+   music.tune(scores[room],start);
  }
  function sync(){
    if(!ctx)return;
@@ -134,7 +138,7 @@ export function soundscape({familyOnly=false,onTrack,audition=false}={}){
    names?.enable(active&&levels.guide>0);
    master.gain.setTargetAtTime(active?.68:0,ctx.currentTime,.07);
    if(!active){safari?.hush();animals?.(null,null)}
-   const audible=active&&musical&&musicLevel>0&&!listeningStop;
+   const audible=active&&wantsScore()&&musicLevel>0&&!listeningStop&&!holdScore;
    music?.mix(listeningStop?0:mix*musicLevel);
    if(audible)tune();
    music?.allow(audible);
@@ -156,10 +160,9 @@ export function soundscape({familyOnly=false,onTrack,audition=false}={}){
    setMusic(v){musicLevel=v;sync()},
    scores,
    get recording(){return music?.track},
-   cueMusic(room,index){
-     const dive=room==='submarine';
-     if(dive)diveStart={index};else bookmark={index};
-     if(dive===diving)music?.tune(scores[room],{index});
+   cueMusic(target,index){
+     picks[target]={index};
+     if(target===playingRoom)music?.tune(scores[target],{index});
    },
    // A phone may interrupt the context while another app is in front.
    // The next gesture can resume it without changing the mute preference.
@@ -167,9 +170,9 @@ export function soundscape({familyOnly=false,onTrack,audition=false}={}){
      if(enabled&&ctx?.state!=='running')ctx.resume().catch(()=>{});
      if(enabled)music?.resume();
    },
-   get musicEnabled(){return musical},
+   get musicEnabled(){return wantsScore()},
    toggleMusic(){
-     musical=!musical;
+     musical=!wantsScore();sunbreak=false;
      sync();return musical;
    },
    toggle(){
@@ -179,8 +182,15 @@ export function soundscape({familyOnly=false,onTrack,audition=false}={}){
      sync();
      return enabled;
    },
-   tick(cam,index,bank,beach=false,cycle=null,voices=null,drive=0,outing='',rotor=0,water=null,mode='',inside=false){
+   tick(cam,index,bank,beach=false,cycle=null,voices=null,drive=0,outing='',rotor=0,water=null,mode='',inside=false,scoreTime=null){
      under=outing==='submarine';
+     const next=under?'submarine':outing==='finale'?'meadow':'park';
+     const film=next==='meadow'&&!mode;
+     const held=film&&(!voices||scoreTime>=69.2);
+     const retune=room!==next||holdScore!==held;
+     const changeSelection=sunbreak&&room!==next;
+     room=next;holdScore=held;meadowClock=film?scoreTime:null;
+     if(changeSelection)onTrack?.(scores[room][0].title);
      // Leave the entire Velociraptor visit to Pip, Fern and their surroundings.
      // Fade before pausing the single media element. A quick departure cancels
      // the pause and never writes to the visitor's Music switch or volume.
@@ -192,7 +202,7 @@ export function soundscape({familyOnly=false,onTrack,audition=false}={}){
          music.mix(0);
          settleMusic=setTimeout(()=>{if(listeningStop)music.allow(false)},480);
        }else sync();
-     }
+     }else if(retune)sync();
      if(!ctx)return;
      if(!listening()){
        // Finish an underwater fade even when the visitor surfaces on mute.
@@ -221,7 +231,10 @@ export function soundscape({familyOnly=false,onTrack,audition=false}={}){
          bird.onended=()=>p.disconnect();
        }
      }
-     if(musical&&musicLevel)tune();
+     if(wantsScore()&&musicLevel&&!listeningStop&&!holdScore){
+       tune();
+       if(meadowClock!==null)music?.follow(meadowClock);
+     }
      if(levels.animals&&voices?.some(v=>v.pos&&!v.sound&&position.distanceToSquared(v.pos)<50**2)){
        lastCall=ctx.currentTime;
        if(voices.some(v=>v.pos&&!v.sound&&position.distanceToSquared(v.pos)<20**2))safari.close(.13);

@@ -6,7 +6,7 @@ import {water,metres} from './currents.js?v=tidal1';
 import {inletZ} from './route.js?v=tidal1';
 import {standalone} from './quality.js?v=zoo1';
 import {silhouettes} from './wetland.js?v=zoo3';
-import {voiceJaw} from './vocal-jaws.js?v=holo1';
+import {voiceJaw} from './vocal-jaws.js?v=sprig1';
 const {sin,cos,PI}=Math;
 
 export function cove(scene){

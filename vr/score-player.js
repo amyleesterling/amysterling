@@ -78,6 +78,13 @@ export function scorePlayer(ctx,output,tracks,{gap=2.4,changed=()=>{}}={}){
   return {
     get track(){return current},
     get playing(){return !!player&&!player.paused&&!pending},
+    // A cutscene may provide an explicit clock. Realign only on a chapter
+    // change or a substantial stall, never on ordinary frame jitter.
+    follow(time){
+      if(!Number.isFinite(time)||!current||!running||pending||!player||player.seeking)return;
+      if(player.readyState<1||Math.abs(player.currentTime-time)<.46)return;
+      if(time>=0&&time<player.duration-.05)player.currentTime=time;
+    },
     // A temporary excursion can borrow the same media element. If we
     // leave in the quiet gap, come back at the beginning of the next song.
     get bookmark(){

@@ -223,6 +223,10 @@ body:has(#field-card[open]) :is(footer small,footer h1,#tip){display:none}
 }
 /* Side trips keep the same compact control strip as the Jeep. */
 body.on-tour #back{display:block}
+body.flying:not(.booking) #back{display:none}
+body.flying #next{color:ivory;background:#0b2926e8;border-color:#fff6}
+body.flying #hold{color:#173029;background:#ffdc89;border-color:#fff4c1}
+body.flying :is(#hold,#next):hover{color:#173029;background:ivory}
 body.on-tour #hold{min-width:78px}
 body.on-tour #tip{max-width:44em}
 body.on-tour h1{font-size:clamp(31px,3.85vw,66px)}

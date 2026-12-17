@@ -50,11 +50,12 @@ const {min,max,sin,cos,PI}=Math;
 const ease=(x,a,b)=>T.MathUtils.smoothstep(x,a,b);
 const axis=new T.Vector3(1,0,0),rotation=new T.Quaternion();
 const linings=new WeakMap();
+import {asset} from './load-asset.js?v=sprig1';
 let tissues;
 function tissueMaps(){
  if(!tissues){
    const loader=new T.TextureLoader();
-   tissues=Promise.all(['oral-colour','oral-relief'].map(id=>loader.loadAsync('assets/'+id+'.webp')))
+   tissues=Promise.all(['oral-colour','oral-relief'].map(id=>asset(loader,'assets/'+id+'.webp')))
     .then(([map,normal])=>{
       map.colorSpace=T.SRGBColorSpace;
       return [map,normal];

@@ -102,7 +102,7 @@ for(const [name,{jeep,bank,lowest}] of summary){
  require(bank>.1,name+' enters stream');
  require(lowest>-.09&&Number.isFinite(lowest),name+' ground contact');
 }
-require(summary.size===21&&ids.size>=9,'Expected the complete family parade');
+require(summary.has('Meadow families')&&summary.size===22&&ids.size>=9,'Expected the complete family parade and families waiting behind the circle');
 require(stage.tick(stage.duration,0,opts).fin===1,'Missing Fin');
 stage.dispose();
 console.log('Passed the meadow drive, running families, chorus and nine-calf circle.');

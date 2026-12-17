@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {airlight} from './meadow-airlight.js?v=sprig1';
 import {add} from '../cretaceous/field.js';
 import {islandHeight,bounds,sea} from './island.js?v=range1';
 
@@ -22,7 +23,7 @@ export function tide(scene,time){
      point=(modelMatrix*vec4(position,1.)).xyz;
      gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);
    }`,
-   fragmentShader:`uniform sampler2D shelf;uniform vec4 chart;uniform float haze,seconds;
+   fragmentShader:airlight+`uniform sampler2D shelf;uniform vec4 chart;uniform float haze,seconds;
    varying vec3 point;
    float hash(vec2 q){
      vec3 p=fract(q.xyx*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);
@@ -66,8 +67,8 @@ export function tide(scene,time){
        fresh+=vec3(1.,.86,.59)*smoothstep(.31,.49,wave)*(.048+.91*sun);
        oce=mix(fresh,oce,smoothstep(1.17,1.48,bank));
      }
-     float mist=1.-exp(-pow(haze*d,2.));
-     gl_FragColor=vec4(mix(oce,vec3(1.,.775,.558),mist),1.);
+     vec3 hazeTint=throughAir(oce,d,facingDawn(point-cameraPosition),point.y);
+     gl_FragColor=vec4(mix(hazeTint,vec3(1.,.775,.558),smoothstep(1430.,3300.,d)),1.);
      #include <colorspace_fragment>
    }`
  });

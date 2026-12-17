@@ -2,13 +2,13 @@
 // scenes. The same meadow, dinosaur families and audio keep playing.
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
-import {frame,circuit,roadWorks,nearestMetre,ground} from './meadow-path.js?v=range1';
-import {pad,bounds,banks} from './meadow-basin.js?v=range1';
-import {meadowResidents,lookouts} from './meadow-families.js?v=holo1';
-import {neighbours} from './island-families.js?v=holo1';
-import {flightFloor} from './meadow-air.js?v=holo1';
+import {frame,circuit,roadWorks,nearestMetre,ground} from './meadow-path.js?v=roost1';
+import {pad,bounds,banks} from './meadow-basin.js?v=roost1';
+import {meadowResidents,lookouts} from './meadow-families.js?v=sprig1';
+import {neighbours} from './island-families.js?v=sprig1';
+import {flightFloor} from './meadow-air.js?v=sprig1';
 import {destinations,nearHabitat,islandView,outer,shore} from './island.js?v=range1';
-import {helicopter} from './helicopter.js?v=range1';
+import {helicopter} from './helicopter.js?v=sprig1';
 export {flightFloor};
 
 const {PI,sin,cos,hypot,atan2,max,min,abs,exp}=Math;

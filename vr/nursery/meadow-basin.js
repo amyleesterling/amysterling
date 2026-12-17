@@ -2,6 +2,7 @@
 // Everything from the route illustration to the helicopter uses these banks.
 import {smooth,mix} from '../cretaceous/field.js';
 import {outer,islandHeight,sea} from './island.js?v=range1';
+import {plunge,tributaryMargin} from './cascade-site.js?v=roost1';
 const {abs,sin,cos,min,max,hypot}=Math;
 export {bounds} from './island.js?v=range1';
 export const pad=[22,1.2];
@@ -42,7 +43,7 @@ export function river(x,back){
 }
 export function width(x,back){
  const f=clearing(x);
- const creek=back?2.6+.53*sin(.55*x+3):2.18+.33*sin(.51*x+.4);
+ const creek=back?2.6+.53*sin(.55*x+3)+4.14*plunge(x):2.18+.33*sin(.51*x+.4);
  if(f===1)return creek;
  const k=back?.1:2.9;
  return mix(bend(x,back?4:2)+.94*sin(x*.1+k)+.43*sin(x*.49+k),creek,f);
@@ -92,7 +93,7 @@ function basin(x,z,d){
 export function level(x,z,d=margin(z,banks(x))){
  const blend=outer(x,z);
  if(blend===1)return islandHeight(x,z);
- const y=basin(x,z,d);
+ const y=basin(x,z,min(d,tributaryMargin(x,z)));
  return blend?mix(y,islandHeight(x,z),blend):y;
 }
 // Clumps follow folds in the ground and concentrate at the valley sides.

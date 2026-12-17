@@ -1,5 +1,5 @@
 import {smooth,V} from '../cretaceous/field.js';
-import {voiceJaw} from './vocal-jaws.js?v=holo1';
+import {voiceJaw} from './vocal-jaws.js?v=sprig1';
 
 // All entries report their current pose time, not a one-frame trigger.
 // Someone turning on sound halfway through a bellow hears the right part.

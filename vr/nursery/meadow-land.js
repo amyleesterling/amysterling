@@ -1,11 +1,13 @@
 // One continuous valley floor. Concentrate the triangles at banks, bends
 // and the visitor clearing. The outer slopes can be sampled much more sparsely.
 import * as T from 'three';
+import {airlight} from './meadow-airlight.js?v=sprig1';
 import {add,group} from '../cretaceous/field.js';
 import {bounds,desert,colonies,outer,evergreens} from './island.js?v=range1';
-import {economical,tile,seed} from './landscape.js?v=range1';
-import {banks,margin} from './meadow-basin.js?v=range1';
-import {project,ground} from './meadow-path.js?v=range1';
+import {economical,tile,seed} from './landscape.js?v=roost1';
+import {banks,margin} from './meadow-basin.js?v=roost1';
+import {tributaryMargin} from './cascade-site.js?v=roost1';
+import {project,ground} from './meadow-path.js?v=roost1';
 const {abs}=Math;
 const patch={west:-768,east:768,north:-832,south:320};
 function floorMesh(parent,mat,wide=false){
@@ -14,7 +16,7 @@ function floorMesh(parent,mat,wide=false){
  function distance(x,z){
    let b=columns.get(x);
    if(!b){b=banks(x);columns.set(x,b)}
-   return margin(z,b);
+   return Math.min(margin(z,b),tributaryMargin(x,z));
  }
  function cell(x,z,size){
    const mid=size*.5,a=x+mid,b=z+mid;
@@ -100,21 +102,23 @@ function floorMesh(parent,mat,wide=false){
 }
 // The tyre ruts are part of the terrain material. No second sheet of
 // asphalt to shimmer in the distance or float over a dip in the track.
-export function grassland(scene,shadows){
+export function grassland(scene,shadows,roots){
  const tex=tile('assets/brown_mud_leaves_01_diff.webp'),rock=tile('assets/forest_ground_04_diff.webp');
  const r=seed(91426),data=Uint8Array.from({length:256*256},()=>r()*256);
  const grain=new T.DataTexture(data,256,256,T.RedFormat);
  grain.wrapS=grain.wrapT=T.RepeatWrapping;
  grain.magFilter=grain.minFilter=T.LinearFilter;grain.needsUpdate=true;
- const mat=new T.MeshLambertMaterial();
+ const mat=new T.MeshLambertMaterial({fog:false});
+ const green=tile('assets/leafy-grass.webp');
  mat.uniforms={moss:{value:tex},granite:{value:rock},grain:{value:grain},shadows:{value:shadows}};
+ mat.uniforms.footing={value:roots};mat.uniforms.turfMap={value:green};
  mat.onBeforeCompile=s=>{
    Object.assign(s.uniforms,mat.uniforms);
    s.vertexShader='attribute vec3 profile,biome; varying vec3 track,land,zone;\n'+s.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       track=profile;land=position;zone=biome;`);
-   s.fragmentShader=`varying vec3 track,land,zone;
-     uniform sampler2D moss,granite,grain,shadows;
+   s.fragmentShader=airlight+`varying vec3 track,land,zone;
+     uniform sampler2D moss,granite,grain,shadows,footing,turfMap;
      float n(vec2 q){return texture2D(grain,q*(1./256.)).r;}
      float field(vec2 q){return .48*n(q)+.29*n(q*2.33)+.16*n(q*5.01)+.07*n(q*12.7);}
      `+s.fragmentShader.replace('#include <map_fragment>',`
@@ -124,11 +128,14 @@ export function grassland(scene,shadows){
       vec2 uv=q*.147+vec2(bed*.27,.31*bed);
       vec3 soil=texture2D(moss,uv).rgb;
       vec3 stone=texture2D(granite,vec2(uv.y-uv.x,-uv.x-uv.y)*.74).rgb;
-      vec3 dry=mix(vec3(.114,.137,.032),vec3(.39,.30,.082),smoothstep(.36,.76,bed+.5*(scud-.5)));
-      vec3 meadow=mix(vec3(.044,.108,.034),dry,smoothstep(.26,.64,scud+.46*(bed-.5)));
+      vec3 dry=mix(vec3(.083,.117,.03),vec3(.284,.206,.066),smoothstep(.33,.78,bed+.5*(scud-.5)));
+      vec3 meadow=mix(vec3(.025,.069,.032),dry,smoothstep(.26,.64,scud+.46*(bed-.5)));
       float nearView=1.-smoothstep(16.,89.,distance(cameraPosition,land));
       vec3 turf=meadow*(.60+soil.g*4.5+grit*.14)+soil*vec3(.14,.26,.04);
-      vec3 earth=mix(turf,soil*vec3(.82,1.57,.35)+meadow*.22,nearView*.81);
+      vec3 shoots=texture2D(turfMap,q*.294+vec2(bed*.21,.17*bed)).rgb;
+      vec3 path=soil*vec3(.81,.92,.51)+meadow*.22;
+      vec3 cover=mix(path,shoots*vec3(.82,1.13,.61)+meadow*.17,smoothstep(.27,.62,bed+.14*grit));
+      vec3 earth=mix(turf,cover,nearView*.87);
       float bluff=smoothstep(10.,51.,land.y+bed*9.);
       earth=mix(earth,stone*vec3(.84,1.32,1.23)+vec3(.013,.033,.011),bluff*.91);
       float strata=.75+.21*bed+.14*sin(land.y*.81+scud*4.)+.08*sin(land.y*2.96);
@@ -152,7 +159,20 @@ export function grassland(scene,shadows){
       gravel*=.93+.33*bed+.063*grit-(.28-.16*aa)*rut-.074*cos(w*4.4);
       earth=mix(earth,gravel,trackMix*.95);
       float light=mix(texture2D(shadows,(q+vec2(1024.,1280.))/2048.).r,1.,zone.z);
-      diffuseColor.rgb=earth*(.73+.55*scud)*light;
+      vec2 rootUv=(q+vec2(88.,101.))/144.;
+      float boundary=max(abs(rootUv.x-.5),abs(rootUv.y-.5));
+      float contact=mix(texture2D(footing,clamp(rootUv,.0,1.)).r,1.,smoothstep(.44,.499,boundary));
+      light=(.38+.62*light)*(.3+.7*contact);
+      float clearing=1.-smoothstep(2.3,13.,abs(land.z+3.1));
+      float shade=smoothstep(.27,.57,field(q*.047+vec2(71.,24.)));
+      float pool=mix(.66+.45*shade,.54+.51*shade,clearing);
+      diffuseColor.rgb=earth*(.67+.58*scud)*light*mix(pool,1.,max(zone.z,trackMix));
+      diffuseColor.rgb+=vec3(.008,.017,.019)*(1.-light);
+    `).replace('#include <opaque_fragment>',`
+      vec3 pathToGround=land-cameraPosition;
+      float d=length(pathToGround);
+      outgoingLight=throughAir(outgoingLight,d*smoothstep(9.,105.,d),facingDawn(pathToGround),land.y);
+      #include <opaque_fragment>
     `);
  };
  const floor=group(scene),tiles=floorMesh(floor,mat);
