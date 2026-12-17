@@ -1,4 +1,4 @@
-import {outings,isOuting,enabled,excursion} from './outings.js?v=canyon1';
+import {outings,isOuting,enabled,excursion} from './outings.js?v=coast2';
 import {vehicleInput} from './vehicle-input.js?v=range1';
 import {fieldNote} from './fieldnotes.js?v=herb1';
 import {address,href,requestedId,slug} from './links.js?v=meadow1';
@@ -6,9 +6,9 @@ import {dashboard} from './dashboard.js?v=dash2';
 import {helm} from './helm.js?v=holo1';
 import {paths} from './holo-art.js?v=glass1';
 import {illustrate,fieldMenu,homeRow,pages} from './field-menu.js?v=spit1';
-import {steer} from './road.js?v=flight1';
-import {passSeconds,passView} from './canyon.js?v=canyon1';
-import {wayside} from './wayside.js?v=flight1';
+import {steer} from './road.js?v=coast2';
+import {passSeconds,passView} from './canyon.js?v=coast2';
+import {wayside} from './wayside.js?v=coast2';
 import {habitat} from './reserve.js?v=deep1';
 import {atlas} from './atlas.js?v=holo1';
 import {cabinOffset,lookHeight,seatHeight,seatYaw,fieldOfView,roadLens} from './seating.js?v=crest1';
@@ -19,18 +19,18 @@ import {route,slot,roadZ,inletZ,seaward,together,stopNo,badgeNo,pullouts,sameSto
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=gate1';
-import {valley,bank} from './valley.js?v=canyon1';
+import {valley,bank} from './valley.js?v=coast2';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=spit1';
 import {chapters} from './tide.js?v=spit1';
 import {visitorPoint,stepIndex,stepTarget,lastStone,along,pointAt} from './point-trail.js?v=ginkgo1';
-import {soundscape} from './sound.js?v=canyon1';
+import {soundscape} from './sound.js?v=coast2';
 import {mixer} from './safari-mixer.js?v=holo1';
 import {gestures} from './zoom.js';
 const audio=soundscape({audition:new URLSearchParams(location.search).get('soundcheck')==='1',
   sunbreak:new URLSearchParams(location.search).get('score')==='sunbreak',
   onTrack:title=>{trackTitle=title;showMusic()}});
 import {createJeep} from './jeep.js?v=ginkgo1';
-import {build,stops,load} from './families.js?v=glass1';
+import {build,stops,load} from './families.js?v=coast2';
 import {cockpit} from './cockpit.js?v=firefly1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -822,7 +822,7 @@ const actions={
  routes:async()=>{
    const current=outing?.vehicle;
    if(!current||busy||fade||planner.open)return;
-   const {locate}=await import('./meadow-map.js?v=ginkgo1');
+   const {locate}=await import('./meadow-map.js?v=coast2');
    if(outing?.vehicle!==current||planner.open)return;
    locate(planner,current,name=>{actions.resetView();current.aim(name);sync()});
  },

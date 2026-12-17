@@ -1,11 +1,12 @@
 // Exercise the actual moving Jeep, rigs and skinned body surfaces, including
 // off-screen family members. Run in the tour with import('./check_finale.js').
 import * as T from 'three';
-import {visitors} from './goodbye.js?v=herd1';
-import {create} from './finale.js?v=range1';
+import {visitors} from './goodbye.js?v=coast2';
+import {create} from './finale.js?v=coast2';
 import {createJeep} from './jeep.js?v=herd1';
-import {load} from './families.js?v=crest1';
-import {streamMargin} from './meadow.js?v=range1';
+import {load} from './families.js?v=coast2';
+import {streamMargin} from './meadow.js?v=coast2';
+import {passageMargin} from './wildflowers.js?v=coast2';
 
 const stage=await create({load});
 const car=createJeep(new T.Group());
@@ -23,6 +24,30 @@ const minGap={flock:Infinity,pack:Infinity};
 const angle=(x,z)=>Math.atan2(x,z);
 const summary=new Map();
 function require(ok,msg){if(!ok)throw Error(msg)}
+// Test the actual blade and petal positions, including a full wind gust.
+// Reserve 2 cm cells around every high tip and compare with the moving
+// skin, independently of the clearance curve used to plant the patch.
+const tips=new Map(),clearance=passageMargin();
+const bank=stage.scene.getObjectByName('Creekside meadow • grass and flowers').geometry;
+const {position:pos,floret,reed}=bank.attributes;
+const cell=(x,z)=>Math.floor(x*50)+2048*Math.floor(z*50);
+let flowers=0,span=Infinity,checks=0;
+for(let i=0;i<pos.count;i++){
+ const x=pos.getX(i),z=pos.getZ(i),y=pos.getY(i),h=y-reed.getZ(i);
+ if(h<.018)continue;
+ const wind=.083*h*reed.getW(i);
+ if(floret.getZ(i)===2){
+   flowers++;
+   span=Math.min(span,clearance(x,z)-wind);
+ }
+ const n=Math.ceil((wind+.022)*50),key=cell(x,z);
+ for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++){
+   const k=key+a+2048*b;
+   tips.set(k,Math.max(y+.02,tips.get(k)??-Infinity));
+ }
+}
+console.log('Flower bank',bank.index.count/3,'faces, margin',span);
+require(flowers>350&&span>0,'Petals in the walking lane');
 for(let k=0;k<=Math.ceil(stage.duration*10);k++){
  const t=k*.1;opts.aspect=wide.aspect;
  const frame=stage.tick(t,.1,opts);
@@ -56,12 +81,17 @@ for(let k=0;k<=Math.ceil(stage.duration*10);k++){
      if(!m.isSkinnedMesh)return;
      const n=m.geometry.attributes.position.count;
      // Rotate through the un-sampled vertices on the next frame.
-     const skip=Math.max(1,Math.floor(n/370));
+     const close=name==='calf'&&t>=55.8&&t<=62.5;
+     const skip=close?1:Math.max(1,Math.floor(n/370));
      for(let j=k%skip;j<n;j+=skip){
        m.getVertexPosition(j,point);
        if(m.frustumCulled&&m.boundingSphere&&!m.boundingSphere.containsPoint(point))
          throw Error(name+' '+m.name+' escaped the camera culling bound at '+t);
        point.applyMatrix4(m.matrixWorld);
+       if(close&&point.y<.8){
+         checks++;
+         if(tips.get(cell(point.x,point.z))>=point.y)throw Error('Triceratops in flowers at '+t);
+       }
        box.expandByPoint(point);
        metric.jeep=Math.min(metric.jeep,bound.distanceToPoint(point));
        metric.lowest=Math.min(metric.lowest,point.y);
@@ -75,6 +105,8 @@ for(let k=0;k<=Math.ceil(stage.duration*10);k++){
  }
 }
 console.log('Separation in metres',minGap);
+require(checks>5000,'Skipped the flower pass');
+console.log('Calf skin samples clear of planting',checks);
 require(minGap.flock>13&&minGap.pack>1.1,'Runners crossed lanes');
 require(parents.every(a=>appeared.has(a)),'Both parents must cross the frame');
 for(const name of ['amber','cobalt','pepper','cinnamon','flock','trill','frill','patago','delta','dread','rumble','stego','sky','farewell']){

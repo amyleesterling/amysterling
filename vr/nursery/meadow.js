@@ -1,18 +1,19 @@
 import * as T from 'three';
-import {fernTurn} from './fern-turn.js?v=ginkgo1';
+import {fernTurn} from './fern-turn.js?v=coast2';
 import {airlight,openings} from './meadow-airlight.js?v=ginkgo1';
-import {ridges} from './highlands.js?v=ginkgo1';
+import {ridges} from './highlands.js?v=coast2';
 import {add,batch,V,C,TAU,smooth,mix} from '../cretaceous/field.js';
-import {seed,bloom,fernBank,economical,daylight,tile} from './landscape.js?v=ginkgo1';
+import {seed,bloom,fernBank,economical,daylight,tile} from './landscape.js?v=coast2';
 import {nearRoad,ground as level} from './meadow-path.js?v=roost1';
 import {river,width,meadowRoad,waterY} from './meadow-basin.js?v=roost1';
-import {grassland} from './meadow-land.js?v=ginkgo1';
-import {plantValley} from './meadow-groves.js?v=ginkgo1';
+import {grassland} from './meadow-land.js?v=coast2';
+import {plantValley} from './meadow-groves.js?v=coast2';
 import {tide} from './island-sea.js?v=ginkgo1';
-import {sunbreak} from './sunbreak.js?v=ginkgo1';
-import {sunHaze} from './meadow-sun.js?v=ginkgo1';
-import {roots,riverside} from './meadow-floor-plants.js?v=ginkgo1';
+import {sunbreak} from './sunbreak.js?v=coast2';
+import {sunHaze} from './meadow-sun.js?v=coast2';
+import {roots,riverside} from './meadow-floor-plants.js?v=coast2';
 import {springZ,tributary,span} from './cascade-site.js?v=roost1';
+import {flowerBank} from './wildflowers.js?v=coast2';
 export {level,river,width,meadowRoad};
 export {streamMargin} from './meadow-basin.js?v=roost1';
 
@@ -112,7 +113,8 @@ export function meadow(scene,time,rocks,wide=true){
    stones.push([x,level(x,z)-.18,z,[s,s*r(.78,1.36),s],r(0,TAU),k%3?'#d7d3bb':'#a9ae83']);
    for(let j=0;j<2;j++)ferns.push([x+r(-.47,.55),z+r(-.66,.68),r(.25,.65),r(0,TAU),'#98ab72']);
  }
- const detail=riverside(scene,time,stones);
+ const bank=wide?flowerBank(scene,time):null;
+ const detail=riverside(scene,time,stones,bank?.margin);
  const stone=rocks?rocks.scene.getObjectByProperty('isMesh',true):riverStone();
  if(rocks){stone.material.roughness=.92;stone.material.metalness=0}
  batch(scene,stone.geometry,stone.material,stones.filter(([x,,z])=>!nearRoad(x,z,2.79)),true).name='River pebbles';
@@ -167,17 +169,22 @@ export function meadow(scene,time,rocks,wide=true){
      else petals.push([px,pz,h,rand()*TAU,col]);
    }
  }
- const verge=([x,z])=>!nearRoad(x,z);
+ // Tall tufts use the same moving clearance as the flowers. Remove the
+ // old crossed flower sprays here, including their baked ground shadows.
+ const verge=([x,z])=>!nearRoad(x,z)&&!(wide&&abs(x)<12.5&&z> -9.4&&z<6.33);
+ const vergeFerns=ferns.filter(verge),vergePetals=petals.filter(verge);
  const bend=wide?fernTurn(scene,time):null;
- const shade=roots(ferns.filter(verge),petals.filter(verge),stones,palms,detail.cover,bend);
+ const shade=roots(bank?vergeFerns.concat(bank.roots):vergeFerns,vergePetals,stones,palms,detail.cover,bend);
  const land=grassland(scene,landscape.shadows,shade);
- fernBank(scene,time,level,ferns.filter(verge),economical?bushes.slice(0,2):bushes,economical?[]:palms.filter(verge),openings);
- bloom(scene,time,level,petals.filter(verge),openings);
+ fernBank(scene,time,level,vergeFerns,(economical?bushes.slice(0,2):bushes).filter(verge),economical?[]:palms.filter(verge),openings);
+ bloom(scene,time,level,vergePetals,openings);
  function update(eye,xr,renderer){
    weather(eye,xr,renderer);landscape.update(eye);land.update(eye);horizon(eye);falls(eye);
    detail.update(eye);mist(eye);bend?.update(eye);
+   if(bank)bank.mesh.visible=eye.x*eye.x+eye.z*eye.z<(economical?24*24:45*45);
    boulders.visible=abs(eye.z+96)<163&&abs(eye.x-39)<151;
  }
+ if(bank)update.brush=bank.follow;
  let island=false;
  update.expand=()=>{
    if(island)return;

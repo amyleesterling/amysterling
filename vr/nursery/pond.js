@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {metres,water} from './currents.js?v=tidal1';
-import {sedges} from './sedges.js?v=tidal1';
-import {spray} from './spill.js?v=tidal1';
-import {line,depth} from './basin.js?v=tidal1';
-import {floor} from './riverbed.js?v=tidal1';
+import {metres,water} from './currents.js?v=coast2';
+import {sedges} from './sedges.js?v=coast2';
+import {spray} from './spill.js?v=coast2';
+import {line,depth} from './basin.js?v=coast2';
+import {floor} from './riverbed.js?v=coast2';
 
 // Contact events are evaluated after the final neck and foot pose, including
 // chirp gestures. Each footprint stays in world space after the foot lifts.

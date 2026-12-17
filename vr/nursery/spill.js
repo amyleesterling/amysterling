@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {line} from './basin.js?v=tidal1';
+import {line} from './basin.js?v=coast2';
 import {standalone} from './quality.js?v=zoo1';
 
 const {sin,cos,hypot,min,max,sqrt}=Math;

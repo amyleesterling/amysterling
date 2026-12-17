@@ -266,12 +266,21 @@ body.on-tour header{z-index:2}
 
 /* A small, local walk cycle is visible before WebGL and the family modules arrive. */
 #startup{position:fixed;inset:0;display:grid;place-items:center;z-index:6;text-align:center;overflow:auto;
- background:radial-gradient(ellipse 66% 64% at 50% 46%,#216259 0%,#113f3a 50%,#082826 100%);color:#fffae7}
+ /* The last moment in Giants’ Meadow, through the trailer camera. Keep
+    the sky luminous and the lower bank dark under the loading text. */
+ background:radial-gradient(ellipse 76% 78% at 45% 35%,#011c1900 24%,#031f2078),
+   linear-gradient(164deg,#164e46a1 0%,#103f3cd9 44%,#092f2de6 70%,#061d19d1),
+   #123d39 url(assets/brand/first-light.webp) 52% center/cover no-repeat;color:#fffae7}
 #startup:not([hidden])~footer,body:has(#startup:not([hidden])) header{visibility:hidden}
 .trek{width:min(90vw,580px);padding:18px 0 8vh}
-#intro{width:min(100vw,780px,133vh);height:auto;position:relative;left:50%;transform:translateX(-50%);display:block}
+#intro{width:min(100vw,clamp(780px,83vw,1320px),148vh);height:auto;position:relative;left:50%;transform:translateX(-50%);display:block}
 .sunrise .trek{padding-bottom:3vh}
 .sunrise .march{width:min(90%,370px,78vh);margin:0 auto}
+.sunrise #loading-note{color:#e1f8eb;text-shadow:0 1px 6px #001711}
+@media(prefers-reduced-motion:no-preference){
+ .sunrise:not(.interrupted) .march{animation:herd-entrance .65s 2.65s ease-out backwards}
+ @keyframes herd-entrance{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
 .sunrise #destination{font-size:clamp(20px,4vw,34px);margin-top:12px}
 .sunrise #destination.title-in-art{clip-path:inset(50%);position:absolute;width:1px;height:1px;overflow:hidden}
 @media(max-height:440px){.sunrise .trek{padding-block:6px}.sunrise .march{display:none}.sunrise #intro{width:min(100vw,115vh)}}

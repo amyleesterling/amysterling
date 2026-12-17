@@ -1,12 +1,12 @@
 // The cove belongs to the valley. Its swimmers belong to one stop.
 import * as T from 'three';
 import {group,meshes,V,smooth} from '../cretaceous/field.js';
-import {remember} from './riverside.js?v=spit1';
-import {water,metres} from './currents.js?v=tidal1';
+import {remember} from './riverside.js?v=coast2';
+import {water,metres} from './currents.js?v=coast2';
 import {inletZ} from './route.js?v=tidal1';
 import {standalone} from './quality.js?v=zoo1';
 import {silhouettes} from './wetland.js?v=zoo3';
-import {voiceJaw} from './vocal-jaws.js?v=sprig1';
+import {voiceJaw} from './vocal-jaws.js?v=coast2';
 const {sin,cos,PI}=Math;
 
 export function cove(scene){
@@ -53,7 +53,7 @@ function swim(model,k,root,ocean){
    const rx=k?1.62:4.15,rz=k?3.64:5.3;
    const yaw=Math.atan2(rx*sin(phase),-rz*cos(phase));
    frame.position.set((k?8.38:17.62)-rx*cos(phase)+.064*aim*cos(yaw),
-     -scale*((k?.604:.612)+dip*.114)+.063*cos(clock*1.76)-.085,
+     -scale*((k?.604:.612)+dip*.114)+(k?.039:.063)*cos(clock*1.76)-.085+(k?.121*(1-dip):0),
      inletZ-rz*sin(phase)-.064*aim*sin(yaw));
    frame.rotation.set(.021*aim,yaw+.068*cos(clock),.044*sin(clock-.93),'YXZ');
    if(t<wake-1)wake=crest=t;
@@ -65,7 +65,9 @@ function swim(model,k,root,ocean){
    stroke('Tail',-.028,.248*sin(clock-1.63),0);
    stroke('TailTip',.061,.42*sin(clock-2.75),-.044*aim);
    stroke('Neck',.078+.305*dip,-.06*cos(clock),0);
-   stroke('UpperNeck',.062+.115*dip,-.086*cos(clock),0);
+   // Keep the young animal's nostrils above the wave crests between
+   // dives. The lower jaw follows the snout instead of slicing the foam.
+   stroke('UpperNeck',.062+.115*dip-(k?.079*(1-dip):0),-.086*cos(clock),0);
    stroke('Skull',-.114-.15*dip+.035*sin(clock),.091*sin(t*1.64),-.07*aim);
    for(const side of ['L','R']){
      const phase=side==='L'?clock:clock+PI;

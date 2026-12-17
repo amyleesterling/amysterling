@@ -1,15 +1,15 @@
-import {scoop} from './bill.js?v=tidal1';
-import {voiceJaw} from './vocal-jaws.js?v=sprig1';
+import {scoop} from './bill.js?v=coast2';
+import {voiceJaw} from './vocal-jaws.js?v=coast2';
 import {clawDisplay} from './fan.js?v=spit1';
-import {bugle} from './bugle.js?v=sprig1';
-import {converse} from './reunion.js?v=spit1';
-import {drink} from './marsh.js?v=spit1';
-import {glance} from './browsing.js?v=spit1';
+import {bugle} from './bugle.js?v=coast2';
+import {converse} from './reunion.js?v=coast2';
+import {drink} from './marsh.js?v=coast2';
+import {glance} from './browsing.js?v=coast2';
 import {curiosity} from './peek.js?v=spit1';
 import {swing} from './timber.js?v=scale1';
 import {perch} from './perch.js';
-import {collar} from './ruff.js?v=sprig1';
-import {riverside} from './riverside.js?v=spit1';
+import {collar} from './ruff.js?v=coast2';
+import {riverside} from './riverside.js?v=coast2';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
 

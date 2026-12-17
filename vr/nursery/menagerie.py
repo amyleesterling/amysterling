@@ -58,6 +58,7 @@ class Sculpture:
         self.weights=[]
         self.surfaces=[]
         self.tucks={}
+        self.lids={}
         self.patches=[]
         self.stitches={}
     def bone(self,name,head,tail,parent=None):
@@ -161,6 +162,9 @@ class Sculpture:
             obj.shape_key_add(name='Basis')
             fold=obj.shape_key_add(name='Pleat')
             for i,co in self.tucks.items():fold.data[i].co=co
+        if self.lids:
+            lid=obj.shape_key_add(name='Blink')
+            for i,co in self.lids.items():lid.data[i].co=co
         mesh.update()
         bpy.ops.wm.save_as_mainfile(filepath=str(out/(self.name+'.blend')),check_existing=False,compress=True)
         bpy.ops.export_scene.gltf(filepath=str(out/(self.name+'.glb')),export_format='GLB',
@@ -177,24 +181,27 @@ def quetzal():
     rng=random.Random(821)
     m=Sculpture('quetzal')
     m.bone('Breast',(0,.08,-.78),(0,.04,.34))
-    m.bone('Neck',(0,.04,.32),(0,.27,1.45),'Breast')
-    m.bone('Skull',(0,.28,1.45),(0,.11,2.5),'Neck')
+    m.bone('Neck',(0,.04,.32),(0,.16,.71),'Breast')
+    m.bone('Cervical2',(0,.16,.71),(0,.23,1.17),'Neck')
+    m.bone('UpperNeck',(0,.23,1.17),(0,.28,1.45),'Cervical2')
+    m.bone('Skull',(0,.28,1.45),(0,.11,2.5),'UpperNeck')
     m.bone('Jaw',(0,.18,1.88),(0,-.022,3.64),'Skull')
-    chain=[(-1,'Breast'),(.27,'Breast'),(.67,'Neck'),(1.36,'Neck'),(1.77,'Skull')]
+    chain=[(-1,'Breast'),(.23,'Breast'),(.563,'Neck'),(.887,'Cervical2'),
+           (.966,'Cervical2'),(1.337,'UpperNeck'),(1.745,'Skull')]
     # Neck vertebrae transition to an expanded occiput above the gular
     # region. The last complete ring lies just behind the jaw articulation.
     rings=[
        (-1.08,.081,.003,.003,.003),(-.982,.082,.116,.117,.09),(-.73,.112,.189,.205,.16),
-       (-.44,.079,.278,.242,.236),(-.21,.053,.334,.267,.341),(.04,.074,.367,.27,.388),
-       (.236,.077,.322,.267,.359),(.39,.097,.249,.231,.283),(.515,.13,.19,.183,.201),
-       (.707,.168,.161,.165,.176),(.968,.22,.134,.151,.15),(1.19,.261,.121,.158,.135),
-       (1.359,.276,.118,.171,.13),(1.505,.292,.125,.197,.142),
-       (1.665,.26,.151,.253,.155),(1.781,.204,.18,.33,.126),
-       (1.89,.16,.206,.379,.088),(1.988,.147,.211,.377,.103),
-       (2.074,.132,.196,.351,.113),(2.22,.101,.158,.312,.113),
-       (2.41,.072,.124,.279,.105),(2.64,.049,.099,.225,.085),
-       (2.87,.023,.081,.173,.067),(3.17,-.007,.065,.121,.049),
-       (3.5,-.046,.046,.077,.033),(3.771,-.079,.026,.044,.019),
+       (-.44,.079,.297,.262,.261),(-.21,.053,.385,.303,.401),(.04,.074,.408,.299,.45),
+       (.236,.077,.363,.318,.394),(.39,.099,.291,.282,.331),(.515,.137,.221,.241,.269),
+       (.707,.167,.17,.191,.214),(.968,.202,.145,.156,.172),(1.19,.242,.131,.155,.154),
+       (1.359,.281,.137,.169,.155),(1.505,.292,.158,.205,.193),
+       (1.665,.259,.197,.302,.211),(1.781,.204,.214,.362,.185),
+       (1.89,.16,.224,.404,.157),(1.988,.147,.223,.403,.153),
+       (2.074,.132,.211,.382,.156),(2.22,.108,.177,.338,.14),
+       (2.41,.088,.145,.289,.122),(2.64,.062,.119,.241,.099),
+       (2.87,.031,.098,.189,.077),(3.17,-.004,.078,.138,.058),
+       (3.5,-.042,.053,.089,.04),(3.771,-.078,.028,.048,.023),
        (3.919,-.097,.011,.019,.01),(3.995,-.105,.001,.002,.002)]
     pivot=15
     n=len(rings)-1
@@ -204,46 +211,65 @@ def quetzal():
         u=cos(a)
         if lo: # mandibular edge steps slightly inside the upper bill
             inset=part(z,1.785,2.09)
-            x=w*u*(1.-.043*inset)
-            yy=y+b*sa-.0038*inset*part(z,3.95,3.68)
+            x=w*u*(1.-.043*inset+.127*sa*inset)
+            yy=y+b*sa-.0026*inset*part(z,3.95,3.68)
             z-=.076*part(z,3.15,4)
         else:
             keel=part(z,1.69,2.48)
             x=w*u*(1.-.489*keel*sa**1.8 if sa>0 else 1.)
             ridge=exp(-((z-2.004)/.172)**2-((sa-.734)/.145)**2)
             orbit=exp(-((z-1.959)/.102)**2-((sa-.458)/.208)**2)
-            x*=1.+.121*ridge-.069*orbit
+            fossa=exp(-((z-2.247)/.145)**2-((sa-.405)/.184)**2)
+            x*=1.+.154*ridge-.084*orbit-.115*fossa
             yy=y+h*sa
+        # The ridge at the edge of the horny sheath and the angle of
+        # the throat need a silhouette of their own against the sky.
+        r=part(z,1.94,2.18)*part(z,3.89,2.91)
+        v=part(z,.37,.88)*part(z,1.953,1.666)
+        x*=1.+r*(.03*exp(-((abs(sa)-.094)/.060)**2)-.069*exp(-((abs(sa)-.24)/.081)**2))
+        x*=1.+v*(.053*sin(10*a+3*z)+.015*cos(24*a+4*z))
+        yy+=v*(.012*cos(9*a+4*z)-.028*part(sa,.11,-.71)*part(z,1.33,1.71))
         return (x,yy,z)
     def flesh(row,a,lo):
         x,y,z=contour(row,a,lo)
         v=sin(a)
         flank=v+.075*cos(34*z+2*a)+.043*sin(71*z-6*a)
-        c=stain('e0c9a5','66544a',part(flank,-.59,-.27))
-        c=stain(c,'242e38',part(flank,-.44,.117))
-        c=stain(c,'17222c',part(z,-.07,.35)*part(z,.95,.59))
-        # A broad russet ruff blends into a lighter cheek stripe.
-        blaze=part(z+.065*cos(a*8+z*13),.41,.79)
-        c=stain(c,stain('dfa559','a34627',part(flank,-.38,.8)),blaze)
-        c=stain(c,'f6d392',part(z,.64,1.22)*part(flank,-.23,-.56))
-        c=stain(c,'633624',.45*blaze*part(z,1.89,1.24)*(.5+.5*sin(19*z+16*a+.45*sin(51*z)+2*cos(13*a))))
+        c=stain('e8d7b5','806052',part(flank,-.54,-.19))
+        c=stain(c,'1f3941',part(flank,-.35,.047))
+        c=stain(c,'162833',part(z,-.086,.14)*part(z,.79,.435)*part(flank,-.78,-.384))
+        # A buff throat, a slate nape and a broken chestnut line along
+        # their junction. Keep the predatory neck long and almost straight.
+        stria=sin(13*z+27*v+.48*cos(47*z)+.96*cos(11*v))
+        shaft=flank*.62+v*.38-.134*sin(4.79*z)+.025*stria
+        blaze=part(z+.061*cos(a*8+z*13),.32,.717)
+        seam=stain('e5c490','f6ddac',part(shaft,.03,-.44))
+        seam=stain(seam,'bd6134',part(shaft,-.29,.23))
+        seam=stain(seam,'18323e',part(shaft,.135,.29))
+        seam=stain(seam,'548189',.53*part(shaft,.81,1))
+        seam=stain(seam,'e8d39e',.84*part(abs(shaft-.517),.096,.002))
+        seam=stain(seam,'763f30',.42*part(stria,.03,.991)*part(shaft,.39,-.29))
+        c=stain(c,seam,blaze)
         if z>=1.29:
             # Dark lores and a pale supercilium. The eye sits inside a
             # sculpted orbit and its lids follow the head even in a dive.
-            around=hypot((z-1.957)/.222,(y-.334+.14*(z-1.96))/.109)
+            around=hypot((z-1.957)/.232,(y-.334+.14*(z-1.96))/.122)
             band=part(z,1.38,1.87)*part(z,2.86,2.27)
-            c=stain(c,'cd682d',part(z,1.31,1.85)*part(z,2.37,1.996))
-            c=stain(c,'2a2725',part(around,1.38,.81))
-            c=stain(c,'eec987',part(around,1.52,1.08)*part(around,.85,1.18)*part(y,.34,.46))
-            c=stain(c,'632b23',band*part(y,.196,.053))
-            c=stain(c,'b6432b',part(z,1.543,1.822)*part(z,2.516,1.96)*part(v,-.16,-.81))
+            c=stain(c,'b34624',part(z,1.48,1.81)*part(z,2.37,1.996))
+            c=stain(c,'143b41',part(around,1.55,1.06))
+            c=stain(c,'101920',part(around,1.18,.632))
+            c=stain(c,'f3cc85',part(around,1.72,1.24)*part(around,.926,1.192)*part(y,.336,.43))
+            c=stain(c,'7f2f23',band*part(y,.174,.092))
+            c=stain(c,'d96938',part(z,1.543,1.822)*part(z,2.516,1.96)*part(v,-.19,-.82))
+            c=stain(c,'f7d18a',band*part(abs(y+.282*(z-1.85)-.186+.008*stria),.044,.011))
             # A compressed, straight-edged rhamphotheca with a worn,
             # darker tip and subtle growth marks.
             ker=part(z+.025*sin(13*a),1.995+abs(v)*.145,2.211+abs(v)*.157)
-            ochre=stain('ca8147','e8c682',part(v,-.5,.83))
-            ochre=stain(ochre,'71503b',part(z,2.36,3.707))
-            ochre=stain(ochre,'1d2124',part(z,3.16,3.94))
-            ochre=stain(ochre,'392321',.126*(.5+.5*sin(98*z+11*a))+.1*part(cos(45*z+21*a),.67,1))
+            ochre=stain('995638','deb778',part(v,-.473,.646))
+            ochre=stain(ochre,'322c2b',.735*part(hypot((z-2.29)/.275,(y+.22*(z-2.29)-.233)/.077),1.04,.364))
+            ochre=stain(ochre,'4a4241',part(z+.074*sin(v*5),2.57,3.362))
+            ochre=stain(ochre,'1b2628',part(z,3.097,3.91))
+            ochre=stain(ochre,'ffcc7b',.621*part(abs(v-.124),.14,.018)*part(z,3.77,2.65))
+            ochre=stain(ochre,'442521',.156*(.5+.5*sin(98*z+11*a))+.1*part(cos(45*z+21*a),.67,1))
             c=stain(c,ochre,ker)
             c=stain(c,'291814',part(abs(v),.135,.009)*part(z,1.856,2.141))
         weight=skin(chain,z) if not lo else skin([(1.821,'Skull'),(2.048,'Jaw')],z)
@@ -278,23 +304,33 @@ def quetzal():
             w=skin([(1.821,'Skull'),(2.048,'Jaw')],z) if lo else 'Skull'
             return (width*a,yy,z),c,w
         m.lattice(16,(n-pivot)*5,lining,False,flip=lo,patch='pad' if lo else 'roof')
-    # Low, swept crest. Narrow lateral grooves radiate from its base.
+    # A premaxillary crest, rising from the bill rather than a spike on
+    # the back of the head. Its shape is conjectural. Corneous grooves
+    # and radial bars follow the growth of the fan out of the rostrum.
     def crest(p,a):
         x,y,z=p
-        k=y+.013*sin(z*66+8*y)
-        c=stain('e2a450','ad3d21',part(k,.474,.712))
-        c=stain(c,'563131',part(k,.66,.822))
-        ink=part(.45*sin(37*z+19*y)+.55*sin(57*z+35*y),.03,.87)
-        return stain(c,'ffbc52',.53*ink*part(k,.406,.561)*part(k,.82,.721))
-    m.profile([(1.235,.736,.002,.002),(1.307,.724,.023,.076),(1.443,.659,.04,.14),
-               (1.58,.561,.052,.188),(1.763,.481,.071,.184),(1.962,.441,.085,.104),
-               (2.132,.38,.077,.071),(2.194,.348,.009,.002)],crest,'Skull',26,7,patch='crest')
+        spoke=atan2(z-2.21,y-.107)
+        k=hypot(z-2.21,y-.204)+.013*sin(71*spoke)+.017*cos(11*spoke)
+        c=stain('f7ba54','bf3921',part(k,.275,.539))
+        c=stain(c,'661c22',part(k,.512,.692))
+        stripe=part(sin(24*spoke+.49*sin(54*spoke)),-.745,.739)*part(k,.293,.517)
+        c=stain(c,'f08728',stripe*part(k,.689,.473)*.782)
+        c=stain(c,'e7be78',.87*part(abs(k-.629),.027,.002))
+        return stain(c,'1e3035',part(k,.655,.696))
+    def rib(p,a):
+        v=atan2(p.z-2.21,p.y-.107)
+        p.x*=1.+.064*sin(v*71)+.029*cos(v*137)
+        return p
+    m.profile([(1.533,.471,.002,.002),(1.599,.554,.025,.089),(1.704,.618,.044,.151),
+               (1.871,.645,.054,.221),(2.032,.598,.066,.242),(2.146,.552,.061,.213),
+               (2.286,.444,.067,.169),(2.423,.342,.063,.088),(2.602,.270,.008,.001)],
+              crest,'Skull',26,8,warp=rib,patch='crest')
     def wrap(y,z):
         h,w,up,dn=sample(rings,z)
         return contour((z,h,w,up,dn),asin(clamp((y-h)/up)),False)[0]
     # Fine tapered filaments around wing roots, breast and nape. All
     # anchored to the same deformation weights as the underlying skin.
-    for j in range(1014):
+    for j in range(1268):
         u=rng.random()
         t=(rng.random()*.874+.044)
         (x,y,z),c,w=body(u,t)
@@ -302,25 +338,47 @@ def quetzal():
         normal=V((cos(a),sin(a),0))
         tangent=V((-sin(a),cos(a),0))
         p=V((x,y,z))
-        length=(.039+.067*rng.random())*(.74+.27*cos(z*8.4))
-        width=length*(.054+.088*rng.random())
+        ruff=part(z,.127,.37)*part(z,.824,.5)*part(normal.y,-.83,.13)
+        length=(.034+.064*rng.random())*(.74+.27*cos(z*8.4)+.59*ruff)
+        width=length*(.03+.08*rng.random())
         along=(-Z+normal*(.095+.226*rng.random())+tangent*(.29*rng.random()-.145)).normalized()
         def tuft(s,t):
             pos=p+length*(along*t+normal*(.136*sin(pi*t)-.059))+width*(1-t*.97)*(2*s-1)*tangent
             return pos,c*(.71+.46*t),w
         m.lattice(1,2,tuft,False,True,2)
     for s in [-1,1]:
-        socket(m,s,wrap,1.967,.332,.063,.056,'Skull','df973d',lean=-.093)
-        socket(m,s,wrap,2.335,.233,.068,.021,'Skull','894125',False,-.198)
+        socket(m,s,wrap,1.967,.332,.076,.064,'Skull','e29439',lean=-.078)
+        socket(m,s,wrap,2.324,.235,.077,.024,'Skull','985a36',False,-.214)
+        # Fold two thin lids over the stationary cornea, meeting just
+        # above centre. Vertices slide on the curvature of the eyeball.
+        for side in (-1,1):
+            def shutter(u,t):
+                a=(u-.5)*pi
+                du,dv=.076*.893*sin(a),.064*cos(a)
+                z=1.967+du
+                y=.332-.078*du
+                def lid(amount):
+                    v=side*(.952-t*(.104+amount*.873))+.087*t*amount
+                    yy=y+v*dv
+                    dome=max(0.,1.-sin(a)**2-(v*cos(a))**2)
+                    x=wrap(yy,z)+.0093+.0148*dome+.0012*sin(t*14)*cos(a)**2
+                    return (s*x,yy,z)
+                m.lids[len(m.vertices)]=xyz(lid(1))
+                return lid(0),stain('3b3e31','141d22',part(t,.62,.998)),'Skull'
+            m.lattice(28,5,shutter,False,flip=s!=side,mat=2)
         def browline(z):
             y=.424+.021*cos((z-1.944)*14)-.125*(z-1.94)
             return (s*wrap(y,z),y,z)
-        m.stem([browline(z) for z in (1.766,1.836,1.935,2.044,2.128)],[.001,.006,.014,.006,.001],'c0723b','Skull',9)
+        m.stem([browline(z) for z in (1.766,1.836,1.935,2.044,2.128)],[.001,.009,.018,.009,.001],'d49958','Skull',9)
         def cheek(u,t):
-            z=1.827+.318*u
+            z=1.809+.411*u*(1.-.153*sin(pi*t))
             h,w,up,dn=sample(rings,z)
-            return (s*w*(.86-.16*u),h+.026-.053*t,z),stain('652829','9c5141',t),skin([(1.821,'Skull'),(2.048,'Jaw')],mix(1.822,z,t))
-        m.lattice(9,5,cheek,False,flip=s<0)
+            edge=part(z,1.821,2.048)
+            y=h+.026-.053*t-.012*sin(t*pi)
+            x=s*w*(.91-.069*u-(.117+.038*cos(t*17))*sin(pi*t))
+            c=stain('5c2222','bb694c',.7*t+.16*u+.11*cos(t*17))
+            return (x,y,z),c,{'Skull':1-t*edge,'Jaw':t*edge}
+        m.lattice(13,9,cheek,False,flip=s<0,mat=2)
         side='L' if s<0 else 'R'
         # Tucked hind feet, the knee forms a strut behind the lower wing margin.
         leg=[(.084*s,.095,-.436),(.262*s,.061,-.664),(.344*s,.054,-1.05),(.335*s,-.014,-1.44),(.313*s,-.052,-1.89)]
@@ -363,32 +421,73 @@ def quetzal():
         def membrane(u,t):
             a=u*5.31+.10
             h,f,b=sample(wing,a)
-            y=h+(f-b)*(.142*sin(pi*t)-.121*t+.009*sin(31*a+3*t)*sin(t*pi))
-            z=mix(f,b,t)+.008*t**2*sin(48*a)
+            y=h+(f-b)*(.132*sin(pi*t)-.114*t+.008*sin(31*a+3*t)*sin(t*pi))
+            z=mix(f,b,t)+.007*t**2*sin(48*a)
             if a<.51:y-=t*.062*part(a,.51,.22)
             p=V((s*a,y,z))
             sweep=a-.27*sin(3*t)+.043*sin(14*a+4*t)
-            bars=part(t+.051*sin(4.2*a),.59,.85)+.24*part(a,2.9,4.91)
-            streak=.15*sin(sweep*42.+t*5.)+.095*sin(sweep*6.1+t*5.)
-            c=stain('e8c897','995842',.271+streak+.58*(1.-u))
-            c=stain(c,'bd6338',part(t,.28,.49)*part(t,.72,.42))
-            c=stain(c,'3c3535',bars+part(t,.223,.015)+part(a,4.25,5.12))
-            c=stain(c,'292f36',part(t,.672,.973)*(.63+.32*cos(10*sweep)))
-            c=stain(c,'deb376',part(t,.88,.991)*part(t,1,.928)*.64)
+            edge_t=t+.056*sin(4.2*a)+.035*cos(11.3*sweep)+.016*sin(47*a+16*t)
+            streak=.12*sin(sweep*42.+t*5.)+.112*sin(sweep*6.1+t*5.)
+            c=stain('e0c08a','a36142',.26+streak+.44*(1.-u))
+            c=stain(c,'bf6131',part(t,.28,.49)*part(t,.72,.42))
+            # Soft-edged pigment bands follow the direction of tension
+            # in the patagium. Pale flecks break up the trailing border.
+            bars=part(edge_t,.59,.76)+part(t,.261,.091)+part(a,4.05,5.04)
+            c=stain(c,'172b31',bars)
+            c=stain(c,'426267',part(t,.642,.879)*(.41+.37*cos(10*sweep))+.3*part(t,.15,.07))
+            c=stain(c,'e4b675',.61*part(abs(edge_t-.688),.066,.016)*part(a,4.32,3.76))
+            punct=part(sin(22.6*sweep),.35,.91)*part(abs(edge_t-.82),.056,.01)
+            c=stain(c,'c69a60',.72*punct+.41*part(t,.91,.965)*part(t,1,.961))
             # The membrane gathers in soft pleats along the spars.
             # Compression increases towards the wrist where the chord folds in.
             w=part(a,.13,1.75)
-            pleat=V((s*a,h+(.032*sin(17.*t)*(.46+w)+.042*t)*part(a,5.41,4.83),f+(b-f)*t*(.36-.158*w)))
+            tuck=part(a,5.41,4.64)
+            pleat=V((s*a,h+(.039*sin(16.*t)*(.46+w)+.083*t)*tuck,
+                      f+(b-f)*t*(.56-.213*w)))
             m.tucks[len(m.vertices)]=xyz(pleat)
             return p,pigment(c,*p),wingweight(p)
         m.lattice(114,26,membrane,False,s<0,2,patch='wing')
         paths=[edge(p[0]) for p in wing]
         def hand(p,a):
             t=abs(p.x)
-            c=stain('211f21','5f4c40',part(sin(a),-.6,.5))
-            c=stain(c,'b47e51',part(t,1.73,2.158)*part(t,2.82,2.187)*(.6+.32*sin(94*t)))
-            return stain(c,'383338',part(t,3.39,4.92))
-        m.stem(paths,[.161,.144,.096,.103,.079,.064,.046,.036,.03,.022,.012,.003],hand,wingweight,14,5)
+            c=stain('18272b','425f5e',part(sin(a)+.17*sin(29*t+6*a),-.6,.5))
+            saddle=part(t,.28,.57)*part(t,1.404,.85)
+            streak=sin(26*a+.49*sin(11*t+4*a)+.32*sin(t*46))
+            c=stain(c,'926444',saddle*part(sin(a),.143,.792)*(.53+.21*streak))
+            c=stain(c,'dcc49b',saddle*part(sin(a),.042,-.843)*(.39+.16*streak))
+            c=stain(c,'ad7140',part(t,1.73,2.158)*part(t,2.82,2.187)*(.6+.32*sin(94*t)))
+            return stain(c,'212d33',part(t,3.39,4.92))
+        m.stem(paths,[.183,.174,.114,.094,.076,.06,.046,.036,.03,.022,.012,.003],hand,wingweight,22,8)
+        # A short coat tapers from the upper arm to the bare wing
+        # membrane. Each fibre shares the skinning under its root.
+        for j in range(235):
+            a=rng.uniform(.27,.905)
+            p=edge(a)
+            h=rng.uniform(-2.46,1.53)
+            radial=V((.115*s,cos(h),sin(h)))
+            tangent=V((0,-sin(h),cos(h)))
+            sep=.159-.152*(a-.351) if a<.704 else .105-.05*(a-.704)
+            start=p+radial*sep
+            along=V((s*.785,-.18,-.71))+radial*.29
+            length=rng.uniform(.048,.114)*part(a,1.057,.51)
+            col=hand(start,h)
+            def fuzz(u,t):
+                v=start+length*along*t+.0061*(2*u-1)*(1-.98*t)*tangent
+                return v,col*(.66+t*.48),wingweight(v)
+            m.lattice(1,1,fuzz,False,False,2)
+        # The small, taut membrane between the shoulder and the wrist
+        # sweeps over the elbow. Draw it in towards the bone on folding.
+        def leading(u,t):
+            a=.243+1.873*u
+            v=edge(a)
+            arch=sin(pi*u)
+            chord=max(.0,.196+.299*u-v.z-.059*arch)
+            p=v+V((0.,.027*arch*(t+sin(pi*t)),t*chord-.009))
+            c=stain('243539','657369',t*.61+.18*cos(u*57+t*9))
+            c=stain(c,'c48a52',part(t,.885,1)*arch*.56)
+            m.tucks[len(m.vertices)]=xyz(v+V((0.,.009,.022*t)))
+            return p,pigment(c,*p),wingweight(p)
+        m.lattice(46,7,leading,False,s>0,2)
         m.stem([edge(.98),edge(1.57)-Z*.15,edge(2.11)],[.027,.019,.006],'735443',wingweight,8)
         m.ball(edge(2.142),(.118,.073,.071),'674432',side+'Wrist',15,9)
         for key in range(3):
@@ -407,7 +506,8 @@ def quetzal():
     for i,p in enumerate(m.vertices):
         if not any(any(s in name for s in ('Wing','Elbow','Finger','Wrist')) for name in m.weights[i]):
             m.vertices[i]=stretch(p)
-    m.joints=[(name,stretch(a),stretch(b),parent) if name in ('Neck','Skull','Jaw') else
+    m.lids={i:stretch(p) for i,p in m.lids.items()}
+    m.joints=[(name,stretch(a),stretch(b),parent) if name in ('Neck','Cervical2','UpperNeck','Skull','Jaw') else
               (name,a,b,parent) for name,a,b,parent in m.joints]
     return m
 # The paddles have thickness, a cambered leading edge and a thin flexible

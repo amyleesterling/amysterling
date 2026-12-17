@@ -1,9 +1,10 @@
 import * as T from 'three';
 import {group,texture,batch} from '../cretaceous/field.js';
 import {pullouts,roadZ} from './route.js?v=tidal1';
-import {grade,lane,heading,bridgeZ,bridgeX} from './road.js?v=flight1';
-import {water} from './currents.js?v=tidal1';
+import {grade,lane,heading,bridgeZ,bridgeX} from './road.js?v=coast2';
+import {water} from './currents.js?v=coast2';
 import {habitat} from './reserve.js?v=deep1';
+import {stoneSpan} from './stone-span.js?v=coast2';
 
 function lumber(){
  let seed=43197;
@@ -56,27 +57,9 @@ function signAtlas(stops,homeward=false){
 }
 
 export function wayside(parent,stops){
- const wood=lumber(),box=new T.BoxGeometry(),post=new T.CylinderGeometry(.085,.106,1,8);
- const bed=group(parent,bridgeX,0,bridgeZ),details=[],piers=[],bolts=[];
- bed.name='Timber crossing';
- const choices=['#e0d7c7','#faf0e3','#eae0d9','#f2e9d1','#c7c1aa'];
- for(let j=0;j<36;j++){
-   const z=-4.55+.26*j;
-   details.push([0,.226,z,[3.92,.124,.257],0,choices[j*7%5]]);
-   for(const side of [1,-1])bolts.push([side*1.49,.287,z,[.28,.014,.28],0]);
- }
- for(const s of [-1,1]){
-   for(const y of [.405,.77,1.142]){
-     details.push([s*1.91,y,0,[9.48,.115,.092],Math.PI/2,'#aea497']);
-   }
-   details.push([s*1.49,.024,0,[9.8,.3,.219],Math.PI/2,'#736554']);
-   for(let j=0;j<=5;j++){
-     piers.push([1.87*s,-.134,-4.5+j*1.8,[1.26,2.81,1.26],0,'#ad9d88']);
-   }
- }
- batch(bed,box,wood,details,true);
- batch(bed,post,wood,piers,true);
- batch(bed,post,new T.MeshStandardMaterial({color:0x493f36,metalness:.45,roughness:.53}),bolts);
+ const wood=lumber(),box=new T.BoxGeometry();
+ const bed=group(parent,bridgeX,0,bridgeZ);
+ bed.name='Stone crossing';
  const channel=group(parent);
  const pool=water(parent,channel,-2,[]);
  const face=signAtlas(stops);
@@ -110,6 +93,8 @@ export function wayside(parent,stops){
      }
    }
    for(const {root} of boards)root.visible=x<30&&Math.abs(root.position.z-z)<24;
+   // Stream the masonry before it enters the visible stretch of road.
+   if(!bed.children.length&&x<48&&Math.abs(bridgeZ-z)<68)stoneSpan(bed);
    bed.visible=channel.visible=x<34&&Math.abs(bridgeZ-z)<34;
    if(channel.visible)pool.tick(t);
  };

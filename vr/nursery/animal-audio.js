@@ -1,4 +1,4 @@
-import {duration,familyDuration} from './chorus.js?v=spit1';
+import {duration,familyDuration} from './chorus.js?v=coast2';
 import {voiceRole} from './safari-cues.js?v=canyon1';
 
 const casts={rex:Object.keys(familyDuration),triceratops:['frill','coo'],finale:Object.keys(duration)};

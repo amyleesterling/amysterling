@@ -1,11 +1,12 @@
 // A landing inspired by the Big Bend azhdarchids. Height, timing,
 // plumage colours and the family group are an artistic interpretation.
 import {V,smooth} from '../cretaceous/field.js';
-import {line} from './basin.js?v=tidal1';
-import {water,metres} from './currents.js?v=tidal1';
-import {spray} from './spill.js?v=tidal1';
-import {duplicate,retire} from './wildlife.js?v=ginkgo1';
-import {pterosaur} from './soaring.js?v=ginkgo1';
+import {line} from './basin.js?v=coast2';
+import {water,metres} from './currents.js?v=coast2';
+import {spray} from './spill.js?v=coast2';
+import {sedges} from './sedges.js?v=coast2';
+import {duplicate,retire} from './wildlife.js?v=coast2';
+import {pterosaur} from './soaring.js?v=coast2';
 
 const {sin,cos,max,min}=Math;
 const fade=(t,a,b,c,d)=>smooth(t,a,b)-smooth(t,c,d);
@@ -15,7 +16,7 @@ export async function landing(root,load){
  const source=await load('assets/rigs/quetzal');
  const small=pterosaur(root,duplicate(source),.358,true),adult=pterosaur(root,source);
  const family=[adult,small];
- const world=metres(root),pool=water(root,world,15,family.map(b=>b.actor));
+ const world=metres(root),reeds=sedges(world,15),pool=water(root,world,15,family.map(b=>b.actor),reeds.plant);
  pool.sheet.name='Lagoon';
  const drops=spray(world,pool),voices=[],p=V();
  const tips=family.map(({actor,model,bones},k)=>{
@@ -90,7 +91,7 @@ export async function landing(root,load){
      const age=start===null?10.37:t-start;
      const dt=age>=previous&&age-previous<=.55?age-previous:0;
      previous=age;voices.length=0;
-     pool.tick(age);drops.tick(age,dt);
+     reeds.time.value=age;pool.tick(age);drops.tick(age,dt);
      pose(adult,0,age,dt);pose(small,1,age,dt);
    },
    dispose(){

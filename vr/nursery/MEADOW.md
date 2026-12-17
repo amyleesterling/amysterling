@@ -25,6 +25,12 @@ The tall rock above the north fork is visible from the clearing, the road and th
 
 The cliff, grass and riverside textures reuse the zoo's [CC0 landscape materials](../unicorn/assets/wildreal/SOURCES.md). The two mossy-rock files use [Mossy Rock](https://polyhaven.com/a/mossy_rock) by Rob Tuytel. Leafy-grass uses [Leafy Grass](https://polyhaven.com/a/leafy_grass) by Charlotte Baglioni. The riverside atlas combines [Fern 02](https://polyhaven.com/a/fern_02), [Grass Medium 01](https://polyhaven.com/a/grass_medium_01) and [Moss 01](https://polyhaven.com/a/moss_01) by Rob Tuytel and Rico Cilliers. The four tree crowns are procedural.
 
+## The last steps through the flowers
+
+[goodbye.js](goodbye.js) shares each calf’s path with [wildflowers.js](wildflowers.js). The planting follows the curved walk into the circle. Leave space for shoulders, the nose and the sweep of the tail on turns. Near the camera, individual grass blades, stems and flowers bend in the breeze and lean away from the three passing calves. They share a single draw call. Phones and standalone headsets use a lighter planting.
+
+Run [check_finale.js](check_finale.js) after changing the paths or the flower banks. It checks the petals with wind allowance and samples the moving Triceratops skin against the planting during the close-up. Also watch the riverbank ferns and the gaps between the calf’s feet at ground level.
+
 ## Touring the island
 
 [Drive the meadow](https://amysterling.org/vr/nursery/?view=finale&scene=drive) or [fly from the helipad](https://amysterling.org/vr/nursery/?view=finale&scene=flight). A 3.74 km road crosses four bridges in a 1,200 by 800 metre meadow. The nine family viewpoints include separate stops for Amber and Cobalt. Choose **Routes → Drive back** to return along the park road.

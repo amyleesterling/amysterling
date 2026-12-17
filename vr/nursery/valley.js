@@ -1,13 +1,13 @@
-import {geology} from './geology.js?v=canyon1';
-import {lane} from './road.js?v=tidal1';
-import {cove} from './passage.js?v=spit1';
-import {inletZ} from './route.js?v=tidal1';
-import {waterClear} from './basin.js?v=tidal1';
+import {geology} from './geology.js?v=coast2';
+import {lane} from './road.js?v=coast2';
+import {cove} from './passage.js?v=coast2';
+import {inletZ,roadZ} from './route.js?v=tidal1';
+import {waterClear} from './basin.js?v=coast2';
 import {riverMaps} from './wetland.js?v=zoo3';
 import {standalone} from './quality.js?v=zoo1';
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';
-import {woodland} from './woodland.js?v=ginkgo1';
+import {woodland} from './woodland.js?v=coast2';
 import {impressions} from './tracks.js';
 import {air} from './air.js?v=tidal1';
 
@@ -20,7 +20,7 @@ function tile(url,color=true){
  tex.anisotropy=standalone?2:4;
  return tex;
 }
-import {bank,floor} from './riverbed.js?v=tidal1';
+import {bank,floor} from './riverbed.js?v=coast2';
 export {bank,floor};
 // Two scanned surfaces share a tangent frame. Break up the boundary between
 // leafy humus and exposed sediment with the same mask for colour and relief.
@@ -184,6 +184,9 @@ function river(scene,time){
       float v=.34+asin(clamp(d.y,-1.,1.))*.96;
       #ifdef RIVER
        vec2 p=point.xz;
+       // The river starts under the dry spit. Only the lagoon should
+       // be visible on the near side, even at a steep viewing angle.
+       if(p.x<14.34&&abs(p.y+${(8.5-roadZ(15)).toFixed(2)})<11.2)discard;
        // The rolling sea takes the place of the river in the estuary.
        float tide=p.y - ${inletZ.toFixed(2)};
        if(abs(tide+.59*sin(p.x*.53))<10.35+.282*p.x+.33*(cos(tide*.81)+.46*sin(1.71*tide+.16*p.x)+.17*cos(tide*3.37)))discard;

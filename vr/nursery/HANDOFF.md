@@ -6,6 +6,12 @@ Start in [the Jeep](https://amysterling.org/vr/nursery/) or [visit Cobalt on the
 
 Keep it gentle and close to the animals. The adults should tower above the Jeep. Babies have soft down, expressive faces, correct limbs and grounded feet. Give them things to do, like nuzzling, chasing a dragonfly, exploring shells or following their parent. No predation. Colors and family behavior are artistic interpretations. Keep fossil claims separate. Inspect the moving models from both sides and at phone size.
 
+### Sunny and the firefly
+
+Keep Sunny’s close-up, the cream lettering and the yellow ZOO together. The Jeep stays out of this logo. [firefly.js](firefly.js) draws the approved [artwork](assets/brand/sunny-title.webp) in layers. A firefly follows the plates, lights the letters, then returns to the eye. The film and the loading canvas use the same timing. The mask bounds depend on the original proportions, so test the word shapes at phone size if the artwork changes.
+
+The animation runs while the park loads. Let people in as soon as the first view is ready. A visitor who prefers reduced motion sees the completed logo immediately. Keep the plain loading message and retry path independent of the artwork.
+
 ## Zoo map and shared habitats
 
 [Open the zoo map](https://amysterling.org/vr/nursery/map.html) or [open it from the Jeep](https://amysterling.org/vr/nursery/?map=1). Select **Map** beside **Field guide**, or open **Explore → Zoo map**. Tap a habitat to see its community and choose a numbered family to drive there. The gold pin marks your starting area. In VR choose Explore, Map, point at an animal or use the arrows, then choose Drive. The park brings together animals from different places and times. Actual fossil localities and ages stay in the field guide.
@@ -111,6 +117,14 @@ At [stop 7](https://amysterling.org/vr/nursery/?stop=spinosaurus) the enlarged S
 
 At [stop 6](https://amysterling.org/vr/nursery/?stop=ankylosaurus) the club connects with a dead conifer at 5.2 seconds. The two halves share a torn edge. [snag.py](snag.py) builds both and [timber.js](timber.js) drives the swing and debris. At [stop 9](https://amysterling.org/vr/nursery/?stop=psittacosaurus) four chicks split into pairs behind a buttress tree. Their paths, hiding places and peek timing are in [peek.js](peek.js). Run `await import('./check_woods.js')` for the two tree interactions. Replay with Jeep.
 
+### Mouths, lagoon and river crossing
+
+Look across the open bill of Parasaurolophus from both sides. [vocal-jaws.js](vocal-jaws.js) fits the palate, tongue and cheeks in jaw space. [dentary.js](dentary.js) corrects the extra row of teeth and scales under the lip of Spinosaurus. Check both sizes in the water before changing the fit. Run [check_palates.js](check_palates.js), [check_crest.js](check_crest.js) and [check_lagoon.js](check_lagoon.js) after a re-export.
+
+Orion, the Quetzalcoatlus at the lagoon, has a connected throat and breast, a long fourth finger with a folding membrane and an articulated bill. [menagerie.py](menagerie.py) builds the rig, [pelts.py](pelts.py) paints it and [soaring.js](soaring.js) drives the joints. [landing.js](landing.js) coordinates the approach with the shoreline, feet and spray. The colours, crest, flight and family behaviour are interpretations.
+
+[stone-span.js](stone-span.js) builds the weathered arch, road surface and coping. Keep the deck in sync with the lane in [road.js](road.js). [check_bridge.js](check_bridge.js) checks the banks against both terrain grids. The stone textures are the 1K colour and OpenGL normal maps from Poly Haven’s CC0 [Rock 08](https://polyhaven.com/a/rock_08) and [Cobblestone Floor 07](https://polyhaven.com/a/cobblestone_floor_07).
+
 ## Velociraptor
 
 At [Red Rock Canyon](https://amysterling.org/vr/nursery/?stop=velociraptor&travel=drive), watch Sorrel and the chicks, then drive toward Corythoraptor and look up. Flint and Sienna take turns leaping between sandstone shelves. The return drive also works. Jump skips the crossing. The field guide separates fossil evidence for feathers from the imagined glide.
@@ -120,6 +134,8 @@ At [Red Rock Canyon](https://amysterling.org/vr/nursery/?stop=velociraptor&trave
 [canyon.js](canyon.js) derives the flight paths from the shelf coordinates in [ledges.js](ledges.js). Manual driving triggers each crouch by distance and speed. Once an animal commits, elapsed time carries it to the opposite shelf even if the driver brakes. Only the desktop camera follows the gliders automatically. Keep the calls in the clearing and the glide quiet. Launch and landing use spatial recordings.
 
 Run `blender -b -t 2 --python-exit-code 1 -P raptor_rig.py -- /path/to/work` with the original folders in `work/models`. Resize exported GLB textures to 2048 pixels or smaller. Keep the body, the new flank material and the separate skinned flight feathers together. Rebuild the mobile copy with [standalone.mjs](standalone.mjs), which locks the shared edge between materials. Update both model URLs in families.js. The world scale of 1.38 is included in the clearing jump. Run `await import('./check_raptors.js')` in a fresh browser session to check toe flexion, wing opening, planting, gravity, loop continuity, both canyon crossings, braking and sound cues.
+
+The `Mantle` morph wraps Sorrel’s folded feathers around her wrist and releases them during takeoff. Preserve its vertex mapping when compressing the headset model. [check_raptors.js](check_raptors.js) samples her hip and shin angles, the closed and open wings, toe flexion, planted feet, the flight arc and clearance above the Jeep in both travel directions.
 
 ## Forest details
 

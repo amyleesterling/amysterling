@@ -3,7 +3,7 @@
 // shadows share a single top-down map in the clearing for both eyes.
 import * as T from 'three';
 import {V,texture,TAU,mix,smooth,batch} from '../cretaceous/field.js';
-import {economical,tile,seed} from './landscape.js?v=ginkgo1';
+import {economical,tile,seed} from './landscape.js?v=coast2';
 import {nearRoad,ground} from './meadow-path.js?v=roost1';
 import {river,width} from './meadow-basin.js?v=roost1';
 import {tributary,span,springZ} from './cascade-site.js?v=roost1';
@@ -89,7 +89,7 @@ function leaves(time){
  };
  return mat;
 }
-export function riverside(scene,time,stones){
+export function riverside(scene,time,stones,clearance){
  const r=seed(7769),range=(a,b)=>mix(a,b,r());
  const cover=[],low=[],near=[],far=[];
  const herb=(x,z,h,big=false)=>{
@@ -97,7 +97,11 @@ export function riverside(scene,time,stones){
    const y=ground(x,z);
    if(y<-.058)return;
    const col=r()<.36?'#fff7d7':r()<.45?'#bfd987':'#ccd8b4';
-   (big?near:low).push([x,y-h*.04,z,[h*range(.85,1.19),h,h],TAU*r(),col]);
+   const row=[x,y-h*.04,z,[h*range(.85,1.19),h,h],TAU*r(),col];
+   // Bank ferns share a separate batch with their own shadows. Keep the
+   // random sequence stable along the river when a tuft is omitted.
+   if(clearance&&abs(x)<13&&z> -10&&z<6.9&&clearance(x,z)<.97*h+.066)return;
+   (big?near:low).push(row);
    cover.push([x,z,h]);
  };
  for(let i=0;i<(economical?482:1045);i++){

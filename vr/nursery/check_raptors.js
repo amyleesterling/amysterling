@@ -1,9 +1,9 @@
 // Sample the same Blender keys and world transforms as the Jeep encounter.
 import {Vector3} from 'three';
-import {build} from './families.js?v=herd1';
-import {passSeconds} from './canyon.js?v=canyon1';
-import {ledges} from './ledges.js?v=canyon1';
-import {lane} from './road.js?v=flight1';
+import {build} from './families.js?v=coast2';
+import {passSeconds} from './canyon.js?v=coast2';
+import {ledges} from './ledges.js?v=coast2';
+import {lane} from './road.js?v=coast2';
 
 const scene=await build(4),root=scene.root;
 const plans={sorrel:[[191,30]],pip:[[48,12],[156,15],[260,13]],fern:[[98,9],[210,11],[262,12]]};
@@ -62,11 +62,27 @@ try{
  // Each digit has skin weights in the exported model. Confirm the hooks
  // and the three grounded toes on each side actually change pose.
  const mother=actors[0],digits=[];
+ // The flight feathers must wrap the wrist at rest in both GLBs. The
+ // jump has a drive, a trailing tuck, a glide, and a reach for the ledge.
+ const plumage=mother.getObjectByName('Wing_feathers');
+ const fold=plumage.morphTargetDictionary?.Mantle;
+ test(fold!=null&&plumage.morphTargetInfluences[fold]>.8,'Missing folded mantle');
+ const phases=[4.575,4.775,4.875,5.15,5.43].map(t=>{
+   scene.tick(t,.025,t,new Vector3());
+   return ['Pelvis','LShin','RShin'].map(n=>mother.getObjectByName(n).quaternion.clone());
+ });
+ for(let k=0;k<3;k++){
+   const change=phases.slice(1).map((q,j)=>q[k].angleTo(phases[j][k]));
+   console.log('Canyon joint',k,change.map(n=>n.toFixed(3)).join(' '));
+   test(Math.max(...change)>(k===0?.24:.75),'Static leap joint '+k);
+ }
+ scene.tick(0,.025,0,new Vector3());
  for(const s of ['L','R'])for(const d of ['Sickle','SickleTip','InnerToe','CentreToe','OuterToe']){
    const b=mother.getObjectByName(s+d);
    digits.push([b,b.quaternion.clone()]);
  }
  scene.tick(5.15,.025,5.15,new Vector3());
+ test(plumage.morphTargetInfluences[fold]<.05,'Folded mantle left on open wing');
  for(const [b,q] of digits)test(b.quaternion.angleTo(q)>.041,'No flexion '+b.name);
  const pass=scene.crossing();
  const birds=['Flint','Sienna'].map(n=>pass.root.getObjectByName(n));

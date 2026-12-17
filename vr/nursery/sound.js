@@ -2,7 +2,7 @@ import {narrator} from './name-guide.js?v=holo1';
 import {scorePlayer} from '../score-player.js?v=roost1';
 import {soundGarden} from './garden-sounds.js?v=herb1';
 import {submerged} from './sub-audio.js?v=dive1';
-import {animalAudio} from './animal-audio.js?v=canyon1';
+import {animalAudio} from './animal-audio.js?v=coast2';
 import {safariStage} from './safari-stage.js?v=canyon1';
 import {impacts} from './impacts.js?v=spit1';
 import {canopyCalls} from './canopy.js';

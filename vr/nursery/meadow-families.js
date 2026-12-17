@@ -2,8 +2,8 @@
 // on the original cast. Each Rex parent has a chick on the same river island.
 import {V,smooth} from '../cretaceous/field.js';
 import {steps} from './steps.js?v=spit1';
-import {cue} from './chorus.js?v=spit1';
-import {body,duplicate,meadowBounds} from './wildlife.js?v=ginkgo1';
+import {cue} from './chorus.js?v=coast2';
+import {body,duplicate,meadowBounds} from './wildlife.js?v=coast2';
 import {river,width} from './meadow-basin.js?v=roost1';
 const {sin,cos,PI,atan2}=Math;
 

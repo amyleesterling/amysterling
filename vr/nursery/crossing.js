@@ -1,9 +1,9 @@
-import {feedingBend} from './bill.js?v=tidal1';
+import {feedingBend} from './bill.js?v=coast2';
 import {displayWalk} from './fan.js?v=spit1';
-import {pondId,groundIn,playAtPond} from './marsh.js?v=spit1';
-import {pond} from './pond.js?v=tidal1';
-import {browse} from './browsing.js?v=spit1';
-import {greeting,sparring} from './domes.js?v=spit1';
+import {pondId,groundIn,playAtPond} from './marsh.js?v=coast2';
+import {pond} from './pond.js?v=coast2';
+import {browse} from './browsing.js?v=coast2';
+import {greeting,sparring} from './domes.js?v=coast2';
 import {hiding,hideaway} from './peek.js?v=spit1';
 import {trail,approach,ringtails} from './trails.js?v=spit1';
 import {footwork} from './footwork.js?v=spit1';
@@ -11,6 +11,7 @@ import {brace,timber} from './timber.js?v=scale1';
 import {streamGame} from './stream.js?v=spit1';
 import {glider} from './gliding.js?v=take1';
 import {roost} from './roost.js?v=crest1';
+import {duplicate} from './wildlife.js?v=coast2';
 import * as T from 'three';
 import {group,shadow} from '../cretaceous/field.js';
 const {sin,cos,PI}=Math;
@@ -20,12 +21,11 @@ const ease=x=>clamp(x)**2*(3-2*clamp(x));
 
 // Bind a fresh skeleton per animal, sharing all geometry, animation data and textures.
 function copy(source){
- const scene=source.clone(true);
+ // Use the same clone path as the meadow. It reattaches each moving
+ // jaw to the palate of this animal, including the adults at the pond.
+ const {scene}=duplicate({scene:source});
  scene.traverse(m=>{
    if(!m.isSkinnedMesh)return;
-   const skeleton=m.skeleton.clone();
-   skeleton.bones=skeleton.bones.map(b=>scene.getObjectByName(b.name));
-   m.bind(skeleton,m.bindMatrix);
    m.frustumCulled=false;m.castShadow=m.receiveShadow=true;
    m.material.roughness=.94;
    if(m.material.map)m.material.map.anisotropy=4;

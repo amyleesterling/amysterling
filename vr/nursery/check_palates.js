@@ -1,10 +1,9 @@
 // Run as a browser module from the nursery. Both production mesh budgets
 // must have intact UVs, articulated tissue and independently callable clones.
-import {load} from './families.js?v=spit1';
-// Use the same module instance as load-asset and wildlife. It owns the
-// mapping from a particular clone's mandible to its lining mesh.
-import {voiceJaw} from './vocal-jaws.js?v=sprig1';
-import {duplicate} from './wildlife.js?v=spit1';
+import {load} from './families.js?v=coast2';
+// Capture and playback tools may load a different revision URL.
+import {voiceJaw} from './vocal-jaws.js?v=coast2';
+import {duplicate} from './wildlife.js?v=coast2';
 import {Vector3} from 'three';
 
 const mouths='crest chick patago argentino dread anky maia maiakid pachy pachykid theri therikid dilo dilokid micro microkid sino sinokid ankykid honey pepper cinnamon para parakid spino spinokid pip fern sorrel stego stegokid frill calf brachio brachiokid psitta psittakid runner stripe'.split(' ');
@@ -24,6 +23,18 @@ for(const folder of ['rigs','mobile'])for(const name of mouths){
    check(m.geometry.index.array.every(i=>i<m.geometry.attributes.position.count),'invalid face');
  }
  const {uv,position}=mouth.geometry.attributes;
+ const bite=src.scene.getObjectByName(name+' interlocking bite');
+ if(name.startsWith('spino')){
+   check(bite&&bite.visible&&bite.skeleton===mouth.skeleton,'bite detached from head');
+   const hinge=mouth.skeleton.bones.findIndex(b=>b.name==='Mandible');
+   const {skinWeight:w,skinIndex:b}=bite.geometry.attributes;
+   const rows=new Set();
+   for(let i=0;i<w.count;i++){
+     check(b.getY(i)===hinge&&[0,1].includes(w.getY(i)),'enamel stretched between jaws');
+     rows.add(w.getY(i));
+   }
+   check(rows.size===2,'missing tooth row');
+ }
  const seen=new Set();
  for(let i=0;i<uv.count;i++)seen.add(Math.floor(2*uv.getX(i))+2*Math.floor(2*uv.getY(i)));
  check([0,1,2].every(i=>seen.has(i)),'unmapped mouth');

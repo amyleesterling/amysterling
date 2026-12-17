@@ -2,7 +2,7 @@ import {V,smooth,mix} from '../cretaceous/field.js';
 import {course,passage,footwork} from './footwork.js?v=spit1';
 import {steps} from './steps.js?v=spit1';
 import {pace} from './trails.js?v=spit1';
-import {floor} from './riverbed.js?v=tidal1';
+import {floor} from './riverbed.js?v=coast2';
 
 const {sin,cos}=Math;
 const pulse=(u,a,b,c,d)=>smooth(u,a,b)-smooth(u,c,d);

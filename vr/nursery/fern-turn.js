@@ -3,7 +3,7 @@
 // the road behind the Jeep and both eyes in a headset.
 import * as T from 'three';
 import {V,C,TAU,add,group,texture,smooth,mix} from '../cretaceous/field.js';
-import {seed,tile,economical} from './landscape.js?v=ginkgo1';
+import {seed,tile,economical} from './landscape.js?v=coast2';
 import {ground,nearRoad} from './meadow-path.js?v=roost1';
 import {basalt} from './strand-rock.js?v=ginkgo1';
 import {openings} from './meadow-airlight.js?v=ginkgo1';

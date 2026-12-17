@@ -108,9 +108,9 @@ def dye(patch,p,rng,sky,ple):
         bundle=np.sin(2*pi*rays*5+.47*pocks)
         pleat=np.sin(88*v+11*u+2.5*cloud+.54*lace)
         tissue=.12*cloud+.074*lace+.028*grit+.049*pocks
-        tone=.866+tissue+.037*pleat+.04*bundle-.386*vein+.022*sand
-        height=1.04*vein+.32*bundle+.54*pleat+.26*pocks+.12*grit+.06*sand
-        warm=.42*vein+.047*cloud
+        tone=.906+tissue+.032*pleat+.056*bundle-.481*vein+.024*sand
+        height=1.29*vein+.44*bundle+.57*pleat+.29*pocks+.14*grit+.06*sand
+        warm=.44*vein+.061*cloud
     elif patch=='mantle':
         # Longitudinal pycnofibres cross the collar and overlap in tufts.
         direction=v+.0035*np.sin(u*23+v*13)+.0018*cloud+.00113*lace+.00052*pocks
@@ -118,16 +118,18 @@ def dye(patch,p,rng,sky,ple):
         clumps=np.cos(382*direction+2*cloud+.54*lace)
         tone=.912+.064*cloud+.069*lace+.096*strands+.085*clumps+.074*grit+.033*sand
         height=.568*strands+.59*clumps+.19*grit+.143*pocks+.066*sand
-        warm=.073*lace
+        warm=.044*lace
     elif sky:
         # Keratin growth grooves on the crest and fine longitudinal
         # lamellae, worn at the tip of the bill.
-        a=u if patch=='crest' else v
-        line=np.cos(812*a+2*cloud+.74*lace+.35*pocks)
-        sweep=np.sin(193*a+6.6*cloud+1.42*lace+.51*pocks)
-        tone=.899+.056*cloud+.053*lace+.054*pocks+.04*sweep+.04*line+.043*grit+.04*sand
-        height=.37*line+.29*sweep+.19*pocks+.14*grit+.1*sand
-        warm=.085*lace
+        # z here includes the .87 m lengthening of the neck.
+        a=np.arctan2(z-3.08,y-.107) if patch=='crest' else v
+        line=np.cos((437 if patch=='crest' else 671)*a+.58*cloud+.47*lace+.27*pocks)
+        sweep=np.sin(143*a+3.2*cloud+1.62*lace+.51*pocks)
+        worn=1-ease(.0,.23,abs(np.sin(127*u+1.7*pocks+cloud)))
+        tone=.916+.049*cloud+.044*lace+.03*pocks+.06*sweep+.054*line+.04*grit+.039*sand-.079*worn
+        height=.398*line+.318*sweep+.16*pocks+.124*grit+.077*sand-.371*worn
+        warm=.042*lace
     else:
         grid={'flank':(232,155),'fin':(106,103),'fluke':(124,109),
               'cranium':(150,115),'throat':(124,78)}

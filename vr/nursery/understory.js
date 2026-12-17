@@ -1,22 +1,23 @@
-import {waterClear} from './basin.js?v=tidal1';
+import {waterClear} from './basin.js?v=coast2';
 import {standalone} from './quality.js?v=zoo1';
-import {largeGlade} from './clearing.js?v=crest1';
+import {largeGlade} from './clearing.js?v=coast2';
+import {lane} from './road.js?v=coast2';
 import * as T from 'three';
 import {texture,rand,batch,C,TAU,V,Garden} from '../cretaceous/field.js';
 const {sin,cos,PI}=Math;
 
 // Draw fine pinnae, veins and a tapered rachis once, then bend the textured
 // surface along the length of every frond. All rotations stay in world space.
-function pinnae(){
+export function pinnae(randFn=rand){
  const tex=texture(256,512,c=>{
    c.lineCap='round';
    for(let j=0;j<29;j++){
      const t=j/29,y=468-450*t;
      c.lineWidth=4-3*t;c.strokeStyle='#bfc169';c.beginPath();c.moveTo(128,y+44);c.lineTo(128,y-19);c.stroke();
      for(const side of [-1,1]){
-       const span=107*(.39+.61*sin(PI*(.15+.85*t))**.6)*(1-t**4)*rand(.89,1.06);
+       const span=107*(.39+.61*sin(PI*(.15+.85*t))**.6)*(1-t**4)*randFn(.89,1.06);
        c.save();c.translate(128,y+side*4);c.scale(side,1);
-       const slope=rand(.22,.43)+t*.26;
+       const slope=randFn(.22,.43)+t*.26;
        const g=c.createLinearGradient(0,0,span,-span*slope);
        g.addColorStop(0,'#56733c');g.addColorStop(.46,j%3?'#acc45a':'#98b64c');g.addColorStop(1,'#d6df80');
        c.fillStyle=g;c.beginPath();c.moveTo(-1,3);
@@ -95,7 +96,8 @@ export function understory(time,floor,bank){
      const x=2.46+(j*7.41)%11,z=z0-16-7*(.5+.5*cos(2.43*j));
      beds.push([x,0,z,1.1+.84*cos(j*3.4),j,'#8daf62']);
    }
-   batch(near,geo,mat,beds.filter(([x,,z,h],k)=>(!standalone||k%3!==0)&&(h<.41&&!waterClear(x,z)||!largeGlade(x,z,h*.55))));
+   batch(near,geo,mat,beds.filter(([x,,z,h],k)=>(!standalone||k%3!==0)&&
+     (h<.41&&Math.abs(x-lane(z))>1.76&&!waterClear(x,z)||!largeGlade(x,z,h*.55))));
    // Scattered dry magnoliid leaves and twigs near the animals' feet.
    for(let j=0;j<86;j++){
      const [x,z]=local(rand(-width-1,width+1),rand(-2.9,3.1));

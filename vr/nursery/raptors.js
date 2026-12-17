@@ -3,8 +3,8 @@ import {group,shadow} from '../cretaceous/field.js';
 import {plumage} from './plumage.js?v=holo1';
 import {footwork} from './footwork.js?v=spit1';
 import {steps} from './steps.js?v=spit1';
-import {remember} from './riverside.js?v=spit1';
-import {canyon} from './canyon.js?v=canyon1';
+import {remember} from './riverside.js?v=coast2';
+import {canyon} from './canyon.js?v=coast2';
 
 // The Blender clips are in standing heights. The actor travels in metres.
 // Each chick has its own rhythm. Sorrel bounds across the clearing once

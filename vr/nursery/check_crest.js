@@ -1,6 +1,6 @@
 // Exercise real rigs, the wetland choreography and the world-space sound cues.
 import {Vector3} from 'three';
-import {build} from './families.js';
+import {build} from './families.js?v=coast2';
 import {roadZ,shoulder} from './route.js';
 
 const assert=(ok,message)=>{if(!ok)throw Error(message)};
@@ -8,6 +8,7 @@ const scene=await build(7),eye=new Vector3(shoulder(7),1.93,roadZ(7));
 const cast=scene.root.children.filter(a=>a.getObjectByName('Skull'));
 const skin=cast.map(a=>a.getObjectByProperty('isSkinnedMesh',true));
 const heads=cast.map(a=>a.getObjectByName('Skull'));
+const linings=cast.map(actor=>actor.getObjectByProperty('name',actor.userData.young?'parakid throat':'para throat'));
 const pads=[0,4].flatMap(i=>['HindLFoot','HindRFoot'].map(name=>cast[i].getObjectByName(name)));
 const poses=[[0,6.68,'summon'],[2,10.17,'peep'],[4,12.23,'answer'],[1,15.72,'pip']];
 const pt=new Vector3();
@@ -46,6 +47,10 @@ try{
      const u=phase-at,y=heads[who].localToWorld(pt.set(0,.209,-.04)).y;
      if(u<0)baseline[j]=y;
      if(u>=0&&u<.78){
+       if(skin[who].morphTargetInfluences[1]>.33){
+         assert(linings[who]?.visible,'No oral lining during the call by animal '+who);
+         assert(linings[who].skeleton.bones.includes(heads[who]),'Wrong skeleton on palate');
+       }
        peak[j]=Math.max(peak[j],skin[who].morphTargetInfluences[1]);
        rise[j]=Math.max(rise[j],y-baseline[j]);
      }

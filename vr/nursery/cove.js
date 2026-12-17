@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {batch,group,meshes,C,TAU} from '../cretaceous/field.js';
 import {crown} from '../cretaceous/botany.js?v=forest1';
-import {boughs} from './woodland.js?v=ginkgo1';
+import {boughs} from './woodland.js?v=coast2';
 import {sandHeight} from './coastground.js?v=spit1';
 import {bluff} from './strand-rock.js?v=ginkgo1';
 

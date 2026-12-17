@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,smooth} from '../cretaceous/field.js';
-import {bank,floor,waterline} from './riverbed.js?v=tidal1';
+import {bank,floor,waterline} from './riverbed.js?v=coast2';
 import {course,passage,footwork,turnAngle} from './footwork.js?v=spit1';
 import {pace} from './trails.js?v=spit1';
 import {roadZ} from './route.js?v=tidal1';

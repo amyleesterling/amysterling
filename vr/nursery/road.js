@@ -36,7 +36,14 @@ export function lane(z){
 export const heading=z=>atan2(lane(z+.16)-lane(z-.16),.32);
 export function grade(z){
  const s=abs(z-bridgeZ);
- return .29*(1-ease((s-4.7)/3.89));
+ return .895*(1-ease(s/9.46));
+}
+export const threshold=6.5;
+// The paving and the two stone parapets share the Jeep's grade.
+// A narrow hidden apron dives into the bank beyond the last course.
+export function bridgeTop(x,z){
+ const d=abs(z-bridgeZ),edge=abs(x-bridgeX);
+ return grade(z)+.018-.017*ease(edge/2.08)-.165*ease((d-threshold)/.62);
 }
 export function creek(x,z){
  const bank=3.12+.23*cos(x*2.4)+.19*sin(x*1.4);
@@ -48,9 +55,14 @@ export function roadFloor(x,z,y){
  const fill=grade(z)*(1-ease((width-1.7)/2.44));
  const rut=(.023*min(1,width/.59)-.043*Math.exp(-((width-.8)**2)*27))*(1-ease((width-1.3)/.66));
  const flat=ease((width-1.74)/1.69),base=y*flat+rut*(1-flat)+fill;
- if(abs(bridgeZ-z)>5.8)return base;
+ const end=abs(bridgeZ-z);
+ if(end>threshold+1.26)return base;
+ // Recess the actual dirt mesh below the mortar. Keep a margin for
+ // interpolation across the coarser triangles on mobile devices.
+ const deck=(1-ease((abs(x-bridgeX)-2.58)/.84))*(1-ease((end-threshold+.32)/1.13));
+ const bank=base+deck*(min(base,grade(z)-.099)-base);
  const m=creek(x,z);
- return base+(min(base,-.085-.68*min(m,2-1.5*ease((x+.7)/2.16)))-base)*ease((m+.76)/.88);
+ return bank+(min(bank,-.085-.68*min(m,2-1.5*ease((x+.7)/2.16)))-bank)*ease((m+.76)/.88);
 }
 export function clearance(x,z,margin){
  if(abs(z-bridgeZ)<7.25+margin&&creek(x,z)>-margin-.64)return true;

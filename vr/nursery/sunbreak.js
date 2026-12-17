@@ -3,9 +3,9 @@
 // in free fall, so the foam trails lengthen as the water accelerates.
 import * as T from 'three';
 import {add,smooth,mix,TAU} from '../cretaceous/field.js';
-import {seed,economical} from './landscape.js?v=ginkgo1';
+import {seed,economical} from './landscape.js?v=coast2';
 import {lip,springX,springZ,drop,bed,pool} from './cascade-site.js?v=roost1';
-import {escarpment} from './cascade-rock.js?v=ginkgo1';
+import {escarpment} from './cascade-rock.js?v=coast2';
 import {waterY} from './meadow-basin.js?v=roost1';
 const {sin,cos,max,min,abs,sqrt}=Math;
 const flight=sqrt(2*(drop-waterY-.052)/9.81);

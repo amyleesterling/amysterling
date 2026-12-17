@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {voiceJaw} from './vocal-jaws.js?v=sprig1';
+import {voiceJaw} from './vocal-jaws.js?v=coast2';
 import {lagoon} from './coats.js?v=crest1';
 const {sin,cos,PI}=Math;
 const {smoothstep:s,clamp}=T.MathUtils;

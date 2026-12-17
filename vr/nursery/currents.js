@@ -1,8 +1,8 @@
-import {bridgeZ,creek} from './road.js?v=tidal1';
+import {bridgeZ,creek} from './road.js?v=coast2';
 import * as T from 'three';
 import {standalone} from './quality.js?v=zoo1';
 import {riverMaps,silhouettes} from './wetland.js?v=zoo3';
-import {depth,sea,line,oceanDepth} from './basin.js?v=tidal1';
+import {depth,sea,line,oceanDepth} from './basin.js?v=coast2';
 import {roadZ,inletZ} from './route.js?v=tidal1';
 
 let tile;
@@ -45,6 +45,9 @@ const vertex=`
      swell=-mat3x2(.93,.24,1.52,-.49,.55,.45)*(a*cos(phase));
    #else
      float f=smoothstep(.012,.38,bed);
+     #ifdef CHANNEL
+       f*=smoothstep(.0,.91,abs(p.x-.56));
+     #endif
      vec2 phase=vec2(dot(p,vec2(2.73,1.8))+time*1.65,dot(p,vec2(-2.2,4.51))+time*2.2);
      point.y+=f*dot(sin(phase),vec2(.009,.005));
      swell=-f*mat2(2.73,1.8,-2.2,4.51)*(vec2(.009,.005)*cos(phase));
@@ -151,7 +154,9 @@ function bed(id){
    const u=pos.getX(i)+.5,v=pos.getZ(i);
    let x,z,m;
    if(id===-2){
-     x=-22.9+24.55*u;z=bridgeZ+9.68*v;
+     // Share the first column of the lagoon. Both meshes have the
+     // same height here and join under the arch without double drawing.
+     x=-22.9+23.46*u;z=bridgeZ+9.68*v;
      m=creek(x,z)*.68;
      // Let the lagoon carry the stream past the right-hand bank.
      m= Math.min(m,.339);
@@ -182,7 +187,7 @@ export function water(root,world,id,actors,stalks=null){
  const time={value:0},uniforms={time,rings:{value:rings},sky:{value:panorama},grit:{value:pebbles},
     spectrum:{value:spectrum()},image:{value:null},reflecting:{value:false}};
  const sheet=new T.Mesh(bed(id),new T.ShaderMaterial({
-   uniforms,defines:{COUNT:rings.length,...(id===-1?{SEA:1}:{}),...(mobile?{MOBILE:1}:{})},
+   uniforms,defines:{COUNT:rings.length,...(id===-1?{SEA:1}:{}),...(id===-2||id===15?{CHANNEL:1}:{}),...(mobile?{MOBILE:1}:{})},
    vertexShader:vertex,fragmentShader:fragment,transparent:true,depthWrite:false
  }));
  sheet.position.y=line+.009;sheet.renderOrder=2;

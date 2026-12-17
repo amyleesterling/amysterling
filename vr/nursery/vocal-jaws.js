@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {dentary} from './dentary.js?v=coast2';
 
 // Lip landmarks in thousandths of standing height, in the neutral head's
 // sagittal plane. A third ordinate is the opposite cheek when asymmetric.
@@ -31,7 +32,7 @@ const profiles={
  para:{gape:.21,path:[[470,840],[488,836],[513,826],[540,817],[552,813],[561,808],[571,803],[587,797],[597,796],[603,795],[607,786],[620,751]]},
  parakid:{gape:.24,path:[[461,788],[480,783],[512,777],[521,774],[533,767],[550,760],[560,759],[562,756],[565,740],[576,721]]},
  spino:{yaw:.186,cx:70,cz:968,gape:.345,teeth:15,path:[[842,821,817],[858,825,820],[890,822,815],[917,819,814],[937,815,809],[958,810,801],[981,800,793],[1001,794,784],[1022,779,765],[1048,755,752],[1068,749,748],[1104,748,747],[1141,746,743]]},
- spinokid:{gape:.27,teeth:12,path:[[625,835],[658,833],[680,827],[707,817],[739,804],[758,796],[782,780],[806,769],[829,764],[860,759],[898,756]]},
+ spinokid:{gape:.27,teeth:12,path:[[625,835],[658,833],[680,827],[707,817],[739,804],[758,796],[782,780],[806,769],[829,764],[854,761],[871,762],[882,765],[892,769]]},
  pip:{gape:.268,teeth:9,path:[[602,710],[649,706],[686,699],[739,689],[774,682],[797,675],[838,664]]},
  fern:{gape:.263,teeth:8,path:[[394,847],[420,864],[469,884],[507,901],[552,914]]},
  sorrel:{gape:.242,teeth:11,path:[[531,815],[556,787],[578,752],[600,718],[618,686],[637,661],[662,632]]},
@@ -49,7 +50,10 @@ const profiles={
 const {min,max,sin,cos,PI}=Math;
 const ease=(x,a,b)=>T.MathUtils.smoothstep(x,a,b);
 const axis=new T.Vector3(1,0,0),rotation=new T.Quaternion();
-const linings=new WeakMap();
+// Capture, playback and the model loader can be different ES module
+// instances. Store this non-serialised link on the *individual* hinge.
+// A clone gets its own link when its skeleton is rebound in duplicate().
+const palate=Symbol.for('BabyDinosaurZoo.palate');
 import {asset} from './load-asset.js?v=sprig1';
 let tissues;
 function tissueMaps(){
@@ -73,13 +77,13 @@ function tissueMaps(){
 export function bindPalate(mesh){
  if(!mesh.userData.palate)return;
  const jaw=mesh.skeleton.bones.find(b=>b.name==='Mandible');
- if(jaw)linings.set(jaw,mesh);
+ if(jaw)jaw[palate]=mesh;
 }
 export function voiceJaw(skull,level=0){
  const hinge=skull?.children?.find(b=>b.name==='Mandible');
  if(!hinge)return;
  const {rest,gape}=hinge.userData;
- const lining=linings.get(hinge);
+ const lining=hinge[palate];
  if(lining)lining.visible=level>.018;
  hinge.quaternion.fromArray(rest).multiply(rotation.setFromAxisAngle(axis,gape*min(1,max(0,level))));
 }
@@ -189,16 +193,21 @@ export async function vocalRig(scene,name){
    geo.setAttribute(key,new T.BufferAttribute(buf,n,a.normalized));
  }
  const flex=z=>ease(z,first,first+length*.18);
+ const swimmer=name==='spino'||name==='spinokid';
+ const jaw=swimmer?dentary(mesh,point,seam,first,length,name==='spinokid'):null;
  const {skinWeight:w,skinIndex:j}=geo.attributes;
  function weight(i,f){j.setXYZW(i,sk,ja,0,0);w.setXYZW(i,1-f,f,0,0)}
  for(let i=0;i<count;i++)if(along[i]>first){
    weight(i,gap[i]<0?flex(along[i]):0);
+   if(jaw)(gap[i]<0?jaw.fit:jaw.upper)(i,lateral[i],along[i],gap[i]);
  }
  for(let i=0;i<points.length;i++){
    const k=count+2*i;
    weight(k,0);weight(k+1,flex(points[i].d));
+   if(jaw)jaw.fit(k+1,points[i].x,points[i].d,points[i].y-seam(points[i].x,points[i].d));
+   if(jaw)jaw.upper(k,points[i].x,points[i].d,0);
  }
- const lining=oralSurface(edges,spec,point,seam,flex,sk,ja);
+ const lining=oralSurface(edges,spec,point,seam,flex,sk,ja,jaw);
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.57,side:T.DoubleSide});
  const pair=await tissueMaps();
  if(pair){
@@ -210,22 +219,30 @@ export async function vocalRig(scene,name){
    mat.color.setRGB(1.16,1.16,1.16);
  }
  mat.name='Palate and tongue';
- const inside=new T.SkinnedMesh(lining,mat);
+ // A spinosaur has an interlocking bite. Its upper teeth sit just
+ // outside the lower lip and remain attached when the jaw shuts.
+ function part(geometry,label){
+   const m=new T.SkinnedMesh(geometry,mat);
+   m.name=name+' '+label;m.frustumCulled=false;
+   m.position.copy(mesh.position);m.quaternion.copy(mesh.quaternion);m.scale.copy(mesh.scale);
+   mesh.parent.add(m);m.bind(rig,mesh.bindMatrix);
+   return m;
+ }
+ const inside=part(lining,'throat');
  inside.userData.palate=true;
- inside.visible=false;linings.set(hinge,inside);
- inside.name=name+' throat';inside.frustumCulled=false;
- inside.position.copy(mesh.position);inside.quaternion.copy(mesh.quaternion);inside.scale.copy(mesh.scale);
- mesh.parent.add(inside);inside.bind(rig,mesh.bindMatrix);
+ inside.visible=false;hinge[palate]=inside;
+ if(jaw)part(jaw.teeth,'interlocking bite');
 }
 
-function oralSurface(edges,spec,point,seam,flex,sk,ja){
+function oralSurface(edges,spec,point,seam,flex,sk,ja,jaw){
  const {path,teeth}=spec,z0=path[0][0],len=path.at(-1)[0]-z0;
  const p=[],c=[],idx=[],joint=[],weight=[],uv=[];
  const tint=new T.Color();
  let half=1;
  for(const [a,b] of edges)half=max(half,Math.abs(a.x),Math.abs(b.x));
  function add(x,y,z,rgb,lower,gain=1,tissue=0,u=.5+.5*x/half,v=(z-z0)/len){
-   p.push(...point(x,y,z));c.push(...tint.setHex(rgb).multiplyScalar(gain));
+   p.push(...(jaw&&lower?jaw.shape(x,y,z,lower):point(x,y,z)));
+   c.push(...tint.setHex(rgb).multiplyScalar(gain));
    // Eight texels of bleed around each island for the distance mips.
    uv.push(.5*(tissue%2)+.011+.478*min(1,max(u,0)),
            .5*(tissue>>1)+.011+.478*min(1,max(v,0)));
@@ -235,6 +252,22 @@ function oralSurface(edges,spec,point,seam,flex,sk,ja){
  }
  const face=(a,b,d,e)=>idx.push(a,b,d,b,e,d);
  const rear=z0+(spec.baby?.36:.305)*len;
+ // Construct a ruled surface from each measured cut to the midline.
+ // A straight fan to one point in the throat pierced the gum on the
+ // concave section of the duck bill and the long spinosaur jaw.
+ const widths=new Map();
+ function span(z){
+   if(widths.has(z))return widths.get(z);
+   let l=Infinity,r=-Infinity;
+   for(const [a,b] of edges){
+     if(z<min(a.d,b.d)||z>max(a.d,b.d))continue;
+     const x=a.x+(b.x-a.x)*(z-a.d)/(b.d-a.d||1);
+     l=min(l,x);r=max(r,x);
+   }
+   const chord=l<=r?[l,r]:[0,0];
+   widths.set(z,chord);
+   return chord;
+ }
  // Continuous palate and mouth floor. Both start precisely on the cut.
  for(const [a,b] of edges){
    for(const lower of [0,1]){
@@ -248,13 +281,12 @@ function oralSurface(edges,spec,point,seam,flex,sk,ja){
          if(j===2&&!gum)last=undefined;
          const t=rows[j];
          for(const {x,d,y:lip} of [a,b]){
-           const z=d+t*(rear-d),f=x*(1-t);
-           // Span a hooked bill in a single curve to the throat. A
-           // horizontal step at a deep beak tip would expose the lining.
+           const [l,r]=span(d),mid=(l+r)/2;
+           const z=d,f=x+(mid-x)*t;
            const line=seam(f,z)+(1-t)*(lip-seam(x,d));
-           const bridge=lip*(1-t)+seam(0,rear)*t;
            const tip=teeth?0:ease(d,z0+len*.605,z0+len*.94);
-           const y=line+(bridge-line)*tip+(lower?-1:1)*t*len*.036;
+           const cup=min(len*.034,(r-l)*.119);
+           const y=line+(lower?-1:1)*sin(t*PI*.5)*cup;
            const light=(.4+.60*ease(z,z0,z0+len*.62))*(teeth?1:1-.33*ease(z,z0+len*.68,z0+len*.98));
            const edge=tip>.79&&j<3?[0x372619,0x71452e,0x683426][j]:colour[j];
            if(gum)add(f,y,z,edge,lower,light,1,(d-z0)/len,t/.23);
@@ -282,50 +314,59 @@ function oralSurface(edges,spec,point,seam,flex,sk,ja){
  }
  // Intersect an actual lip edge with each cross-section. No one width
  // works for both a duck bill and the terminal rosette of Spinosaurus.
- function side(z,s){
-   let width=0;
-   for(const [a,b] of edges)if((a.d<z)!==(b.d<z)){
-     width=max(width,s*(a.x+(b.x-a.x)*(z-a.d)/(b.d-a.d)));
-   }
-   return width*s;
- }
  const grid=(n,m,fn)=>{
    for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
      const k=fn(i/n,j/m);
      if(i&&j)face(k-m-2,k-m-1,k-1,k);
    }
  };
- grid(6,18,(u,v)=>{
+ grid(14,22,(u,v)=>{
    // Tuck the dark back wall into the cheek, tapering the edge to the
    // same height as the lip so it cannot show below the jaw in profile.
-   const z=rear-len*(.082-.018*sin(PI*u))*Math.abs(2*v-1);
-   const x=side(z,v<.5?-1:1)*Math.abs(2*v-1)*(.857-.157*sin(PI*u));
-   return add(x,seam(x,z)+(1-2*u)*len*.039*sin(v*PI),z,0x2b1015,u,.82,1,v,u);
+   const z=rear-len*(.066+.071*sin(v*PI)*sin(u*PI));
+   const [l,r]=span(z),x=(l+r)/2+(r-l)*(v-.5)*(.974-.17*sin(PI*u));
+   const throat=sin(v*PI)*sin(u*PI);
+   return add(x,seam(x,z)+(1-2*u)*len*.042*sin(v*PI),z,0x521d24,u,.83-.73*throat,1,v,u);
  });
- grid(23,14,(u,v)=>{
-   const z=z0+len*(.24+(teeth?.575:.49)*u),l=side(z,-1),r=side(z,1);
-   const bell=min(1,Math.sqrt((1-u)*5)),rise=sin(PI*v)*bell;
-   const x=(l+r)*.5+(v-.5)*(r-l)*.685*bell;
-   const h=(.046+.012*sin(PI*u))*rise-.007*cos(4*PI*v)*rise-.014;
-   return add(x,seam(x,z)+len*h,z,0xba5c61,1,.19+.75*ease(u,0,1),2,v,u);
+ // A broad tongue with a shallow median groove, curving back down
+ // into the mouth floor along its edges and rounded tip.
+ grid(29,20,(u,v)=>{
+   const z=z0+len*(.214+(jaw?.614:teeth?.551:.521)*u),[l,r]=span(z);
+   const bell=Math.sqrt(max(0,1-Math.pow(u,8)));
+   const x=(l+r)*.5+(v-.5)*(r-l)*(teeth?.705:.816)*bell;
+   const rise=Math.pow(sin(PI*v),.54)*bell;
+   const h=(.065+.011*sin(PI*u)-.008*Math.exp(-153*(v-.5)**2))*rise-.034;
+   const light=(.19+.81*ease(u,.04,.71))*(.52+.48*rise);
+   return add(x,seam(x,z)+len*h,z,0xc16870,1,light,2,v,u);
  });
+ const enamel=p.length/3,firstTriangle=idx.length;
  if(teeth)for(const s of [-1,1])for(const lower of [0,1])for(let i=0;i<teeth;i++){
-   const u=(i+.35+.46*lower)/teeth,z=z0+len*(spec.baby?.476+.411*u:.327+.568*u);
-   const x=side(z,s);
-   if(!x)continue;
-   const marine=teeth>=15;
-   const radius=len*(spec.baby?.139:marine?.204:.171)/teeth*(1+.084*cos(i*9-s));
-   const h=len*(spec.baby?.026:marine?.059:.037)*(lower?.71:1)*
+   const u=(i+.35+.46*lower)/teeth,z=z0+len*(spec.baby?.476+.411*u:jaw?.339+(.626-lower*.027)*u:.327+.568*u);
+   const [l,r]=span(z),mid=.5*(l+r),width=.5*(r-l);
+   if(width<.006*len)continue;
+   const x=mid+s*width*(jaw?(lower?.823:.887):(lower?.803:.864));
+   const rosette=jaw?1+.19*Math.exp(-133*(u-.79)**2):1;
+   const radius=len*(spec.baby?.139:jaw?.201:.171)/teeth*(1+.084*cos(i*9-s))*rosette;
+   const h=len*(spec.baby?.026:jaw?(jaw.young?.046:.057):.037)*(lower?.74:1)*rosette*
       (.96+.21*cos(19*u)+.137*sin(40*u+s*.19)+.054*cos(i*11+s));
-   grid(5,8,(t,v)=>{
+   grid(jaw?7:5,jaw?10:8,(t,v)=>{
      const r=radius*(1-.986*t**1.54),f=v*2*PI;
-     const bend=(marine?.135:.32)*t*t;
-     return add((lower?.803:.864)*x+r*sin(f)-s*t*t*.35*radius,seam(x,z)+(lower?1:-1)*h*(t-.14),
-       z+r*cos(f)-h*bend,0xe9d3ad,lower,.41+.67*ease(t,0,.82),3,v,t);
+     const bend=(jaw?.121:.32)*t*t;
+     const a=x+r*sin(f)-s*t*t*.27*radius,d=z+r*cos(f)-h*bend;
+     return add(a,seam(a,d)+(lower?1:-1)*h*(1.15*t-.264),
+       d,0xe9d3ad,lower,.31+.735*ease(t,.12,.89),3,v,t);
    });
  }
- const geo=new T.BufferGeometry();
- for(const [n,a,k] of [['position',p,3],['color',c,3],['uv',uv,2],['skinWeight',weight,4]])geo.setAttribute(n,new T.Float32BufferAttribute(a,k));
- geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(joint,4));
- geo.setIndex(idx);geo.computeVertexNormals();return geo;
+ function surface(first,last,indices){
+   const geo=new T.BufferGeometry();
+   for(const [n,a,k] of [['position',p,3],['color',c,3],['uv',uv,2],['skinWeight',weight,4]])
+     geo.setAttribute(n,new T.Float32BufferAttribute(a.slice(first*k,last*k),k));
+   geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(joint.slice(first*4,last*4),4));
+   geo.setIndex(indices);geo.computeVertexNormals();return geo;
+ }
+ if(jaw){
+   jaw.teeth=surface(enamel,p.length/3,idx.slice(firstTriangle).map(i=>i-enamel));
+   return surface(0,enamel,idx.slice(0,firstTriangle));
+ }
+ return surface(0,p.length/3,idx);
 }

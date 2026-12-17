@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {add,group,C,V,Garden,TAU} from '../cretaceous/field.js';
 import {roadZ} from './route.js?v=tidal1';
-import {lane} from './road.js?v=flight1';
+import {lane} from './road.js?v=coast2';
 import {standalone} from './quality.js?v=zoo1';
 import {seed} from './sward.js?v=ginkgo1';
 
@@ -70,23 +70,26 @@ export function shelves(parent,material){
  function spur(x,y,z,h,rx,rz,side,seat=false){
    const base=p.length/3,angle=random()*TAU,k=random()*12;
    const split=.12+.17*random(),offset=.47*random();
-   const n=seat?(standalone?16:28):(standalone?9:16);
+   const n=seat?(standalone?32:64):h>1?(standalone?18:32):(standalone?9:16);
    const beds=seat?[
      [0,1.39,.71],[.12,1.21,1],[.28,1.18,1.16],[.341,.996,.83],
      [.36,.987,.67],[.368,1.071,.68],[.40,1.098,1.07],[.47,1.021,1.32],
      [.50,.99,1.18],[.515,.983,1.36],[.61,.937,.94],[.66,.911,.66],
      [.72,.904,.75],[.756,.99,1.1],[.787,.96,1.29],[.815,.95,1],
-     [.872,.935,.72],[.892,.92,.57],[.904,1.031,.73],[.93,1.081,1],
-     [.961,1.064,1.27],[.981,1.045,1.34],[.998,.911,1.38],[1,.755,1.5],[1,0,1.48]
-   ]:[[0,1.32,.71],[.29,1.06,.91],[.49,.923,1],[.53,.88,.66],[.63,1.01,.94],[.92,.843,1.4],[.981,.77,1.28],[1,0,1.5]];
+     [.872,.935,.72],[.886,.933,.57],[.895,.958,.61],[.904,1.025,.73],
+     [.917,1.061,.84],[.937,1.081,1],[.961,1.069,1.27],[.981,1.033,1.34],
+     [.992,.994,1.37],[.998,.928,1.4],[1,.755,1.5],[1,0,1.48]
+   ]:[[0,1.32,.71],[.29,1.06,.91],[.49,.923,1],[.53,.88,.66],[.63,1.01,.94],[.887,.853,1.22],[.939,.826,1.3],[.979,.751,1.4],[.997,.61,1.42],[1,0,1.5]];
    const warm=C(random()>.35?'#e57540':'#df8144'),light=C('#ffc587');
-   const signed=v=>pow(abs(v),.7)*sign(v);
+   const signed=v=>v*pow(.063+v*v,-.122);
    for(let j=0;j<beds.length;j++)for(let i=0;i<=n;i++){
      const [a,width,shade]=beds[j],t=TAU*(i%n)/n;
      const square=signed(cos(t)),deep=signed(sin(t));
-     const groove=sin(7*t+angle+.5*a)*.038+sin(3*t-a+k)*.068+.021*cos(17*t+.7*a+k);
-     const fissure=pow(Math.max(.0,cos(3*t+.273*angle+.19*a)),17);
-     const rr=width*(1+groove+.027*sin(6*t+j)-split*fissure+.064*cos(5*t+k));
+     const groove=sin(7*t+angle+.5*a)*.017+sin(3*t-a+k)*.064+.011*cos(10*t+.7*a+k);
+     const fissure=pow(Math.max(.0,cos(3*t+.273*angle+.19*a)),6);
+     // Keep broad dips in the silhouette while a vertical seam continues
+     // through several beds. Sandstone pores belong in the material.
+     const rr=width*(1+groove+.011*sin(6*t+7*a)-.605*split*fissure+.037*cos(5*t+k));
      const taper=1-a,lip=j>=beds.length-2;
      const weather=(.021*cos(t+angle)+.017*sin(2*t+k+a)+.007*sin(6*t+k))*Math.min(1,taper*9);
      p.push(x+side*(.86*rx*taper)+rx*square*rr,y+h*(a+(lip?0:weather)),

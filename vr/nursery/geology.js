@@ -4,7 +4,7 @@ import {riverMaps} from './wetland.js?v=zoo3';
 import {roadZ} from './route.js?v=tidal1';
 import {C,V,add,group} from '../cretaceous/field.js';
 import {standalone} from './quality.js?v=zoo1';
-import {shelves} from './ledges.js?v=canyon1';
+import {shelves,sandstone} from './ledges.js?v=coast2';
 const {cos,sin,PI,max}=Math;
 
 // Build the canyon walls as eroded strata, the bluffs from fractured
@@ -17,12 +17,13 @@ function bedrock(parent,type,places,r,material){
    basalt?['#4d5156','#474752','#645b53','#3b4143','#867d75']:
    ['#6a7251','#626145','#636443','#8c8b54','#747249'];
  for(const [x,y,z,w,h,d] of places){
-   const n=basalt?6:standalone?16:27;
+   const segments=basalt?6:standalone?16:27;
+   const refine=warm&&w>1.45?2:1,n=segments*refine;
    const shift=PI*r(),sections=basalt?[0,.73,.96,.994,1]:warm?
-      [0,.22,.31,.325,.36,.61,.64,.657,.72,.79,.807,.91,.96,.988,1]:
+      [0,.22,.31,.325,.36,.61,.64,.657,.72,.79,.807,.905,.964,.993,1]:
       [0,.16,.39,.49,.55,.65,.77,.91,.97,1];
    const radius=basalt?[1,.94,.924,.815,0]:warm?
-     [1.33,1.16,1,1.038,.91,.82,.844,.74,.702,.69,.747,.654,.62,.56,0]:
+     [1.33,1.16,1,1.027,.933,.82,.843,.754,.706,.69,.725,.661,.605,.486,0]:
      [1.26,1.18,1.12,.97,.96,.79,.82,.66,.46,0];
    const sx=r()-.5,sz=r()-.5,cut=r()*.101-.05;
    const stone=C(stains[Math.floor(r()*stains.length)]),offset=r();
@@ -32,13 +33,20 @@ function bedrock(parent,type,places,r,material){
      const strata=warm?C(stains[(j+Math.floor(shift*6))%5]):stone;
      for(let i=0;i<=n;i++){
        const t=2*PI*(i%n)/n+shift;
-       const g=sin(t*4.76+offset)*.086+.039*cos(12*t+q);
-       const R=radius[j]*(1+g+(r()-.54)*(basalt?.036:.127));
+       // Interleave extra samples on large sandstone silhouettes. Keep
+       // the random stream unchanged for the following exhibits.
+       const joint=i%refine===0;
+       const rough=joint?r()-.54:0;
+       const g=warm?.072*sin(3*t+shift+q*.42)+.033*cos(5*t+offset)+.014*sin(7*t+q*2):
+              sin(t*4.76+offset)*.086+.039*cos(12*t+q);
+       const R=radius[j]*(1+g+rough*(warm?.009:basalt?.036:.127));
        const dx=w*(cos(t)*R+q*sx*.31),dz=d*(sin(t)*R+q*sz*.3);
        const wave=warm?.016*cos(2*t+.31)+.01*sin(t+4*q):.047*sin(3*t+q);
-       const dy=h*(q+(wave+cut*cos(t)+.008*r())*radius[j]);
+       const ripple=joint?r():.5;
+       const dy=h*(q+(wave+cut*cos(t)+(warm?.0014:.008)*ripple)*radius[j]);
        positions.push(x+dx,y+dy,z+dz);
-       const color=stone.clone().lerp(strata,.59).multiplyScalar((.83+r()*.27+.3*q)*(warm?1.43:2.19));
+       const grain=joint?r():.5;
+       const color=stone.clone().lerp(strata,warm?.29:.59).multiplyScalar((.83+grain*.27+.3*q)*(warm?1.37:2.19));
        if(mud&&q>.7)color.lerp(C('#64843e'),.33);
        colors.push(color.r,color.g,color.b);
        uv.push(offset+i/n*max(1,Math.round((w+d)*1.23)),.344*dy);
@@ -56,7 +64,7 @@ function bedrock(parent,type,places,r,material){
  mesh.setAttribute('position',new T.Float32BufferAttribute(positions,3));
  mesh.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  mesh.setAttribute('color',new T.Float32BufferAttribute(colors,3));mesh.computeVertexNormals();
- const rocks=add(parent,mesh,material,false,true);rocks.name=type;
+ const rocks=add(parent,mesh,warm?sandstone(material):material,false,true);rocks.name=type;
 }
 
 function cascade(parent,x,z,width,height,time){

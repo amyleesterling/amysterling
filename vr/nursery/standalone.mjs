@@ -101,11 +101,12 @@ for(const [name,budget] of Object.entries(budgets)){
    const [next]=simplify.simplifyWithAttributes(indices,p,3,a,features,weights,locks,
      Math.min(indices.length,target*3),bill?.008:rig?.032:.065,
      rig&&!repack.has(name)?['RegularizeLight']:['Permissive','RegularizeLight']);
-   if(prim.listTargets().length)throw Error('Morph targets require separate remapping for '+name);
+   const deltas=prim.listTargets().flatMap(t=>t.listAttributes());
+   if(deltas.some(a=>a.getCount()!==count))throw Error('Invalid shape key for '+name);
    const [remap,size]=simplify.compactMesh(next);
    if(!size)throw Error('Empty mesh '+name);
    initial+=indices.length/3;total+=next.length/3;
-   for(const attr of prim.listAttributes()){
+   for(const attr of new Set([...prim.listAttributes(),...deltas])){
      const array=attr.getArray(),width=attr.getElementSize();
      const out=new array.constructor(size*width);
      // compactMesh omits dropped trailing vertices. Reading past its

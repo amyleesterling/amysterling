@@ -4,7 +4,7 @@ import * as T from 'three';
 import {airlight,openings} from './meadow-airlight.js?v=ginkgo1';
 import {add,group} from '../cretaceous/field.js';
 import {bounds,desert,colonies,outer,evergreens} from './island.js?v=range1';
-import {economical,tile,seed} from './landscape.js?v=ginkgo1';
+import {economical,tile,seed} from './landscape.js?v=coast2';
 import {banks,margin} from './meadow-basin.js?v=roost1';
 import {tributaryMargin} from './cascade-site.js?v=roost1';
 import {project,ground} from './meadow-path.js?v=roost1';

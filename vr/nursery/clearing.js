@@ -1,6 +1,6 @@
 import {meadowView} from './herds.js?v=tidal1';
-import {clearance} from './road.js?v=tidal1';
-import {waterClear} from './basin.js?v=tidal1';
+import {clearance} from './road.js?v=coast2';
+import {waterClear} from './basin.js?v=coast2';
 import {roadZ} from './route.js?v=tidal1';
 
 // Horizontal envelope of Amber's nose, hips and tail over the approach,

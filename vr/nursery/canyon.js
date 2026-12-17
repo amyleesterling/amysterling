@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {group,shadow,smooth,mix,V} from '../cretaceous/field.js';
-import {duplicate,meadowBounds} from './wildlife.js?v=ginkgo1';
-import {ledges} from './ledges.js?v=canyon1';
+import {duplicate,meadowBounds} from './wildlife.js?v=coast2';
+import {ledges} from './ledges.js?v=coast2';
 import {roadZ} from './route.js?v=tidal1';
 
 // This short, imagined assist takes the same 40 Hz jump clip over a drop.

@@ -1,5 +1,5 @@
-import {roadFloor} from './road.js?v=tidal1';
-import {line,shoreBed} from './basin.js?v=tidal1';
+import {roadFloor} from './road.js?v=coast2';
+import {line,shoreBed} from './basin.js?v=coast2';
 import {smooth} from '../cretaceous/field.js';
 const {sin,cos,abs}=Math;
 export const bank=z=>16.7+1.55*sin(.137*z)+.44*sin(.63*z);

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {V,C,Garden,TAU} from '../cretaceous/field.js';
-import {line,depth,rim} from './basin.js?v=tidal1';
+import {line,depth,rim} from './basin.js?v=coast2';
 import {roadZ} from './route.js?v=tidal1';
 import {standalone} from './quality.js?v=zoo1';
 
@@ -54,7 +54,8 @@ export function sedges(world,id){
    const side=.8021*x-.5972*(start-z);
    const range=.5972*x+.8021*(start-z);
    if(Math.abs(side)<4.75&&range<14.9||range<6.1||x>13.63&&z>start-10.25)continue;
-   const h=rand(.52,1.4)*(id===5?.65:1);
+   if(id===15&&(x<5.25||Math.abs(side)<4.27))continue;
+   const h=rand(.52,1.4)*(id===5?.65:id===15?.81:1);
    for(let j=0;j<(standalone?4:5);j++){
      const a=x+rand(-.58,.58),b=z+rand(-.52,.52);
      const m=depth(a,b,id);
@@ -64,6 +65,7 @@ export function sedges(world,id){
    if(id===5)continue;
    for(let j=0;j<(standalone?3:6);j++){
      const a=x+rand(-1.65,1.65),b=z+rand(-1.47,1.47);
+     if(id===15&&(a<4.9||Math.abs(.8021*a-.5972*(start-b))<3.9))continue;
      if(depth(a,b,id)>.093)lily(a,b,rand(.082,.224),j===2);
    }
  }

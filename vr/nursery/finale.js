@@ -3,20 +3,20 @@
 // put the Rex family in a separate run, between two grazing meadows.
 import {across,runningPose,familyLane,chickFeet} from './meadow-stride.js?v=spit1';
 import {mouth} from './mouth.js?v=spit1';
-import {cue} from './chorus.js?v=spit1';
-import {mothers,curtain,familyAt} from './homeward.js?v=spit1';
-import {lateLight,hideRelief,giantShade} from './meadow-sun.js?v=ginkgo1';
-import {circle,visitors} from './goodbye.js?v=spit1';
+import {cue} from './chorus.js?v=coast2';
+import {mothers,curtain,familyAt} from './homeward.js?v=coast2';
+import {lateLight,hideRelief,giantShade} from './meadow-sun.js?v=coast2';
+import {circle,visitors} from './goodbye.js?v=coast2';
 import * as T from 'three';
 import {V,C,smooth,halo,shadow} from '../cretaceous/field.js';
 import {steps} from './steps.js?v=spit1';
 import {asset} from './load-asset.js?v=sprig1';
-import {body,duplicate,meadowBounds} from './wildlife.js?v=ginkgo1';
-import {pterosaur} from './soaring.js?v=ginkgo1';
+import {body,duplicate,meadowBounds} from './wildlife.js?v=coast2';
+import {pterosaur} from './soaring.js?v=coast2';
 import {wetEyes} from './eyes.js?v=crest1';
-import {meadow,meadowRoad} from './meadow.js?v=ginkgo1';
-import {range} from './scenic.js?v=canyon1';
-import {ready,disposeScene,economical,seed} from './landscape.js?v=ginkgo1';
+import {meadow,meadowRoad} from './meadow.js?v=coast2';
+import {range} from './scenic.js?v=coast2';
+import {ready,disposeScene,economical,seed} from './landscape.js?v=coast2';
 
 const {PI,sin,cos,min,max,abs,atan2}=Math;
 const right=PI/2,left=-right;
@@ -283,6 +283,7 @@ export async function create({load,rexOnly=false,chapter,progress}){
      cue(voices,a.bones.Skull,['frill','rumble','stego'][j],t-at,1,.44);
    }
    gather?.(t,change,idle,endChange);
+   light.brush?.(gather?.leaders);
    if(gather&&t>=65.42&&prior<65.42&&change<.5)voices.push({sound:'farewell',pos:scene.getObjectByName('stegokid').position.clone()});
    drift(t);
    prior=t;

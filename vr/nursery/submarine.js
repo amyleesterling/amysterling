@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {V,TAU,group,smooth,mix} from '../cretaceous/field.js';
-import {duplicate} from './wildlife.js?v=ginkgo1';
-import {basin,dive} from './pelagic.js?v=ginkgo1';
+import {duplicate} from './wildlife.js?v=coast2';
+import {basin,dive} from './pelagic.js?v=coast2';
 import {submersible} from './vessel.js?v=deep1';
-import {disposeScene,ready} from './landscape.js?v=ginkgo1';
+import {disposeScene,ready} from './landscape.js?v=coast2';
 
 const {atan2,sin,cos,min,max,tanh,hypot}=Math;
 const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);

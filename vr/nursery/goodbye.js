@@ -1,8 +1,8 @@
 // The parking bay is at the origin. The three young animals nearest the
 // creek leave the procession in view. The rest wander in from the sides
 // and back of the bay. Their marks are on the grass, never on the Jeep.
-import {homecoming} from './homeward.js?v=spit1';
-import {cue} from './chorus.js?v=spit1';
+import {homecoming} from './homeward.js?v=coast2';
+import {cue} from './chorus.js?v=coast2';
 import {smooth} from '../cretaceous/field.js';
 import {turnAngle} from './footwork.js?v=spit1';
 
@@ -26,6 +26,7 @@ const group=[
    [13.11,-9.89,1.71,1.48,45.89],pose(64.1,-4.21,1.85,-.09)],.104,63.99]
 ];
 export const visitors=group.map(g=>g[0]);
+export const arrivalPaths=group.map(([name,height,,marks])=>({name,height,marks}));
 // Call around the bay, from the flanks to the three little faces in front.
 const calls=[
   [0,43.28,'coo',.98],[1,49.18,'trill',.94],[2,53.13,'squeak',.94],
@@ -37,7 +38,7 @@ export function circle(animal,voices,parade,extra){
  const herd=group.map(([name,height,reach,marks])=>
    animal(name,height,marks,reach,0,Infinity,name==='stripe'));
  const collect=homecoming(group,herd,parade,extra,voices);
- return (t,dt,idle,endChange)=>{
+ function visit(t,dt,idle,endChange){
    const clock=t+idle;
    const moved=collect(idle,endChange,clock);
    for(const [j,a] of herd.entries()){
@@ -63,5 +64,7 @@ export function circle(animal,voices,parade,extra){
      const calf=herd[j],u=cue(voices,calf.bones.Skull,voice,t-when,rate,j===2?.92:.78);
      calf.tilt('Skull',-.094*sin(Math.PI*u));
    }
- };
+ }
+ visit.leaders=herd.slice(0,3).map(a=>a.actor);
+ return visit;
 }
