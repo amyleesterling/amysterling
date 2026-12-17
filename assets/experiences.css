@@ -33,7 +33,12 @@
   pointer-events: none;
 }
 .forest-stage:has(iframe) .forest-welcome {
-  background-image: url("forest-welcome.svg?v=pyramidal2");
+  background-image: url("forest-welcome.svg?v=honey1");
+}
+@media (prefers-reduced-motion: reduce) {
+  .forest-stage:has(iframe) .forest-welcome {
+    background-image: url("forest-welcome.svg?v=honey1#still");
+  }
 }
 .forest-stage iframe, .world-stage iframe, .world-poster {
   position: absolute;
