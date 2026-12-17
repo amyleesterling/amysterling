@@ -1,5 +1,5 @@
 import {audioFile} from './asset-retry.js?v=duet23';
-import {recording} from './dialogue.js?v=post51';
+import {recording} from './dialogue.js?v=ripple52';
 
 // Captions work without audio. An opt-in reader shares the main sound
 // switch and context, and never requests a recording before a user gesture.
@@ -18,7 +18,7 @@ export function narrator(ctx,out){
     const ticket=new AbortController();request=ticket;
     try{
       if(key!==lastClip){
-        const response=await audioFile('assets/voice/'+key+'.mp3?v='+(key==='court'?'peacock15':key==='sky-mill'?'post51':'pearl7'),{signal:ticket.signal});
+        const response=await audioFile('assets/voice/'+key+'.mp3?v='+(key==='court'?'peacock15':key==='sky-mill'?'post51':['lagoon-mantas','pico-stars','lantern-squirrel'].includes(key)?'ripple52':'pearl7'),{signal:ticket.signal});
         if(!response.ok)throw Error('Audio unavailable');
         const next=await ctx.decodeAudioData(await response.arrayBuffer());
         if(ticket.signal.aborted)return;

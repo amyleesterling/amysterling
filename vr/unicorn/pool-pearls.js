@@ -1,7 +1,7 @@
 // Find the pearl by following the motion of real hinged shells. A
 // slower shuffle and a hint from Miso are available on every round.
 import {shadow} from '../cretaceous/field.js';
-import {coralStone} from './coast-stone.js?v=cove50';
+import {coralStone} from './coast-stone.js?v=ripple52';
 import {miso} from './miso.js?v=cove50';
 import {detailRange} from './fur-light.js?v=cove50';
 import {Bed,V,C,PI,TAU,group,cos,sin,atan2,min,max,s,clamp,stop,score,

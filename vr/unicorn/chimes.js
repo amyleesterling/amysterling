@@ -1,7 +1,7 @@
 import {postSounds} from './post-sounds.js?v=post51';
 import {kingdomMusic} from './kingdom-music.js?v=music47';
 import {footsteps,musicBox} from './garden-sound.js?v=music47';
-import {narrator} from './narrator.js?v=post51';
+import {narrator} from './narrator.js?v=ripple52';
 import {orchestra} from './tiny-orchestra.js?v=honey43';
 import {coachSounds} from './coach-sounds.js?v=blossom35';
 import {score} from './procession-music.js?v=music47';
@@ -48,6 +48,29 @@ export function chimes() {
      g.gain.exponentialRampToValueAtTime(.0001,t+.87);o.connect(g).connect(p);o.start(t);o.stop(t+.9);
      o.onended=()=>{o.disconnect();g.disconnect();if(i===notes.length-1)p.disconnect()};
    });
+ }
+ // Resonance of a small air bubble in water. The squeak rises as
+ // it shrinks. Vary radius and spacing so each little wake is different.
+ let lastWake=-1;
+ function bubbles(pos,count=4){
+   if(!ctx||!enabled||interrupted||ctx.currentTime-lastWake<.117)return;
+   lastWake=ctx.currentTime;
+   const p=source(pos);
+   let remaining=count,t=lastWake;
+   for(let i=0;i<count;i++){
+     const radius=(.0084-.0044*i/count)*(.8+.4*Math.random());
+     const hz=3.26/radius,life=radius*28;
+     const blip=ctx.createOscillator(),gain=ctx.createGain();
+     blip.frequency.setValueAtTime(hz,t);
+     blip.frequency.exponentialRampToValueAtTime(hz*1.35,t+life*.32);
+     blip.frequency.exponentialRampToValueAtTime(hz*1.58,t+life);
+     gain.gain.setValueAtTime(.0001,t);
+     gain.gain.exponentialRampToValueAtTime(.077+radius*6,t+.005);
+     gain.gain.exponentialRampToValueAtTime(.0001,t+life);
+     blip.connect(gain).connect(p);blip.start(t);blip.stop(t+life+.014);
+     blip.onended=()=>{blip.disconnect();gain.disconnect();if(!--remaining)p.disconnect()};
+     t+=.038+Math.random()*.075;
+   }
  }
  // Two high notes from the chicks, a longer whistle, then the family answers.
  function chirp(pos,call){
@@ -191,7 +214,7 @@ export function chimes() {
    concert?.hush();
    band??=orchestra(ctx,out);band.note(kind,index,level,transpose);
  }
- return {unlock,toggleMusic,get musicOn(){return background},sing,chirp,quack,listen,toggle,journey,hoof,bell,page,lullaby,rainbow,ballet,instrument,pico,
+ return {unlock,toggleMusic,get musicOn(){return background},sing,chirp,bubbles,quack,listen,toggle,journey,hoof,bell,page,lullaby,rainbow,ballet,instrument,pico,
    get enabled(){return enabled},get reading(){return aloud},
    read(){aloud=!aloud;if(aloud&&!enabled)toggle();else unlock();speak();return aloud},
    caption(text){caption=text;speak()},

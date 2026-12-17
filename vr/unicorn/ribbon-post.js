@@ -21,7 +21,7 @@ const prompts=[
   'Pico delivers little letters. Choose a picture for your postcard.',
   'Now press a seal into the warm wax.',
   'Where should Pico take your card? Pick a stamp.',
-  'Off he goes! Shower him with stars or hearts, or meet him at the other end.',
+  'Off he goes! Send him stars or hearts, or meet him there.',
   'Special delivery! You can visit your card or send a new one.'
 ];
 

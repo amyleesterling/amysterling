@@ -1,4 +1,4 @@
-import {coralStone} from './coast-stone.js?v=cove50';
+import {coralStone} from './coast-stone.js?v=ripple52';
 import * as T from 'three';
 import {V,C,TAU,Garden,group,shadow,batch} from '../cretaceous/field.js';
 import {population} from './estate-plants.js?v=vista25';

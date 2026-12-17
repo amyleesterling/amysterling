@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {masonry,frostWindows,finishSnowman} from './frost-masonry.js?v=cove50';
-import {songbirds} from './frost-songbirds.js?v=forest45';
+import {songbirds} from './frost-songbirds.js?v=ripple52';
 import {Inlay} from './ornaments.js?v=opal5';
 import {V,C,sin,cos,PI,TAU,atan2,min,lerp,seed} from './frost-plan.js?v=forest45';
 

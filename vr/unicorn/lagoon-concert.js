@@ -267,5 +267,5 @@ export function concert(parent,{low,sound}){
     }
     if(score.length===8&&picked(ray,points.map(p=>[stage.localToWorld(p.clone()),.158]))>=0)return choose(0,t);
   }
-  return {tick,touch,gamePlay:{title:'Jellyfish trio',choose,get choices(){return labels[score.length===8?1:0]},get prompt(){return prompt}}};
+  return {tick,touch,gamePlay:{title:'Jellyfish trio',musical:true,choose,get choices(){return labels[score.length===8?1:0]},get prompt(){return prompt}}};
 }

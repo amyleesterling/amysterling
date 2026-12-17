@@ -76,6 +76,41 @@ const visits=require('./play-route.cjs');
          }
          const last=line();
          if(!games.active)throw Error(title+' closed early');
+         // Play a second round using the joint stream through gestures().
+         // A held menu and one lost hand must never teach a new pose.
+         if(place==='lagoon'&&stop==='mantas'){
+           input(.83,.609,1,false);
+           const activity=region.activities.mantas;
+           const lift=(slot,x,y,fist=false)=>{
+             const {c,h}=controllers[slot];c.visible=false;h.visible=true;
+             for(const part of ['wrist',...['index-finger','middle-finger','ring-finger','pinky-finger'].flatMap(f=>[f+'-tip',f+'-phalanx-proximal'])]){
+               const joint=h.joints[part]??=new T.Object3D();
+               joint.visible=true;
+               joint.position.set(x,y,-.33-(part==='wrist'?0:part.endsWith('proximal')?.083:fist?.045:.164));
+             }
+           };
+           lift(0,.43,-.4);lift(1,-.28,.01);
+           const {c,h}=controllers[1];
+           c.visible=true;c.position.set(-.23,.01,-.43);
+           const signPoint=board.localToWorld(V(0,-.04,0));
+           c.quaternion.setFromUnitVectors(V(0,0,-1),observer.worldToLocal(signPoint).sub(c.position).normalize());
+           c.updateMatrix();c.updateWorldMatrix(true,false);
+           step(.11);
+           lift(1,-.28,.01,true);step(.43);
+           if(easel.grab?.mode!=='fist')throw Error('Missing grip during lesson');
+           lift(1,-.36,.02,true);step(.3);lift(1,-.28,.01);step(.04);
+           if(easel.grab)throw Error('Sign stuck after release');
+           h.joints.wrist.visible=false;step(.7);
+           if(activity.prompt.includes('Try'))throw Error('Unwanted lesson during drag');
+           lift(1,-.28,.01);step(.7);
+           if(!activity.prompt.includes('together'))throw Error('Open left hand missed: '+activity.prompt);
+           lift(0,.43,.01);step(.7);
+           if(!activity.prompt.includes('right'))throw Error('Both hands missed: '+activity.prompt);
+           lift(1,-.28,-.42);step(.7);
+           if(activity.choices[0]!=='Twirl')throw Error('Open right hand missed');
+           for(const q of controllers)q.h.visible=false;
+           easel.reset();step(.2);
+         }
          input(.23,.858,1-pass%2,true);
          if(games.active)throw Error(title+' did not close');
          return {last,notes};

@@ -136,7 +136,7 @@ export function flowerBand(parent,{low,sound},garden){
    return toggle(active.indexOf(false),t);
  }
  return {tick,touch,gamePlay:{
-   title:'Posy’s band',choose,get prompt(){return hint},
+   title:'Posy’s band',musical:true,choose,get prompt(){return hint},
    get choices(){
      return all()?['Next tempo','Prev tempo','Quiet now']:
        buttons.map((name,i)=>active[i]?'Rest '+name.toLowerCase():name);

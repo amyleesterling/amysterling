@@ -2,7 +2,7 @@
 // Christmas-tree worms, crinoids and the eyespots on a giant clam.
 // Each species is instanced, including the colonies on the arches.
 import * as T from 'three';
-import {Surface,V,C,TAU,PI,sin,cos,abs,max,sunlit,clusters} from './reef-surfaces.js?v=pearl7';
+import {Surface,V,C,TAU,PI,sin,cos,abs,max,sunlit,clusters} from './reef-surfaces.js?v=ripple52';
 import {gates,court,hall,grotto,stream,reefSites,reefClear,sandHeight} from './reef-layout.js?v=pearl7';
 
 const {smoothstep:s}=T.MathUtils;

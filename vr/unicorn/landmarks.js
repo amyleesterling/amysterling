@@ -69,7 +69,7 @@ export const stops={
    hall:['Call the fish','Make a wish and watch the little fish dance.'],
    crown:['Wake the pearl','There’s a whole sky of stars inside that pearl.'],
    pass:['Blow bubbles','Who can blow the biggest bubble?'],
-   mantas:['Call the rays','Put out your arms and glide like a ray.'],
+   mantas:['Call the rays','Can you teach Ripple the manta ray three moves?'],
    grotto:['Ring the bells','Even the jellyfish have a song.']
  },
  grotto:{

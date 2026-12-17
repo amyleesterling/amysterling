@@ -15,7 +15,7 @@ const questions=[
   'I can swim in a coat of golden scales. Who am I?',
   'I have black patches around my eyes and love bamboo. Who am I?',
   'I have a red crown. I can stand on one long leg. Who am I?',
-  'I hide acorns for the winter and carry my own fluffy umbrella. Who am I?'
+  'I bury acorns and have a fluffy tail. Who am I?'
 ];
 const rounds=[
   [[0,1,2],[1,2,0]],[[3,4,5],[2,0,1]],[[2,5,1],[0,2,1]],[[4,0,3],[2,1,0]],

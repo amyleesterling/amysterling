@@ -2,7 +2,7 @@
 // the bank of shafts and pass through gaps between them in stereo.
 import * as T from 'three';
 import {stream,sandHeight,ridges,hall,gates,court,grotto} from './reef-layout.js?v=pearl7';
-import {TAU} from './reef-surfaces.js?v=pearl7';
+import {TAU} from './reef-surfaces.js?v=ripple52';
 
 const lightFragment=`
   varying vec3 surface,base;

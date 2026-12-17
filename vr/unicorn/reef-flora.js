@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {hall,gates,court,grotto,ridges,stream,reefClear,reefFloor,sandHeight} from './reef-layout.js?v=pearl7';
-import {Surface,V,C,TAU,PI,sin,cos,max,sunlit,clusters} from './reef-surfaces.js?v=pearl7';
+import {Surface,V,C,TAU,PI,sin,cos,max,sunlit,clusters} from './reef-surfaces.js?v=ripple52';
 
 const {smoothstep:s}=T.MathUtils;
 const fanColors=[0xef7fca,0xff7b7a,0xb28bee,0xf195dc,0x60aaf8];
@@ -78,6 +78,72 @@ function coral(low,far=false){
     }
   }
   return g.geometry();
+}
+
+// Venus sea fan. New ribs fork between older ones and the smallest
+// twigs fuse back into their neighbours. All the junctions sway together
+// because the current depends on each vertex's position on the fan.
+function lace(low,far=false){
+  const g=new Surface(),random=stream(902);
+  const base=C(0x5b164e),outer=C(0xffe395),core=C(0xff6a58);
+  const tiers=far?[1,4,8,13]:low?[1,4,7,11,17,25]:[1,4,7,12,19,26,37,49];
+  function nail(u,v){
+    const a=u*(1.38-.103*v);
+    const h=v*(.857+.148*cos(5*a)+.091*sin(9*a)*v+.045*sin(16*a)*v);
+    const x=h*sin(a)*.972+.05*sin(4*v)*v;
+    const y=.04+.94*h*cos(a)+.104*v;
+    const z=.219*x*x+.093*v*sin(6*a+2.13*y)+.072*sin(x*4);
+    return V(x,y,z);
+  }
+  const thickness=far?1.34:low?1.14:1;
+  const rib=(p,q,a,b,r,tip)=>{
+    const sway=random(-r,r);
+    const middle=p.clone().lerp(q,.49).add(V(sway,random(-.009,.009),sway*.93));
+    const line=far?[p,q]:[p,middle,q];
+    const taper=far?[r,tip]:[r,(r+tip)*.472,tip];
+    g.tube(line,taper.map(v=>v*thickness),a,b,far||low?3:4,.419);
+  };
+  let prev=[nail(0,0)],first=base;
+  g.tube([V(.016,-.16,.01),V(0,-.018,0),prev[0],V(0,.096,.011)],[.136,.096,.06,.001],base,core,low?5:7,.419);
+  for(let i=1;i<tiers.length;i++){
+    const n=tiers[i],level=[],v=i/(tiers.length-1);
+    const last=i===tiers.length-1;
+    const next=core.clone().lerp(outer,v*v);
+    const radius=.0043+.021*(1-v)**2;
+    for(let j=0;j<n;j++){
+      const k=j/(n-1);
+      const from=prev[Math.round((prev.length-1)*k)],p=nail(2*k-1+random(-.29,.29)/n,v*random(.956,1.039));
+      const end=last?.002:radius;
+      rib(from,p,first,next,radius*1.28,end);
+      if(!far&&j&&i>1&&(random()<.69||last)){
+        const offset=level[j-1].clone().lerp(p,.33+random(-.11,.11));
+        offset.y+=random(-.046,.047);
+        const r=.0036+.006*(1-v);
+        g.tube([level[j-1],offset,p],[r,r*.71,r],next,core,3,.419);
+      }
+      if(!far&&last){
+        const bud=p.clone().sub(from).normalize().multiplyScalar(random(.04,.101)).add(p);
+        rib(p,bud,next,outer,radius*1.28,.0014);
+        if(j%3===0&&!low)g.bead(bud,V(.01,.014,.01),outer,4,3,.419*max(0,bud.y)**1.48);
+      }
+      level.push(p);
+    }
+    prev=level;first=next;
+  }
+  return g.geometry();
+}
+
+function fanBanks(rocks){
+  const rand=stream(1137),banks=[];
+  const colors=[0xffeadc,0xff99f5,0xffbf7c,0xff7dc9,0xffc86a];
+  for(const [x,y,z,size] of rocks){
+    if(size.x>1.4&&rand()<.59)continue;
+    const angle=rand(-1.51,1.51);
+    const height=rand(1.02,1.96)+size.x*.229;
+    const tint=colors[Math.floor(rand()*colors.length)];
+    banks.push([x,y+.556*size.y,z,height,angle,tint,rand(-.31,.31)]);
+  }
+  return banks;
 }
 
 function eelgrass(low){
@@ -245,6 +311,7 @@ export function gardens(parent,tide,low){
     if(j%3===0)jewels.push([x,y,z,rnd(.31,.68),a,choose(bright)]);
     else grass.push([x,y,z,rnd(.23,.71),a,choose(grassColors)]);
   }
+  batch('Venus sea fans',lace(low),living,fanBanks(rocks),low?21:33,lace(true,true),low?8:13);
   batch('Coral limestone',outcrop(low),stone,rocks,low?45:57,outcrop(true,true),low?11:23);
   batch('Rose plate coral',shelf(low),living,discs,low?19:28,low?null:shelf(true),10);
   batch('Violet sea fans',coral(low),living,fans,low?21:32,coral(true,true),low?10:16);

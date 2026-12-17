@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {V,half,tau,shaft,lamp,rosette,pearl,gold,champagne,brass,rose,teal,sea,ink,alabaster} from './waterfall-stone.js?v=falls48';
 import {hall} from './waterfall-plan.js?v=falls48';
-import {playLines} from './play-lines.js?v=post51';
+import {playLines} from './play-lines.js?v=ripple52';
 import {halo} from '../cretaceous/field.js';
 const {sin,cos,abs,PI,exp,pow}=Math;
 const colors=[0xff325e,0xff8229,0xffdd27,0x16df86,0x15c4f0,0x5256fb,0xdf41f5];

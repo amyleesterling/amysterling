@@ -5,7 +5,7 @@ import {regatta} from './ribbon-rings.js?v=forest45';
 import {soapCloud,shell} from './ribbon-spa.js?v=forest45';
 import * as T from 'three';
 import {skyMaps} from './ribbon-strata.js?v=post51';
-import {skyPost} from './ribbon-post.js?v=post51';
+import {skyPost} from './ribbon-post.js?v=ripple52';
 import {menagerie,distanceSets} from './fur-light.js?v=cove50';
 import {cherryBark} from './sakura.js?v=petals36';
 import {ribbon} from './ribbon.js?v=post51';

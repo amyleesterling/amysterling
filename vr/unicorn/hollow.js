@@ -13,7 +13,7 @@ import {hive} from './hollow-hive.js?v=pomelo49';
 
 import {lanternStudio} from './lantern-studio.js?v=forest45';
 import {pollen} from './sunny-flight.js?v=forest45';
-import {flowerBand} from './bluebell-band.js?v=forest45';
+import {flowerBand} from './bluebell-band.js?v=ripple52';
 
 const tunes=[
   [493.9,[1,1.25,1.5,1.25,1,1.25,1.5,2]],

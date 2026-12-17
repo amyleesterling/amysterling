@@ -2,7 +2,7 @@
 // centre, with the solids in reef-layout matching the supporting piers.
 import * as T from 'three';
 import {hall,gates,grotto,court,sandHeight} from './reef-layout.js?v=pearl7';
-import {V,C,PI,TAU,sin,cos,abs,sunlit} from './reef-surfaces.js?v=pearl7';
+import {V,C,PI,TAU,sin,cos,abs,sunlit} from './reef-surfaces.js?v=ripple52';
 import {Inlay,gold,champagne,pearl,teal} from './ornaments.js?v=opal5';
 
 const jade=0x18879e,glass=0x84eced,foam=0x9fc9df,hyacinth=0xad87db;

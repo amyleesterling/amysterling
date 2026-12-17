@@ -10,7 +10,7 @@ const {smoothstep:s}=T.MathUtils;
 const orange=C(0xfe5113),amber=C(0xffb32d),blush=C(0xda2736),milk=C(0xffefc4);
 const black=C(0x0d0827),iris=C(0x1c3663),white=C(0xffffff),ink=C(0x28224d);
 const homes=[
-  ['Pip',-26.525,15.11,-26,8,0xfb6587],
+  ['Pip',-25.17,15.08,-26,8,0xfb6587],
   ['Berry',-6.2,35.6,-8,38,0xfba239],
   ['Biscuit',20.116,-8.322,21,-9,0x5a74ea]
 ];

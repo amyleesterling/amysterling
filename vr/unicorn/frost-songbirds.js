@@ -181,7 +181,7 @@ export function songbirds(group,chimes,host,launch){
     voice[i]=t;
     return event(i,names[i]+' chirps back!',[1,1.188,1.5]);
   }
-  const gamePlay={title:'Snow choir',get prompt(){return hint},
+  const gamePlay={title:'Snow choir',musical:true,get prompt(){return hint},
     get choices(){return count()<3?names:['Robin solo','Sing together','Fly back']},choose};
   return {tick,advance,touch,call,gamePlay};
 }

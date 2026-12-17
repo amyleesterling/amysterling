@@ -3,17 +3,21 @@
 export async function prepareRegion(place,loader,textures){
  switch(place){
   case 'meadow':return (await import('./cloudberry.js?v=pomelo49')).prepareMeadow(loader,textures);
-  case 'court':return (await import('./court.js?v=pomelo49')).prepareCourt(loader,textures);
-  case 'frost':return (await import('./frost.js?v=cove50')).prepareFrost(loader,textures);
+  case 'court':return (await import('./court.js?v=ripple52')).prepareCourt(loader,textures);
+  case 'frost':return (await import('./frost.js?v=ripple52')).prepareFrost(loader,textures);
   case 'grove':return (await import('./wildrose.js?v=cove50')).prepareFalls(loader,textures);
-  case 'hollow':return (await import('./hollow.js?v=pomelo49')).prepareHollow(loader,textures);
-  case 'sky':return (await import('./skyways.js?v=post51')).prepareSky(loader,textures);
-  case 'grotto':return (await import('./constellations.js?v=forest45')).constellations;
-  case 'lagoon':return (await import('./lagoon.js?v=forest45')).lagoon;
+  case 'hollow':return (await import('./hollow.js?v=ripple52')).prepareHollow(loader,textures);
+  case 'sky':return (await import('./skyways.js?v=ripple52')).prepareSky(loader,textures);
+  case 'grotto':return (await import('./constellations.js?v=ripple52')).constellations;
+  case 'lagoon':{
+    const [scene,scans]=await Promise.all([import('./lagoon.js?v=ripple52'),
+      import('./coast-stone.js?v=ripple52').then(m=>m.coastMaterials(textures,['grit','grains','cavities','coral']))]);
+    return (world,ctx)=>scene.lagoon(world,{...ctx,scans});
+  }
   case 'shore':{
     const [scene,cliff,grass,scans,fauna]=await Promise.all([
-      import('./coast.js?v=cove50'),loader.loadAsync('../nursery/assets/coastal_cliff_02.glb'),
-      textures.loadAsync('assets/turf.webp'),import('./coast-stone.js?v=cove50').then(m=>m.coastMaterials(textures)),
+      import('./coast.js?v=ripple52'),loader.loadAsync('../nursery/assets/coastal_cliff_02.glb'),
+      textures.loadAsync('assets/turf.webp'),import('./coast-stone.js?v=ripple52').then(m=>m.coastMaterials(textures)),
       import('./coast-crew.js?v=cove50').then(m=>m.newFriends(loader))]);
     return (world,ctx)=>scene.coast(world,{...ctx,sand:ctx.grass,grass,cliff,scans,botanical:scans.palms,bark:scans.scars,normal:scans.grains,fauna});
   }

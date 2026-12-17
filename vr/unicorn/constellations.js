@@ -1,6 +1,6 @@
 import {nursery,openGarden} from './starcave-garden.js?v=forest45';
-import {echoes} from './starcave-echo.js?v=forest45';
-import {ballet} from './starcave-ballet.js?v=forest45';
+import {echoes} from './starcave-echo.js?v=ripple52';
+import {ballet} from './starcave-ballet.js?v=ripple52';
 import * as T from 'three';
 import {starcave,starSites,starFloor,starClear,starChimes} from './starcave.js?v=pearl7';
 import {cavernY} from './starcave-layout.js?v=pearl7';

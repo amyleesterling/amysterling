@@ -1,7 +1,7 @@
 // Disc, cephalic fins and gill slits all follow the same skin surface.
 // The dark cape and ivory belly meet at the tip of each pectoral fin.
 import * as T from 'three';
-import {Surface,V,C,PI,TAU,cos,sin,abs,max} from './reef-surfaces.js?v=pearl7';
+import {Surface,V,C,PI,TAU,cos,sin,abs,max} from './reef-surfaces.js?v=ripple52';
 import {stream} from './reef-layout.js?v=pearl7';
 
 const {smoothstep:s,lerp}=T.MathUtils;

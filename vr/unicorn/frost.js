@@ -4,8 +4,8 @@ import {rideViews,V,C,s,height,floor,clear,trees,birches,routes,sites,fjordRide}
 import {lanterns} from './frost-lanterns.js?v=cove50';
 import {lights} from './frost-lights.js?v=cove50';
 import {forest} from './frost-powder.js?v=cove50';
-import {keep} from './frost-keep.js?v=cove50';
-import {skating} from './frost-skating.js?v=cove50';
+import {keep} from './frost-keep.js?v=ripple52';
+import {skating} from './frost-skating.js?v=ripple52';
 import {seals} from './frost-seals.js?v=cove50';
 import {palace} from './frost-palace.js?v=cove50';
 

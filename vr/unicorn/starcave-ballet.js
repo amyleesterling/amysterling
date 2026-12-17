@@ -148,7 +148,7 @@ export function ballet(parent,{low,sound}){
     if(score.length===3&&t>=end())choose(2,t);
     return choose(i,t);
   }
-  const gamePlay={title:'Moon ballet',get prompt(){return hint},
+  const gamePlay={title:'Moon ballet',musical:true,get prompt(){return hint},
     get choices(){return score.length<3?moves:['Encore','Take a bow','New dance']},choose};
   return {tick,touch,gamePlay};
 }

@@ -1,9 +1,9 @@
 import * as T from 'three';
 
-export async function coastMaterials(textures){
+export async function coastMaterials(textures,keys){
  const surfaces={};
  const color=['coral','bricks','palms','grit'];
- await Promise.all([...color,'grains','cavities','scars','relief'].map(async key=>{
+ await Promise.all((keys||[...color,'grains','cavities','scars','relief']).map(async key=>{
    const t=await textures.loadAsync('assets/seashell/'+key+'.webp');
    t.anisotropy=6;
    if(color.includes(key))t.colorSpace=T.SRGBColorSpace;

@@ -113,7 +113,7 @@ export function dance(group,art,positions){
     return marks;
   }
   return {
-    gamePlay:{title:'Puffin duet',focus(active,t){invited=active;focus(active,t)},choose,
+    gamePlay:{title:'Puffin duet',musical:true,focus(active,t){invited=active;focus(active,t)},choose,
       get choices(){return step===3?cheers:step===4?['Dance again','Take a bow','New dance']:gestures},
       get prompt(){return cue[step]}
     },

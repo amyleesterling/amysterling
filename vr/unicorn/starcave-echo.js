@@ -127,7 +127,7 @@ export function echoes(parent,{low,sound},play,stop){
       track=melodies[0];return replay(t);
     }
   }
-  const gamePlay={title:'Crystal echoes',get prompt(){return hint},get choices(){return track?labels:songs},choose};
+  const gamePlay={title:'Crystal echoes',musical:true,get prompt(){return hint},get choices(){return track?labels:songs},choose};
   function cancel(){track=null;hint='Pick a new tune to echo, or play the seven crystals freely.'}
   return {tick,touch,note,gamePlay,cancel};
 }

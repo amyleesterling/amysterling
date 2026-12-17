@@ -36,13 +36,66 @@ export function shoalTide(){
   return {time:{value:0},film:{value:film}};
 }
 
+// A 3.64 m patch of scanned sand carries real grains and fine ripples.
+// A second projection at a different angle breaks up the repeat. Preserve
+// hue through the dense water by using the lightness of the shells.
+function seabed(shader,layer){
+  shader.uniforms.specks={value:layer};
+  shader.fragmentShader='uniform sampler2D specks;\n'+shader.fragmentShader.replace(
+    '#include <map_fragment>',`
+      vec2 shells=mat2(.32,-.27,.27,.32)*vWater.xz;
+      vec3 fines=texture2D(map,vMapUv).rgb;
+      float pieces=dot(texture2D(specks,shells).rgb,vec3(.21,.65,.14));
+      float stoneSize=smoothstep(.12,.52,pieces);
+      float sandLight=sqrt(dot(fines,vec3(.24,.6,.16)));
+      float sandBank=.5+.5*cos(vWater.z*.98+2.7*cos(vWater.x*.62));
+      vec3 mixedSand=mix(vec3(2.26,2.53,2.47),vec3(2.4,2.47,2.16),sandBank);
+      diffuseColor.rgb*=mixedSand*sandLight*(.837+.655*pieces+.115*stoneSize);
+    `);
+}
+// Project fossil coral by world distance. Residual normal slopes on each
+// axis let the same sculpt keep its grain across steep edges and the rim.
+function limestone(shader,mat,low){
+  shader.uniforms.deposit={value:mat.deposit};
+  shader.uniforms.cavity={value:mat.cavity};
+  shader.fragmentShader='uniform sampler2D deposit; uniform sampler2D cavity;\n'+shader.fragmentShader.replace(
+    '#include <normal_fragment_maps>',`
+      #include <normal_fragment_maps>
+      vec3 n=inverseTransformDirection(normal,viewMatrix);
+      vec3 band=vWater*.31;
+      ${low?`
+        vec2 uvR=band.xz+band.y*vec2(.83,.692);
+        vec3 lime=texture2D(deposit,uvR).rgb;
+        vec2 pp=texture2D(cavity,uvR).xy*2.-1.;
+        vec3 slope=vec3(pp.x,.83*pp.x+.692*pp.y,pp.y);
+      `:`
+        vec3 w=n*n; w*=w;
+        w/=max(.001,w.x+w.y+w.z);
+        vec3 lime=w.x*texture2D(deposit,band.zy).rgb
+                 +w.y*texture2D(deposit,band.xz).rgb
+                 +w.z*texture2D(deposit,band.xy).rgb;
+        vec2 sx=texture2D(cavity,band.zy).xy*2.-1.;
+        vec2 sy=texture2D(cavity,band.xz).xy*2.-1.;
+        vec2 sz=texture2D(cavity,band.xy).xy*2.-1.;
+        vec3 slope=w.x*vec3(0.,sx.yx)+w.y*vec3(sy.x,0.,sy.y)+w.z*vec3(sz,0.);
+      `}
+      normal=transformDirection(n+.54*(slope-dot(n,slope)*n),viewMatrix);
+      float dust=dot(lime,vec3(.31,.57,.12));
+      diffuseColor.rgb*=mix(vec3(.53,.61,.71),vec3(1.72,1.53,1.34),smoothstep(.023,.41,dust));
+      diffuseColor.rgb+=vec3(.039,.035,.022)*smoothstep(.24,.51,dust);
+    `);
+}
+
 // Share the same light projection across the sand, animals and plants.
 // Bind-space weights keep the holdfast of the grass anchored in the rock.
 export function sunlit(mat,tide,key,bend=''){
   const original=mat.onBeforeCompile;
   const prefix='uniform float tide; varying vec3 vWater;\n'+(key==='flora'?'varying vec3 vPolyp;\n':'');
   const stone=key==='rock'||key==='arcade-stone',sand=key==='sand';
-  mat.customProgramCacheKey=()=> 'lagoon-v1-'+key;
+  const deposit=stone&&tide.scans;
+  if(deposit){mat.deposit=deposit.coral;mat.cavity=deposit.cavities}
+  if(sand&&tide.scans)mat.specks=tide.scans.grit;
+  mat.customProgramCacheKey=()=> 'lagoon-v2-'+key+(deposit||mat.specks?tide.low?'-low':'-full':'');
   mat.onBeforeCompile=shader=>{
     original.call(mat,shader);
     Object.assign(shader.uniforms,{tide:tide.time,film:tide.film});
@@ -83,6 +136,8 @@ export function sunlit(mat,tide,key,bend=''){
           float distanceToEye=length(vWater.xz-cameraPosition.xz);
           diffuseColor.a*=1.-smoothstep(33.,68.,distanceToEye);`:''}
         #include <opaque_fragment>`);
+    if(mat.specks)seabed(shader,mat.specks);
+    if(deposit)limestone(shader,mat,tide.low);
   };
   mat.userData.reef=true;
   return mat;
@@ -105,8 +160,10 @@ export function terrain(parent,sand,low,tide){
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
   sand.wrapS=sand.wrapT=T.RepeatWrapping;
   sand.repeat.set(53,53);sand.anisotropy=low?2:6;sand.needsUpdate=true;
+  const grains=tide.scans?.grains;
+  if(grains)grains.repeat.copy(sand.repeat);
   const material=sunlit(new T.MeshStandardMaterial({
-    vertexColors:true,map:sand,bumpMap:low?null:sand,bumpScale:.064,roughness:.86
+    vertexColors:true,map:sand,normalMap:grains||null,normalScale:new T.Vector2(.62,.62),roughness:.86
   }),tide,'sand');
   // Expose the shared DataTexture to the world's normal disposal path.
   material.reefLight=tide.film.value;

@@ -1,11 +1,12 @@
-import {hermits} from './lagoon-hermits.js?v=forest45';
-import {concert,musicAt} from './lagoon-concert.js?v=forest45';
+import {mirror} from './manta-mirror.js?v=ripple52';
+import {hermits} from './lagoon-hermits.js?v=ripple52';
+import {concert,musicAt} from './lagoon-concert.js?v=ripple52';
 import {nursery,nurseryAt} from './lagoon-nursery.js?v=forest45';
 import {atelier,bench} from './lagoon-atelier.js?v=forest45';
 import * as T from 'three';
 import {hallPerformance,sightline} from './pearl-ballet.js?v=lilybells32';
 import {shower} from './shower.js?v=pearl7';
-import {reef,reefSites,reefFloor,reefClear,swimLane,circuitSeconds} from './reef.js?v=nacre42';
+import {reef,reefSites,reefFloor,reefClear,swimLane,circuitSeconds} from './reef.js?v=ripple52';
 
 const {sin,cos,atan2,hypot}=Math,{smoothstep:s,lerp,clamp}=T.MathUtils;
 const V=(...v)=>new T.Vector3(...v);
@@ -84,8 +85,8 @@ export function migration(friend,clock=0){
  };
  return tick;
 }
-export function lagoon(parent,{grass,low,sound}){
- const fauna=reef(parent,{sand:grass,low}),magic=shower(parent,low);
+export function lagoon(parent,{grass,low,sound,scans}){
+ const fauna=reef(parent,{sand:grass,low,scans}),magic=shower(parent,low);
  const spells={
    hall:['school',12,.89,-23,392,[1,1.5,1.25,1.5,2]],
    crown:['pearl',3,2.07,-59,415,[1,1.25,1.5,1.88,2,2.5]],
@@ -94,13 +95,20 @@ export function lagoon(parent,{grass,low,sound}){
    grotto:['bell',23,2.9,28,784,[1,1.25,1.5,2,1.5,1.25,1]]
  };
  const options={low,sound};
- const games={grotto:concert(parent,options),pass:nursery(parent,options),crown:atelier(parent,options)};
+ const raySchool=mirror(parent,{...options,tide:fauna.tide});
+ let swimming=false;
+ function ride(f,t){
+   const lap=migration(f,t);
+   swimming=true;lap.stop=()=>{swimming=false};
+   return lap;
+ }
+ const games={mantas:raySchool,grotto:concert(parent,options),pass:nursery(parent,options),crown:atelier(parent,options)};
  const activities=Object.fromEntries(Object.entries(games).map(([id,q])=>[id,q.gamePlay]));
  const features=Object.values(games);
  const crabs=hermits(parent,low);
  const tick=(t,eye,camera)=>{
    fauna(t,eye,camera);magic(t);crabs.tick(t,eye);
-   for(const feature of features)feature.tick(t,eye);
+   for(const feature of features)feature.tick(t,eye,feature===raySchool&&swimming);
  };
  function touch(ray,t){
    for(const feature of features){
@@ -129,7 +137,7 @@ export function lagoon(parent,{grass,low,sound}){
    return true;
  }
  const views={
-   mantas:{pitch:-.155,lens:.758,portraitLens:.536},
+   mantas:{pitch:-.068,lens:.834,portraitLens:.432,playZoom:[1.248,1.049]},
    grotto:{aim:[19.87,31.851],pitch:.029,lens:.576,portraitLens:.441},
    pass:{aim:[-29.618,-30.796],pitch:-.019,lens:.869,portraitLens:.591},
    crown:{aim:[7.148,-56.742],pitch:-.063,lens:.643,portraitLens:.467}
@@ -138,9 +146,11 @@ export function lagoon(parent,{grass,low,sound}){
  function perform(id,t){
    const [kind,x,y,z,hz,notes]=spells[id];
    magic.play(kind,t,x,y,z);fauna.callSchool(id,t);
-   return {at:V(x,y,z),hz,notes};
+   const at=V(x,y,z);
+   if(id!=='grotto')sound?.bubbles?.(at,7);
+   return {at,hz,notes};
  }
- return {tick,perform,touch,activities,sites,ride:migration,sightline,
+ return {tick,perform,touch,activities,sites,ride,sightline,
    ballet:(f,sound,reduced,portrait)=>hallPerformance(parent,f,fauna,low,sound,reduced,portrait),
    floor:reefFloor,clear,bounds:[-93,-91,93,81],colors:['#124980','#32d8cf','#e1ffea'],
    route:Array.from({length:161},(_,j)=>{const p=swimLane(j*circuitSeconds/160);return [p.x,p.z]})};

@@ -3,7 +3,7 @@ import {dressStone} from './court-stone.js?v=pomelo49';
 import {company,seats} from './court-company.js?v=pomelo49';
 import {banks} from './court-flowers.js?v=pomelo49';
 import {rally} from './court-rally.js?v=pomelo49';
-import {riddles} from './court-lanterns.js?v=pomelo49';
+import {riddles} from './court-lanterns.js?v=ripple52';
 import {studio,brushes} from './court-atelier.js?v=pomelo49';
 import {redPanda,stools} from './court-perches.js?v=pomelo49';
 import * as T from 'three';

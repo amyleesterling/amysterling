@@ -174,7 +174,7 @@ for(const low of [true,false]){
   button(2);step(.2);assert.equal(ui.choices[0],'Blue');
 
   jump('mantas');
-  assert(!ui);
+  assert.equal(ui.title,'Manta mirror');
   visible('Pip',V(0,.4,.04));
   const crabPoint=find('Pip').localToWorld(V(0,.44,.04)).sub(eye).normalize();
   const greeting=region.touch(new T.Raycaster(eye.clone(),crabPoint),t);

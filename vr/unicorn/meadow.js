@@ -1,13 +1,13 @@
 import {withRetry} from './asset-retry.js?v=duet23';
-import {lines} from './dialogue.js?v=post51';
+import {lines} from './dialogue.js?v=ripple52';
 import {sites,promenade} from './estate-plan.js?v=vista25';
 import {gardenMap} from './estate-map.js?v=vista25';
 import {inCastle,castleName,pointsToCastle,passages} from './castle-route.js?v=falls48';
-import {stopLine} from './landmarks.js?v=post51';
+import {stopLine} from './landmarks.js?v=ripple52';
 import {chart} from './chart.js?v=falls48';
 import {routesFor,outing} from './outings.js?v=cove50';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=post51';
-import {journeyStart,shortcuts} from './processional.js?v=post51';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=ripple52';
+import {journeyStart,shortcuts} from './processional.js?v=ripple52';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=falls48';
 import {sightings} from './trails.js?v=photo24';
@@ -25,7 +25,7 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=post51";
+import {chimes} from "./chimes.js?v=ripple52";
 import {dressBows} from './lagoon-gift.js?v=nacre42';
 import {sign,loadCharms} from './sign.js?v=nacre42';
 import {playDates} from './play-dates.js?v=tart41';
@@ -33,6 +33,7 @@ import {playMusic} from './play-music.js?v=charm40';
 import {prismControls} from './prism-controls.js?v=prism37';
 import {storyRibbon} from './story-ribbon.js?v=petals36';
 import {silkHand} from './silk-hand.js?v=forest45';
+import {handLevels} from './hand-levels.js?v=ripple52';
 import {handGrab} from './hand-grab.js?v=nacre42';
 import {signMount} from './sign-mount.js?v=nacre42';
 import {V} from "../cretaceous/field.js";
@@ -332,11 +333,11 @@ async function visit(key,friend,path=null,marker){
      Promise.all(ids.map(id=>id==='ondine'?import('./ondine.js?v=nacre30').then(m=>m.ondine(loader)):raspberry(loader,id==='coco'?'cococurl':id==='raspberry'?'sunberry':id))),
      textures.loadAsync('assets/'+(castle?'falls/valley':art(key))+'.webp'),
      ['meadow','shore','sky'].includes(key)?textures.loadAsync('../cretaceous/assets/moonrise.png'):null,
-     textures.loadAsync(key==='frost'?'assets/snow.webp':['court','meadow','hollow','sky'].includes(key)?'assets/turf.webp':key==='shore'?'assets/seashell/sand.webp':key==='lagoon'?'assets/sand.webp':'assets/grass.webp'),
+     textures.loadAsync(key==='frost'?'assets/snow.webp':['court','meadow','hollow','sky'].includes(key)?'assets/turf.webp':key==='shore'||key==='lagoon'?'assets/seashell/sand.webp':'assets/grass.webp'),
      !castle&&['grove','hollow','sky'].includes(key)?loader.loadAsync('../nursery/assets/rock_moss_set_01.glb'):null,
      key==='grotto'?textures.loadAsync('assets/gem.webp'):null,castle?null:loadRange(loader,key),
      castle?null:textures.loadAsync('assets/'+reverseArt(key)+'.webp'),
-     castle?import('./waterfall-castle.js?v=post51').then(m=>m.prepareWaterfall(textures)):prepareRegion(key,loader,textures)
+     castle?import('./waterfall-castle.js?v=ripple52').then(m=>m.prepareWaterfall(textures)):prepareRegion(key,loader,textures)
    ]);
    for(const tex of [day,moon,grass,reverse])if(tex)tex.colorSpace=T.SRGBColorSpace;
    const land=kingdom(next,day,moon||day,castle?'palace':key,low||xr(),reverse);
@@ -474,7 +475,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=post51');
+   const {journey}=await import('./journey.js?v=ripple52');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,onToy:gardenAction,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -1171,6 +1172,7 @@ function pinches(dt=.12){
    if(tap.lifted)easel.release(c,'pinch');
  }
 }
+const armGame=handLevels();
 let openTime=0,lastPet=-4,stickDown=false;
 function gestures(dt){
  const head=immersive()?.position;
@@ -1210,6 +1212,12 @@ function gestures(dt){
    if(held.has(c))mark(ray.ray.at(.55,point));
  }
  if(easel.grab||studio().active||story||bookPage||travelText||!pair)return;
+ const mirrorGame=games.active&&region?.activities?.[attraction?.id];
+ if(mirrorGame?.hands){
+   openTime=0;
+   if(!busy&&!atlas.open)localSound(armGame(mirrorGame,controllers,immersive(),dt,t));
+   return;
+ }
  for(const {h,handGrab} of controllers){
    if(handGrab.armed)continue;
    const w=h.joints.wrist,f=h.joints['index-finger-tip'],m=h.joints['middle-finger-tip'];
@@ -1378,7 +1386,8 @@ r.setAnimationLoop(()=>{
  if(!busy)checkLandmark();
  if(region&&!xr())eye.updateMatrixWorld();
  animate(t,night,target);detail(t,target);fade(dt);
- sound.listen(immersive()||eye,region?.castle?'palace':place,studio().active||!!games.active||attraction?.id==='watermusic');r.render(scene,eye);
+ const performing=studio().active||attraction?.id==='watermusic'||(games.active&&region?.activities?.[attraction?.id]?.musical);
+ sound.listen(immersive()||eye,region?.castle?'palace':place,performing);r.render(scene,eye);
 });
 const start=params.get('place'),friend=params.get('friend'),path=routeFor(params.get('trail'));
 const destination=friend==='nereid'&&start==='lagoon'?'shore':Object.hasOwn(places,start)?start:names.find(k=>places[k].residents.includes(friend));

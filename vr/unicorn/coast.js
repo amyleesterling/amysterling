@@ -2,16 +2,16 @@ import * as T from 'three';
 import {V,batch} from '../cretaceous/field.js';
 import {coastalRandom,sand,coastFloor,coastClear,coastSites,palms,paths} from './coast-plan.js?v=cove50';
 import {plantCoast} from './coast-palm.js?v=cove50';
-import {shallows} from './coast-shallows.js?v=cove50';
+import {shallows} from './coast-shallows.js?v=ripple52';
 import {towers} from './coast-towers.js?v=cove50';
 import {sailBay,falls} from './coast-sails.js?v=cove50';
 import {shower} from './shower.js?v=pearl7';
 import {seashore} from './coast-water.js?v=cove50';
 
-import {weather} from './coast-stone.js?v=cove50';
+import {weather} from './coast-stone.js?v=ripple52';
 import {polishes} from './coast-jewels.js?v=cove50';
 import {turtleCove} from './turtle-cove.js?v=cove50';
-import {pearls} from './pool-pearls.js?v=cove50';
+import {pearls} from './pool-pearls.js?v=ripple52';
 
 function headlands(parent,cliff){
  const r=coastalRandom(7636),pieces=[];

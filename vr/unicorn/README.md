@@ -16,7 +16,7 @@ Princess Maribel greets you by the water. Tap her for a rainbow. Her [Golden Blo
 
 [Call the carriage](https://amysterling.org/vr/unicorn/) and meet [Dawn and Dusk](https://amysterling.org/vr/unicorn/?place=coach). **Climb aboard** and choose **Take off**. Use **Pause** or **Skip flight** at any time. **Outside view** in the browser follows the team over the lake and through the clouds. Use **Read aloud** to hear the guide. The captions and sound controls work separately. The spoken lines are local synthetic recordings made with Kokoro.
 
-When the team leaves the ground, *Rainbow Wonder* plays once. The nine soundtrack recordings are Amy Sterling’s music made with Suno. After landing the song can finish as you explore the castle. In the garden, *Unicorn Meadow*, *Gentle Uplift* and *Welcome to the Realm* take turns. The fjord, the crystal caverns, Ribbon Isles and Pearl Lagoon each have a quieter pair. The music gives way to the Pearl Ballet and the performances in the garden.
+When the team leaves the ground, *Rainbow Wonder* plays once. The nine soundtrack recordings are Amy Sterling’s music made with Suno. After landing the song can finish as you explore the castle. In the garden, *Unicorn Meadow*, *Gentle Uplift* and *Welcome to the Realm* take turns. The fjord, the crystal caverns, Ribbon Isles and Pearl Lagoon each have a quieter pair. The music stays with you through quiet games, softens when you play an instrument and gives way to the Pearl Ballet and garden performances.
 
 To listen to the birds and waterfalls on their own, tap the pink **Music on** button in **Explore**. In VR choose **Explore → Guides → Music off**. The game remembers this setting. The sound button controls all audio, including narration.
 
@@ -132,6 +132,7 @@ A small pink heart on a local map marks a place to play. Tap the gold game butto
 
 | Realm | Look for | Try this |
 | --- | --- | --- |
+| Pearl Lagoon | [Manta Gardens](https://amysterling.org/vr/unicorn/?place=lagoon&spot=mantas) | Lift your left hand, your right or both. Ripple copies you. Teach her all three moves to make a heart of bubbles. |
 | Ribbon Isles | [Sky Post](https://amysterling.org/vr/unicorn/?place=sky&spot=mill) | Choose a picture, a wax seal and a stamp. Follow Pico to the island and watch him present your postcard. |
 | Rainbow Shore | [Starfish Pools](https://amysterling.org/vr/unicorn/?place=shore&spot=pools) | Follow the pearl across three rounds and help Miso earn a crown. Tap Miso to peek or slow down the shuffle. |
 | Rainbow Shore | [Turtle Cove](https://amysterling.org/vr/unicorn/?place=shore&spot=turtles) | Tap the hatchlings in any order. Follow their trails and ask them to draw a heart in the waves. |
@@ -164,6 +165,12 @@ A small pink heart on a local map marks a place to play. Tap the gold game butto
 | Ribbon Isles | [Cloud Springs](https://amysterling.org/vr/unicorn/?place=sky&spot=springs) | Wash Puff in the hot spring, fluff up her fleece and pick something for her to wear. |
 | Ribbon Isles | [Carousel Court](https://amysterling.org/vr/unicorn/?place=sky&spot=carousel) | Build a balloon. Choose a shape, dye the silk and send a tiny passenger into the sky. |
 | Ribbon Isles | [Kite Festival](https://amysterling.org/vr/unicorn/?place=sky&spot=kites) | Fly a koi kite through a course of flower hoops. Make it dance across the sky or try another course. |
+
+### Manta mirror
+
+In [Manta Gardens](https://amysterling.org/vr/unicorn/?place=lagoon&spot=mantas), choose **Manta mirror**. In a headset, keep both palms open or use two controllers. Start with both hands low. Lift one hand near eye level and hold it for a beat, then the other, then both together. The order is up to you. You can also tap the shells or use 1, 2 and 3. When the heart appears, give Ripple a twirl or a nose boop.
+
+The [baby manta](ripple.js) has a skinned body and joint chains for her fins and tail. Run `node rig/check-mirror.mjs` to check each order of the lesson, both detail levels, hand tracking and skin stretch. The reef and [Rainbow Shore](assets/seashell/SOURCES.md) share scans of sand, shell fragments and coral limestone.
 
 ### The Pearl Ballet
 

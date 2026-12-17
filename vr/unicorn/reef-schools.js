@@ -1,8 +1,8 @@
-import {manta,sweep,wingBeat,rayGarden} from './lagoon-rays.js?v=nacre42';
+import {manta,sweep,wingBeat,rayGarden} from './lagoon-rays.js?v=ripple52';
 // All fish swim along +Z in bind space. Silk fins have their own
 // amplitude, trailing the body wave from the eyes towards the tail.
 import * as T from 'three';
-import {Surface,V,C,TAU,PI,sin,cos,abs,max,min,sunlit} from './reef-surfaces.js?v=pearl7';
+import {Surface,V,C,TAU,PI,sin,cos,abs,max,min,sunlit} from './reef-surfaces.js?v=ripple52';
 import {stream,sandHeight} from './reef-layout.js?v=pearl7';
 
 function fish(kind,low){
