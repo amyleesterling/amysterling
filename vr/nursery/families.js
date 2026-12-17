@@ -4,12 +4,12 @@ import {standalone,modelPath} from './quality.js?v=zoo1';
 import {wetEyes} from './eyes.js?v=crest1';
 import {vocalRig} from './vocal-jaws.js?v=sprig1';
 import {footwork} from './footwork.js?v=spit1';
-import {familyLife} from './life.js?v=spit1';
+import {familyLife} from './life.js?v=canyon1';
 import {roadZ,bearing} from './route.js?v=tidal1';
-import {stops} from './directory.js?v=crest1';
+import {stops} from './directory.js?v=canyon1';
 export {stops};
 import {crossing} from './crossing.js?v=spit1';
-import {raptors} from './raptors.js?v=spit1';
+import {raptors} from './raptors.js?v=canyon1';
 import {duration,greeting} from './reunion.js?v=spit1';
 import {gaitFor} from './legs.js?v=spit1';
 import {encounter,strides} from './arrival.js?v=spit1';
@@ -24,9 +24,9 @@ export const load=async name=>{
  const bill=/\/deino(kid)?$/.test(name),fan=/\/theri(kid)?$/.test(name);
  const glide=/\/micro(kid)?$/.test(name);
  const titan=/\/(patago|argentino|dread)$/.test(name);
- const full=name+'.glb'+(/(mosa|elasmo|quetzal)$/.test(name)?'?v=reef2':glide?'?v=crest1':titan?'?v=hide2':fan?'?v=fan1':bill?'?v=bill1':name.endsWith('/brachio')?'?v=browse1':name.endsWith('/spino')?'?v=scale1':/(sorrel|pip|fern)$/.test(name)?'?v=fold2':/(amber|cobalt)$/.test(name)?'?v=roar1':/(dilo|theri)(kid)?$/.test(name)?'?v=wrist1':/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':'');
+ const full=name+'.glb'+(name.endsWith('/sorrel')?'?v=canyon1':/(mosa|elasmo|quetzal)$/.test(name)?'?v=reef2':glide?'?v=crest1':titan?'?v=hide2':fan?'?v=fan1':bill?'?v=bill1':name.endsWith('/brachio')?'?v=browse1':name.endsWith('/spino')?'?v=scale1':/(pip|fern)$/.test(name)?'?v=fold2':/(amber|cobalt)$/.test(name)?'?v=roar1':/(dilo|theri)(kid)?$/.test(name)?'?v=wrist1':/(frill|calf)$/.test(name)?'?v=play2':/(pepper|honey|cinnamon)$/.test(name)?'?v=down2':name.startsWith('assets/rigs/')?'?v=cobalt1':'');
  const path=modelPath(name);
- const compact=path+'.glb'+(/(mosa|elasmo|quetzal)$/.test(name)?'?v=reef2':glide?'?v=crest1':titan?'?v=hide2':'?v=skin3');
+ const compact=path+'.glb'+(name.endsWith('/sorrel')?'?v=canyon1':/(mosa|elasmo|quetzal)$/.test(name)?'?v=reef2':glide?'?v=crest1':titan?'?v=hide2':'?v=skin3');
  const model=await (path===name?asset(loader,full):asset(loader,compact).catch(()=>asset(loader,full)));
  // Cap the decoded surface maps on phones before the first GPU upload.
  if(standalone||matchMedia('(pointer:coarse)').matches||innerWidth<700){

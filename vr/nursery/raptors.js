@@ -4,6 +4,7 @@ import {plumage} from './plumage.js?v=holo1';
 import {footwork} from './footwork.js?v=spit1';
 import {steps} from './steps.js?v=spit1';
 import {remember} from './riverside.js?v=spit1';
+import {canyon} from './canyon.js?v=canyon1';
 
 // The Blender clips are in standing heights. The actor travels in metres.
 // Each chick has its own rhythm. Sorrel bounds across the clearing once
@@ -48,8 +49,10 @@ function bound(scene,actor,h,x,z,yaw){
  };
 }
 export async function raptors(root,load){
+ let source,pass;
  const cast=await Promise.all(family.map(async ([name,h,x,z,yaw])=>{
    const {scene,animations}=await load('assets/rigs/'+name);
+   if(name==='sorrel')source={scene,animations};
    const actor=group(root,x,.003,z);
    actor.name=name;
    actor.rotation.y=yaw;
@@ -79,7 +82,10 @@ export async function raptors(root,load){
  }));
  let entry=null;
  function replay(t){entry=t??null}
- return {root,arrive:replay,settle:replay,tick(t){
+ return {root,arrive:replay,settle:replay,
+   crossing(){return pass??=canyon(source)},
+   releasePass(){pass?.dispose();pass=null},
+   tick(t){
    const t16=entry===null?0:Math.max(0,t-entry)%16;
    for(const pose of cast)pose(t16);
    this.cycle=t16%8;

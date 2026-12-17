@@ -9,7 +9,8 @@ import bpy
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from down import relax
-from flight_feathers import build_remiges
+from flight_feathers import build_remiges,vanes
+from sorrel_sculpt import resculpt
 from mathutils import Vector, Quaternion
 
 folder=Path(sys.argv[sys.argv.index('--')+1]).resolve()
@@ -46,6 +47,7 @@ def rig(name):
     coords[:,2]-=coords[:,2].min()
     coords/=coords[:,2].max()
     coords[:,1]+=hip
+    if adult:resculpt(mesh,coords,hip)
     if not adult:
         coords_y=coords[:,[0,2,1]].copy()
         coords_y[:,2]*=-1
@@ -110,7 +112,31 @@ def rig(name):
         low=(1-smooth(y,foot-.012,foot+.04))
         low=np.maximum(low,smooth(z,f+.025,f+.073)*(1-smooth(y,.1,.14)))
         digit=low*smooth(z,f+.054,f+.11)
-        overlay(mask,{side+'Thigh':high,side+'Shin':mid-high,side+'Hock':1-mid-low,side+'Foot':low-digit,side+'Toes':digit})
+        footwork={side+'Thigh':high,side+'Shin':mid-high,side+'Hock':1-mid-low,side+'Foot':low-digit,side+'Toes':digit}
+        if adult:
+            # Measured offsets differ because the left foot is a full
+            # step ahead of the right. The raised hook passes above the
+            # centre pad, so separate them by height before branching.
+            offset=.014*i
+            along=z-f-offset
+            q=np.abs(x)-.008*i
+            hook=smooth(y,.034,.061)*smooth(along,-.027,.014)*(1-smooth(y,.136,.16))
+            toes=low*(1-hook)*smooth(along,-.026,.024)
+            low=low+(1-low)*hook
+            tips=toes*smooth(along,.025,.067)
+            inner=1-smooth(q,.104,.129)
+            outer=smooth(q,.168,.19)
+            chain(side+'Foot',[side+'Sickle',side+'SickleTip'],
+                  [(f+offset,.054,sign*.126),(f+offset+.021,.102,sign*.120),
+                   (f+offset+.068,.082,sign*.121)])
+            end=hook*smooth(along,.012,.04)
+            footwork.update({side+'Sickle':hook-end,side+'SickleTip':end,
+                             side+'Hock':1-mid-low,side+'Foot':low-toes-hook,side+'Toes':toes-tips})
+            for label,factor,tip,distance in [('InnerToe',inner,.076,.113),('CentreToe',1-inner-outer,.154,.16),('OuterToe',outer,.245,.099)]:
+                chain(side+'Toes',[side+label],[(f+.031+offset,.017,sign*(.143+.34*(tip-.143))),
+                                             (f+distance+offset,.009,sign*tip)])
+                footwork[side+label]=tips*factor
+        overlay(mask,footwork)
         shoulder=(hip+.135,.571,sign*.142)
         if adult:
             shoulder=(hip+.193,.618,sign*.146)
@@ -136,6 +162,9 @@ def rig(name):
             wing=smooth(abs(x)+taper,.118,.207)*smooth(y,.373,.48)*(1-smooth(y,.633,.758))
             u,v=1-smooth(z,hip-.032,hip+.055),1-smooth(z,hip-.147,hip-.055)
         chain('Pelvis',[side+s for s in ('Wing','Forearm','Fan')],[shoulder,elbow,wrist,tip])
+        if adult:
+            for label,link,px,py,pz,_ in vanes:
+                chain(side+link,[side+label],[(hip+pz,py,px*sign),(hip+pz-.077,py,px*sign)])
         if not adult:overlay(wing*(sign*x>0),{side+'Wing':1-u,side+'Forearm':u-v,side+'Fan':v})
     bpy.ops.object.mode_set(mode='OBJECT')
     if adult:build_remiges(obj)
@@ -164,16 +193,22 @@ def rig(name):
         # Desired rotations are in the body frame, so a wrist never
         # accidentally inherits three times the bend of the shoulder.
         parent=Quaternion()
-        angles=([(1.05,-1.08,-.024),(1.61,-1.29,.18),(1.735,-1.06,.085)] if adult else
+        angles=([(.288,-1.111,1.036),(.727,-1.542,-2.33),(-1.899,-1.486,-2.886)] if adult else
                 [(1.13,-1.05,-.144),(1.62,-1.27,.048),(1.66,-1.23,.166)])
         for i,(part,(yaw,pitch,roll)) in enumerate(zip(('Wing','Forearm','Fan'),angles)):
             f=min(1,max(0,amount*(1+.048*i)))
             axis=sign*(roll*f+sweep*(1+i*.26))
             q=Quaternion((0,0,1),sign*yaw*f)@Quaternion((1,0,0),pitch*f)@Quaternion((0,-1,0),axis)
+            if adult:
+                closed=Quaternion((0,0,1),sign*yaw)@Quaternion((1,0,0),pitch)@Quaternion((0,-1,0),sign*roll)
+                q=Quaternion((0,-1,0),sign*sweep*(1+i*.26))@Quaternion().slerp(closed,f)
             key=side+part
             bones[key].rotation_quaternion=rest[key].inverted()@parent.inverted()@q@rest[key]
             bones[key].keyframe_insert('rotation_quaternion',frame=frame,group=key)
             parent=q
+        if adult:
+            for label,link,px,py,pz,angle in vanes:
+                rotate(side+label,0,sign*angle*amount)
     for frame in range(1,scene.frame_end+1):
         t=(frame-1)/fps
         phase=t*pi/4
@@ -212,15 +247,15 @@ def rig(name):
         pelvis.location=rest['Pelvis'].inverted()@Vector((0,-bias,air-drop))
         pelvis.keyframe_insert('location',frame=frame,group='Pelvis')
         if adult:
-            dip=.195+.16*sin(phase*2-.85)+.068*cos(phase*5)+.16*load-.23*tuck+.18*absorb
-            look=.26+.24*sin(phase*2)+.105*cos(phase*3)
+            dip=.145*sin(phase*2-.85)+.054*cos(phase*5)+.16*load-.104*tuck+.18*absorb
+            look=.102+.191*sin(phase*2)+.065*cos(phase*3)
         else:
             dip=(.066 if not spread else -.16)+.19*load+.12*absorb-.125*tuck+.067*cos(phase*5)
             look=.29*sin(phase*3+int(spread))+.091*cos(phase*7)
-        rotate('Neck',dip*.38,look*.33)
-        rotate('UpperNeck',dip*.31,look*.33)
-        rotate('Skull',dip*.31+.029*sin(phase*9),look*.34,.125*sin(phase*3))
-        rotate('Tail',(-.22 if spread else 0)+.11*load-.093*tuck,.105*sin(phase*2))
+        rotate('Neck',dip*.38+(.423 if adult else 0),look*.33)
+        rotate('UpperNeck',dip*.31-(.293 if adult else 0),look*.33)
+        rotate('Skull',dip*.31+.029*sin(phase*9)-(.914 if adult else 0),look*.34,.125*sin(phase*3))
+        rotate('Tail',(-.22 if spread else .114 if adult else 0)+.11*load-.093*tuck,.105*sin(phase*2))
         rotate('TailTip',.043*cos(phase*4),.09*sin(phase*2-1))
         for side,sign,levels in sides:
             h,k,r,f=levels[:4]
@@ -239,6 +274,15 @@ def rig(name):
             rotate(side+'Hock',ankle-shin)
             rotate(side+'Foot',.31*tuck-ankle)
             rotate(side+'Toes',.255*tuck)
+            if adult:
+                # Fan just before contact, curl in the middle of the
+                # bound, leave every weight-bearing toe flat at rest.
+                flare=open_wing*(1-tuck)
+                rotate(side+'InnerToe',.34*tuck, sign*(.13*tuck-.101*flare))
+                rotate(side+'CentreToe',.46*tuck, -sign*.016*flare)
+                rotate(side+'OuterToe',.19*tuck, sign*(-.173*tuck+.133*flare))
+                rotate(side+'Sickle',-.132*load-.232*tuck-.115*absorb,sign*.072*tuck)
+                rotate(side+'SickleTip',.163*tuck-.073*open_wing)
             if adult or spread:
                 fold(side,sign,1-open_wing,stroke+.018*sin(phase*6))
             else:

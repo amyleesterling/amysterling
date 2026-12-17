@@ -2,8 +2,8 @@ import {narrator} from './name-guide.js?v=holo1';
 import {scorePlayer} from '../score-player.js?v=roost1';
 import {soundGarden} from './garden-sounds.js?v=herb1';
 import {submerged} from './sub-audio.js?v=dive1';
-import {animalAudio} from './animal-audio.js?v=spit1';
-import {safariStage} from './safari-stage.js?v=quiet1';
+import {animalAudio} from './animal-audio.js?v=canyon1';
+import {safariStage} from './safari-stage.js?v=canyon1';
 import {impacts} from './impacts.js?v=spit1';
 import {canopyCalls} from './canopy.js';
 import {additions} from './floodplain.js?v=crest1';
@@ -35,7 +35,7 @@ export function soundscape({familyOnly=false,onTrack,audition=false,sunbreak=fal
  const wantsScore=()=>musical||sunbreak&&room==='meadow';
  const listening=()=>enabled&&visible&&(session?session.visibilityState==='visible':!document.hidden);
  // Music is an explicit choice on each visit. A previous mix cannot enable it.
- let prev=null,song,foley,animals,safari;
+ let song,foley,animals,safari;
  const buses={},levels={habitat:1,vehicle:0,animals:1,guide:.85};
  // Vehicle effects are opt-in. Ignore the old engine mix on a returning visit.
  const gainKey=key=>'zoo.gain.'+(key==='vehicle'?'vehicle.v2':key);
@@ -216,21 +216,6 @@ export function soundscape({familyOnly=false,onTrack,audition=false,sunbreak=fal
      const l=ctx.listener,z=position.z;
      l.setPosition(position.x,position.y,z);
      l.setOrientation(forward.x,forward.y,forward.z,up.x,up.y,up.z);
-     if(cycle!=null&&prev!=null&&cycle-prev<.5){
-       for(const [time,x,hz] of [[1.51,2.22,1180],[2.69,1.87,915],[4.29,2.22,1320],[5.54,1.87,995],[6.86,2.1,1080]]){
-         if(prev>=time||cycle<time)continue;
-         const p=local(x,.32,-107.45,3),start=ctx.currentTime+.01;
-         const bird=ctx.createOscillator(),gain=ctx.createGain();
-         bird.frequency.setValueAtTime(hz*.71,start);
-         bird.frequency.exponentialRampToValueAtTime(hz,start+.043);
-         bird.frequency.exponentialRampToValueAtTime(hz*.48,start+.16);
-         gain.gain.setValueAtTime(0,start);
-         gain.gain.linearRampToValueAtTime(.054,start+.014);
-         gain.gain.exponentialRampToValueAtTime(.0001,start+.16);
-         bird.connect(gain).connect(p);bird.start(start);bird.stop(start+.18);
-         bird.onended=()=>p.disconnect();
-       }
-     }
      if(wantsScore()&&musicLevel&&!listeningStop&&!holdScore){
        tune();
        if(meadowClock!==null)music?.follow(meadowClock);
@@ -245,7 +230,6 @@ export function soundscape({familyOnly=false,onTrack,audition=false,sunbreak=fal
      sub?.(under,position.y,paused);
      animals(outing==='finale'?outing:outing?null:index===3?'rex':index===2?'triceratops':null,voices,position);
      if(voices)for(const voice of voices)if(!voice.clip)call(index,voice);
-     prev=cycle;
      // Let the same land bus carry either the forest or the surf through
      // the waterline. No land positions are updated against the dive camera.
      if(under){coast(null,null);return}

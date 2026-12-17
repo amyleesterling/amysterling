@@ -6,7 +6,7 @@ export const outings={
  submarine:{name:'Submarine',button:'Submarine',home:18,area:'submarine',
    open:()=>import('./submarine.js?v=ginkgo1')},
  finale:{name:'Giants’ Meadow',button:'Finale',home:17,area:'meadow',
-   open:()=>import('./finale.js?v=ginkgo1')}
+   open:()=>import('./finale.js?v=canyon1')}
 };
 export const enabled=Object.fromEntries(Object.keys(outings).map(k=>[k,true]));
 export const isOuting=k=>Object.hasOwn(outings,k);

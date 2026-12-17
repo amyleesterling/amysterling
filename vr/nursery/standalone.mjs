@@ -21,7 +21,7 @@ const budgets={argentino:13300,patago:13500,dread:10500,amber:25700,cobalt:25600
  buttress:3200,magnolia:4600,cycad:5300,field_fern:510,
  maia:13600,maiakid:3490,therikid:8500,theri:14600,micro:11000,microkid:8200,
  pachy:12900,pachykid:8400,runner:14500,stripe:9200,crest:14600,chick:8900,
- sinokid:6200,sorrel:15400,fern:8400,pip:8300,psitta:12900,
+ sinokid:6200,sorrel:13400,fern:8400,pip:8300,psitta:12900,
  para:14700,parakid:8200,spino:15800,spinokid:9100,deino:14700,deinokid:8200,
  stego:14700,stegokid:8300,brachio:15900,brachiokid:8100,anky:15100,ankykid:8400,
  frill:17100,calf:8800,sino:8600,psittakid:6400,dilo:14400,dilokid:7800};
@@ -40,6 +40,20 @@ for(const [name,budget] of Object.entries(budgets)){
    tex.setImage(new Uint8Array(data));
  }
  let initial=0,total=0;
+ // Both sides of Sorrel's new material seam must keep the exact same
+ // points. A pair of independent simplifications can leave pinholes.
+ const border=new Set(),keyAt=(p,i)=>p[i]+','+p[i+1]+','+p[i+2];
+ if(name==='sorrel'){
+   const seen=new Map();
+   for(const prim of root.listMeshes()[0].listPrimitives()){
+     const p=prim.getAttribute('POSITION').getArray();
+     for(let j=0;j<p.length;j+=3){
+       const key=keyAt(p,j);
+       if(seen.has(key)&&seen.get(key)!==prim)border.add(key);
+       seen.set(key,prim);
+     }
+   }
+ }
  for(const mesh of root.listMeshes())for(const prim of mesh.listPrimitives()){
    const get=k=>prim.getAttribute(k)?.getArray();
    const p=get('POSITION'),n=get('NORMAL'),uv=get('TEXCOORD_0');
@@ -51,7 +65,10 @@ for(const [name,budget] of Object.entries(budgets)){
    // meshoptimizer accepts 32 attributes. For the long-necked
    // adult, adjacent vertebrae share a cost channel only. All
    // original joint IDs and weights survive on every chosen vertex.
-   const tags=(bones??[]).map(n=>bones.length>27&&/^Cervical/.test(n)?'cervical':n);
+   const tags=(bones??[]).map(n=>name==='sorrel'?
+     n.replace(/(InnerToe|CentreToe|OuterToe)$/,'Toes').replace(/SickleTip$/,'Sickle')
+       .replace(/Primary[ABC]$/,'Fan').replace(/Secondary[ABC]$/,'Forearm'):
+     bones.length>27&&/^Cervical/.test(n)?'cervical':n);
    const jointIndex=tags.map(n=>[...new Set(tags)].indexOf(n));
    const features=5+new Set(tags).size;
    const a=new Float32Array(features*count);
@@ -67,6 +84,7 @@ for(const [name,budget] of Object.entries(budgets)){
      const eyes=irises[name];
      if([0,5].some(k=>Math.hypot(x-eyes[k],y-eyes[k+1],z-eyes[k+2])<.041))locks[i]=1;
      if(y<.004||lip?.[i]>.05)locks[i]=1;
+     if(name==='sorrel'&&border.has(keyAt(p,i*3)))locks[i]=1;
      // The surface of the bill is cut along the same measured lip
      // crease in both LODs. Keep its original vertices and UV islands.
      if(bill&&z>.66&&y>.725)locks[i]=1;
@@ -79,8 +97,9 @@ for(const [name,budget] of Object.entries(budgets)){
    }
    // Collapsing through UV seams paints stripes across the feathers
    // of the two Deinocheirus models, especially on the face.
+   const target=name==='sorrel'?(mesh.getName()==='Wing_feathers'?8600:prim===mesh.listPrimitives()[0]?budget:4200):budget;
    const [next]=simplify.simplifyWithAttributes(indices,p,3,a,features,weights,locks,
-     Math.min(indices.length,budget*3),bill?.008:rig?.032:.065,
+     Math.min(indices.length,target*3),bill?.008:rig?.032:.065,
      rig&&!repack.has(name)?['RegularizeLight']:['Permissive','RegularizeLight']);
    if(prim.listTargets().length)throw Error('Morph targets require separate remapping for '+name);
    const [remap,size]=simplify.compactMesh(next);

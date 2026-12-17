@@ -20,6 +20,7 @@ const trike=['Trike-hello','Trike-coo'];
 const rex=['Amber-croon','Cinnamon','Pepper','Honey','Amber-call','Cobalt-bellow','Cobalt-nuzzle'];
 const giants=['Giant-call','Giant-reply','Giant-calf','Giant-step','Baby-step'];
 const families={
+ 4:['Chirp-small','Chirp-big','Stone-scrape','Push-off','Feather-flick','Brake-one','Brake-two','Baby-step'],
  2:[...trike,'Baby-trot'],3:rex,7:['Crest-adult','Crest-calf'],8:['Fan-open','Fan-hoot','Fan-fold','Little-hoot'],
  11:giants,17:['Stone-scrape','Push-off','Feather-flick','Glide-air','Brake-one','Brake-two',
               'Bark-grip','Branch-settle','Chirp-big','Chirp-small']

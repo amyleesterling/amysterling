@@ -6,7 +6,7 @@ import numpy as np
 
 folder = Path(__file__).parent / 'assets' / 'rigs'
 models = dict(crest=11, chick=15, runner=11, stripe=15, frill=17, calf=21,
-              amber=23, cobalt=23, cinnamon=16, pepper=16, honey=16, sorrel=22, pip=22, fern=22)
+              amber=23, cobalt=23, cinnamon=16, pepper=16, honey=16, sorrel=44, pip=22, fern=22)
 
 
 for key in 'stego anky para dilo psitta pachy brachio maia theri deino spino sino micro'.split():
@@ -32,21 +32,22 @@ def verify(name, count):
 
     joints, weights = read('JOINTS_0', 'u1'), read('WEIGHTS_0', '<f')
     bones = doc['skins'][0]['joints']
-    assert len(bones) == count and len(doc['images']) == (4 if name=='sorrel' else 3), name
+    assert len(bones) == count and len(doc['images']) == (5 if name=='sorrel' else 3), name
     if name=='sorrel':
-        # The remiges and the original body share one armature.
+        # The resculpted flanks, head and articulated arms share one armature.
         assert len(doc['skins'])==1 and len(doc['meshes'])==2
-        attrs=doc['meshes'][1]['primitives'][0]['attributes']
-        joints=np.concatenate((joints,read('JOINTS_0','u1')))
-        weights=np.concatenate((weights,read('WEIGHTS_0','<f')))
+        assert [len(m['primitives']) for m in doc['meshes']]==[2,1]
+        for prim in [doc['meshes'][0]['primitives'][1],doc['meshes'][1]['primitives'][0]]:
+            attrs=prim['attributes']
+            joints=np.concatenate((joints,read('JOINTS_0','u1')))
+            weights=np.concatenate((weights,read('WEIGHTS_0','<f')))
         attrs=doc['meshes'][0]['primitives'][0]['attributes']
     assert set(joints[weights > .2]) == set(range(count)), name
     assert np.allclose(weights.sum(axis=1), 1) and weights.min() >= 0, name
     assert weights.shape == joints.shape and joints.max() < count, name
     names = {doc['nodes'][i]['name'] for i in bones}
-    feet={'LFoot','RFoot'} if count==22 else {'HindLFoot','HindRFoot'}
     raptor=name in ('sorrel','pip','fern')
-    if count==22 and not raptor:feet={'HindLFoot','HindRFoot'}
+    feet={'LFoot','RFoot'} if raptor else {'HindLFoot','HindRFoot'}
     bill=name in ('deino','deinokid')
     if bill:
         skull,jaw=[next(i for i in bones if doc['nodes'][i]['name']==key) for key in ('Skull','Jaw')]
@@ -86,7 +87,12 @@ def verify(name, count):
         tracked={channel['target']['node'] for channel in clip['channels']}
         assert set(bones)<=tracked
         for side in 'LR':
-            for parts in [('Thigh','Shin','Hock','Foot','Toes'),('Wing','Forearm','Fan')]:
+            branches=[('Thigh','Shin','Hock','Foot','Toes'),('Wing','Forearm','Fan')]
+            if name=='sorrel':
+                branches.append(('Foot','Sickle','SickleTip'))
+                branches.extend(('Toes',digit+'Toe') for digit in ('Inner','Centre','Outer'))
+                branches.extend((parent,row+letter) for parent,row in [('Forearm','Secondary'),('Fan','Primary')] for letter in 'ABC')
+            for parts in branches:
                 chain=[next(i for i in bones if doc['nodes'][i]['name']==side+part) for part in parts]
                 assert all(b in doc['nodes'][a]['children'] for a,b in zip(chain,chain[1:]))
         clock=doc['accessors'][clip['samplers'][0]['input']]

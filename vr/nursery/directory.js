@@ -10,5 +10,5 @@ export const stops=[
  {title:'Tyrannosaurus rex',scale:1.5,place:'North America',adult:[4.05],young:[.98,1.26,1.7],distance:10.8,
  fact:'Watch Cinnamon chase a dragonfly and Pepper hop onto a rock. Tap Hatch to meet Honey or Beach to join Amber and her family at the water’s edge. We know very little about Tyrannosaurus nests. The egg, the hatchling and the mother watching over them are imagined.'},
  {title:'Velociraptor',place:'Mongolia',adult:[1.15],young:[.365,-.23,.71],distance:4.62,
- fact:'Watch Pip open both wings for balance. Can you spot Fern jumping a moment later? Quill knobs on a Velociraptor forearm from Mongolia show that long feathers attached there. We imagined their colors and how the chicks might practice together.'},...additions
+ fact:'Watch Pip open both wings for balance. Can you spot Fern jumping a moment later? Drive to Corythoraptor and look up at the ledges. Fossils tell us Velociraptor had long feathers on its arms. We imagined the colors and the gliding jumps.'},...additions
 ];

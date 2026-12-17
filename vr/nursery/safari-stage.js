@@ -1,6 +1,6 @@
 import {Vector3} from 'three';
-import {voiceRole,marine} from './safari-cues.js?v=quiet1';
-import {safariBank} from './safari-bank.js?v=quiet1';
+import {voiceRole,marine} from './safari-cues.js?v=canyon1';
+import {safariBank} from './safari-bank.js?v=canyon1';
 import {library} from './safari-library.js?v=take1';
 
 // [gain, reference distance in metres]. Keep the dynamics in the WAVs,
