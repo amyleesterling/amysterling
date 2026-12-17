@@ -1,8 +1,8 @@
 // The dry bank and the water share this contour. Positive depth is wet.
 import * as T from 'three';
 import {add,batch,V,C,Garden,TAU,halo,smooth,texture} from '../cretaceous/field.js';
-import {spill,skylights} from './cascade.js?v=spit1';
-import {tile,seed,economical} from './landscape.js?v=spit1';
+import {spill,skylights} from './cascade.js?v=ginkgo1';
+import {tile,seed,economical} from './landscape.js?v=ginkgo1';
 
 export const lake=-.2;
 export const depth=(x,z)=>1-Math.hypot((x-2.6)/12.1,(z+37.6)/10.73)

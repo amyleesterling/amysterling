@@ -3,7 +3,7 @@
 // so the skyline, shadowed gullies and foothills have independent profiles.
 import * as T from 'three';
 import {add,TAU,smooth} from '../cretaceous/field.js';
-import {seed,economical} from './landscape.js?v=spit1';
+import {seed,economical} from './landscape.js?v=ginkgo1';
 
 const {floor,sin,cos,abs,hypot}=Math;
 const hermite=u=>u*u*(3-2*u);
@@ -29,6 +29,11 @@ function terrain(k,range,n,m,field){
    const shoulder=field(x0*.0067+2.34*k,y0*.0067+3.93*k);
    const bend=field(x0*.00305-43*k,y0*.00305+49*k);
    const lift=63+61*k+(45+18*k)*bulk+(27+7*k)*shoulder;
+   // A high, broken watershed behind the falls. The main headwall
+   // and the two smaller horns are cut through by a low saddle.
+   const notch=(centre,span)=>Math.max(0,1-abs(az-centre)/span);
+   const crest=notch(.866,.243)*202+notch(.769,.135)*94+
+      notch(1.024,.078)*121+notch(.228,.127)*107+notch(-.983,.116)*141;
    for(let j=0;j<=m;j++){
      const u=j/m;
      // A shallow apron of gravel rises to steeply folded upper faces.
@@ -44,7 +49,9 @@ function terrain(k,range,n,m,field){
      const ledge=(a-.5)*55+(b-.68)*29+(c-.61)*14+5.6*d;
      const trail=field(x*.56+u*.56,y*.63+u*.79);
      const radial=rad+ledge*.65+29*trail;
-     const alt=-77+u*(77+lift+ledge*(.57+k*.17)+34*trail)+
+     const face=(k===2?1:k===1?.67:.15)*u*u*crest;
+     const split=field(x*8.93+.8*u,y*9.82-.37*u);
+     const alt=-77+u*(77+lift+ledge*(.57+k*.17)+34*trail)+face*(1+.19*split+.28*(b-.52))+
         27*(1-u)*u*(bulk-.3)+u*u*(.17+.198*k)*Math.max(0,ledge);
      const q=j*(n+1)+i,o=q*3;
      p[o]=dx*radial;p[o+1]=alt;p[o+2]=dz*radial*.875;
@@ -102,7 +109,7 @@ const fragmentShader=`
    float direct=smoothstep(-.09,.67,light+detail+.25*(ridge-.48)+.07*rock.y);
    vec3 stone=mix(shadow,cliff,direct)*(.59+.47*ledge+detail+.12*rock.y);
    // Pale exposed quartzite on sunward facets, broken by darker strata.
-   float pale=smoothstep(152.,311.,height+rock.z*46.+(rock.x-.67)*82.+detail*168.);
+   float pale=smoothstep(186.,376.,height+rock.z*46.+(rock.x-.67)*82.+detail*168.);
    stone=mix(stone,mix(vec3(.205,.236,.276),vec3(.97,.623,.343),direct),
              pale*smoothstep(.27,.88,ledge+detail*.8)*.87);
    float airlight=pow(max(dot(v,sun),0.),6.);
@@ -120,7 +127,7 @@ export function ridges(scene,wide){
  grain.wrapS=grain.wrapT=T.RepeatWrapping;
  grain.magFilter=T.LinearFilter;grain.minFilter=T.LinearMipmapLinearFilter;grain.generateMipmaps=true;grain.needsUpdate=true;
  for(const [k,r] of [917,1153,1390].entries()){
-   const mesh=add(scene,terrain(k,r,economical?472:908,economical?12:26,field),
+   const mesh=add(scene,terrain(k,r,economical?(k===2?420:320):908,economical?9:26,field),
       new T.ShaderMaterial({uniforms:{layer:{value:k},grain:{value:grain}},
         vertexShader,fragmentShader,side:T.DoubleSide}));
    mesh.name=['Forested foothills','Copper bluffs','High divide'][k];

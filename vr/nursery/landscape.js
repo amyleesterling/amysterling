@@ -3,9 +3,9 @@
 import * as T from 'three';
 import {V,C,TAU,add,batch,group,texture,smooth,mix} from '../cretaceous/field.js';
 import {crown} from '../cretaceous/botany.js?v=forest1';
-import {boughs} from './woodland.js?v=spit1';
+import {boughs} from './woodland.js?v=ginkgo1';
 import {standalone} from './quality.js?v=zoo1';
-import {seed,sward} from './sward.js?v=zoo1';
+import {seed,sward} from './sward.js?v=ginkgo1';
 export {seed};
 
 const {sin,cos,min,max,pow,abs,sqrt}=Math;
@@ -39,16 +39,16 @@ export function daylight(scene,garden=false,wide=false){
  const range=garden?14:wide?47:29;
  Object.assign(sun.shadow.camera,{left:-range,right:range,top:range,bottom:-range,near:.25,far:125});
  sun.shadow.camera.updateProjectionMatrix();
- scene.add(sun,sun.target,new T.HemisphereLight(garden?0xf1ffff:wide?0xc9e7ff:0xe3fbff,garden?0xcaa488:wide?0xffbc81:0xe59a73,garden?1.83:wide?1.45:1.66));
+ scene.add(sun,sun.target,new T.HemisphereLight(garden?0xf1ffff:wide?0xc5e1ff:0xe3fbff,garden?0xcaa488:wide?0xe9ae7f:0xe59a73,garden?1.83:wide?1.18:1.66));
  const rim=new T.DirectionalLight(0xffce8f,garden?1.43:1.28);
  rim.position.set(-5,2.6,-9);scene.add(rim);
  if(wide){
-   rim.color.setHex(0xffedd3);rim.intensity=.96;
+   rim.color.setHex(0xf4f6f4);rim.intensity=.58;
    rim.position.set(-.79,.62,1.47);
  }
  const mat=new T.ShaderMaterial({
    uniforms:{enclosed:{value:garden?1:0},vista:{value:tile(garden?'../cretaceous/assets/sunrise.png':'assets/dawn.webp')}},
-   side:T.BackSide,depthWrite:false,
+   side:T.BackSide,depthWrite:false,defines:wide?{OPEN_MEADOW:1}:{},
    vertexShader:`varying vec3 ray;void main(){
      ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
    }`,fragmentShader:`varying vec3 ray;uniform sampler2D vista;uniform float enclosed;
@@ -82,6 +82,12 @@ export function daylight(scene,garden=false,wide=false){
      }
      float sun=clamp(dot(d,normalize(vec3(-.53,.32,-1.))),0.,1.);
      sky+=vec3(1.,.53,.13)*(.56*pow(sun,82.)+.89*pow(sun,1150.)+3.5*pow(sun,7450.));
+     #ifdef OPEN_MEADOW
+       float exposure=dot(sky,vec3(.213,.715,.072));
+       sky=mix(sky,vec3(exposure),.31);
+       sky*=mix(vec3(1.,1.,.985),vec3(.54,.65,.74),smoothstep(.15,.75,d.y));
+       sky+=vec3(1.,.827,.58)*pow(sun,11.)*.19;
+     #endif
      sky=mix(sky,vec3(.57,.74,.56),enclosed*(1.-smoothstep(.09,.31,d.y)));
      gl_FragColor=vec4(sky,1.);
      #include <tonemapping_fragment>
@@ -130,11 +136,11 @@ export function evergreen(scene,positions){
  batch(scene,boughs(),needles,tiers,true);
 }
 
-export function fernBank(scene,time,level,patches,bushes=[],palms=[]){
+export function fernBank(scene,time,level,patches,bushes=[],palms=[],openings=''){
  const sprouts=[],leaves=[],tall=[];
  const place=(array,target)=>{for(const [x,z,s,yaw,color,y=level(x,z)] of array)target.push([x,y-.015,z,s,yaw,color])};
  place(patches,sprouts);place(bushes,leaves);place(palms,tall);
- if(sprouts.length)sward(time)(scene,sprouts);
+ if(sprouts.length)sward(time,openings)(scene,sprouts);
  const green=new T.MeshStandardMaterial({vertexColors:true,roughness:.84,side:T.DoubleSide});
  if(leaves.length)batch(scene,crown(false,true),green,leaves,true);
  if(tall.length)batch(scene,crown(true,true),green,tall,true);
@@ -169,18 +175,39 @@ function sprays(random){
  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(t,2));
  return [geo,new T.MeshBasicMaterial({map:stamp,side:T.DoubleSide,alphaTest:.32})];
 }
-export function wildflowers(time){
- const [geo,mat]=sprays(seed(3662));
+export function wildflowers(time,openings=''){
+ const [geo,base]=sprays(seed(3662));
+ const mat=openings?new T.MeshLambertMaterial({map:base.map,alphaTest:.38,side:T.DoubleSide}):base;
+ if(openings){
+   const normals=[];
+   for(let j=0;j<geo.attributes.position.count;j++)normals.push(.11,.98,-.16);
+   geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+   mat.customProgramCacheKey=()=> 'meadow-flowers';
+ }
  mat.onBeforeCompile=s=>{
    s.uniforms.breeze=time;
    s.vertexShader='uniform float breeze;\n'+s.vertexShader.replace('#include <begin_vertex>',`
      #include <begin_vertex>
      transformed.x+=.102*position.y*position.y*sin(instanceMatrix[3].x*.77+position.z+1.22*breeze);`);
+   if(openings){
+     s.vertexShader=openings+'varying float spot;\n'+s.vertexShader.replace('#include <project_vertex>',`
+       spot=canopy(instanceMatrix[3].xyz+vec3(0.,.31*uv.y,0.));
+       #include <project_vertex>`);
+     s.fragmentShader='varying float spot;\n'+s.fragmentShader
+       .replace('#include <normal_fragment_begin>',`
+         #include <normal_fragment_begin>
+         normal*=faceDirection;`)
+       .replace('#include <opaque_fragment>',`
+         float crest=smoothstep(.08,.93,vMapUv.y);
+         outgoingLight=(outgoingLight+diffuseColor.rgb*(.12+.15*crest))*(.46+.59*crest);
+         outgoingLight*=mix(vec3(.28,.39,.51),vec3(.93,.97,.99),spot);
+         #include <opaque_fragment>`);
+   }
  };
  return (scene,poses)=>{if(poses.length)batch(scene,geo,mat,poses)};
 }
-export function bloom(scene,time,level,positions){
- if(positions.length)wildflowers(time)(scene,positions.map(([x,z,s,yaw,col])=>[x,level(x,z)-.012,z,s,yaw,col]));
+export function bloom(scene,time,level,positions,openings=''){
+ if(positions.length)wildflowers(time,openings)(scene,positions.map(([x,z,s,yaw,col])=>[x,level(x,z)-.012,z,s,yaw,col]));
 }
 
 // A panoramic margin of slender, umbrella-crowned conifers. Distant

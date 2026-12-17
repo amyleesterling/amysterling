@@ -1,10 +1,10 @@
 // One continuous valley floor. Concentrate the triangles at banks, bends
 // and the visitor clearing. The outer slopes can be sampled much more sparsely.
 import * as T from 'three';
-import {airlight} from './meadow-airlight.js?v=sprig1';
+import {airlight,openings} from './meadow-airlight.js?v=ginkgo1';
 import {add,group} from '../cretaceous/field.js';
 import {bounds,desert,colonies,outer,evergreens} from './island.js?v=range1';
-import {economical,tile,seed} from './landscape.js?v=spit1';
+import {economical,tile,seed} from './landscape.js?v=ginkgo1';
 import {banks,margin} from './meadow-basin.js?v=roost1';
 import {tributaryMargin} from './cascade-site.js?v=roost1';
 import {project,ground} from './meadow-path.js?v=roost1';
@@ -117,7 +117,7 @@ export function grassland(scene,shadows,roots){
    s.vertexShader='attribute vec3 profile,biome; varying vec3 track,land,zone;\n'+s.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       track=profile;land=position;zone=biome;`);
-   s.fragmentShader=airlight+`varying vec3 track,land,zone;
+   s.fragmentShader=airlight+openings+`varying vec3 track,land,zone;
      uniform sampler2D moss,granite,grain,shadows,footing,turfMap;
      float n(vec2 q){return texture2D(grain,q*(1./256.)).r;}
      float field(vec2 q){return .48*n(q)+.29*n(q*2.33)+.16*n(q*5.01)+.07*n(q*12.7);}
@@ -171,6 +171,8 @@ export function grassland(scene,shadows,roots){
     `).replace('#include <opaque_fragment>',`
       vec3 pathToGround=land-cameraPosition;
       float d=length(pathToGround);
+      float shaft=mix(1.,canopy(land),nearView*(1.-zone.z));
+      outgoingLight*=mix(vec3(.16,.29,.44),vec3(.88,.96,.92),shaft);
       outgoingLight=throughAir(outgoingLight,d*smoothstep(9.,105.,d),facingDawn(pathToGround),land.y);
       #include <opaque_fragment>
     `);

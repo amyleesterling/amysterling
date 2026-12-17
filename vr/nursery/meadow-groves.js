@@ -1,14 +1,14 @@
 import * as T from 'three';
-import {airlight} from './meadow-airlight.js?v=sprig1';
+import {airlight,openings} from './meadow-airlight.js?v=ginkgo1';
 import {texture,batch,group,TAU,mix,smooth} from '../cretaceous/field.js';
-import {seed,wildflowers,economical,evergreen,tile} from './landscape.js?v=spit1';
-import {sward} from './sward.js?v=zoo1';
+import {seed,wildflowers,economical,evergreen,tile} from './landscape.js?v=ginkgo1';
+import {sward} from './sward.js?v=ginkgo1';
 import {banks,margin,woodland,glade} from './meadow-basin.js?v=roost1';
 import {nearRoad,ground,project,circuit,frame} from './meadow-path.js?v=roost1';
-import {airspace,outerAir} from './meadow-air.js?v=spit1';
+import {airspace,outerAir} from './meadow-air.js?v=ginkgo1';
 import {bounds,colonies,evergreens,desert} from './island.js?v=range1';
-import {islandPlants} from './island-plants.js?v=spit1';
-import {upland} from './cascade-rock.js?v=spit1';
+import {islandPlants} from './island-plants.js?v=ginkgo1';
+import {upland} from './cascade-rock.js?v=ginkgo1';
 const {sin,cos,abs,max}=Math;
 
 // A shadow on the ground under the distant stands keeps their shape in
@@ -113,7 +113,7 @@ export function plantValley(scene,time){
 
  // Local plants are static GPU batches per patch of ground. Only draw
  // those close enough to resolve as individual flowers or fern blades.
- const grass=sward(time),flowers=wildflowers(time),bins=new Map(),span=80;
+ const grass=sward(time,openings),flowers=wildflowers(time,openings),bins=new Map(),span=80;
  const tuft=(x,z,h,col,petals)=>{
    if(nearRoad(x,z,2.44)||abs(x+18)<66&&abs(z+25)<44)return;
    const d=margin(z,banks(x));

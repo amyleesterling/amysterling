@@ -4,8 +4,8 @@ import {V,smooth} from '../cretaceous/field.js';
 import {line} from './basin.js?v=tidal1';
 import {water,metres} from './currents.js?v=tidal1';
 import {spray} from './spill.js?v=tidal1';
-import {duplicate,retire} from './wildlife.js?v=spit1';
-import {pterosaur} from './soaring.js?v=spit1';
+import {duplicate,retire} from './wildlife.js?v=ginkgo1';
+import {pterosaur} from './soaring.js?v=ginkgo1';
 
 const {sin,cos,max,min}=Math;
 const fade=(t,a,b,c,d)=>smooth(t,a,b)-smooth(t,c,d);

@@ -3,7 +3,7 @@
 import {mix,smooth} from '../cretaceous/field.js';
 import {bounds,colonies} from './island.js?v=range1';
 import {ground} from './meadow-path.js?v=roost1';
-import {protectAnimals} from './meadow-families.js?v=spit1';
+import {protectAnimals} from './meadow-families.js?v=ginkgo1';
 import {protectShelf} from './cascade-site.js?v=roost1';
 const {min,max,abs,ceil,floor}=Math;
 const local={west:-800,north:-864,east:800,south:352};
@@ -43,6 +43,10 @@ function grid(box,step,groves){
  }else{
    protectAnimals(protect);
    protectShelf(protect);
+   // The old ginkgo and its neighbour overhang the verge. Leave the
+   // rotor room to bank over the farthest bough in a low westbound turn.
+   protect(-67.42,-4.73,7.5,17.6);
+   protect(-72.81,-4.29,5.8,14.1);
  }
  // Bound the slope of the approach from both directions, including
  // diagonals. Begin climbing before the nose reaches a moving neck.

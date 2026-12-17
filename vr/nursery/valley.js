@@ -1,4 +1,4 @@
-import {geology} from './geology.js?v=tidal1';
+import {geology} from './geology.js?v=ginkgo1';
 import {lane} from './road.js?v=tidal1';
 import {cove} from './passage.js?v=spit1';
 import {inletZ} from './route.js?v=tidal1';
@@ -7,7 +7,7 @@ import {riverMaps} from './wetland.js?v=zoo3';
 import {standalone} from './quality.js?v=zoo1';
 import * as T from 'three';
 import {V,add,rand,smooth} from '../cretaceous/field.js';
-import {woodland} from './woodland.js?v=spit1';
+import {woodland} from './woodland.js?v=ginkgo1';
 import {impressions} from './tracks.js';
 import {air} from './air.js?v=tidal1';
 

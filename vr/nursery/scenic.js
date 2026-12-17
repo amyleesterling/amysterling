@@ -4,9 +4,9 @@ import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {frame,circuit,roadWorks,nearestMetre,ground} from './meadow-path.js?v=roost1';
 import {pad,bounds,banks} from './meadow-basin.js?v=roost1';
-import {meadowResidents,lookouts} from './meadow-families.js?v=spit1';
-import {neighbours} from './island-families.js?v=spit1';
-import {flightFloor} from './meadow-air.js?v=spit1';
+import {meadowResidents,lookouts} from './meadow-families.js?v=ginkgo1';
+import {neighbours} from './island-families.js?v=ginkgo1';
+import {flightFloor} from './meadow-air.js?v=ginkgo1';
 import {destinations,nearHabitat,islandView,outer,shore} from './island.js?v=range1';
 import {helicopter} from './helicopter.js?v=sprig1';
 export {flightFloor};
@@ -295,7 +295,7 @@ export class Pilot{
      xrYaw:this.heading,pitch:this.tilt,drive:0,rotor:this.power};
  }
 }
-export function range(scene,{time,bodies,wing,speak,roar,light,voices,groundShadow,load}){
+export function range(scene,{time,bodies,wing,speak,roar,light,voices,groundShadow,load,underfoot}){
  const base=group(scene),craft=helicopter(base);
  roadWorks(base);
  const residents=meadowResidents(base,bodies,wing,speak,roar);
@@ -323,6 +323,7 @@ export function range(scene,{time,bodies,wing,speak,roar,light,voices,groundShad
    groundShadow.position.copy(car.position);groundShadow.rotation.copy(car.rotation);
    const eye=shot.position;
    light(eye,xr,renderer);residents(age,voices,eye);
+   underfoot?.(!renderer.shadowMap.enabled,eye);
    if(flight)island(eye,age,voices);
    // Give the field guide the nearest family in the direction of view.
    const last=lookout;let score=-Infinity;

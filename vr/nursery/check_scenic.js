@@ -73,6 +73,13 @@ try{
    }
  });
  check(n>100,'No woodland to test');
+ const ginkgo=park.scene.getObjectByName('Ginkgo, ferns and wildflowers');
+ check(!!ginkgo,'Missing western grove');
+ const tips=ginkgo.geometry.attributes.position;
+ for(let i=0;i<tips.count;i+=17){
+   const v=new T.Vector3().fromBufferAttribute(tips,i);
+   check(flightFloor(v.x,v.z)>v.y+1.5,'Low pass intersects a ginkgo bough');
+ }
  let seed=711;
  const random=()=>(seed=seed*16807%2147483647)/2147483647;
  for(let i=0;i<10000;i++){

@@ -1,16 +1,17 @@
 import * as T from 'three';
-import {airlight} from './meadow-airlight.js?v=sprig1';
-import {ridges} from './highlands.js?v=spit1';
+import {fernTurn} from './fern-turn.js?v=ginkgo1';
+import {airlight,openings} from './meadow-airlight.js?v=ginkgo1';
+import {ridges} from './highlands.js?v=ginkgo1';
 import {add,batch,V,C,TAU,smooth,mix} from '../cretaceous/field.js';
-import {seed,bloom,fernBank,economical,daylight} from './landscape.js?v=spit1';
+import {seed,bloom,fernBank,economical,daylight,tile} from './landscape.js?v=ginkgo1';
 import {nearRoad,ground as level} from './meadow-path.js?v=roost1';
 import {river,width,meadowRoad,waterY} from './meadow-basin.js?v=roost1';
-import {grassland} from './meadow-land.js?v=spit1';
-import {plantValley} from './meadow-groves.js?v=spit1';
-import {tide} from './island-sea.js?v=sprig1';
-import {sunbreak} from './sunbreak.js?v=spit1';
-import {sunHaze} from './meadow-sun.js?v=spit1';
-import {roots,riverside} from './meadow-floor-plants.js?v=spit1';
+import {grassland} from './meadow-land.js?v=ginkgo1';
+import {plantValley} from './meadow-groves.js?v=ginkgo1';
+import {tide} from './island-sea.js?v=ginkgo1';
+import {sunbreak} from './sunbreak.js?v=ginkgo1';
+import {sunHaze} from './meadow-sun.js?v=ginkgo1';
+import {roots,riverside} from './meadow-floor-plants.js?v=ginkgo1';
 import {springZ,tributary,span} from './cascade-site.js?v=roost1';
 export {level,river,width,meadowRoad};
 export {streamMargin} from './meadow-basin.js?v=roost1';
@@ -20,7 +21,7 @@ const {abs,sin,cos,min,max}=Math;
 // Both arms are cut into the same ground as the Jeep. Continue the
 // channel past the forest so its end can't be seen from high up.
 function channel(scene,back,time,branch=false){
- const geo=new T.PlaneGeometry(1,1,branch?97:economical?1216:2000,2),pos=geo.attributes.position;
+ const geo=new T.PlaneGeometry(1,1,branch?97:economical?1056:2000,economical?1:2),pos=geo.attributes.position;
  for(let i=0;i<pos.count;i++){
    if(branch){
      const z=(pos.getX(i)+.5)*59+springZ-4;
@@ -75,6 +76,24 @@ function channel(scene,back,time,branch=false){
  add(scene,geo,mat,false,false).name=branch?'Spring run':back?'North fork':'South fork';
 }
 
+// In the headset the river pebbles are usually only a few pixels wide.
+// Keep their scale, rough outline, stone colour and ground contact without
+// multiplying the whole 3D scan by every pebble in the valley.
+function riverStone(){
+ const g=new T.IcosahedronGeometry(1,1);
+ const {position:p,normal:n}=g.attributes;
+ const dir=V();
+ for(let j=0;j<p.count;j++){
+   const x=p.getX(j),y=p.getY(j),z=p.getZ(j);
+   const k=1+.12*cos(5.1*x+2*z)*sin(5*y-1.7*z);
+   p.setXYZ(j,1.11*x*k,.726*y*k+.04,1.63*z*k);
+   dir.set(.9*x,1.38*y,.61*z).normalize();
+   n.setXYZ(j,dir.x,dir.y,dir.z);
+ }
+ g.computeBoundingSphere();
+ return {geometry:g,material:new T.MeshLambertMaterial({map:tile('assets/mossy-rock.webp')})};
+}
+
 export function meadow(scene,time,rocks,wide=true){
  const weather=daylight(scene,false,wide);
  if(wide){scene.fog.color.setHex(0xc8c3b8);scene.fog.density=.00192}
@@ -94,9 +113,9 @@ export function meadow(scene,time,rocks,wide=true){
    for(let j=0;j<2;j++)ferns.push([x+r(-.47,.55),z+r(-.66,.68),r(.25,.65),r(0,TAU),'#98ab72']);
  }
  const detail=riverside(scene,time,stones);
- const stone=rocks.scene.getObjectByProperty('isMesh',true);
- stone.material.roughness=.92;stone.material.metalness=0;
- batch(scene,stone.geometry,stone.material,stones.filter(([x,,z])=>!nearRoad(x,z,2.79)),true);
+ const stone=rocks?rocks.scene.getObjectByProperty('isMesh',true):riverStone();
+ if(rocks){stone.material.roughness=.92;stone.material.metalness=0}
+ batch(scene,stone.geometry,stone.material,stones.filter(([x,,z])=>!nearRoad(x,z,2.79)),true).name='River pebbles';
  const boulders=batch(scene,stone.geometry,stone.material,detail.far);
  boulders.name='Tumbled basalt';
  for(let j=0;j<(economical?1660:3400);j++){
@@ -120,7 +139,7 @@ export function meadow(scene,time,rocks,wide=true){
      petals.push([px,pz,r(.29,.49),rand()*TAU,j%4?'#ffc858':'#d6b5ef']);
    }
  }
- for(const x of [-40,-38,18,24,31])palms.push([x,river(x,false)+(x<0?-4.71:4.38),1.38,x,'#bfbd85']);
+ for(const x of [-70.2,-68.1,18,24,31])palms.push([x,river(x,false)+(x<0?-4.71:4.38),x<0?1.07:1.38,x,'#bfbd85']);
  // Drifts of small flowers fill the edges of the open run. The track
  // in the middle remains short so the hatchlings' feet stay visible.
  const groups=[[.1,-6.17,6,.5],[-4.55,-5.86,3,1.2],[4.7,-6.1,3,1.2]];
@@ -149,13 +168,14 @@ export function meadow(scene,time,rocks,wide=true){
    }
  }
  const verge=([x,z])=>!nearRoad(x,z);
- const shade=roots(ferns.filter(verge),petals.filter(verge),stones,palms,detail.cover);
+ const bend=wide?fernTurn(scene,time):null;
+ const shade=roots(ferns.filter(verge),petals.filter(verge),stones,palms,detail.cover,bend);
  const land=grassland(scene,landscape.shadows,shade);
- fernBank(scene,time,level,ferns.filter(verge),economical?bushes.slice(0,2):bushes,economical?[]:palms.filter(verge));
- bloom(scene,time,level,petals.filter(verge));
+ fernBank(scene,time,level,ferns.filter(verge),economical?bushes.slice(0,2):bushes,economical?[]:palms.filter(verge),openings);
+ bloom(scene,time,level,petals.filter(verge),openings);
  function update(eye,xr,renderer){
    weather(eye,xr,renderer);landscape.update(eye);land.update(eye);horizon(eye);falls(eye);
-   detail.update(eye);mist(eye);
+   detail.update(eye);mist(eye);bend?.update(eye);
    boulders.visible=abs(eye.z+96)<163&&abs(eye.x-39)<151;
  }
  let island=false;

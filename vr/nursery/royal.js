@@ -12,9 +12,9 @@ import * as T from 'three';
 import {group,V,shadow,smooth,mix,meshes} from '../cretaceous/field.js';
 import {hatchery} from './hatch.js?v=holo1';
 import {gaitFor,padTurn} from './legs.js?v=spit1';
-import {shoreline} from './shore.js?v=spit1';
+import {shoreline} from './shore.js?v=ginkgo1';
 import {articulate} from './rex-digits.js?v=spit1';
-import {followToPoint} from './rock-hop.js?v=spit1';
+import {followToPoint} from './rock-hop.js?v=ginkgo1';
 import {investigate,scentEnd} from './scent.js?v=spit1';
 
 function actor(parent,model,name,height,stride){

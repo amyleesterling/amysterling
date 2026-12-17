@@ -1,4 +1,4 @@
-import {sward,flats} from './sward.js?v=zoo1';
+import {sward,flats} from './sward.js?v=ginkgo1';
 import {meadowView} from './herds.js?v=tidal1';
 import {waterClear} from './basin.js?v=tidal1';
 import {standalone,modelPath} from './quality.js?v=zoo1';

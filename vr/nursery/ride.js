@@ -1,4 +1,4 @@
-import {outings,isOuting,enabled,excursion} from './outings.js?v=spit1';
+import {outings,isOuting,enabled,excursion} from './outings.js?v=ginkgo1';
 import {vehicleInput} from './vehicle-input.js?v=range1';
 import {fieldNote} from './fieldnotes.js?v=herb1';
 import {address,href,requestedId,slug} from './links.js?v=meadow1';
@@ -18,18 +18,18 @@ import {route,slot,roadZ,inletZ,seaward,together,stopNo,badgeNo,pullouts,sameSto
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=gate1';
-import {valley,bank} from './valley.js?v=spit1';
+import {valley,bank} from './valley.js?v=ginkgo1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=spit1';
 import {chapters} from './tide.js?v=spit1';
-import {visitorPoint,stepIndex,stepTarget,lastStone,along,pointAt} from './point-trail.js?v=spit1';
+import {visitorPoint,stepIndex,stepTarget,lastStone,along,pointAt} from './point-trail.js?v=ginkgo1';
 import {soundscape} from './sound.js?v=spit1';
 import {mixer} from './safari-mixer.js?v=holo1';
 import {gestures} from './zoom.js';
 const audio=soundscape({audition:new URLSearchParams(location.search).get('soundcheck')==='1',
   sunbreak:new URLSearchParams(location.search).get('score')==='sunbreak',
   onTrack:title=>{trackTitle=title;showMusic()}});
-import {createJeep} from './jeep.js?v=holo1';
-import {build,stops,load} from './families.js?v=spit1';
+import {createJeep} from './jeep.js?v=ginkgo1';
+import {build,stops,load} from './families.js?v=ginkgo1';
 import {cockpit} from './cockpit.js?v=spit1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
@@ -804,7 +804,7 @@ const actions={
  routes:async()=>{
    const current=outing?.vehicle;
    if(!current||busy||fade||planner.open)return;
-   const {locate}=await import('./meadow-map.js?v=spit1');
+   const {locate}=await import('./meadow-map.js?v=ginkgo1');
    if(outing?.vehicle!==current||planner.open)return;
    locate(planner,current,name=>{actions.resetView();current.aim(name);sync()});
  },
