@@ -2,8 +2,8 @@
 // centreline by distance, so the neck can rise without pulling the tail or
 // stretching the scales. In bind space the nose looks down positive Z.
 import * as T from 'three';
-import {Bed} from './hollow-botany.js?v=forest45';
-import {V,C,TAU,PI,sin,cos,abs,min,max,s,clamp,lerp,seed} from './court-plan.js?v=forest45';
+import {Bed} from './hollow-botany.js?v=honey43';
+import {V,C,TAU,PI,sin,cos,abs,min,max,s,clamp,lerp,seed} from './court-plan.js?v=petals36';
 
 const jade=C(0x18ae95),deep=C(0x12656a),mint=C(0x85e7bc),gold=C(0xf5b947),cream=C(0xffe69c);
 const ember=C(0xff513a),copper=C(0xc82e32),amber=C(0xff912c),charcoal=C(0x21162c),rose=C(0xf38983);
@@ -188,15 +188,37 @@ export function dragon(parent,art,state){
     const m=paw(k).build(joints[i],'Dragon paw',mat);m.position.x=k*width(i/count)*.817;paws.push(m);
   }
   const pearl=new T.Mesh(new T.SphereGeometry(.394,20,12),new T.MeshStandardMaterial({
-    color:0xffd882,emissive:0xf5a32a,emissiveIntensity:1.31,metalness:.39,roughness:.169
+    color:0xffd882,emissive:0xf5a32a,emissiveIntensity:.376,metalness:.39,roughness:.169
   }));
+  // A cloud of opal and a narrow gleam stay readable against the bright
+  // sky when the pearl leaps out of the dragon's paws.
+  pearl.material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+      float pearlRim=1.-clamp(dot(normalize(vViewPosition),normal),0.,1.);
+      float fire=smoothstep(.923,.991,dot(normal,normalize(vec3(-.38,.41,.804))));
+      float swirl=.5+.5*sin(17.*normal.y+2.13*cos(normal.x*7.));
+      outgoingLight*=.83+.083*swirl;
+      outgoingLight+=vec3(.384,.224,.323)*smoothstep(.41,.81,pearlRim);
+      outgoingLight+=vec3(.83,.989,1.)*fire;
+      #include <opaque_fragment>`);
+  };
   pearl.name='Sun pearl';group.add(pearl);
   const base=V(-54,0,-39);
   group.position.copy(base);
+  const dust=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
+    new T.MeshBasicMaterial(),23);
+  dust.name='Stardust arc';group.add(dust);dust.frustumCulled=false;
+  const trail=new T.Matrix4();
+  for(let j=0;j<23;j++)dust.setColorAt(j,j%3===2?gold:j%3?mint:ivory);
   const pool=[V(),V(),V(),V(),V(),V(),V(),V(),V(),V(),V()];
   const curve=new T.CatmullRomCurve3(pool);curve.arcLengthDivisions=243;
   const sample=Array.from({length:count+1},()=>V());
   const up=V(0,1,0),pose=new T.Matrix4(),nose=V();
+  // The drum game steers the actual sun pearl and the leading control
+  // points of the swimming path. The existing arc-length solver seats
+  // all 41 vertebrae on that path before any claws or whiskers move.
+  const cue={lift:0,lean:0,bow:0,grin:0,hand:0,target:V(),tint:C(0xffd882)};
+  const amber=C(0xffd882),lamp=C(0xf5a32a);
   let tapped=-100;
   function tick(t,eye){
     group.visible=base.distanceToSquared(eye)<(art.low?39:61)**2;
@@ -204,7 +226,7 @@ export function dragon(parent,art,state){
     const light=state.pulses[2].value;
     const hello=s(t-tapped,0,.413)*(1-s(t-tapped,2.18,3.916));
     const a=.81*t,b=1.423*t;
-    const rise=light*(2.313+.744*sin(b))+.673*hello;
+    const rise=.793*(1-light)+light*(2.313+.744*sin(b))+.673*hello+1.071*cue.lift-.673*cue.bow;
     pool[0].set(7.314+.861*sin(a)+1.11*hello,2.731+rise+.281*cos(b),.53+1.573*sin(a*.697));
     pool[1].set(5.269,2.573+rise*.761,.83+1.212*sin(a*.697-.47));
     pool[2].set(3.073,1.631+rise*.347,-1.473+1.11*sin(a-.45));
@@ -216,6 +238,12 @@ export function dragon(parent,art,state){
     pool[8].set(-5.327,1.37+1.31*sin(a),1.623);
     pool[9].set(-2.741,3.417+1.3*sin(b),5.541+.811*cos(a));
     pool[10].set(2.447,2.31+.891*cos(a),8.261+.829*sin(b));
+    pool[0].x+=.763*cue.bow;
+    pool[0].z+=1.493*cue.lean;
+    pool[1].z+=.911*cue.lean;
+    pool[2].z+=.378*cue.lean;
+    pool[5].y+=cue.lift*.598;
+    pool[8].y+=cue.bow*.461;
     curve.updateArcLengths();
     const span=curve.getLength();
     // Arc length alone is slightly too short at a tight bend. Correct
@@ -223,7 +251,7 @@ export function dragon(parent,art,state){
     let distance=0;sample[0].copy(pool[0]);
     for(let i=1;i<=count;i++){
       distance+=spacing;
-      for(let pass=0;pass<4;pass++){
+      for(let pass=0;pass<9;pass++){
         curve.getPointAt(min(1,distance/span),sample[i]);
         const error=spacing-sample[i].distanceTo(sample[i-1]);
         if(abs(error)<.0007)break;
@@ -242,8 +270,37 @@ export function dragon(parent,art,state){
     gaze.scale.y=.061+.939*s(abs(sin(t*.733+.161)),.047,.18);
     chin.rotation.x=.097+.019*sin(a)+(.21*light+.27*hello)*(.5+.5*sin(t*4.161));
     for(let j=0;j<4;j++)paws[j].rotation.x=.317*sin(b+j)+.631*light*sin(t*2.41+j);
-    pearl.position.set(11.231+.371*sin(a),1.831+rise*.817+1.017*sin(a*.891),3.711*cos(a*.697));
+    pearl.position.set(11.231+.371*sin(a),3.964+rise*.531+.571*sin(a*.891),3.711*cos(a*.697));
     pearl.scale.setScalar(.543+.631*light+.27*hello);
+    crown.rotation.x+=.341*cue.bow-.091*cue.lift;
+    crown.rotation.y-=.331*cue.lean;
+    crown.rotation.z+=.169*cue.lean;
+    chin.rotation.x+=.311*cue.grin;
+    for(let j=0;j<2;j++)paws[j].rotation.x+=.487*cue.lift+.278*cue.grin;
+    const hand=cue.hand;
+    const p=pearl.position;
+    dust.visible=hand>.023&&hand<.997;
+    if(dust.visible){
+      const fade=sin(hand*PI);
+      for(let j=0;j<23;j++){
+        const f=j/22,k=hand+(cue.back?1:-1)*f*.467;
+        const v=clamp(k,0,1),a=t*8.31+j*2.399;
+        const r=.213*f*fade;
+        const size=.001+.047*fade*(1-f);
+        trail.makeScale(size,size*1.43,size).setPosition(
+          lerp(p.x,cue.target.x-base.x,v)+r*cos(a),
+          lerp(p.y,cue.target.y-base.y,v)+4.793*v*(1-v)+r*sin(a),
+          lerp(p.z,cue.target.z-base.z,v)+r*cos(a*.311));
+        dust.setMatrixAt(j,trail);
+      }
+      dust.instanceMatrix.needsUpdate=true;
+    }
+    p.x=lerp(p.x,cue.target.x-base.x,hand);
+    p.y=lerp(p.y,cue.target.y-base.y,hand)+4.793*hand*(1-hand);
+    p.z=lerp(p.z,cue.target.z-base.z,hand);
+    pearl.scale.setScalar(lerp(pearl.scale.x,.526,hand));
+    pearl.material.color.copy(amber).lerp(cue.tint,hand);
+    pearl.material.emissive.copy(lamp).lerp(cue.tint,hand);
     nose.set(0,-.017,1.29).applyQuaternion(crown.quaternion).add(crown.position).add(base);
   }
   function touch(ray,t){
@@ -254,5 +311,5 @@ export function dragon(parent,art,state){
     tapped=t;
     return {at:nose.clone(),hz:329.63,notes:[1,1.5,1.25,2],text:'The dragon bows to you.'};
   }
-  return {tick,touch};
+  return {tick,touch,cue};
 }

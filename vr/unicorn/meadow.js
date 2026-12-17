@@ -1,13 +1,13 @@
 import {withRetry} from './asset-retry.js?v=duet23';
-import {lines} from './dialogue.js?v=falls48';
+import {lines} from './dialogue.js?v=pomelo49';
 import {sites,promenade} from './estate-plan.js?v=vista25';
 import {gardenMap} from './estate-map.js?v=vista25';
 import {inCastle,castleName,pointsToCastle,passages} from './castle-route.js?v=falls48';
 import {stopLine} from './landmarks.js?v=falls48';
 import {chart} from './chart.js?v=falls48';
 import {routesFor,outing} from './outings.js?v=silhouette28';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=falls48';
-import {journeyStart,shortcuts} from './processional.js?v=falls48';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=pomelo49';
+import {journeyStart,shortcuts} from './processional.js?v=pomelo49';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=falls48';
 import {sightings} from './trails.js?v=photo24';
@@ -25,7 +25,7 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=falls48";
+import {chimes} from "./chimes.js?v=pomelo49";
 import {dressBows} from './lagoon-gift.js?v=nacre42';
 import {sign,loadCharms} from './sign.js?v=nacre42';
 import {playDates} from './play-dates.js?v=tart41';
@@ -101,7 +101,7 @@ const loader=withRetry(new GLTFLoader()),textures=withRetry(new T.TextureLoader(
 async function magnoliasFor(key){
  const src='../nursery/assets/magnolia.glb';
  if(key==='grove')return loader.loadAsync(src);
- if(key!=='hollow'&&key!=='sky')return;
+ if(key!=='sky')return;
  const indices=withRetry(new T.FileLoader().setResponseType('arraybuffer'));
  const [tree,data]=await Promise.all([loader.loadAsync(src),
    indices.loadAsync('assets/magnolia-distance.bin').catch(()=>null)]);
@@ -347,7 +347,7 @@ async function visit(key,friend,path=null,marker){
      !castle&&['grove','hollow','sky'].includes(key)?loader.loadAsync('../nursery/assets/rock_moss_set_01.glb'):null,
      ['grotto','sky'].includes(key)?textures.loadAsync('assets/gem.webp'):null,castle?null:loadRange(loader,key),
      castle?null:textures.loadAsync('assets/'+reverseArt(key)+'.webp'),
-     castle?import('./waterfall-castle.js?v=falls48').then(m=>m.prepareWaterfall(textures)):prepareRegion(key,loader,textures)
+     castle?import('./waterfall-castle.js?v=pomelo49').then(m=>m.prepareWaterfall(textures)):prepareRegion(key,loader,textures)
    ]);
    for(const tex of [day,moon,grass,reverse])if(tex)tex.colorSpace=T.SRGBColorSpace;
    const land=kingdom(next,day,moon||day,castle?'palace':key,low||xr(),reverse);
@@ -485,7 +485,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=falls48');
+   const {journey}=await import('./journey.js?v=pomelo49');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,onToy:gardenAction,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),

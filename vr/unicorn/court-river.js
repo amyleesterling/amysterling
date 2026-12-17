@@ -1,71 +1,114 @@
+import {dressStone} from './court-stone.js?v=pomelo49';
+import {cuticle} from './wildreal-botany.js';
+import {lotus} from './court-blooms.js?v=pomelo49';
 import * as T from 'three';
 import {Bed,plots} from './hollow-botany.js?v=forest45';
 import {Inlay} from './ornaments.js?v=opal5';
 import {V,C,TAU,PI,sin,cos,abs,hypot,max,min,s,seed,level,shore,deck,bridges} from './court-plan.js?v=forest45';
 import {lantern,gold,red,teal,stone,linen,wine} from './court-roofs.js?v=forest45';
 
-function water(group,{sky,grass},state){
+function water(group,art,state){
+  const {sky,grass,riverArt={},low,yAt}=art;
   const mat=new T.ShaderMaterial({
-    uniforms:{clock:state.clock,night:state.night,sky:{value:sky},noiseMap:{value:grass},
-      dragon:state.pulses[2],wishes:state.pulses[3]},
-    vertexShader:`varying vec3 world;
+    uniforms:{clock:state.clock,night:state.night,sky:{value:sky},ripples:{value:riverArt.current||grass},
+      riverbed:{value:riverArt.granite||grass},dragon:state.pulses[2],wishes:state.pulses[3]},
+    vertexShader:`attribute float depth;
+      varying vec3 world;
+      varying float below;
       void main(){
         vec4 p=modelMatrix*vec4(position,1.);
-        world=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;
+        world=p.xyz;below=depth;gl_Position=projectionMatrix*viewMatrix*p;
       }`,
     fragmentShader:`varying vec3 world;
+      varying float below;
       uniform float clock,night,dragon,wishes;
-      uniform sampler2D sky,noiseMap;
+      uniform sampler2D sky,ripples,riverbed;
       void main(){
         vec2 p=world.xz;
-        float time=clock*.79;
+        float time=clock*.211;
         float d=length(p+vec2(46.,39.));
-        float swell=sin(d*6.79-4.1*time)*(1.-smoothstep(2.71,9.33,d))*dragon;
-        float air=texture2D(noiseMap,p*.161+vec2(.013,-.041)*time).g;
-        vec2 a=.023*cos(p*vec2(3.11,6.61)+time+4.*air);
-        a+=.012*cos(p.yx*vec2(13.4,21.7)+time*1.633-.483*sin(11.*p-.431*time));
-        a+=.037*swell;
+        float swell=sin(d*6.79-15.36*time)*(1.-smoothstep(2.71,9.33,d))*dragon;
+        vec3 wave=texture2D(ripples,p*vec2(.181,.217)+vec2(.017,-.093)*time).rgb;
+        vec3 chop=texture2D(ripples,p.yx*vec2(.471,.771)+vec2(.127,.043)*time).rgb;
+        vec2 h=(wave.xy-.5)*vec2(.171,.117)+.087*(chop.yx-.5);
+        h+=.026*swell;
         vec3 ray=normalize(world-cameraPosition);
-        vec3 n=normalize(vec3(a.x,1.,a.y));
+        vec3 n=normalize(vec3(h.x,1.,h.y));
         vec3 r=reflect(ray,n);
-        float h=clamp(.37+.581*r.y,.12,.981);
-        vec3 clouds=texture2D(sky,vec2(.5+.147*atan(r.x,-r.z),h)).rgb;
-        float shine=pow(max(.0,dot(r,normalize(vec3(-.86,.27,-.41)))),107.);
-        float gloss=pow(1.-max(.0,dot(-ray,n)),3.);
-        float lilies=smoothstep(.31,.741,air);
-        vec3 body=mix(vec3(.013,.17,.156),vec3(.091,.437,.361),lilies*.43+.16*swell);
-        vec3 reflected=mix(body,clouds,.089+.413*gloss);
-        float under=1.-smoothstep(1.31,3.41,min(abs(p.y-8.),min(abs(p.y+67.),abs(p.y-54.))));
-        vec3 color=(reflected+.93*shine)*(1.-under*.49)*(1.-night*.67);
+        vec2 uv=vec2(.5+.15915494*atan(r.x,-r.z),.419+.556*r.y);
+        vec2 dx=dFdx(uv),dy=dFdy(uv);
+        dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);
+        vec3 clouds=textureGrad(sky,uv,dx,dy).rgb;
+        clouds=mix(vec3(.39,.61,.74),clouds,smoothstep(0.,.017,min(uv.x,1.-uv.x)));
+        clouds=mix(vec3(.073,.183,.091),clouds,smoothstep(-.03,.239,r.y+.12*wave.b));
+        float sun=pow(max(.0,dot(r,normalize(vec3(-.86,.27,-.41)))),201.);
+        float view=clamp(dot(-ray,n),0.,1.);
+        float gloss=.057+.763*pow(1.-view,4.);
+        float depth=max(0.,below);
+        vec2 location=p+.371*h+depth*.347*ray.xz;
+        vec3 stones=texture2D(riverbed,location*.539).rgb;
+        float pool=smoothstep(.013,2.761,depth+.141*wave.z);
+        vec3 shallow=stones*vec3(.691,1.41,1.19);
+        vec3 jade=mix(vec3(.023,.273,.191),vec3(.009,.116,.127),pool);
+        float line=smoothstep(.761,.921,.47*wave.z+.531*chop.z);
+        vec3 body=mix(shallow,jade,smoothstep(.031,1.143,pool+.247-.18*view));
+        body+=vec3(.73,1.,.69)*line*(.071+.279*(1.-pool));
+        body+=vec3(.239,.411,.29)*swell*.107;
+        float under=1.-smoothstep(1.23,4.37,min(abs(p.y-8.),min(abs(p.y+67.),abs(p.y-54.))));
+        float fringe=1.-smoothstep(.13,.891,depth);
+        vec3 color=mix(body,clouds,gloss)+.761*sun;
+        color*=(1.-under*.641)*(1.-night*.731)*(1.-.31*fringe);
         float gold=1.-smoothstep(5.,16.,abs(p.y-8.));
-        color+=vec3(.34,.131,.041)*gold*wishes*(.5+.5*cos(p.x*3.1+a.y*17.+time));
+        color+=vec3(.41,.147,.041)*gold*wishes*(.43+.43*cos(p.x*3.1+h.y*19.+time));
         gl_FragColor=vec4(color,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
   });
-  const river=new T.Mesh(new T.PlaneGeometry(69,257),mat);
-  river.name='The Jade River';river.position.set(-57,level,-5);river.rotation.x=-PI/2;group.add(river);
-}
-function arch(group,q,low){
-  const b=new Inlay(low),steps=Math.ceil(q.l);
-  const point=(u,v,h)=>V(q.x+(u*2-1)*q.l,deck(q,2*u-1)+h,q.z+v*q.w);
-  b.cloth('stone',stone,(u,v)=>point(u,2*v-1,0),48,1);
-  b.cloth('stone',linen,(u,v)=>point(u,2*v-1,-.631),48,1);
-  for(let j=0;j<2*steps;j++){
-    const a=j/(2*steps);
-    b.rod('stone',0xafa79a,point(a,-1,.001),point(a,1,.001),.017,.017,4);
+  // Interpolate depth from the real terrain. The river needs no extra
+  // reflection camera, screen buffers or transparent depth sorting.
+  const n=low?43:67,m=low?151:207;
+  const surface=new T.PlaneGeometry(69,257,n,m);
+  surface.rotateX(-PI/2);surface.translate(-57,level,-5);
+  const p=surface.attributes.position,d=[];
+  for(let i=0;i<p.count;i++)d.push(level-yAt(p.getX(i),p.getZ(i)));
+  surface.setAttribute('depth',new T.Float32BufferAttribute(d,1));
+  const visible=[],a=surface.index.array;
+  for(let i=0;i<a.length;i+=3){
+    if(max(d[a[i]],d[a[i+1]],d[a[i+2]])< -1.71)continue;
+    visible.push(a[i],a[i+1],a[i+2]);
   }
+  surface.setIndex(visible);
+  const river=new T.Mesh(surface,mat);river.name='The Jade River';group.add(river);
+}
+function arch(group,q,art){
+  const {low}=art;
+  const b=new Inlay(low),decking=new Inlay(low),steps=Math.ceil(q.l);
+  const point=(u,v,h)=>V(q.x+(u*2-1)*q.l,deck(q,2*u-1)+h,q.z+v*q.w);
+  decking.cloth('stone',stone,(u,v)=>point(u,2*v-1,0),61,1);
+  decking.cloth('stone',linen,(u,v)=>point(u,2*v-1,-.631),48,1);
   for(const side of [-1,1]){
-    b.cloth('stone',stone,(u,v)=>point(u,side,-.663*v),48,1);
-    b.strand('gilt',gold,.079,t=>point(t,side,-.513),36);
+    decking.cloth('stone',stone,(u,v)=>point(u,side,-.663*v),48,1);
+    b.strand('stone',stone,.093,t=>point(t,.917*side,.019),47,7);
+    b.strand('wood',teal,.027,t=>point(t,.871*side,.009),47,5);
+    b.strand('gilt',gold,.063,t=>point(t,side,-.513),36);
     b.strand('stone',linen,.143,t=>point(t,side,.164),41);
     b.strand('wood',q.l>10?red:teal,.137,t=>point(t,side,1.016),41);
     b.strand('gilt',gold,.029,t=>point(t,side,1.153),41);
     for(let j=0;j<=steps;j++){
       const u=j/steps,p=point(u,side,1.197);
       b.rod('stone',stone,point(u,side,-.161),p,.176,.131,8);
-      b.bead('gilt',gold,p.x,p.y,p.z,.161,.191,.161,null,7);
+      for(const offset of [.29,.953]){
+        const cap=point(u,side,offset);
+        b.rod('stone',stone,cap,cap.clone().add(V(0,.103,0)),.207,.174,8);
+      }
+      b.bead('gilt',gold,p.x,p.y,p.z,.161,.191,.161,null,8);
+      b.gem(teal,p.x,p.y+.134,p.z,.104,.147,.104);
+      if(j%3===1&&j<steps-1&&j>1){
+        const depth=max(.533,p.y-.91);
+        b.rod('stone',stone,point(u,side,-depth-1.471),point(u,side,-.347),.486,.291,9);
+        b.rod('stone',stone,point(u,side,-1.011),point(u,side,-.419),.319,.671,9);
+      }
       if(j===steps)continue;
       const w=1/steps;
       for(const k of [-1,1]){
@@ -77,19 +120,43 @@ function arch(group,q,low){
     }
   }
   const span=b.finish(group,false);span.name='Stone bridge '+q.x+' '+q.z;
+  dressStone(span,art);
+  dressStone(decking.finish(span,false),art,true);
   return span;
 }
-function gate(group,x,low){
-  const b=new Inlay(low),z=8,h=3.491;
+function gate(group,x,art){
+  const {low}=art;
+  const base=new Inlay(low),b=new Inlay(low),z=8,h=3.491;
   const around=(a,r=3.211,dx=0)=>V(x+dx,h+r*cos(a),z+r*sin(a));
   // Leave a flush passage at the bottom of the ring.
   const arc=t=>-2.489+t*4.978;
   b.strand('stone',stone,.397,t=>around(arc(t)),54,12);
   for(const k of [-1,1]){
+    b.strand('stone',linen,.074,t=>around(arc(t),3.471,.279*k),63,8);
+    b.strand('gilt',gold,.029,t=>around(arc(t),3.391,.371*k),63,7);
     b.strand('gilt',gold,.051,t=>around(arc(t),3.033,.347*k),54);
     b.strand('wood',wine,.129,t=>around(arc(t),3.683,.031*k),54);
     b.strand('gilt',gold,.047,t=>around(arc(t),3.821,.043*k),54);
-    b.block('stone',stone,x,1.501,z+k*2.919,1.74,1.741,2.103);
+    base.block('stone',stone,x,1.501,z+k*2.919,1.74,1.741,2.103);
+    art.press(x,z+k*2.919,2.631,.831);
+    for(const [h,w,d] of [[1.237,1.911,2.29],[1.37,1.813,2.217],[2.23,1.811,2.221],[2.473,1.731,2.173]]){
+      b.block('stone',h>2?stone:linen,x,h,z+k*2.919,w,.123,d);
+    }
+    for(const f of [-1,1]){
+      const face=x+f*.923,center=z+k*2.919;
+      b.block('wood',teal,face,1.783,center,.063,.71,1.761);
+      b.block('gilt',gold,face+f*.039,1.783,center,.051,.623,1.621);
+      b.block('wood',wine,face+f*.071,1.783,center,.039,.573,1.573);
+      for(let j=0;j<8;j++){
+        const a=TAU*j/8;
+        b.bead('gilt',gold,face+f*.101,1.783+.136*cos(a),center+.139*sin(a),.034,.127,.061,[a,0,0],7);
+      }
+      b.gem(teal,face+.147*f,1.783,center,.053,.107,.107);
+      for(const side of [-1,1]){
+        b.block('gilt',gold,face+f*.113,1.783,center+.533*side,.041,.271,.273,[PI/4,0,0]);
+        b.block('wood',teal,face+f*.143,1.783,center+.533*side,.031,.213,.219,[PI/4,0,0]);
+      }
+    }
     b.block('stone',linen,x,2.361,z+k*2.919,1.84,.173,2.301);
     b.block('gilt',gold,x,1.793,z+k*2.919,1.836,.117,2.133);
     const p=around(1.411*k,3.731);
@@ -107,20 +174,9 @@ function gate(group,x,low){
   }
   b.bead('gilt',gold,x,7.346,z,.341,.647,.861);
   b.gem(teal,x,7.346,z,.451,.471,.413);
-  b.finish(group,false).name='Moon gate';
-}
-function lotus(low){
-  const b=new Bed(),jade=C(0x438264),lime=C(0x9cc868),rose=C(0xdf4181),pearl=C(0xffe7d8);
-  b.sheet(16,3,(u,t)=>{
-    const a=u*6.071;
-    return [V(.571*t*cos(a),.036*t+.031*cos(5*a)*t,.631*sin(a)*t),jade.clone().lerp(lime,t)];
-  });
-  for(let j=0;j<(low?8:13);j++){
-    const t=j/13;
-    b.leaf(V(0,.021,0),2.399*j,.419-.241*t,.214+.29*t,.133,rose,pearl,0,low?3:5);
-  }
-  b.ellipse(V(0,.31,0),V(.131,.091,.119),C(gold),8,5);
-  return b.geometry();
+  const main=b.finish(group,false);main.name='Moon gate';
+  dressStone(main,art);
+  dressStone(base.finish(main,false),art,true);
 }
 function wishes(group,low,state){
   const shape=new Bed();
@@ -169,9 +225,9 @@ function wishes(group,low,state){
 export function river(root,art,state){
   water(root,art,state);
   const group=new T.Group();group.name='Moon Gate Bridge';root.add(group);
-  const spans=bridges.map(q=>arch(group,q,art.low));
+  const spans=bridges.map(q=>arch(group,q,art));
   const lintels=new T.Group();group.add(lintels);
-  for(const x of [-30.14,-61.86])gate(lintels,x,art.low);
+  for(const x of [-30.14,-61.86])gate(lintels,x,art);
   const song=wishes(group,art.low,state),garden=plots(group),r=seed(481731),poses=[];
   for(let i=0;i<1871;i++){
     const x=r(-77,-32),z=r(-89,87);
@@ -179,8 +235,9 @@ export function river(root,art,state){
     if(d>-.56||d<-3.41||bridges.some(q=>abs(z-q.z)<q.w+.74))continue;
     poses.push([x,level+.033,z,r(.411,1.17),r(0,TAU)]);
   }
-  garden.add('Lotus pads',lotus(art.low),new T.MeshStandardMaterial({vertexColors:true,
-    side:T.DoubleSide,roughness:.443}),poses,art.low?24:37);
+  const leaves=cuticle(art,state.clock,.147),split=art.low?5:9;
+  garden.add('Lotus pads',lotus(1),leaves,poses,split);
+  garden.add('Lotus pads · far',lotus(0),leaves,poses,art.low?29:43,split);
   function tick(t,eye,camera){
     for(const [i,q] of bridges.entries()){
       spans[i].visible=(eye.x-q.x)**2+(eye.z-q.z)**2<(art.low?43:61)**2;

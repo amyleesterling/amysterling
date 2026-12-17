@@ -132,6 +132,10 @@ A small pink heart on a local map marks a place to play. Tap the gold game butto
 
 | Realm | Look for | Try this |
 | --- | --- | --- |
+| Cherryblossom Court | [Meet Pomelo](https://amysterling.org/vr/unicorn/?place=court&spot=pagoda) | Feed the red panda three treats and watch him hop to the branches in the order you chose. |
+| Cherryblossom Court | [Dragon rally](https://amysterling.org/vr/unicorn/?place=court&spot=dragon) | Bounce a sun pearl back to the dragon with three painted drums. Try three, five or seven beats. |
+| Cherryblossom Court | [Lantern riddles](https://amysterling.org/vr/unicorn/?place=court&spot=moon) | Guess the animal in each shadow. Get all three right to start a firefly parade. |
+| Cherryblossom Court | [Paint a fan](https://amysterling.org/vr/unicorn/?place=court&spot=fans) | Choose a silk, stamp five little pictures anywhere you like, and wave the fan to scatter petals. |
 | Wildrose Falls | [The Rose Arbor](https://amysterling.org/vr/unicorn/?place=grove&spot=arbor) | Pick five flowers for Dapple’s crown. Tap her nose for a pat or invite a butterfly to land. |
 | Wildrose Falls | [The Hidden Veil](https://amysterling.org/vr/unicorn/?place=grove&spot=veil) | Choose a color to hatch Rill. Finish each pattern to make a hoop for the little river dragon. |
 | Wildrose Falls | [Kingfisher Rapids](https://amysterling.org/vr/unicorn/?place=grove&spot=rapids) | Teach Skipper to stretch, flap and hop. Then fly to Mum and watch them swoop over the river. |
@@ -140,6 +144,7 @@ A small pink heart on a local map marks a place to play. Tap the gold game butto
 | Honeybee Hollow | [Toadstool Tea](https://amysterling.org/vr/unicorn/?place=hollow&spot=picnic) | Brew tea for Madeleine. Choose a fruit, a flavor and a biscuit, then offer her the cup. Watch for the shape in the steam. |
 | Honeybee Hollow | [Sunflower Watch](https://amysterling.org/vr/unicorn/?place=hollow&spot=sunflowers) | Show Sunny three flowers in any order. She’ll fly your route again or dance a figure eight. |
 | Honeybee Hollow | [Honey Lantern Hall](https://amysterling.org/vr/unicorn/?place=hollow&spot=hive) | Tap a drop to pick a color and a cell to paint it. Choose **More** and **Glow now**. Walk through the doorway to see your pattern light up the hall. The lantern stays on this device. |
+| Cloudberry Meadow | [Berry Bower](https://amysterling.org/vr/unicorn/?place=meadow&spot=berries) | Pick a basketful of golden berries. Wind flowers around the handle and tie on a bow. |
 | Cloudberry Meadow | [Jam Jar Village](https://amysterling.org/vr/unicorn/?place=meadow&spot=village) | Bake a tart with Crumpet. Pick a crust, spread the jam and place each berry by hand. Offer him a taste. |
 | Cloudberry Meadow | [Swan Lake](https://amysterling.org/vr/unicorn/?place=meadow&spot=swans) | Toss peas beside a lily or pick a spot on the water. Feed all five cygnets and watch their parents. |
 | Cloudberry Meadow | [Cotton Hills](https://amysterling.org/vr/unicorn/?place=meadow&spot=sheep) | Tap the wool to knit a scarf. Change any square and choose a pattern. The lambs remember what they wore on this device. |
@@ -276,6 +281,8 @@ Wildrose Falls used 120 Meshy credits for four new 96,000-triangle source sculpt
 
 Waterfall Castle was built in Three.js. Its [materials](assets/falls/SOURCES.md) and the [Wildrose riverbank materials](assets/wildreal/SOURCES.md) include CC0 surface scans from Poly Haven. The bell, paper rustle and water organ use Web Audio.
 
+The [garden sprigs](assets/botanic/SOURCES.md) use individual leaves from five CC0 scans. Cherryblossom Court has [veined stone and slate](assets/lotus/SOURCES.md). Cloudberry Meadow and Honeybee Hollow share a [garden atlas](assets/comb/SOURCES.md) of pollen, petals and foliage.
+
 [Living forest](living-forest.js) uses [Fir Tree 01](https://polyhaven.com/a/fir_tree_01), [Fir Sapling Medium](https://polyhaven.com/a/fir_sapling_medium) and [Jacaranda Tree](https://polyhaven.com/a/jacaranda_tree) by Rico Cilliers and Rob Tuytel, [Poly Haven CC0](https://polyhaven.com/license). The two fir skeletons preserve the roots, bends and ends of 170 branches from the source meshes. The nearby trees have bark relief and layered needle sprays, with additional shoots when approached. The distant canopy uses three depth slices from each of two orthogonal projections of each source model. It stays in place as the camera moves and shares lighting with the near branches. Winter and summer share the same source textures.
 
 The earlier rig revision used 90 additional Meshy credits. The [first Coco study](https://github.com/amyleesterling/the-animal-game/actions/runs/49576354143) cost 30 and is archived. The [matched character pair](https://github.com/amyleesterling/the-animal-game/actions/runs/49577156347) cost 60. See the [animation-style references](https://github.com/amyleesterling/the-animal-game/tree/63648158f280e4db85f99e45ef4d0c2001478afe/references). The three earlier expansions cost 540 credits in total. The Blender source archive is Cloudberry-Vale-Character-Rigs.zip. It contains the previous 12 armatures, the animated GLBs and the three new source models.
@@ -311,6 +318,8 @@ With the local server running, `node rig/check-delivery.cjs` verifies the compac
 Run `node rig/check-lilies.mjs` to check [the flowers](bell-lilies.js) against the walkway and [the glass](wish-glass.js) on both detail settings. It also tests the three bell pivots and their clappers as the melody plays and restarts. Run `node rig/check-guardians.mjs` to check that the shallow relief fits both palace walls. `node rig/check-rose-arches.mjs` follows the colours and positions of the roses as you turn, zoom and switch between a single camera and a headset. On the approach, `node rig/check-pegasi.mjs` checks that the flying team’s bounds enclose their coats, manes and spread feathers.
 
 Run `node rig/check-return.cjs` to make four round trips through Rainbow Shore, Pearl Lagoon and the royal garden. Chromium draws a small WebGL frame at each destination. The test compares resource counts after the first loop and checks for references to departed worlds after garbage collection.
+
+Run `node rig/check-court-garden.mjs`, `node rig/check-hollow-garden.mjs` and `node rig/check-cloudberry-garden.mjs` to check terrain, materials, camera distance and play areas. `node rig/check-court-play.mjs` exercises the lanterns, Pomelo’s hops, the pearl rally, the silk fan and the mounted routes.
 
 Run `node rig/check-castle.mjs` to trace paths through the entrances and up both stairways. With the local server running, `node rig/check-castle.cjs` visits all three valley maps, taps the distant castle, turns the book in both directions, plays the water organ, and checks the windows, bell and rainbow.
 

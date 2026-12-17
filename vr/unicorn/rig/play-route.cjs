@@ -1,5 +1,11 @@
 // Shared choice and timing script for desktop, touch and stereo sign tests.
 module.exports={
+ court:[
+  ['pagoda','Meet Pomelo',[[1,4.18],[2,4.19],[0,4.14],[1,4.51],[0,1.89]],'blanket'],
+  ['dragon','Dragon rally',[[0,1.81],[1,3.12],[0,3.24],[2,1.72],[1,1.16]],'whiskers'],
+  ['moon','Lantern riddles',[[1,.61],[2,.8],[0,.75],[0,.52],[2,.82],[0,.71],[1,1.75]],'parade'],
+  ['fans','Paint a fan',[[2,.54],[2,.47],[1,.43],[2,.47],[0,.41],[2,.48],[0,1.2]],'petals fly']
+ ],
  grove:[
   ['arbor','Meet Dapple',[[0,.4],[1,.23],[2,.33],[1,.47],[0,12.8],[1,2.218]],'butterfly'],
   ['veil','Rainwing',[[1,2.27],[0,.84],[1,3.54],[2,3.48],[0,3.63],[0,1.83]],'cartwheel'],
@@ -18,6 +24,7 @@ module.exports={
   ['grotto','Jellyfish trio',[[2,.25],[0,.23],[1,.25],[1,.26],[0,.29],[1,.36],[2,.28],[0,.37],[1,1.78]],'deeper']
  ],
  meadow:[
+  ['berries','Berry basket',[[0,2.1],[1,1.91],[2,.87],[1,1.59]],'basket is ready'],
   ['village','Bake a tart',[[1,.77],[1,.87],[1,.77],[0,.41],[1,.44],[0,.39],[1,.42],[2,2.82],[1,.4],[0,1.082]],'Crumpet takes'],
   ['swans','Lily picnic',[[2,4.45],[1,4.47],[2,4.5],[0,4.44],[1,3.54],[1,.691]],'wave'],
   ['sheep','Knit a scarf',[[2,.38],[1,.44],[0,.32],[2,.57],[2,.43],[1,.52],[0,.49],[0,3.13]],'cozy']

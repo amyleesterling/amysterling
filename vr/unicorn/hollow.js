@@ -1,14 +1,15 @@
+import {pollenMaps} from './hollow-pollen.js?v=pomelo49';
 // Honeybee Hollow. Each small performance has an independent local clock
 // so continuing along a trail won't stop the show at the previous garden.
 import * as T from 'three';
 import {V,C,s,ground,floor,clear,ridePan,paths,sites,trees} from './hollow-plan.js?v=honey43';
-import {field} from './hollow-field.js?v=forest45';
+import {field} from './hollow-field.js?v=pomelo49';
 import {bees} from './hollow-bees.js?v=forest45';
-import {drift} from './hollow-drift.js?v=forest45';
-import {pond} from './hollow-pond.js?v=forest45';
-import {chimes} from './hollow-chimes.js?v=forest45';
-import {tea} from './hollow-tea.js?v=forest45';
-import {hive} from './hollow-hive.js?v=forest45';
+import {drift} from './hollow-drift.js?v=pomelo49';
+import {pond} from './hollow-pond.js?v=pomelo49';
+import {chimes} from './hollow-chimes.js?v=pomelo49';
+import {tea} from './hollow-tea.js?v=pomelo49';
+import {hive} from './hollow-hive.js?v=pomelo49';
 
 import {lanternStudio} from './lantern-studio.js?v=forest45';
 import {pollen} from './sunny-flight.js?v=forest45';
@@ -23,7 +24,12 @@ const tunes=[
   [440,[1,1.25,1.5,2,1.5,2]],
   [587.3,[2,1.875,1.5,1.25,1,1.5,2]]
 ];
+export async function prepareHollow(loader,textures){
+  const riverArt=await pollenMaps(textures);
+  return (parent,options)=>hollow(parent,{...options,riverArt});
+}
 export function hollow(parent,options){
+  options={...options};
   const root=new T.Group();root.name='Honeybee Hollow';parent.add(root);
   const day=C(0xffe3a6),moon=C(0x6d77a7);
   parent.fog=new T.FogExp2(day,.0104);

@@ -5,7 +5,7 @@ import * as T from 'three';
 import {V,half,tau,pearl,gold,champagne,rose,brass,sea,ink,teal,lamp} from './waterfall-stone.js?v=falls48';
 import {hall} from './waterfall-plan.js?v=falls48';
 import {dice} from './gardens.js?v=petals36';
-import {playLines} from './play-lines.js?v=falls48';
+import {playLines} from './play-lines.js?v=pomelo49';
 
 const {sin,cos,PI,abs,floor}=Math;
 const oak=0xa7522f,walnut=0x60302b,binder=0x297771,leather=0x882f47;

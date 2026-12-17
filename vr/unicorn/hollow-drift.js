@@ -1,38 +1,41 @@
 import * as T from 'three';
 import {V,C,TAU,PI,sin,cos,sqrt,s,max,seedHeads,ground,sequence} from './hollow-plan.js?v=honey43';
-import {Bed,softPetals} from './hollow-botany.js?v=forest45';
+import {pollen,leaf,stalk as culm} from './hollow-pollen.js?v=pomelo49';
+import {Bed} from './hollow-botany.js?v=forest45';
 
 const root=C(0x2e7145),tip=C(0xb2cb53),honey=C(0xcf8442),silk=C(0xfffff2),sun=C(0xffde89);
-function pappus(low){
+function pappus(){
   const b=new Bed();
-  b.tube(t=>V(.021*t*t,t,0),t=>.013-.0084*t,sun,silk,3,2);
+  b.tube(t=>V(.021*t*t,t,0),t=>.0103-.0079*t,honey,silk,3,2);
   b.ellipse(V(0,.106,0),V(.023,.092,.023),honey,4,3);
-  const rays=low?9:16;
-  for(let i=0;i<rays;i++){
-    const a=TAU*i/rays;
-    b.sheet(1,2,(u,v)=>{
-      const r=v*(.171+.046*sin(a*7)),w=(u-.5)*.018*(1-.43*v);
-      const y=1+.051*v+.018*sin(PI*v);
-      return [V(.021+r*sin(a)+w*cos(a),y,r*cos(a)-w*sin(a)),silk];
-    });
-  }
   return b.geometry();
 }
-export function drift(parent,{low},state){
+function down(low){
+  // One softly translucent crown per seed, with 107 fine curving hairs.
+  const b=new Bed();
+  b.sheet(low?8:10,2,(u,v)=>{
+    const a=u*TAU,w=.341*v*(1+.064*sin(5*a));
+    const p=V(.021+w*sin(a),1+.081*v+.023*sin(a*3)*v,w*cos(a));
+    return [p,sun.clone().lerp(silk,.691+.309*v),0,.5+.491*v*sin(a),.5+.491*v*cos(a)];
+  },true);
+  return b.geometry();
+}
+export function drift(parent,art,state){
+  const {low}=art;
   const group=new T.Group();group.name='Dandelion drift';parent.add(group);
   const b=new Bed(),seeds=[],rand=sequence(634992);
   for(const [x,z,h] of seedHeads){
     const start=V(x,ground(x,z)-.12,z);
     const stalk=t=>start.clone().add(V(.217*sin(t*PI*1.44),h*t,.156*sin(t*PI)));
     const center=stalk(1),size=.252*h+.166;
-    b.tube(stalk,t=>.126-.065*t,root,tip,9,11);
+    culm(b,stalk,t=>.131-.073*t,low?10:14,17);
     for(let j=0;j<12;j++){
       const a=2.399*j;
-      b.leaf(stalk(.031+.017*j),a,1.33+.23*cos(j),.62+.17*sin(a*2),.165,root,tip,.4);
+      leaf(b,stalk(.019+.013*j),a,1.391+.23*cos(j),.541+.29*sin(a*2),.173,low?1:2,{serrated:1.19,wind:.64});
     }
     b.ellipse(center,V(.19,.199,.19),(u,v)=>honey.clone().lerp(sun,v),12,8);
     // Fibonacci directions avoid the two polar knots of a latitude grid.
-    const count=Math.floor((low?56:99)*size);
+    const count=Math.floor((low?47:89)*size);
     for(let j=0;j<count;j++){
       const a=2.399963*j,y=(2*j+1)/count-1,d=sqrt(1-y*y);
       const direction=V(cos(a)*d,y,sin(a)*d);
@@ -41,15 +44,24 @@ export function drift(parent,{low},state){
         release:rand(.086,4.21),time:rand(5,9.11),gust:V(rand(3.16,17.46),rand(2.33,7.94),rand(-4.54,2.85))});
     }
   }
-  b.build(group,'Dandelion stems',softPetals(state.clock));
-  const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.69,emissive:0x52422d});
-  const tuft=new T.InstancedMesh(pappus(low),mat,seeds.length);
+  b.build(group,'Dandelion stems',pollen(art,state));
+  const stems=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.79,emissive:0x38240e});
+  const tuft=new T.InstancedMesh(pappus(),stems,seeds.length);
   tuft.instanceMatrix.setUsage(T.DynamicDrawUsage);tuft.frustumCulled=false;
   tuft.name='Parachute seeds';group.add(tuft);
+
+  // Opaque ochre seed and translucent plume travel on the exact same
+  // instance transform. No per-vane sorting or extra matrix uploads.
+  const mat=new T.MeshBasicMaterial({map:art.riverArt?.silk||null,transparent:true,
+    depthWrite:false,opacity:low?.897:.791,vertexColors:true,side:T.DoubleSide});
+  mat.forceSinglePass=true;
+  const plume=new T.InstancedMesh(down(low),mat,seeds.length);
+  plume.name='Thistledown';plume.instanceMatrix=tuft.instanceMatrix;
+  plume.frustumCulled=false;group.add(plume);
   const fwd=V(0,1,0),m=new T.Matrix4(),q=new T.Quaternion(),size=V(),at=V(),dir=V();
   let settled=false;
   return function tick(t,eye){
-    group.visible=(eye.x-1)**2+(eye.z+57)**2<(low?47:73)**2;
+    group.visible=(eye.x-1)**2+(eye.z+57)**2<(low?36:47)**2;
     if(!group.visible)return;
     const age=state.ages[6];
     if(settled&&age>18)return;

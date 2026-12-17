@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {texture} from '../cretaceous/field.js';
-import {Bed} from './hollow-botany.js?v=forest45';
+import {Bed} from './hollow-botany.js?v=honey43';
 import {Inlay} from './ornaments.js?v=opal5';
-import {V,C,PI,TAU,sin,cos,max,s,sqrt,seed} from './court-plan.js?v=forest45';
-import {red,gold,teal,stone,cedar} from './court-roofs.js?v=forest45';
+import {V,C,PI,TAU,sin,cos,max,s,sqrt,seed} from './court-plan.js?v=petals36';
+import {red,gold,teal,stone,cedar} from './court-roofs.js?v=petals36';
 
 // Paint each leaf once in its open, flat coordinates. The fabric and the
 // painted branches then accordion between the physical lacquer ribs.
@@ -74,9 +74,12 @@ function fan(parent,index,low){
   }),n/2+1);
   ribs.name='Lacquer ribs';ribs.frustumCulled=false;arm.add(ribs);
   const size=V(.043,radius,.054),matrix=new T.Matrix4(),tilt=new T.Matrix4(),at=V();
+  // One click ray continues to find the same pleat as the fan opens.
+  leaf.geometry.boundingSphere=new T.Sphere(V(),radius*1.037);
+  const held={value:0};
   let played=-100;
   function tick(t,show){
-    const amount=max(show,s(t-played,0,1.119)*(1-s(t-played,5.31,7.17)));
+    const amount=max(show,held.value,s(t-played,0,1.119)*(1-s(t-played,5.31,7.17)));
     const open=.247+.053*cos(t*.716+k)+amount*(1.047+.046*cos(t*2.31+.781*k));
     const fold=sqrt(max(.001,1.441**2-open*open))/n;
     for(let i=0;i<=n;i++){
@@ -95,7 +98,7 @@ function fan(parent,index,low){
     arm.rotation.z=k*(.291+.121*amount)+.066*sin(.921*t+.73*k);
     at.set(0,radius*.73,0);arm.localToWorld(at);
   }
-  return {tick,at,tap:t=>{played=t}};
+  return {tick,at,leaf,held,tap:t=>{played=t}};
 }
 
 function petals(parent,low,center,opening){
@@ -140,5 +143,5 @@ export function fans(parent,art,state){
       return {at:q.at.clone(),hz:[392,440,554.37][i],notes:[1,1.25,1.5],text:'The painted blossoms open.'};
     }
   }
-  return {tick,touch};
+  return {tick,touch,artist:leaves[1]};
 }

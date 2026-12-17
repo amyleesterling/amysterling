@@ -1,9 +1,10 @@
 import * as T from 'three';
+import {relief} from './botanic-ground.js?v=pomelo49';
 import {V,C,TAU,PI,sin,cos,s,sqrt,abs,min,atan2,picnicStools,buttonCaps} from './hollow-plan.js?v=honey43';
 import {cafe} from './snail-cafe.js?v=forest45';
 import {Bed} from './hollow-botany.js?v=forest45';
 
-const cap=C(0xd93821),edge=C(0xff7a31),white=C(0xfff6db),cream=C(0xffdda5),veil=C(0xe2a567);
+const cap=C(0xcf231d),edge=C(0xfd6b21),white=C(0xfff6db),cream=C(0xffdda5),veil=C(0xe2a567);
 const gold=C(0xfba51e),pink=C(0xff8aa7),teal=C(0x3ebaa3),berry=C(0xc91d3c),green=C(0x639349);
 const biscuit=C(0xd88823),honey=C(0xa94207),jam=C(0x7c1939),ink=C(0x303266);
 const radial=(a,y,r)=>V(cos(a)*r,y,sin(a)*r);
@@ -30,47 +31,109 @@ function porcelain(b,p,handle,tint){
     b.ellipse(p.clone().add(radial(a,.255,.281)),V(.02,.022,.02),gold,8,5);
   }
 }
-function marmalade(){
-  const m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.539});
-  m.onBeforeCompile=shader=>{
-    shader.vertexShader='varying vec3 capPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\ncapPos=position;');
-    shader.fragmentShader='varying vec3 capPos;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
-      #include <color_fragment>
-      vec3 p=capPos*vec3(15.1,3.44,13.71);
-      float veins=sin(1.57*p.x+1.9*p.z+.61*sin(p.y*2.4+1.73*p.z));
-      float dapples=sin(p.x+.91*sin(3.*p.z))*sin(p.z+.97*cos(p.x-p.y*1.39));
-      vec3 g=fract(floor(capPos*367.)*.137);
-      g+=dot(g,g.yzx+17.97);
-      float strength=1.-smoothstep(.003,.023,length(fwidth(capPos)));
-      float spots=fract((g.x+g.z)*g.y);
-      float blush=smoothstep(.068,.51,diffuseColor.r-diffuseColor.g);
-      diffuseColor.rgb*=.96+veins*.069+dapples*.068+.34*strength*(spots-.49);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.49,.08),.21*blush*smoothstep(.21,.687,dapples+.4*veins));
-    `);
+function marmalade(art){
+  const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.529});
+  const map=art.riverArt?.veins;
+  if(!map)return mat;
+  mat.map=map;
+  mat.onBeforeCompile=q=>{
+    const declaration='varying float tissue;\n';
+    q.vertexShader=declaration+'attribute float growth;\n'+q.vertexShader.replace(
+      '#include <begin_vertex>','#include <begin_vertex>\ntissue=growth;');
+    q.fragmentShader=declaration+q.fragmentShader.replace('#include <map_fragment>',`
+      vec2 q=vMapUv;
+      vec3 grain=texture2D(map,q*vec2(3.,2.)).rgb;
+      vec3 fine=texture2D(map,q*vec2(11.,3.)).rgb;
+      float line=31.*q.x*6.283185;
+      float rib=cos(line+.57*sin(3.*line+q.y*1.97));
+      float closeup=1.-smoothstep(.37,2.1,fwidth(line));
+      float smoothness=.891;
+      float tooth=grain.g*.004;
+      if(tissue<.5){
+        // Fibres run vertically along the stem and pleated ring.
+        float p=q.x*331.+3.*sin(q.y*6.87+q.x*31.416);
+        float ridges=cos(p)*(1.-smoothstep(.117,2.17,fwidth(p)));
+        smoothness=.61+.439*grain.r+.103*grain.g+.037*ridges-.21*grain.b;
+        tooth=grain.r*.0031+.00047*ridges;
+      }else if(tissue<1.5){
+        smoothness=.937+.223*rib*closeup-.119*grain.g;
+        tooth=.0031*(1.+rib*closeup);
+      }else if(tissue<2.5){
+        // A velvet bloom in the raised centre, with radial wet streaks
+        // near the thin translucent lip.
+        vec2 p=vec2(cos(6.283185*q.x),sin(6.283185*q.x))*(1.-q.y);
+        float vein=sin(26.17*p.x+.91*sin(41.*p.y))*sin(21.1*p.y+.81*cos(37.*p.x-3.1*p.y));
+        float glow=.5+.5*sin(p.x*13.7+p.y*9.73+2.1*sin(9.71*p.x));
+        float rim=smoothstep(.533,.977,1.-q.y);
+        smoothness=.746+.171*grain.g+.211*fine.r+.091*vein+rim*(.051+.059*closeup*rib);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.391,.066),.119*glow+.071*grain.b);
+        tooth=.0017*grain.r+.0019*grain.g+.0011*fine.r+.0009*vein;
+      }else{
+        smoothness=.81+.27*fine.r+.073*grain.g;
+      }
+      diffuseColor.rgb*=smoothness;
+    `).replace('#include <normal_fragment_maps>',relief);
   };
-  return m;
+  return mat;
 }
+
 function mushroom(b,pos,R,h,low){
-  const curve=t=>V(.127*R*sin(t*TAU),-.12+h*.89*t,0).add(pos);
-  b.tube(curve,t=>R*(.28+.089*cos(t*TAU)),veil,cream,low?18:32,low?17:29);
+  const large=R>1.47;
+  const side=2.17*(pos.x+pos.z),hue=.074*cos(side);
   const center=pos.clone().add(V(0,h-.16,0));
-  const petal=t=>R*(.204+.787*t);
-  b.sheet(low?72:155,6,(u,v)=>{
-    const r=petal(v),g=.5-.5*cos(u*TAU*31);
-    const y=-.063*R*(2-v)+R*(.042*g-.06*sin(v*PI));
-    return [radial(u*TAU,y,r).add(center),veil.clone().lerp(white,.13+.39*g+.48*v)];
+  const at=t=>pos.clone().add(V(.067*R*sin(5.73*t+side),-.153+t*(h-.047),.037*R*sin(4.19*t+side)));
+  const width=(a,t)=>R*(.244+.125*(1-t)**4+.071*t**4+.021*cos(a*4.+side+t*4.)+.014*sin(a*7.-t*5.61));
+  const amount=low?21:34;
+  // Parallel horizontal rings keep the volva anchored, even for the broad
+  // nearly flat table whose stem is wider than it is tall.
+  b.sheet(amount,low?9:13,(u,v)=>{
+    const a=TAU*u;
+    const p=at(v).add(radial(a,0,width(a,v)));
+    const c=veil.clone().lerp(cream,.15+.76*s(v,0,.49)).lerp(white,.71*v);
+    c.multiplyScalar((.581+.439*sin(PI*v)**.74)*(.939+.119*sin(a*9.-3.*v)));
+    return [p,c,0];
   },true);
-  const color=(u,v)=>cap.clone().lerp(edge,.33+.21*cos(u*TAU*6)+.36*(1-v));
-  b.sheet(low?34:61,low?11:17,(u,v)=>{
-    const a=u*TAU,t=v*PI*.614-.358;
-    return [radial(a,.156*R*sin(t),R*cos(t)).add(center),color(u,v)];
+  b.sheet(low?37:64,4,(u,v)=>{
+    const a=TAU*u;
+    const r=width(a,.617)*(.779+.731*v);
+    const y=-.133*R*v*v+.119*R-.03*R*sin(17*a+side)*v;
+    const shade=cream.clone().lerp(white,v).multiplyScalar(.673+.319*v+.107*sin(21*a));
+    return [at(.617).add(radial(a,y,r)),shade,0];
   },true);
-  for(let i=0;i<32;i++){
-    const a=i*2.39996,d=R*(.274+.657*(i/32)**.51);
-    const size=R*(.041+.029*cos(i*5.421)+.023*abs(sin(5*a)));
-    const y=R*.156*sqrt(1-(d/R)**2);
-    b.ellipse(radial(a,y,d).add(center),V(size,.019*R,size),white,low?8:12,low?4:6);
+  const radius=(a,d)=>R*d*(1+.013*sin(5*a+side)+.0071*cos(11*a+1.3));
+  const wave=(a,d)=>R*d**4*(.008*cos(8*a+side)+.0067*sin(3*a+2.71));
+  const gills=low?17:24;
+  const ribs=gills*3;
+  b.sheet(ribs,low?4:6,(u,v)=>{
+    const a=TAU*u,g=.5+.5*cos(a*gills),d=.211+.754*v;
+    const y=R*(-.106-.053*sin(PI*v)+.033*g*(1-v**4))+wave(a,d);
+    const c=veil.clone().lerp(white,.13+.39*g+.48*v);
+    return [radial(a,y,radius(a,d)).add(center),c,1];
+  },true);
+
+  const crown=d=>R*(large?.157*sqrt(1-min(.99999,d**5)):.241*sqrt(1-min(.99999,d*d)));
+  b.sheet(ribs,low?12:16,(u,v)=>{
+    const a=u*TAU,t=(v-.25)*(v<.25?TAU:PI/1.5);
+    const d=t<0?.965+.035*cos(t):cos(t),r=radius(a,d);
+    const y=(t<0?.106*R*sin(t):crown(d))+wave(a,d);
+    const c=cap.clone().lerp(edge,.081+hue+.563*(1-v)**3+.111*cos(6*a)*(1-v));
+    return [radial(a,y,r).add(center),c,2];
+  },true);
+
+  // Flecks follow the slope and irregular rim of this particular cap.
+  // Only their tiny convex tops are modelled.
+  for(let i=0;i<31;i++){
+    const a=i*2.399963+side,d=large?.701+.241*(i/31)**.641:.093+.814*(i/31)**.579;
+    const size=large?.038+.013*sin(5*a):.057+.017*cos(i*5.421)+.023*abs(sin(5*a));
+    const shade=white.clone().lerp(cream,.137+.241*cos(7.741*i));
+    b.sheet(low?6:8,low?2:3,(u,v)=>{
+      const k=TAU*u,swell=1.+.171*sin(k*3+i)+.079*cos(k*5.);
+      const m=(1-v)*size*swell;
+      const r=d+m*cos(k),theta=a+m*sin(k)*.79/d;
+      const y=crown(r)+wave(theta,r)+R*(.001+.017*sqrt(v));
+      const tone=shade.clone().multiplyScalar(.911+.311*v+.091*cos(k));
+      return [radial(theta,y,radius(theta,r)).add(center),tone,3];
+    },true);
   }
 }
 function sweets(b,p,a){
@@ -135,7 +198,8 @@ function teapot(){
   },true);
   return {b,lip:spout(1)};
 }
-export function tea(parent,{low},state){
+export function tea(parent,art,state){
+  const {low}=art;
   const picnic=new T.Group();parent.add(picnic);picnic.name='Toadstool tea';
   picnic.position.set(-39,1.73,26);
   const stems=new Bed();
@@ -144,16 +208,17 @@ export function tea(parent,{low},state){
   for(const [x,z,h] of buttonCaps){
     mushroom(stems,V(x,0,z),h*.58,h,low);
   }
-  stems.build(picnic,'Fairy ring',marmalade());
+  stems.build(picnic,'Fairy ring',marmalade(art));
   const table=new T.Group();table.position.y=1.194;table.rotation.y=atan2(4,-5);picnic.add(table);
   const linen=new Bed();
   linen.sheet(68,62,(u,v)=>{
     const x=(u-.5)*3.83,z=(v-.5)*3.37,d=Math.hypot(x,z);
     // Follow the curve of the cap, then hang vertically beyond its rim.
-    const fold=s(d,1.64,2.553),r=d-.512*fold*(d-1.794);
+    const fold=s(d,1.61,2.217);
+    const r=d<2.109?d:2.109+.093*Math.tanh((d-2.109)/.093);
     const wave=sin(17*x-9*z)+.307*sin(31*z-26*x);
-    const gather=d<.001?1:(r+.029*fold*wave)/d;
-    const p=V(x*gather,-.207*s(r,1.54,2.139)-.36*s(r,2.094,2.22)+.017*fold*wave,z*gather);
+    const gather=d<.001?1:(r+.021*fold*wave)/d;
+    const p=V(x*gather,-.113*s(r,1.47,2.094)-.481*s(d,2.059,2.643)+.017*fold*wave,z*gather);
     return [p,white];
   });
   const cotton=new T.MeshStandardMaterial({color:0xfffae1,roughness:.87,side:T.DoubleSide});
@@ -193,7 +258,7 @@ export function tea(parent,{low},state){
   const party=cafe(table,low,china,cup);
   const spout=V(),up=V(0,1,0),end=V(.523,.33,.423),fall=V();
   function tick(t,eye){
-    picnic.visible=eye.distanceToSquared(picnic.position)<(low?32:47)**2;
+    picnic.visible=eye.distanceToSquared(picnic.position)<(low?26:37)**2;
     if(!picnic.visible)return;
     const age=state.ages[3];
     const {lift,pour,color,level}=party.tick(t,state.pulses[3].value,age);

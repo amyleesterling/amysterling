@@ -1,129 +1,205 @@
-// Beyond the giant daisies, plant swathes of small flowers that are
-// just the right size for a bee. Keep hoof paths clear between drifts.
-import {Bed,softPetals} from './hollow-botany.js?v=forest45';
-import {V,C,TAU,PI,sin,cos,abs,hypot,sequence,ground,pathGap,trees,sites} from './hollow-plan.js?v=honey43';
+// Broad curves of poppies, meadow daisies and sweet clover. The same
+// footprints reserve the ride, the musician's dais, and both hive doors.
+import {Bed} from './hollow-botany.js?v=forest45';
+import {flowerBeds,sprig} from './botanic-shoots.js?v=pomelo49';
+import {seedGrass,scrub} from './botanic-groundcover.js?v=pomelo49';
+import {bunch,blade,fern,daisies,flower,rushes} from './wildreal-botany.js';
+import {V,C,TAU,PI,s,sin,cos,abs,hypot,sequence,pathGap,trees,sites,level,bank,reach} from './hollow-plan.js?v=honey43';
 
-const emerald=C(0x174334),frond=C(0x579a43),lime=C(0xb2cb55),olive=C(0x789839);
-const amber=C(0xd47125),honey=C(0xffc34a),butter=C(0xffeb81),cream=C(0xfff7d2);
+const shade=C(0x234024),stem=C(0x76972b),amber=C(0xe2871e),sun=C(0xffda5a);
+const ivory=C(0xfff6dc),rose=C(0xf82b69),blush=C(0xffabb3);
 const colors=[
- [0xaf164b,0xff4f81,0xffb3c0],[0xc02c09,0xff7a37,0xffd070],
- [0x39107c,0x9149e4,0xe2bdfe],[0xdab2c2,0xfff0ed,0xffffff],
- [0xcb630d,0xffc82a,0xfff78b]
-].map(row=>row.map(C));
-const tip=(a,r,y)=>V(r*sin(a),y,r*cos(a));
+  [0xffacbb,0xff6dad,0xffddb7],[0xff7526,0xff9c51,0xffd571],[0xbc92ff,0x946cee,0xe7bcff],
+  [0xffe7eb,0xfffbf6,0xfff3d2],[0xffcb32,0xffaa21,0xfff594]
+];
 
-function thicket(small){
- const b=new Bed();
- const count=small?7:13;
- for(let i=0;i<count;i++){
-   const a=i*2.39996,h=.516+.196*sin(3.38*a),reach=.46+.189*cos(4.278*a);
-   b.sheet(small?2:4,small?4:7,(u,v)=>{
-     const side=(u*2-1)*(.196+.084*sin(5.4*a))*sin(PI*v)**.616;
-     const r=reach*(.037+.983*v)+side*.46*sin(PI*v);
-     const p=V(r*sin(a)+side*cos(a),-.078+h*(v+.368*sin(PI*v))+.38*abs(side),r*cos(a)-side*sin(a));
-     const shade=emerald.clone().lerp(i%3?frond:olive,.902*v).lerp(lime,.417*v**3);
-     return [p,shade.multiplyScalar(.779+.364*(u===.5)+.09*sin(7.9*v+u)),.653*v*v];
-   });
- }
- return b.geometry();
+function poppy(level){
+  const b=new Bed();
+  const axis=t=>V(.119*sin(PI*t),-.077+.956*t,.056*t*t);
+  b.tube(axis,t=>.013-.006*t,shade,stem,level?5:3,level?7:3,.467);
+  for(let j=0;j<(level?5:2);j++){
+    const v=.157+j*.117;
+    blade(b,axis(v),2.41*j,.237,.127,.071,0,.467*v*v,.891);
+  }
+  const count=level?7:5;
+  for(let j=0;j<count;j++){
+    const a=TAU*j/count,dx=cos(a),dz=sin(a),curl=.062+.029*sin(3.411*j);
+    b.sheet(level?5:3,level?5:3,(u,v)=>{
+      const side=u*2-1,fold=.011*sin(21.77*u+v*7.11+a)+.014*sin(5.973*u+11.37*v);
+      const d=.041+.196*v-.047*side*side*v;
+      const w=side*.13*(.084+sin(PI*v*.77)**.616);
+      const h=v*(curl+.021*side+.037*side*side)+fold*v**2;
+      const z=d*dz+w*dx;
+      const q=axis(1).add(V(d*dx-w*dz,h-.367*z,.926*z+.367*h));
+      const tone=amber.clone().lerp(ivory,.17+.83*v**.37).multiplyScalar(.779+.337*v+.113*sin(16*u+v));
+      return [q,tone,.467+.036*v,2.014+.964*u,v];
+    });
+  }
+  const core=axis(1).add(V(0,.027,.011));
+  b.ellipse(core,V(.073,.057,.073),amber,level?9:5,level?5:3,.467);
+  if(level)for(let j=0;j<11;j++){
+    const a=j*2.3999;
+    b.ellipse(core.clone().add(V(.061*cos(a),.046-.019*sin(a),.061*sin(a))),V(.014,.023,.013),sun,4,2,.467);
+  }
+  return b.geometry();
+}
+function clover(){
+  const b=new Bed();
+  for(let j=0;j<5;j++){
+    const a=j*2.399,d=.43+.16*cos(3.78*a);
+    sprig(b,V(0,-.101,0),a,d,.21+.093*sin(a),.597,5,
+      {level:1,curl:.163,roll:.26*cos(2.87*j),wind:.317,tint:0xe1fb9c});
+  }
+  return b.geometry();
+}
+function briar(){
+  const b=new Bed(),axis=t=>V(.191*sin(2.1*t),t-.103,.163*t);
+  b.tube(axis,t=>.013-.01*t,shade,stem,4,5,.317);
+  for(let j=0;j<4;j++)blade(b,axis(.21+j*.127),j*2.399,.211,.157,.066,0,.21,.619);
+  flower(b,axis(1),.173,V(.43,.841,.11),{level:0,w:.317,from:rose,to:blush});
+  return b.geometry();
+}
+function yarrow(){
+  const b=new Bed();
+  for(let i=0;i<4;i++){
+    const a=2.399*i,h=.368+.17*sin(5.7*a),d=.119+i*.073;
+    const p=V(d*sin(a),h,d*cos(a));
+    b.sheet(7,1,(u,v)=>{
+      const z=.086*v*cos(TAU*u),x=.093*v*sin(TAU*u);
+      return [p.clone().add(V(x,(.037+.017*sin(17*a+3*TAU*u))*v-.317*z,z)),
+        amber.clone().lerp(ivory,v),.317];
+    },true);
+    b.sheet(1,1,(u,v)=>[p.clone().add(V((u-.5)*.018,-(h+.091)*(1-v),.141*(v-1))),shade.clone().lerp(stem,v),v*.317]);
+  }
+  return b.geometry();
 }
 
-function poppy(id,simple){
- const b=new Bed(),[core,petal,tipColor]=colors[id];
- const n=id===2?7:id===3?9:5;
- const head=V(0,.912,.056);
- if(simple){
-   b.tube(t=>V(0,-.113+t*1.027,.056*t),.019,emerald,frond,3,1,1);
- }else{
-   const stem=t=>V(.084*sin(PI*t),-.083+.998*t,.056*t*t);
-   b.tube(stem,t=>.024-.013*t,emerald,frond,5,7,1);
-   for(let j=0;j<3;j++){
-     const v=.227+j*.131;
-     b.leaf(stem(v),2.41*j,.321,.224,.093,emerald,frond,v,4);
-   }
- }
- const ring=(u,v,a)=>{
-   const w=2*u-1,f=(.12+.174*Math.sqrt(5/n))*.741;
-   const d=.072+f*v*(1.083-.367*w*w);
-   const x=w*(.067+.414/n)*(.082+.918*sin(PI*v*.979)**.562);
-   const h=.051*(1-v)+v*v*(.062+.023*sin(8*u+a)+.007*cos(27*u+.913*a))+.021*w*w;
-   const z=d*cos(a)-x*sin(a);
-   return V(d*sin(a)+x*cos(a),h-.462*z,.856*z+.51*h).add(head);
- };
- for(let j=0;j<n;j++){
-   const a=TAU*j/n;
-   b.sheet(simple?3:7,simple?3:7,(u,v)=>{
-     const c=core.clone().lerp(petal,.065+.846*v).lerp(tipColor,.519*v**3);
-     return [ring(u,v,a),c.multiplyScalar(.669+.29*v+.099*cos(19*u)),1];
-   });
- }
- const heart=head.clone().add(V(0,.027,.016));
- b.ellipse(heart,V(.11,.069,.11),(u,v)=>amber.clone().lerp(honey,v),simple?6:9,simple?3:6,1);
- if(!simple)for(let i=0;i<9;i++){
-   const a=i*2.4,p=heart.clone().add(tip(a,.071,.043-.037*cos(a)));
-   b.ellipse(p,V(.019,.031,.021),butter,5,3,1);
- }
- return b.geometry();
-}
-
-function cloud(){
- const b=new Bed();
- // Tiny blossoms that soften the sloping banks beyond the garden.
- for(let i=0;i<11;i++){
-   const a=i*2.4,r=.246+.049*i;
-   const p=tip(a,r,.382+.103*cos(3.452*a));
-   b.sheet(6,1,(u,v)=>{
-     const z=v*.146*cos(u*TAU);
-     return [p.clone().add(V(v*.134*sin(u*TAU),.079*v-.318*z,z)),cream.clone().lerp(amber,1-v),.533];
-   },true);
-   b.sheet(2,1,(u,v)=>[p.clone().add(V((u-.5)*.063,.021*v-.489*(1-v),-.033+.203*cos(a))),
-    emerald.clone().lerp(frond,v),.3*v]);
- }
- return b.geometry();
-}
-
-export function borders(batches,low,state){
- const rng=sequence(427613),petals=softPetals(state.clock);
- const clumps=[],flowers=colors.map(()=>[]),clouds=[];
- function plot(cx,cz,count,radius,h,color){
-   for(let j=0;j<count;j++){
-     const d=radius*Math.sqrt(rng()),a=j*2.399;
-     const x=cx+d*cos(a),z=cz+.739*d*sin(a),y=ground(x,z);
-     if(pathGap(x,z)<1.73||hypot(x,z+5)<5.944||hypot(x-28,z+38)<9.15||
-       hypot(x+39,z-26)<3.31||hypot(x+31.19,z+27.42)<1.971||y<.362&&z>21)continue;
-     const k=.768*h*rng(.694,1.226);
-     const theta=rng(0,TAU),key=rng()<.79?color:Math.floor(rng(0,colors.length));
-     if(j%3!==2)clumps.push([x,y-.061,z,[1.56*k,1.53*k,1.65*k],theta,0xfff3c7]);
-     if(j%4===1)clouds.push([x,y,z,k*1.076,theta,colors[key][2]]);
-     for(let i=0;i<(j%3===0?3:1);i++){
-       const at=tip(theta+2.094*i,k*rng(.107,.61),0);
-       const ox=x+at.x,oz=z+at.z,size=k*rng(.769,1.38);
-       flowers[key].push([ox,ground(ox,oz),oz,size,theta+i*2.399]);
-     }
-   }
- }
- // Plant in broad curves with the longest loop on the slope behind tea.
- for(const [i,[x,z]] of trees.entries())plot(x,z,9,2.017,1.027,i%5);
- for(const [index,{entry:[x,z],aim:[u,v]}] of sites.entries()){
-   const dx=u-x,dz=v-z,angle=Math.atan2(dx,dz);
-   const depth=[7.4,10.65,6.08,5.65,9.3,6.17,5.36][index];
-   for(let i=-5;i<=5;i++){
-     if(index===4&&abs(i)<4)continue;
-     const a=angle+i*.417,scale=1+.17*cos(i*2.319+index);
-     const r=depth*scale;
-     plot(u+r*sin(a),v+r*cos(a),index===3?17:13,2.264,rng(.753,1.34),(index+Math.floor((i+5)/2))%5);
-   }
- }
- for(let i=0;i<160;i++){
-   const x=rng(-65,65),z=rng(-72,61);
-   plot(x,z,11,rng(1.344,2.971),rng(.619,.956),i%5);
- }
- const near=low?6.21:9.44,mid=low?17.37:23.33;
- batches.add('Under the poppies',thicket(false),petals,clumps,near);
- batches.add('Distant leaves',thicket(true),petals,clumps,mid,near);
- for(const [i,drift] of flowers.entries()){
-   batches.add('Poppy bed '+i,poppy(i,false),petals,drift,near);
-   batches.add('Wild poppies '+i,poppy(i,true),petals,drift,mid,near);
- }
- batches.add('Heather drifts',cloud(),petals,clouds,low?36:47,mid-3.1);
+export function borders(parent,art,state){
+  const {bed,finish}=flowerBeds(parent,art,state),r=sequence(427613),{low,yAt,press}=art;
+  const poppies=bed('Poppy bed',[[poppy(1),low?4.7:7.1],[poppy(0),low?14:21]]);
+  const tiny=bed('Wild roses',[[briar(),low?13:18]]);
+  const tinyStars=bed('Flower meadow',[[daisies(1),low?3.6:4.5],[daisies(0),low?11:16]]);
+  const nectar=bed('Heather drifts',[[yarrow(),low?27:34]]);
+  const meadow=bed('Clover and grass',[[seedGrass(),low?16:19]],1);
+  const swath=bed('Crested grass',[[bunch(0),low?6:9]]);
+  const shamrock=bed('Sorrel',[[clover(),low?11:17]],2);
+  const under=bed('Lady fern',[[fern(1),low?6:9],[fern(0),low?15:22]],1);
+  const water=bed('Meadow rushes',[[rushes(1),low?5:8],[rushes(0),low?17:24]]);
+  const shrub=bed('Bramble banks',[[scrub(),low?38:57]],2);
+  const pick=p=>p[Math.floor(r(0,p.length))];
+  const greens=[0xd3ea91,0xd0db8b,0xf7fac3,0xa7ce73,0xc9dbb6];
+  const allowed=(x,z,w)=>hypot(x,z+5)>5.84&&pathGap(x,z)>w&&hypot(x-28,z+38)>9.49&&
+    hypot(x+39,z-26)>3.727&&hypot(x+31.19,z+27.42)>2.611&&bank(x,z)>.17;
+  const at=(fn,x,z,h,tint=pick(greens))=>fn(x,yAt(x,z)-.017,z,h,r(0,TAU),tint);
+  function plot(cx,cz,n,width,k,color){
+    for(let j=0;j<n;j++){
+      const d=width*Math.sqrt(r()),a=j*2.3999;
+      const x=cx+d*cos(a),z=cz+.743*d*sin(a);
+      if(!allowed(x,z,1.711))continue;
+      const h=k*r(.573,1.143),key=r()<.791?color:Math.floor(r(0,colors.length));
+      if(j%3===1)at(shamrock,x,z,h*.96);
+      if(j%5===1)at(under,x,z,h*.79);
+      if(j%3===0)at(nectar,x,z,h*1.34,pick(colors[key]));
+      if(j%4)at(poppies,x,z,h,pick(colors[key]));
+      else at(tinyStars,x,z,h*.931,0xfff4d9);
+      if(j%6===1)at(tiny,x+.217,z-.173,h*.974,0xfff2d7);
+      press(x,z,h*.751,.531);
+    }
+  }
+  for(const [i,[x,z]] of trees.entries()){
+    plot(x,z,13,2.677,1.041,i%5);
+    for(let j=0;j<4;j++){
+      const p=x+1.316*cos(i+2.4*j),q=z+1.316*sin(i+2.4*j);
+      if(!allowed(p,q,1.731))continue;
+      at(shrub,p,q,r(.77,1.114));press(p,q,1.39,.543);
+    }
+  }
+  // Sow in sweeping arcs. Keep the hive openings and the water sightline.
+  for(const [index,{entry:[x,z],aim:[u,v]}] of sites.entries()){
+    const angle=Math.atan2(u-x,v-z),depth=[7.47,10.7,6.61,5.53,9.01,6.37,5.57][index];
+    for(let j=-6;j<=6;j++){
+      if(index===4&&abs(j)<4||index===1&&abs(j)<1)continue;
+      const a=angle+j*.363,d=depth*(1+.137*cos(j*2.29+index));
+      const p=u+d*sin(a),q=v+d*cos(a);
+      plot(p,q,13,2.24,r(.863,1.317),(index+Math.floor((j+6)/2))%5);
+    }
+  }
+  for(let i=0;i<149;i++)plot(r(-65,65),r(-72,61),9,r(1.47,2.97),r(.647,1.13),i%5);
+  for(let j=0;j<26071;j++){
+    const x=r(-78,78),z=r(-83,73);
+    if(!allowed(x,z,1.219))continue;
+    const light=.561+.25*cos(.417*x-.643*z)+.21*sin(.379*x+.443*z);
+    if(light<.224)continue;
+    const h=r(.174,.487)*(.49+.79*light);
+    at(meadow,x,z,h);
+    if(j%2===0)at(meadow,x+.364,z-.361,h*1.171);
+    if(j%3===0)at(meadow,x-.234,z-.317,h*.717);
+    if(j%3===1)at(meadow,x+.243,z+.281,h*.659);
+    if(light>.481&&j%4===3){
+      at(j%7?swath:shamrock,x,z,h*1.216);
+      if(j%3===1)at(tinyStars,x,z,h*1.917,0xfff6e3);
+    }
+    if(j%11===0&&light>.617)at(nectar,x,z,h*r(1.381,2.37),pick(colors[j%5]));
+  }
+  for(let i=0;i<421;i++){
+    const a=2.399*i,d=r(1.07,9.79);
+    const x=d*cos(a),z=d*sin(a)-5;
+    const h=r(.093,.18)+s(d,3.91,6.17)*r(.09,.327);
+    at(meadow,x,z,h);
+    if(i%5===1)at(tinyStars,x,z,h*1.19,0xfff3da);
+    if(i%4===1)at(shamrock,x,z,h*1.163);
+  }
+  for(let j=0;j<921;j++){
+    const a=j*2.3999,d=r(.861,1.457);
+    const x=8+11.91*cos(a)*d,z=39+8.42*sin(a)*d;
+    const edge=bank(x,z),y=yAt(x,z);
+    if(edge<-.91||y<level-.417||pathGap(x,z)<1.31)continue;
+    const k=.61+.241*sin(a*11)+.27*r();
+    const h=k*(z<33&&x>1&&x<17?.43:1);
+    if(j%5===0&&edge<1.317)at(water,x,z,h);
+    else if(edge>1.131&&j%3===1)at(under,x,z,h);
+    else if(edge>.14)at(meadow,x,z,.791*h);
+    press(x,z,h*.841,.561);
+  }
+  for(let i=0;i<1287;i++){
+    const x=r(-96,96),z=r(-101,91);
+    if(hypot(x,z+5)<reach(x,z)+.731)continue;
+    at(shrub,x,z,r(.79,2.71));
+  }
+  // A thin meadow carpet of small sorrel and low golden buttercups.
+  for(let i=0;i<6187;i++){
+    const x=r(-67,68),z=r(-73,59),t=.5+.29*sin(x*.47+z*.74)+.26*cos(x*.719-z*.387);
+    if(t<.357||!allowed(x,z,1.441))continue;
+    at(shamrock,x,z,t*r(.357,.813));
+    if(i%3===1)at(nectar,x,z,t*r(.53,.914),0xffce43);
+  }
+  for(let i=0;i<177;i++){
+    const x=r(-43.61,-34.37),z=r(21.237,30.537);
+    const d=hypot(x+39,z-26);
+    if(d<.79)continue;
+    at(i%3?meadow:shamrock,x,z,r(.117,.417));
+    if(i%6===0)at(tinyStars,x,z,r(.173,.353),0xfff3d6);
+  }
+  // Tiny clumps of clover and fronds fit between the mushroom stems.
+  for(let i=0;i<59;i++){
+    const a=2.399*i,d=i<19?r(.52,.861):r(2.843,3.521);
+    const x=-39+d*cos(a),z=26+d*sin(a),h=r(.233,.521);
+    at(i%3?shamrock:meadow,x,z,h);
+    if(i%4===0)at(under,x,z,h);
+    press(x,z,h,.61);
+  }
+  const tick=finish();
+  // Keep naturally green stems and leaves below each tinted blossom.
+  const meadowMat=parent.getObjectByName('Poppy bed').material;
+  const untreated=meadowMat.onBeforeCompile;
+  meadowMat.customProgramCacheKey=()=>'hollow-petals';
+  meadowMat.onBeforeCompile=(shader,renderer)=>{
+    untreated(shader,renderer);
+    shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+      #ifdef USE_INSTANCING_COLOR
+        if(color.g>color.r*1.047&&color.g>color.b)vColor.xyz=color;
+      #endif
+    `);
+  };
+  return tick;
 }

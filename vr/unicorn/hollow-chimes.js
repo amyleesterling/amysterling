@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {V,C,sin,cos,PI,TAU,atan2,hypot,max,s,abs,bells,sunflowers,ground} from './hollow-plan.js?v=honey43';
-import {Bed,softPetals} from './hollow-botany.js?v=forest45';
+import {stalk as culm,leaf as blade,disc,pollen} from './hollow-pollen.js?v=pomelo49';
+import {Bed} from './hollow-botany.js?v=forest45';
 
 const root=C(0x28512f),mint=C(0x9ace52),pale=C(0xdce678);
 const butter=C(0xffde56),amber=C(0xeb7914),cream=C(0xfff19a),seed=C(0x603315);
@@ -13,19 +14,19 @@ function bell(low){
   const indigo=C(0x271490),blue=C(0x5440ec),sky=C(0x52c4fd),edge=C(0xc1bcff);
   const head=(u,v)=>{
     const angle=TAU*u,lip=.5-.5*cos(6*angle);
-    const h=1.15*v+.153*v**4*lip;
-    const r=.105+.39*s(v,0,.36)+.313*v**4+.033*lip+.148*v**4*lip;
+    const h=1.15*v+.153*v**4*lip+.034*v**7*sin(18*angle);
+    const r=.094+.391*s(v,0,.36)+.317*v**4+.046*lip+.177*v**4*lip+.034*v**4*sin(12*angle);
     return V(r*sin(angle),-h,r*cos(angle));
   };
-  b.sheet(low?30:54,low?10:15,(u,v)=>{
+  b.sheet(low?42:72,low?13:19,(u,v)=>{
     const groove=.5-.5*cos(6*TAU*u);
     const col=indigo.clone().lerp(blue,s(v,0,.37)).lerp(sky,v**3).lerp(edge,v**6);
-    return [head(u,v),col.multiplyScalar(.56+.34*groove+.18*v)];
+    return [head(u,v),col.multiplyScalar(.611+.371*groove+.18*v),0,10+u,1-v];
   },true);
   for(let j=0;j<6;j++){
     const u=(j+.5)/6;
     b.tube(t=>head(u,t).multiplyScalar(1.012),.011,sky,edge,4,9);
-    b.leaf(V(0,.045,0),PI*.5-u*TAU,.427,-.303,.189,root,mint);
+    blade(b,V(0,.047,0),PI*.5-u*TAU,.427,-.303,.173,1,{wind:.14});
     b.tube(t=>V(.27*sin(TAU*u)*t,-1.317*t,.27*cos(TAU*u)*t),.028,indigo,butter,5,4);
     b.ellipse(V(.27*sin(TAU*u),-1.344,.27*cos(TAU*u)),V(.069,.117,.067),butter,8,5);
   }
@@ -33,7 +34,8 @@ function bell(low){
   b.ellipse(V(0,-1.571,0),V(.177,.232,.177),(u,v)=>amber.clone().lerp(cream,v),11,8);
   return b.geometry();
 }
-function choir(parent,{low},state){
+function choir(parent,art,state){
+  const {low}=art;
   const group=cluster(parent,'Bluebell choir'),b=new Bed(),flower=bell(low);
   const stems=bells.map(({x,z,h,hz},i)=>{
     const dx=(-34-x)*.103-.517,u=V(dx,0,1.28);
@@ -44,11 +46,11 @@ function choir(parent,{low},state){
       v.y+=h*(1-(1-t)**1.67)+.607*sin(a*1.28)-.497*s(t,.82,1);
       return v;
     };
-    b.tube(stalk,t=>.196-.143*t,root,mint,low?7:12,24);
+    culm(b,stalk,t=>.177-.124*t,low?11:17,31);
     for(let j=0;j<13;j++){
       const a=j*2.399;
-      b.leaf(stalk(.021+j*.019),a,1.456+.218*sin(a),.637+.74*cos(a*3)+.37*j/13,
-        .224+.076*sin(a),root,mint,.5,8);
+      blade(b,stalk(.021+j*.019),a,1.313+.314*sin(a),.579+.573*cos(a*3)+.473*j/13,
+        .194+.037*sin(a),low?1:2,{tilt:.261*sin(7*a),wind:.773});
     }
     // A downward blossom leads to a fan of smaller violet buds.
     for(let j=0;j<4;j++){
@@ -57,13 +59,13 @@ function choir(parent,{low},state){
       b.tube(twig,.036,root,pale,5,5);
       b.ellipse(twig(1),V(.142,.214,.128),(u,v)=>C(0x4632eb).lerp(C(0xbe96fc),v),8,6);
     }
-    const mat=softPetals(state.clock);mat.emissive.setHex(0x5a77fc);
+    const mat=pollen(art,state);mat.emissive.setHex(0x5a77fc);
     const m=new T.Mesh(flower,mat);m.position.copy(stalk(1));m.name='Bluebell '+(i+1);group.add(m);
     const size=.938-.091*cos(i*2.99);
     m.scale.setScalar(size);
     return {m,hz,tapped:-100,at:m.position.clone().add(V(0,-size,.089))};
   });
-  b.build(group,'Bluebell stems',softPetals(state.clock));
+  b.build(group,'Bluebell stems',pollen(art,state));
   function tick(t,eye){
     group.visible=(eye.x+34)**2+(eye.z+34)**2<(low?32:41)**2;
     if(!group.visible)return;
@@ -109,37 +111,41 @@ function disk(low){
     const n=low?19:29;
     for(let j=0;j<n;j++){
       const a=TAU*(j+.45*layer)/n;
-      b.sheet(4,low?5:8,(u,v)=>{
-        const w=.135*(2*u-1)*(.061+sin(PI*v)**.691);
-        const r=.391+v*(1.01-.171*layer+.074*sin(a*22));
-        const z=.051+.12*sin(v*PI)+.161*layer-.123*v**3+.09*abs(w*5);
+      b.sheet(low?4:6,low?6:9,(u,v)=>{
+        const w=(low?.181:.148)*(2*u-1)*(.061+sin(PI*v)**.697);
+        const r=.407+v*(1.031-.171*layer+.099*sin(a*22));
+        const z=.051+.12*sin(v*PI)+.141*layer-.124*v**3+.119*abs(w*5)+.063*sin(a*7)*v+.024*sin(15*u+v)*v;
         const p=V(r*cos(a)-w*sin(a),r*sin(a)+w*cos(a),z);
         const col=amber.clone().lerp(butter,s(v,.11,1.03)).lerp(cream,v**7);
-        return [p,col.multiplyScalar(.61+.27*sin(u*PI)),v];
+        return [p,col.multiplyScalar(.843+.261*sin(u*PI)),v,6+u,.114+.881*v];
       });
     }
   }
-  b.ellipse(V(0,0,-.084),V(.67,.67,.324),(u,v)=>root.clone().lerp(mint,v),16,8);
-  b.ellipse(V(0,0,.147),V(.635,.635,.219),(u,v)=>seed.clone().lerp(amber,v*.41),16,10);
-  const n=low?76:174;
-  for(let i=0;i<n;i++){
-    const a=i*2.399963,q=Math.sqrt(i/n),r=.595*q;
-    const p=V(r*cos(a),r*sin(a),.375-.131*q*q);
-    const hue=seed.clone().lerp(amber,s(q,.634,1)).lerp(cream,.041+.081*sin(i*5.3));
-    b.ellipse(p,V(.041,.041,.054),hue,5,3);
+  disc(b,V(0,0,.131),V(0,0,1),.641,.237,low?1:2);
+  for(let i=0;i<(low?11:17);i++){
+    const a=2.39996*i,dx=cos(a),dy=sin(a);
+    b.sheet(4,low?4:7,(u,v)=>{
+      const d=.117+.651*v,w=(2*u-1)*.194*sin(PI*v)**.89;
+      const q=V(dx*d-dy*w,dy*d+dx*w,-.173+.114*v+.079*sin(PI*v));
+      return [q,root.clone().lerp(mint,v),v*.177,4+u,v];
+    });
   }
   return b.geometry();
 }
 
-function heliotropes(parent,{low},state){
-  const group=cluster(parent,'Sunflower watch'),b=new Bed(),geo=disk(low),leaf=softPetals(state.clock);
+function heliotropes(parent,art,state){
+  const {low}=art;
+  const group=cluster(parent,'Sunflower watch'),b=new Bed(),geo=disk(low),leaf=pollen(art,state);
   const heads=sunflowers.map(([x,z,h],i)=>{
     const start=V(x,ground(x,z)-.11,z),top=V(x,start.y+h,z);
     const stem=t=>start.clone().lerp(top,t).add(V(.19*sin(PI*t*1.74),0,.19*sin(PI*t)));
-    b.tube(stem,t=>.174-.073*t,root,mint,low?7:11,16);
+    culm(b,stem,t=>.141-.064*t,low?11:16,22);
     for(let k=0;k<9;k++){
       const a=k*2.399+1,h=.08+k*.081;
-      b.leaf(stem(h),a,1.577+.121*cos(a*4),.171+.32*sin(a),.431+.087*sin(a*3),root,mint,h,8);
+      const twig=t=>stem(h).add(V(.397*t*cos(a),.197*t,.397*t*sin(a)));
+      culm(b,twig,t=>.043-.019*t,low?5:7,3);
+      blade(b,twig(1),a,1.181+.173*cos(a*4),.117+.33*sin(a),.437+.071*sin(a*3),low?1:2,
+        {tilt:.43*sin(7*a),wind:.493,serrated:.83});
     }
     const m=new T.Mesh(geo,leaf);m.name='Solar disk '+(i+1);m.position.copy(stem(1));
     m.scale.setScalar(h*.169+.167);
