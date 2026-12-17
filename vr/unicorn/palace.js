@@ -2,18 +2,20 @@ import * as T from 'three';
 import {spireLight,embroidery,gallery,stonePair} from './palace-glass.js?v=glass26';
 import {estateGardens} from './estate.js?v=rose62';
 import {branchWalks} from './wayfinding.js?v=vista25';
-import {onGardenWalk,gateZ,exitZ,fountainZ,arches,hedges,palaceFloor,gardenPortal} from './estate-plan.js?v=vista25';
+import {onGardenWalk,gateZ,exitZ,fountainZ,arches,hedges,palaceFloor as floorOfEstate,gardenPortal} from './estate-plan.js?v=vista25';
 export {palaceFloor,gardenPortal,arches};
-import {sightlines} from './sightlines.js?v=rose62';
+import {sightlines} from './sightlines.js?v=gate63';
 import {terraces} from './terraces.js?v=rose62';
 import {arcades} from './wish-glass.js?v=rose62';
 import {hallFittings,towerFootings} from './wish-architecture.js?v=rose62';
 import {marble,runner} from './wish-floor.js?v=rose62';
 import {bellLilies} from './bell-lilies.js?v=rose62';
 import {bells} from './palace-magic.js?v=rose62';
-import {gateGarden} from './palace-roses.js?v=rose62';
+import {gateGarden,apronBeds} from './palace-roses.js?v=gate63';
+import {portico,doorsAt} from './gate-craft.js?v=gate63';
+import {archY,archSteps,gateHalf as doorWidth,towers,lanterns,courses,inGateBed,swing,doorSpan,hingeDepth,wallHalf,postDepth} from './gate-plan.js?v=gate63';
 import {fountain} from './fountain.js?v=rose62';
-import {courtLight,candlelight} from './sunlight.js?v=rose62';
+import {courtLight,candlelight} from './sunlight.js?v=gate63';
 import {tours} from './tours.js?v=peacock15';
 import {V,TAU,group,add,texture,batch,halo} from '../cretaceous/field.js';
 import {Inlay,bloom,pendant,gold,champagne,pearl,rose,teal,lake,repeat} from './ornaments.js?v=opal5';
@@ -21,11 +23,15 @@ import {trees,roses,wildflowers,butterflies,dice,driftingPetals} from './gardens
 
 const {sin,cos,abs,hypot,sqrt,PI}=Math;
 const {smoothstep:s}=T.MathUtils;
-const peach=0xf5c2bb,blush=0xe492a2,biscuit=0xfad5a5,shadow=0x9d5970,opal=0xf5f1ff,
-  blue=0x137299,brass=0xb46223,oak=0x883650,pink=0xdd4179;
-const sides=[-1,1],towers=[[-7.61,0,-19,0,1],[7.61,0,-19,0,1],
- [-11.53,-1,-24,0,1.21],[11.53,-1,-24,0,1.21],
- [-9,0,-34,0,.91],[9,0,-34,0,.91],[0,9.98,-28,0,1.32]];
+const peach=0xf5c2bb,blush=0xe492a2,opal=0xf5f1ff,blue=0x137299,brass=0xb46223,pink=0xdd4179;
+const sides=[-1,1];
+function palaceFloor(x,z,open=0){
+  const d=abs(x);
+  if(inGateBed(x,z))return null;
+  // Keep free movement and the landing ray outside both open panels.
+  if(z>=gateZ-hingeDepth-doorSpan-.17&&z<gateZ-.5&&(d>2.36||open<.969))return null;
+  return floorOfEstate(x,z,open);
+}
 
 function paving(parent,low,loom){
   const map=marble(low);
@@ -40,11 +46,24 @@ function paving(parent,low,loom){
   const b=new Inlay(true);
   b.block('stone',peach,0,-.573,3.16,11.2,1.142,21.68);
   b.block('stone',peach,0,-.82,-22.1,23.2,1.633,28.8);
+  b.block('gilt',gold,0,-.29,13.99,11.2,.14,.12);
   for(const k of sides){
-    for(const x of [2.41,2.56,4.52,5.4])b.block('gilt',gold,x*k,.005,-2.12,.049,.012,32.22);
-    b.block('stone',blush,2.486*k,.005,-2.12,.088,.01,32.22);
+    for(const x of [4.52,5.4])b.block('gilt',gold,x*k,.005,-2.12,.049,.012,32.22);
+    // Return the pink and gold floor inlay under the woven hem. A single
+    // section runs through the bend and down both edges into the marble.
+    const steps=low?12:20;
+    for(const [x,w,h,mat,tint] of [[2.41,.049,.011,'gilt',gold],[2.485,.101,.01,'stone',blush],[2.56,.049,.011,'gilt',gold]]){
+      const cross=[[-w/2,-.001],[-w/2,h-.003],[-w/2+.003,h],[w/2-.003,h],[w/2,h-.003],[w/2,-.001]];
+      b.cloth(mat,tint,(u,v)=>{
+        const [dr,height]=cross[Math.round(v*(cross.length-1))];
+        const r=x-2.093+dr,i=Math.round(u*(steps+2)),z=gateZ+.3;
+        if(i===0)return V(k*(x+dr),height,13.999);
+        if(i>steps+1)return V(k*1.57,height,z-r);
+        const a=(i-1)*PI/(2*steps);
+        return V(k*(2.093+r*cos(a)),height,z-r*sin(a));
+      },steps+2,cross.length-1);
+    }
     b.block('gilt',gold,5.61*k,-.17,3.16,.08,.18,21.68);
-    b.block('gilt',gold,0,-.29,13.99,11.2,.14,.12);
   }
   // Concentric marquetry at the bridge head and beneath the chandeliers.
   for(const z of [-12.7,-27]){
@@ -129,13 +148,12 @@ function spires(root,low){
   // a window bead needs fewer facets than a hand-sized carriage lamp.
   const bead=new T.OctahedronGeometry(1,1);
   b.turn('stone',pearl,0,0,0,[[2.53,.64],[2.294,.94],[2.147,1.48],[2.07,7.68],[2.37,8.2],[2.52,8.52],[2.52,8.86],[2.21,9.13],[1.87,9.46],[1.87,11.57],[2.1,11.7],[2.14,12.14],[0,12.14]],32);
-  for(const [y,r] of [[.84,2.38],[1.48,2.153],[7.62,2.08],[8.2,2.36],[8.85,2.51],[9.31,2.061],[11.78,2.12]])
-    b.turn('gilt',gold,0,y,0,[[r-.12,-.082],[r+.08,-.061],[r+.08,.061],[r-.12,.082]],28);
+  for(const [y,r] of [...courses,[11.78,2.12]])
+    b.turn('gilt',gold,0,y,0,[[r-.12,-.082],[r+.08,-.061],[r+.08,.061],[r-.12,.082]],low?32:48);
   for(let j=0;j<10;j++){
     const a=j*PI/5;
     const face=(r,y,x=0)=>V(r*sin(a)+x*cos(a),y,r*cos(a)-x*sin(a));
-    for(const [r,h,w] of [[2.13,5.02,.55],[1.88,10.36,.34]]){
-      const high=h>9?.86:1.74;
+    for(const [r,h,w,high] of lanterns){
       const panel=(theta,depth,size)=>face(r+depth,h+size*high*sin(theta),size*w*cos(theta));
       // Only the exterior of an inlaid window can be seen.
       const sides=low?20:32;
@@ -146,9 +164,22 @@ function spires(root,low){
         b.piece(bead,'crystal',champagne,face(r+.128,h+k*high*1.044),[0,a,0],V(w*.177,w*.416,.065));
       }
     }
-    const x=2.31*sin(a),z=2.31*cos(a);
-    b.turn('stone',pearl,x,7.31,z,[[.155,0],[.28,.76],[.28,1.62],[.224,1.743],[.157,2.22],[0,2.71]],8);
-    b.gem(gold,x,10.021,z,.127,.31);
+    // The projecting ledge is supported in the spaces *between* lights.
+    // Each corbel follows the shoulder of the tower and finishes under
+    // the cornice. The original spindles grew through the lancet windows.
+    const q=a+PI/10,s=sin(q),c=cos(q);
+    const back=[[1.985,6.84],[2.098,7.012],[2.22,7.403],[2.31,7.588],
+      [2.372,7.774],[2.482,7.98],[2.54,8.101],[2.54,8.16],[2.301,8.21]];
+    b.cloth('stone',pearl,(u,v)=>{
+      const [r,y]=back[Math.round(v*(back.length-1))];
+      const t=PI*(u-.5),x=(.04+.162*v)*sin(t),d=r-(.223+.303*v)*(1-cos(t));
+      return V(d*s+x*c,y,d*c-x*s);
+    },low?4:8,back.length-1);
+    b.strand('gilt',champagne,.025,back.map(([r,y])=>V(r*s,y,r*c)),11,5);
+    // Set the jewels in the centre of each window bay. The end ones
+    // clear the entire width of the pier, including their gold seats.
+    b.bead('gilt',gold,...face(2.517,8.534).toArray(),.146,.207,.074,[0,a,0],10);
+    b.gem(j%2?rose:teal,...face(2.582,8.534).toArray(),.106,.147,.048,[0,a,0]);
   }
   const roofs=[[2.49,12],[2.546,12.255],[2.147,12.5],[1.651,13.11],[1.17,13.96],[.741,14.97],[.379,16.14],[.146,17.86],[.013,18.56]];
   b.turn('slate',lake,0,0,0,roofs,64);
@@ -167,9 +198,8 @@ function spires(root,low){
   return sway;
 }
 
-const doorWidth=2.8;
 function crest(b,z,y,r,front=1){
-  b.rod('enamel',blue,V(0,y,z),V(0,y,z+front*.172),r,r,36);
+  b.rod('enamel',blue,V(0,y,z-front*.044),V(0,y,z+front*.172),r,r,40);
   const depth=z+front*.207;
   for(const size of [r*.23,r*.79,r*.91,r])
     b.ring('gilt',gold,0,y,depth,size,.039,null,null,36);
@@ -184,32 +214,17 @@ function crest(b,z,y,r,front=1){
   }
   b.gem(0xff8aa2,0,y,depth+.038*front,r*.23,r*.246,r*.178);
 }
-function archY(u){return 4.68+2.85*sqrt(Math.max(0,1-u*u))-.67*abs(u)}
 function threshold(b,z,sign){
-  const dz=z+sign*.61;
-  for(const side of sides){
-    b.block('stone',pearl,side*4.59,5.62,z,3.58,11.24,1.17);
-    b.block('gilt',gold,3.016*side,2.02,dz,.142,4.04,.14);
-    b.turn('stone',pearl,3.368*side,0,dz,[[.51,0],[.52,.32],[.39,.47],[.247,1.02],[.236,3.74],[.49,4.03],[.51,4.22],[.401,4.325],[0,4.325]],28);
-    for(const [h,r] of [[.39,.46],[3.92,.407],[4.227,.497]])b.ring('gilt',gold,3.368*side,h,dz,r,.05,[PI/2,0,0]);
-    for(const [r,y,mat,color] of [[.22,.222,'stone',pearl],[.086,.44,'gilt',gold],[.05,.05,'gilt',champagne]]){
-      b.strand(mat,color,r,t=>{
-        const a=t*PI/2,u=cos(a);
-        return V(side*(doorWidth+y)*u,archY(u)+y*sin(a),dz);
-      },21,9);
-    }
-    for(let j=0;j<11;j++){
-      const a=(j+.3)*PI/22,u=cos(a);
-      b.bead('enamel',j%2?rose:teal,side*3.022*u,archY(u)+.222*sin(a),dz+sign*.218,.093);
-    }
-  }
+  const dz=z+sign*postDepth,steps=archSteps(b.low);
+  portico(b,z,sign);
+  for(const side of sides)b.block('stone',pearl,side*4.59,5.62,z,3.58,11.24,2*wallHalf);
   // Arched cutout through the thickness of the stone wall.
   const meridian=u=>sin((2*u-1)*PI*.5);
   for(const k of sides)b.cloth('stone',pearl,(u,v)=>{
     const x=meridian(u);
-    return V(doorWidth*x,T.MathUtils.lerp(archY(x),11.237,v),z+k*.585);
-  },38,1);
-  b.cloth('stone',pearl,(u,v)=>V(doorWidth*meridian(u),archY(meridian(u)),z+(v-.5)*1.17),38,1);
+    return V(doorWidth*x,T.MathUtils.lerp(archY(x),11.24,v),z+k*wallHalf);
+  },steps,1);
+  b.cloth('stone',pearl,(u,v)=>V(doorWidth*meridian(u),archY(meridian(u)),z+(2*v-1)*wallHalf),steps,1);
   crest(b,dz,9.34,1.374,sign);
   // Fine gold tracery and small botanical scenes on the interior reveals.
   const inZ=z-sign*.611;
@@ -219,7 +234,7 @@ function threshold(b,z,sign){
   for(const k of sides){
     for(const [r,w] of [[2.83,.061],[3.07,.043]]){
       b.rod('gilt',gold,V(k*r,.02,inZ),V(k*r,4.016,inZ),w);
-      b.strand('gilt',gold,w,t=>V(k*r*cos(t*PI/2),archY(cos(t*PI/2))+(r-2.8)*sin(t*PI/2),inZ),31,9);
+      b.strand('gilt',gold,w,t=>V(k*r*cos(t*PI/2),archY(cos(t*PI/2))+(r-doorWidth)*sin(t*PI/2),inZ),steps/2,9);
     }
     const x=k*3.854,stemZ=inZ-sign*.058;
     b.block('pane',lake,x,2.952,inZ,.87,4.224,.067);
@@ -263,39 +278,18 @@ function threshold(b,z,sign){
   b.bead('gilt',gold,0,15.44,z,.218);
   for(const side of sides){
     const x=4.083*side;
+    // Mount the flagstaff on projecting brackets with acorn finials.
+    for(const k of sides){
+      b.rod('gilt',gold,V(x+k*.679,7.581,z+sign*.52),V(x+k*.679,7.581,dz+sign*.356),.052);
+      b.bead('gilt',champagne,x+k*.679,7.581,dz+sign*.34,.083);
+      b.bead('gilt',gold,x+k*.807,7.581,dz+sign*.34,.092);
+    }
     // Long pennants with split tails around an enamel lozenge.
     b.rod('gilt',gold,V(x-.802,7.581,dz+sign*.34),V(x+.802,7.581,dz+sign*.34),.058);
-    b.cloth('silk',u=>u<.072||u>.928?gold:pink,(u,v)=>V(x+(u-.5)*1.15,7.59-(1-v)*(3.67+.61*abs(2*u-1)),dz+sign*(.38+.043*cos(u*TAU*2))),20,3);
+    b.cloth('silk',u=>u<.072||u>.928?gold:pink,(u,v)=>V(x+(u-.5)*1.15,7.581-(1-v)*(2.768+.416*abs(2*u-1)),dz+sign*(.34+(.04+.043*cos(u*TAU*2))*(1-v))),32,6);
     b.gem(champagne,x,5.797,dz+sign*.44,.405,.886,.086);
     b.gem(teal,x,5.797,dz+sign*.54,.26,.563,.061);
   }
-}
-
-function doorsAt(root,low){
-  return sides.map(side=>{
-    const b=new Inlay(low);
-    // Each leaf is built around its own outer hinge, clearing the carpet.
-    const X=u=>-side*u*(doorWidth-.035);
-    b.cloth('panel',u=>u<.06||u>.94?brass:oak,(u,v)=>V(X(u),.069+v*(archY(1-u)-.128),0),30,6);
-    for(const u of [.061,.905])b.rod('gilt',gold,V(X(u),.126,.05),V(X(u),archY(1-u)-.327,.05),.064);
-    for(const y of [.237,.737,4.243])b.block('gilt',gold,X(.5),y,.045,2.55,.097,.062);
-    b.strand('gilt',gold,.07,t=>V(X(t),archY(1-t)-.201,.06),25);
-    const cx=X(.49);
-    for(const y of [2.41,5.337]){
-      const size=y<4?1.516:.781;
-      b.bead('pane',y<4?blue:teal,cx,y,.036,.918,size,.097,null,32);
-      b.ring('gilt',gold,cx,y,.094,.875,.057,null,V(1,size/.875,1));
-      for(let j=0;j<6;j++){
-        const a=j*PI/3;
-        b.strand('gilt',champagne,.025,t=>V(cx+.862*cos(a+t*PI*1.61)*sin(t*PI),y+size*sin(a+t*PI*1.61)*sin(t*PI),.14),20);
-      }
-    }
-    if(side===1)b.block('gilt',gold,X(1),3.71,.034,.146,7.364,.087);
-    b.ring('gilt',gold,X(.871),1.935,.165,.21,.05);
-    b.gem(0xffc4c2,X(.871),2.171,.137,.187,.196,.14);
-    const door=b.finish(root,false);door.position.set(side*doorWidth,0,gateZ+.042);
-    return door;
-  });
 }
 
 function palaceHall(outer,root,low,guardians){
@@ -304,7 +298,10 @@ function palaceHall(outer,root,low,guardians){
   hallFittings(root,b,low);
   towerFootings(b,towers);
   if(guardians){
-    gallery(b,gateZ+.61,1);gallery(b,exitZ-.61,-1);
+    for(const [z,k] of [[gateZ,1],[exitZ,-1]]){
+      for(const side of sides)b.bead('enamel',lake,side*2.986,9.267,z+k*wallHalf,1.33,1.475,.052,null,32);
+      gallery(b,z+k*postDepth,k);
+    }
   }
   embroidery(b.finish(outer,false));
   const stars=[];
@@ -316,7 +313,7 @@ function palaceHall(outer,root,low,guardians){
   g.setAttribute('position',new T.Float32BufferAttribute(stars,3));
   root.add(new T.Points(g,new T.PointsMaterial({map:halo([[0,1],[.22,.76],[.6,.21],[1,0]]),
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,color:0xfffac5,size:.183})));
-  return doorsAt(outer,low);
+  return doorsAt(outer,low,gateZ);
 }
 
 function garden(root,assets,low,floorMap){
@@ -443,13 +440,9 @@ export function palace(parent,assets,low){
   const stainedGlass=arcades(interior,low),lilies=bellLilies(interior,low);
   const gardens=garden(court,assets,low,floorMap);
   const estate=estateGardens(parent,assets,low);
-  const shrubs=[],rnd=dice(123);
-  for(const k of sides){
-    for(let j=0;j<11;j++)shrubs.push([k*4.19,.017,-7.9-j*.67,rnd(.89,1.36),rnd(0,TAU)]);
-    for(let j=0;j<6;j++)shrubs.push([k*(4.638+j),.017,-9.046,rnd(1.1,1.89),rnd(0,TAU)]);
-  }
-  const beds=roses(dock,shrubs,low);
-  const sway=trees(dock,assets.tree,sides.flatMap(k=>[[k*7.925,.013,-11.4,4.582,.37],[k*9.18,.016,-16.75,3.66,.8]]),low);
+  const {stems,blossoms}=apronBeds(dock,low);
+  const beds=roses(dock,blossoms,low);
+  const sway=trees(dock,assets.tree,stems,low);
   const petals=driftingPetals(dock,98,9,V(0,0,-10));
   const glow=candlelight(parent);
   const cliffs=group(parent);
@@ -463,7 +456,8 @@ export function palace(parent,assets,low){
     const high=local.y>75,distance=hypot(local.x,local.z+40,high?local.y:0);
     if(open>.015)estate.update(t,local,camera,moment);else estate.root.visible=false;
     dock.visible=!high&&local.z> -38;
-    court.visible=local.z< -10&&open>.015&&distance<110;
+    // Through open doors the fountain is visible all the way across the bridge.
+    court.visible=open>.015&&distance<110;
     // The tower crowns remain above the skyline throughout the approach.
     // The closed facade hides the arcade and chandeliers from the bridge.
     interior.visible=open>.001||local.z< -16||abs(local.x)>6;
@@ -477,7 +471,7 @@ export function palace(parent,assets,low){
     }
     glow(t,wish);
     if(court.visible)gardens.update(t,wish,local,camera);
-    doors.forEach((o,j)=>o.rotation.y=-sides[j]*open*PI*.487);
+    doors.forEach((o,j)=>o.rotation.y=-sides[j]*open*swing);
   }
   return {update,targets:gardens.targets,features:estate.targets,activities:estate.activities,postHit:estate.postHit,doors};
 }

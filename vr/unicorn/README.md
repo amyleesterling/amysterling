@@ -40,6 +40,10 @@ Look up as you cross the bridge. The [windows](palace-glass.js) have blue and li
 
 Look up when the bells swing. The pattern under the two chandeliers repeats on the window roses. You can follow the blue and gold inlay all the way from the gate, around the columns and back to the garden doors. The colored light on the marble comes from the same glass as the windows.
 
+At the [palace entrance](https://amysterling.org/vr/unicorn/?place=doors), turn at the first pair of rose urns to reach either overlook. Look back through the cherry trees for the six gold bands that run around each pier and into the towers. Follow the pink inlay to see where it curves under the carpet.
+
+The [gate plan](gate-plan.js) sets the profile of the arch, the hinges and the planting beds. Run `node rig/check-gate.mjs` to check the swing of each leaf against the stonework, the carpet and the other door. It samples 101 angles on both detail settings and checks the tower windows and both paths to the edge.
+
 ### A walk through the royal garden
 
 Look for Cloudberry by the fountain, Cherry Blossom in the orchard and Honeybee on the Music Lawn. Pause near a wandering unicorn and tap to greet her.

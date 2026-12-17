@@ -1,6 +1,19 @@
 import * as T from 'three';
 import {V,halo} from '../cretaceous/field.js';
 import {altitude,routeLength} from './horizon.js?v=rose62';
+import {gateZ} from './estate-plan.js?v=vista25';
+import {cherries,borders,urns,towers,lampLift,lampSide,urnSide,postX,postDepth} from './gate-plan.js?v=gate63';
+
+// Only the marble receives these short, soft shadows. Compute the profile
+// once from the same footprints used to place the stone and the planting.
+const shadeAt=[
+  ...urns.map(([z,size])=>[urnSide,z,.447*size]),
+  ...cherries.map(([x,z,,,r])=>[x,z,r*1.05]),
+  ...borders.map(([x,z,a,b])=>[x,z,1.05*a,1.05*b]),
+  [towers[1][0],towers[1][2],2.53],[postX,gateZ+postDepth,.514]
+].map(([x,z,a,b=a])=>
+  `gap=min(gap,(length((ground-vec2(${x.toFixed(4)},${z.toFixed(4)}))/vec2(${a.toFixed(4)},${b.toFixed(4)}))-1.)*${Math.min(a,b).toFixed(4)});`
+).join('\n');
 
 // World metering keeps the grain at one scale across columns, jambs and
 // instanced towers. The glaze is warmer on the sunward side of each arch.
@@ -13,7 +26,7 @@ const fragment=`
   float column=length(vec2(abs(p.x)-4.906,bay));
   float wall=abs(abs(p.z+27.)-9.);
   float wallEnd=length(vec2(max(0.,2.8-abs(p.x)),wall));
-  float foot=mix(.55,1.,smoothstep(.36,1.43,column))*mix(.45,1.,smoothstep(.29,1.51,wallEnd));
+  float foot=mix(1.,mix(.55,1.,smoothstep(.36,1.43,column)),aisle)*mix(.45,1.,smoothstep(.29,1.51,wallEnd));
   float floorLight=mix(foot,1.,heightFade);
   // Contact shadow along the stone skirting, including the rounded bases
   // and the return across each end wall. It fades before reaching the sill.
@@ -49,10 +62,17 @@ const fragment=`
     float cornice=exp(-abs(p.y-10.936)*2.8);
     float archShadow=1.-smoothstep(.31,.85,abs(abs(p.x)-3.29));
     localLight*=1.-.24*facade*cornice-.19*facade*archShadow*(1.-smoothstep(3.7,4.9,p.y));
-    vec3 lamp=vec3(abs(p.x)-4.096,p.y-2.27,p.z+17.12);
+    vec3 lamp=vec3(abs(p.x),p.y,p.z)-vec3(${lampSide},${(2.271+lampLift).toFixed(4)},${(gateZ+postDepth+.924).toFixed(4)});
     localLight+=vec3(1.04,.416,.086)*exp(-dot(lamp,lamp)*.75);
   #endif
   #ifndef VALE_MASONRY
+    if(p.z>-18.1&&p.z< -7.68&&abs(p.x)>2.12){
+      vec2 ground=vec2(abs(p.x),p.z);
+      float gap=2.;
+      ${shadeAt}
+      float shade=.53*(1.-smoothstep(-.08,.19,gap))+.235*(1.-smoothstep(.01,.683,gap));
+      localLight*=1.-shade*vec3(.965,1.,.81);
+    }
     // Follow the slanting light back to the arcade. The rosette, leaves
     // and clear panels line up across the marble and the silk runner.
     if(aisle>.001){

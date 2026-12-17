@@ -7,7 +7,7 @@ import {Inlay,pendant,gold,champagne,pearl} from './ornaments.js?v=opal5';
 import {cream,petal,sapphire,sides,honey,scroll,acanthus,glassLamp} from './coach-detail.js?v=team6';
 import {salon} from './coach-salon.js?v=team6';
 import {chassis} from './coach-chassis.js?v=nacre30';
-import {garlands} from './rosettes.js?v=rose62';
+import {garlands} from './rosettes.js?v=gate63';
 
 const {sin,cos,abs,PI,max,pow}=Math;
 const {smoothstep:s,lerp}=T.MathUtils;
