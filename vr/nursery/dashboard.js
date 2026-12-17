@@ -25,6 +25,10 @@ function instrument({id,title,age,period,measure,length}){
  scan.style.backgroundPosition=id===15?'center':(tile%3)*50+'% '+Math.floor(tile/3)*20+'%';
 }
 export function dashboard(cabin){
+ // Fixed hardpoints on the top of the dash. The passenger at a stop,
+ // the driver and the meadow seat each have a different line of sight.
+ // None of these depend on the headset pose.
+ const mounts={passenger:[.69,.31],driver:[.695,-.68],meadow:[.67,-.36],reverse:[-.042,-.89]};
  const mount=new T.Group();
  mount.name='Field scanner';mount.position.set(.601,1.305,-.585);mount.rotation.y=.39;
  cabin.add(mount);
@@ -86,11 +90,19 @@ export function dashboard(cabin){
  atlas.src='assets/profiles.webp?v=ruler1';wing.src='assets/brand/quetzal-scan.webp';
  return {
    set(next){if(record?.id!==next.id){record=next;instrument(next);paint()}},
-   tick(t,enabled=true){
-     mount.visible=enabled;
-     if(!enabled)return;
+   tick(t,enabled=true,seat=null){
+     mount.visible=enabled||!!seat;
+     screen.visible=!seat;
+     if(!mount.visible)return null;
+     const pose=mounts[seat];
+     mount.position.set(pose?pose[0]:.601,1.305,pose?-.56:-.585);
+     mount.rotation.y=pose?pose[1]:.39;
+     sheet.scale.y=pose?.46:1;
+     sheet.position.y=pose?.076:.026+.249/2;
+     sheet.position.z=pose?-.009:-.047;
      sheet.material.uniforms.clock.value=t*1.25;
      scan.glass.position.y=.004+.0021*Math.sin(1.34*t);
+     return pose?mount:null;
    }
  };
 }

@@ -2,7 +2,7 @@ import {outings,isOuting,enabled,excursion} from './outings.js?v=canyon1';
 import {vehicleInput} from './vehicle-input.js?v=range1';
 import {fieldNote} from './fieldnotes.js?v=herb1';
 import {address,href,requestedId,slug} from './links.js?v=meadow1';
-import {dashboard} from './dashboard.js?v=glass1';
+import {dashboard} from './dashboard.js?v=dash2';
 import {helm} from './helm.js?v=holo1';
 import {paths} from './holo-art.js?v=glass1';
 import {illustrate,fieldMenu,homeRow,pages} from './field-menu.js?v=spit1';
@@ -31,7 +31,7 @@ const audio=soundscape({audition:new URLSearchParams(location.search).get('sound
   onTrack:title=>{trackTitle=title;showMusic()}});
 import {createJeep} from './jeep.js?v=ginkgo1';
 import {build,stops,load} from './families.js?v=glass1';
-import {cockpit} from './cockpit.js?v=glass1';
+import {cockpit} from './cockpit.js?v=dash2';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
@@ -721,8 +721,11 @@ function frameBesideGuide(dt,shot){
  camera.position.set(0,0,0);camera.rotation.set(pitch,0,0);
  if(camera.fov!==shot.fov){camera.fov=shot.fov;camera.updateProjectionMatrix()}
 }
+function tickConsole(seat){
+ dash.dock(scanner.tick(t,!outing&&view==='jeep',xr()?seat:null));
+ return dash.tick();
+}
 function playVisit(dt){
- scanner.tick(t,false);
  const opts=tourOptions(dt);
  const frozen=fade||busy||routePage>=0||$('#stops').open||$('#routes-panel').open&&!mixPanel.open||
    soundPanel?.open&&!mixPanel.open||!xr()&&document.hidden;
@@ -744,7 +747,7 @@ function playVisit(dt){
  sign.hidden=!shot.fin||xr();
  if(shot.fin)sign.style.opacity=shot.fin;
  veil.position.copy(camera.position);
- dash.tick();
+ tickConsole(outing.vehicle?.mode==='drive'?'meadow':null);
  audio.identify(shot.id,!frozen&&!outing.paused&&!outing.over);
  audio.tick(xr()?dash.listener:camera,5,bank,false,null,outing.paused||frozen?null:shot.voices,
    outing.paused||frozen?0:shot.drive,outing.key,shot.rotor,shot.water,outing.vehicle?.mode,xr()||outing.vehicle?.inside,shot.scoreTime);
@@ -1199,8 +1202,8 @@ renderer.setAnimationLoop(()=>{
    rig.rotation.y+=Math.atan2(Math.sin(gap),Math.cos(gap))*(1-Math.exp(-dt*4));
  }
  audio.identify(i,!busy&&!fade);
- scanner.tick(t,view==='jeep');
- const p=dash.tick()??(!xr()&&hover);
+ const socket=view==='trail'||trip?.manual?'driver':view==='jeep'?(homeward?'reverse':'passenger'):null;
+ const p=tickConsole(socket)??(!xr()&&hover);
  ring.visible=!!p&&!busy&&!fade;if(p)ring.position.copy(p);
  const crossing=trip&&!trip.skipping&&trip.ridge;
  audio.tick(xr()?dash.listener:camera,crossing?4:i,bank,coast?loaded[3].sound:null,i===4&&!trip?loaded[i]?.cycle:null,crossing?crossing.voices:busy?null:loaded[i]?.voices,

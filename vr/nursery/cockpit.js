@@ -2,7 +2,7 @@ import {drawPark,mapPick,artwork} from './reserve.js?v=deep1';
 import * as T from 'three';
 import {drawRecord,profile} from './fieldguide.js?v=glass1';
 import {pane,tab,rule,project} from './holo-art.js?v=glass1';
-import {surveyPost} from './survey-post.js?v=glass1';
+import {surveyPost} from './survey-post.js?v=dash2';
 
 // Coordinates shared by the printed labels, the raycaster and the dwell bar.
 // At 1.5 m each action is at least 23 x 17 cm. Even while loading the
@@ -80,24 +80,37 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
  const shelf=display(W,header+row,W*px,true);
  shelf.plane.name='Choices';shelf.plane.renderOrder=1011;
  const shelfGlow=project(shelf.plane,48,0x70ffcd);
- let extra=null,manual=null,lastDock=false,caption='',selected='',stats=null;
+ let socket=null,extra=null,manual=null,lastDock=false,caption='',selected='',stats=null;
  function choices(data){
    extra=data;selected=data?.key??'';
-   shelf.plane.visible=!!data;
+   shelf.plane.visible=!!data&&!socket;
    if(!extra)return;
    const w=W/extra.items.length;
    extra.buttons=extra.items.map(([key,label],k)=>({key,label,x:k*w,y:header,w,h:row}));
-   drawShelf();
+ }
+ const closeX=()=>socket?exitX-180:W-180;
+ function drawDoor(c,lit){
+   c.save();c.translate((exitX+W)/2,header/2);
+   c.strokeStyle=lit?'#83ffea':'#d3ece5';
+   c.lineWidth=lit?9:7;c.lineCap='round';c.lineJoin='round';
+   c.beginPath();
+   c.moveTo(2,-19);c.lineTo(2,-35);c.lineTo(-34,-35);
+   c.lineTo(-34,35);c.lineTo(2,35);c.lineTo(2,19);
+   c.moveTo(-11,0);c.lineTo(36,0);
+   c.moveTo(19,-17);c.lineTo(36,0);c.lineTo(19,17);
+   c.stroke();c.restore();
  }
  function drawShelf(){
    if(!extra)return;
    const c=shelf.ctx;
    c.clearRect(0,0,W,header+row);pane(c,W,header+row,48,'#80ffd2');
    shelfGlow.focus.value=lights&&lights!=='|exit|'?1:0;
-   c.font='bold 53px Zoo,sans-serif';c.fillStyle='#80ffd2';c.fillText(extra.title,53,76,W-250);
-   c.font='38px Zoo,sans-serif';c.fillStyle='#effdff';c.fillText(extra.hint,53,134,W-250);
-   rule(c,53,165,W-255,'#80ffd2');
-   tab(c,{key:'closeMenu',label:'Close',x:W-180,y:0,w:178,h:170},lights.includes('|closeMenu|'));
+   const x=closeX();
+   c.font='bold 53px Zoo,sans-serif';c.fillStyle='#80ffd2';c.fillText(extra.title,53,76,x-70);
+   c.font='38px Zoo,sans-serif';c.fillStyle='#effdff';c.fillText(extra.hint,53,134,x-70);
+   rule(c,53,165,x-75,'#80ffd2');
+   tab(c,{key:'closeMenu',label:'Close',x,y:0,w:178,h:170},lights.includes('|closeMenu|'));
+   if(socket)drawDoor(c,lights.includes('|exit|'));
    for(const b of extra.buttons)tab(c,b,lights.includes('|'+b.key+'|'),b.key===extra.primary);
    shelf.tex.needsUpdate=true;
  }
@@ -124,6 +137,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    if(index<0)hoverPin=-1;
    plan.plane.visible=index>=0;
    card.plane.visible=!!info&&index<0;
+   if(socket)align();
    repaint();
  }
  let buttons=[],info=null,H=header,lights='',ending=false,exitFailed=false;
@@ -135,6 +149,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    if(info?.id===data.id)return;
    info=data;
    card.plane.visible=!!info&&station<0;
+   if(socket)align();
    if(!info)return;
    if(!atlas.src)atlas.src='assets/profiles.webp?v=ruler1';
    drawRecord(card.ctx,info,atlas);card.tex.needsUpdate=true;
@@ -146,12 +161,46 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    if(info){drawRecord(card.ctx,info,atlas);card.tex.needsUpdate=true}
    if(stats)draw();
  };
- function dismiss(){info=null;card.plane.visible=false}
+ function dismiss(){info=null;card.plane.visible=false;if(socket)align()}
  function slide(mesh,x,y){
    mesh.position.set(x*px,-depth*Math.sin(tilt)+y*Math.cos(tilt),-depth*Math.cos(tilt)-y*Math.sin(tilt));
  }
+ // Project the whole menu on one piece of glass. Opening the map or
+ // record folds it out over the dash, keeping its upper edge below the view.
+ function onConsole(){
+   const page=station>=0?plan.plane:info?card.plane:null;
+   const width=page?.548:.656,angle=page?.966:.678;
+   const scale=width/(W*px);
+   function put(mesh,offset){
+     mesh.rotation.set(-angle,0,0);
+     mesh.position.set(0,(page?.229:.208)-offset*Math.cos(angle),
+       (page?-.104:-.098)+offset*Math.sin(angle));
+   }
+   let offset=0;
+   if(page){
+     const {width:w,height:h}=page.geometry.parameters;
+     const s=(station>=0?width:.38)/w;
+     page.scale.setScalar(s);put(page,h*s/2);
+     offset=h*s+.009;
+   }
+   panel.scale.set(scale,scale*H/(header+2*row),scale);
+   put(panel,offset+H*width/(2*W));
+   bar.rotation.copy(panel.rotation);
+ }
  function align(){
    const dock=post.active;
+   lastDock=dock;
+   panel.material.map=socket&&extra?shelf.tex:tex;
+   shelf.plane.visible=!!extra&&!socket;
+   for(const mesh of [panel,card.plane,plan?.plane]){
+     if(!mesh)continue;
+     mesh.material.depthTest=!!socket;
+     for(const light of mesh.children)light.material.depthTest=!!socket;
+   }
+   if(socket){onConsole();return}
+   for(const mesh of [card.plane,plan?.plane]){
+     if(mesh){mesh.scale.setScalar(1);mesh.rotation.set(0,0,0)}
+   }
    const s=dock?.735:manual?.628:1;
    panel.rotation.x=bar.rotation.x=dock?-.105:-tilt;
    panel.scale.set(s,s*H/(header+2*row),1);
@@ -168,7 +217,14 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
      plan?.plane.position.set(0,.11,-1.64);
      card.plane.position.set(-.36,.107,-1.49);card.plane.rotation.y=.21;
    }
-   lastDock=dock;
+ }
+ function dock(next){
+   if(socket===next)return;
+   socket=next;
+   active=turning=bar.visible=false;
+   lookStart=null;lights='';
+   for(const pad of pads)pad.last=null;
+   align();draw();
  }
  function layout(title,list,options={}){
    panel.name=title;
@@ -225,15 +281,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
      if(exit){
        // The outline is deliberately small. Keep the surrounding space
        // part of its hit area for a shaky controller or a hands-free exit.
-       ctx.save();ctx.translate(x+w/2,y+h/2);
-       ctx.strokeStyle=lit?'#83ffea':'#d3ece5';
-       ctx.lineWidth=lit?9:7;ctx.lineCap='round';ctx.lineJoin='round';
-       ctx.beginPath();
-       ctx.moveTo(2,-19);ctx.lineTo(2,-35);ctx.lineTo(-34,-35);
-       ctx.lineTo(-34,35);ctx.lineTo(2,35);ctx.lineTo(2,19);
-       ctx.moveTo(-11,0);ctx.lineTo(36,0);
-       ctx.moveTo(19,-17);ctx.lineTo(36,0);ctx.lineTo(19,17);
-       ctx.stroke();ctx.restore();
+       drawDoor(ctx,lit);
        continue;
      }
      tab(ctx,{key,label,x,y,w,h},lit,gold||key==='openNext',key===selected);
@@ -256,8 +304,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
  const listener=new T.Object3D();
  rig.add(listener);
  const ray=new T.Raycaster(),pads=[],head=listener.position,orientation=listener.quaternion,look=new T.Vector3();
- // Keep the console stable during a reach. Recenter it on broad turns,
- // including turning around on the beach. Never tilt it away from a gaze.
+ // Only the portable controls recenter. The Jeep and planted stake stay put.
  function position(now){
    const frame=xr.getFrame?.(),pose=frame?.getViewerPose(xr.getReferenceSpace());
    if(pose){
@@ -266,9 +313,9 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
      const cam=xr.getCamera();head.copy(cam.position);orientation.copy(cam.quaternion);
    }
    look.copy(forward).applyQuaternion(orientation);
-   if(post.place(listener,now)){
+   if(post.place(listener,now,socket||rig)||socket){
      active=turning=false;
-     if(!lastDock){align();draw()}
+     if(lastDock!==post.active){align();draw()}
      stand.updateWorldMatrix(true,true);
      return;
    }
@@ -289,9 +336,16 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    stand.updateWorldMatrix(true,true);
  }
  let turning=false;
+ function choiceAt(hit){
+   const x=hit.uv.x*W,y=(1-hit.uv.y)*(header+row);
+   const key=y>=header?extra.buttons.find(b=>x<=b.x+b.w)?.key:
+     socket&&x>=exitX?'exit':x>=closeX()?'closeMenu':null;
+   return {key,distance:hit.distance,post:post.active};
+ }
  function readPanel(){
    const hit=ray.intersectObject(panel,false)[0];
    if(!hit)return;
+   if(socket&&extra)return choiceAt(hit);
    const x=hit.uv.x*W,y=(1-hit.uv.y)*H;
    const button=buttons.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
    return {key:button?.key,distance:hit.distance,post:post.active};
@@ -320,11 +374,9 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    const handle=post.hit(ray);
    if(handle)return {post:true,distance:handle.distance};
    if(extra){
+     if(socket)return {};
      const q=ray.intersectObject(shelf.plane,false)[0];
-     if(!q)return {};
-     const x=q.uv.x*W,y=(1-q.uv.y)*(header+row);
-     const key=y<header?(x>=W-180?'closeMenu':null):extra.buttons.find(b=>x<=b.x+b.w)?.key;
-     return {key,distance:q.distance,post:post.active};
+     return q?choiceAt(q):{};
    }
    if(station>=0){
      const hit=ray.intersectObject(plan.plane,false)[0];
@@ -440,10 +492,10 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    pad.laser.visible=pad.rim.visible=pad.tip.visible=false;
  }
  function resetConsole(){
-   post.set(null);post.place();choices(null);
+   socket=null;post.set(null);post.place();choices(null);
    for(const pad of pads)reset(pad);
    active=turning=ending=exitFailed=panel.visible=bar.visible=false;
-   lights='';lookStart=null;dismiss();showMap(-1);
+   lights='';lookStart=null;dismiss();showMap(-1);align();
  }
  xr.addEventListener('sessionend',resetConsole);
  xr.addEventListener('sessionstart',()=>{
@@ -455,7 +507,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
  });
  return {
    guide,dismiss,updateGuide,showMap,leave,listener,get reading(){return !!info},
-   set:layout,boarding,boarded,anchor:post.set,recall:post.recall,
+   set:layout,dock,boarding,boarded,anchor:post.set,recall:post.recall,
    tick(now=performance.now()){
      panel.visible=xr.isPresenting;
      if(!panel.visible)return;
@@ -487,7 +539,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
        pad.direction.copy(ray.ray.direction);pad.origin.copy(ray.ray.origin);
        if(hit.key)lit+='|'+hit.key+'|';
        if(hit.point)point=hit.point;
-       laser.visible=true;
+       laser.visible=!socket||hit.distance!=null;
        laser.scale.z=hit.distance??1.13;
        laser.material.opacity=hit.key?.93:.5;
        rim.visible=tip.visible=!!hit.distance;

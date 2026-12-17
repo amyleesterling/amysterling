@@ -71,11 +71,11 @@ export function surveyPost(stand,rig,panel,bar){
    stand.position.y=clamp(v.y,ground+.52,Math.max(ground+1.35,origin.y+.4));
    pointAt(origin);plant();
  }
- function place(listener,now){
-   const desired=!!mode&&!!rig.parent;
+ function place(listener,now,base=rig){
+   const desired=base===rig&&!!mode&&!!rig.parent;
    if(!desired){
-     if(erect||stand.parent!==rig){
-       rig.add(stand);stand.scale.setScalar(1);stand.rotation.set(0,0,0);
+     if(erect||stand.parent!==base){
+       base.add(stand);stand.position.set(0,0,0);stand.scale.setScalar(1);stand.rotation.set(0,0,0);
        feet.visible=erect=ready=false;clear();
      }
      return false;

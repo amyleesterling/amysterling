@@ -1,6 +1,7 @@
 // Run with the other nursery browser checks. No XR permissions or special device needed.
 import * as T from 'three';
-import {cockpit} from './cockpit.js?v=holo1';
+import {cockpit} from './cockpit.js?v=dash2';
+import {dashboard} from './dashboard.js?v=dash2';
 import {helm} from './helm.js?v=holo1';
 import {recording} from './name-guide.js?v=holo1';
 import {homeRow,fieldMenu} from './field-menu.js?v=holo1';
@@ -58,6 +59,35 @@ drive.drop(a);drive.drop(b);
 for(let j=0;j<70;j++)drive.tick(.02);
 ok(drive.speed===0,'failed to brake');
 console.log('Drive, Jump, wheel, throttle, grip, both hand targets and world lock passed.');
+// A menu has to stay on the Jeep, even with a six degree-of-freedom headset.
+const scanner=dashboard(car),screen=stand.children[0],mounted=scanner.tick(0,true,'passenger');
+panel.dock(mounted);panel.set('Stegosaurus',homeRow);panel.tick();
+ok(stand.parent===mounted&&mounted.parent===car,'detached console');
+const home=screen.material.map,where=screen.getWorldPosition(v()),normal=screen.getWorldQuaternion(new T.Quaternion());
+rig.position.set(.9,1.93,0);rig.rotation.y=-1;
+eye.position.set(.28,-.29,-.18);eye.rotation.set(-.74,1.92,.11);panel.tick();
+ok(screen.getWorldPosition(v()).distanceTo(where)<1e-6&&
+  screen.getWorldQuaternion(new T.Quaternion()).angleTo(normal)<1e-6,'head turn moved the console');
+car.position.z-=3;rig.position.z-=3;panel.tick();
+ok(screen.getWorldPosition(v()).distanceTo(where.add(v(0,0,-3)))<1e-6,'left console behind on road');
+panel.set('Stegosaurus',homeRow,{sheet});panel.tick();
+ok(!choose.visible&&screen.material.map!==home&&screen.getWorldPosition(v()).distanceTo(where)<1e-6,'stacked Next');
+point(right,screen.localToWorld(v(-.55,-.14,0)));right.dispatchEvent({type:'selectstart'});
+ok(hits.at(-1)==='drive','Drive on mounted glass');
+panel.set('Stegosaurus',homeRow);panel.showMap(0,0);panel.tick();
+const plan=stand.getObjectByName('Jeep route');
+for(const surface of [plan,screen]){
+ const top=surface.geometry.parameters.height/2;
+ ok(car.worldToLocal(surface.localToWorld(v(0,top,0))).y<1.56,'page blocked the windshield');
+}
+panel.showMap(-1);panel.tick();
+ok(screen.material.map===home&&where.distanceTo(screen.getWorldPosition(v()))<1e-6,'map did not fold away');
+panel.dock(null);panel.anchor('prairie');panel.tick();
+ok(stand.parent===scene&&stand.getObjectByName('Survey stake').visible,'stake missing when leaving Jeep');
+panel.anchor(null);panel.dock(mounted);panel.tick();
+xr.dispatchEvent({type:'sessionend'});
+ok(!screen.visible&&stand.parent===rig&&!scanner.tick(0,true),'stale XR panel');
+console.log('Dashboard mount, side glance, backing out, map, driving, stake and XR exit passed.');
 const ctx=new OfflineAudioContext(1,48000,24000);
 const ids=[...Array.from({length:19},(_,j)=>j),'patago','argentino','dread','elasmo','mosa'];
 ok(new Set(ids.map(recording)).size===24&&!recording(null),'name index');
