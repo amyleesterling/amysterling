@@ -3,7 +3,7 @@ import {V,TAU,sin,cos,atan2,abs,max,clamp,s,lerp,stop,score} from './coast-jewel
 import {tide} from './coast-plan.js?v=tide55';
 import {picked} from './little-friends.js?v=pomelo49';
 import {dolphin} from './dolphin.js?v=tide55';
-import {playLines} from './play-lines.js?v=harp59';
+import {playLines} from './play-lines.js?v=queen60';
 
 const phrase=k=>playLines['pod-'+k];
 const interval=3.138,finish=2*interval+3.912;

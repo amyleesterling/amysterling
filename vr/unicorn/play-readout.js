@@ -15,7 +15,37 @@ function swatch(index){
   return art[index];
 }
 
-export function gameCard(panel,row,back,tool){
+function fillTray(node,{items,stamp},choose){
+  // Keep the focused button when pressing a mould or turning the page.
+  while(node.children.length<items.length+2){
+    const b=document.createElement('button');
+    b.type='button';
+    b.onclick=()=>choose(b.action);
+    node.append(b);
+  }
+  for(const [i,b] of Array.from(node.children).entries()){
+    const item=items[i-1];
+    b.hidden=i>items.length+1;
+    if(b.hidden)continue;
+    b.className=item?'mould':'turn';
+    b.textContent=item?'':i?'›':'‹';
+    b.action=item?item.id:i?'next':'prev';
+    b.title=item?item.label+(item.locked?' · Earn '+item.cost+' gems in Crystal Echoes':''):
+      i?'Next tray (])':'Previous tray ([)';
+    b.setAttribute('aria-label',b.title);
+    if(item){
+      b.removeAttribute('aria-keyshortcuts');
+      b.dataset.treasure=item.id;
+      b.setAttribute('aria-pressed',String(stamp===item.id));
+      b.style.setProperty('--pos',(item.id%6)*20+'% '+Math.floor(item.id/6)*100/3+'%');
+      if(item.locked)b.dataset.price=item.cost;else delete b.dataset.price;
+    }else{
+      b.removeAttribute('data-treasure');b.removeAttribute('data-price');b.removeAttribute('aria-pressed');
+      b.setAttribute('aria-keyshortcuts',i?']':'[');
+    }
+  }
+}
+export function gameCard(panel,row,back,tool,tray){
   const text=document.createElement('div'),tally=document.createElement('ol');
   const tools=document.createElement('button');
   text.id='play-stat';tally.id='play-tally';tools.id='play-tool';
@@ -24,10 +54,16 @@ export function gameCard(panel,row,back,tool){
   const group=document.createElement('div');
   group.id='play-options';group.append(...row.querySelectorAll('[data-choice]'));
   row.prepend(group);
-  row.before(text,tally);back.before(tools);
+  const shelf=document.createElement('div');
+  shelf.id='play-tray';shelf.setAttribute('role','group');
+  shelf.setAttribute('aria-label','Sand palace decorations');
+  row.before(text,tally,shelf);back.before(tools);
   function update(data,buttons=[]){
     const colored=!!data?.gems;
     panel.classList.toggle('keys',colored);
+    panel.classList.toggle('decorating',!!(data?.tray||data?.editing));
+    shelf.hidden=!data?.tray;
+    if(data?.tray)fillTray(shelf,data.tray,tray);
     text.hidden=!data;
     tally.hidden=!data?.rows?.length;
     tools.hidden=!data?.tool;
@@ -58,13 +94,21 @@ export function gameCard(panel,row,back,tool){
   return update;
 }
 
-export function playSign({game,heard,press,tool,voiceButton,nav}){
+export function playSign({game,heard,press,tool,tray,voiceButton,nav}){
   const sheet=game.readout;
   const actions=game.choices.map((label,i)=>{
     const selected=sheet.gems?sheet.cue===i:i===0;
     const mode=sheet.gems?'stone'+sheet.gems[i]+(selected?'+':''):selected?'gold':'';
     return [label,()=>press(i),mode,32];
   });
+  if(sheet.tray){
+    const tiles=sheet.tray.items.map(({id,label,locked,cost})=>[
+      label,()=>tray(id),'tray'+id+(locked?'-'+cost:id===sheet.tray.stamp?'+':''),22
+    ]);
+    return [[.17,[sheet.line,null,'heading',34],voiceButton()],[.119,[heard,null,'',28]],
+      [.205,['‹',()=>tray('prev'),'',54],...tiles,['›',()=>tray('next'),'',54]],
+      [.225,...actions],[.281,...nav]];
+  }
   if(sheet.tool)nav.unshift([sheet.tool,tool,sheet.locked?'':'gold',29]);
   const head=[.18,[game.title,null,'heading',37],voiceButton()];
   const score=[.103,[sheet.line,null,'',31]];

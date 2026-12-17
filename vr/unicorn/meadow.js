@@ -1,15 +1,15 @@
 import {withRetry} from './asset-retry.js?v=duet23';
-import {lines} from './dialogue.js?v=harp59';
+import {lines} from './dialogue.js?v=queen60';
 import {sites,promenade} from './estate-plan.js?v=vista25';
 import {fieldBook} from './footsteps.js?v=starlit58';
-import {mapSign} from './map-sign.js?v=harp59';
+import {mapSign} from './map-sign.js?v=queen60';
 import {gardenMap} from './estate-map.js?v=starlit58';
 import {inCastle,castleName,pointsToCastle,passages} from './castle-route.js?v=falls48';
 import {stopLine} from './landmarks.js?v=tide55';
 import {chart} from './chart.js?v=starlit58';
 import {routesFor,outing} from './outings.js?v=orbit53';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=harp59';
-import {journeyStart,shortcuts} from './processional.js?v=harp59';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=queen60';
+import {journeyStart,shortcuts} from './processional.js?v=queen60';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=rooted57';
 import {sightings} from './trails.js?v=photo24';
@@ -27,17 +27,17 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=harp59";
+import {chimes} from "./chimes.js?v=queen60";
 import {dressBows} from './lagoon-gift.js?v=nacre42';
-import {sign,loadCharms} from './sign.js?v=harp59';
-import {playDates} from './play-dates.js?v=harp59';
+import {sign,loadCharms} from './sign.js?v=queen60';
+import {playDates} from './play-dates.js?v=queen60';
 import {playMusic} from './play-music.js?v=charm40';
 import {prismControls} from './prism-controls.js?v=prism37';
 import {storyRibbon} from './story-ribbon.js?v=petals36';
 import {silkHand} from './silk-hand.js?v=forest45';
 import {handLevels} from './hand-levels.js?v=ripple52';
 import {handGrab} from './hand-grab.js?v=nacre42';
-import {signMount} from './sign-mount.js?v=harp59';
+import {signMount} from './sign-mount.js?v=queen60';
 import {V} from "../cretaceous/field.js";
 const low=matchMedia("(pointer: coarse)").matches||innerWidth<700||/Quest/.test(navigator.userAgent);
 const $=s=>document.querySelector(s),canvas=$('canvas'),scene=new T.Scene();
@@ -346,7 +346,7 @@ async function visit(key,friend,path=null,marker){
      !castle&&['grove','hollow','sky'].includes(key)?loader.loadAsync('../nursery/assets/rock_moss_set_01.glb'):null,
      key==='grotto'?textures.loadAsync('assets/gem.webp'):null,castle?null:loadRange(loader,key),
      castle?null:textures.loadAsync('assets/'+reverseArt(key)+'.webp'),
-     castle?import('./waterfall-castle.js?v=harp59').then(m=>m.prepareWaterfall(textures)):prepareRegion(key,loader,textures)
+     castle?import('./waterfall-castle.js?v=queen60').then(m=>m.prepareWaterfall(textures)):prepareRegion(key,loader,textures)
    ]);
    for(const tex of [day,moon,grass,reverse])if(tex)tex.colorSpace=T.SRGBColorSpace;
    const land=kingdom(next,day,moon||day,castle?'palace':key,low||xr(),reverse);
@@ -484,7 +484,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=harp59');
+   const {journey}=await import('./journey.js?v=queen60');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,onToy:gardenAction,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),

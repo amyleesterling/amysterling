@@ -37,15 +37,15 @@ const visits=require('./play-route.cjs');
          window.simulate(dt);
          scene.updateMatrixWorld(true);
        };
-       const input=(x,y,side,pinch)=>{
+       const input=(x,y,side,pinch,point)=>{
          const {c,h}=controllers[side];
          c.visible=h.visible=true;
          c.position.set(side?.241:-.241,-.17,-.154);
-         const aim=board.localToWorld(V((x-.5)*.99,(.5-y)*.49,0));
+         const aim=point||board.localToWorld(V((x-.5)*.99,(.5-y)*.49,0));
          c.quaternion.setFromUnitVectors(V(0,0,-1),observer.worldToLocal(aim).sub(c.position).normalize());
          c.updateMatrix();c.updateWorldMatrix(true,false);aimControl(c);
          const hit=ray.intersectObject(board,false)[0];
-         if(!hit||Math.abs(hit.uv.x-x)+Math.abs(1-hit.uv.y-y)>.0001)throw Error('Ray missed');
+         if(point?hit:!hit||Math.abs(hit.uv.x-x)+Math.abs(1-hit.uv.y-y)>.0001)throw Error('Ray missed');
          if(pinch){
            h.joints['index-finger-tip']=new T.Object3D();h.joints['thumb-tip']=new T.Object3D();
            h.dispatchEvent({type:'pinchstart'});pinches();
@@ -68,6 +68,23 @@ const visits=require('./play-route.cjs');
          const notes=[line()];
          step(.097);
          for(const [j,[id,dt]] of actions.entries()){
+           if(place==='shore'&&stop==='sails'&&j===3){
+             const game=region.activities.sails;
+             const area=scene.getObjectByName('sails play area');
+             input(6.5/7,.391,1,true);
+             if(game.readout.tray.stamp!==5)throw Error('Next tray missed');
+             input(2.5/7,.391,0,false);
+             if(game.readout.tray.stamp!==6)throw Error('Clownfish missed');
+             input(0,0,0,true,area.localToWorld(V(1.015,1.719,.299)));
+             const slot=JSON.parse(localStorage.getItem('vale.sand-palace.1')).pieces[6];
+             if(slot?.id!==6)throw Error('Placement missed '+line());
+             input(0,0,1,false,area.localToWorld(V(...slot.p)));
+             if(!game.readout.editing)throw Error('Editing missed '+line());
+             input(5/6,.505,0,false);
+             if(!game.readout.line.includes('15°'))throw Error('Spin missed');
+             input(.75,.691,0,true);
+             if(game.readout.editing)throw Error('Done missed');
+           }
            const list=region.activities[stop].choices;
            const origin=(id+.5)/list.length;
            const press=()=>input(origin,.609,(j+pass)%2,(j+pass)%4>1);
@@ -154,6 +171,7 @@ const visits=require('./play-route.cjs');
        const result=await p.evaluate(input=>window.playSign(input),[spot,title,actions,tests%4,rounds]);
        if(end)assert(result.last.includes(end),place+' '+spot+': '+JSON.stringify(result));
        tests++;presses+=2+actions.length;
+       if(spot==='sails')presses+=6;
        if(spot==='echo')presses+=1+rounds.slice(1).reduce((n,row)=>n+1+row[2].length,0);
        console.log(place,spot,title,'passed');
      }

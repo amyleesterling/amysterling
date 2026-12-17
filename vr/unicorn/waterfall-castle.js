@@ -6,11 +6,11 @@ import {stonework,masonry} from './waterfall-stone.js?v=falls48';
 import {exterior} from './waterfall-exterior.js?v=falls48';
 import {hallOfWishes} from './waterfall-hall.js?v=rooted57';
 import {trim} from './waterfall-gallery.js?v=falls48';
-import {wishes} from './waterfall-wishes.js?v=harp59';
-import {playLines} from './play-lines.js?v=harp59';
-import {waterMusic} from './waterfall-song.js?v=harp59';
-import {bellTower} from './waterfall-bells.js?v=harp59';
-import {library} from './waterfall-library.js?v=harp59';
+import {wishes} from './waterfall-wishes.js?v=queen60';
+import {playLines} from './play-lines.js?v=queen60';
+import {waterMusic} from './waterfall-song.js?v=queen60';
+import {bellTower} from './waterfall-bells.js?v=queen60';
+import {library} from './waterfall-library.js?v=queen60';
 import {gardens} from './waterfall-gardens.js?v=rooted57';
 
 export async function prepareWaterfall(textures){

@@ -5,7 +5,7 @@ import {texture} from '../cretaceous/field.js';
 
 const charms={};
 export function loadCharms(){
- return Promise.all(['maribel','bow','rainbow','heart'].map(async name=>{
+ return Promise.all(['maribel','bow','rainbow','heart','sand-treasures'].map(async name=>{
    const img=new Image();img.src='assets/charms/'+name+'.webp';
    try{await img.decode();charms[name]=img}catch{/* The painted flower is always available. */}
  }));
@@ -123,7 +123,7 @@ export function sign(board,rows){
    for(const [weight,...cells] of rows){
      const cw=w/cells.length,ch=weight*h,y=top*h;
      for(const [i,[text,press,mode='',size=38]] of cells.entries()){
-       const x=i*cw,stone=mode.startsWith('stone'),gem=mode.startsWith('gem'),gold=mode==='gold'||mode==='gem+'||stone&&mode.endsWith('+'),heading=mode==='heading';
+       const x=i*cw,stone=mode.startsWith('stone'),gem=mode.startsWith('gem'),gold=mode==='gold'||mode==='gem+'||(stone||mode.startsWith('tray'))&&mode.endsWith('+'),heading=mode==='heading';
        const cy=y+ch/2+(top===0?16:top+weight>.999?-15:top===.16?6:0);
        const single=heading&&cells.length===1&&weight<=.25;
        if(press){
@@ -135,6 +135,19 @@ export function sign(board,rows){
          panel(c,l,start+5,span,depth,depth/2,gold?'#c87554':'#4f2b69');
          panel(c,l,start,span,depth,depth/2,wash,gold?'#da9049':'#522b74',3);
          panel(c,l+4,start+4,span-8,depth-8,depth/2,'transparent',gold?'#fff8d5':'#f7caff88',3);
+         if(mode.startsWith('tray')&&charms['sand-treasures']){
+           const [id,cost]=mode.slice(4).replace('+','').split('-').map(Number);
+           const side=Math.min(depth-9,span-9);
+           c.save();c.globalAlpha=cost?.56:1;
+           c.drawImage(charms['sand-treasures'],(id%6)*224,Math.floor(id/6)*224,224,224,
+             x+(cw-side)/2,cy-side/2,side,side);c.restore();
+           if(cost){
+             panel(c,l+span-52,cy+5,49,32,15,'#44255e','#ffc86e',2);
+             c.font='700 21px Garden, sans-serif';c.fillStyle='#fff2c1';
+             c.fillText('♦'+cost,l+span-28,cy+22,41);
+           }
+           continue;
+         }
          if(stone)crystal(c,l+36,cy,Number(mode[5]),Math.min(23,.34*depth));
          if(gem)jewel(c,l+40,cy,i,gold);
          if(mode==='game')charm(c,'heart',l+34,cy,55);

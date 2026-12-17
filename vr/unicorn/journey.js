@@ -4,21 +4,21 @@ import {pegasus} from './pegasus.js?v=silhouette28';
 import {raspberry} from './raspberry.js?v=canter33';
 import {highView,highCamera,fogEnd} from './estate-skyline.js?v=silhouette28';
 import {airshow,showLength,showLens} from './lookout.js?v=silhouette28';
-import {gardenStory} from './garden-story.js?v=harp59';
+import {gardenStory} from './garden-story.js?v=queen60';
 import {maribelSteps} from './garden-steps.js?v=silhouette28';
-import {royalSteps} from './royal-steps.js?v=harp59';
+import {royalSteps} from './royal-steps.js?v=queen60';
 import {spell} from './magic.js?v=pearl7';
 import {loadScenery,colors,sculpt,horizon,altitude,routeLength} from './horizon.js?v=rooted57';
 import {procession} from './carriage.js?v=tart41';
-import {lines} from './dialogue.js?v=harp59';
+import {lines} from './dialogue.js?v=queen60';
 import {sightlines} from './sightlines.js?v=tart41';
 import {sites,nextSite,atSite,gardenHeight,bridgeAt,hedgerows} from './estate-plan.js?v=vista25';
 import {gardenFlight,wingspan,wingStop,calls} from './butterfly-route.js?v=vista25';
 import {swallowtail} from './swallowtail.js?v=vista25';
 import {orchard} from './gardens.js?v=rooted57';
 import {satellitePalaces} from './satellite-palaces.js?v=petals36';
-import {palace,palaceFloor,gardenPortal} from './palace.js?v=harp59';
-import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye,watchingEye,boardWalk,greetingLength} from './processional.js?v=harp59';
+import {palace,palaceFloor,gardenPortal} from './palace.js?v=queen60';
+import {sections,stations,shortcuts,atPalace,coachAt,framing,dockOrigin,seatedEye,watchingEye,boardWalk,greetingLength} from './processional.js?v=queen60';
 
 const {clamp,smoothstep:s}=T.MathUtils,{sin,cos,abs}=Math;
 

@@ -865,3 +865,58 @@ body #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){point
  #sight:has(#play-stat:not([hidden])) #local-title{display:none}
  #sight:has(#play-stat:not([hidden])) #local-hint{margin-bottom:1px;font-size:15px}
 }
+
+/* Each button shows the same little gold and enamel sculpture the player
+   will place. Keep a fixed target size while the shelf pages turn. */
+#sight.decorating:not(.tucked){padding:10px 18px 14px;width:min(100%,628px)}
+#sight.decorating #local-title{display:none}
+#sight.decorating #play-stat{margin-bottom:4px;font-size:13px}
+#sight.decorating #local-hint{font-size:clamp(16px,2.4vh,20px);margin-bottom:3px}
+#sight.decorating #local-game{gap:6px}
+#sight.decorating #local-game button{padding:6px 10px;font-size:13px;min-height:37px}
+#play-tray{display:flex;gap:5px;margin:3px auto 9px;justify-content:center;align-items:center}
+#play-tray button{
+ flex:0 1 52px;min-width:0;height:50px;min-height:0;border:1px solid #cd8ed6;
+ border-radius:18px;padding:0;position:relative;
+ background:radial-gradient(ellipse at 50% 3%,#a669be,#622b83 70%,#492671);
+ box-shadow:0 2px 0 #432057,inset 0 0 0 2px #fcefff4a;
+}
+#play-tray .mould:before{
+ content:"";display:block;width:44px;max-width:95%;aspect-ratio:1;
+ background:url(assets/charms/sand-treasures.webp) var(--pos) /600% 400% no-repeat;
+ filter:drop-shadow(0 2px 2px #3f002b77)
+}
+#play-tray button.turn{
+ flex:0 1 39px;color:#6e266d;font:600 32px/1 var(--body);padding-bottom:4px;
+ background:linear-gradient(#fffefd,#ffdbee);box-shadow:0 2px 0 #da93bf;
+}
+#play-tray .mould[aria-pressed=true]{
+ border-color:#f79449;background:linear-gradient(#ffd978,#ff95b7);
+ box-shadow:0 2px 0 #c5664c,inset 0 0 0 2px #fff7d8,0 0 10px #ffbb4d;
+}
+#play-tray .mould[data-price]:before{opacity:.53}
+#play-tray .mould[data-price]:after{
+ content:"♦" attr(data-price);position:absolute;font-size:12px;color:#fff3be;
+ background:#3d215b;border:1px solid #ffcf67;border-radius:12px;padding:1px 4px;bottom:-2px;right:-2px;
+}
+#play-tray button:is(:hover,:focus-visible){outline:2px solid #994f8a;outline-offset:1px}
+@media(max-width:710px){
+ #sight.decorating:not(.tucked){padding:9px 8px 13px}
+ #sight.decorating #local-game button{font-size:12px;padding:5px 3px}
+ #sight.decorating #local-hint{max-width:95%}
+ #play-tray{gap:3px}
+ #play-tray button{height:clamp(40px,10.5vw,49px);border-radius:13px}
+ #play-tray .mould[data-price]:after{font-size:10px}
+ #sight.decorating #local-game:has([data-choice="4"]:not([hidden])) #play-options{
+  grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:3px
+ }
+}
+@media(max-height:570px) and (min-width:571px){
+ #sight.decorating:not(.tucked){padding-block:6px 9px}
+ #sight.decorating #local-game{display:flex;gap:4px}
+ #sight.decorating #local-game button{min-height:32px;padding:3px 6px}
+ #play-tray{margin:0 auto 5px}
+ #play-tray button{height:38px;flex-basis:44px;border-radius:14px}
+ #play-tray .mould:before{width:35px}
+ #sight.decorating #local-hint{margin-bottom:0;font-size:15px}
+}
