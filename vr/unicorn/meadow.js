@@ -28,7 +28,7 @@ import {places,friends} from "./atlas.js?v=pearl7";
 import {chimes} from "./chimes.js?v=tide55";
 import {dressBows} from './lagoon-gift.js?v=nacre42';
 import {sign,loadCharms} from './sign.js?v=nacre42';
-import {playDates} from './play-dates.js?v=orbit53';
+import {playDates} from './play-dates.js?v=onward56';
 import {playMusic} from './play-music.js?v=charm40';
 import {prismControls} from './prism-controls.js?v=prism37';
 import {storyRibbon} from './story-ribbon.js?v=petals36';
@@ -393,7 +393,7 @@ const textButton=(id,label)=>{
 storyRibbon($('#storybook'),$('#story-bow'));
 storyRibbon($('#sight'),$('#sight-bow'));
 const games=playDates({reading:sound.readingLine,time:()=>t,onAction:localSound,caption:localCaption,changed:updateBoard,
- voiceButton:()=>voiceButton(),showMap});
+ voiceButton:()=>voiceButton(),showMap,nextLandmark});
 function rainbowSpot(){
  if(story)return storyPanel?.site===9&&!storyPanel.tour?'clouds':null;
  if(place==='shore'&&attraction?.id==='oasis')return 'oasis';

@@ -132,7 +132,7 @@ In Wildrose Falls, Cherryblossom Court or Honeybee Hollow, tap the distant castl
 
 ### Follow the hearts
 
-Each of the nine realms has four places to play. Look for the pink hearts on the local map. Tap the gold game button or touch the toys yourself. Point and pinch in VR or use the trigger. On a keyboard, use 1–3 for the choices, then Escape to put the toys away. Drag the bow on the sign or tap it to tuck the sign away.
+Each of the nine realms has four places to play. Look for the pink hearts on the local map. Tap the gold game button or touch the toys yourself. Point and pinch in VR or use the trigger. On a keyboard, use 1–3 for the choices, then Escape to put the toys away. Choose **Next stop** (N) to continue or **Map** (M) to pick a destination while you play. Drag the bow on the sign or tap it to tuck the sign away.
 
 | Realm | Look for | Try this |
 | --- | --- | --- |

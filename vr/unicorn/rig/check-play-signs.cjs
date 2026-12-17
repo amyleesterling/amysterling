@@ -111,7 +111,10 @@ const visits=require('./play-route.cjs');
            for(const q of controllers)q.h.visible=false;
            easel.reset();step(.2);
          }
-         input(.23,.858,1-pass%2,true);
+         if(place==='shore'&&stop==='sails'){
+           input(.84,.858,1-pass%2,true);
+           if(attraction?.id!=='oasis')throw Error('Next stop should lead to the rainbow');
+         }else input(.23,.858,1-pass%2,true);
          if(games.active)throw Error(title+' did not close');
          return {last,notes};
        };

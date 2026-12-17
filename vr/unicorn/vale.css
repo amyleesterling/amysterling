@@ -729,6 +729,19 @@ body #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){point
 }
 #sight.tucked #sight-bow{top:0;right:4px}
 
+/* Keep the way out of each activity beside its choices. */
+#game-next svg{width:1.15em;height:1.15em;flex:none}
+#sight #game-back,#sight #game-map{
+ background:#fff4ff;border-color:#d89bbf;color:#652e62;box-shadow:0 2px 0 #dfa7ca
+}
+#sight #game-back:hover,#sight #game-map:hover{background:white}
+@media(max-width:710px){
+ #sight #local-game{display:grid;grid-template-columns:repeat(3,minmax(0,153px))}
+ #sight #local-game button{line-height:1.13;white-space:normal;padding-inline:5px}
+ #sight #game-back{grid-column:1}
+}
+@media(max-width:397px){#game-next svg{display:none}}
+
 /* Play with a friend on the garden path, then return to the walk. */
 #storybook #garden-play:before{
  content:"";width:28px;height:24px;background:url(assets/charms/heart.webp) center / contain no-repeat;

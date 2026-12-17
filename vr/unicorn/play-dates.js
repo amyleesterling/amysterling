@@ -1,6 +1,6 @@
 // Keep the 3D toys, headset, keyboard and screen controls on the same
 // sequence. The region owns the state, even when we walk to another stop.
-export function playDates({garden=false,time,reading,onAction,caption,changed,voiceButton,showMap}){
+export function playDates({garden=false,time,reading,onAction,caption,changed,voiceButton,showMap,nextLandmark}){
  const el=id=>document.getElementById(id);
  const panel=el(garden?'storybook':'sight');
  const normal=el(garden?'journey-actions':'local-actions'),row=el(garden?'garden-game':'local-game');
@@ -52,6 +52,9 @@ export function playDates({garden=false,time,reading,onAction,caption,changed,vo
  function key(e){
    if(!open)return false;
    if(e.key==='Escape'){close();return true}
+   if(!garden&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&e.key.toLowerCase()==='n'){
+     e.preventDefault();if(!e.repeat)nextLandmark();return true;
+   }
    if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[123]$/.test(e.key)){
      e.preventDefault();if(!e.repeat)press(Number(e.key)-1);return true;
    }
@@ -62,7 +65,8 @@ export function playDates({garden=false,time,reading,onAction,caption,changed,vo
      [.20,[game.title,null,'heading',43],voiceButton()],
      [.28,[heard,null,'',34]],
      [.25,...game.choices.map((label,i)=>[label,()=>press(i),i===0?'gold':'',33])],
-     [.27,['Back',close],[garden?'Garden map':'Local map',()=>showMap(!garden)]]
+     garden?[.27,['Back',close],['Garden map',()=>showMap(false)]]:
+       [.27,['Back',close],['Local map',()=>showMap(true)],['Next stop',nextLandmark,'gold',35]]
    ];
  }
  function tick(){
@@ -74,5 +78,9 @@ export function playDates({garden=false,time,reading,onAction,caption,changed,vo
  }
  for(const [i,b] of choices.entries())b.onclick=()=>press(i);
  invite.onclick=()=>launch();back.onclick=close;
+ if(!garden){
+   el('game-map').onclick=()=>showMap(true);
+   el('game-next').onclick=nextLandmark;
+ }
  return {get active(){return open},get title(){return game?.title},enter,launch,close,key,tick,sign};
 }
