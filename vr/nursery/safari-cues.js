@@ -25,8 +25,15 @@ const families={
               'Bark-grip','Branch-settle','Chirp-big','Chirp-small']
 };
 const meadow=[...giants,...trike,...rex,'Crest-calf','Crest-adult'];
+// Underwater.json lists different lengths for the three bubble performances.
+// Keep the separate underwater pack out of the generated land manifest.
+export const marine={
+ Submerged:{takes:1,seconds:24,channels:2,loop:true},
+ 'Bubble-trail':{takes:3,durations:[1.92,2.31,1.41]},
+ 'Swim-past':{takes:1,seconds:3.08}
+};
 export function nearby(index,trip,mode){
- if(trip==='submarine')return [];
+ if(trip==='submarine')return Object.keys(marine);
  const animals=trip==='finale'?meadow:trip?[]:families[index]||[];
  const vehicle=mode==='flight'?['Heli-lift','Heli-rotor','Cabin-air']:
    mode==='drive'||trip==='finale'||!trip&&['jeep','trail'].includes(mode)?['Jeep-idle','Jeep-dirt']:[];

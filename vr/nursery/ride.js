@@ -1,4 +1,4 @@
-import {outings,isOuting,enabled,excursion} from './outings.js?v=take1';
+import {outings,isOuting,enabled,excursion} from './outings.js?v=dive1';
 import {vehicleInput} from './vehicle-input.js?v=range1';
 import {fieldNote} from './fieldnotes.js?v=herb1';
 import {address,href,requestedId,slug} from './links.js?v=meadow1';
@@ -17,7 +17,7 @@ import {headset} from './headset.js?v=gate1';
 import {valley,bank} from './valley.js?v=crest1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=herd1';
 import {chapters} from './tide.js?v=herd1';
-import {soundscape} from './sound.js?v=take1';
+import {soundscape} from './sound.js?v=dive1';
 import {mixer} from './safari-mixer.js?v=take1';
 import {gestures} from './zoom.js';
 const audio=soundscape({onTrack:title=>{trackTitle=title;showMusic()}});
@@ -501,6 +501,7 @@ function cancelBooking(){
 async function visit(key,chapter='',push=true){
  if(busy||fade||!isOuting(key))return;
  if(key===outing?.key)return seek(()=>outing.restart(chapter));
+ if(key==='submarine')audio.prepareDive();
  const ticket=booking={};
  busy=true;routePage=-1;exploring=false;
  window.speechSynthesis?.cancel();

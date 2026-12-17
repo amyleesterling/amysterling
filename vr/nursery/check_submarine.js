@@ -2,7 +2,7 @@
 // moving observation bubble, water surface and instanced outcrops.
 import * as T from 'three';
 import {load} from './families.js?v=herd1';
-import {create} from './submarine.js?v=horizon1';
+import {create} from './submarine.js?v=dive1';
 import {bed} from './pelagic.js?v=horizon1';
 const stage=await create({load});
 const opts={car:{},aspect:16/9,xr:false};
@@ -21,6 +21,7 @@ for(const name of ['Reef','Sea stacks']){
  }
 }
 const measured=new Map(),down=new T.Vector3(),track=new T.Box3(),first=new T.Vector3();
+const passes=[],trails=[];
 function check(ok,msg){if(!ok)throw Error(msg)}
 for(let k=0;k<=stage.duration*10+1e-5;k++){
  const t=k*.1,shot=stage.tick(t,.1,opts);
@@ -28,6 +29,14 @@ for(let k=0;k<=stage.duration*10+1e-5;k++){
  check(Number.isFinite(shot.pitch)&&Number.isFinite(shot.yaw)&&shot.fov>20&&shot.fov<100,'Invalid camera');
  check(shot.position.y<-2&&shot.position.y>-23,'Invalid depth');
  if(k)check(first.distanceTo(shot.position)<.59,'Fast descent at '+t);
+ for(const v of shot.voices){
+   if(v.role==='Bubble-trail')trails.push(t);
+   else{
+     check(v.role==='Swim-past'&&v.anchor?.visible,'Unknown swimmer');
+     check(v.anchor.position.distanceTo(shot.position)<12,'Pass too far from cabin');
+     passes.push(v.anchor.name);
+   }
+ }
  first.copy(shot.position);
  for(const actor of swimmers){
    if(!actor.visible)continue;
@@ -68,5 +77,8 @@ for(const [name,s] of measured){
  check(s.farthest>span*(name.endsWith('kid')?.37:.92)&&s.farthest<span*1.12,name+' dimensions');
 }
 check(measured.size===4,'Missing swimmers');
+check(passes.join(',')==='elasmokid,mosa','Unexpected passes '+passes);
+check(trails.length===4&&trails.every((t,i)=>!i||t-trails[i-1]>6),'Overlapping trails');
+for(const t of stage.cues)check(!stage.tick(t,0,opts).voices.length,'Seek replayed a cue');
 stage.dispose();
 console.log('Passed submarine through both pools.');

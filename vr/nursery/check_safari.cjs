@@ -11,7 +11,7 @@ function monitor(){
  const read=Response.prototype.arrayBuffer,decode=BaseAudioContext.prototype.decodeAudioData;
  Response.prototype.arrayBuffer=async function(){
    const raw=await read.call(this);
-   if(this.url.includes('/assets/safari/'))keys.set(raw,new URL(this.url).pathname.split('/').pop());
+   if(/\/assets\/(safari|underwater)\//.test(this.url))keys.set(raw,new URL(this.url).pathname.split('/').pop());
    return raw;
  };
  BaseAudioContext.prototype.decodeAudioData=async function(raw,...args){
@@ -37,7 +37,7 @@ function monitor(){
    if(name){
      const amp=nodes.get(this),pan=nodes.get(amp);
      const pos=()=>[pan.positionX?.value,pan.positionY?.value,pan.positionZ?.value];
-     stems.push({name,amp,pan,pos,at:pos(),src:this,loop:this.loop,time:this.context.currentTime,offset:args[1]||0});
+     stems.push({name,amp,pan,mix:nodes.get(pan),pos,at:pos(),src:this,loop:this.loop,time:this.context.currentTime,offset:args[1]||0});
    }
    return play.apply(this,args);
  };
@@ -51,7 +51,7 @@ function monitor(){
    page.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});
    page.on('response',r=>{
      if(r.status()>=400)errors.push(r.status()+' '+r.url());
-     if(r.url().includes('/assets/safari/'))files.push(r.url().split('/').pop().split('?')[0]);
+     if(/\/assets\/(safari|underwater)\//.test(r.url()))files.push(r.url().split('/').pop().split('?')[0]);
    });
    await page.addInitScript(monitor);
    // Only expose the local renderer in this test. No XR test controls ship in the app.
@@ -183,6 +183,39 @@ function monitor(){
    console.log('Simulated XR start, blur, hide, resume and muted return passed. One context, four persistent loops.');
    assert(files.every(f=>/^(Trike-|Jeep-|Baby-trot|Breeze|Stream|Insects)/.test(f)));
    assert(files.length<=14&&new Set(files).size===files.length);
+   if(process.env.ZOO_DIVE){
+     await page.evaluate(()=>{tour.actions.sound();return tour.actions.submarine()});
+     await wait(()=>stems.some(s=>s.name==='Submerged.wav'&&s.amp.gain.value>.75));
+     await wait(()=>stems.some(s=>s.name==='Bubble-trail-1.wav'));
+     assert(await page.evaluate(()=>{
+       const sea=stems.find(s=>s.name==='Submerged.wav');
+       const air=stems.find(s=>s.name==='Breeze.wav');
+       const bubbles=stems.find(s=>s.name==='Bubble-trail-1.wav');
+       return sea.loop&&sea.src.buffer.numberOfChannels===2&&sea.src.loopEnd===sea.src.buffer.duration&&
+         air.mix.gain.value<.001&&bubbles.mix===sea.pan&&bubbles.pan instanceof PannerNode;
+     }));
+     await page.evaluate(()=>{tour.actions.hold();tour.audio.setMusic(0);tour.audio.setLevel('vehicle',0)});
+     await wait(()=>peak()>.0003);
+     await page.evaluate(()=>tour.audio.setLevel('habitat',0));
+     await wait(()=>peak()<.000001);
+     await page.evaluate(()=>{tour.audio.setLevel('habitat',.72);begin()});
+     await wait(()=>tracked()&&peak()>.0003);
+     await page.evaluate(()=>visible('visible-blurred'));
+     await wait(()=>peak()<.000001);
+     await page.evaluate(()=>visible('visible'));
+     await wait(()=>tracked()&&peak()>.0003);
+     await page.evaluate(()=>session.end());
+     await page.evaluate(()=>tour.actions.hold());
+     await wait(()=>stems.some(s=>s.name==='Swim-past.wav'&&s.pan instanceof PannerNode&&
+       s.mix===stems.find(x=>x.name.startsWith('Trike-')).mix&&s.pos()[0]<-1));
+     const x=await page.evaluate(()=>stems.find(s=>s.name==='Swim-past.wav').pos()[0]);
+     await wait(x=>stems.find(s=>s.name==='Swim-past.wav').pos()[0]<x-.4,x);
+     await page.evaluate(()=>{tour.audio.setLevel('vehicle',.31);tour.audio.setMusic(.4);tour.actions.back()});
+     await wait(()=>stems.some(s=>s.name==='Breeze.wav'&&s.mix.gain.value>.999));
+     assert(await page.evaluate(()=>contexts.size===1&&stems.filter(s=>s.name==='Submerged.wav').length===1&&
+       stems.find(s=>s.name==='Submerged.wav').amp.gain.value<.001));
+     console.log('Underwater crossfade, pause, separate channels, XR resume, moving swimmer and return passed.');
+   }
    await page.reload({waitUntil:'domcontentloaded'});
    await wait(()=>window.tour);
    assert.deepEqual(await page.evaluate(()=>tour.audio.levels),{habitat:.72,vehicle:.31,animals:1});

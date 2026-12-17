@@ -1,6 +1,6 @@
 import {Vector3} from 'three';
-import {voiceRole} from './safari-cues.js?v=take1';
-import {safariBank} from './safari-bank.js?v=take1';
+import {voiceRole,marine} from './safari-cues.js?v=dive1';
+import {safariBank} from './safari-bank.js?v=dive1';
 import {library} from './safari-library.js?v=take1';
 
 // [gain, reference distance in metres]. Keep the dynamics in the WAVs,
@@ -13,10 +13,13 @@ const profile={
  'Fan-open':[.56,6], 'Fan-fold':[.44,6], 'Fan-hoot':[.43,10], 'Little-hoot':[.38,8],
  'Giant-step':[.47,12], 'Baby-step':[.26,4], 'Baby-trot':[.32,6],
  'Crest-adult':[.77,14], 'Crest-calf':[.48,10],
- 'Giant-call':[.66,28], 'Giant-calf':[.47,12]
+ 'Giant-call':[.66,28], 'Giant-calf':[.47,12],
+ 'Bubble-trail':[.49,3], 'Swim-past':[.61,7]
 };
+const cueDuration=role=>marine[role]?.durations ? Math.max(...marine[role].durations) :
+ (marine[role]??library[role]).seconds;
 const ramp=(n,lo,hi)=>Math.max(0,Math.min(1,(n-lo)/(hi-lo)));
-export function safariStage(ctx,{animals,vehicle,forest,river}){
+export function safariStage(ctx,{animals,habitat,vehicle,forest,river}){
  const bank=safariBank(ctx),playing=new Set(),pending=[],loops=new Map(),point=new Vector3();
  const engine=ctx.createGain();
  engine.connect(vehicle);
@@ -61,13 +64,13 @@ export function safariStage(ctx,{animals,vehicle,forest,river}){
    pan.distanceModel='inverse';pan.refDistance=reach;pan.rolloffFactor=1.07;
    pan.setPosition(v.pos.x,v.pos.y,v.pos.z);
    const end=now+(Math.min(buffer.duration,v.limit??Infinity)-offset)/(v.rate??1);
-   const s={src,amp,pan,anchor:v.anchor,end};
+   const s={src,amp,pan,anchor:v.anchor,end,role};
    playing.add(s);attach(s);
    src.buffer=buffer;
    src.playbackRate.value=v.rate??1;
    amp.gain.setValueAtTime(0,now);
    amp.gain.linearRampToValueAtTime(level*(v.gain??1),now+.004);
-   src.connect(amp).connect(pan).connect(animals);
+   src.connect(amp).connect(pan).connect(role==='Bubble-trail'?habitat:animals);
    src.onended=()=>{playing.delete(s);src.disconnect();amp.disconnect();pan.disconnect()};
    if(v.limit){
      // Short crossings end with the grip, even if the pass has a long tail.
@@ -84,8 +87,13 @@ export function safariStage(ctx,{animals,vehicle,forest,river}){
    const dist=v.pos.distanceToSquared(ear),reach=profile[role][1];
    if(dist>(role==='Glide-air'?8:reach*8)**2||playing.size>=16)return true;
    const offset=v.offset||0,rate=v.rate??1;
-   if(offset>=Math.min(library[role].seconds,v.limit??Infinity))return true;
-   if(reach>=7&&role!=='Giant-step'&&dist<(reach*2.2)**2)close((library[role].seconds-offset)/rate);
+   if(offset>=Math.min(cueDuration(role),v.limit??Infinity))return true;
+   if(marine[role]){
+     // No stacked trails on a rapid chapter change, or repeated whooshes.
+     if(pending.some(s=>s.role===role))return true;
+     for(const s of playing)if(s.role===role&&s.end>ctx.currentTime)return true;
+   }
+   if(reach>=7&&role!=='Giant-step'&&dist<(reach*2.2)**2)close((cueDuration(role)-offset)/rate);
    // Keep the cue on the correct animation frame even on a cold cache.
    if(!play(v,role,offset)&&pending.length+playing.size<16){
      pending.push({v,role,at:ctx.currentTime-offset/rate});
@@ -150,12 +158,14 @@ export function safariStage(ctx,{animals,vehicle,forest,river}){
    }
    for(let i=pending.length-1;i>=0;i--){
      const {v,role,at}=pending[i],offset=(ctx.currentTime-at)*(v.rate??1);
-     if(offset>=Math.min(library[role].seconds,.54)||playing.size>=16||play(v,role,offset))pending.splice(i,1);
+     if(offset>=Math.min(cueDuration(role),.54)||playing.size>=16||play(v,role,offset))pending.splice(i,1);
    }
-   const land=trip!=='submarine';
-   layer('Breeze',forest,land?library.Breeze.gain:0);
-   layer('Insects',forest,land?library.Insects.gain:0);
-   layer('Stream',river,land?library.Stream.gain:0);
+   // The land bus fades as one with the sea. Keep each loop in phase.
+   if(trip!=='submarine'){
+     layer('Breeze',forest,library.Breeze.gain);
+     layer('Insects',forest,library.Insects.gain);
+     layer('Stream',river,library.Stream.gain);
+   }
    const jeep=mode==='drive'||!trip&&(mode==='jeep'||mode==='trail')||drive>0;
    layer('Jeep-idle',engine,jeep&&(!paused||drive>0)?1:0,1+.065*drive);
    layer('Jeep-dirt',engine,drive,.94+.11*drive);

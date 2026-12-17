@@ -98,7 +98,7 @@ function swimmer(scene,gltf,name,scale,optics){
    }
    bend('Jaw',X,.003*(1+sin(1.26*u)));
  }
- return pose;
+ return {pose,anchor:parent};
 }
 
 export async function create({load}){
@@ -109,14 +109,28 @@ export async function create({load}){
    const copy=duplicate(src);
    pairs.push(swimmer(scene,src,name,1,optics),swimmer(scene,copy,name+'kid',size,optics));
  }
- const eye=V();
+ // Emit at the dive and banking manoeuvres. Each patch of bubbles trails
+ // behind the hull, while a swimmer carries its own sound past the listener.
+ const trails=[[2.15,-1],[18.7,1],[26.4,-1],[39.85,1]];
+ const crossings=[[10.1,pairs[1].anchor],[34.15,pairs[2].anchor]];
+ const eye=V(),voices=[];
  function tick(t,dt,{car,aspect,xr}){
    time.value=t;car.visible=false;
    const passage=smooth(t,17.85,32.94);
    const x=-25.31+3.7*smooth(t,0,17)+44.67*passage+2.83*smooth(t,34.82,50.1);
    const y=-2.27-3.61*smooth(t,0,7.19)-13.6*dive(x)-.49*smooth(t,39,46);
    eye.set(x,y,0);optics.update(eye);
-   for(const pose of pairs)pose(t);
+   for(const swimmer of pairs)swimmer.pose(t);
+   voices.length=0;
+   if(dt>0){
+     for(const [at,side] of trails)if(t>=at&&t-dt<at){
+       voices.push({role:'Bubble-trail',sound:'bubbles',dryOnly:true,offset:t-at,
+         pos:V(x+side*1.25,y-.45,-1.4)});
+     }
+     for(const [at,anchor] of crossings)if(t>=at&&t-dt<at&&anchor.visible){
+       voices.push({role:'Swim-past',sound:'swim',dryOnly:true,offset:t-at,anchor,pos:anchor.position});
+     }
+   }
    const narrow=1-smooth(aspect,.51,1.54);
    const focus=fade(t,6.77,11.2,16.1,19.8),young=smooth(t,38.4,43.4);
    const study=smooth(t,1.4,8.7),turn=fade(t,17,20.9,24.2,28.63);
@@ -130,7 +144,7 @@ export async function create({load}){
    const fov=54-6*focus-9*young+narrow*26+4*turn-6*(1-smooth(t,1.7,4.9));
    sub(eye,t,aspect,xr);
    const [,chapter,id,title,hint]=days.findLast(([start])=>start<=t);
-   return {id,title,hint,pitch,yaw,fov,position:eye,eyeLevel:y,drive:0,voices:[],fin:0};
+   return {id,title,hint,pitch,yaw,fov,position:eye,eyeLevel:y,drive:0,voices,water:{cut:dt===0},fin:0};
  }
  await ready(scene);
  return {scene,tick,cues:days.map(a=>a[0]),chapters:days.map(a=>a[1]),duration:48.3,

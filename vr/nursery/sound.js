@@ -1,12 +1,12 @@
 import {scorePlayer} from '../score-player.js?v=range1';
 import {soundGarden} from './garden-sounds.js?v=herb1';
-import {submerged} from './sub-audio.js?v=take1';
+import {submerged} from './sub-audio.js?v=dive1';
 import {animalAudio} from './animal-audio.js?v=take1';
-import {safariStage} from './safari-stage.js?v=take1';
+import {safariStage} from './safari-stage.js?v=dive1';
 import {impacts} from './impacts.js?v=crest1';
 import {canopyCalls} from './canopy.js';
 import {additions} from './floodplain.js?v=crest1';
-import {surf} from './surf.js?v=take1';
+import {surf} from './surf.js?v=dive1';
 import * as T from 'three';
 
 // The instrumental pieces stream from the zoo, one at a time.
@@ -44,7 +44,7 @@ export function soundscape({familyOnly=false,onTrack}={}){
    buses[key]?.gain.setTargetAtTime(levels[key],ctx.currentTime,.025);
    try{localStorage.setItem('zoo.gain.'+key,String(levels[key]))}catch{}
  }
- let ctx,master,forest,coast,sub,atSea=false,river,visible=true,enabled=false;
+ let ctx,master,land,forest,coast,sub,atSea=false,river,visible=true,enabled=false;
  const position=new T.Vector3(),orientation=new T.Quaternion(),forward=new T.Vector3(),up=new T.Vector3();
  function source(x,y,z,reach,pan='HRTF',dest=forest){
    const p=ctx.createPanner();
@@ -55,23 +55,13 @@ export function soundscape({familyOnly=false,onTrack}={}){
  function bus(out,volume=1){
    const g=ctx.createGain();g.gain.value=volume;g.connect(out);return g;
  }
- function bed(out,center,band,level,speed){
-   const buf=ctx.createBuffer(1,ctx.sampleRate*7,ctx.sampleRate),samples=buf.getChannelData(0);
-   for(let j=0;j<samples.length;j++)samples[j]=Math.random()*2-1;
-   const loop=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
-   loop.buffer=buf;loop.loop=true;
-   filter.type='bandpass';filter.frequency.value=center;filter.Q.value=band;
-   gain.gain.value=level;loop.connect(filter).connect(gain).connect(out);
-   const lfo=ctx.createOscillator(),amount=ctx.createGain();
-   lfo.frequency.value=speed;amount.gain.value=level*.52;
-   lfo.connect(amount).connect(gain.gain);lfo.start();loop.start();
- }
  function init(){
    ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;
    master.connect(ctx.destination);
    if(!familyOnly)music=scorePlayer(ctx,master,scores.park,{gap:1.85,changed:t=>onTrack?.(t?.title??'')});
    for(const [key,level] of Object.entries(levels))buses[key]=bus(master,level);
-   forest=bus(buses.habitat);coast=surf(ctx,buses.habitat,buses.animals);
+   land=bus(buses.habitat);
+   forest=bus(land);coast=surf(ctx,land,buses.animals);
    const distant=bus(forest,.39);
    song=canopyCalls(ctx,(x,y,z,r)=>source(x,y,z,r,'equalpower',distant));
    foley=impacts(ctx);
@@ -145,6 +135,7 @@ export function soundscape({familyOnly=false,onTrack}={}){
  }
  document.addEventListener('visibilitychange',sync);
  return {
+   prepareDive(){if(ctx&&listening())safari.bank.warm('Submerged')},
    setVisible(v){visible=v;sync()},
    session(next){
      session?.removeEventListener('visibilitychange',sync);
@@ -181,8 +172,14 @@ export function soundscape({familyOnly=false,onTrack}={}){
    },
    tick(cam,index,bank,beach=false,cycle=null,voices=null,drive=0,outing='',rotor=0,water=null,mode='',inside=false){
      under=outing==='submarine';
-     if(!ctx||!listening())return;
-     safari.tick(index,outing,drive,rotor,mode,inside,!voices);
+     if(!ctx)return;
+     if(!listening()){
+       // Finish an underwater fade even when the visitor surfaces on mute.
+       if(!under)sub?.(false,0,true);
+       return;
+     }
+     const paused=!voices||under&&water?.cut;
+     safari.tick(index,outing,drive,rotor,mode,inside,paused);
      cam.getWorldPosition(position);cam.getWorldQuaternion(orientation);
      forward.set(0,0,-1).applyQuaternion(orientation);up.set(0,1,0).applyQuaternion(orientation);
      const l=ctx.listener,z=position.z;
@@ -203,20 +200,22 @@ export function soundscape({familyOnly=false,onTrack}={}){
          bird.onended=()=>p.disconnect();
        }
      }
-     const dive=outing==='submarine';
      if(musical&&musicLevel)tune();
      if(levels.animals&&voices?.some(v=>v.pos&&!v.sound&&position.distanceToSquared(v.pos)<50**2)){
        lastCall=ctx.currentTime;
        if(voices.some(v=>v.pos&&!v.sound&&position.distanceToSquared(v.pos)<20**2))safari.close(.13);
      }
-     mix=levels.animals&&(ctx.currentTime-lastCall<1.1||safari.greeting)?.48:dive?.72:outing==='garden'?.57:1;
+     mix=levels.animals&&(ctx.currentTime-lastCall<1.1||safari.greeting)?.48:under?.72:outing==='garden'?.57:1;
      music?.mix(mix*musicLevel);
-     if(dive&&!sub)sub=submerged(ctx,buses.vehicle,bed,buses.habitat);
-     sub?.(dive,position.y);
-     const away=dive||!!beach||water?.surf>.64;
+     if(under&&!sub)sub=submerged(ctx,buses,land,safari.bank);
+     sub?.(under,position.y,paused);
      animals(outing==='finale'?outing:outing?null:index===3?'rex':index===2?'triceratops':null,voices,position);
      if(voices)for(const voice of voices)if(!voice.clip)call(index,voice);
      prev=cycle;
+     // Let the same land bus carry either the forest or the surf through
+     // the waterline. No land positions are updated against the dive camera.
+     if(under){coast(null,null);return}
+     const away=!!beach||water?.surf>.64;
      coast(beach,water?.surf);
      if(atSea!==away){
        atSea=away;forest.gain.setTargetAtTime(atSea?0:1,ctx.currentTime,.08);

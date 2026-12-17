@@ -1,31 +1,34 @@
-import {library,soundVersion} from './safari-library.js?v=take1';
-import {nearby} from './safari-cues.js?v=take1';
+import {library as land,soundVersion} from './safari-library.js?v=take1';
+import {nearby,marine} from './safari-cues.js?v=dive1';
+const library={...land,...marine};
 
 // One cache per AudioContext. Fetch the first take of each nearby cue before
 // the variations. No 3D scene, gesture or draw call has to await a download.
 export function safariBank(ctx){
  const ready=new Map(),pending=new Set(),failed=new Map(),last=new Map();
  const queue=[];
- let scene='',loading=0,bytes=0;
+ let scene='',loading=0,bytes=0,diving=false;
  const nameOf=(role,n)=>library[role].takes===1?role:role+'-'+n;
  function remember(key,buffer){
    ready.set(key,buffer);bytes+=buffer.length*buffer.numberOfChannels*4;
    // Loops are shared by all destinations. Evict cold one-shots first.
    for(const [name,b] of ready){
      if(bytes<=ctx.sampleRate*4*222)break;
-     if(library[name]?.loop||name===key)continue;
+     if(land[name]?.loop||diving&&marine[name]?.loop||name===key)continue;
      ready.delete(name);bytes-=b.length*b.numberOfChannels*4;
    }
  }
- async function decode(key,role){
+ async function decode(key,role,n){
    loading++;
    try{
-     const url=new URL('./assets/safari/'+key+'.wav?v='+soundVersion,import.meta.url);
+     const path=marine[role]?'underwater/'+key+'.wav?v=dive1':'safari/'+key+'.wav?v='+soundVersion;
+     const url=new URL('./assets/'+path,import.meta.url);
      const response=await fetch(url,{signal:AbortSignal.timeout?.(20000)});
      if(!response.ok)throw Error(response.status);
      const buffer=await ctx.decodeAudioData(await response.arrayBuffer());
      const item=library[role];
-     if(Math.abs(buffer.duration-item.seconds)>.001||buffer.numberOfChannels!==(item.gain?2:1))
+     const length=item.durations?.[n-1]??item.seconds;
+     if(Math.abs(buffer.duration-length)>.001||buffer.numberOfChannels!==(item.channels??(item.gain?2:1)))
        throw Error('Invalid zoo cue '+key);
      remember(key,buffer);
    }catch{
@@ -45,12 +48,12 @@ export function safariBank(ctx){
      queue.splice(i,1);
    }
    pending.add(key);failed.delete(key);
-   queue[urgent?'unshift':'push']([key,role]);pump();
+   queue[urgent?'unshift':'push']([key,role,n]);pump();
  }
  function focus(index,trip,mode){
    const next=index+':'+trip+':'+mode;
    if(scene===next)return;
-   scene=next;
+   scene=next;diving=trip==='submarine';
    for(const [key] of queue.splice(0))pending.delete(key);
    const roles=nearby(index,trip,mode);
    for(let n=1;n<=3;n++)for(const role of roles)if(n<=library[role].takes)warm(role,n);
@@ -77,5 +80,5 @@ export function safariBank(ctx){
      return buffer;
    }
  }
- return {focus,has,available,take,get loading(){return pending.size>0}};
+ return {focus,has,available,take,warm,get loading(){return pending.size>0}};
 }

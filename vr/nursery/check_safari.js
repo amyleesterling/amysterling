@@ -1,8 +1,10 @@
 // On the zoo origin: await import('./check_safari.js')
 // Decode through the same cache and exercise real loop sources across two joins.
-import {library} from './safari-library.js?v=take1';
-import {nearby} from './safari-cues.js?v=take1';
-import {safariStage} from './safari-stage.js?v=take1';
+import {library as land} from './safari-library.js?v=take1';
+import {nearby,marine} from './safari-cues.js?v=dive1';
+import {safariStage} from './safari-stage.js?v=dive1';
+import {submerged} from './sub-audio.js?v=dive1';
+const library={...land,...marine};
 
 function check(ok,message){if(!ok)throw Error(message)}
 async function idle(bank){
@@ -14,10 +16,10 @@ async function idle(bank){
 }
 
 const stops=[[2,'','jeep'],[3,'','trail'],[7,'','jeep'],[8,'','side'],[11,'','baby'],
- [17,'','jeep'],[5,'finale','drive'],[5,'finale','flight']];
+ [17,'','jeep'],[5,'finale','drive'],[5,'finale','flight'],[5,'submarine','']];
 const loops=Object.keys(library).filter(k=>library[k].loop);
 for(const rate of [44100,48000]){
- const ctx=new OfflineAudioContext(loops.length,37*rate,rate);
+ const ctx=new OfflineAudioContext(loops.length,50*rate,rate);
  const merge=ctx.createChannelMerger(loops.length);
  merge.connect(ctx.destination);
  const original=ctx.createBufferSource.bind(ctx);
@@ -49,8 +51,8 @@ for(const rate of [44100,48000]){
      for(let i=0;i<meta.takes;i++){
        const take=bank.take(name);
        check(take&&!takes.has(take),'Repeated take '+name);
-       check(take.numberOfChannels===(meta.gain?2:1),'Wrong channel count '+name);
-       check(Math.abs(take.duration-meta.seconds)<.0001,'Timing mismatch '+name);
+       check(take.numberOfChannels===(meta.channels??(meta.gain?2:1)),'Wrong channel count '+name);
+       check(Math.abs(take.duration-(meta.durations?.[i]??meta.seconds))<.0001,'Timing mismatch '+name);
        const data=take.getChannelData(0);
        let peak=0;
        for(let i=0;i<data.length;i++)peak=Math.max(peak,Math.abs(data[i]));
@@ -63,10 +65,12 @@ for(const rate of [44100,48000]){
      checked.add(name);
    }
  }
- check(total===91&&checked.size===39,'Missing cues');
+ check(total===96&&checked.size===42,'Missing cues');
  stage.tick(5,'finale',0,1,'flight',true,false);
  stage.tick(5,'finale',.75,0,'drive',false,false);
- check(seen.size===7,'Missing loop '+[...seen]);
+ stage.tick(5,'submarine',0,0,'',true,false);
+ submerged(ctx,{habitat:sink,vehicle:sink},ctx.createGain(),bank)(true,-3,false);
+ check(seen.size===8,'Missing loop '+[...seen]);
  // Freeze RPM for a sample-for-sample comparison across both wraps.
  // A real landing changes rotor speed and accelerates the tyres.
  for(const src of sources){
@@ -88,5 +92,5 @@ for(const rate of [44100,48000]){
    }
    check(delta<1e-5&&energy>.01,'Loop drift or dropped output '+name+' at '+rate+' Hz, error '+delta);
  }
- console.log('Safari',rate,'Hz,',total,'WAVs,',seen.size,'repeating layers and 26 three-take rotations passed');
+ console.log('Safari',rate,'Hz,',total,'WAVs,',seen.size,'repeating layers and 27 three-take rotations passed');
 }

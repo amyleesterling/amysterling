@@ -55,7 +55,8 @@ export function surf(ctx,master,animals=master){
  }
  let last=-1,foot=-1,father=-1,active=false,volume=0;
  return (state,air=0)=>{
-   const level=state?1:air;
+   // At submersion, fade the existing wash on the shared land bus.
+   const level=state?1:(air??volume);
    if(Math.abs(level-volume)>.012||!level&&volume){
      volume=level;bus.gain.setTargetAtTime(level,ctx.currentTime,.09);
    }
