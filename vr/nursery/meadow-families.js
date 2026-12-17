@@ -3,7 +3,7 @@
 import {V,smooth} from '../cretaceous/field.js';
 import {steps} from './steps.js?v=spit1';
 import {cue} from './chorus.js?v=spit1';
-import {body,duplicate} from './wildlife.js?v=spit1';
+import {body,duplicate,meadowBounds} from './wildlife.js?v=ginkgo1';
 import {river,width} from './meadow-basin.js?v=roost1';
 const {sin,cos,PI,atan2}=Math;
 
@@ -98,12 +98,7 @@ export function meadowResidents(base,bodies,wing,speak,roar){
    const original=bodies.find(a=>a.actor.name===name);
    original.reset();
    const a=body(base,duplicate({scene:original.model}),h,name);
-   a.model.traverse(m=>{
-     if(!m.isSkinnedMesh)return;
-     m.computeBoundingSphere();
-     m.boundingSphere.radius*=1.37;
-     m.frustumCulled=true;
-   });
+   meadowBounds(a);
    const j=visitors.length;
    visitors.push({a,name,j,place:[x,z,yaw,.46]});
  }

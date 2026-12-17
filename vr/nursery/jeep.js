@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {standalone} from './quality.js?v=zoo1';
 
 // The driver's eyes are at (0,2.12,0). Dimensions are in metres.
 export function createJeep(scene) {
@@ -73,9 +74,9 @@ export function createJeep(scene) {
   }
   const rot = (x=0,y=0,z=0) => new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ'));
   function box(m,x,y,z,w,h,d,r=0,rotation) {
-    const sub=r>.044?5:r?3:1;
+    const sub=r>.044?(standalone?3:5):r?(standalone&&r<=.01?1:3):1;
     const g=new T.BoxGeometry(w,h,d,sub,sub,sub);
-    if(r) {
+    if(sub>1) {
       const a=g.attributes, p=a.position;
       const outer=new V(w/2,h/2,d/2);
       const inner=outer.clone().addScalar(-Math.min(r,w*.49,h*.49,d*.49));
@@ -99,13 +100,14 @@ export function createJeep(scene) {
   function rod(m,from,to,r,segments=10,rEnd=r) {
     const a=new V(...from), b=new V(...to), mid=a.clone().lerp(b,.5);
     const q=new T.Quaternion().setFromUnitVectors(new V(0,1,0),b.clone().sub(a).normalize());
+    if(standalone&&r<.1)segments=Math.min(segments,r<.018?6:12);
     add(m,new T.CylinderGeometry(rEnd,r,a.distanceTo(b),segments),mid.x,mid.y,mid.z,q);
   }
   function bend(m,pts,r) {
     const path=new T.CatmullRomCurve3(pts.map(p=>new V(...p)));
-    add(m,new T.TubeGeometry(path,pts.length*3,r,8),0,0,0);
+    add(m,new T.TubeGeometry(path,pts.length*(standalone?2:3),r,standalone?6:8),0,0,0);
   }
-  const ring = (m,x,y,z,r,t,q) => add(m,new T.TorusGeometry(r,t,8,40),x,y,z,q);
+  const ring = (m,x,y,z,r,t,q) => add(m,new T.TorusGeometry(r,t,standalone?5:8,standalone?24:40),x,y,z,q);
   const plate = (m,x,y,z,w,h,q) => add(m,new T.PlaneGeometry(w,h),x,y,z,q);
   const dialMat = (w,h,draw)=>new T.MeshBasicMaterial({map:texture(w,h,draw)});
   // From the meadow we can look back at the parked vehicle. Give the
@@ -146,7 +148,7 @@ export function createJeep(scene) {
         const a=j*pi/3;
         box(olive,x+side*.16,.405+.136*Math.cos(a),z+.136*Math.sin(a),.017,.044,.055,0,rot(a));
       }
-      add(rubber,new T.TorusGeometry(.306,.091,8,24),x+side*.087,.405,z,rot(0,pi/2));
+      add(rubber,new T.TorusGeometry(.306,.091,standalone?5:8,24),x+side*.087,.405,z,rot(0,pi/2));
       for(let j=0;j<20;j++){
         const a=j*pi/10;
         box(rubber,x,.405+.395*Math.cos(a),z+.395*Math.sin(a),.26,.024,.049,0,rot(a));

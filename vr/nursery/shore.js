@@ -1,10 +1,10 @@
 import {standalone} from './quality.js?v=zoo1';
-import {cove} from './cove.js?v=spit1';
+import {cove} from './cove.js?v=ginkgo1';
 import {tideSand} from './tide-sand.js?v=spit1';
 import {sandprints} from './sandprints.js?v=spit1';
 import * as T from 'three';
 import {seaFlight} from './coast-flight.js?v=spit1';
-import {stonePoint} from './point-trail.js?v=spit1';
+import {stonePoint} from './point-trail.js?v=ginkgo1';
 import {group,add} from '../cretaceous/field.js';
 
 // A separate stretch of coast lets the same rigged family play at the tideline.

@@ -1,4 +1,4 @@
-import {pointAt,along,across,heading,stride,shelves,tops,chickLane,lastStone} from './point-trail.js?v=spit1';
+import {pointAt,along,across,heading,stride,shelves,tops,chickLane,lastStone} from './point-trail.js?v=ginkgo1';
 import {flight} from './leap.js?v=spit1';
 import {passage,course,footwork} from './footwork.js?v=spit1';
 import {pace} from './trails.js?v=spit1';

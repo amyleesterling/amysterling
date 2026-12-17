@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {seed} from './sward.js?v=zoo1';
+import {seed} from './sward.js?v=ginkgo1';
 import {riverMaps} from './wetland.js?v=zoo3';
 import {roadZ} from './route.js?v=tidal1';
 import {C,V,add,group} from '../cretaceous/field.js';

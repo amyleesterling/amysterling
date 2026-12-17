@@ -19,6 +19,27 @@ export function duplicate(source){
 
 const {cos,sin,PI}=Math;
 const tau=2*PI;
+// Share the silhouette's bound with tiny independent pieces such as
+// the tongue. Measuring a skinned mesh before the renderer has updated
+// its bind inverse can multiply the scale twice, drawing distant animals
+// behind both eyes. Measure the unswung meshes in the same frame instead.
+export function meadowBounds({actor,model,size}){
+ actor.updateMatrixWorld(true);
+ const box=new T.Box3(),part=new T.Box3(),skins=[];
+ model.traverse(mesh=>{
+   if(!mesh.isSkinnedMesh)return;
+   const geo=mesh.geometry;
+   if(!geo.boundingBox)geo.computeBoundingBox();
+   box.union(part.copy(geo.boundingBox).applyMatrix4(mesh.matrixWorld));
+   skins.push(mesh);
+ });
+ const sphere=box.getBoundingSphere(new T.Sphere());
+ sphere.radius+=size*.33;
+ for(const mesh of skins){
+   mesh.boundingSphere=sphere.clone().applyMatrix4(new T.Matrix4().copy(mesh.matrixWorld).invert());
+   mesh.frustumCulled=true;
+ }
+}
 export function body(parent,source,size,name,flight=false){
  const model=source.scene,actor=group(parent);
  actor.name=name;

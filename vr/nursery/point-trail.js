@@ -3,7 +3,7 @@
 // ledges are reserved for visitors. All distances are in coast-local metres.
 import * as T from 'three';
 import {V,texture,TAU} from '../cretaceous/field.js';
-import {basalt} from './strand-rock.js?v=spit1';
+import {basalt} from './strand-rock.js?v=ginkgo1';
 
 const {sin,cos,PI,hypot,abs}=Math;
 export const stride=2.14,heading=PI-.687;

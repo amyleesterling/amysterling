@@ -58,7 +58,10 @@ for(let k=0;k<=Math.ceil(stage.duration*10);k++){
      // Rotate through the un-sampled vertices on the next frame.
      const skip=Math.max(1,Math.floor(n/370));
      for(let j=k%skip;j<n;j+=skip){
-       m.getVertexPosition(j,point);point.applyMatrix4(m.matrixWorld);
+       m.getVertexPosition(j,point);
+       if(m.frustumCulled&&m.boundingSphere&&!m.boundingSphere.containsPoint(point))
+         throw Error(name+' '+m.name+' escaped the camera culling bound at '+t);
+       point.applyMatrix4(m.matrixWorld);
        box.expandByPoint(point);
        metric.jeep=Math.min(metric.jeep,bound.distanceToPoint(point));
        metric.lowest=Math.min(metric.lowest,point.y);

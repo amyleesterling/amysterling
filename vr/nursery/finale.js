@@ -5,18 +5,18 @@ import {across,runningPose,familyLane,chickFeet} from './meadow-stride.js?v=spit
 import {mouth} from './mouth.js?v=spit1';
 import {cue} from './chorus.js?v=spit1';
 import {mothers,curtain,familyAt} from './homeward.js?v=spit1';
-import {lateLight} from './meadow-sun.js?v=spit1';
+import {lateLight,hideRelief,giantShade} from './meadow-sun.js?v=ginkgo1';
 import {circle,visitors} from './goodbye.js?v=spit1';
 import * as T from 'three';
 import {V,C,smooth,halo,shadow} from '../cretaceous/field.js';
 import {steps} from './steps.js?v=spit1';
 import {asset} from './load-asset.js?v=sprig1';
-import {body,duplicate} from './wildlife.js?v=spit1';
-import {pterosaur} from './soaring.js?v=spit1';
+import {body,duplicate,meadowBounds} from './wildlife.js?v=ginkgo1';
+import {pterosaur} from './soaring.js?v=ginkgo1';
 import {wetEyes} from './eyes.js?v=crest1';
-import {meadow,meadowRoad} from './meadow.js?v=spit1';
-import {range} from './scenic.js?v=spit1';
-import {ready,disposeScene,economical,seed} from './landscape.js?v=spit1';
+import {meadow,meadowRoad} from './meadow.js?v=ginkgo1';
+import {range} from './scenic.js?v=ginkgo1';
+import {ready,disposeScene,economical,seed} from './landscape.js?v=ginkgo1';
 
 const {PI,sin,cos,min,max,abs,atan2}=Math;
 const right=PI/2,left=-right;
@@ -71,7 +71,8 @@ export async function create({load,rexOnly=false,chapter,progress}){
  const sources={};
  // Limit simultaneous texture decoding. The full scene never needs the
  // original 4k skins of animals crossing in the far distance.
- const tasks=rexOnly?['amber','cobalt','pepper','cinnamon','rock_moss_set_01']:names.concat(['quetzal','rock_moss_set_01'],mothers);
+ const tasks=rexOnly?['amber','cobalt','pepper','cinnamon']:names.concat(['quetzal'],mothers);
+ if(!economical)tasks.push('rock_moss_set_01');
  let next=0,done=0;
  progress?.(0,tasks.length);
  const worker=async()=>{
@@ -105,19 +106,13 @@ export async function create({load,rexOnly=false,chapter,progress}){
    shadow(groundShadow,x,.018,z,.93,1.19,.76);
  const lastPhase=new Map();
  const waiting=new T.Group();waiting.name='Meadow families';
+ const pebbles=rexOnly?null:hideRelief();
  function animal(name,height,marks,stride,begin=0,end=100,copy=false,extra=false){
    const source=sources[name];
    if(extra&&!source)return;
    const a=body(extra?waiting:scene,copy?duplicate(source):source,height,name);
-   if(!rexOnly)lateLight(a.actor);
-   // The bind-pose sphere gets an extra half-height of reach for
-   // stepping and head turns. Three can cull each runner per camera.
-   a.model.traverse(m=>{
-     if(!m.isSkinnedMesh)return;
-     m.computeBoundingSphere();
-     m.boundingSphere.radius*=1.37;
-     m.frustumCulled=true;
-   });
+   if(!rexOnly)lateLight(a.actor,pebbles);
+   meadowBounds(a);
    const follow=typeof marks==='function'?marks(height,stride):steps(marks,height,stride);
    a.visit=(t,dt,dip=0,turn=0,roll=0,clock=t)=>{
      a.actor.visible=t>=begin&&t<=end;
@@ -153,12 +148,13 @@ export async function create({load,rexOnly=false,chapter,progress}){
  }
  const giants=rexOnly?[]:[
    animal('patago',10,[[0,-66,-23,1.19],[14.6,-56.7,-21.9,1.58]],.26),
-   animal('argentino',10,[[0,-32,-45,1.35],[30,-20,-42.4,1.47]],.251),
+   animal('argentino',10,[[0,-47.4,-45,1.35],[30,-32.4,-42.4,1.47]],.251),
    animal('dread',10,[[0,16,-57,left],[39,-3,-57,left-.23]],.236)
  ];
  // The large flyer follows a descending arc. A shallow bank redirects
  // its momentum, followed by a shallow power stroke and climb to the ridge.
  const wing=rexOnly?null:pterosaur(scene,sources.quetzal);
+ const underfoot=rexOnly?null:giantShade(scene,giants);
  if(wing)wing.actor.name='quetzal';
  const wingShadow=wing?.shade;
  function swoop(t){
@@ -214,7 +210,7 @@ export async function create({load,rexOnly=false,chapter,progress}){
  function vehicle(mode,auto){
    waiting.visible=!mode;
    for(const actor of waiting.children)actor.visible=!mode;
-   if(mode&&!safari)safari=range(scene,{time,bodies,wing,speak,roar,light,voices,groundShadow,load});
+   if(mode&&!safari)safari=range(scene,{time,bodies,wing,speak,roar,light,voices,groundShadow,load,underfoot});
    lastPhase.clear();prior=-1;
    if(mode)drift(0);
    return safari?.set(mode,auto);
@@ -254,6 +250,7 @@ export async function create({load,rexOnly=false,chapter,progress}){
      if(j===1)cue(voices,a.bones.Skull,'patago',t-49.18,.88,.8);
      if(j===2)cue(voices,a.bones.Skull,'dread',t-38.16,.93,.8);
    }
+   underfoot?.(!renderer.shadowMap.enabled,camera);
    if(wing)swoop(t);
    for(const [j,a] of runners.entries()){
      a.visit(t,change,.168+.079*sin(2*t+j),.072*sin(j+3*t));
@@ -300,10 +297,10 @@ export async function create({load,rexOnly=false,chapter,progress}){
      +.042*run-.098*fade(t,18.1,19.2,25.4,27)-.034*young-.043*paradeShot-.082*final;
    const [a,b]=chicks.map(c=>c.actor.position);
    const pan=atan2(-a.x-b.x,-a.z-b.z);
-   let yaw=-.008-.23*first+.24*glide*Math.tanh((t-17)*1.82)
+   let yaw=-.008-.23*first+.053*(1-smooth(t,0,4.84))+.24*glide*Math.tanh((t-17)*1.82)
      -.273*run*Math.tanh((t-29.43)*.54)-.21*wide*fade(t,4.1,5.85,6.19,8.21)
      +young*clamp(.84+.16*wide)*Math.max(-.47,Math.min(.47,pan));
-   let fov=48+4*glide-6*fade(t,5,10,13,14.7)-12*run-24*young-9*fade(t,6.1,8.6,13.4,14.8)
+   let fov=48+3.2*(1-smooth(t,0,3.54))+4*glide-6*fade(t,5,10,13,14.7)-12*run-24*young-9*fade(t,6.1,8.6,13.4,14.8)
      +wide*(27-15*young)+(-4+14*wide+13*narrow)*final;
    if(rexOnly&&!xr&&!reduced){
      // A phone held upright sees only a fraction of the crossing. Follow

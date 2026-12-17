@@ -2,7 +2,7 @@
 // the lily pond. The water accelerates away from each lip under gravity.
 import * as T from 'three';
 import {V,TAU,add,halo} from '../cretaceous/field.js';
-import {seed,economical} from './landscape.js?v=spit1';
+import {seed,economical} from './landscape.js?v=ginkgo1';
 
 const {cos,sin,sqrt,max}=Math;
 const top=2.37,middle=.72,foot=-.20;

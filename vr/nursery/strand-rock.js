@@ -4,7 +4,7 @@ import * as T from 'three';
 import {add,TAU,smooth} from '../cretaceous/field.js';
 const {abs,pow,sign,sin,cos,hypot}=Math;
 const round=a=>sign(a)*pow(abs(a),.72);
-export function basalt(parent,rocks,name,seed=10563){
+export function basalt(parent,rocks,name,seed=10563,tile){
  let state=seed;
  const random=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296);
  const pos=[],idx=[],uv=[],shade=[];
@@ -46,7 +46,8 @@ export function basalt(parent,rocks,name,seed=10563){
  for(const [key,values,k] of [['position',pos,3],['color',shade,3],['uv',uv,2]])g.setAttribute(key,new T.Float32BufferAttribute(values,k));
  g.setIndex(idx);g.computeVertexNormals();
  const loader=new T.TextureLoader();
- const map=loader.load('assets/mossy-rock.webp'),relief=loader.load('assets/mossy-rock-normal.webp');
+ const get=tile??(url=>loader.load(url));
+ const map=get('assets/mossy-rock.webp'),relief=get('assets/mossy-rock-normal.webp',false);
  map.colorSpace=T.SRGBColorSpace;
  for(const t of [map,relief]){t.anisotropy=4;t.wrapS=t.wrapT=T.RepeatWrapping}
  const material=new T.MeshStandardMaterial({vertexColors:true,color:0xe3e3ed,map,normalMap:relief,roughness:.81,side:T.DoubleSide});

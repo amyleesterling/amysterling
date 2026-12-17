@@ -38,10 +38,11 @@ function blades(){
  map.anisotropy=2;
  return map;
 }
-export function sward(time){
+export function sward(time,openings=''){
  const positions=[],uv=[],indices=[],normals=[];
- for(let j=0;j<3;j++){
-   const a=j*Math.PI/3,c=Math.cos(a),s=Math.sin(a);
+ const sheets=standalone&&openings?2:3;
+ for(let j=0;j<sheets;j++){
+   const a=j*Math.PI/sheets,c=Math.cos(a),s=Math.sin(a);
    for(let i=0;i<=2;i++){
      const t=i*.5;
      for(const side of [-1,1]){
@@ -57,6 +58,7 @@ export function sward(time){
  for(const [k,arr,n] of [['position',positions,3],['normal',normals,3],['uv',uv,2]])geo.setAttribute(k,new T.Float32BufferAttribute(arr,n));
  geo.setIndex(indices);
  const material=new T.MeshLambertMaterial({map:blades(),alphaTest:.36,side:T.DoubleSide});
+ if(openings)material.customProgramCacheKey=()=> 'meadow-fronds';
  material.onBeforeCompile=s=>{
    s.uniforms.sway=time;
    s.vertexShader='uniform float sway;\n'+s.vertexShader.replace('#include <begin_vertex>',`
@@ -68,6 +70,14 @@ export function sward(time){
      outgoingLight+=diffuseColor.rgb*(.39+.29*vMapUv.y);
      #include <opaque_fragment>
    `);
+   if(openings){
+     s.vertexShader=openings+'varying float spot;\n'+s.vertexShader.replace('#include <project_vertex>',`
+       spot=canopy(instanceMatrix[3].xyz+vec3(0.,uv.y*.24,0.));
+       #include <project_vertex>`);
+     s.fragmentShader='varying float spot;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+       outgoingLight*=mix(vec3(.14,.24,.31),vec3(.88,.96,.81),spot)*(.43+.67*vMapUv.y);
+       #include <opaque_fragment>`);
+   }
  };
  return (root,poses)=>{
    if(poses.length)batch(root,geo,material,poses).name='Young fronds';
