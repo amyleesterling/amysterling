@@ -1,7 +1,8 @@
+import {cradleSong} from './cradle-song.js?v=orbit53';
 import {postSounds} from './post-sounds.js?v=post51';
 import {kingdomMusic} from './kingdom-music.js?v=music47';
 import {footsteps,musicBox} from './garden-sound.js?v=music47';
-import {narrator} from './narrator.js?v=ripple52';
+import {narrator} from './narrator.js?v=orbit53';
 import {orchestra} from './tiny-orchestra.js?v=honey43';
 import {coachSounds} from './coach-sounds.js?v=blossom35';
 import {score} from './procession-music.js?v=music47';
@@ -10,7 +11,7 @@ export const noteStep=.14;
 export function chimes() {
  let concert,background=true;
  try{background=localStorage.getItem('vale.music')!=='off'}catch{}
- let letters,clop,box,noise,duet,viola,effects,band;
+ let lull,letters,clop,box,noise,duet,viola,effects,band;
  let ctx,out,water,stream,shoreline,music,voice,enabled=true,aloud=false,interrupted=false,caption='';
  function speak(){
    if(!ctx)return;
@@ -106,7 +107,7 @@ export function chimes() {
    if(!ctx||!enabled)return;
    if(place!=='journey'){music?.mute();effects?.mute()}
    concert?.solo(!!(box?.performing||duet?.performing||viola));
-   concert?.listen(place,voice?.speaking,performing);
+   concert?.listen(place,voice?.speaking,performing||lull?.active);
    const m=camera.matrixWorld.elements,l=ctx.listener;
    l.setPosition(m[12],m[13],m[14]);l.setOrientation(-m[8],-m[9],-m[10],m[4],m[5],m[6]);
    const shore=place==='shore',dive=place==='lagoon',time=ctx.currentTime;
@@ -153,6 +154,7 @@ export function chimes() {
    return background;
  }
  function volume(){
+   if(!enabled||interrupted)cradle();
    concert?.allow(background&&enabled&&!interrupted);
    viola?.mute(!enabled||interrupted);
    duet?.mute(!enabled||interrupted);
@@ -203,6 +205,10 @@ export function chimes() {
      sheet.onended=()=>{sheet.disconnect();f.disconnect();g.disconnect();if(delay>.7)p.disconnect()};
    }
  }
+ function cradle(at,world,hat){
+   lull?.stop();lull=null;
+   if(at&&enabled&&!interrupted&&ctx)lull=cradleSong(ctx,source,at,world,hat);
+ }
  function pico(kind,at){
    if(!enabled||interrupted||!ctx)return;
    letters??=postSounds(ctx,source,noise);
@@ -214,10 +220,11 @@ export function chimes() {
    concert?.hush();
    band??=orchestra(ctx,out);band.note(kind,index,level,transpose);
  }
- return {unlock,toggleMusic,get musicOn(){return background},sing,chirp,bubbles,quack,listen,toggle,journey,hoof,bell,page,lullaby,rainbow,ballet,instrument,pico,
+ return {unlock,toggleMusic,get musicOn(){return background},sing,chirp,bubbles,quack,listen,toggle,journey,hoof,bell,page,lullaby,rainbow,ballet,instrument,pico,cradle,
    get enabled(){return enabled},get reading(){return aloud},
    read(){aloud=!aloud;if(aloud&&!enabled)toggle();else unlock();speak();return aloud},
    caption(text){caption=text;speak()},
+   readingLine(text){return text===caption&&voice?.busy},
    quiet(value){if(value===interrupted)return;interrupted=value;volume();speak()},
    jaw(){return enabled&&aloud&&!interrupted?voice?.jaw()||0:0}
  };

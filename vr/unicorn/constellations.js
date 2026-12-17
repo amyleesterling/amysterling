@@ -1,14 +1,29 @@
-import {nursery,openGarden} from './starcave-garden.js?v=forest45';
-import {echoes} from './starcave-echo.js?v=ripple52';
-import {ballet} from './starcave-ballet.js?v=ripple52';
+import {cradle,cradleView} from './starcave-cradle.js?v=orbit53';
+import {gardenMaps} from './botanic-ground.js?v=pomelo49';
+import {nursery,openGarden} from './starcave-garden.js?v=orbit53';
+import {echoes} from './starcave-echo.js?v=orbit53';
+import {ballet} from './starcave-ballet.js?v=orbit53';
 import * as T from 'three';
-import {starcave,starSites,starFloor,starClear,starChimes} from './starcave.js?v=pearl7';
+import {starcave,starSites,starFloor,starClear,starChimes} from './starcave.js?v=orbit53';
 import {cavernY} from './starcave-layout.js?v=pearl7';
 import {shower} from './shower.js?v=pearl7';
 import {V} from '../cretaceous/field.js';
 
 const tunes=[0,2,3,4,3,1,0,3,5,6,4,5];
+export async function prepareGrotto(loader,textures){
+ const [riverArt,...stone]=await Promise.all([gardenMaps(textures),
+   ...['cliff','marble','slate'].map(name=>textures.loadAsync('assets/lotus/'+name+'.webp'))
+ ]);
+ for(const m of stone){
+   m.anisotropy=4;m.colorSpace=T.SRGBColorSpace;
+   m.wrapS=m.wrapT=T.RepeatWrapping;
+ }
+ [riverArt.cliff,riverArt.marble,riverArt.slate]=stone;
+ return (parent,options)=>constellations(parent,{...options,riverArt});
+}
+
 export function constellations(parent,options){
+ const worlds=cradle(parent,options);
  const falls=ballet(parent,options),silk=nursery(parent,options);
  const {sound}=options,cave=starcave(parent,options),magic=shower(parent,options.low);
  parent.fog=new T.FogExp2(0x2a3271,.027);
@@ -28,7 +43,7 @@ export function constellations(parent,options){
  const echo=echoes(parent,options,play,()=>{music=[]});
  const note=(i,t)=>echo.note(i,t);
  function touch({ray},t){
-   const hit=echo.touch(ray,t)||falls.touch({ray},t)||silk.touch({ray},t);
+   const hit=worlds.touch({ray},t)||echo.touch(ray,t)||falls.touch({ray},t)||silk.touch({ray},t);
    if(hit)return {...hit,game:true};
    let n=-1,closest=28;
    for(const [i,[a,b]] of keys.entries()){
@@ -65,13 +80,14 @@ export function constellations(parent,options){
    echo.tick(t,eye);
    light.intensity=4.5*Math.exp(-Math.max(0,t-flash)*2.8);
    orrery+=Math.max(0,t-last)*2.78*(1-T.MathUtils.smoothstep(t-fast,0,8));last=t;
-   cave(t,eye,camera,orrery);magic(t);falls.tick(t,eye);silk.tick(t,eye);
+   cave(t,eye,camera,orrery);worlds.tick(t,eye);magic(t);falls.tick(t,eye);silk.tick(t,eye);
  }
  const pitches=[.08,-.125,.141,-.096,-.186,-.112];
  const sites=starSites.map((site,i)=>({...site,pitch:pitches[i],
+   ...(site.id==='orrery'?cradleView:{}),
    ...(site.id==='grove'?{aim:[32.991,-33.667],pitch:-.142,lens:.893,portraitLens:.601}:{}),
    ...(site.id==='echo'?{lens:.748,portraitLens:.373}:{}),
    ...(site.id==='falls'?{lens:.754,portraitLens:.596}:{})}));
- return {tick,touch,perform,note,sites,activities:{grove:silk.gamePlay,echo:echo.gamePlay,falls:falls.gamePlay},height:cavernY,floor:starFloor,clear:(x,z,r)=>starClear(x,z,r)&&openGarden(x,z,r),
+ return {tick,touch,perform,note,sites,activities:{orrery:worlds.gamePlay,grove:silk.gamePlay,echo:echo.gamePlay,falls:falls.gamePlay},height:cavernY,floor:starFloor,clear:(x,z,r)=>starClear(x,z,r)&&worlds.clear(x,z,r)&&openGarden(x,z,r),
    bounds:[-97,-101,97,91],colors:['#161036','#2358b9','#c7acfa']};
 }

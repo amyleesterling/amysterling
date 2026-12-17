@@ -1,6 +1,6 @@
 // Keep the 3D toys, headset, keyboard and screen controls on the same
 // sequence. The region owns the state, even when we walk to another stop.
-export function playDates({garden=false,time,onAction,caption,changed,voiceButton,showMap}){
+export function playDates({garden=false,time,reading,onAction,caption,changed,voiceButton,showMap}){
  const el=id=>document.getElementById(id);
  const panel=el(garden?'storybook':'sight');
  const normal=el(garden?'journey-actions':'local-actions'),row=el(garden?'garden-game':'local-game');
@@ -67,8 +67,10 @@ export function playDates({garden=false,time,onAction,caption,changed,voiceButto
  }
  function tick(){
    if(!open)return;
-   if(answer&&time()>=until){answer='';if(heard!==game.prompt)sync()}
-   else if(!answer&&heard!==game.prompt)sync();
+   // Keep the reply visible while Read aloud finishes. A deliberate new
+   // choice can interrupt it. Never wait indefinitely for a slow request.
+   if(answer&&time()>=until&&(!reading?.(heard)||time()>=until+4))answer='';
+   if(!answer&&heard!==game.prompt)sync();
  }
  for(const [i,b] of choices.entries())b.onclick=()=>press(i);
  invite.onclick=()=>launch();back.onclick=close;

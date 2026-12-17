@@ -2,7 +2,47 @@ import * as T from 'three';
 import {sequence,cavernY,clusters} from './starcave-layout.js?v=pearl7';
 
 const {sin,cos,PI}=Math,TAU=PI*2;
-export function stars(parent,{low},clock,crystal){
+// Extend the cave art over the zenith. Both eyes see distant stars
+// along the same directions. The veil fades before the painted horizon.
+function veil(parent,{gem,riverArt}){
+  const mat=new T.ShaderMaterial({
+    transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.BackSide,
+    uniforms:{facets:{value:gem},dust:{value:riverArt?.current||gem}},
+    vertexShader:`
+      varying vec3 bearing;
+      void main(){
+        bearing=position;
+        gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position*97.,1.);
+      }`,
+    fragmentShader:`
+      varying vec3 bearing;
+      uniform sampler2D facets,dust;
+      void main(){
+        vec3 ray=normalize(bearing);
+        vec2 p=ray.xz/(1.+ray.y);
+        float a=.74*p.x+.673*p.y;
+        float b=.74*p.y-.673*p.x+.066*sin(9.1*a);
+        vec2 strip=vec2(a,b);
+        vec3 cloud=texture2D(dust,strip*.77+.361).rgb;
+        vec3 motes=texture2D(facets,strip*.933+.11*cloud.rg).rgb;
+        vec3 haze=texture2D(dust,strip*3.4).rgb;
+        b+=.119-.31*cloud.r+.061*haze.b;
+        float glow=exp(-abs(b)*6.37);
+        float tail=exp(-abs(b-.176)*9.41);
+        vec3 color=mix(vec3(.197,.194,.74),vec3(.199,.81,.976),cloud.g*.89);
+        color*=.714*glow*(.317+.71*motes.g)*(.43+.827*haze.r);
+        color+=vec3(.531,.231,.623)*tail*(.247+.613*cloud.r);
+        color+=vec3(.137,.124,.327)*motes.g*.61;
+        gl_FragColor=vec4(color,smoothstep(.426,.696,ray.y));
+      }`
+  });
+  const mesh=new T.Mesh(new T.SphereGeometry(1,44,9,0,TAU,0,1.139),mat);
+  mesh.name='River of stars';mesh.frustumCulled=false;mesh.renderOrder=-9;
+  parent.add(mesh);
+}
+export function stars(parent,art,clock,crystal){
+  const {low}=art;
+  veil(parent,art);
   const p=[],tone=[],seeds=[],rnd=sequence(7934);
   function point(x,y,z,hue,size,kind,note=-1){
     p.push(x,y,z);tone.push(hue.r,hue.g,hue.b);seeds.push(size,kind,rnd(0,TAU),note);
@@ -23,6 +63,10 @@ export function stars(parent,{low},clock,crystal){
   for(let i=0;i<(low?180:386);i++){
     point(rnd(-37.54,-26.43),-.47,rnd(31.89,32.44),colors[i%3],rnd(.12,.32),2);
   }
+  for(let i=0;i<(low?1780:3174);i++){
+    const a=TAU*rnd(),h=rnd(.437,1),w=Math.sqrt(1-h*h);
+    point(w*cos(a),h,w*sin(a),colors[i%5],1.55+5.71*rnd()**5,3);
+  }
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(p,3));
   geometry.setAttribute('hue',new T.Float32BufferAttribute(tone,3));
@@ -41,6 +85,14 @@ export function stars(parent,{low},clock,crystal){
         float t=seed.z+.96*clock;
         float age=fract(.77*t);
         star=1.-step(.5,seed.y);
+        if(seed.y>2.5){
+          gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*p*96.,1.);
+          float glow=.88+.12*sin(1.771*t);
+          brightness=(.276+.517*glow)*smoothstep(.437,.69,p.y);
+          tint=mix(hue,vec3(1.),.363);
+          gl_PointSize=seed.x;
+          return;
+        }
         if(seed.y>1.5){
           p.y+=1.71*sin(3.14159*age);
           p.z-=2.43*age;p.x+=age*cos(t);

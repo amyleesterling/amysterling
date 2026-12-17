@@ -1,6 +1,7 @@
 // Cool, light-loving leaves and star-shaped flowers along the waterline.
 // Only a handful of whorls near the paths are submitted on any frame.
 import * as T from 'three';
+import {dewGarden} from './starcave-gardens.js?v=orbit53';
 import {clusters,cavernY,starClear,sequence,mushroomBeds,pools,trail,causewayX} from './starcave-layout.js?v=pearl7';
 
 const {sin,cos,PI,hypot}=Math,TAU=2*PI;
@@ -38,15 +39,16 @@ function rosette(low){
   geometry.setIndex(indices);geometry.computeVertexNormals();
   return geometry;
 }
-export function starflowers(parent,{low},clock,quartz){
+export function starflowers(parent,art,clock,quartz){
+  const {low}=art,field=dewGarden(parent,art,clock);
   const poses=[],rnd=sequence(5282),rotation=new T.Quaternion();
   const palette=[0x7ed3e7,0xfa93ff,0x84c6ff,0x9ba5ff,0xffd7c5];
   function place(x,z,size){
-    const y=cavernY(x,z);
+    const y=art.yAt(x,z);
     if(y<-.35||hypot(x,z+5)<6.32)return;
     if(z>16&&z<50&&Math.abs(x-causewayX(z))<1.6)return;
     if(hypot(x+34,z+31)<2.3)return;
-    const p=V(x,y,z),a=rnd(-PI,PI);
+    const p=V(x,y-.019,z),a=rnd(-PI,PI);
     const q=rotation.setFromEuler(new T.Euler(0,a,rnd(-.23,.23)));
     const color=C(palette[Math.floor(rnd(0,5))]);
     poses.push({p,color,m:new T.Matrix4().compose(p,q,V(size,size,size))});
@@ -99,6 +101,7 @@ export function starflowers(parent,{low},clock,quartz){
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);parent.add(mesh);
   const matrix=new T.Matrix4(),frustum=new T.Frustum(),test=new T.Sphere();
   return (eye,camera)=>{
+    field(eye,camera);
     const cull=camera?.isPerspectiveCamera;
     if(cull)frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     mesh.count=0;

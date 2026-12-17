@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {moonveil} from './starcave-water.js?v=orbit53';
 import {Inlay,gold,champagne,pearl,teal} from './ornaments.js?v=opal5';
 import {mushroomBeds,cavernY,causewayX,causewayY,starChimes,sequence} from './starcave-layout.js?v=pearl7';
 
@@ -78,7 +79,7 @@ export function orrery(parent,{low},crystal){
   };
 }
 
-export function forest(parent,{low},crystal){
+export function forest(parent,{low,riverArt,gem},crystal){
   const body=new Inlay(low),rnd=sequence(991);
   function fungus(x,y,z,h,r,angle,index,big){
     const hue=C([0x743ef6,0x3897ed,0xe431ba,0x3645e3,0x309da1][index]);
@@ -87,9 +88,9 @@ export function forest(parent,{low},crystal){
     const bend=.125*h;
     const cx=x+bend*cos(angle),cz=z+bend*sin(angle),cy=y+h;
     body.cloth('stone',(u,v)=>C(night).lerp(hue,v*.72).lerp(glow,v**4*.61),(u,v)=>{
-      const a=TAU*u,w=r*(.111+.19*(1-v)**7+.16*v**5);
+      const a=TAU*u,w=r*(.109+.193*(1-v)**7+.123*v**5+.018*cos(4*a+3.6*v));
       return V(x+w*cos(a)+bend*cos(angle)*v*v,y-.233+(h+.32)*v,z+w*sin(a)+bend*sin(angle)*v);
-    },big?10:6,big?7:4,true);
+    },big?(low?11:16):7,big?8:4,true);
     const cap=(u,v)=>{
       const a=TAU*u,span=sin(v*PI*.619);
       const wrinkle=(.03*sin(5*a+angle)+.019*cos(13*a))*span;
@@ -101,8 +102,8 @@ export function forest(parent,{low},crystal){
     body.cloth('nacre',(u,v)=>hue.clone().lerp(glow,v**3).lerp(lace,v**16*.93),cap,
       sides,big?8:4,true);
     body.cloth('silk',(u,v)=>glow.clone().multiplyScalar(.51+.38*cos(12*u*TAU)).lerp(lace,v**3*.72),(u,v)=>{
-      const p=cap(u,1);
-      return V(cx+(p.x-cx)*v,cy-r*.07+(p.y-cy)*v-.076*r*sin(PI*v),cz+(p.z-cz)*v);
+      const p=cap(u,1),gill=(1.-cos(12.*TAU*u))*.014*r;
+      return V(cx+(p.x-cx)*v,cy-r*.07*(1-v)+(p.y-cy)*v-.076*r*sin(PI*v)-gill*sin(PI*v),cz+(p.z-cz)*v);
     },sides,big?4:2,true);
     crystal.glows.push([V(cx,cy-r*.22,cz),glow,r*1.12,-1]);
     if(!big)return;
@@ -135,15 +136,28 @@ export function forest(parent,{low},crystal){
   for(const mesh of grove.children){
     const mat=mesh.material;
     if(mat.userData.finish==='light')continue;
-    mat.customProgramCacheKey=()=>'glowcap';
+    const silk=mat.userData.finish==='silk';
+    const stem=mat.userData.finish==='stone';
+    mat.customProgramCacheKey=()=>'glowcap '+mat.userData.finish;
+    mat.fibres=riverArt?.veins;mat.stalk=riverArt?.marble;
     mat.onBeforeCompile=shader=>{
+      shader.uniforms.vein={value:riverArt?.veins||gem};
+      shader.uniforms.crust={value:riverArt?.marble||gem};
       shader.vertexShader='varying vec2 loom;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nloom=uv;');
-      shader.fragmentShader='varying vec2 loom;\n'+shader.fragmentShader.replace('#include <opaque_fragment>', `
-        float line=.5+.5*cos(251.32*loom.x+2.1*sin(5.*loom.y+9.*loom.x));
+      shader.fragmentShader='varying vec2 loom;uniform sampler2D vein,crust;\n'+shader.fragmentShader.replace('#include <opaque_fragment>', `
+        vec3 fibre=texture2D(vein,vec2(loom.x*7.123,loom.y*.923)).rgb;
+        vec3 wall=texture2D(crust,vec2(loom.x*3.512,loom.y*2.571)).rgb;
+        float trace=339.292*loom.x+5.11*fibre.r+2.13*sin(11.*loom.y+9.*loom.x);
+        float fine=1.-smoothstep(.13,3.71,fwidth(trace));
+        float line=.5+.5*cos(trace)*fine;
         float band=.5+.5*cos(15.8*loom.y+.4*sin(39.*loom.x)+.17*line);
         float edge=1.-abs(dot(normal,normalize(vViewPosition)));
-        outgoingLight=outgoingLight*(.54+.17*line+.31*band)+diffuseColor.rgb*(.17+.31*pow(loom.y,3.));
-        outgoingLight+=mix(vec3(.07,.034,.12),diffuseColor.rgb,.45)*edge;
+        float fold=smoothstep(.44,.811,fibre.g);
+        float dew=smoothstep(.241,.776,wall.g+fibre.r*.17);
+        float grain=${stem?'.466+.403*fibre.g+.214*line+.07*dew':silk?'.42+.34*line+.133*band+.231*fold':'.527+.133*line+.271*wall.g+.241*fold'};
+        outgoingLight=outgoingLight*grain+diffuseColor.rgb*(.151+.316*pow(loom.y,3.));
+        outgoingLight+=mix(vec3(.063,.026,.12),diffuseColor.rgb,.34)*edge;
+        ${stem?'outgoingLight=mix(outgoingLight,diffuseColor.rgb+vec3(.094,.051,.123),.24)*(.629+.247*fibre.g+.191*line+.138*band);':'outgoingLight+=vec3(.14,.24,.36)*dew*dew*dew*fold;'}
         #include <opaque_fragment>`);
     };
   }
@@ -168,6 +182,12 @@ export function bridge(parent,{low},crystal){
           return point;
         };
         b.strand('gilt',champagne,.036,cord,13,6);
+        // The stitching and pear-shaped knots follow the same real arc.
+        if(!low)b.strand('nacre',opal,.013,u=>cord(u).add(V(.041*sin(TAU*11*u),.041*cos(TAU*11*u),0)),64,4);
+        for(const k of [-1,1]){
+          const q=cord(.5+k*.28);
+          b.bead('nacre',opal,q.x,q.y-.077,q.z,.046,.113,.058,null,7);
+        }
         for(let j=0;j<7;j++){
           const q=cord((j+.5)/7);
           b.bead('nacre',j%2?opal:pearl,q.x,q.y,q.z,.057,.081,.057,null,6);
@@ -175,6 +195,17 @@ export function bridge(parent,{low},crystal){
       }
       b.turn('stone',0x4456a2,p.x,p.y,p.z,[[.34,-.22],[.34,.19],[.23,.28],[.178,h*.81],[.31,h],[.13,h+.09]],10);
       b.ring('gilt',gold,p.x,p.y+h,p.z,.296,.039,tilt,null,14);
+      b.ring('gilt',gold,p.x,p.y+.196,p.z,.318,.026,tilt,null,14);
+      if(!(i%2)){
+        for(let k=0;k<6;k++){
+          const a=k*TAU/6;
+          const u=V(cos(a),0,sin(a));
+          const pt=(r,h)=>p.clone().addScaledVector(u,r).add(V(0,h,0));
+          b.strand('gilt',champagne,.013,[pt(.301,.227),pt(.237,.493),pt(.225,.821),pt(.299,1.097)],6,4);
+          const q=pt(.267,.619);
+          b.gem(k%2?mint:violet,q.x,q.y,q.z,.041,.119,.049);
+        }
+      }
       crystal.add(p.x,p.y+h,p.z,h*.79,.167,V(0,1,0),i%2?opal:violet);
       crystal.glows.push([p.clone().add(V(0,h*1.46,0)),C(i%2?opal:violet),.68,-1]);
     }
@@ -201,66 +232,46 @@ export function bridge(parent,{low},crystal){
   return eye=>{piece.visible=hypot(eye.x+17,eye.z)<72};
 }
 
-export function falls(parent,{low},crystal,clock,basalt){
+export function falls(parent,art,crystal,clock,basalt){
+  const {low}=art;
   const cliff=new Inlay(low),rnd=sequence(622);
+  art.shelves=[];
   for(let i=-7;i<=7;i++){
     const x=-32+i*1.17;
     const r=rnd(1.13,1.61),z=36.82+.084*sin(i*7);
     const top=9.31+cos(i*.51)*.64+max(.0,abs(i)-4)*.74;
-    cliff.turn('stone',i%2?night:0x3c3b81,x,-.65,z,[[r*1.34,-.91],[r*1.08,2.1],
+    cliff.turn('stone',i%2?night:0x46549a,x,-.65,z,[[r*1.34,-.91],[r*1.08,2.1],
       [.712*r,top*.76],[r,top],[.64*r,top+.29],[0,top+.37]],9);
     if(i%2===0)crystal.bloom(x,top-.47,z,1.61,.76,1,7);
   }
   for(const side of [-1,1]){
     for(let j=0;j<8;j++){
       const x=-32+side*(rnd(4.82,6.32)+j*.26),z=34.34-rnd(0,1.68),h=rnd(2,6.71);
-      cliff.bead('stone',night,x,-.73,z,1.44,h,1.69,[0,j,.07],10);
+      // Eroded footings split the stream into separate runnels.
+      const cold=C(j%3?0x5e6da4:0x486592);
+      const surface=(u,v)=>{
+        const a=TAU*u;
+        const width=1-.137*v-.84*v**9;
+        const dent=.151*cos(3*a+2.4*v+j)+.097*sin(7*a+4.71*v)+.071*cos(9*v+3*a);
+        const w=width*(1+dent);
+        return V(x+1.643*w*cos(a)+.119*v,-.73+v*h+.133*sin(7*a)*w,z+1.599*w*sin(a)+.246*v);
+      };
+      cliff.cloth('stone',(u,v)=>cold.clone().multiplyScalar(.489+.525*v+.174*sin(27*u+5*v)),surface,low?12:16,low?7:11,true);
+      for(let k=0;k<5;k++){
+        const angle=.586+k*.091;
+        const ledge=surface(angle,.821+.097*sin(j*2.314+k));
+        art.shelves.push(ledge);
+      }
+      for(let k=0;k<2;k++){
+        const d=k?.667:1.091;
+        cliff.bead('stone',k?0x3b4881:0x5167a2,x-.19*side,-.542+.391*k,z-1.13-.521*k,d,d*.846,d*.92,[.26,j,.19],low?7:10);
+      }
       crystal.bloom(x,h-.87,z,2.14,.79,j%4,6);
     }
   }
   const body=cliff.finish(parent,false);body.name='Moonveil Falls';
   for(const mesh of body.children)mesh.material=basalt;
-  const sheet=new T.PlaneGeometry(1,1,44,22),p=sheet.attributes.position;
-  const uv=sheet.attributes.uv;
-  for(let i=0;i<p.count;i++){
-    const u=uv.getX(i),v=uv.getY(i),a=2*u-1;
-    const x=-32+a*(4.82+.66*v*v)+.23*sin(u*24);
-    const z=36.24-2.58*sin(1.21*v**.53)-1.57*v**3-.24*cos(a*4);
-    const y=9.77-10.41*v*v+.17*sin(u*11);
-    p.setXYZ(i,x,y,z);
-  }
-  const fabric=new T.ShaderMaterial({
-    side:T.DoubleSide,transparent:true,depthWrite:false,fog:true,
-    uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),clock},
-    vertexShader:`#include <fog_pars_vertex>
-      varying vec2 st;
-      void main(){
-        st=uv;vec4 mvPosition=modelViewMatrix*vec4(position,1.);
-        gl_Position=projectionMatrix*mvPosition;
-        #include <fog_vertex>
-      }`,
-    fragmentShader:`#include <fog_pars_fragment>
-      varying vec2 st;
-      uniform float clock;
-      void main(){
-        float x=st.x,y=st.y,trail=y-clock*.36;
-        float column=185.*x+1.7*sin(56.*x+3.*y)+.81*sin(5.*y+4.*x+clock);
-        float wave=.5+.5*sin(column+1.21*sin(41.*trail+11.*x));
-        float thread=pow(.5+.5*cos(column*3.1+sin(y*69.-clock*24.)),8.);
-        float water=.37+.5*wave+.25*thread;
-        float band=.5+.5*sin(67.*x+1.34*cos(23.*x)+.54*wave);
-        float margin=smoothstep(.01,.114,min(x,1.-x));
-        vec3 tint=mix(vec3(.145,.21,.95),vec3(.089,.91,1.),water);
-        tint+=vec3(.78,.93,1.)*(.47*thread+pow(y,12.)+.29*pow(1.-y,6.));
-        tint+=vec3(.21,.53,.72)*pow(y,4.);
-        gl_FragColor=vec4(tint,(.47+.39*band+.17*thread)*margin*(1.-smoothstep(.98,1.,y)));
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-        #include <fog_fragment>
-      }`
-  });
-  fabric.forceSinglePass=true;
-  const water=new T.Mesh(sheet,fabric);water.name='Veil of water';water.renderOrder=1;body.add(water);
+  moonveil(body,art,clock);
   for(let i=0;i<27;i++){
     const x=rnd(-37,-27),z=rnd(31.4,33.2);
     crystal.glows.push([V(x,rnd(-.42,.22),z),C(i%2?0x58c3fb:0xb6e6ff),rnd(1.09,1.74),-1]);

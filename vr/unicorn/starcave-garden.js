@@ -1,5 +1,6 @@
 // Pair two lights to hatch the moth that lives between them. Each pairing
 // has its own species. Players can also call the moths to their hands.
+import {starglass,bezel} from './starcave-inlay.js?v=orbit53';
 import * as T from 'three';
 import {V,C,group,TAU} from '../cretaceous/field.js';
 import {Bed} from './hollow-botany.js?v=forest45';
@@ -15,10 +16,11 @@ const pairs=[[0,1],[1,2],[0,2]],notes=[349,493.88,587.33];
 export function openGarden(x,z,r=.38){
   return beds.every(([a,b])=>(x-a)**2+(z-b)**2>(r+.548)**2);
 }
-function lamp(i,hue){
+function lamp(i,hue,low){
   const b=new Bed();
   b.ellipse(V(0,0,-.097),V(.511,.511,.104),night,18,10);
   b.tube(t=>V(.487*sin(TAU*t),.487*cos(TAU*t),-.021),.026,gold,opal,6,25);
+  bezel(b,.489,.018,hue,low);
   if(i===1)charm(b,1,.373,hue);
   else if(i===0){
     b.ellipse(V(0,0,.041),V(.209,.212,.114),hue,13,10);
@@ -53,28 +55,33 @@ function garden(root,low){
       const w=r*cos(PI*.499*v)*(1+.046*sin(a*4));
       return V(w*cos(a),.742*sin(PI*.499*v)+.049*sin(a*3)*(1-v),w*sin(a)).add(cap);
     }
-    b.sheet(31,12,(u,v)=>{
+    b.sheet(low?29:49,low?11:17,(u,v)=>{
       const p=face(u*TAU,v);
       const c=hue.clone().lerp(opal,.131+.733*(1-s(v,.057,.22))+.297*v*v);
-      return [p,c];
+      const glow=.784+.164*cos(38.17*u+3.634*v)+.052*sin(49.17*u+12*v);
+      return [p,c.multiplyScalar(glow)];
     },true);
     b.sheet(34,5,(u,v)=>{
       const p=face(u*TAU,0).lerp(cap,v);
       p.y-=.184*sin(PI*v);
       return [p,night.clone().lerp(hue,.79-.37*sin(TAU*14*u))];
     },true);
-    for(let j=0;j<21;j++){
-      const a=j*2.4,p=face(a,.234+(j*.618%.616));
+    for(let j=0;j<(low?17:26);j++){
+      const a=j*2.4,p=face(a,.234+((j*.618%1)*.613));
       const r=.034+.044*sin(j*1.311)**2;
-      b.ellipse(p,V(r,r,r),opal,7,5);
+      b.ellipse(p,V(r,r*.972,r),opal,low?7:10,low?5:7);
+      if(j%4===1){
+        const dot=face(a+.143,.231+(j*.618%1)*.587);
+        b.ellipse(dot,V(.023,.031,.026),opal,7,4);
+      }
     }
     const yaw=atan2(30-x,-26-z);
-    const center=V(x+.713*sin(yaw),base.y+h-.161,z+.713*cos(yaw));
-    const disc=lamp(i,hue).build(root,names[i]+' cap',new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}));
+    const center=V(x+.937*sin(yaw),base.y+h-.161,z+.937*cos(yaw));
+    const disc=lamp(i,hue,low).build(root,names[i]+' cap',starglass());
     disc.position.copy(center);disc.rotation.y=yaw;
     discs.push({disc,center,above:cap.add(V(0,.861,0)),flared:-100});
   }
-  b.build(root,'Silk moth lamps',new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.26,emissive:0x24102a}));
+  b.build(root,'Silk moth lamps',starglass());
   return discs;
 }
 

@@ -1,8 +1,8 @@
-import {starflowers} from './starcave-moss.js?v=pearl7';
-import {orrery,bridge,forest,falls} from './starcave-wonders.js?v=pearl7';
-import {stars} from './starcave-stars.js?v=pearl7';
+import {starflowers} from './starcave-moss.js?v=orbit53';
+import {orrery,bridge,forest,falls} from './starcave-wonders.js?v=orbit53';
+import {stars} from './starcave-stars.js?v=orbit53';
 import {crystals} from './starcave-crystals.js?v=pearl7';
-import {floor,lakes,geology} from './starcave-earth.js?v=pearl7';
+import {floor,lakes,geology} from './starcave-earth.js?v=orbit53';
 export {starFloor,starClear,starSites,starChimes} from './starcave-layout.js?v=pearl7';
 
 export function starcave(parent,options){
@@ -13,9 +13,9 @@ export function starcave(parent,options){
   const walk=bridge(parent,options,quartz);
   const caps=forest(parent,options,quartz);
   const veil=falls(parent,options,quartz,clock,cliffs.stone);
+  floor(parent,options,quartz.lights);
   const leaves=starflowers(parent,options,clock,quartz);
   stars(parent,options,clock,quartz);
-  floor(parent,options,quartz.lights);
   lakes(parent,options,clock);
   const stones=quartz.finish();
   const tick=(t,eye,camera,phase=0)=>{

@@ -1,5 +1,6 @@
 // Three engraved stones on the original seven-note instrument. The
 // demonstration, direct crystal taps and keyboard use the same pitches.
+import {starglass,bezel} from './starcave-inlay.js?v=orbit53';
 import * as T from 'three';
 import {V,C,TAU,group} from '../cretaceous/field.js';
 import {starChimes} from './starcave-layout.js?v=pearl7';
@@ -23,11 +24,8 @@ export function echoes(parent,{low,sound},play,stop){
     for(const [r,rim,c] of [[.764,.057,gold],[.669,.019,tint]]){
       b.tube(t=>V(r*sin(t*TAU),r*cos(t*TAU),0),rim,c,paper,7,33);
     }
-    for(let j=0;j<11;j++){
-      const a=j*TAU/11;
-      b.ellipse(V(.756*sin(a),.756*cos(a),.054),V(.034,.037,.042),paper,6,4);
-    }
-    const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+    bezel(b,.764,.077,tint,low);
+    const mat=starglass();
     const coin=b.build(root,labels[i]+' chime',mat);
     coin.position.copy(p);coin.rotation.set(-.252,angle,0,'YXZ');
     const sigil=new Bed();
@@ -76,15 +74,27 @@ export function echoes(parent,{low,sound},play,stop){
     track=melodies[i];return replay(t);
   }
   const harp=new Bed();
-  const arch=t=>V(-.52+1.043*t,1.031+.211*cos(TAU*t+.681)+t*.134,0);
-  for(let i=0;i<6;i++){
-    const u=(i+.5)/6;
-    harp.tube(t=>arch(u).multiplyScalar(t+.179*(1-t)),.019,paper,paper,5,3);
+  const amethyst=C(0x6532cc),turquoise=C(0x6dfdfe);
+  const arch=t=>V(-.62+1.173*t,1.242+.177*cos(TAU*t+.681)-t*.194,0);
+  const bridge=t=>V(-.401+.72*t,.104+.072*cos(3.09*t),.009);
+  for(let i=0;i<7;i++){
+    const u=(i+.36)/7;
+    harp.tube(t=>bridge(u).lerp(arch(u),t),.013,paper,paper,6,2);
+    harp.ellipse(arch(u).add(V(0,.016,.057)),V(.042,.042,.057),C(starChimes[i].color),7,5);
   }
-  harp.tube(arch,.079,gold,paper,6,31);
-  for(const i of [0,1])harp.tube(t=>arch(i).multiplyScalar(t),.078,gold,gold,6,5);
-  harp.ellipse(V(),V(.27,.144,.156),gold,10,7);
-  const cue=harp.build(root,'Echo harp',new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}));
+  harp.tube(arch,.071,gold,paper,7,31);
+  harp.tube(t=>arch(t).add(V(0,.086,0)),.027,amethyst,turquoise,6,29);
+  for(const i of [0,1]){
+    const bow=t=>bridge(i).lerp(arch(i),t).add(V((i?1:-1)*.069*sin(PI*t),0,0));
+    harp.tube(bow,t=>.085+.041*cos(t*TAU),gold,amethyst,9,18);
+    harp.tube(t=>bow(t).add(V(.069*cos(TAU*3*t),.0,.081*sin(TAU*3*t))),.017,gold,paper,6,24);
+    harp.ellipse(arch(i),V(.094,.127,.094),turquoise,12,7);
+  }
+  harp.tube(t=>bridge(t).add(V(0,-.043,.0)),.116,amethyst,gold,9,15);
+  harp.tube(t=>bridge(t).add(V(0,.018,.094)),.028,paper,gold,6,15);
+  harp.ellipse(V(0,-.029,0),V(.371,.154,.198),gold,17,10);
+  harp.ellipse(V(0,-.029,.169),V(.143,.094,.076),turquoise,13,8);
+  const cue=harp.build(root,'Echo harp',starglass());
   cue.rotation.y=.321;
   const center=V();
   function tick(t,eye){

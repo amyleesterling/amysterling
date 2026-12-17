@@ -1,13 +1,13 @@
 import {withRetry} from './asset-retry.js?v=duet23';
-import {lines} from './dialogue.js?v=ripple52';
+import {lines} from './dialogue.js?v=orbit53';
 import {sites,promenade} from './estate-plan.js?v=vista25';
 import {gardenMap} from './estate-map.js?v=vista25';
 import {inCastle,castleName,pointsToCastle,passages} from './castle-route.js?v=falls48';
 import {stopLine} from './landmarks.js?v=ripple52';
 import {chart} from './chart.js?v=falls48';
-import {routesFor,outing} from './outings.js?v=cove50';
-import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=ripple52';
-import {journeyStart,shortcuts} from './processional.js?v=ripple52';
+import {routesFor,outing} from './outings.js?v=orbit53';
+import {prepareRegion,safeFloor,landOnSurface} from './realms.js?v=orbit53';
+import {journeyStart,shortcuts} from './processional.js?v=orbit53';
 import {tours,routeFor,nextStop,album} from './tours.js?v=peacock15';
 import {visitors} from './visitors.js?v=falls48';
 import {sightings} from './trails.js?v=photo24';
@@ -25,10 +25,10 @@ import {trackedHead} from './headset.js?v=stereo16';
 import {stereoView} from './stereo-view.js?v=optics27';
 
 import {places,friends} from "./atlas.js?v=pearl7";
-import {chimes} from "./chimes.js?v=ripple52";
+import {chimes} from "./chimes.js?v=orbit53";
 import {dressBows} from './lagoon-gift.js?v=nacre42';
 import {sign,loadCharms} from './sign.js?v=nacre42';
-import {playDates} from './play-dates.js?v=tart41';
+import {playDates} from './play-dates.js?v=orbit53';
 import {playMusic} from './play-music.js?v=charm40';
 import {prismControls} from './prism-controls.js?v=prism37';
 import {storyRibbon} from './story-ribbon.js?v=petals36';
@@ -337,7 +337,7 @@ async function visit(key,friend,path=null,marker){
      !castle&&['grove','hollow','sky'].includes(key)?loader.loadAsync('../nursery/assets/rock_moss_set_01.glb'):null,
      key==='grotto'?textures.loadAsync('assets/gem.webp'):null,castle?null:loadRange(loader,key),
      castle?null:textures.loadAsync('assets/'+reverseArt(key)+'.webp'),
-     castle?import('./waterfall-castle.js?v=ripple52').then(m=>m.prepareWaterfall(textures)):prepareRegion(key,loader,textures)
+     castle?import('./waterfall-castle.js?v=orbit53').then(m=>m.prepareWaterfall(textures)):prepareRegion(key,loader,textures)
    ]);
    for(const tex of [day,moon,grass,reverse])if(tex)tex.colorSpace=T.SRGBColorSpace;
    const land=kingdom(next,day,moon||day,castle?'palace':key,low||xr(),reverse);
@@ -390,7 +390,7 @@ const textButton=(id,label)=>{
 };
 storyRibbon($('#storybook'),$('#story-bow'));
 storyRibbon($('#sight'),$('#sight-bow'));
-const games=playDates({time:()=>t,onAction:localSound,caption:localCaption,changed:updateBoard,
+const games=playDates({reading:sound.readingLine,time:()=>t,onAction:localSound,caption:localCaption,changed:updateBoard,
  voiceButton:()=>voiceButton(),showMap});
 function rainbowSpot(){
  if(story)return storyPanel?.site===9&&!storyPanel.tour?'clouds':null;
@@ -408,7 +408,7 @@ function gardenCaption(text){
 function gardenAction(event){
  story?.playToy(event);gardenGames.launch(event);
 }
-const gardenGames=playDates({garden:true,time:()=>story?.time||0,onAction:gardenAction,caption:gardenCaption,
+const gardenGames=playDates({garden:true,reading:sound.readingLine,time:()=>story?.time||0,onAction:gardenAction,caption:gardenCaption,
  changed:updateBoard,voiceButton:()=>voiceButton(),showMap});
 const concert=playMusic({scene,sound,head:()=>immersive()||eye,low,xr,changed:updateBoard,notify:n=>story?.playNote(n)});
 const studio=()=>concert.active?concert:prism;
@@ -475,7 +475,7 @@ async function visitStory(phase,stop=0){
  const next=new T.Group();
  let intro;
  try{
-   const {journey}=await import('./journey.js?v=ripple52');
+   const {journey}=await import('./journey.js?v=orbit53');
    intro=await journey(next,{loader,textures,sound,eye,observer,xr:immersive,detailCamera,low,reduced,keys,dispose,
      present:showStory,choose:()=>openBook(true),guide:startTrail,showMap,preview,paintSky,makeMusic,onToy:gardenAction,reward,
      prizes:tours.map(path=>keepsakes.count(path)===path.stops.length),
@@ -642,7 +642,7 @@ function localSound(action){
    if(attraction){localCaption(action.text);updateBoard()}
    else message(action.text);
  }
- if(action.hz)sound.sing(action.at.clone().lerp(target,.73),action.hz,action.notes,.216);
+ if(action.hz&&!action.song)sound.sing(action.at.clone().lerp(target,.73),action.hz,action.notes,.216);
 }
 function doLandmark(){
  if(!attraction||busy)return;

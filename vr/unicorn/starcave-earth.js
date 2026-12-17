@@ -1,3 +1,5 @@
+import {gardenHeight} from './botanic-ground.js?v=pomelo49';
+import {basalt,moonstone} from './starcave-stone.js?v=orbit53';
 import * as T from 'three';
 import {sequence,cavernY,bank,trail,waterY,pools,rocks,vaults} from './starcave-layout.js?v=pearl7';
 
@@ -5,15 +7,16 @@ const {sin,cos,PI,max,min}=Math;
 const V=(...a)=>new T.Vector3(...a),C=x=>new T.Color(x),TAU=PI*2;
 const {smoothstep:s}=T.MathUtils;
 
-export function floor(parent,{grass,gem,low},lights){
+export function floor(parent,art,lights){
+  const {low}=art;
   const n=low?146:212,width=205;
   const shape=new T.PlaneGeometry(width,width,n,n);
   shape.rotateX(-PI/2);shape.translate(0,0,-5);
-  const p=shape.attributes.position,col=[],heat=new Float32Array(p.count*3);
+  const p=shape.attributes.position,col=[],route=[],heat=new Float32Array(p.count*3);
   const basalt=C(0x261d47),heather=C(0x553280),shore=C(0x2473af),path=C(0x9a85c3);
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),z=p.getZ(i),y=cavernY(x,z),d=trail(x,z),f=bank(x,z);
-    p.setY(i,y);
+    p.setY(i,y);route.push(d,min(f,49),Math.hypot(x,z+5)/7.4);
     const q=.5*sin(.31*x+.51*z)+.49*cos(z*.74-x*.35);
     const c=basalt.clone().lerp(heather,.41+.35*q).lerp(shore,1-s(f,-.21,3.6));
     c.lerp(path,(1-s(d,.68,2.68+q*.47))*(.74+.111*q));
@@ -39,34 +42,18 @@ export function floor(parent,{grass,gem,low},lights){
   }
   shape.setAttribute('color',new T.Float32BufferAttribute(col,3));
   shape.setAttribute('glow',new T.BufferAttribute(heat,3));shape.computeVertexNormals();
-  grass.wrapS=grass.wrapT=T.RepeatWrapping;grass.needsUpdate=true;
-  grass.repeat.set(65,65);grass.anisotropy=low?2:6;
-  const mat=new T.MeshStandardMaterial({
-    vertexColors:true,roughness:.73,bumpMap:grass,bumpScale:.071,transparent:true
-  });
-  mat.onBeforeCompile=shader=>{
-    shader.uniforms.stars={value:gem};
-    shader.vertexShader='attribute vec3 glow; varying vec3 aurora,stone;\n'+shader.vertexShader
-      .replace('#include <begin_vertex>','#include <begin_vertex>\n aurora=glow;stone=position;');
-    shader.fragmentShader='uniform sampler2D stars;varying vec3 aurora,stone;\n'+shader.fragmentShader
-      .replace('#include <opaque_fragment>',`
-        if(stone.y<-.483)discard;
-        vec3 seams=texture2D(stars,stone.xz*.22).rgb;
-        vec3 chip=texture2D(stars,stone.xz*.721).rgb;
-        outgoingLight=outgoingLight*(.34+.29*seams.g+.41*chip.g)+aurora*(.44+.61*seams.b);
-        outgoingLight+=vec3(.29,.64,1.)*.041*smoothstep(.21,.81,seams.g);
-        outgoingLight+=vec3(.28,.61,.93)*pow(chip.g,14.)*.33;
-        float rim=1.-smoothstep(-.49,-.25,stone.y);
-        outgoingLight+=vec3(.04,.35,.74)*rim*rim;
-        diffuseColor.a=1.-smoothstep(32.,73.,length(cameraPosition.xz-stone.xz));
-        #include <opaque_fragment>`);
-  };
+  shape.setAttribute('route',new T.Float32BufferAttribute(route,3));
+  art.yAt=gardenHeight(shape,n);
+  const mat=moonstone(art);
+  art.shade(37.78,14.5,1.864,.713);
+  art.shade(42,21,4.816,.873);
+  for(const {x,z,r} of rocks)art.shade(x,z,r*1.54,.837);
   const mesh=new T.Mesh(shape,mat);mesh.name='Moonstone paths';mesh.renderOrder=-6;mesh.receiveShadow=true;parent.add(mesh);
 }
 
-export function lakes(parent,{sky,gem},clock){
+export function lakes(parent,{sky,gem,riverArt},clock){
   const material=new T.ShaderMaterial({
-    fog:true,transparent:true,uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),clock,sky:{value:sky||gem},gem:{value:gem}},
+    fog:true,transparent:true,uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),clock,sky:{value:sky||gem},current:{value:riverArt?.current||gem},gem:{value:gem}},
     vertexShader:`#include <fog_pars_vertex>
       varying vec3 shore;
       void main(){
@@ -79,14 +66,17 @@ export function lakes(parent,{sky,gem},clock){
     fragmentShader:`#include <fog_pars_fragment>
       varying vec3 shore;
       uniform float clock;
-      uniform sampler2D sky,gem;
+      uniform sampler2D sky,gem,current;
       void main(){
         vec3 look=normalize(shore-cameraPosition);
         vec2 p=shore.xz;
         vec2 g=texture2D(gem,.06*p+.011*clock).gb;
-        float tides=sin(dot(p,vec2(2.1,22.3))+clock*2.1+3.*g.x)
-          +.51*cos(.35*p.x-37.7*p.y+clock*2.2)+.33*sin(-p.x*4.+p.y*29.4-clock*1.61);
-        vec2 ripple=vec2(.016*tides+.027*(g.x-.5),.039*tides+.031*(g.y-.5));
+        vec3 a1=texture2D(current,p*.123+vec2(.017,-.027)*clock).rgb;
+        vec3 a2=texture2D(current,p.yx*.283-vec2(.011,.049)*clock+.136*a1.rg).rgb;
+        float tides=.517*sin(dot(p,vec2(3.719,4.2))+clock*.861+4.*a1.g)
+          +.463*cos(1.735*p.x-6.683*p.y+clock*1.3+3.*a2.r);
+        vec2 ripple=(a1.rg-.5)*.181+(a2.gr-.5)*.136+vec2(.011,.019)*tides;
+        ripple*=.427+.44*(1.-smoothstep(4.,27.,length(cameraPosition-shore)));
         vec3 ray=reflect(look,normalize(vec3(ripple.x,1.,ripple.y)));
         float a=atan(ray.x,-ray.z);
         float height=.307+.92*asin(clamp(ray.y,-.99,.99));
@@ -95,9 +85,12 @@ export function lakes(parent,{sky,gem},clock){
         vec3 skyLight=texture2D(sky,vec2(u,clamp(height,.01,.8))).rgb;
         vec3 pool=mix(vec3(.002,.028,.131),vec3(.041,.084,.228),g.y);
         float spec=pow(max(0.,dot(ray,normalize(vec3(-.226,.43,-.85)))),47.);
-        pool+=skyLight*vec3(.81,.89,1.1)+vec3(.31,.51,.718)*spec;
-        pool+=vec3(.08,.14,.17)*pow(max(0.,tides*.57),5.)*.58;
-        gl_FragColor=vec4(pool,.72+.08*tides+.081*ray.y);
+        pool+=skyLight*vec3(.583,.631,.918)+vec3(.31,.51,.718)*spec;
+        pool+=vec3(.11,.24,.31)*pow(a1.b*.641+a2.b*.566,5.);
+        float foam=1.-smoothstep(.01,.921,abs(p.y-31.384-.41*cos(2.*p.x)-.39*a2.g));
+        float lengthFoam=1.-smoothstep(3.84,6.31,abs(p.x+32.));
+        pool+=lengthFoam*foam*vec3(.19,.67,.7)*(.54+a1.b);
+        gl_FragColor=vec4(pool,.896+.057*tides+.049*ray.y);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>
@@ -141,25 +134,8 @@ function crags(parent,stone){
   return {tube,finish};
 }
 
-export function geology(parent,{gem,low},crystal){
-  const stone=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.64,transparent:true});
-  stone.forceSinglePass=true;
-  stone.onBeforeCompile=shader=>{
-    shader.uniforms.veins={value:gem};
-    shader.vertexShader='varying vec3 lava;\n'+shader.vertexShader.replace(
-      '#include <begin_vertex>','#include <begin_vertex>\n lava=position;');
-    shader.fragmentShader='varying vec3 lava;uniform sampler2D veins;\n'+shader.fragmentShader.replace(
-      '#include <opaque_fragment>',`
-        vec3 a=texture2D(veins,.135*(lava.xy+lava.zy*vec2(.63,.28))).rgb;
-        vec3 b=texture2D(veins,.29*lava.yz+lava.xz*.18).rgb;
-        float seam=pow(a.g*b.g,2.)+.16*a.b;
-        float frost=.09*pow(b.g,8.)+.18*pow(a.g,8.);
-        outgoingLight*=.38+.6*b.g+.49*a.g;
-        outgoingLight+=diffuseColor.rgb*(.26+.48*seam);
-        outgoingLight+=vec3(.091,.19,.61)*(frost+.66*seam);
-        diffuseColor.a*=1.-smoothstep(33.,55.,length(lava-cameraPosition));
-        #include <opaque_fragment>`);
-  };
+export function geology(parent,art,crystal){
+  const {low}=art,stone=basalt(art);
   const rnd=sequence(78342),places=[];
   for(const [i,[x,z,w,h,a,r,d]] of vaults.entries()){
     const body=crags(parent,stone),lateral=V(cos(a),0,sin(a)),axis=V(-sin(a),0,cos(a));

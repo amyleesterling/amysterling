@@ -1,5 +1,14 @@
 // Played on demand when the visitor has chosen Read aloud.
 export const playLines={
+ 'orbit-wake':'A baby planet is dreaming. Which little world would you like to wake?',
+ 'orbit-dress':'Pick something special for your little world to wear.',
+ 'orbit-game':'A cuddle, a lullaby, or a trip around the golden sun?',
+ 'orbit-around':'Look up! Your little world can dance around the sun or come home.',
+ 'orbit-wiggle':'A little wiggle! That tickles.',
+ 'orbit-sleep':'Shhh. A little planet is asleep.',
+ 'orbit-flight':'Watch the little planet fly.',
+ 'orbit-comet':'Round and round like a comet!',
+ 'orbit-home':'Here comes your little world!',
  'ripple-hello':'Spread your arms. Lift one hand or both, or tap the shells.',
  'ripple-done':'Ripple knows all three! Give her a twirl or a nose boop.',
  'ripple-left':'Left fin up!',

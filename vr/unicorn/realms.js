@@ -8,7 +8,7 @@ export async function prepareRegion(place,loader,textures){
   case 'grove':return (await import('./wildrose.js?v=cove50')).prepareFalls(loader,textures);
   case 'hollow':return (await import('./hollow.js?v=ripple52')).prepareHollow(loader,textures);
   case 'sky':return (await import('./skyways.js?v=ripple52')).prepareSky(loader,textures);
-  case 'grotto':return (await import('./constellations.js?v=ripple52')).constellations;
+  case 'grotto':return (await import('./constellations.js?v=orbit53')).prepareGrotto(loader,textures);
   case 'lagoon':{
     const [scene,scans]=await Promise.all([import('./lagoon.js?v=ripple52'),
       import('./coast-stone.js?v=ripple52').then(m=>m.coastMaterials(textures,['grit','grains','cavities','coral']))]);

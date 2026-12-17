@@ -1,5 +1,5 @@
 import {audioFile} from './asset-retry.js?v=duet23';
-import {recording} from './dialogue.js?v=ripple52';
+import {recording} from './dialogue.js?v=orbit53';
 
 // Captions work without audio. An opt-in reader shares the main sound
 // switch and context, and never requests a recording before a user gesture.
@@ -14,7 +14,7 @@ export function narrator(ctx,out){
     if(current===key)return;
     request?.abort();current=key;
     if(source){source.stop();source.disconnect();source=null}
-    if(!key)return;
+    if(!key){request=null;return}
     const ticket=new AbortController();request=ticket;
     try{
       if(key!==lastClip){
@@ -30,6 +30,8 @@ export function narrator(ctx,out){
       clip.start();
     }catch(e){
       if(!ticket.signal.aborted){current=undefined;console.warn('Could not read this caption aloud.',e)}
+    }finally{
+      if(request===ticket)request=null;
     }
   }
   // Keep the small jaw morph inside its existing range.
@@ -40,5 +42,5 @@ export function narrator(ctx,out){
     for(const value of samples)energy+=(value-128)**2;
     return Math.min(1,Math.sqrt(energy/samples.length)*.048);
   }
-  return {say,jaw,get speaking(){return !!source}};
+  return {say,jaw,get busy(){return !!request||!!source},get speaking(){return !!source}};
 }

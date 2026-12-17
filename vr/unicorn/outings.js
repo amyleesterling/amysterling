@@ -1,6 +1,6 @@
 // Routes are in world metres. Stops use the same entry points and
 // activities as walking, the local maps and the headset sign.
-import {ways,views} from './scenic-ways.js?v=cove50';
+import {ways,views} from './scenic-ways.js?v=orbit53';
 import {trailRide} from './gallop.js?v=silhouette28';
 
 const {sin,cos,PI,hypot,min,max}=Math;

@@ -1,5 +1,6 @@
 // Conduct a three-move water ballet from three floating lilies.
 // Taps made during an earlier movement are held for the next bar.
+import {starglass,bezel} from './starcave-inlay.js?v=orbit53';
 import * as T from 'three';
 import {V,C,TAU,group} from '../cretaceous/field.js';
 import {waterY} from './starcave-layout.js?v=pearl7';
@@ -13,23 +14,51 @@ const blue=C(0x4fb5f9),sea=C(0x113787);
 const moves=['Twirl','Leap','Splash'];
 const pitches=[587,739.99,880],bar=2.29;
 
+function lotus(b,x,z,j,low){
+  const stalk=C(0x1e878e),green=C(0x65d1ae),blush=bloom[j];
+  const pad=(a,v)=>{
+    const d=(.779+.031*sin(5*a)+.018*cos(13*a))*v;
+    return V(x+d*sin(a),.028+.034*v**3+.009*sin(7*a)*v,z+d*cos(a));
+  };
+  b.sheet(low?22:42,4,(u,v)=>{
+    const a=.947+j+.29+u*(TAU-.217);
+    const c=stalk.clone().lerp(green,.32+.349*v+.123*cos(12*a));
+    return [pad(a,v),c];
+  });
+  if(!low)for(let i=0;i<13;i++){
+    const a=1.238+j+i*.487;
+    b.tube(t=>pad(a+.136*t,.094+.866*t),t=>.007-.004*t,green,snow,4,7);
+  }
+  for(let i=0;i<(low?14:19);i++){
+    const a=i*2.39996;
+    const tier=i/(low?14:19),width=.183-.041*tier;
+    b.sheet(low?3:5,low?5:8,(u,v)=>{
+      const w=u*2-1,curl=sin(PI*v);
+      const l=width*w*curl**.657;
+      const r=(.741-.204*tier)*v+.041*curl;
+      const y=.049+.039*tier+(.071+.213*tier)*v-.039*curl+.061*w*w*curl+.021*cos(a*3)*v;
+      const tip=.144+.673*v+.061*cos(w*11);
+      const c=blush.clone().lerp(snow,tip).multiplyScalar(.793+.149*v+.151*w*w);
+      return [V(x+r*cos(a)-l*sin(a),y,z+r*sin(a)+l*cos(a)),c];
+    });
+    if(i%3===1){
+      const p=V(x+.257*sin(a),.168,z+.279*cos(a));
+      b.ellipse(p,V(.031,.078,.034),C(0xffbe41),7,4);
+    }
+  }
+}
+
 function lilies(pool,low){
-  const base=new Bed(),sealed=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.277});
-  const enamel=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+  const base=new Bed(),sealed=starglass();
+  const enamel=starglass();
   const discs=[];
   for(let j=0;j<3;j++){
     const x=(j-1)*1.823,z=j===1?3.32:3.129;
-    base.sheet(18,3,(u,v)=>{
-      const r=.739*(.06+v),a=u*TAU;
-      return [V(x+r*sin(a),.041+.071*v*v,z+r*cos(a)),sea.clone().lerp(C(0x28fcb0),v)];
-    },true);
-    for(let i=0;i<12;i++){
-      const a=i*TAU/12,r=.751+.037*sin(a*3);
-      base.leaf(V(x,.065,z),a,r,.137+.117*cos(3*a),.154,bloom[j],snow,0,low?4:7);
-    }
+    lotus(base,x,z,j,low);
     const b=new Bed();
     b.ellipse(V(),V(.437,.439,.122),sea,20,12);
     b.tube(t=>V(.434*sin(t*TAU),.434*cos(t*TAU),.03),.039,bloom[j],snow,7,26);
+    bezel(b,.441,.075,bloom[j],low);
     // Deliberately different emblems as well as colours.
     const mark=path=>b.tube(t=>path(t).setZ(.132),.036,snow,bloom[j],6,23);
     if(j===0)mark(t=>V((.041+.269*t)*sin(10*t),(.041+.269*t)*cos(10*t)));
