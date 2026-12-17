@@ -1455,13 +1455,16 @@ r.setAnimationLoop(()=>{
 const start=params.get('place'),friend=params.get('friend'),path=routeFor(params.get('trail'));
 const destination=friend==='nereid'&&start==='lagoon'?'shore':Object.hasOwn(places,start)?start:names.find(k=>places[k].residents.includes(friend));
 if(path&&(!destination||path.stops.some(stop=>stop.place===destination)))startTrail(tours.indexOf(path),destination,params.get('spot'));
-else if(destination)visit(destination,friend,null,params.get('spot'));
+else if(destination)visit(destination,friend,null,params.get('spot')).then(()=>{
+  if(params.get('map')==='1'&&place===destination&&region)showMap(true);
+});
 else{
  const area=params.get('garden');
  const stop=area==='walk'?{walk:params.get('at')||'start'}:area==='flight'?-2:sites.findIndex(s=>s.id===area);
  const above=start==='garden'&&area==='above';
  visitStory(journeyStart(start)?start:'welcome',above?0:stop).then(()=>{
    if(above&&story?.phase==='garden')photos.open(true);
+   else if(start==='garden'&&story?.phase==='garden'&&(area==='map'||params.get('map')==='1'))showMap();
  });
 }
 // Keep the optional WAV picker off the ordinary route, including in the

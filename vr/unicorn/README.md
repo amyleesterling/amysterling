@@ -40,6 +40,10 @@ Look up as you cross the bridge. The [windows](palace-glass.js) have blue and li
 
 ### A walk through the royal garden
 
+[Open the garden map](https://amysterling.org/vr/unicorn/?place=garden&garden=map) to pick one of eleven stops or either guided tour. Add `&map=1` to a realm link to arrive with its map open, including [Waterfall Castle](https://amysterling.org/vr/unicorn/?place=grove&spot=castle&map=1). Test the packed entry points with `node rig/check-chart-links.cjs`.
+
+Run `node rig/check-rootstock.mjs` to check both detail settings at every garden cherry. The mobile trunk has an odd number of vertical bands, so its last pair of rings needs a one-band step. A bad final index can hide the entire trunk in a headset.
+
 [![The royal garden above the clouds, with the avenue from the sky dock to the lookout](garden-vista.webp)](https://amysterling.org/vr/unicorn/?place=garden&garden=above)
 
 [See the whole garden from above](https://amysterling.org/vr/unicorn/?place=garden&garden=above). Drag to turn the island or look straight down. Find the glasshouse between the two lakes and trace the avenue from the castle to Cloud Lookout. **Done** brings you down to the fountain.

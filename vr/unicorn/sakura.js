@@ -1,4 +1,4 @@
-import {trunkSkin,plantTrunk,treeDetail} from './rootstock.js?v=rooted57';
+import {trunkSkin,plantTrunk,treeDetail} from './rootstock.js?v=orchard61';
 import * as T from 'three';
 import {petalSilk,sprigs} from './cherry-sprigs.js?v=petals36';
 import {V,TAU,texture} from '../cretaceous/field.js';
@@ -136,9 +136,9 @@ function shape(variant){
 function wood(arms,level){
   const g=surface(),white=new T.Color();
   for(const {line,w,end,order,phase} of arms){
-    if(order>3-level||!order&&level<2)continue;
-    const n=[[33,16,6,2],[18,9,3],[8,4],[4]][level][order];
-    const sides=[[25,11,6,3],[18,8,4],[7,4],[4]][level][order];
+    if(order>Math.max(1,3-level)||!order&&level<2)continue;
+    const n=[[33,16,6,2],[18,9,3],[8,4],[4,2]][level][order];
+    const sides=[[25,11,6,3],[18,8,4],[7,4],[4,3]][level][order];
     const f=line.computeFrenetFrames(n,false),offset=g.p.length/3;
     const length=line.getLength();
     for(let j=0;j<=n;j++){
@@ -296,7 +296,12 @@ export function blossomTrees(parent,bark,poses,low=false,skyline=false,soil,pres
       const lod=skylineOnly?3:range<(tree.lod===0?2.05:1.84)?0:range<(tree.lod===2?6.2:7.15)?1:2;
       tree.lod=lod;
       if(lod<2){
-        tree.stem??=plantTrunk(parent,forms[id][+!!low],woodMat,m,soil);
+        if(!tree.stem){
+          tree.stem=plantTrunk(parent,forms[id][+!!low],woodMat,m,soil);
+          // Reuse the whole tree's visibility decision for the bark and
+          // blossoms, including the outer edges of a stereo view.
+          tree.stem.frustumCulled=false;
+        }
         tree.stem.visible=true;
         treeDetail(tree.stem,lod===0);
       }

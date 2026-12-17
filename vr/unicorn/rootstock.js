@@ -62,7 +62,9 @@ export function trunkSkin(spine,phase,low,pear=false){
   // Switch the index range without uploading another trunk on every turn.
   const step=low?3:4;
   for(let j=0;j<rows;j+=2)for(let i=0;i<sides;i+=step){
-    const a=j*(sides+1)+i,b=a+step,c=a+2*(sides+1);
+    // The mobile skin has 23 rows. Its final band is a single row tall.
+    // An out-of-range element can invalidate the entire indexed draw on XR.
+    const a=j*(sides+1)+i,b=a+step,c=Math.min(j+2,rows)*(sides+1)+i;
     indices.push(a,b,c+step,a,c+step,c);
   }
   const attr=a=>new Float32Array(a);
