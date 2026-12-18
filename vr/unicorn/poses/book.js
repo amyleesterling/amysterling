@@ -1,4 +1,4 @@
-import {cast} from './cast.js?v=2';
+import {cast} from './cast.js?v=3';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const id=n=>String(n).padStart(2,'0');
 const glyphs=['#ffdcb9','#efceec','#e4d3f9','#a6e2e1','#f9cbcb','#ffddc5','#cbcff4'];
@@ -44,13 +44,14 @@ function explain(){
  const p=current;$('#story').setAttribute('aria-pressed',String(!notes));$('#rig').setAttribute('aria-pressed',String(notes));
  $('#story').textContent=p.live&&p.key==='moonowlet'?'How to play':'Play idea';
  $('#first').textContent=notes?p.prepare:p.play;
- $('#second').textContent=notes?p.action:p.delight;
+ $('#second').textContent=notes?(p.cues?.[$('#clips').value]||p.action):p.delight;
  if(notes){
-  const title=document.createElement('b');title.textContent='Movement test. ';$('#second').prepend(title);
+  const title=document.createElement('b');title.textContent=p.model?'Watch for this. ':'Movement test. ';$('#second').prepend(title);
  }
  $('#state').textContent=notes&&p.model?p.bones+' bones · '+p.actions.length+' actions':status(p);
  $('#state').classList.toggle('live',p.live);
 }
+$('#clips').addEventListener('change',explain);
 $('#story').onclick=()=>{notes=false;explain()};$('#rig').onclick=()=>{notes=true;explain()};
 function notice(t=''){$('#msg').textContent=t;$('#msg').hidden=!t}
 function imageView(p,v){
@@ -76,7 +77,7 @@ async function choose(v){
   if(signal.aborted)return;
   canvas.hidden=$('.tools').hidden=$('#motion').hidden=false;
   viewer.show();photo.hidden=true;
-  notice();document.body.dataset.model=p.key;
+  notice();document.body.dataset.model=p.key;explain();
  }catch(err){
   if(signal.aborted)return;
   console.warn('3D view',err);
