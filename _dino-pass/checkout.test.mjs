@@ -2,10 +2,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
 import Stripe from 'stripe';
-import {gate} from './gate.mjs';
-import {players} from './build.mjs';
-import {destination} from './pages.mjs';
-import {newCode, paymentLink, readCode} from './checkout.mjs';
+
+process.env.STRIPE_DINO_LINK_URL='https://buy.stripe.com/FixtureNotAPaymentLink';
+const {gate}=await import('./gate.mjs');
+const {players}=await import('./build.mjs');
+const {destination}=await import('./pages.mjs');
+const {newCode, paymentLink, readCode}=await import('./checkout.mjs');
 
 const origin = 'https://safari.example';
 const games = await players();

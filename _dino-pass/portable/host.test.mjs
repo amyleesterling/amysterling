@@ -6,9 +6,11 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {once} from 'node:events';
 import Stripe from 'stripe';
-import {host,openRecords} from './host.mjs';
-import {deviceRequests} from './devices.mjs';
-import {paymentLink,newCode,proof} from '../checkout.mjs';
+
+process.env.STRIPE_DINO_LINK_URL='https://buy.stripe.com/FixtureNotAPaymentLink';
+const {host,openRecords}=await import('./host.mjs');
+const {deviceRequests}=await import('./devices.mjs');
+const {paymentLink,newCode,proof}=await import('../checkout.mjs');
 
 const origin = 'https://safari.example';
 const secret = 'whsec_' + randomBytes(24).toString('hex');

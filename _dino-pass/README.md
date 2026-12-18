@@ -1,6 +1,8 @@
 # Dino Safari web pass
 
-One $4.99 USD purchase through the existing [Dinos payment link](https://buy.stripe.com/3cIdR80IJ8vDgtMfqg3Ru02) covers both the standalone T. rex visit and all of Baby Dinosaur Zoo in a browser. Stripe displays the merchant name NEURON and calculates any applicable tax. This purchase is independent of Family Plus and the Meta Quest app.
+This earlier server example is for reference. Keep sales disabled. Use the studio release package for the current email-based restore flow. The example reads the full payment URL from the server variable `STRIPE_DINO_LINK_URL`. Never put an active checkout URL in source or documentation.
+
+One $4.99 USD purchase through the existing Dinos payment link covers both the standalone T. rex visit and all of Baby Dinosaur Zoo in a browser. Stripe displays the merchant name NEURON and calculates any applicable tax. This purchase is independent of Family Plus and the Meta Quest app.
 
 ## Choose a host
 
@@ -11,13 +13,12 @@ Keep both existing public pages playable during setup. Keep the studio’s offli
 
 ## Vercel setup
 
-1. In Stripe, select the account that owns the exact link above. Check the URL, the one-time USD price, quantity one and the product description. Use the link’s Dashboard ID beginning with `plink_` for `STRIPE_DINO_LINK_ID`. The short string in the buy.stripe.com URL is different.
+1. In Stripe, select the account that owns the Dinos payment link. Check the URL, the one-time USD price, quantity one and the product description. Use the link’s Dashboard ID beginning with `plink_` for `STRIPE_DINO_LINK_ID`. The short string in the buy.stripe.com URL is different.
 2. Connect a **private** Vercel Blob store to the [soph-coco-dino-safari project](https://vercel.com/amy-sterlings-projects/soph-coco-dino-safari). Grant the Production environment access and check that the store ID or read/write token is configured. Keep customer records out of previews.
 3. In Stripe Workbench, add an event destination for the account at `https://soph-coco-dino-safari.vercel.app/pass/stripe`. Send full snapshot events for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `charge.refunded` and `charge.dispute.created`. Use Stripe’s current stable API version.
 4. In [Production environment variables](https://vercel.com/amy-sterlings-projects/soph-coco-dino-safari/settings/environment-variables) set `STRIPE_DINO_LINK_ID` and save the endpoint signing secret as a **sensitive** variable named `STRIPE_WEBHOOK_SECRET`. Keep the secret out of chat, Git, logs and client code. The runtime needs no Stripe API key. Leave `DINO_SALES_ENABLED` unset. Redeploy to load the variables.
 5. Set the payment link’s after-payment redirect to `https://soph-coco-dino-safari.vercel.app/pass/complete?session_id={CHECKOUT_SESSION_ID}` with the literal placeholder. Confirm the destination and webhook against the same merchant account. For a custom domain, set `PASS_ORIGIN` to its exact HTTPS origin without a trailing slash. Use the same origin for webhook delivery, payment return and the public switch.
-6. Verify fulfillment with a merchant-authorized transaction on that exact link. Confirm the signed event is accepted and both destinations load. Save a restore code, try it in a second browser and check that refunds revoke access. A real payment or refund requires the merchant’s authorization. Local tests use generated signatures and in-memory records. They never contact Stripe.
-7. After verification set `DINO_SALES_ENABLED=1` in Production, redeploy and check both protected entries from a clean browser. Confirm the adult button opens the correct payment link. Keep all three settings and the store in the production environment only. The server also checks the private store for a signed paid event matching this link, price, currency and endpoint secret. After secret rotation, redeliver a verified paid event through Stripe to restore the marker.
+6. Test purchases and refunds in an isolated [Stripe sandbox](https://docs.stripe.com/testing). Never test with real payment details in live mode. The automated tests here use synthetic signed data. This reference version requires an existing paid event, so use the current release for a new launch.
 
 ## How access works
 

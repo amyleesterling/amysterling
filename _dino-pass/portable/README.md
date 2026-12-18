@@ -1,5 +1,7 @@
 # Dino Safari browser pass for a Node.js host
 
+This earlier server example is for reference. Keep sales disabled. Use the studio release package for the current email-based restore flow. The example reads the full payment URL from the server variable `STRIPE_DINO_LINK_URL`. Never put an active checkout URL in source or documentation.
+
 The one-time US$4.99 web pass covers both the T. rex family and the full Jeep safari. Applicable tax is added by Stripe. This is separate from a subscription or a native Quest Store app. The current payment page displays **NEURON** and **Dinos · VR Dino Safari**. Use the Stripe account that owns that link. Never distribute the raw payment link or this server package to customers.
 
 ## Host
@@ -14,11 +16,10 @@ Use one long-running Node.js 24 service on a host that permits commercial use an
 
 ## Connect Stripe privately
 
-1. Confirm ownership of `https://buy.stripe.com/3cIdR80IJ8vDgtMfqg3Ru02` in the correct **live** Stripe account. Check the one-time USD 4.99 subtotal, fixed quantity one, no shipping, no discounts and no automatic currency conversion. Confirm the product description covers both browser experiences. The payment link’s Dashboard ID starts with `plink_`. Set that value as `STRIPE_DINO_LINK_ID` on the host.
+1. Confirm ownership of the Dinos payment link in the correct **live** Stripe account. Check the one-time USD 4.99 subtotal, fixed quantity one, no shipping, no discounts and no automatic currency conversion. Confirm the product description covers both browser experiences. The payment link’s Dashboard ID starts with `plink_`. Set that value as `STRIPE_DINO_LINK_ID` on the host.
 2. Add a Stripe Workbench webhook destination for **your account**, full snapshot events, at `https://safari.example.com/pass/stripe` using your real host. Include `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `charge.refunded` and `charge.dispute.created`. Save the endpoint signing secret as `STRIPE_WEBHOOK_SECRET` in the host’s secret manager. Never put it in chat, source control, browser code or logs. Restart the service without enabling sales.
 3. Set the payment link’s after-payment redirect to `https://safari.example.com/pass/complete?session_id={CHECKOUT_SESSION_ID}` on that same origin. Keep the literal placeholder. A redirect alone grants no access. The server waits for an independently signed and paid live checkout on this exact link.
-4. With merchant approval, verify an actual transaction on the link before inviting customers. Check the webhook delivery and the private code on the return page. Open both experiences, restore the code on another browser, and verify revocation with a merchant-authorized refund. Test mode events never create live passes. If a customer paid before the endpoint was connected, confirm ownership and payment in Stripe and reconcile the payment before asking them to retry.
-5. Once verified, set `DINO_SALES_ENABLED=1`, restart, verify `/pass/status` and open both entries in a clean browser. Check the adult confirmation, exact price and destination. Publish the two original entrance redirects only after this check. In the source repository use `PASS_ORIGIN=https://safari.example.com node cutover.mjs` from `_dino-pass`, substituting the selected origin. Review and release the result through GitHub Pages. The visitor-facing address is `/pass` or either protected player on the chosen domain.
+4. Test purchases and refunds in an isolated [Stripe sandbox](https://docs.stripe.com/testing). Never test with real payment details in live mode. The automated tests here use synthetic signed data. This reference version requires an existing paid event, so use the current release for a new launch.
 
 The sales flag only works after a signed, eligible live payment reaches this endpoint. The database records a verification marker specific to the link, amount, currency and signing secret. A missing marker or unreadable store hides checkout. After a signing secret rotation, redeliver a verified paid event for the same link through Stripe. Redelivery will preserve prior refund and dispute decisions.
 

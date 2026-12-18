@@ -1,7 +1,9 @@
 import {createHash, createHmac, randomBytes} from 'node:crypto';
 import Stripe from 'stripe';
 
-export const paymentLink = 'https://buy.stripe.com/3cIdR80IJ8vDgtMfqg3Ru02';
+// Configure the merchant's checkout destination only on the server.
+const configuredURL = process.env.STRIPE_DINO_LINK_URL || '';
+export const paymentLink = /^https:\/\/buy\.stripe\.com\/[a-zA-Z0-9]{10,96}$/.test(configuredURL) ? configuredURL : '';
 export const amount = 499;
 export const price = '$' + (amount / 100).toFixed(2);
 export const newCode = () => randomBytes(15).toString('hex');
@@ -35,7 +37,7 @@ function eligible(session, link) {
 // Only a verified Stripe notification can create access. Each grant stores
 // two digests, never a raw pass, Checkout ID, email, address or card data.
 export function passes({link, secret, records}) {
-  if (!records || !/^plink_[a-zA-Z0-9]+$/.test(link || '') || !secret?.startsWith('whsec_')) return null;
+  if (!paymentLink || !records || !/^plink_[a-zA-Z0-9]+$/.test(link || '') || !secret?.startsWith('whsec_')) return null;
 
   // An environment flag alone cannot open the sale. The endpoint must have
   // handled a valid live payment with this configuration and private store.
