@@ -1,0 +1,3 @@
+# Serve the Android association from the site root on GitHub Pages.
+include:
+  - ".well-known"

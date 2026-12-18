@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "org.amysterling.babydinosaurzoo",
+    "sha256_cert_fingerprints": ["34:E8:A8:47:A9:4B:F3:DE:E2:DF:E0:67:24:84:6A:7D:99:AA:CD:FA:B7:EE:03:BD:0C:5A:01:B3:C4:30:3E:BF"]
+  }
+}]
