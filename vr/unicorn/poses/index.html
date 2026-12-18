@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>Rose’s Pose Book · Cloudberry Vale</title>
+<meta name="description" content="Turn the pages of Rose’s illustrated character book. Compare reference poses with 3D sculpts and see how the creatures of Cloudberry Vale move.">
+<meta name="theme-color" content="#231537"><meta property="og:title" content="Rose’s Pose Book · Cloudberry Vale">
+<meta property="og:image" content="https://amysterling.org/vr/unicorn/poses/art/moonowlet-front.jpg">
+<link rel="icon" type="image/webp" href="../assets/charms/maribel.webp">
+<link rel="preload" as="font" href="../../nursery/assets/brand/regular.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="book.css?v=1">
+<script type="importmap">{"imports":{"three":"../../cretaceous/assets/three.module.js"}}</script>
+</head><body>
+<svg class="icons" aria-hidden="true" width="0" height="0"><defs>
+ <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0Q14 10 23.5 12Q14 14 12 24Q10 14 .5 12Q10 10 12 0"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v14m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+ <symbol id="map" viewBox="0 0 24 24"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15m8-12v15"/></symbol>
+ <symbol id="share" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 4l-2 2M14 10a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 20l2-2"/></symbol>
+ <symbol id="spin" viewBox="0 0 24 24"><path d="M7 8C-2 11 2 17 12 17s14-6 5-9M9 14l3 3-3 3M12 3v8"/></symbol>
+ <symbol id="cube" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5zm0 0 9 5 9-5m-9 5v10"/></symbol>
+ <symbol id="bone" viewBox="0 0 24 24"><path d="M5 15a2.8 2.8 0 1 0 1 5 2.8 2.8 0 1 0 4-3L17 10a2.8 2.8 0 1 0 2-5 2.8 2.8 0 1 0-5 2z"/></symbol>
+ <symbol id="stop" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m0 6v6h6m6 0h6v-6m0-6V3h-6"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+ <symbol id="leaf" viewBox="0 0 94 27"><path d="M1 24q39 2 90-20M54 17q0-13 16-16-3 12-16 16Zm-20 4Q22 4 5 7q5 16 29 14Zm6-1Q31 5 52 1q1 12-12 19Zm21-5q17-5 29 6-15 8-29-6Z"/></symbol>
+</defs></svg>
+<header>
+ <a class="brand" href="../" aria-label="Visit Cloudberry Vale"><img alt="" src="../assets/charms/maribel.webp" width="61" height="64">
+  <span><span class="cap">Cloudberry Vale</span><span class="title">Rose’s Pose Book</span></span>
+ </a>
+ <nav aria-label="Book navigation">
+  <a aria-label="Kingdom Atlas" href="../atlas/"><svg><use href="#map"/></svg><span>Kingdom </span>Atlas</a>
+  <a aria-label="Open printable PDF" id="pdf" href="pose-book.pdf" target="_blank" rel="noopener"><svg><use href="#down"/></svg><span>Open </span>PDF</a>
+  <a class="gold browse" href="#cast"><svg><use href="#grid"/></svg>All 32<span> characters</span></a>
+ </nav>
+</header>
+<main>
+ <section id="spread" aria-label="Character page">
+  <div class="paper">
+   <div id="studio">
+    <div id="art">
+     <div class="aura"></div><i class="glimmer"></i>
+     <img id="photo" alt="Moon owlet" src="art/moonowlet-front.jpg" width="600" height="465">
+     <img id="chick" alt="Chick reference" src="art/chick-pose.jpg" hidden>
+     <canvas id="canvas" hidden tabindex="0" aria-label="Drag to rotate. Use the arrow keys to turn the model and plus or minus to zoom."></canvas>
+     <div class="tools" hidden><button id="rotate" title="Turn slowly" aria-label="Turn slowly" aria-pressed="false"><svg><use href="#spin"/></svg></button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset" aria-label="Reset view" title="Reset view"><svg><use href="#cube"/></svg></button></div>
+     <button id="expand" aria-label="Expand view" title="Expand view"><svg><use href="#expand"/></svg></button>
+     <span id="msg" role="status" hidden></span>
+    </div>
+    <div class="views" role="group" aria-label="View">
+     <button data-view="model" hidden><svg><use href="#cube"/></svg>3D</button>
+     <button data-view="front">Front</button><button data-view="left">Side</button><button data-view="pose">Pose<span> reference</span></button><button data-view="under" hidden>Below</button>
+    </div>
+    <div id="motion" hidden>
+     <div class="actions"><button id="playback" aria-label="Pause animation" class="round"><svg><use href="#stop"/></svg></button>
+      <select id="clips" aria-label="Choose animation"></select>
+      <input type="range" min="0" max="1000" value="0" id="scrub" aria-label="Animation position">
+      <button aria-pressed="false" id="speed" aria-label="Half speed">1×</button>
+      <button aria-pressed="false" id="bones"><svg><use href="#bone"/></svg>Bones</button>
+     </div>
+    </div>
+   </div>
+   <article>
+    <div class="chapter"><span class="cap" id="region"></span><button id="copy" aria-label="Copy link to this character" title="Copy link"><svg><use href="#share"/></svg></button><span role="status" id="copied" hidden>Link copied</span></div>
+    <h1 id="name" aria-live="polite">Moon owlet</h1>
+    <div id="species"></div>
+    <div class="ruling"><span></span><svg><use href="#leaf"/></svg><svg><use href="#star"/></svg><svg><use href="#leaf"/></svg><span></span></div>
+    <div class="switch" role="group" aria-label="Page details"><button aria-pressed="true" id="story">Her story</button><button aria-pressed="false" id="rig">Rig notes</button></div>
+    <div class="words"><p id="first"></p><p id="second"></p></div>
+    <div class="visit"><a class="plum" id="visit" href="../?place=grotto&amp;owl=1"><span>Meet the owlet</span><svg><use href="#arrow"/></svg></a><span id="state"></span></div>
+   </article>
+  </div>
+  <nav id="page" aria-label="Turn page">
+   <a id="prev" href="#vienna" aria-label="Previous character"><svg><use href="#arrow"/></svg><img alt=""><span></span></a>
+   <a class="pager browse" href="#cast"><span class="cap" id="number">32 / 32</span><span class="dots"></span></a>
+   <a id="next" href="#gingham" aria-label="Next character"><span></span><img alt=""><svg><use href="#arrow"/></svg></a>
+  </nav>
+ </section>
+ <section id="cast" tabindex="-1" aria-label="Browse characters">
+  <div class="subhead"><span class="cap">Illustrated index</span><h2>Meet the cast</h2></div>
+  <div class="filters">
+   <label><svg><use href="#search"/></svg><input id="find" type="search" placeholder="Find a character" aria-label="Find a character"></label>
+   <select id="world" aria-label="Filter by place"><option value="">All places</option></select>
+   <select id="status" aria-label="Filter by status"><option value="">All characters</option><option value="stage">Animated in 3D</option><option value="game">In the game</option><option value="study">Sculpt</option></select>
+  </div>
+  <div id="tiles"></div><p id="empty" hidden>No characters match that search. <button id="clear">Clear filters</button></p>
+  <noscript><p><a href="pose-book.pdf">Open the 36-page illustrated book</a></p></noscript>
+ </section>
+</main>
+<footer><a aria-label="Kingdom Atlas" href="../atlas/"><svg><use href="#map"/></svg>Kingdom Atlas</a><a href="#spread">Back to the book ↑</a></footer>
+<script type="module" src="book.js?v=1"></script>
+</body></html>

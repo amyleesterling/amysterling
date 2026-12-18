@@ -10,6 +10,10 @@ The cover is an illustration of Golden Blossom Rose. The trailer and the picture
 
 [Meet Rose](https://amysterling.org/vr/unicorn/) · [Go to the royal garden](https://amysterling.org/vr/unicorn/?place=garden) · [Walk with Rose](https://amysterling.org/vr/unicorn/?place=garden&garden=walk) · [Take the Butterfly tour](https://amysterling.org/vr/unicorn/?place=garden&garden=flight) · [Watch Ondine’s ballet](https://amysterling.org/vr/unicorn/?place=lagoon&spot=hall) · [Meet the seventeen residents](#seventeen-residents-across-nine-realms)
 
+[Rose’s Pose Book](https://amysterling.org/vr/unicorn/poses/) · [Illustrated index](https://amysterling.org/vr/unicorn/poses/#cast) · [Printable edition](https://amysterling.org/vr/unicorn/poses/pose-book.pdf)
+
+On each spread, compare a sculpt with its reference pose. On animated pages, choose a performance, turn the model and pause on any frame. **Bones** shows the actual glTF joints and how they connect. **In the game** marks a playable encounter. **Play idea** describes a possible activity.
+
 ## The royal journey
 
 Princess Rose greets you by the water. Tap her for a rainbow. Her [Golden Blossom sculpt](https://github.com/amyleesterling/the-animal-game/actions/runs/49718954938) has its own walking rig, bow, blink and speaking pose. You can still find Princess Sprinkles and her duck in [Cherryblossom Court](https://amysterling.org/vr/unicorn/?friend=sprinkles).
