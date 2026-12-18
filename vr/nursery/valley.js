@@ -1,6 +1,6 @@
 import {geology} from './geology.js?v=coast2';
 import {lane} from './road.js?v=coast2';
-import {cove} from './passage.js?v=coast2';
+import {cove} from './passage.js?v=stride1';
 import {inletZ,roadZ} from './route.js?v=tidal1';
 import {waterClear} from './basin.js?v=coast2';
 import {riverMaps} from './wetland.js?v=zoo3';

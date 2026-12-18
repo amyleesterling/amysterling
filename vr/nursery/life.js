@@ -4,12 +4,12 @@ import {clawDisplay} from './fan.js?v=spit1';
 import {bugle} from './bugle.js?v=coast2';
 import {converse} from './reunion.js?v=coast2';
 import {drink} from './marsh.js?v=coast2';
-import {glance} from './browsing.js?v=coast2';
+import {glance} from './browsing.js?v=stride1';
 import {curiosity} from './peek.js?v=spit1';
 import {swing} from './timber.js?v=scale1';
 import {perch} from './perch.js';
 import {collar} from './ruff.js?v=coast2';
-import {riverside} from './riverside.js?v=coast2';
+import {riverside} from './riverside.js?v=stride1';
 import * as T from 'three';
 import {dragonfly} from './darner.js';
 

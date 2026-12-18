@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {steps} from './steps.js?v=spit1';
-import {remember} from './riverside.js?v=coast2';
+import {remember} from './riverside.js?v=stride1';
 
 const ease=T.MathUtils.smoothstep,cycle=30;
 

@@ -52,7 +52,7 @@ Open **Explore** or choose a side trip on the map. [outings.js](outings.js) load
 | [11](https://amysterling.org/vr/nursery/?stop=therizinosaurus) | Therizinosaurus | Adult and youngster spread their arms in a possible display. |
 | [11](https://amysterling.org/vr/nursery/?stop=deinocheirus) | Deinocheirus | Check the open lower bill and the ripples at the waterline. |
 | [12](https://amysterling.org/vr/nursery/?stop=quetzalcoatlus) | Quetzalcoatlus | Wait for the flyer to land at the lagoon. |
-| [13](https://amysterling.org/vr/nursery/?stop=sinosauropteryx) | Sinosauropteryx | Keep the small family together without a glider overhead. |
+| [13](https://amysterling.org/vr/nursery/?stop=sinosauropteryx) | Sinosauropteryx | Watch the short arms swing opposite the feet. Keep the small family together without a glider overhead. |
 | [14](https://amysterling.org/vr/nursery/?stop=microraptor) | Microraptor | Follow the glide. Next enters Giants’ Meadow. |
 
 The route has 14 numbered pullouts and 19 families. Use badgeNo(id) for signs, slot(id) for visit order and roadZ(id) for positions. At shared stops the Jeep rolls a short distance and the guide switches families. Keep the Jeep, dashboard, guide, river, scenery and deep links in sync. The pop-up field guide and WebXR panel use [records.js](records.js) and [fieldguide.js](fieldguide.js). The illustrations in assets/profiles.webp are side views rendered from the GLBs, arranged by internal ID in a three-column atlas. After changing a silhouette, rebuild this artwork with [profiles.js](profiles.js). [tour.js](tour.js) powers the illustrated guide and links to sources. The ages are rounded snapshots. Diet and locomotion are inferred from fossils.
@@ -102,6 +102,8 @@ Try [the nest colony](https://amysterling.org/vr/nursery/?stop=maiasaura&view=ba
 For a desktop regression test import [check_families.js](check_families.js) from the tour console. It loads all stops sequentially and samples head transforms, voice events and travel. Also check contact, clipping, sound and framerate visually on device.
 
 ## Models and animation
+
+- [ringtail-arms.js](ringtail-arms.js) rigs the Sinosauropteryx parent and six siblings before cloning. Pass the same gait phase and motion used to plant the feet to the shoulder, elbow and wrist in both the clearing and the river. [check_ringtail.js](check_ringtail.js) measures actual claw positions and checks for skin weights leaking onto toes. Run it with both the full and headset models.
 
 - [families.js](families.js) loads skinned GLBs and scales whole encounters relative to the Jeep. Rex and Triceratops are 1.50× and Stegosaurus is 1.48×. Side and ground views cap seated eye height at 0.68 metres. The group includes landing props. Keep gravity in world units in [leap.js](leap.js).
 - [Cobalt](assets/rigs/cobalt.glb) has his own 23-joint rig and PBR textures. His model height is 4.86 local units versus Amber’s 4.05. Keep his blue back, turquoise cheeks, gold spotting and orange throat. [Reference and raw GLB](https://github.com/amyleesterling/the-animal-game/tree/other-lives/cobalt-display-source). The older muted design and striped Amber clone are retired. Both adults have articulated jaws, independent elbows and wrists, and leg chains from the thighs to the toes.

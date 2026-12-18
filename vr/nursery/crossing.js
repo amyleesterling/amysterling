@@ -2,11 +2,12 @@ import {feedingBend} from './bill.js?v=coast2';
 import {displayWalk} from './fan.js?v=spit1';
 import {pondId,groundIn,playAtPond} from './marsh.js?v=coast2';
 import {pond} from './pond.js?v=coast2';
-import {browse} from './browsing.js?v=coast2';
-import {greeting,sparring} from './domes.js?v=coast2';
+import {browse} from './browsing.js?v=stride1';
+import {greeting,sparring} from './domes.js?v=stride1';
 import {hiding,hideaway} from './peek.js?v=spit1';
 import {trail,approach,ringtails} from './trails.js?v=spit1';
 import {footwork} from './footwork.js?v=spit1';
+import {rigRingtails,ringtailStride} from './ringtail-arms.js?v=stride1';
 import {brace,timber} from './timber.js?v=scale1';
 import {streamGame} from './stream.js?v=spit1';
 import {glider} from './gliding.js?v=take1';
@@ -66,6 +67,7 @@ function clutch(root,x,z){
 export async function crossing(root,load,spec){
  const {key,adult:[height],young:[baby,bx,bz]}=spec;
  const models=await Promise.all([key,key+'kid'].map(k=>load('assets/rigs/'+k)));
+ if(key==='sino')models.forEach(({scene},k)=>rigRingtails(scene,!!k));
  const ticks=[],mixers=[],flyers=[];
  if(key==='psitta')await hideaway(root,load);
  const effect=key==='anky'?await timber(root,load):key==='pachy'?greeting(root):null;
@@ -84,6 +86,7 @@ export async function crossing(root,load,spec){
    const route=key==='psitta'?hiding(child++,h):key==='sino'&&k?ringtails(child++,h):game?game.position:k&&!path?trail(spec,child++,stride):null;
    const walk=route??(steps?approach(x,z,yaw,steps,stride,delay,k?.91:1.72):null);
    const plant=walk?footwork(model):null;
+   if(key==='sino')model.swingArms=ringtailStride(model.getObjectByName('Pelvis'));
    const mixer=new T.AnimationMixer(model),clip=animations[0];
    mixer.clipAction(clip).play();mixers.push(mixer);
    const pins=[];
@@ -107,6 +110,7 @@ export async function crossing(root,load,spec){
      }
      if(gait)plant(actor,gait,key==='deino'?feedingBend(t,k):key==='anky'&&!k?brace(t):game?.drop?.()??0);
      else for(const [b,bind] of pins)b.quaternion.copy(bind);
+     if(gait)model.swingArms?.(gait);
      game?.pose?.(t);
      if(game?.hop){actor.position.y+=game.hop();shade.position.y=.01-game.hop()}
    });

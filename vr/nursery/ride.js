@@ -19,7 +19,7 @@ import {route,slot,roadZ,inletZ,seaward,together,stopNo,badgeNo,pullouts,sameSto
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=gate1';
-import {valley,bank} from './valley.js?v=coast2';
+import {valley,bank} from './valley.js?v=stride1';
 import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=spit1';
 import {chapters} from './tide.js?v=spit1';
 import {visitorPoint,stepIndex,stepTarget,lastStone,along,pointAt} from './point-trail.js?v=ginkgo1';
@@ -30,7 +30,7 @@ const audio=soundscape({audition:new URLSearchParams(location.search).get('sound
   sunbreak:new URLSearchParams(location.search).get('score')==='sunbreak',
   onTrack:title=>{trackTitle=title;showMusic()}});
 import {createJeep} from './jeep.js?v=ginkgo1';
-import {build,stops,load} from './families.js?v=coast2';
+import {build,stops,load} from './families.js?v=stride1';
 import {cockpit} from './cockpit.js?v=firefly1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');

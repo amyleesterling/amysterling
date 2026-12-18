@@ -3,7 +3,7 @@ import {group,shadow} from '../cretaceous/field.js';
 import {plumage} from './plumage.js?v=holo1';
 import {footwork} from './footwork.js?v=spit1';
 import {steps} from './steps.js?v=spit1';
-import {remember} from './riverside.js?v=coast2';
+import {remember} from './riverside.js?v=stride1';
 import {canyon} from './canyon.js?v=coast2';
 
 // The Blender clips are in standing heights. The actor travels in metres.

@@ -68,6 +68,7 @@ function walker(root,actor,end,eye,adult=false){
      const y=floor(point.x,point.z);
      actor.position.y=(y+.002)/scale;
      plant(actor,gait,.01*smooth(t,time-.4,time+.6));
+     model.swingArms?.(gait);
      if(y<waterline+.045){
        const f=(t*1.1)%1;
        ring.visible=true;
