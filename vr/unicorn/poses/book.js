@@ -1,4 +1,4 @@
-import {cast} from './cast.js?v=4';
+import {cast} from './cast.js?v=5';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const id=n=>String(n).padStart(2,'0');
 const glyphs=['#ffdcb9','#efceec','#e4d3f9','#a6e2e1','#f9cbcb','#ffddc5','#cbcff4'];
@@ -17,7 +17,6 @@ for(const [x,y,z] of [[9,16,24],[14,12,11],[78,74,23],[85,30,11],[8,71,12],[87,2
  $('.glimmer').insertAdjacentHTML('beforeend','<svg style="left:'+x+'%;top:'+y+'%;width:'+z+'px;height:'+z+'px"><use href="#star"/></svg>');
 }
 for(const place of new Set(cast.map(r=>r.region)))$('#world').add(new Option(place,place));
-if(cast.every(row=>row.model))$('#status [value=study]').remove();
 function toTop(){
  window.scrollTo({top:0,behavior:'instant'});
 }
@@ -25,15 +24,15 @@ for(const p of cast){
  $('.dots').appendChild(document.createElement('i'));
  const a=document.createElement('a');a.className='tile';a.href='#'+p.key;
  a.style.setProperty('--tint',glyphs[(p.n-1)%glyphs.length]);
- a.innerHTML='<span class="thumb"><img alt="" loading="lazy" width="192" height="192" src="art/'+p.key+'.webp"><span class="tag '+(p.live?'live':'')+'">'+status(p)+'</span></span><strong>'+p.name+'</strong><small>'+p.kind+'</small>';
+ a.innerHTML='<span class="thumb"><img alt="" loading="lazy" width="192" height="192" src="art/'+p.key+'.webp"><span class="tag live">'+p.actions.length+' moves</span></span><strong>'+p.name+'</strong><small>'+p.kind+'</small>';
  a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;toTop();if(p===current&&p.model&&canvas.hidden)choose("model");$('#name').focus({preventScroll:true})});
  $('#tiles').appendChild(a);
 }
 function filter(){
  let shown=0;
- const q=$('#find').value.trim().toLowerCase(),place=$('#world').value,s=$('#status').value;
+ const q=$('#find').value.trim().toLowerCase(),place=$('#world').value,s=$('#family').value;
  [...$('#tiles').children].forEach((a,i)=>{
-  const p=cast[i],yes=(!place||p.region===place)&&(!s||(s==='game'?p.live:s==='stage'?p.model:!p.model))&&[p.species,p.kind,p.where,p.region,p.name].join(' ').toLowerCase().includes(q);
+  const p=cast[i],yes=(!place||p.region===place)&&(!s||s===p.family)&&[p.species,p.kind,p.where,p.region,p.name,...p.actions].join(' ').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().includes(q);
   a.hidden=!yes;if(yes)shown++;
  });
  $('#empty').hidden=!!shown;
@@ -71,7 +70,7 @@ async function choose(v){
  if(v!=='model')return;
  notice('Opening the 3D view…');
  try{
-  const module=await import('./studio.js?v=2');if(signal.aborted)return;
+  const module=await import('./studio.js?v=3');if(signal.aborted)return;
   viewer??=module.studio(canvas);
   await viewer.load(p,signal);
   if(signal.aborted)return;

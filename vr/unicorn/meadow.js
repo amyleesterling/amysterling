@@ -32,6 +32,7 @@ import {dressBows} from './lagoon-gift.js?v=nacre42';
 import {sign,loadCharms} from './sign.js?v=queen60';
 import {playDates} from './play-dates.js?v=queen60';
 import {playMusic} from './play-music.js?v=charm40';
+import {visitAt,visitorsBook} from './visitor-book.js?v=1';
 import {prismControls} from './prism-controls.js?v=prism37';
 import {storyRibbon} from './story-ribbon.js?v=petals36';
 import {silkHand} from './silk-hand.js?v=forest45';
@@ -56,6 +57,7 @@ scene.add(observer);observer.add(eye);
 const {clamp,damp}=T.MathUtils;
 let portrait=null,focus=-30,notice=0,yaw=0,pitch=.07,paint=false,drag,t=0,night=0,dark=false;
 let framedSite=null;
+let arrival=null;
 function siteLens(site){
  if(site.span)return Math.min(site.lens,eye.aspect*Math.tan(eye.fov*Math.PI/360)*site.span);
  return eye.aspect<.68&&site.portraitLens?site.portraitLens:site.lens??(eye.aspect<.82?.77:.79);
@@ -222,6 +224,7 @@ function homeXR(){
  observer.position.set(x,1.45,z+5);
 }
 function center(keepPosition=false){
+ arrival=null;
  framedSite=null;
  if(story){story.command('reset');return}
  showLandmark(null);guest=null;
@@ -237,6 +240,7 @@ function center(keepPosition=false){
  if(!busy&&!preview&&(location.search.includes('spot=')||location.search.includes('owl=')))history.replaceState(null,'','?place='+place+(region?.castle?'&spot=forecourt':'')+(selected===2?'&friend=nereid':'')+(trail?'&trail='+trail.id:''));
 }
 function pick(i){
+ arrival=null;
  portrait=null;
  if(ride)center();
  if(i>=pair.friends.length){approach(guests[i-pair.friends.length]);return}
@@ -283,10 +287,11 @@ function dispose(group){
  group.traverse(o=>{
    unique.add(o.geometry);unique.add(o.skeleton);unique.add(o.shadow);
    if(o.isInstancedMesh)unique.add(o);
-   if(o.material){
-     unique.add(o.material);
-     for(const v of Object.values(o.material))if(v?.isTexture)unique.add(v);
-     for(const u of Object.values(o.material.uniforms||{}))if(u.value?.isTexture)unique.add(u.value);
+   if(o.material)for(const mat of Array.isArray(o.material)?o.material:[o.material]){
+     if(!mat||unique.has(mat))continue;
+     unique.add(mat);
+     for(const v of Object.values(mat))if(v?.isTexture)unique.add(v);
+     for(const u of Object.values(mat.uniforms||{}))if(u.value?.isTexture)unique.add(u.value);
    }
  });
  for(const resource of unique){
@@ -323,6 +328,7 @@ function stay(){
 $('#stay').onclick=stay;
 async function visit(key,friend,path=null,marker){
  if(busy||!Object.hasOwn(places,key))return;
+ visiting.stop();
  const castle=inCastle(key,marker);
  if(!story&&place===key&&!!region?.castle===castle&&path===trail&&(!friend||current().id===friend)){
    const chosen=marker==='owl'&&region?.owlView?region.owlView:region?.sites.find(site=>site.id===marker);
@@ -420,7 +426,49 @@ function gardenAction(event){
 const gardenGames=playDates({garden:true,reading:sound.readingLine,time:()=>story?.time||0,onAction:gardenAction,caption:gardenCaption,
  changed:updateBoard,voiceButton:()=>voiceButton(),showMap});
 const concert=playMusic({scene,sound,head:()=>immersive()||eye,low,xr,changed:updateBoard,notify:n=>story?.playNote(n)});
-const studio=()=>concert.active?concert:prism;
+const visiting=visitorsBook({scene,sound,head:()=>immersive()||eye,xr,reduced,changed:updateBoard,dispose,
+ closeToMap:()=>{visiting.stop();showMap(!story)}});
+const studio=()=>visiting.active?visiting:concert.active?concert:prism;
+// A bookmark can only open at its own stop. Traveling, changing friends,
+// or closing it won't pull the player back into an earlier encounter.
+let bookmark=preview?null:params.get('guest');
+const invite=$('#meet-visitor');
+function visitorHere(){
+ if(story){
+   const p=storyPanel;
+   return p?.phase==='garden'&&p.site>0&&!p.tour&&!p.stroll&&!p.pause
+     ?visitAt('garden',sites[p.site]?.id):null;
+ }
+ if(!pair||!region||ride||guest||recital||tour)return null;
+ const site=attraction||arrival||(!walk&&(region.sites.find(s=>s.friend===current().id)||region.sites[0]));
+ return site?visitAt(place,site.id):null;
+}
+function syncVisitor(){
+ const row=visitorHere();
+ if(!row){if(!invite.hidden)invite.hidden=true;return}
+ if(invite.hidden||invite.dataset.key!==row.key){
+   const tray=story?$('#journey-actions'):attraction?$('#local-actions'):$('#playbar');
+   tray.insertBefore(invite,story?$('#forward'):attraction?$('#wander'):tray.firstChild);
+   invite.querySelector('span').textContent='Meet '+row.name;
+   invite.dataset.key=row.key;invite.hidden=false;
+ }
+}
+function meetVisitor(){
+ const row=visitorHere();
+ if(!row||busy||studio().active||bookPage||atlas.open||travelText||games.active||gardenGames.active)return;
+ keys.clear();pointers.clear();held.clear();drag=null;
+ visiting.open(row,invite);
+}
+function offerVisitor(){
+ const row=visitorHere();
+ return row?[[('Meet '+row.name),meetVisitor,'gold',35]]:[];
+}
+function openBookmark(){
+ if(!bookmark||busy||travelText||bookPage||atlas.open)return;
+ if(invite.dataset.key===bookmark&&!invite.hidden)meetVisitor();
+ bookmark=null;
+}
+invite.onclick=meetVisitor;
 function musicSpot(panel=storyPanel){
  return !panel?.tour&&!panel?.pause&&[5,7].includes(panel?.site)?panel.site:null;
 }
@@ -470,6 +518,7 @@ for(const [id,cmd] of Object.entries({'garden-flight':'tour',forward:'primary',p
  $('#'+id).onclick=()=>{if(!busy)story?.command(cmd)};
 }
 async function visitStory(phase,stop=0){
+ visiting.stop();
  if(busy)return;
  atlas.close();keys.clear();pointers.clear();drag=null;held.clear();bookPage=false;
  if(story){
@@ -723,6 +772,7 @@ function jumpToLandmark(site){
  }else homeXR();
  if(!preview)atlasBook.record(atlasKey(),region.sites,{x,z},site===region.owlView?null:site);
  if(stopLine(place,site))showLandmark(site);
+ arrival=site;
  updateBoard();syncSound();sound.sing(V(x,y,z),current().spec.pitch);
  message(site.note||site.title,5);
  if(!preview)history.replaceState(null,'','?place='+place+(site===region.owlView?'&owl=1':'&spot='+site.id)+(trail?'&trail='+trail.id:''));
@@ -797,7 +847,7 @@ function storyBoard(){
  const action=p.pause?(p.paused?'Resume':'Pause'):p.primary;
  const main=action?[action,()=>story.command(p.pause?'pause':'primary'),'gold',48]:['Travelling…'];
  pressBoard=sign(board,[
-   [.16,[p.title,null,'heading',43]],
+   [.16,[p.title,null,'heading',43],...offerVisitor()],
    [.26,[p.text,null,'',36]],
    [.30,main,...(gardenGames.title?[[gardenGames.title,()=>gardenGames.launch(),'gold',37]]:[]),
        ...(musicSpot(p)?[['Make music',makeMusic,'gold',39]]:[])],
@@ -942,6 +992,7 @@ $('#ride').onclick=()=>{
 const surface=(x,z)=>region?safeFloor(region,x,z):null;
 function go(p){
  if(story)return;
+ arrival=null;
  framedSite=null;
  if(wide(place)&&inGate(p)){visit(otherSide(place));return}
  if(tour)center();
@@ -1102,6 +1153,7 @@ function positionBoard(){
 }
 const nextPlace=()=>trail?nextStop(trail,place)?.place:(names[(names.indexOf(place)+1)%names.length]);
 function updateBoard(){
+ syncVisitor();
  if(!xr())return;
  positionBoard();
  if(bookPage){storyMap();return}
@@ -1124,7 +1176,7 @@ function updateBoard(){
      : games.title?[[games.title,()=>games.launch(),'gold',36],[verb,doLandmark,'',33]]
        : [[verb,doLandmark,'gold',40]];
    pressBoard=sign(board,[
-     [.19,[attraction.title,null,'heading',43],voiceButton()],
+     [.19,[attraction.title,null,'heading',43],...offerVisitor(),voiceButton()],
      [.29,[recital?recitalText():$('#local-hint').textContent||prose,null,'',34]],
      [.25,...activity,['Next stop',nextLandmark]],
      [.27,['Local map',()=>showMap(true)],[recital?'To the cove':'Recenter',center],['Explore',()=>openBook()]]
@@ -1139,12 +1191,12 @@ function updateBoard(){
  const explore=['Explore',()=>openBook()],garden=['Royal garden',()=>visitStory('garden')];
  pressBoard=sign(board,trail?[
    [.23,[$('#hint').textContent,null,'heading',35]],
-   [.22,[encountered?'Again':momentTitle(),performMoment],onward],
+   [.22,[encountered?'Again':momentTitle(),performMoment],...offerVisitor(),onward],
    [.18,...actions],
    [.18,other,light,['End tour',()=>$('#leave').click()]],
    [.19,explore,garden,voiceButton()]
  ]:[
-   [.25,onward,explore],
+   [.25,onward,...offerVisitor(),explore],
    [.24,region?['Local map',()=>showMap(true)]:['Guided trails',()=>openBook()],garden],
    [.25,...actions],
    [.26,other,light]
@@ -1407,6 +1459,12 @@ r.setAnimationLoop(()=>{
  if(restoring||!visible&&!xr())return;
  if(photos.active){photos.draw();return}
  if(!pair&&!story){if(xr())r.render(scene,eye);return}
+ if(visiting.active){
+   if(xr())gestures(dt);
+   visiting.tick(dt);
+   sound.listen(immersive()||eye,story?'journey':place,true);
+   r.render(scene,eye);return;
+ }
  // Hold on a single rendered frame during a file scan. Draw again when
  // the window changes shape or the room closes.
  if(musicCheck?.open&&!busy&&!xr()){
@@ -1418,6 +1476,7 @@ r.setAnimationLoop(()=>{
  if(story){
    if(xr()&&!busy)gestures(dt);
    story.frame(travelText||bookPage||atlas.open?0:dt);
+   syncVisitor();openBookmark();
    if(!busy&&!bookPage&&!atlas.open)gardenGames.tick();
    steps(dt);
    sound.listen(immersive()||eye,'journey',studio().active);r.render(scene,eye);return;
@@ -1449,6 +1508,7 @@ r.setAnimationLoop(()=>{
  steps(dt);
  if(region&&!xr())eye.updateMatrixWorld();
  animate(t,night,target);detail(t,target);fade(dt);
+ syncVisitor();openBookmark();
  const performing=studio().active||attraction?.id==='watermusic'||(games.active&&region?.activities?.[attraction?.id]?.musical);
  sound.listen(immersive()||eye,region?.castle?'palace':place,performing);r.render(scene,eye);
 });

@@ -22,7 +22,7 @@ async function perch(id,plate,base){
  const root=new T.Group(),mint=id==='bird';
  let trunk;
  if(mint){trunk=await new T.TextureLoader().loadAsync(base+'../assets/forest-trunk.webp');trunk.colorSpace=T.SRGBColorSpace;trunk.wrapS=trunk.wrapT=T.RepeatWrapping;trunk.anisotropy=4}
- const materials=[new T.MeshStandardMaterial({map:trunk,color:0xb77952,roughness:.81}),new T.MeshStandardMaterial({color:0xd29450,roughness:.73})];
+ const materials=[new T.MeshStandardMaterial({map:trunk,color:0xffe3bb,emissive:0x291508,emissiveMap:trunk,roughness:.81}),new T.MeshStandardMaterial({color:0xd29450,roughness:.73})];
  for(const j of JSON.parse(new TextDecoder().decode(plate))){
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(j.position,3));g.setIndex(j.index);

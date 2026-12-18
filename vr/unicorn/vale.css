@@ -920,3 +920,46 @@ body #storybook:not(.tucked):has(#line:not(:empty)):has(#progress[hidden]){point
  #play-tray .mould:before{width:35px}
  #sight.decorating #local-hint{margin-bottom:0;font-size:15px}
 }
+
+/* A pop-up stage alongside the garden toys and the local activities. */
+body main #meet-visitor{
+ color:#551948;border:1px solid #fff7d6;
+ background:linear-gradient(172deg,#fff5fb,#ffc6de) padding-box;
+ box-shadow:inset 0 0 0 2px #ffdc99,0 2px 0 #a14372,0 3px 9px #34113252;
+}
+#meet-visitor svg{width:16px;height:18px;fill:#a03167;stroke:none}
+.visiting :is(section,main,aside,header){visibility:hidden}
+.visiting canvas{cursor:grab}
+.visiting canvas:active{cursor:grabbing}
+#visitor-panel{
+ position:fixed;z-index:6;bottom:max(16px,env(safe-area-inset-bottom));left:50%;
+ transform:translateX(-50%);width:max-content;max-width:calc(100% - 18px);
+ padding:12px 20px 15px;background:linear-gradient(158deg,#fffdf7,#ffeefe 48%,#eedbff) padding-box,var(--prism) border-box;
+ color:#572144;text-align:center;border:3px solid transparent;border-radius:30px;
+ box-shadow:0 3px 0 #ca705e,0 8px 26px #25133777,inset 0 0 0 1px #ffa1c5;
+}
+#visitor-panel output{display:block;font:normal 21px/1.24 var(--serif);text-wrap:balance}
+#visitor-panel output::before,#visitor-panel output::after{content:'✦';margin-inline:10px;color:#b56536;font:normal 15px/1 Georgia,serif}
+#visitor-actions,#visitor-panel .visitor-tools{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+#visitor-panel .visitor-tools{margin-left:14px}
+#visitor-panel button{min-height:42px;padding:9px 14px;background:var(--plum);font-size:14px;box-shadow:0 2px 3px #5f314233}
+#visitor-panel button:focus-visible{outline-color:#b02768}
+#visitor-panel button[aria-pressed=true]{color:#592047;background:linear-gradient(#fffbc7,#ffce7a);border-color:#efb85a;box-shadow:0 2px 0 #bd5660}
+#visitor-panel .visitor-tools button{color:#662c58;background:#fffafa9c;border-color:#d591ad;box-shadow:none}
+#visitor-panel button:hover,#meet-visitor:hover{filter:brightness(1.1)}
+@media(max-width:740px){
+ #visitor-panel{bottom:max(9px,env(safe-area-inset-bottom));padding:10px 9px 12px}
+ #visitor-actions,#visitor-panel .visitor-tools{display:flex;margin:8px auto 0;gap:5px}
+ #visitor-panel output{font-size:18px}
+ #visitor-panel button{padding:7px 10px;min-height:39px;font-size:13px}
+ #meet-visitor svg{display:none}
+}
+@media(max-width:740px) and (orientation:portrait){
+ #playbar #meet-visitor{grid-column:span 2}
+}
+@media(max-height:488px){
+ #visitor-panel{padding:4px 10px 7px;bottom:max(6px,env(safe-area-inset-bottom))}
+ #visitor-panel output{font-size:15px}
+ #visitor-actions,#visitor-panel .visitor-tools{display:inline-flex;margin:4px 2px 0;gap:3px}
+ #visitor-panel button{padding:4px 7px;font-size:12px;min-height:33px}
+}

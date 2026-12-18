@@ -29,7 +29,7 @@ function softboxes(){
 }
 
 import {MeshoptDecoder} from '../../egypt/meshopt.js';
-import {portrait,prop} from './portraits.js?v=1';
+import {portrait,prop} from './portraits.js?v=2';
 function dispose(root){
   const resources=new Set();
   root.traverse(o=>{

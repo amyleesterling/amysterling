@@ -134,3 +134,13 @@ Run these from vr/unicorn. The fitter solves weights on the welded surface, then
 Run `node rig/check-ballet.mjs` from `vr/unicorn` to sample the skinned model in Nacre Hall. The check covers framing and clearance above the mosaic and between the columns in seven screen shapes with regular and reduced motion. `node rig/check-regions.cjs lagoon` checks the controls and the return to the cove in Chromium.
 
 The dance follows [a 32-second score](../tools/pearl-ballet.py). Run `python3 tools/pearl-ballet.py` with NumPy, SciPy and FFmpeg to render it. Keep the length in sync with [the choreography](pearl-steps.js).
+
+## Rose’s Pose Book
+
+Run `node rig/check-pose-book.mjs` from `vr/unicorn` with Node 24 to check the 32 web models against `poses/cast.js`. The test checks every vertex’s joint indices and weight sum, then samples the animated skin throughout each clip to verify movement and the return to rest.
+
+With Playwright and Chromium installed, serve the repository root on port 8000 or set `VALE_URL` to the game directory including the trailing slash. Set `CHROMIUM` to the browser executable if needed.
+
+- `node rig/check-visitors.cjs` checks the 31 visitor links, skin motion, framing, replay and return to the map. Supply keys such as `gingham pippa` for a subset. Set `VALE_CAPTURE` to a screenshot filename prefix to render each visitor.
+- `node rig/check-visitor-sign.cjs` exercises controller and hand input with simulated eye positions, including manual recentering.
+- `node rig/check-owlet.cjs` checks the separate owlet encounter in three screen shapes.

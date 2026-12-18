@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="Princess Rose and the pearl carriage flying to a castle above the clouds">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/webp" href="assets/charms/maribel.webp">
-<link rel="stylesheet" href="vale.css?v=rose62">
+<link rel="stylesheet" href="vale.css?v=book66">
 <link rel="modulepreload" href="../cretaceous/assets/three.module.js">
 <script>
 {
@@ -129,6 +129,7 @@
  </div>
  <p role="status">Finding the herd…</p>
  <nav hidden id="playbar" aria-label="Unicorn activities">
+  <button id="meet-visitor" type="button" aria-controls="visitor-panel" hidden><svg aria-hidden="true"><use href="#stars"/></svg><span></span></button>
   <button id="switch">Pick Coco</button><button id="call">Greet</button><button id="pet">Pet</button>
   <button id="eat">Feed</button><button id="jump">Cloud leap</button>
   <button id="recital" class="gold" hidden>Pearl ballet</button>
@@ -138,6 +139,15 @@
   <button id="ride">Ride</button><button id="paint" aria-pressed="false">Paint light</button><button id="reset">Recenter</button>
  </nav>
 </main>
+<div id="visitor-panel" role="region" aria-label="Rose’s pop-up book" hidden>
+ <output aria-live="polite"></output>
+ <div id="visitor-actions" role="group" aria-label="Choose a move"></div>
+ <div class="visitor-tools">
+  <button id="visitor-turn" type="button" title="Turn the character a quarter turn">Turn</button>
+  <button id="visitor-map" type="button" aria-keyshortcuts="M">Map</button>
+  <button id="visitor-back" type="button" aria-keyshortcuts="Escape">Back</button>
+ </div>
+</div>
 <div id="band" role="region" aria-label="The travelling orchestra" hidden>
  <output aria-live="polite"></output>
  <div class="voices">
@@ -237,8 +247,8 @@
  // The HTTPS release combines the scene modules, while local development
  // works directly from the same source with any ordinary static server.
  const params=new URLSearchParams(location.search);
- const source=()=>import('./meadow.js?v=owls65');
- const bundle='./cloudberry.min.js?v=2ca9762ca42f18';
+ const source=()=>import('./meadow.js?v=book66');
+ const bundle='./cloudberry.min.js?v=31eeeead66f638';
  async function start(){
    if(params.has('modules')||location.protocol!=='https:'&&!params.has('packed'))return source();
    try{return await import(bundle)}

@@ -12,7 +12,11 @@ The cover is an illustration of Golden Blossom Rose. The trailer and the picture
 
 [Rose’s Pose Book](https://amysterling.org/vr/unicorn/poses/) · [Illustrated index](https://amysterling.org/vr/unicorn/poses/#cast) · [Printable edition](https://amysterling.org/vr/unicorn/poses/pose-book.pdf)
 
-On each spread, compare a sculpt with its reference pose. On animated pages, choose a performance, turn the model and pause on any frame. **Bones** shows the actual glTF joints and how they connect. **In the game** marks a playable encounter. **Play idea** describes a possible activity.
+All 32 characters have skeletons and 111 moves between them. Choose a move, turn the character and pause on any frame. **Bones** shows the joints that drive the skin. **Rig notes** explains where to look as the pose changes. Search for a character, a place or a move such as “Clover Bow”.
+
+**Meet** takes you to a character’s stop. Try [Gingham at the Balloon Fair](https://amysterling.org/vr/unicorn/?place=meadow&spot=fair&guest=gingham), [Calypso in Nacre Hall](https://amysterling.org/vr/unicorn/?place=lagoon&spot=hall&guest=calypso) or [Miette in the library](https://amysterling.org/vr/unicorn/?place=grove&spot=library&guest=miette). The 31 new visitors appear on a pop-up book. Tap the visitor for another move, drag to turn or choose a move by name. On a keyboard, use the number keys for moves, the arrows to turn and Escape to return to your stop. In VR, use the floating sign to turn the visitor or recenter the book. **Back** leaves you at the same stop. The [moon owlet](https://amysterling.org/vr/unicorn/?place=grotto&owl=1) answers from a branch in the grotto.
+
+**Play idea** describes a possible activity for a future visit. The current encounters let you play with the characters’ poses. Each book loads a single visitor on demand.
 
 ## The royal journey
 
