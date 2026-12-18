@@ -1,4 +1,4 @@
-import {cast} from './cast.js?v=3';
+import {cast} from './cast.js?v=4';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const id=n=>String(n).padStart(2,'0');
 const glyphs=['#ffdcb9','#efceec','#e4d3f9','#a6e2e1','#f9cbcb','#ffddc5','#cbcff4'];
@@ -71,7 +71,7 @@ async function choose(v){
  if(v!=='model')return;
  notice('Opening the 3D view…');
  try{
-  const module=await import('./studio.js?v=1');if(signal.aborted)return;
+  const module=await import('./studio.js?v=2');if(signal.aborted)return;
   viewer??=module.studio(canvas);
   await viewer.load(p,signal);
   if(signal.aborted)return;

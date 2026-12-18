@@ -8,10 +8,22 @@ export const cast=[
     "kind": "Balloonist corgi",
     "play": "Tie two sandbags to a miniature balloon basket. Gingham leans over each side to show which end is heavy.",
     "delight": "When it balances, he pops up from inside with both ears flying.",
-    "action": "Shift left, rock back, pop up. Let the folded ear flick one beat later. Keep the goggles rigid when the head tilts.",
-    "prepare": "The goggles sit across the brow and the kerchief falls over a shoulder. Split the cloth ends, tip the head upright and anchor the knot to the collar.",
+    "action": "Check both sides of the basket. Lean back, peek over the rim and flick the folded ear.",
+    "prepare": "The goggles move with the head. The scarf has a knot and two fabric joints. The tall ear catches the sound first, then the folded ear answers. The paw contacts stay down during the weight shifts.",
     "url": "https://amysterling.org/vr/unicorn/?place=meadow&spot=fair",
     "species": "Corgi",
+    "model": "models/gingham.glb?v=d856eb29b6",
+    "bones": 32,
+    "actions": [
+      "Idle",
+      "Balance",
+      "PerkUp"
+    ],
+    "cues": {
+      "Idle": "A glance under the goggles and a little ear flop.",
+      "Balance": "Check both sides of the basket. Lean back, peek over the rim and flick the folded ear.",
+      "PerkUp": "Catch a whistle with the tall ear, cock the head and wag in three quick beats."
+    },
     "live": false
   },
   {
@@ -106,10 +118,22 @@ export const cast=[
     "kind": "Juice thief",
     "play": "Shake a palm gently to drop a coconut. Catch it in a leaf and choose two fruit slices for Sorbet to squeeze.",
     "delight": "She shares your striped drink with a thirsty visitor and falls asleep with a juice moustache.",
-    "action": "Look up, cup the leaf, then squeeze. Let both ears track the falling coconut without the flower sliding across the forehead.",
-    "prepare": "The seated haunch touches the plume. Use the standing reference to open the hips and give the tail its own base. Pin the flower to the ear.",
+    "action": "Follow a falling coconut with tall ears, dip both paws and duck under the blue flower.",
+    "prepare": "The blue flower travels with the base of the taller ear. Each ear has a separate fold and tip, so they can listen in different directions. The seated haunch and the broad base of the plume keep their ground contact.",
     "url": "https://amysterling.org/vr/unicorn/?place=shore&spot=oasis",
     "species": "Fennec fox",
+    "model": "models/sorbet.glb?v=c0ab0f4e8a",
+    "bones": 33,
+    "actions": [
+      "Idle",
+      "Catch",
+      "DesertBreeze"
+    ],
+    "cues": {
+      "Idle": "A little breath, a listening twitch and a lazy tip of the tail.",
+      "Catch": "Follow a falling coconut with tall ears, dip both paws and duck under the blue flower.",
+      "DesertBreeze": "Turn one ear and then the other into a breeze, with one last flick at the tip."
+    },
     "live": false
   },
   {
@@ -206,10 +230,24 @@ export const cast=[
     "kind": "Wax sculptor",
     "play": "Press a flower into warm wax and hold it up to the lantern. Nectarine trims the edge until a shadow blooms on the ceiling.",
     "delight": "Your design becomes the wax seal on the next invitation to tea.",
-    "action": "Plant both feet while pressing the wax. Pause over the flower, then lift to the lantern. Check paw pads against the wax plane.",
-    "prepare": "The seated cub has little room for a reach. Unfold the knees, free the palms and put the scarf tips on a short chain off the collar.",
+    "action": "Show the soft palm, wave twice, then let the other paw join in.",
+    "prepare": "A seated greeting with two independently moving arms. Rest the hind pads and seat on the floor, and use Wrist and Palm to present each paw. The red neckerchief has a knot and two short chains. Its band follows the neck to protect the fur. Press is a gesture for an external wax seal in front of the right paw.",
     "url": "https://amysterling.org/vr/unicorn/?place=hollow&spot=hive",
     "species": "Bear cub",
+    "model": "models/nectarine.glb?v=c6da26a6af",
+    "bones": 26,
+    "actions": [
+      "Idle",
+      "Hello",
+      "Press",
+      "Lantern"
+    ],
+    "cues": {
+      "Idle": "Listen with a tilted head. Both paws breathe with the chest as the loose scarf settles.",
+      "Hello": "Show the soft palm, wave twice, then let the other paw join in.",
+      "Press": "Check the spot for the seal. Press with the near paw, hold, then lift it to see the impression.",
+      "Lantern": "Cup the light with both hands, then look up and follow it sailing overhead."
+    },
     "live": false
   },
   {
@@ -362,10 +400,22 @@ export const cast=[
     "kind": "Frostglass lynx",
     "play": "Fit a frost stamp under Fable’s paw. Turn one spoke or rub it away. The palace windows repeat every change six times around a snowflake.",
     "delight": "Fable leans in to inspect your work. Six tiny nose prints appear in the glass.",
-    "action": "Place the stamp flat, press and lift. Check that the weight moves over the three supporting paws and the snowflake stays on the glass.",
-    "prepare": "Use a neutral four-paw stance before making the lifted-paw gesture. Separate toe pads and preserve the little black tufts on both ears.",
+    "action": "Look at the raised paw, place the pad flat against a pane of glass and pull it back to see the print.",
+    "prepare": "Fable sits with the right paw already in the air. The wrist turns the pad forward for a snow print. Keep the resting forepaw on the ground and use the tuft controls for the small black ear tips.",
     "url": "https://amysterling.org/vr/unicorn/?place=frost&spot=palace",
     "species": "Lynx",
+    "model": "models/fable.glb?v=db8cc4a7d2",
+    "bones": 32,
+    "actions": [
+      "Idle",
+      "SnowPrint",
+      "PawHello"
+    ],
+    "cues": {
+      "Idle": "A little breath, a listening twitch and a lazy tip of the tail.",
+      "SnowPrint": "Look at the raised paw, place the pad flat against a pane of glass and pull it back to see the print.",
+      "PawHello": "Wave twice with a soft wrist turn and let the black ear tufts spring back."
+    },
     "live": false
   },
   {
@@ -381,12 +431,12 @@ export const cast=[
     "prepare": "The soft neck carries the melon and a small jaw control for the whistle. Flex the flukes vertically with the last two tail joints. Left and right flippers have separate wrist pivots. Her original upturned smile stays open throughout.",
     "url": "https://amysterling.org/vr/unicorn/?place=frost&spot=seals",
     "species": "Beluga",
-    "model": "models/sonora.glb?v=a63e81e41c",
+    "model": "models/sonora.glb?v=357dbe3eba",
     "bones": 16,
     "actions": [
       "Idle",
       "Whistle",
-      "Sound",
+      "Dive",
       "Wave"
     ],
     "cues": {
@@ -462,10 +512,24 @@ export const cast=[
     "kind": "Acorn acrobat",
     "play": "Pull back Sorrel’s hanging acorn cup. Let go when the breeze turns her way to sail into a tall grass seed head.",
     "delight": "She rides the heavy stalk all the way down to your hand and offers you the best seed.",
-    "action": "Lean back, stretch into flight and grip the seed head. Follow the tail tip through the cup rim on release.",
-    "prepare": "The forepaws curl inward. Open them out, level the head and keep the tail below the hand line. Add a separate anchor in the acorn cup.",
+    "action": "Raise the nose for three quick sniffs. The whiskers fan first, then the ears turn towards the scent.",
+    "prepare": "The tail has ten short joints for balancing, and both hands have their own reach and curl. The fine whiskers pivot near the cheeks, including the individual strands in the original scan. Use the crouched pose with the feet planted. The acorn and kite line are external props.",
     "url": "https://amysterling.org/vr/unicorn/?place=grove&spot=glade",
     "species": "Field mouse",
+    "model": "models/sorrel.glb?v=3df2b42ca2",
+    "bones": 34,
+    "actions": [
+      "Idle",
+      "Sniff",
+      "Catch",
+      "Balance"
+    ],
+    "cues": {
+      "Idle": "Balance over both heels while a soft travelling curve passes along the raised tail.",
+      "Sniff": "Raise the nose for three quick sniffs. The whiskers fan first, then the ears turn towards the scent.",
+      "Catch": "Cup the small hands over a drifting seed. Check one palm, then chase it with the other.",
+      "Balance": "Lean across a gust and use the long tail to counterbalance before settling upright."
+    },
     "live": false
   },
   {
@@ -608,10 +672,22 @@ export const cast=[
     "kind": "Clouded leopard cub",
     "play": "Pat a cloud thin for a little bounce or fold it thick for a high one. Set out a row for Hugo and show him where to land.",
     "delight": "He sticks the landing on all four paws. A moment later his tail lands separately and launches him again.",
-    "action": "Gather into a crouch and spring. Roll the front paws down before the hind paws. The tail settles after the cloud rebounds.",
-    "prepare": "Square the shoulders and move the curled tail clear of the spine. Preserve the rosettes across the haunches and control both ears independently.",
+    "action": "Crouch, spring up from the back paws and land on the front pair. The curled tail settles last.",
+    "prepare": "The leap starts at the hips. The paws curl up, the front pair touches down first and the curled tail keeps moving after the landing. The rosettes follow the coat.",
     "url": "https://amysterling.org/vr/unicorn/?place=sky&spot=springs",
     "species": "Leopard cub",
+    "model": "models/hugo.glb?v=da1b80c409",
+    "bones": 31,
+    "actions": [
+      "Idle",
+      "CloudSpring",
+      "Prowl"
+    ],
+    "cues": {
+      "Idle": "Watch the clouds between slow breaths.",
+      "CloudSpring": "Crouch, spring up from the back paws and land on the front pair. The curled tail settles last.",
+      "Prowl": "Test the cloud with one paw, shift the weight and look for a place to land."
+    },
     "live": false
   },
   {
@@ -677,10 +753,22 @@ export const cast=[
     "kind": "Lavender maze spaniel",
     "play": "Let Pippa smell Princess Rose’s slipper. Watch for a twitch of her ear at every fork to find its mate. Then hide one for Pippa to find.",
     "delight": "Two tiny field mice are asleep in the second slipper. Pippa tiptoes backwards all the way out of the hedge.",
-    "action": "Sniff twice, twitch one ear and turn into the maze. Check from above so a child can tell which fork Pippa means.",
-    "prepare": "Check the curls on both sides of the jaw and isolate the ear tips from the coat. Add a short chain for the tail and separate controls for the ears.",
+    "action": "Sniff twice, flick the right ear and turn to point out the fork in the maze.",
+    "prepare": "Each long ear has three controls. A twitch starts at the base and reaches the tip last. The hind paws hold their ground in the play bow while the tail fans out.",
     "url": "https://amysterling.org/vr/unicorn/?place=garden&garden=maze",
     "species": "Spaniel",
+    "model": "models/pippa.glb?v=5239fe9276",
+    "bones": 32,
+    "actions": [
+      "Idle",
+      "FindScent",
+      "PlayBow"
+    ],
+    "cues": {
+      "Idle": "Raise the nose to a breeze and listen.",
+      "FindScent": "Sniff twice, flick the right ear and turn to point out the fork in the maze.",
+      "PlayBow": "Bend both front paws together, fan the white plume and come back up."
+    },
     "live": false
   },
   {
@@ -721,10 +809,24 @@ export const cast=[
     "kind": "Story library kitten",
     "play": "Slip a bookmark from the fjord, the reef or the sky into Miette’s book. Let her turn the page and choose which tiny visitor steps out of the illustration.",
     "delight": "Two bookmarks make a new story. A beluga can whistle a clouded leopard to sleep in the middle of a floating island.",
-    "action": "Reach over the spine, catch a page with one paw and turn it. Check the whiskers against the pop-up and settle back into the curl.",
-    "prepare": "The curled tail crosses both front paws. Open the body before binding, position four distinct paws and give the tail a separate chain. Keep the book independent.",
+    "action": "Watch the corner of a turning page, lift the wrist and knead the paper twice.",
+    "prepare": "The kitten is curled on the floor. Head and ears can turn independently. The crossed forepaws and curled tail are fused into the original resting sculpture, so use the wrist to flex the raised paw against its partner, and the seven tail joints for small ripples. The book is an external prop.",
     "url": "https://amysterling.org/vr/unicorn/?place=grove&spot=library",
     "species": "Library kitten",
+    "model": "models/miette.glb?v=24202d42df",
+    "bones": 32,
+    "actions": [
+      "Idle",
+      "Page",
+      "Purr",
+      "Listen"
+    ],
+    "cues": {
+      "Idle": "A soft breath passes along the back. The low ear twitches first and the high one answers.",
+      "Page": "Watch the corner of a turning page, lift the wrist and knead the paper twice.",
+      "Purr": "Raise the chin, fold into a cheek rub and give a tiny answering chirrup.",
+      "Listen": "One ear turns to a sound behind the shelf. The gaze settles on it, then comes back with a question."
+    },
     "live": false
   },
   {
