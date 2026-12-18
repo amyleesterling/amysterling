@@ -64,6 +64,16 @@ dialog h2{font-size:34px}
 #family-menu .full-safari{display:block;text-align:center;border-top:1px solid #fff4;color:var(--gold);padding:16px 0 4px;margin-top:6px;font-weight:700}
 #mix-note{font-size:14px;line-height:1.4;margin:12px 0 0;color:var(--gold)}
 .actions [data-go=nextStone]:enabled{color:var(--ink);background:var(--gold)}
+.actions [data-go=follow]:enabled{background:#ffdf62;color:var(--ink);border-color:#fff5ba;gap:0}
+.actions [data-go=follow] span{white-space:pre}
+@media(max-width:545px){.actions [data-go=follow] span{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .actions [data-go=follow]:enabled:not(:hover,:focus-visible){animation:invitation 2.4s 5.1s ease-in-out infinite}
+ @keyframes invitation{
+  0%,100%{box-shadow:0 0 3px #ffd34440}
+  41%{box-shadow:0 0 0 3px #fff1b591,0 0 18px 4px #ffcd45ab;background:#fff09b}
+ }
+}
 #family-menu{max-height:calc(100dvh - var(--bottom) - max(env(safe-area-inset-top),12px));overflow:auto;overscroll-behavior:contain}
 #helpbox p{line-height:1.5}
 #helpbox summary{margin-top:18px;font-weight:750}

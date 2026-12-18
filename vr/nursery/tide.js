@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {smooth,V} from '../cretaceous/field.js';
-import {footwork,course,passage} from './footwork.js?v=spit1';
-import {steps} from './steps.js?v=spit1';
+import {footwork,course,passage} from './footwork.js?v=cove1';
+import {steps} from './steps.js?v=cove1';
 import {pace} from './trails.js?v=spit1';
-import {strand} from './coastground.js?v=spit1';
+import {strand} from './coastground.js?v=cove1';
 
 const path=new T.CatmullRomCurve3([
  V(.48,0,-1.46),V(-2.35,0,-1.46),V(-4.2,0,-3.7),V(-4.7,0,-7.6),

@@ -1,8 +1,9 @@
 // Import in the tour console to check every sole against the actual rock
 // triangles, including the side faces and the last turn toward the viewer.
-import {build} from './families.js?v=spit1';
-import {sandHeight} from './coastground.js?v=spit1';
-import {along,across,perches} from './point-trail.js?v=spit1';
+import {build} from './families.js?v=cove1';
+import {sandHeight} from './coastground.js?v=cove1';
+import {along,across,perches,tipStone} from './point-trail.js?v=cove1';
+import {pointArrival} from './rock-hop.js?v=cove1';
 import {V} from '../cretaceous/field.js';
 import * as T from 'three';
 
@@ -46,7 +47,8 @@ const actors=['Amber','Cinnamon','Pepper'].map(name=>{
  return {name,obj,m,feet,low:[1],high:[-1],miss:[],time:-1,flights:[],air:false};
 });
 const info=[];
-for(let frame=0;frame<=32*24;frame++){
+for(let frame=0;frame<=(2*pointArrival+5)*24;frame++){
+ if(frame===Math.ceil((pointArrival+2)*24))family.stone(tipStone+1);
  const t=frame/24;at(t);let both=0;
  for(let a of actors){
   mat.multiplyMatrices(inv,a.m.matrixWorld);
@@ -72,12 +74,12 @@ for(let frame=0;frame<=32*24;frame++){
  if(both===2)info.push(t);
 }
 
-if(perches.some(v=>Math.abs(ground(v.x,v.z)-v.y)>.003))throw Error('Visitor off stone');
+for(const [k,v] of perches.entries())if(Math.abs(ground(v.x,v.z)-v.y)>.003)throw Error('Visitor off stone '+k+' at '+v.y+' over '+ground(v.x,v.z));
 if(info.length)throw Error('Both chicks airborne at '+info[0]);
 for(const [i,a] of actors.entries()){
- if(!a.feet[0].length||!a.feet[1].length||a.miss.length||a.flights.length!==[0,11,12][i])
+ if(!a.feet[0].length||!a.feet[1].length||a.miss.length||a.flights.length!==[0,2*(tipStone+1),2*(tipStone+2)][i])
    throw Error(a.name+' jumped '+a.flights.length+' times. Bad contacts '+JSON.stringify(a.miss.slice(0,3)));
  console.log(a.name+' · '+a.flights.length+' flights · lowest pad '+(a.low[0]*1000).toFixed(2)+' mm');
 }
 family.dispose();
-console.log('PASS · '+perches.length+' visitor perches and 23 alternating jumps to the point');
+console.log('PASS · '+perches.length+' visitor perches and '+(4*tipStone+6)+' alternating jumps, out and back');

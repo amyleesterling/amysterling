@@ -1,21 +1,24 @@
-import {rexChorus} from './chorus.js?v=coast2';
+import {rexChorus} from './chorus.js?v=cove1';
 import {siblings} from './siblings.js?v=spit1';
-import {familyWalk} from './promenade.js?v=spit1';
+import {familyWalk,walkSeconds,snack,gnaw} from './promenade.js?v=cove1';
+import {voiceJaw} from './vocal-jaws.js?v=coast2';
+import {cue} from './chorus.js?v=cove1';
 import {dragonfly} from './darner.js';
 import {invitation} from './invitation.js?v=spit1';
 import {plumage} from './plumage.js?v=holo1';
-import {beachPlay,watch} from './family_beach.js?v=spit1';
+import {beachPlay,watch} from './family_beach.js?v=cove1';
 import {leap} from './leap.js?v=spit1';
-import {tide} from './tide.js?v=spit1';
+import {tide} from './tide.js?v=cove1';
 import {mouth} from './mouth.js?v=spit1';
 import * as T from 'three';
 import {group,V,shadow,smooth,mix,meshes} from '../cretaceous/field.js';
 import {hatchery} from './hatch.js?v=glass1';
 import {gaitFor,padTurn} from './legs.js?v=spit1';
-import {shoreline} from './shore.js?v=coast2';
+import {shoreline} from './shore.js?v=cove1';
 import {articulate} from './rex-digits.js?v=spit1';
-import {followToPoint} from './rock-hop.js?v=ginkgo1';
-import {investigate,scentEnd} from './scent.js?v=coast2';
+import {followToPoint,pointArrival} from './rock-hop.js?v=cove1';
+import {tipStone} from './point-trail.js?v=cove1';
+import {investigate,scentEnd} from './scent.js?v=cove1';
 
 function actor(parent,model,name,height,stride){
  const root=group(parent),skin=model.scene;
@@ -26,15 +29,20 @@ function actor(parent,model,name,height,stride){
  const step=gaitFor(skin,stride);
  const pelvis=skin.getObjectByName('Pelvis');
  const arms=['L','R'].map(side=>['Arm','Elbow','Hand'].map(part=>skin.getObjectByName(side+part)));
- function forearms(t,phase,weight,display=0){
+ function forearms(t,phase,weight,display=0,bow=0){
+   const stride=phase*2*Math.PI;
    for(const [index,[arm,elbow,hand]] of arms.entries()){
      if(!arm)continue;
      const side=index?1:-1;
-     const beat=side*weight*Math.sin(phase*2*Math.PI);
+     const beat=side*weight*Math.sin(stride);
      const breath=Math.sin(t*2.13+side*.35);
-     arm.rotation.set(.066*beat+.027*breath-.21*display,side*(.043+.071*display),side*(.021+.14*display),'ZXY');
-     elbow.rotation.x=-.12+.064*beat-.033*breath-.22*display;
-     hand.rotation.set(-.064*beat+.085*breath+.108*display,-side*.08,side*.06);
+     // Allow a little lag down the chain. The elbows fold out and back to
+     // make room for the throat before the chin reaches a hatchling.
+     const lag=side*weight*Math.sin(stride-.54),flick=side*weight*Math.sin(stride-.96);
+     arm.rotation.set(.225*beat+.041*breath-.21*display+.392*bow,
+       side*(.075+.071*display+.14*bow),side*(.068+.062*lag+.14*display+.225*bow),'ZXY');
+     elbow.rotation.set(-.12+.145*lag-.047*breath-.22*display-.15*bow,side*.072*bow,side*(.045*beat+.037*bow));
+     hand.rotation.set(-.148*flick+.093*breath+.108*display+.242*bow,-side*(.08+.095*lag+.16*bow),side*(.064+.075*flick));
    }
  }
  if(['Cinnamon','Pepper','Honey'].includes(name))plumage(skin,name);
@@ -43,11 +51,12 @@ function actor(parent,model,name,height,stride){
    pelvis.position.x=0;
    forearms(t,phase,weight);
    step(phase,weight,weight,advance,action);
-   neck.rotation.set(pitch*.43+.017*Math.sin(t*1.9),yaw*.3,0);
+   const beat=phase*Math.PI*2,lean=weight*Math.sin(beat);
+   neck.rotation.set(pitch*.43+.017*Math.sin(t*1.9),yaw*.3-.051*lean,-.042*lean);
    upper.rotation.set(pitch*.35,yaw*.33,0);
-   head.rotation.set(pitch*.22+.027*Math.sin(t*2.3),yaw*.37,tilt,'YXZ');
-   tail.rotation.y=.107*Math.sin(t*1.74)+.085*weight*Math.sin(phase*Math.PI*2);
-   tip.rotation.y=.112*Math.sin(t*1.74-.85);
+   head.rotation.set(pitch*.22+.027*Math.sin(t*2.3),yaw*.37+.038*lean,tilt+.033*lean,'YXZ');
+   tail.rotation.y=(.107-.056*weight)*Math.sin(t*1.74)+.105*weight*Math.sin(beat-.42);
+   tip.rotation.y=(.112-.047*weight)*Math.sin(t*1.74-.85)+.061*weight*Math.sin(beat-1.12);
  }
  return {root,pose,skin,shade,tail,tip,forearms,gaze:[neck,upper,head]};
 }
@@ -123,7 +132,7 @@ export async function royal(root,load){
  const calls=rexChorus(mom,red,dark,little,dad,speak);
  const beach=shoreline(root,rocks,wood,[mom,red,dark,dad]);
  const home=V(10.8*Math.sin(.64),0,-78-10.8*Math.cos(.64));
- let promenade=null,start=0,onBeach=false,leaving=false,station=0;
+ let promenade=null,start=0,onBeach=false,leaving=false,station=0,homeAt=Infinity;
  function coast(active){
    if(active)sniffAt=Infinity;
    nursery.visible=log.visible=stone.visible=!active;
@@ -180,7 +189,7 @@ export async function royal(root,load){
      if(!Number.isFinite(start))start=t;
      if(!Number.isFinite(sniffAt))sniffAt=Math.max(t+.45,start+9);
    },
-   excursion(mode,t){calls.reset();promenade=mode;start=t;station=0},
+   excursion(mode,t){calls.reset();promenade=mode;start=t;station=0;homeAt=Infinity},
    get leaving(){return leaving},sound:scene.sound,
    settle(t){calls.reset();sniffAt=Infinity;if(t===undefined)coast(false);start=t??Infinity},
    arrive(t){calls.reset();sniffAt=Infinity;promenade=null;start=t;leaving=false},
@@ -195,7 +204,11 @@ export async function royal(root,load){
    const inspecting=!onBeach&&scent>=0&&scent<scentEnd;
    let effects;
    scene.sound.landings=null;
-   if(rocks)wake=crossing(t,age);
+   shorePlay(onBeach&&!promenade,t,age);
+   if(rocks){
+     if(station>tipStone&&!Number.isFinite(homeAt))homeAt=Math.max(pointArrival,age);
+     wake=crossing(t,age,homeAt);
+   }
    else if(onBeach&&promenade)wake=walk(promenade==='trail',t,age);
    else if(onBeach)wake=scene.animate(t,age);
    else{
@@ -216,13 +229,21 @@ export async function royal(root,load){
      shade.material.opacity=.63*(1-smooth(shade.position.y,.098,.39));
      shade.position.y=.004+(rocks?surface-mom.root.position.y:0);
    }
-   shorePlay(onBeach&&!promenade,t,age);
    if(onBeach)fly(t,null);
    else forestPlay(t,age);
    // Honey stretches above the rim to watch. Preserve the original Hatch replay.
    const crack=Number.isFinite(sinceCrack)?sinceCrack:age-.7;
    if(!onBeach)hatch(t,crack);
-   calls.tick(t,age,onBeach,!!promenade,crack,rocks,inspecting?scent:-1);
+   const u=onBeach&&promenade==='walk'?age%walkSeconds:-1;
+   calls.tick(t,age,onBeach,!!promenade,crack,rocks,inspecting?scent:-1,u>31&&u<41.5);
+   if(u>=0){
+     for(const [i,a] of [red,dark].entries()){
+       const nibble=snack(i+1,u);
+       if(nibble)voiceJaw(a.gaze[2],nibble*gnaw(i+1,u));
+     }
+     cue(calls.voices,dad.gaze[2],'cobaltQuiet',u-28.82,.96,.94);
+     roar(.145*(smooth(u,28.82,29.26)-smooth(u,29.83,30.55)));
+   }
    if(effects)calls.voices.push(...effects);
    if(onBeach){
      red.root.getWorldPosition(scene.sound.chick);

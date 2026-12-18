@@ -110,7 +110,9 @@ export function footwork(model){
    const {phase,count,loop,motion}=state;
    // The standing leg receives the weight while its partner is airborne.
    // Subtract that shift from each hip target, leaving the prints fixed.
-   const shift=rex?.014*motion*sin(phase*tau):0;
+   // Transfer the hips over the supporting leg. Keep a shallower shift
+   // in a sprint and solve the leg targets in the original track space.
+   const shift=rex?(state.run?.017:.029)*motion*sin(phase*tau):0;
    if(rex)pelvis.position.x=shift;
    let drop=compression+motion*(rex?.012:quad?.016:.017)*(1+(rex?.55:.21)*cos(phase*2*tau));
    if(state.run){

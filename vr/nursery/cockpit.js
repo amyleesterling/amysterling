@@ -1,7 +1,7 @@
 import {drawPark,mapPick,artwork} from './reserve.js?v=deep1';
 import * as T from 'three';
 import {drawRecord,profile} from './fieldguide.js?v=glass1';
-import {pane,tab,rule,project} from './holo-art.js?v=glass1';
+import {pane,tab,rule,project} from './holo-art.js?v=cove1';
 import {surveyPost} from './survey-post.js?v=dash2';
 
 // Coordinates shared by the printed labels, the raycaster and the dwell bar.
@@ -24,6 +24,16 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    return {plane,ctx:canvas.getContext('2d'),tex};
  }
  const {plane:panel,ctx,tex}=display(W,header+row*2,W*px,true);
+ // Animate only the gold beach key. Updating the uniform avoids uploading
+ // a whole dashboard canvas on every headset frame.
+ const pulse={value:0},reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ panel.material.onBeforeCompile=shader=>{
+   shader.uniforms.beachPulse=pulse;
+   shader.fragmentShader='uniform float beachPulse;\n'+shader.fragmentShader.replace(
+     '#include <map_fragment>',`#include <map_fragment>
+       if (vMapUv.x < 0.2 && vMapUv.y < ${(row/(header+row)).toFixed(5)})
+         diffuseColor.rgb += beachPulse * vec3(.17,.26,.14) * smoothstep(.18,.62,diffuseColor.r);`);
+ };
  const halo=project(panel);
  panel.rotation.x=-tilt;
  // A DOM splash is invisible once the headset starts presenting. Reuse
@@ -525,6 +535,7 @@ export function cockpit(renderer,rig,selectAction,landing,visit,previewStation){
    tick(now=performance.now()){
      panel.visible=xr.isPresenting;
      if(!panel.visible)return;
+     pulse.value=buttons[1]?.key==='follow'&&!reduceMotion.matches?.5-.5*Math.cos(now*Math.PI/1200):0;
      position(now);
      const visible=xr.getSession()?.visibilityState;
      if(visible&&visible!=='visible'){

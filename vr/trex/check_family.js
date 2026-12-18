@@ -1,10 +1,10 @@
 // Browser console on the family page: await import('/vr/trex/check_family.js')
 // Exercise the real animations without a second WebGL context or audio device.
 import * as T from 'three';
-import {encounter,rex} from './encounter.js?v=coast5';
-import {moments,requested} from './moments.js?v=coast5';
-import {familyDuration} from '../nursery/chorus.js?v=spit1';
-import {trailSeconds} from '../nursery/promenade.js?v=spit1';
+import {encounter,rex} from './encounter.js?v=cove1';
+import {moments,requested} from './moments.js?v=cove1';
+import {familyDuration} from '../nursery/chorus.js?v=cove1';
+import {trailSeconds} from '../nursery/promenade.js?v=cove1';
 const calls=new Set([...Object.keys(familyDuration),'cobaltQuiet']);
 
 const camera=new T.PerspectiveCamera(52,16/9,.035,350),rig=new T.Group();
@@ -70,6 +70,7 @@ check(!world.arrived&&drive>0,'ride duration or engine');
 run(.2);check(world.arrived,'did not reach the beach');
 await start('rocks');
 check(!world.hop(-1)&&world.stone===0,'first stone');
+check(world.tipStone>=16&&world.lastStone>world.tipStone+10,'missing return ledges');
 for(let n=1;n<=world.lastStone;n++){
  run(3.2);check(world.hop(1)&&world.stone===n,'stone '+n);
 }
@@ -79,6 +80,17 @@ for(const id of ['beach','walk','pups','shore','rest','swim','call','visit']){
  await start(id);
  run(7);
  check(!events.shell&&!events.honey,'hatchling at sea');
+ if(id==='walk'){
+   run(26.5);heard('cobaltQuiet');
+   const scene=rig.parent;
+   check(scene.getObjectByName('Triceratops • three horns'),'missing skull in the cove');
+   const p=rig.position.clone();
+   keys.add('a');run(.34);keys.clear();
+   const d=rig.position.distanceTo(p);
+   check(d>.32&&d<1.58,'unable to step off the walk beside the skull');
+   p.copy(rig.position);run(.5);
+   check(rig.position.distanceTo(p)<.005,'stepping off did not stop the ride');
+ }
  if(id==='call')heard('amber');
  if(id==='visit'){heard('cobaltQuiet');run(12);heard('cobalt')}
 }

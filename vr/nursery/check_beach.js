@@ -2,9 +2,10 @@
 // lowest skinned vertices, including every turn, against the same sand
 // profile as the renderer. Tracking just the bone origins missed a dip
 // in the shelf under Amber's outside toe when she turned towards the sea.
-import {build} from './families.js?v=herd1';
-import {sandHeight} from './coastground.js?v=roar1';
+import {build} from './families.js?v=cove1';
+import {sandHeight} from './coastground.js?v=cove1';
 import {Vector3} from 'three';
+import {walkSeconds} from './promenade.js?v=cove1';
 
 const scene=await build(3),{root}=scene;
 const dad=root.getObjectByName('Cobalt'),mom=root.getObjectByName('Amber');
@@ -43,7 +44,7 @@ function check(actor,mode,start,end,minimum){
    const t=start+n/30;
    frame(t);
    for(const b of digits)if(Math.abs(b.quaternion.w)<.99999)moving.add(b);
-   if(dad.visible!==(actor===dad))throw Error('Unexpected cast on '+mode);
+   if(dad.visible!==(actor===dad||mode==='walk'))throw Error('Unexpected cast on '+mode);
    nearest=Math.min(nearest,actor.position.x);furthest=Math.max(furthest,actor.position.x);
    let support=false;
    for(const [side,indices] of feet.entries()){
@@ -90,7 +91,7 @@ try{
  scene.excursion('trail',0);
  check(mom,'trail',0,18.6,12);
  scene.excursion('walk',0);
- check(mom,'walk',0,41,18);
+ check(mom,'walk',0,walkSeconds,43);
  scene.coast(false);scene.arrive(0);scene.tick(3,.1,3);
  if(!root.getObjectByName('Forest nest').visible)throw Error('No nest on return');
 }finally{scene.dispose()}

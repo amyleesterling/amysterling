@@ -1,17 +1,20 @@
 // Browser console in the zoo: await import('./check_tracks.js')
-import {build} from './families.js?v=sand1';
+import {build} from './families.js?v=cove1';
 import {MathUtils,Matrix4,Vector3} from 'three';
+import {walkSeat,walkSeconds,openSand} from './promenade.js?v=cove1';
 const family=await build(3),{root}=family;
 const batch=root.getObjectByName('Tracks in the sand');
 const point=new Vector3(),matrix=new Matrix4();
 function check(ok,what){if(!ok)throw Error(what)}
-function checkBed(clear){
- const {compression,recovery}=root.getObjectByName('Amber Coast sand').geometry.attributes;
+function checkBed(clear,inZone=()=>true){
+ const sand=root.getObjectByName('Amber Coast sand').geometry;
+ const {position,compression,recovery}=sand.attributes;
+ check(sand.drawRange.count<=sand.index.count,'Sand surface exceeded the pool');
  let depth=0,rim=0,slopes=0;
  for(let i=0;i<compression.count;i++){
    const y=compression.getY(i);
    if(!Number.isFinite(y))throw Error('Invalid sand surface');
-   if(!y)continue;
+   if(!y||!inZone(position.getX(i),position.getZ(i),recovery.getX(i)))continue;
    depth=Math.min(depth,y);rim=Math.max(rim,y);
    if(Math.abs(compression.getX(i))+Math.abs(compression.getZ(i))>.01)slopes++;
    const decay=recovery.getY(i);
@@ -34,9 +37,18 @@ function test(mode,span,fps){
  check(!batch.count,'Old tracks on a new visit');
  checkBed(true);
  const totals={},life=batch.geometry.attributes.life;
+ const sand=root.getObjectByName('Amber Coast sand').geometry,base=sand.drawRange.count;
+ const seat=new Vector3();
  for(let i=0;i<fps*span;i++){
    const time=i/fps;
    family.tick(time,1/fps,Infinity);
+   if(mode==='walk'){
+     check(openSand(walkSeat(time,seat)),'Cannot step off at '+time);
+     check(sand.drawRange.count<sand.index.count,'Out of free patches at '+time);
+     if(time%walkSeconds===34)checkBed(false,(x,z,t)=>x< -30&&t>time-10);
+     if(time%walkSeconds===66)checkBed(false,(x,z,t)=>z>12&&x< -13&&t>time-10);
+   }
+   if(mode==='trail'&&time===8)checkBed(false,(x,z)=>z>9);
    for(const p of feet)if(p.actor.visible)root.worldToLocal(p.foot.getWorldPosition(p.point));
    for(let n=0;n<batch.count;n++){
      const recent=life.getX(n);
@@ -66,13 +78,16 @@ function test(mode,span,fps){
  }
  check(batch.count<=batch.instanceMatrix.count,'Unbounded tracks');
  checkBed(false);
+ family.coast(false);
+ check(sand.drawRange.count===base,'Sand triangles remained after exit');
+ checkBed(true);
  console.log(mode,fps,JSON.stringify(totals));
 }
 try{
  await family.prepareCoast();
  test('trail',18.6,12);
  test('trail',18.6,60);
- test('walk',82,24); // Second pass exercises recycling after the sand has faded.
+ test('walk',196,24); // Second pass exercises recycling after the sand has faded.
  test('beach',60,24);
  family.coast(false);
  checkBed(true);

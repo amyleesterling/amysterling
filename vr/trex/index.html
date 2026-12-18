@@ -14,7 +14,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/rex.svg">
 <link rel="preload" as="image" href="../images/worlds/cretaceous.webp">
 <link rel="stylesheet" href="ride.css?v=firefly1">
-<link rel="stylesheet" href="../trex/family.css?v=coast5">
+<link rel="stylesheet" href="../trex/family.css?v=cove1">
 <script type="importmap">
 {"imports":{
   "three":"../cretaceous/assets/three.module.js",
@@ -64,7 +64,7 @@
  <div class="actions" role="group" aria-label="Family moments">
   <button data-go="hatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l4 2 3-4 4 4 3-4 4 2a9 9 0 0 1-18 0ZM12 6V2M7 7 4 4m13 3 3-3"/></svg>Hatch</button>
   <button data-go="play">Play</button>
-  <button data-go="follow">Follow</button>
+  <button data-go="follow" aria-label="Follow to beach">Follow<span> to beach</span></button>
   <button data-go="visit" hidden>Dad</button>
   <button data-go="swim" hidden>Swim</button>
   <button data-go="call" hidden>Call</button>
@@ -131,7 +131,7 @@
  <p><a target="_top">Open the T. rex family directly ↗</a></p>
  <button id="recheck">Check again</button> <button id="copy">Copy link</button>
 </dialog>
-<script type="module" src="../trex/main.js?v=coast7" onerror="
+<script type="module" src="../trex/main.js?v=cove1" onerror="
  document.querySelector('#arrival p').textContent='The family could not load. Check your connection and try again.';
  document.querySelector('progress').hidden=true;
  document.querySelector('#retry').hidden=false;

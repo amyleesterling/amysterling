@@ -1,10 +1,11 @@
+import {spectrum} from './currents.js?v=coast2';
 import {standalone} from './quality.js?v=zoo1';
-import {cove} from './cove.js?v=coast2';
-import {tideSand} from './tide-sand.js?v=spit1';
-import {sandprints} from './sandprints.js?v=spit1';
+import {cove} from './cove.js?v=cove1';
+import {tideSand} from './tide-sand.js?v=cove1';
+import {sandprints} from './sandprints.js?v=cove1';
 import * as T from 'three';
 import {seaFlight} from './coast-flight.js?v=spit1';
-import {stonePoint} from './point-trail.js?v=ginkgo1';
+import {stonePoint} from './point-trail.js?v=cove1';
 import {group,add} from '../cretaceous/field.js';
 
 // A separate stretch of coast lets the same rigged family play at the tideline.
@@ -36,76 +37,78 @@ export function shoreline(root,rocks,wood,family){
    steps=stonePoint(g);
    const sea=new T.PlaneGeometry(282,125,standalone?98:154,standalone?90:160).rotateX(-Math.PI/2).translate(0,0,-64.5);
    const mat=new T.ShaderMaterial({
-     uniforms:{clock,trail,foam,shoals:{value:steps.shoals}},side:T.DoubleSide,
+     uniforms:{clock,trail,foam,shoals:{value:steps.shoals},wind:{value:spectrum()}},side:T.DoubleSide,
      vertexShader:`varying vec3 pt;varying vec3 eye;uniform float clock;
        void main(){
-        pt=position;float x=pt.x,z=pt.z;
-        float crease=.51*sin(.91*x+.15*clock)+.77*sin(.29*x+.32*z);
-        pt.y=-.14+(.097*sin(z*2.19-clock*1.95+crease)+.035*sin(x*1.4+z*3.4-clock*2.1)
-           +.041*cos(z*.86-x*.16-clock*1.15))*smoothstep(2.,5.9,-z);
+        pt=position;
+        vec2 p=position.xz;
+        float t=clock;
+        float swell=.058*sin(dot(p,vec2(.24,1.32))-t*1.48+.48*sin(p.x*.39))+
+                    .037*cos(dot(p,vec2(-.51,.77))-t*1.17)+
+                    .021*sin(dot(p,vec2(1.56,.76))-t*1.94);
+        pt.y=-.14+swell*smoothstep(2.5,5.8,-p.y);
         eye=(modelMatrix*vec4(pt,1.)).xyz-cameraPosition;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(pt,1.);
        }`,
      fragmentShader:`varying vec3 pt;varying vec3 eye;uniform float clock;
-       uniform vec4 trail;uniform float foam;uniform sampler2D shoals;
-       float hash(vec2 p){return fract(sin(dot(p,vec2(71.63,199.11)))*4348.82);}
-       float noise(vec2 p){
-        vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);
-        return mix(mix(hash(a),hash(a+vec2(1,0)),b.x),mix(hash(a+vec2(0,1)),hash(a+1.),b.x),b.y);
-       }
+       uniform vec4 trail;uniform float foam;uniform sampler2D shoals,wind;
        void main(){
-        vec2 q=pt.xz;float t=clock;
-        float n=noise(q*4.+vec2(t*.39,-t))+.46*noise(q*17.+t*.77)+.23*noise(q*42.);
-        float crease=.51*sin(.91*q.x+.15*t)+.77*sin(.29*q.x+.32*q.y);
-        float wave=sin(pt.z*2.19-t*1.95+crease+n*.37);
-        float shore=1.-smoothstep(4.75,5.86,-pt.z+n*.45);
-        float energy=noise(q*vec2(.29,.75)-vec2(.18,.51)*t);
-        float froth=smoothstep(1.,1.31,wave+.34*n+.19*energy)*(1.-smoothstep(5.,14.,-pt.z));
-        vec3 water=mix(vec3(.035,.334,.31),vec3(.018,.127,.171),smoothstep(4.,16.,-pt.z));
-        float chop=sin(10.2*q.y+1.31*q.x-3.52*t+2.2*n)*.42+sin(.84*q.x-5.5*q.y+t*1.93+n)*.21;
-        float glint=clamp(.32*wave+.3*n+chop*.5+.28*energy,0.,1.);
-        float horizon=smoothstep(6.,42.,length(eye));
-        water+=vec3(.21,.18,.138)*(.21+.28*wave+.33*glint+.45*horizon);
-        water+=vec3(.94,.83,.58)*pow(glint,11.)*smoothstep(.62,1.16,n);
-        water=mix(water,vec3(.92,.96,.86),clamp((froth+shore)*n,0.,1.));
+        vec2 q=pt.xz;float t=clock,d=length(eye);
+        // Rotate the sight line into coast space, so specular highlights
+        // stay under the sky's sun as the viewer turns or changes eyes.
+        vec3 ray=normalize(vec3(dot(eye.xz,vec2(.802096,.597195)),eye.y,dot(eye.xz,vec2(-.597195,.802096))));
+        vec3 sun=normalize(vec3(-.394,.223,-.897));
+        vec3 a=texture2D(wind,mat2(.069,.032,-.028,.112)*q+vec2(.012,-.042)*t).rgb-.5;
+        vec3 b=texture2D(wind,mat2(.203,-.123,.164,.277)*q+vec2(-.035,.047)*t).rgb-.5;
+        vec3 c=texture2D(wind,mat2(-.039,.018,.019,.032)*q+vec2(.008,-.013)*t).rgb-.5;
+        float phase=dot(q,vec2(.24,1.32))-t*1.48+.48*sin(q.x*.39);
+        float surge=cos(phase+1.4*c.b);
+        float fade=1.-smoothstep(14.,75.,d);
+        vec2 slope=.37*a.xy+.24*b.yx+.28*c.yx;
+        slope+=vec2(-.019,-.071)*cos(phase)+vec2(-.02,.029)*sin(dot(q,vec2(-.51,.77))-t*1.17);
+        vec3 normal=normalize(vec3(slope.x*(.57+.43*fade),1.,slope.y*(.56+.44*fade)));
+        vec3 refl=reflect(ray,normal);
+        float spec=max(0.,dot(refl,sun));
+        float face=clamp(dot(-ray,normal),0.,1.);
+        float fresnel=.047+.79*pow(1.-face,4.);
+        float horizon=smoothstep(23.,147.,d);
+        float spark=pow(spec,415.)+1.78*pow(spec,1990.);
+        float nearSky=pow(max(0.,dot(ray.xz,normalize(sun.xz))),8.);
+        vec3 skyLine=mix(vec3(.35,.596,.68),vec3(.935,.693,.414),nearSky);
+        vec3 sky=mix(skyLine,vec3(.118,.329,.574),smoothstep(.015,.61,refl.y));
+        sky+=vec3(.64,.337,.14)*pow(spec,18.);
+        vec2 uv=vec2(q.x-4.,3.-q.y)/48.;
+        float valid=step(.0,min(uv.x,uv.y))*step(max(uv.x,uv.y),1.);
+        float stone=texture2D(shoals,uv).r*valid;
+        float shade=texture2D(shoals,uv+vec2(-.008,.012)).r*valid;
+        float green=smoothstep(.03,.93,max(stone,shade));
+        float deep=smoothstep(4.8,17.,-q.y+3.3*c.z+.94*a.z);
+        float clarity=clamp(.19+(.5-deep)*.94+green*.32+.22*a.b+.4*c.b,0.,1.);
+        vec3 sea=mix(vec3(.012,.125,.185),vec3(.066,.468,.397),clarity);
+        sea*=1.+.18*c.z+.15*a.z+.38*slope.y;
+        vec3 water=mix(sea,sky,fresnel*.82);
+        water=mix(water,mix(vec3(.094,.28,.405),skyLine,.37),horizon);
+        water*=1.-.57*green;
+        water+=vec3(1.,.788,.43)*(spark*.94+.16*pow(spec,40.))*(1.-.75*green);
+        // Leave clear, dark pockets between the moving threads of foam.
+        float flecks=clamp(.38+.83*a.b+.78*b.z+.49*c.b,.0,1.);
+        float edge=stone+.123*a.b+.083*surge;
+        float lace=smoothstep(.46,.76,edge)*(1.-smoothstep(.81,.994,edge));
+        float froth=lace*smoothstep(.29,.8,flecks+.22*surge);
+        float breaking=sin(phase+.69*c.z+.98*a.z)+.21*b.z;
+        float beach=1.-smoothstep(4.4,7.2,-q.y+.44*c.z);
+        froth+=beach*smoothstep(.6,1.08,breaking+flecks*.27)*(.27+.82*flecks);
+        froth+=.69*smoothstep(-5.41,-4.7,q.y+.26*a.b+.29*breaking)*flecks;
         vec2 delta=q-trail.xy;
         float along=dot(delta,trail.zw),side=abs(dot(delta,vec2(trail.w,-trail.z)));
         float behind=2.15-along;
         float dist=length(vec2(side,along*.52));
-        float bow=1.-smoothstep(.04,.41,abs(dist-1.2+.2*n));
-        float fan=side-.9-.33*behind+.19*n;
+        float bow=1.-smoothstep(.04,.41,abs(dist-1.2+.2*a.z));
+        float fan=side-.9-.33*behind+.19*b.z;
         float crest=(1.-smoothstep(.03,.62,abs(fan)))*smoothstep(-.5,1.,behind)*(1.-smoothstep(1.,7.,behind));
-        float ripple=sin(14.*fan+2.*t+n*4.)*.5+.5;
         water*=1.-foam*.43*(1.-smoothstep(.75,2.,dist));
-        water=mix(water,vec3(.89,.98,.94),foam*clamp((bow+crest)*(.41+.72*ripple)*n,0.,1.));
-        // The warm lane of broken light is tied to the coastal sun and
-        // the viewing direction. It travels across the water as you walk.
-        vec2 e=normalize(vec2(.802096*eye.x+.597195*eye.z,-.597195*eye.x+.802096*eye.z));
-        float spec=max(0.,dot(e,normalize(vec2(-.394,-.897))));
-        float d=length(eye);
-        float breeze=noise(q*vec2(1.57,12.)+vec2(.53,.71)*t);
-        float fine=sin(1.3*q.x+q.y*21.+3.25*t+3.9*breeze+.85*chop);
-        float rough=.35*glint+.14*noise(q*vec2(1.,21.))+.16*breeze+.27*fine+.17;
-        float reflectSky=smoothstep(4.,15.,-pt.z);
-        vec3 depth=mix(vec3(.024,.174,.247),vec3(.142,.425,.48),rough);
-        depth+=.107*fine*vec3(.31,.65,.72);
-        water=mix(water,depth,reflectSky*.92);
-        float blade=smoothstep(.678,.931,rough)*.956;
-        float line=pow(spec,94.)*(.31+2.45*blade);
-        water+=vec3(1.,.673,.328)*(line+.35*pow(spec,16.)*glint)*smoothstep(3.,12.,-pt.z);
-        if(q.x>4.&&q.x<36.&&q.y>-29.){
-          vec2 uv=vec2(q.x-4.,3.-q.y)/32.;
-          float stone=texture2D(shoals,uv).r;
-          float shade=texture2D(shoals,uv+vec2(-.012,.019)).r;
-          float shelter=smoothstep(.08,.86,stone);
-          water*=1.-.57*shelter;
-          water=mix(water,vec3(.014,.083,.092),.53*smoothstep(.16,.93,shade));
-          float contact=stone+.104*(n-.8)+.066*wave;
-          float wash=smoothstep(.41,.76,contact)*smoothstep(.48,1.18,n+.13*fine+.18*wave);
-          water=mix(water,vec3(.82,.939,.86),wash*.86);
-        }
-        vec3 far=mix(vec3(.185,.398,.508),vec3(.808,.621,.427),pow(spec,8.));
-        water=mix(water,far,.73*smoothstep(44.,164.,d));
+        froth+=foam*(bow+crest)*(.35+flecks*1.35);
+        water=mix(water,vec3(.845,.955,.882),clamp(froth,.0,.91));
         gl_FragColor=vec4(water,1.);
         #include <colorspace_fragment>
        }`

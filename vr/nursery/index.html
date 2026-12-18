@@ -11,7 +11,7 @@
 <link rel="preload" href="assets/brand/march.webp" as="image">
 <link rel="stylesheet" href="ride.css?v=meadows2">
 <link rel="stylesheet" href="atlas.css?v=portrait1">
-<link rel="stylesheet" href="deck-glass.css?v=glass1">
+<link rel="stylesheet" href="deck-glass.css?v=cove1">
 <script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
 <canvas id="world" aria-label="Dinosaur safari. Pinch to zoom. Drag to look around, tap the ground to move or use the viewpoint buttons."></canvas>
 <header>
@@ -157,12 +157,13 @@ window.zooLoad=(()=>{
   </button>
  </section>
  <div class="actions">
-  <button id="follow" hidden>Follow to beach →</button>
+  <button id="follow" hidden>Follow to beach <span aria-hidden="true">→</span></button>
   <button id="back" aria-label="Previous stop">←</button>
   <button id="airlift" hidden>Fly</button>
   <button id="routes" hidden aria-haspopup="dialog" aria-controls="routes-panel">Routes</button>
   <button id="hold" hidden>Pause</button>
   <button id="rockHop" hidden>Hop →</button>
+  <button id="beachNow" hidden>Back to beach</button>
   <button id="explore" aria-haspopup="dialog" aria-controls="expedition"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7 17 3-7 7-3-3 7Z"/></svg>Explore</button>
   <button id="next">Next stop →</button>
  </div>
@@ -249,5 +250,5 @@ window.zooLoad=(()=>{
 <p><a target="_top">Open this stop directly ↗</a></p>
 <button id="recheck">Check again</button> <button id="copy">Copy link</button>
 </dialog>
-<script type="module" src="ride.js?v=stride1" onerror="zooLoad.retryEntry()"></script>
+<script type="module" src="ride.js?v=cove1" onerror="zooLoad.retryEntry()"></script>
 </html>

@@ -11,7 +11,9 @@ export function strand(x,z){
 export function sandHeight(x,z){
  const slope=strand(x,z);
  if(slope<0)return slope;
- const shelf=z-12-1.45*sin(.35*x)-1.72*cos(.19*x+1.);
+ // A low saddle behind Cobalt Point, curving back to the beach.
+ const cove=MathUtils.smoothstep(x,-52,-44)*(1-MathUtils.smoothstep(x,-10,-6));
+ const shelf=z-12-13.5*cove-1.45*sin(.35*x)-1.72*cos(.19*x+1.);
  const fringe=MathUtils.smoothstep(shelf,0,8);
  const basin=1-.91*exp(-((x+3.7*sin(z*.31))**2)/23);
  const ledge=MathUtils.smoothstep(abs(x),54,69);

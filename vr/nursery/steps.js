@@ -1,4 +1,4 @@
-import {course,passage,turnAngle} from './footwork.js?v=spit1';
+import {course,passage,turnAngle} from './footwork.js?v=cove1';
 import {pace} from './trails.js?v=spit1';
 
 const {sin,cos,hypot,atan2}=Math;

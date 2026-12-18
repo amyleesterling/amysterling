@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {V,smooth,mix,shadow} from '../cretaceous/field.js';
-import {footwork,course,passage} from './footwork.js?v=spit1';
-import {steps} from './steps.js?v=spit1';
+import {footwork,course,passage} from './footwork.js?v=cove1';
+import {steps} from './steps.js?v=cove1';
 import {pace} from './trails.js?v=spit1';
 import {shellBank} from './shells.js?v=zoo1';
 
@@ -110,6 +110,7 @@ export function beachPlay(root,red,dark,dad,sound,roar){
  }
  return (active,t,age)=>{
    shells.visible=active;dad.root.visible=false;sound.cobaltStep=-1;
+   for(const {shade} of feetOfDad)shade.visible=active;
    if(!active){roar(0);return}
    const u=age%60;
    const pepper=pulse(u,37,39.1,40.7,42.35);
@@ -132,7 +133,8 @@ export function beachPlay(root,red,dark,dad,sound,roar){
       +.84*pulse(u,35.27,35.83,36.13,36.95);
    const shiver=.56*sin(33.5*u)+.34*sin(47*u)+.1*sin(16.2*u);
    roar(Math.min(1,.215*early+.118*breath+(.22+.017*shiver)*swell+.78*call));
-   dad.forearms(t,at.phase,at.motion,.4*breath+swell);
+   const tuck=pulse(u,36.94,38.85,44.94,46.99);
+   dad.forearms(t,at.phase,at.motion,.4*breath+swell,.82*tuck+.18*bow);
    for(const [j,b] of dad.gaze.entries()){
      const amount=[.45,.36,.19][j];
      b.rotation.x+=amount*(.156*breath-.224*swell-.074*call+.017*shiver*swell);
@@ -141,7 +143,6 @@ export function beachPlay(root,red,dark,dad,sound,roar){
    }
    at.ground=level;
    plantDad(dad.root,at,.042*bow+.023*breath+.009*swell);
-   dad.gaze[2].getWorldPosition(sound.cobaltHead);
    // Track each toe pad independently, even when the pelvis pivots away.
    sound.cobaltStep=Math.floor(at.phase*2+.072);
    for(const [j,{bone,shade}] of feetOfDad.entries()){
@@ -161,5 +162,6 @@ export function beachPlay(root,red,dark,dad,sound,roar){
      b.rotation.y=mix(b.rotation.y,[yaw,.012*sin(u*3),0][j],bow);
      b.rotation.z+=bow*(j===2?sweep:0);
    });
+   dad.gaze[2].getWorldPosition(sound.cobaltHead);
  };
 }

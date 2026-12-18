@@ -50,6 +50,34 @@ footer .actions :is(button,#next,#follow,#rockHop,#hold):is(:hover,:focus-visibl
 #flight-tools button:is(:hover,:focus-visible),#scale:hover{
  color:var(--mint);background:linear-gradient(0deg,#5fffd336,#0b4558aa);box-shadow:inset 0 -2px #78ffdc
 }
+/* A short invitation from Amber. Keep it in the instrument row. */
+footer .actions #follow:not([hidden]){
+ --corner:9px;clip-path:var(--face);overflow:hidden;
+ color:#102836;text-shadow:none;font-weight:800;
+ background:linear-gradient(165deg,#fff2ac,#ffdb68 42%,#ffc346);
+ box-shadow:inset 0 2px #fff8cf,inset 0 -2px #ed9f20;
+}
+footer .actions #follow span{display:inline-block;font-size:1.17em;line-height:1}
+footer .actions #follow:not([hidden]):is(:hover,:focus-visible){
+ background:#fff2ad;outline-color:#113647
+}
+@media(prefers-reduced-motion:no-preference){
+ footer .actions #follow:not(:hover,:focus-visible){
+   animation:amber-pulse 2.4s ease-in-out infinite
+ }
+ footer .actions #follow span{animation:amber-invite 2.4s ease-in-out infinite}
+ footer .actions #follow:after{
+   content:"";position:absolute;inset:0;pointer-events:none;
+   background:linear-gradient(108deg,transparent 35%,#ffffee85 50%,transparent 65%);
+   transform:translateX(-100%);animation:amber-glint 4.8s ease-in-out infinite
+ }
+ @keyframes amber-pulse{
+   0%,80%,100%{filter:brightness(1);transform:scale(.98)}
+   36%{filter:brightness(1.14);transform:scale(1.014);box-shadow:inset 0 0 0 2px #fff9cd,inset 0 0 16px #fff4b4}
+ }
+ @keyframes amber-invite{36%{transform:translateX(4px)}75%{transform:translateX(0)}}
+ @keyframes amber-glint{30%,100%{transform:translateX(100%)}}
+}
 #instrument{
  --corner:17px;position:relative;isolation:isolate;display:flex;align-items:stretch;gap:clamp(9px,1.4vw,25px);
  width:max-content;max-width:min(65vw,760px);min-width:0;
@@ -202,6 +230,8 @@ body #stops .park-areas button:focus-visible{outline-color:#07304c}
  #instrument #era-strip{margin-top:4px;font-size:12px}
  footer .actions,body.on-tour footer .actions{width:100%;margin:0;align-self:center}
  footer .actions button{flex:1 1 auto;justify-content:center;min-height:44px;padding-inline:8px;font-size:13px}
+ footer .actions:has(#beachNow:not([hidden])) button{padding-inline:5px;font-size:clamp(11px,3.15vw,13px)}
+ #beachNow:not([hidden])~#explore svg{display:none}
  body.riding #instrument #tip{display:none}
  body #controls{bottom:calc(174px + env(safe-area-inset-bottom))}
  body:has(#field-card[open]) #controls{bottom:calc(38dvh + 74px)}

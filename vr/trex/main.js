@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {cockpit} from '../nursery/cockpit.js?v=firefly1';
+import {cockpit} from '../nursery/cockpit.js?v=cove1';
 import {headset} from '../nursery/headset.js?v=gate1';
 import {standalone} from '../nursery/quality.js?v=zoo1';
 import {fieldGuide} from '../nursery/fieldguide.js?v=glass1';
@@ -7,8 +7,8 @@ import {record} from '../nursery/records.js?v=crest1';
 import {gestures} from '../nursery/zoom.js';
 import {soundscape} from '../nursery/sound.js?v=coast5';
 import {mixer} from '../nursery/safari-mixer.js?v=coast5';
-import {encounter,rex,spec} from './encounter.js?v=coast5';
-import {moments,places,shortcuts,requested,bookmark} from './moments.js?v=coast5';
+import {encounter,rex,spec} from './encounter.js?v=cove1';
+import {moments,places,shortcuts,requested,bookmark} from './moments.js?v=cove1';
 
 const $=selector=>document.querySelector(selector);
 const canvas=$('#world'),menu=$('#family-menu'),sound=$('#sound'),pause=$('#pause');
@@ -72,13 +72,17 @@ function draw(){
  const [place,title,hint]=moments[caption];
  const choices=shortcuts[key]??shortcuts[place];
  const end=world&&key==='rocks'&&world.stone===world.lastStone;
+ const tip=world&&key==='rocks'&&world.stone===world.tipStone;
  updateMix();
  $('#caption h2').textContent=title;
- $('#caption p').textContent=end?'You made it to the point. Watch for the little ones.':hint;
- $('.actions [data-go=beach]').textContent=key==='rocks'?'Beach':'Skip ride';
+ $('#caption p').textContent=end?'Back on sand! Rejoin the family at the beach.':
+   tip?'Watch for the little ones. Hop back with them when you’re ready.':
+   key==='rocks'&&world?.stone>world?.tipStone?'Follow the gold tracks back to shore.':hint;
+ $('.actions [data-go=beach]').textContent=key==='rocks'?'Back to beach':'Skip ride';
+ $('.actions [data-go=nextStone]').textContent=tip?'Hop back':'Hop';
  for(const button of document.querySelectorAll('[data-go]')){
    const id=button.dataset.go;
-   if(button.closest('.actions'))button.hidden=!choices.includes(id);
+   if(button.closest('.actions'))button.hidden=!choices.includes(id)||(id==='nextStone'&&!!end);
    if(Object.hasOwn(moments,id))button.setAttribute('aria-pressed',String(button.closest('#places')?id===place:id===caption));
    button.disabled=busy||(id==='previousStone'&&!world?.stone)||(id==='nextStone'&&!!end);
  }
@@ -94,7 +98,7 @@ function draw(){
  const items=exploring?
    [...places,...(place==='forest'?['jeep','side','play','hatch','follow']:place==='beach'?['walk','rocks','pups','shore','rest','swim','call','visit']:['chicks'])]:
    choices;
- const list=items.filter(id=>(id!=='previousStone'||world?.stone)&&(id!=='nextStone'||!end)).map(id=>[id,names[id]]);
+ const list=items.filter(id=>(id!=='previousStone'||world?.stone)&&(id!=='nextStone'||!end)).map(id=>[id,tip&&id==='nextStone'?'Hop back':names[id]]);
  if(!exploring)list.push(['guide','Guide'],['sound',muted?'Sound':'Mute'],['mix','Mix'],['pause',pause.title]);
  list.push(['more',exploring?'Done':'More']);
  dash.set(busy?'Finding the family…':title,busy?[]:list);

@@ -132,13 +132,18 @@ export function woodland(scene,floor,bank,tile,time,focusZ){
    const left=sin(bearing(i)),along=cos(bearing(i));
    const local=(x,z)=>[left*(d-z)+along*x,z0-along*(d-z)+left*x];
    const width=[2.35,3.38,4.35,5.65,2.32][i]||d*.55;
+   // The Triceratops turns before greeting the calf. Her tail sweeps
+   // out to x=6.1 m, through the old buttress and the two slimmer stems.
+   // Widen just that wing, leaving the understory and the other stops seeded alike.
+   const right=i===2?7.24:width;
    for(const side of [-1,1]){
-     const [x,z]=local(side*(width+1.7),-2.55);
+     const edge=side<0?width:right;
+     const [x,z]=local(side*(edge+1.7),-2.55);
      if(x>2&&x<14&&i!==1)forest(x,z,rand(10,17),rand(.27,.56));
-     const [a,b]=local(side*(width+1.02),-1.9);
+     const [a,b]=local(side*(edge+1.02),-1.9);
      if(a>1.8&&a<14)palm(a,b,i===1?.81:1.53,true);
      for(let k=0;k<4;k++){
-       const [u,v]=local(side*(width+rand(.1,1.5)),rand(-2.35,-.68));
+       const [u,v]=local(side*(edge+rand(.1,1.5)),rand(-2.35,-.68));
        if(u<1.82||u>14)continue;
        if(k===0)palm(u,v,rand(.55,1.13),false);
        else rock(u,v,rand(.41,1.35));
@@ -248,11 +253,11 @@ export function woodland(scene,floor,bank,tile,time,focusZ){
        if(arid&&(k!==2||prairie)||largeGlade(x,z,h*.52))return;
        if(x>1.85&&x<14.7||x< -2.25)places[k].push([x,floor(x,z)-.036*h,z,h,rotation,'#f2ebce']);
      }
-     if(!arid&&![6,9,10].includes(i))specimen(0,...local(width+.71,-2.96),3.7+i*.24,.46+i);
+     if(!arid&&![6,9,10].includes(i))specimen(0,...local(right+.71,-2.96),3.7+i*.24,.46+i);
      specimen(0,-3.6,z0-7.4,5.4,-.7);
      specimen(1,...local(-width-.54,-2.54),1.87,-.55);
-     specimen(1,...local(width+.37,-1.18),1.27,-1.04);
-     specimen(2,...local(width-.23,-.94),1.06,.34);
+     specimen(1,...local(right+.37,-1.18),1.27,-1.04);
+     specimen(2,...local(right-.23,-.94),1.06,.34);
      specimen(2,bank(z0-4)-2.4,z0-6.7,1.54,.61);
      specimens.forEach((ready,k)=>ready.then(ms=>{
        if(places[k].length)for(const m of ms)batch(close,m.geometry,m.material,places[k],true);

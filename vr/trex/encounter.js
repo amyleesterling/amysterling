@@ -2,21 +2,21 @@
 // paths. There is no itinerary, stop loader, map or automatic next family.
 import * as T from 'three';
 import {V,smooth,mix} from '../cretaceous/field.js';
-import {build,load,stops} from '../nursery/families.js?v=glass1';
-import {valley,bank} from '../nursery/valley.js?v=canyon1';
+import {build,load,stops} from '../nursery/families.js?v=cove1';
+import {valley,bank} from '../nursery/valley.js?v=cove1';
 import {createJeep} from '../nursery/jeep.js?v=ginkgo1';
 import {shoulder,eyeLine,roadZ} from '../nursery/route.js?v=tidal1';
 import {cabinOffset,seatHeight,seatYaw,roadLens,fieldOfView,lookHeight} from '../nursery/seating.js?v=crest1';
-import {trailSeconds,trailSeat,walkSeat} from '../nursery/promenade.js?v=spit1';
-import {chapters} from '../nursery/tide.js?v=spit1';
-import {visitorPoint,stepIndex,stepTarget,lastStone,along,pointAt} from '../nursery/point-trail.js?v=ginkgo1';
+import {trailSeconds,trailSeat,walkSeat,walkFocus,openSand} from '../nursery/promenade.js?v=cove1';
+import {chapters} from '../nursery/tide.js?v=cove1';
+import {visitorPoint,visitorLook,stepIndex,stepTarget,tipStone,lastStone,along,pointAt} from '../nursery/point-trail.js?v=cove1';
+import {pointArrival} from '../nursery/rock-hop.js?v=cove1';
 import {cycles,flights} from '../nursery/leap.js?v=spit1';
-import {moments} from './moments.js?v=coast5';
+import {moments} from './moments.js?v=cove1';
 
 export const rex=3,spec=stops[rex];
 const clamp=T.MathUtils.clamp;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const openSand=p=>Math.abs(p.x)<10.65&&p.z>=4.3&&p.z<=9.84&&!(p.z<5.48&&Math.abs(p.x-6.85)<.73);
 const ground=new T.Plane(V(0,1,0),0);
 
 export async function encounter(renderer,rig,camera,audio,listener){
@@ -51,6 +51,7 @@ export async function encounter(renderer,rig,camera,audio,listener){
    const a=camera.aspect;
    if(key==='jeep')lens(roadLens(rex,spec,a));
    else if(key==='rocks')lens(clamp(Math.atan(.875/a)*360/Math.PI,75,99));
+   else if(key==='walk')lens(clamp(Math.atan(1.15/a)*360/Math.PI,62,99));
    else if(!run)lens(fieldOfView(null,a,false));
  }
  // The run uses the same two chapters as the full meadow finale. Load it
@@ -79,10 +80,10 @@ export async function encounter(renderer,rig,camera,audio,listener){
    const p=visitorPoint(index);
    family.stone(index);perch=index;
    rig.position.copy(local(p.x,p.y,p.z));rig.position.y+=1.46;
-   track=!xr()&&!reduced.matches&&index===lastStone&&elapsed<29;
+   track=!xr()&&!reduced.matches&&index===tipStone&&elapsed<pointArrival;
    if(track)watchPoint();
    else if(first||!xr()){
-     aim.copy(localPoint(Math.min(22.5,along(p.x,p.z)+(first?4.05:4.66)),2.31,p.y+.79));look();
+     aim.copy(root.localToWorld(visitorLook(index,first)));look();
    }
    return true;
  }
@@ -128,6 +129,7 @@ export async function encounter(renderer,rig,camera,audio,listener){
      case 'pups':angle(0,.63,camera.aspect<.75?8.42:6.66,0,.82,1.15);break;
      case 'shore':angle(-4.23,.55,5.11,0,1.74,0);break;
      case 'follow':case 'walk':
+       if(key==='walk')aim.copy(local(8.6,1.55,0));
        yaw=root.rotation.y;pitch=key==='follow'?.042:.108;break;
      default:angle(-.72,1.13/root.scale.y,6.56,-.25,1.78,0);
    }
@@ -149,8 +151,10 @@ export async function encounter(renderer,rig,camera,audio,listener){
    }else if(key==='swim'){
      const {body,head}=family.sound;
      aim.copy(body).lerp(head,.69);aim.y=Math.max(.55,head.y*.64);look();
+   }else if(key==='walk'){
+     aim.lerp(walkFocus(elapsed,family.sound,point),1-Math.exp(-3.29*(age-prior)));look();
    }else if(key==='rocks'){
-     watchPoint();if(elapsed>=30)track=false;
+     watchPoint();if(elapsed>=pointArrival)track=false;
    }else if(key==='side'){
      const {body,head,scent:u}=family.sound;
      const weight=smooth(u,.1,4.68)-smooth(u,21.14,26.5);
@@ -195,7 +199,7 @@ export async function encounter(renderer,rig,camera,audio,listener){
    if(!x&&!z)return;
    point.set(x,0,z).normalize().applyQuaternion(rig.quaternion).multiplyScalar(Math.min(dt,.09)*2.6).add(rig.position);
    root.worldToLocal(point);
-   if(!onFoot){point.z=clamp(point.z,4.33,9.78);point.x=clamp(point.x,-10.6,10.6)}
+   if(!onFoot&&key!=='walk'){point.z=clamp(point.z,4.33,9.78);point.x=clamp(point.x,-10.6,10.6)}
    if(openSand(point))move(root.localToWorld(point));
  }
  function drag(dx,dy){
@@ -255,7 +259,7 @@ export async function encounter(renderer,rig,camera,audio,listener){
    return run?meadow.scene:forest;
  }
  return {prepare,start,resize,frame,drag,move,landing,chirp:()=>family.chirp(time),
-   get stone(){return perch},get lastStone(){return lastStone},hop:direction=>landOnStone(perch+direction),
+   get stone(){return perch},tipStone,lastStone,hop:direction=>landOnStone(perch+direction),
    get moment(){return run?(age>=meadow.cues[1]?'chicks':'meadow'):key},
    get arrived(){return key==='follow'&&elapsed>=trailSeconds}};
 }

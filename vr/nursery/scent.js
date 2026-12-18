@@ -1,6 +1,6 @@
 import {V,smooth,mix} from '../cretaceous/field.js';
-import {course,passage,footwork} from './footwork.js?v=spit1';
-import {steps} from './steps.js?v=spit1';
+import {course,passage,footwork} from './footwork.js?v=cove1';
+import {steps} from './steps.js?v=cove1';
 import {pace} from './trails.js?v=spit1';
 import {floor} from './riverbed.js?v=coast2';
 

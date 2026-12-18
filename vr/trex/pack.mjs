@@ -22,7 +22,7 @@ const files=[
  ...[
   'brand/touch.png','brand/march.webp','cobalt-call.mp3','names/03.mp3','music/dino-5.mp3','music/sunbreak.mp3',...calls,
   ...['amber','cinnamon','croon','greet','honey','pepper'].map(k=>'calls/'+k+'.mp3'),
-  ...['coast_land_rocks_02','coastal_cliff_01','coastal_cliff_02','sand_rocks_small_01','rookery','darner',...art,
+  ...['coast_land_rocks_02','coastal_cliff_01','coastal_cliff_02','sand_rocks_small_01','tricranium','rookery','darner',...art,
     ...members.map(k=>'rigs/'+k),...[...art,...members,'field_fern'].map(k=>'mobile/'+k)].map(k=>k+'.glb'),
   ...['dawn','lining','papillae','oral-colour','oral-relief','mossy-rock','mossy-rock-normal','leafy-grass','crowns','riverside',
     'mud_forest','river_small_rocks','needles','forest_ground_04_diff','forest_ground_04_nor_gl',

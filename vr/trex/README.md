@@ -1,5 +1,7 @@
 # The T. rex family
 
+[Walk with the family](https://amysterling.org/vr/trex/?view=walk) around Cobalt Point. About half a minute in, look for the Triceratops skull and the little ones trying the loose ribs. The full walk loops in 98 seconds. [Hop out to the point](https://amysterling.org/vr/trex/?view=rocks), then use **Hop back** and follow the outer rocks to shore. **Back to beach** is always available on the rocks.
+
 [Meet the family](https://amysterling.org/vr/trex/) opens directly at Amber’s nest. **Hatch** brings Honey out of the shell. **Chirp** gets an answer from the youngsters. **Follow** takes the Jeep to the water, or choose **Beach** to skip the ride. Try **Dad** for Cobalt’s arrival. **Meadow** replays just the parents and youngsters crossing the creek.
 
 A first tap or keypress enables the calls, footsteps, shell, breeze, stream, insects and surf. Hold the speaker or press **B** to balance Animals, Habitat, Guide and Music. The score starts off on each visit. Turn up Music for the theme and *Sunbreak* in the meadow. The electric Jeep is quiet. Open the field guide to hear the dinosaur’s name.

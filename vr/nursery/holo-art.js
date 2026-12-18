@@ -110,19 +110,23 @@ Object.assign(paths,{
  garden:'M4 20q0-15 16-16Q21 22 4 20Zm-2 2 13-13m-4 4 5 1m-8 2-1-4',
 });
 paths.rockHop=paths.rocks;
+paths.beachNow=paths.river;
+paths.follow=paths.river;
 const icons=new Map();
 export function tab(c,b,lit,primary,selected){
  const {x,y,w,h,key,label}=b;
  c.save();
- const tint=lit||selected?mint:primary?amber:ice;
+ const invite=key==='follow'||key==='rockHop';
+ const tint=lit||selected?mint:primary||invite?amber:ice;
  const g=c.createLinearGradient(x,y,x,y+h);
- g.addColorStop(0,lit?'#0c5769d9':'#04152b5c');
- g.addColorStop(1,lit?'#168276ee':selected?'#178180aa':primary?'#a364246e':'#175a794d');
+ g.addColorStop(0,invite?(lit?'#ccfff3':'#fff2ac'):lit?'#0c5769d9':'#04152b5c');
+ g.addColorStop(1,invite?(lit?mint:'#ffc346'):lit?'#168276ee':selected?'#178180aa':primary?'#a364246e':'#175a794d');
  outline(c,x+13,y+12,w-26,h-30,20);c.fillStyle=g;c.fill();
  c.strokeStyle=lit||selected?tint:primary?'#ffd28dbd':'#7ac1e269';c.lineWidth=lit?6:3;c.stroke();
  c.shadowColor=tint;c.shadowBlur=lit?23:primary||selected?16:8;
  if(lit||selected||primary)stroke(c,tint,8,x+14,y+h-19,x+w-34,y+h-19,x+w-14,y+h-39);
  c.fillStyle=lit?white:selected||primary?tint:white;c.strokeStyle=tint;
+ if(invite)c.fillStyle=c.strokeStyle='#0b2737';
  const icon=paths[key];
  if(icon&&w>=214){
    if(!icons.has(icon))icons.set(icon,new Path2D(icon));

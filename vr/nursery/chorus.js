@@ -59,9 +59,12 @@ export function rexChorus(mom,red,dark,little,dad,speak){
      heads[j].rotation.z+=(j%2?1:-1)*.067*height;
    }
  }
- function tick(t,age,shore,walking,crack,rocks=false,scent=-1){
+ function tick(t,age,shore,walking,crack,rocks=false,scent=-1,feeding=false){
    list.length=0;
    for(let k=1;k<=3;k++)voiceJaw(heads[k]);
+   // Contact calls lift the chin. Leave the little jaws free to grip the
+   // bones and avoid opening the mouth twice on top of the chew cycle.
+   if(feeding){speak(0);return}
    const since=t-heard,u=age%60,view=walking?age%20.5:shore?u:age%42;
    let jaw=0;
    if(rocks){

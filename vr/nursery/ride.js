@@ -4,7 +4,7 @@ import {fieldNote} from './fieldnotes.js?v=herb1';
 import {address,href,requestedId,slug} from './links.js?v=meadow1';
 import {dashboard} from './dashboard.js?v=dash2';
 import {helm} from './helm.js?v=holo1';
-import {paths} from './holo-art.js?v=glass1';
+import {paths} from './holo-art.js?v=cove1';
 import {illustrate,fieldMenu,homeRow,pages} from './field-menu.js?v=spit1';
 import {steer} from './road.js?v=coast2';
 import {passSeconds,passView} from './canyon.js?v=coast2';
@@ -19,10 +19,11 @@ import {route,slot,roadZ,inletZ,seaward,together,stopNo,badgeNo,pullouts,sameSto
 import * as T from 'three';
 import {V,group,smooth,mix} from '../cretaceous/field.js';
 import {headset} from './headset.js?v=gate1';
-import {valley,bank} from './valley.js?v=stride1';
-import {trailSeconds,trailSeat,walkSeat} from './promenade.js?v=spit1';
-import {chapters} from './tide.js?v=spit1';
-import {visitorPoint,stepIndex,stepTarget,lastStone,along,pointAt} from './point-trail.js?v=ginkgo1';
+import {valley,bank} from './valley.js?v=cove1';
+import {trailSeconds,trailSeat,walkSeat,walkFocus,openSand} from './promenade.js?v=cove1';
+import {chapters} from './tide.js?v=cove1';
+import {visitorPoint,visitorLook,stepIndex,stepTarget,tipStone,lastStone,along,pointAt} from './point-trail.js?v=cove1';
+import {pointArrival} from './rock-hop.js?v=cove1';
 import {soundscape} from './sound.js?v=coast2';
 import {mixer} from './safari-mixer.js?v=holo1';
 import {gestures} from './zoom.js';
@@ -30,8 +31,8 @@ const audio=soundscape({audition:new URLSearchParams(location.search).get('sound
   sunbreak:new URLSearchParams(location.search).get('score')==='sunbreak',
   onTrack:title=>{trackTitle=title;showMusic()}});
 import {createJeep} from './jeep.js?v=ginkgo1';
-import {build,stops,load} from './families.js?v=stride1';
-import {cockpit} from './cockpit.js?v=firefly1';
+import {build,stops,load} from './families.js?v=cove1';
+import {cockpit} from './cockpit.js?v=cove1';
 
 const $=s=>document.querySelector(s),canvas=$('#world');
 const scene=new T.Scene(),rig=group(scene),camera=new T.PerspectiveCamera(52,1,.035,350);
@@ -134,9 +135,11 @@ function buttonsVR(title,settings={}){
    canFollow:!$('#follow').hidden,...settings};
  const sheet=fieldMenu(page,options);
  const crossing=view==='rocks'&&coast&&!outing;
- const row=crossing?[['rockHop',perch===lastStone?'Beach':'Hop'],...homeRow.slice(1)]:homeRow;
+ const row=crossing?[...(perch===lastStone?[]:[['rockHop',perch===tipStone?'Hop back':'Hop']]),['beachNow','Beach'],...homeRow.slice(1)]:
+   options.canFollow?[['follow','To beach'],...homeRow]:homeRow;
  dash.set(title,row,{sheet,stats:!outing&&view==='jeep'?guideRecord():null,
-   note:crossing?'Point at a gold footprint and pinch to hop':settings.note});
+   note:crossing?perch===lastStone?'Back on sand · Beach returns to the family':
+     perch>=tipStone?'Follow the gold tracks to shore · Beach goes straight back':'Point at a gold footprint and pinch to hop':settings.note});
 }
 function sync(){
  const seated=!outing&&view==='jeep';
@@ -164,8 +167,9 @@ function sync(){
  $('#back').setAttribute('aria-label',booking?'Cancel side trip':outing?'Back to Jeep':'Previous stop');
  $('#back').disabled=!booking&&busy;
  document.body.classList.toggle('booking',!!booking);
- $('#rockHop').hidden=outing||busy||!coast||view!=='rocks';
- $('#rockHop').textContent=perch===lastStone?'Beach':'Hop →';
+ $('#beachNow').hidden=!!outing||busy||!coast||view!=='rocks';
+ $('#rockHop').hidden=$('#beachNow').hidden||perch===lastStone;
+ $('#rockHop').textContent=perch===tipStone?'Hop back →':'Hop →';
  if(outing)return syncVisit();
  const title=stopNo(i)+' / '+pullouts.length+'   ·   '+spec().title;
  $('small').textContent='Stop '+number(i)+' / '+pullouts.length+'   ·   '+habitat(i).name;
@@ -173,13 +177,16 @@ function sync(){
  $('#fact').textContent=spec().fact;
  const tips={
    trail:'Following Amber to the beach',
-   rocks:perch===lastStone?'You made it to the point!  ·  Look back for the little ones':
+   rocks:perch===lastStone?'Back on sand!  ·  Rejoin the family at the beach':
+     perch===tipStone?'You made it!  ·  Hop back with the babies':
+     perch>tipStone?'Follow the gold tracks back to shore':
      'Tap a golden footprint to hop  ·  Drag to look around',
-   walk:'Tap open sand to step away  ·  Drag to look around',
+   walk:'Walk around the point to find Dad and the fossils',
    ground:'Drag to look around  ·  Tap the sand to move',
    river:'Tap the sand to move  ·  Explore to walk with the family'
  };
- $('#tip').textContent=coast&&tips[view]?tips[view]:
+ const beachInvite=invited&&!coast&&!busy&&i===3&&view!=='hatch';
+ $('#tip').textContent=beachInvite?'Follow Amber to the T. rex playground on the beach.':coast&&tips[view]?tips[view]:
    view==='river'?(i===18?'Watch the smaller sail · Tap Shore to replay':i===15?'Watch the pair touch down · Tap Landing to replay':i===17?'Watch the young glider come in to land  ·  River to replay':'Watch the water’s edge  ·  Tap River to replay the walk'):
    view==='jeep'?(loaded[i]?.hint??'Pinch or scroll to zoom'):
    view==='side'&&i===3&&!coast?'Watch Amber follow a scent across the road.':'Drag to orbit  ·  Open Explore to return';
@@ -195,7 +202,7 @@ function sync(){
  $('#walk').setAttribute('aria-pressed',String(view==='walk'));
  $('#rocks').setAttribute('aria-pressed',String(view==='rocks'));
  $('#hatch').hidden=i!==3||coast;
- $('#follow').hidden=!invited||coast||busy||i!==3||view==='hatch';
+ $('#follow').hidden=!beachInvite;
  $('#hatch').setAttribute('aria-pressed',String(view==='hatch'));
  $('#motion').setAttribute('aria-checked',String(!instant));
  $('#music').setAttribute('aria-checked',String(audio.musicEnabled));
@@ -258,13 +265,11 @@ function landOnStone(index,first=false){
  const v=visitorPoint(index);
  stone(index);perch=index;
  rig.position.copy(root.localToWorld(v.clone()));rig.position.y+=1.46;
- const here=along(v.x,v.z);
- const ahead=first?here+4.05:Math.min(22.5,here+4.66);
- target.copy(root.localToWorld(pointAt(ahead,2.31,v.y+.79)));
+ target.copy(root.localToWorld(visitorLook(index,first)));
  follow=false;
  // If the guest gets to the point first, watch the family come up the
  // path. A drag hands back control, and headsets never pan automatically.
- if(index===lastStone&&!xr()&&t-began<29){
+ if(index===tipStone&&!xr()&&t-began<pointArrival){
    pointFamily();
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)follow='point';
  }
@@ -385,6 +390,7 @@ function place(mode,point,publish=true){
  if(mode==='walk'||mode==='trail'){
    began=t;crack=Infinity;
    loaded[3].excursion(mode,t);rideAlong();
+   if(mode==='walk')target.copy(root.localToWorld(seat.set(8.6,1.55,0)));
  }
  if(mode==='rocks'){
    began=t;crack=Infinity;
@@ -396,6 +402,7 @@ function place(mode,point,publish=true){
  if(mode==='jeep'&&i!==17){rig.rotation.y=jeepYaw(i);pitch-=.044}
  if(mode==='trail'||mode==='walk'){
    rig.rotation.y=root.rotation.y;pitch=mode==='trail'?.042:.108;
+   if(mode==='walk'&&!xr()&&!matchMedia('(prefers-reduced-motion: reduce)').matches)follow='walk';
  }
  hover=null;resize();sync();
  if(publish&&!busy&&!galleryPreview)address(i,spec().title,locationView(mode));
@@ -408,6 +415,7 @@ function resize(){
  if(view==='jeep'&&!trip)rig.rotation.y+=jeepYaw(i)-prior;
  camera.fov=view==='jeep'?roadView(i):fieldOfView(spec().key,camera.aspect,false);
  if(view==='rocks')camera.fov=T.MathUtils.clamp(Math.atan(.875/camera.aspect)*360/Math.PI,75,99);
+ if(view==='walk')camera.fov=T.MathUtils.clamp(Math.atan(1.15/camera.aspect)*360/Math.PI,62,99);
  camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
 }
 function blink(fn){fade={start:t,fn}}
@@ -540,11 +548,6 @@ function landing(ray){
  }
  return hit;
 }
-// Keep the viewer on the flat strand, clear of the family and driftwood.
-function openSand(p){
- return Math.abs(p.x)<10.65&&p.z>=4.3&&p.z<=9.84&&
-   !(p.z<5.48&&Math.abs(p.x-6.85)<.73);
-}
 function onFoot(dt){
  if(!coast||busy||fade||xr()||!keys.size||view==='trail'||view==='rocks'||$('dialog:modal'))return;
  const x=+keys.has('d')-keys.has('a'),z=+keys.has('s')-keys.has('w');
@@ -552,7 +555,7 @@ function onFoot(dt){
  const root=loaded[3].root;
  stride.set(x,0,z).normalize().applyQuaternion(rig.quaternion).multiplyScalar(Math.min(dt,.09)*2.6).add(rig.position);
  root.worldToLocal(stride);
- if(view!=='ground'&&!openSand(stride)){
+ if(view!=='ground'&&view!=='walk'&&!openSand(stride)){
    stride.z=T.MathUtils.clamp(stride.z,4.33,9.78);
    stride.x=T.MathUtils.clamp(stride.x,-10.6,10.6);
  }
@@ -798,6 +801,7 @@ showMusic();
 const actions={
  rocks:()=>{if(i===3&&coast)jump('rocks')},
  rockHop:()=>{if(view==='rocks'&&coast)perch===lastStone?jump('river'):takeStep(perch+1)},
+ beachNow:()=>{if(view==='rocks'&&coast&&!outing)jump('river')},
  drive:()=>travel(route[slot(i)+1],false,false,xr()),
  jump:()=>travel(route[slot(i)+1],false,true),
  skip:skipDrive,
@@ -949,7 +953,7 @@ window.onkeydown=e=>{
  if(view==='rocks'&&coast&&!outing&&['KeyW','KeyS','Space'].includes(e.code)&&!e.target.closest?.('input,textarea')){
    if(e.code==='Space'&&e.target.closest?.('button,a'))return;
    e.preventDefault();
-   if(!e.repeat)takeStep(perch+(e.code==='KeyS'?-1:1));
+   if(!e.repeat)e.code==='KeyS'?takeStep(perch-1):actions.rockHop();
    return;
  }
  if(coast&&['w','a','s','d'].includes(e.key.toLowerCase()))keys.add(e.key.toLowerCase());
@@ -1167,9 +1171,12 @@ renderer.setAnimationLoop(()=>{
      aim();camera.rotation.x=pitch;
    }
  }
- if(follow==='point'&&coast&&view==='rocks'&&!xr()&&!busy){
+ if(follow==='walk'&&coast&&view==='walk'&&!xr()&&!busy){
+   target.lerp(walkFocus(t-began,loaded[3].sound,seat),1-Math.exp(-dt*3.29));
+   aim();camera.rotation.x=pitch;
+ }else if(follow==='point'&&coast&&view==='rocks'&&!xr()&&!busy){
    pointFamily();aim();camera.rotation.x=pitch;
-   if(t-began>=30)follow=false;
+   if(t-began>=pointArrival)follow=false;
  }else if(follow==='scent'&&!coast&&i===3&&!xr()&&!busy){
    const {body,head,scent:u}=loaded[3].sound;
    const a=smooth(u,.1,4.68)-smooth(u,21.14,26.5);

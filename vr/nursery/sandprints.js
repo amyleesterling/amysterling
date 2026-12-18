@@ -23,9 +23,9 @@ function relief(){
    const grain=2*(Math.abs(sin(i*134.7+j*279.1))*4871.34%1)-1;
    d+=.003*grain+.0034*cos(33*x+52*z+sin(65*x-54*z))+.0045*sin(38*x+13*z);
    const rim=fade(d,-.059,-.018)*(1-fade(d,-.018,.004));
-   const pad=fade(d,-.013,.035)*(.95-.34*fade(d,.012,.073)+.019*grain);
+   const pad=fade(d,-.015,.038)*(.69+.30*fade(d,.012,.086)+.017*grain);
    const p=j*n+i;
-   field[p]=pad-.257*rim;
+   field[p]=pad-.235*rim;
    map[4*p]=255*min(1,pad);map[4*p+1]=map[4*p+2]=128;
    map[4*p+3]=255*rim*(.81+.09*grain);
  }
@@ -48,9 +48,9 @@ const soles={
  Cinnamon:[[-.04,.051,-.38,.263],[.086,.05,.845,.263]],
  Pepper:  [[-.048,.05,-.41,.273],[.123,.052,.64,.269]]
 };
-// The approach alone leaves 267 contacts in 18.6 s. Keep room for the
-// next walk too, so looking back never reveals holes in the unfaded trail.
-const limit=512;
+// The extended cove walk has four sets of feet and a fast return run.
+// Recycle only after the longest-lived dry footprints have disappeared.
+const limit=1024;
 export function sandprints(group,family,clock={value:0}){
  const stamp=relief();let bed;
  const marks=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
@@ -77,10 +77,7 @@ export function sandprints(group,family,clock={value:0}){
          return;
        }
        weight=life.y*(1.-smoothstep(end*.5,end,age))*smoothstep(-3.74,-3.51,p.z);
-       // Keep the high-frequency claw edges. In the walkable part of
-       // the beach the sand itself supplies most of the depression.
-       float relief=(1.-smoothstep(12.,14.,abs(p.x)))*smoothstep(-3.6,-3.4,p.z)*(1.-smoothstep(5.4,5.7,p.z));
-       weight*=1.-.58*relief*smoothstep(.68,1.35,length(instanceMatrix[0].xyz));
+       if(weight<.001){gl_Position=vec4(2.,2.,2.,1.);return;}
        coord=vec2(uv.x,1.-uv.y);
        vec2 f=normalize(instanceMatrix[2].xz);
        light=vec2(-.83*f.x-.56*f.y,-.56*f.x+.83*f.y);
@@ -126,6 +123,7 @@ export function sandprints(group,family,clock={value:0}){
  function tick(t){
    if(t<clock.value-.05)clear();
    clock.value=t;
+   bed?.tick(t);
    group.updateWorldMatrix(true,false);
    inverse.copy(group.matrixWorld).invert();
    let dirty=false;
@@ -143,8 +141,10 @@ export function sandprints(group,family,clock={value:0}){
      matrix.makeRotationY(angle).scale(scale.setScalar(size));
      matrix.setPosition(point.x,.001,point.z);
      batch.setMatrixAt(cursor,matrix);
-     bed?.press(point.x,point.z,angle,size,t,stamp);
-     times.setXY(cursor,t,size>1?1:.91);
+     const compressed=bed?.press(point.x,point.z,angle,size,t,stamp);
+     // Adult tracks use only displaced terrain. Keep a little definition on
+     // the tiny claws that fall between vertices at the headset resolution.
+     times.setXY(cursor,t,compressed?(size>1?0:.39):.91);
      cursor=(cursor+1)%limit;
      batch.count=Math.min(batch.count+1,limit);dirty=true;
    }
