@@ -1,3 +1,5 @@
+> **Public entrances updated December 18, 2026.** The original nursery and T. rex pages now route to the same pass service as the share link. Only the free clearing is hosted on Pages. Sales and pass enforcement are separate. Run `node --test _dino-pass/public-entrances.test.mjs` from the repository root to check these routes. Keep the full controllers and current checkout service in the private studio workspace. This older service snapshot and its cutover instructions are historical. Do not deploy it or commit private players here.
+
 # Dino Safari web pass
 
 This earlier server example is for reference. Keep sales disabled. Use the studio release package for the current email-based restore flow. The example reads the full payment URL from the server variable `STRIPE_DINO_LINK_URL`. Never put an active checkout URL in source or documentation.

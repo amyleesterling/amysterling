@@ -6,3 +6,8 @@ __pycache__/
 node_modules/
 .vercel/
 .env*
+
+# Full zoo players live in the private pass build.
+/_dino-pass/players/
+/vr/nursery/ride.js
+/vr/trex/main.js

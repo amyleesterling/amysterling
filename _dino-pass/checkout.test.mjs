@@ -10,7 +10,25 @@ const {destination}=await import('./pages.mjs');
 const {newCode, paymentLink, readCode}=await import('./checkout.mjs');
 
 const origin = 'https://safari.example';
-const games = await players();
+// Exercise the bundler with private-player stand-ins. Never put game
+// controllers back into the public site to run server tests.
+async function samplePlayers() {
+  const {mkdtemp,mkdir,writeFile,rm}=await import('node:fs/promises');
+  const {join}=await import('node:path');
+  const {tmpdir}=await import('node:os');
+  const root=await mkdtemp(join(tmpdir(),'zoo-test-'));
+  try {
+    for (const [name,file] of [['trex','main.js'],['nursery','ride.js']]) {
+      const area=join(root,name);
+      await mkdir(area);
+      const help=name==='trex'?'<h2 id="help-title">Meet the family</h2>':'<a>Visitor help</a>';
+      await writeFile(join(area,'index.html'),'<canvas id="world"></canvas>'+help+'<script type="module" src="'+file+'"></script>');
+      await writeFile(join(area,file),"import {scene} from './scene.js';");
+    }
+    return await players(root);
+  } finally { await rm(root,{recursive:true,force:true}); }
+}
+const games = await samplePlayers();
 const secret = 'whsec_' + randomBytes(24).toString('hex');
 const link = 'plink_fixture';
 const id = 'cs_live_fixturesession';
