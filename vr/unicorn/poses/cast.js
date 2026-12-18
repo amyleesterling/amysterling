@@ -272,9 +272,17 @@ export const cast=[
     "play": "Sweep Cadence’s baton high to lift a green curtain of light or low to bring out the violet bass. Hold it still to let the two voices meet.",
     "delight": "Her wings give one final beat. Your last chord hangs above the ridge like a rippled silk ceiling.",
     "action": "Conduct one low and one high sweep. Test the baton grip at both extremes and leave space under the chin for the final hold.",
-    "prepare": "The resting wings lie against the flanks. Recover both wings in a low, open V so the wrist feathers can lift all the way clear of the chest.",
+    "prepare": "Both snow bunting feet stay fixed at the original perch height. Conduct marks each downbeat with the bill. The wing panels are folded into the body sculpt, so lift them as a soft shoulder shrug. There is no detachable baton.",
     "url": "https://amysterling.org/vr/unicorn/?place=frost&spot=lights",
     "species": "Snow bunting",
+    "model": "models/cadence.glb?v=1803351c2d",
+    "bones": 20,
+    "actions": [
+      "Idle",
+      "Conduct",
+      "Listen",
+      "Trill"
+    ],
     "live": false
   },
   {
@@ -362,9 +370,16 @@ export const cast=[
     "play": "Play a message on the conch by tracing its spiral. Choose a swift or meandering current for Calypso to carry it out to the reef.",
     "delight": "Hold a shell to your ear. Saffron sends your tune back through her bubble organ with a new ending.",
     "action": "Carry the conch in a long arc. Pause at the crest, then point both forefeet and let the fin trail. Inspect the inner bend for pinching.",
-    "prepare": "Open the tight curl at the waist and move the forelegs away from the tail. Keep a continuous line through the soft belly to the forked fin.",
+    "prepare": "The forelegs rest against the barrel and the mane meets the scales on the original sculpture. Small knee and hoof gestures keep this tuck. Sweep the tail from the waist through the bend and let its two fins follow. The horn and face travel together.",
     "url": "https://amysterling.org/vr/unicorn/?place=lagoon&spot=hall",
     "species": "Mer-horse",
+    "model": "models/calypso.glb?v=f113d58b17",
+    "bones": 26,
+    "actions": [
+      "Idle",
+      "Listen",
+      "Current"
+    ],
     "live": false
   },
   {
@@ -414,9 +429,16 @@ export const cast=[
     "play": "Set a petal on one of three silver strings. Carmine bows it with his tail as he passes. Slide the petal while it sings to bend the note.",
     "delight": "Play a slow rising phrase and the whole pavilion answers with a slow swirl of rose petals.",
     "action": "Glide by one silver string. Let the tail touch at a single point, then release cleanly. The tone should follow the feather tip.",
-    "prepare": "The long train curls below folded wings. Rebuild the streamer roots and check small disconnected feather tips. Fit the wings open with the train free.",
+    "prepare": "Perch at toe height, 0.725 below the origin. The train hangs below the feet. Ripple travels along the full curve of the plumes. Keep the folded wing lifts small. The little crest flecks on this sculpt follow the nearest feather weights.",
     "url": "https://amysterling.org/vr/unicorn/?place=sky&spot=rose",
     "species": "Quetzal",
+    "model": "models/carmine.glb?v=0535fb5212",
+    "bones": 28,
+    "actions": [
+      "Idle",
+      "Ripple",
+      "Curtsy"
+    ],
     "live": false
   },
   {
@@ -429,9 +451,16 @@ export const cast=[
     "play": "Choose a partner for Tango. Tilt their flower stem one way for a side step or all the way over for a tumble together.",
     "delight": "Bring the stem level and the two birds scoot toward each other until their cheeks touch.",
     "action": "Plant one foot through the side step. Release both feet for the tumble, then restore the grip before folding the wings.",
-    "prepare": "The airborne sculpt has lifted feet. Rebuild a balanced stance for gripping a stem. Fit each wing independently and leave room behind the legs for the tail.",
+    "prepare": "This airborne lovebird has three lifting controls on each side, with a second staggered set for the pink feet. Use the heel control to reach, then the toes to curl. The sculpt is a hovering pose, with no foot plant or fully folded wing.",
     "url": "https://amysterling.org/vr/unicorn/?place=sky&spot=petal",
     "species": "Lovebird",
+    "model": "models/tango.glb?v=5a5d8f3f8d",
+    "bones": 20,
+    "actions": [
+      "Idle",
+      "Twirl",
+      "Reach"
+    ],
     "live": false
   },
   {
@@ -459,9 +488,17 @@ export const cast=[
     "play": "Choose a striped chick on the bank and point Locket toward it. Lay a lily pad against her side so the chick can climb aboard.",
     "delight": "Count three passengers and set off for the island. A fourth little head peeks out from under her wing.",
     "action": "Check a chick climbing aboard, then a full paddle cycle. Let one wing lift far enough for the fourth chick to peek out.",
-    "prepare": "The parent and passenger share one sculpt. Build them separately, with lobed toes on both. Attach a moving seat to the back between the wings.",
+    "prepare": "Locket and her chick share a continuous sculpture. In the Chick bone collection, ChickRoot rides on the back. ChickNeck, ChickHead and ChickBill are separate baby controls. Peep is the little one’s call and Shelter is the parent’s answer. The chick can turn and nestle, but it cannot be lifted free of the wing.",
     "url": "https://amysterling.org/vr/unicorn/?place=garden&garden=lilies",
     "species": "Crested grebe",
+    "model": "models/locket.glb?v=9c63538e93",
+    "bones": 20,
+    "actions": [
+      "Idle",
+      "Peep",
+      "Shelter",
+      "Ferry"
+    ],
     "live": false
   },
   {

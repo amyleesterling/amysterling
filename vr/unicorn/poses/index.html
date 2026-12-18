@@ -22,7 +22,7 @@
  <symbol id="bone" viewBox="0 0 24 24"><path d="M5 15a2.8 2.8 0 1 0 1 5 2.8 2.8 0 1 0 4-3L17 10a2.8 2.8 0 1 0 2-5 2.8 2.8 0 1 0-5 2z"/></symbol>
  <symbol id="stop" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor"/></symbol>
- <symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m0 6v6h6m6 0h6v-6m0-6V3h-6"/></symbol>
+ <symbol id="expand-icon" viewBox="0 0 24 24"><path d="M9 3H3v6m0 6v6h6m6 0h6v-6m0-6V3h-6"/></symbol>
  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
  <symbol id="leaf" viewBox="0 0 94 27"><path d="M1 24q39 2 90-20M54 17q0-13 16-16-3 12-16 16Zm-20 4Q22 4 5 7q5 16 29 14Zm6-1Q31 5 52 1q1 12-12 19Zm21-5q17-5 29 6-15 8-29-6Z"/></symbol>
@@ -47,7 +47,7 @@
      <img id="chick" alt="Chick reference" src="art/chick-pose.jpg" hidden>
      <canvas id="canvas" hidden tabindex="0" aria-label="Drag to rotate. Use the arrow keys to turn the model and plus or minus to zoom."></canvas>
      <div class="tools" hidden><button id="rotate" title="Turn slowly" aria-label="Turn slowly" aria-pressed="false"><svg><use href="#spin"/></svg></button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset" aria-label="Reset view" title="Reset view"><svg><use href="#cube"/></svg></button></div>
-     <button id="expand" aria-label="Expand view" title="Expand view"><svg><use href="#expand"/></svg></button>
+     <button id="expand" aria-label="Expand view" title="Expand view"><svg><use href="#expand-icon"/></svg></button>
      <span id="msg" role="status" hidden></span>
     </div>
     <div class="views" role="group" aria-label="View">
@@ -91,5 +91,5 @@
  </section>
 </main>
 <footer><a aria-label="Kingdom Atlas" href="../atlas/"><svg><use href="#map"/></svg>Kingdom Atlas</a><a href="#spread">Back to the book ↑</a></footer>
-<script type="module" src="book.js?v=1"></script>
+<script type="module" src="book.js?v=2"></script>
 </body></html>

@@ -1,4 +1,4 @@
-import {cast} from './cast.js?v=1';
+import {cast} from './cast.js?v=2';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const id=n=>String(n).padStart(2,'0');
 const glyphs=['#ffdcb9','#efceec','#e4d3f9','#a6e2e1','#f9cbcb','#ffddc5','#cbcff4'];
@@ -123,7 +123,7 @@ function expand(yes){
  expanded=yes;document.body.classList.toggle('large',yes);
  for(const q of ['header','article','#page','#cast','footer'])$(q).inert=yes;
  const b=$('#expand');b.title=yes?'Close expanded view':'Expand view';
- b.setAttribute('aria-label',b.title);b.querySelector('use').setAttribute('href',yes?'#close':'#expand');
+ b.setAttribute('aria-label',b.title);b.querySelector('use').setAttribute('href',yes?'#close':'#expand-icon');
  b.focus({preventScroll:true});
 }
 $('#expand').onclick=()=>expand(!expanded);
