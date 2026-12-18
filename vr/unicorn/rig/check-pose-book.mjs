@@ -2,7 +2,11 @@
 // The loader leaves the skin, geometry, joint hierarchy and animation data
 // intact. Texture decoding is checked in the browser.
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {registerHooks} from 'node:module';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {cast} from '../poses/cast.js';
 import {MeshoptDecoder} from '../../egypt/meshopt.js';
 registerHooks({resolve(id,context,next){
@@ -13,6 +17,48 @@ const T=await import('three');
 const {sculptLoader}=await import('./sculpt-loader.mjs');
 const {visitAt}=await import('../visitor-book.js');
 const loader=sculptLoader().setMeshoptDecoder(MeshoptDecoder);
+const studio=process.env.VALE_STUDIO;
+let frames=0,comparisons=0,maxDifference=0;
+// Compare each joint in world space. Comparing key counts would miss
+// adjusted gestures and reject tracks simplified during compression.
+async function compareExport(row,scene,animations,skeleton){
+ const file=String(row.n).padStart(2,'0')+' '+row.name+'.glb';
+ const source=await loader.loadAsync(pathToFileURL(join(studio,file)));
+ const mixers=[new T.AnimationMixer(scene),new T.AnimationMixer(source.scene)];
+ const joints=skeleton.bones.map(b=>{
+   const other=source.scene.getObjectByName(b.name);
+   assert(other?.isBone,file+' missing '+b.name);
+   return [b.matrixWorld.elements,other.matrixWorld.elements];
+ });
+ assert.equal(source.animations.length,animations.length,file);
+ for(const clip of animations){
+   const original=source.animations.find(a=>a.name===clip.name);
+   const label=file+' '+clip.name;
+   assert(original&&Math.abs(original.duration-clip.duration)<.0001,label+' timing');
+   const actions=[clip,original].map((c,i)=>{
+     const action=mixers[i].clipAction(c);
+     action.clampWhenFinished=true;
+     return action.setLoop(T.LoopOnce,1).reset().play();
+   });
+   for(let f=0;f<=Math.round(original.duration*30);f++){
+     for(let i=0;i<2;i++){
+       actions[i].time=f/30;mixers[i].update(0);mixers[i].getRoot().updateMatrixWorld(true);
+     }
+     for(let i=0;i<joints.length;i++){
+       const [a,b]=joints[i];
+       let error=0;
+       for(let j=0;j<16;j++)error=Math.max(error,Math.abs(a[j]-b[j]));
+       // Allow the small rotation error introduced by quaternion compression.
+       if(!(error<.0005))assert.fail(label+' frame '+(f+1)+' '+skeleton.bones[i].name+' differs by '+error);
+       maxDifference=Math.max(maxDifference,error);
+       comparisons++;
+     }
+     frames++;
+   }
+   for(const a of actions)a.stop();
+ }
+ for(const mixer of mixers)mixer.uncacheRoot(mixer.getRoot());
+}
 const p=new T.Vector3(),w=new T.Vector4(),indices=new T.Vector4();
 const distinct=new Set();
 let count=0,bones=0,worst=0,vertices=0;
@@ -25,7 +71,12 @@ for(const row of cast){
    assert.equal(visitAt(q.get('place'),venue)?.key,key);
    assert.equal(q.get('guest'),key);
  }else assert(q.get('owl')==='1'&&q.get('place')==='grotto');
- const {scene,animations}=await loader.loadAsync('poses/'+row.model.split('?')[0]);
+ const file=new URL('../poses/'+row.model,import.meta.url);
+ if(file.searchParams.has('v')){
+   const digest=createHash('sha256').update(readFileSync(file)).digest('hex');
+   assert.equal(file.searchParams.get('v'),digest.slice(0,10),key+' stale model URL');
+ }
+ const {scene,animations}=await loader.loadAsync(file);
  assert.deepEqual(animations.map(a=>a.name),row.actions,key);
  assert(animations.length>=3&&row.live);
  const skins=[];
@@ -34,6 +85,7 @@ for(const row of cast){
  const mesh=skins[0],sk=mesh.skeleton,g=mesh.geometry.attributes;
  assert.equal(sk.bones.length,row.bones,key);
  assert.equal(sk.boneInverses.length,row.bones,key);
+ if(studio)await compareExport(row,scene,animations,sk);
  assert.equal(g.skinWeight.count,g.position.count,key);
  assert.equal(g.skinIndex.count,g.position.count,key);
  for(let i=0;i<g.position.count;i++){
@@ -82,3 +134,4 @@ for(const row of cast){
  console.log(key,row.bones,'bones',animations.length,'moves');
 }
 console.log({characters:cast.length,vertices,bones,moves:count,largestNeutralError:worst});
+if(studio)console.log({frames,comparisons,maxDifference});

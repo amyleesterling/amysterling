@@ -1,4 +1,4 @@
-import {cast} from './cast.js?v=5';
+import {cast} from './cast.js?v=6';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const id=n=>String(n).padStart(2,'0');
 const glyphs=['#ffdcb9','#efceec','#e4d3f9','#a6e2e1','#f9cbcb','#ffddc5','#cbcff4'];

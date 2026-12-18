@@ -504,7 +504,7 @@ export const cast=[
     "prepare": "Both snow bunting feet stay fixed at the original perch height. Conduct marks each downbeat with the bill. The wing panels are folded into the body sculpt, so lift them as a soft shoulder shrug. There is no detachable baton.",
     "url": "https://amysterling.org/vr/unicorn/?place=frost&spot=lights&guest=cadence",
     "species": "Snow bunting",
-    "model": "models/cadence.glb?v=1803351c2d",
+    "model": "models/cadence.glb?v=d236ebd1af",
     "bones": 20,
     "actions": [
       "Idle",
@@ -650,7 +650,7 @@ export const cast=[
     "prepare": "The forelegs rest against the barrel and the mane meets the scales on the original sculpture. Small knee and hoof gestures keep this tuck. Sweep the tail from the waist through the bend and let its two fins follow. The horn and face travel together.",
     "url": "https://amysterling.org/vr/unicorn/?place=lagoon&spot=hall&guest=calypso",
     "species": "Mer-horse",
-    "model": "models/calypso.glb?v=f113d58b17",
+    "model": "models/calypso.glb?v=6b0296c154",
     "bones": 26,
     "actions": [
       "Idle",
@@ -678,7 +678,7 @@ export const cast=[
     "prepare": "Keep the boxfish’s spotted shell rigid. Paddle and Fringe control the fanning fins, with a flexible steering chain through the narrow tail. The sculpted lips pucker as a unit. Puff cues the bead launch on frames 22 and 41.",
     "url": "https://amysterling.org/vr/unicorn/?place=lagoon&spot=pass&guest=bento",
     "species": "Boxfish",
-    "model": "models/bento.glb?v=d6d22c912a",
+    "model": "models/bento.glb?v=0a83720aa3",
     "bones": 15,
     "actions": [
       "Idle",
@@ -734,7 +734,7 @@ export const cast=[
     "prepare": "Perch at toe height, 0.725 below the origin. The train hangs below the feet. Ripple travels along the full curve of the plumes. Keep the folded wing lifts small. The little crest flecks on this sculpt follow the nearest feather weights.",
     "url": "https://amysterling.org/vr/unicorn/?place=sky&spot=rose&guest=carmine",
     "species": "Quetzal",
-    "model": "models/carmine.glb?v=0535fb5212",
+    "model": "models/carmine.glb?v=d5330dc8d5",
     "bones": 28,
     "actions": [
       "Idle",
@@ -762,7 +762,7 @@ export const cast=[
     "prepare": "This airborne lovebird has three lifting controls on each side, with a second staggered set for the pink feet. Use the heel control to reach, then the toes to curl. The sculpt is a hovering pose, with no foot plant or fully folded wing.",
     "url": "https://amysterling.org/vr/unicorn/?place=sky&spot=petal&guest=tango",
     "species": "Lovebird",
-    "model": "models/tango.glb?v=5a5d8f3f8d",
+    "model": "models/tango.glb?v=ab7a5f9572",
     "bones": 20,
     "actions": [
       "Idle",
@@ -818,7 +818,7 @@ export const cast=[
     "prepare": "Locket and her chick share a continuous sculpture. In the Chick bone collection, ChickRoot rides on the back. ChickNeck, ChickHead and ChickBill are separate baby controls. Peep is the little one’s call and Shelter is the parent’s answer. The chick can turn and nestle, but it cannot be lifted free of the wing.",
     "url": "https://amysterling.org/vr/unicorn/?place=garden&garden=lilies&guest=locket",
     "species": "Crested grebe",
-    "model": "models/locket.glb?v=9c63538e93",
+    "model": "models/locket.glb?v=622397a554",
     "bones": 20,
     "actions": [
       "Idle",

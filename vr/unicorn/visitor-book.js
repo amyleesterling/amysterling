@@ -4,7 +4,7 @@ import * as T from 'three';
 import {GLTFLoader} from '../cretaceous/assets/GLTFLoader.js';
 import {MeshoptDecoder} from '../egypt/meshopt.js';
 import {portrait,prop} from './poses/portraits.js?v=2';
-import {cast} from './poses/cast.js?v=5';
+import {cast} from './poses/cast.js?v=6';
 const sites=new Map();
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const label=s=>s.replace(/([a-z])([A-Z])/g,'$1 $2');

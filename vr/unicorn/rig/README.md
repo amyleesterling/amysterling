@@ -139,6 +139,8 @@ The dance follows [a 32-second score](../tools/pearl-ballet.py). Run `python3 to
 
 Run `node rig/check-pose-book.mjs` from `vr/unicorn` with Node 24 to check the 32 web models against `poses/cast.js`. The test checks every vertex’s joint indices and weight sum, then samples the animated skin throughout each clip to verify movement and the return to rest.
 
+For a release, set `VALE_STUDIO` to the local folder of numbered GLB exports from Blender, starting with `01 Gingham.glb`. The same command will check every action against its studio export, comparing the world transform of each joint at 30 frames per second. If a clip or bone differs, rebuild the web model and refresh its version in `poses/cast.js`. The studio files stay outside the public repository.
+
 With Playwright and Chromium installed, serve the repository root on port 8000 or set `VALE_URL` to the game directory including the trailing slash. Set `CHROMIUM` to the browser executable if needed.
 
 - `node rig/check-visitors.cjs` checks the 31 visitor links, skin motion, framing, replay and return to the map. Supply keys such as `gingham pippa` for a subset. Set `VALE_CAPTURE` to a screenshot filename prefix to render each visitor.
