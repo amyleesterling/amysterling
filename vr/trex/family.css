@@ -7,7 +7,7 @@
 }
 body{color:var(--cream);background:var(--ink);font-family:Zoo,system-ui,sans-serif}
 canvas{position:fixed;inset:0}
-#arrival{position:fixed;inset:0;display:grid;align-items:end;padding:var(--bottom) var(--edge);background:linear-gradient(transparent 44%,#021e1def),url(../images/worlds/cretaceous.webp) center 51%/cover}
+#arrival{position:fixed;inset:0;display:grid;align-items:end;padding:var(--bottom) var(--edge);background:linear-gradient(transparent 44%,#021e1def),url(../images/worlds/cretaceous.webp?v=family2) center 51%/cover}
 #arrival h1,footer h2,dialog h2{font:650 clamp(36px,4.8vw,78px)/1.03 Field,Georgia,serif;letter-spacing:-.035em;margin:0}
 #arrival h1{font-size:clamp(40px,6vw,92px);max-width:11em}
 #arrival p{font-size:clamp(15px,1.35vw,21px);margin:14px 0}

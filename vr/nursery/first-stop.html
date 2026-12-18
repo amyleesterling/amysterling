@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex">
+<script src="../zoo-entry.js?v=family2" data-entry="clearing"></script>
+<meta name="theme-color" content="#0d3534">
+<link rel="icon" type="image/png" href="assets/brand/sunny-face-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/brand/touch.png?v=portrait1">
+<title>Baby Dinosaur Zoo · Jeep safari</title>
+<meta name="description" content="Ride a Jeep through Baby Dinosaur Zoo. Meet 20 dinosaur species, explore Giants’ Meadow and finish with a helicopter tour over the island.">
+<link rel="preload" href="assets/brand/march.webp" as="image">
+<link rel="stylesheet" href="ride.css?v=meadows2">
+<link rel="stylesheet" href="atlas.css?v=portrait1">
+<link rel="stylesheet" href="deck-glass.css?v=cove1">
+<script type="importmap">{"imports":{"three":"../cretaceous/assets/three.module.js"}}</script>
+<canvas id="clearing" aria-label="Free Jeep tour. Drag to look around. Pinch or scroll to zoom."></canvas>
+<header>
+ <picture class="zoo-brand"><source media="(max-width:479px)" srcset="assets/brand/sunny-face.webp"><img src="assets/brand/sunny-title.webp" alt="Baby Dinosaur Zoo"></picture>
+ <div class="tools">
+  <a href="guide.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Field guide</a>
+  <button id="map-tool"  aria-label="Zoo map" title="Zoo map (M)" aria-keyshortcuts="m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17"/></svg>Map</button>
+  <button id="sound" aria-label="Sound" title="Sound off" aria-pressed="false">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5Z"/><path class="on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg>
+  </button>
+  <button id="vr" aria-label="VR setup">VR</button>
+ </div>
+</header>
+<button id="scale" hidden aria-label="Reset zoom"></button>
+<div id="startup">
+ <div class="trek">
+  <canvas id="intro" hidden aria-hidden="true"></canvas>
+  <div class="march" aria-hidden="true"><div><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div id="destination">Baby Dinosaur Zoo</div>
+  <div id="loading-note" role="status">Gathering the herd…</div>
+  <div id="recovery" hidden><button id="retry">Try again</button><a id="detour" href="./">Back to the Jeep</a></div>
+ </div>
+</div>
+<script>
+// Paint the procession and provide a way out even if a module never arrives.
+window.zooLoad=(()=>{
+ const el=id=>document.getElementById(id),screen=el('startup'),note=el('loading-note'),exit=el('recovery');
+ const line=screen.querySelector(".march");line.append(line.firstElementChild.cloneNode(true));
+ const params=new URLSearchParams(location.search),mode=params.get('view');
+ const title=({finale:'Giants’ Meadow',garden:'Cretaceous Garden',submarine:'Submarine'})[mode];
+ if(title)el('destination').textContent=title;
+ else {el('detour').href='guide.html';el('detour').textContent='Field guide'}
+ // The ident is independent of the module graph needed to start the ride.
+ // Don't delay entry or turn a missing art asset into a failed trip.
+ const canvas=el('intro'),still=matchMedia('(prefers-reduced-motion:reduce)');
+ let draw,begin,lastFrame=-1,frameId;
+ function paint(now){
+   if(!draw||screen.hidden)return;
+   if(begin==null)begin=now;
+   const t=Math.min(4.3,(now-begin)*.001),frame=still.matches?130:Math.floor(t*30);
+   if(frame!==lastFrame){
+     const c=canvas.getContext('2d');
+     c.clearRect(0,0,canvas.width,canvas.height);
+     draw(c,t,{cx:canvas.width/2,cy:canvas.height/2,width:canvas.width*.78,still:still.matches});
+     // Feather the drifting light where the transparent layer ends.
+     c.globalCompositeOperation='destination-in';
+     for(const horizontal of [false,true]){
+       const w=canvas.width,h=canvas.height;
+       const mask=c.createLinearGradient(0,0,horizontal?w:0,horizontal?0:h);
+       const edge=horizontal?.105:.146;
+       mask.addColorStop(0,'transparent');mask.addColorStop(edge,'black');
+       mask.addColorStop(1-edge,'black');mask.addColorStop(1,'transparent');
+       c.fillStyle=mask;c.fillRect(0,0,w,h);
+     }
+     c.globalCompositeOperation='source-over';
+     lastFrame=frame;
+   }
+   return canvas;
+ }
+ const sunny=new Image();
+ sunny.src='assets/brand/sunny-title.webp';
+ Promise.all([import('./firefly.js?v=dawn1'),sunny.decode()]).then(([{firefly}])=>{
+   if(screen.hidden||failed)return;
+   canvas.width=Math.min(1200,Math.ceil(screen.clientWidth*devicePixelRatio));
+   canvas.height=Math.round(canvas.width*.42);
+   draw=firefly(sunny,{compact:true});
+   function play(){
+     if(screen.hidden||!draw)return;
+     paint(performance.now());
+     if(lastFrame<129&&!failed)frameId=requestAnimationFrame(play);
+   }
+   play();
+   canvas.hidden=false;
+   screen.classList.add('sunrise');
+   if(!title)el('destination').classList.add('title-in-art');
+ }).catch(()=>{draw=null});
+ el('retry').onclick=()=>location.reload();
+ let timer,failed=false;
+ function report(message,error=false){
+   if(failed||screen.hidden)return;
+   clearTimeout(timer);
+   note.textContent=message;
+   if(error){failed=true;exit.hidden=false;screen.classList.add('interrupted')}
+   else timer=setTimeout(()=>{exit.hidden=false},15000);
+ }
+ function error(){report('We couldn’t open the zoo. Check your connection and try again.',true)}
+ // An unavailable static import poisons the document's module map.
+ // Only retry the initial, unopened page. Never reload an active ride.
+ const retryKey='zoo.entryRetry';
+ function retryEntry(){
+   if(screen.hidden||failed)return;
+   if(!navigator.onLine)return error();
+   try{
+     if(Date.now()-Number(sessionStorage.getItem(retryKey))<60000)return error();
+     sessionStorage.setItem(retryKey,String(Date.now()));
+   }catch{return error()}
+   report('Trying the gate again…');
+   setTimeout(()=>{if(!screen.hidden&&!failed)location.reload()},720);
+ }
+ function finish(){
+   try{sessionStorage.removeItem(retryKey)}catch{}
+   clearTimeout(timer);
+   screen.hidden=true;
+   cancelAnimationFrame(frameId);
+   draw=null;
+   canvas.width=canvas.height=0;
+   window.removeEventListener('error',error);
+ }
+ window.addEventListener('error',error);
+ report(title?'Opening the gate…':'Gathering the herd…');
+ return {report,finish,error,retryEntry,paint,get artFrame(){return lastFrame}};
+})();
+</script>
+
+  <style>
+    #clearing{display:block;touch-action:none;cursor:grab;user-select:none}
+    #clearing:active{cursor:grabbing}
+    #back:not([hidden]){display:block}
+    #next svg{width:16px;height:16px;color:inherit;fill:none;stroke:currentColor;stroke-width:2}
+    @media(max-width:370px){footer .actions button{padding-inline:9px}}
+  </style>
+  <noscript>Turn on JavaScript for the free visit or <a href="guide.html">read the illustrated guide</a>.</noscript>
+  <footer>
+ <section id="instrument">
+  <div class="projection" aria-hidden="true"></div>
+  <div class="readout">
+   <small></small>
+   <h1></h1>
+   <div id="era-strip" hidden><strong></strong><span></span></div>
+   <p id="tip"></p>
+  </div>
+  <button id="profile" hidden aria-controls="field-card" aria-haspopup="dialog" aria-label="Open field guide">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3h9v9m-1-8L4 20m0-9v9h9"/></svg>
+   <span class="silhouette" aria-hidden="true"></span>
+   <span class="measure"></span>
+  </button>
+ </section>
+
+  <div class="actions">
+    <button id="back" aria-label="Back to Stegosaurus" hidden>←</button>
+    <button id="baby">Baby view</button>
+    <button id="next"><span>Roll ahead →</span>
+      <svg hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="2"/></svg>
+    </button>
+  </div>
+</footer>
+<dialog id="field-card" aria-labelledby="animal-name">
+<form method="dialog"><button aria-label="Close field guide">×</button></form>
+<small></small><h2 id="animal-name" aria-live="polite" aria-atomic="true"></h2>
+<button id="sayName" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2ZM16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg>Hear the name</button>
+<figure><div class="scan" aria-hidden="true"></div><figcaption></figcaption></figure>
+<strong></strong><time></time><div class="era" aria-hidden="true"><span>Jurassic <span style="padding:0">Cretaceous</span></span></div>
+<dl><dt>Diet</dt><dd class="diet"></dd><dt>Movement</dt><dd class="movement"></dd><dt>Fossil clue</dt><dd class="fossil"></dd><dt>Fossil site</dt><dd class="find"></dd></dl>
+<div class="guide-links"><a href="guide.html">Full illustrated guide</a>
+<button id="guide-map" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17"/></svg>Zoo map</button></div>
+</dialog>
+<dialog id="headset" aria-labelledby="xr-title">
+<form method="dialog"><button>Close</button></form><h2 id="xr-title">Play in VR</h2>
+<p role="status"></p>
+<p>Open this stop in the browser on your headset, such as Meta Quest Browser. Choose <b>Enter VR</b> and allow headset access. To leave, select the door icon in the top right of the dashboard or look directly at it for two seconds.</p>
+<p><a target="_top">Open this stop directly ↗</a></p>
+<button id="recheck">Check again</button> <button id="copy">Copy link</button>
+</dialog>
+
+<script type="module" data-free-clearing onerror="zooLoad.retryEntry()">
+// This module is inlined into the free web entrance. It has no full player,
+// map jump, side trip or generic model loader. New requests for other stops
+// go back to the server to check the visitor's pass.
+import * as T from 'three';
+import {valley,bank} from './valley.js?v=cove1';
+import {build,stops} from './families.js?v=cove1';
+import {standalone} from './quality.js?v=zoo1';
+import {createJeep} from './jeep.js?v=ginkgo1';
+import {cockpit} from './cockpit.js?v=cove1';
+import {dashboard} from './dashboard.js?v=dash2';
+import {record} from './records.js?v=crest1';
+import {fieldGuide} from './fieldguide.js?v=glass1';
+import {gestures} from './zoom.js';
+import {headset} from './headset.js?v=gate1';
+import {soundscape} from './sound.js?v=coast2';
+import {roadZ,eyeLine,shoulder} from './route.js?v=tidal1';
+import {seatHeight,cabinOffset,roadLens,seatYaw,lookHeight,fieldOfView} from './seating.js?v=crest1';
+import {address,slug,href,requestedId} from './links.js?v=meadow1';
+
+const $=s=>document.querySelector(s);
+const params=new URLSearchParams(location.search);
+const first=5,second=1;
+const start=p=>requestedId(p)===second?second:first;
+const nextStop='./'+href(2);
+const canvas=$('#clearing'),scene=new T.Scene(),rig=new T.Group();
+const camera=new T.PerspectiveCamera(52,1,.035,350);
+const audio=soundscape(),families=new Map(),still=matchMedia('(prefers-reduced-motion: reduce)');
+const current=()=>({id,spec:stops[id]});
+let id=start(params),view='jeep',time=0,pitch=0,drag,rolling,ready=false,sound=false,chosen=false;
+let renderer;
+try { renderer=new T.WebGLRenderer({canvas,antialias:!standalone}); }
+catch(error) {
+  window.zooLoad.report('3D is unavailable in this browser.',true);
+  throw error;
+}
+scene.add(rig);
+rig.add(camera);
+renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.12:1.5));
+const car=createJeep(scene),scanner=dashboard(car),xr=()=>renderer.xr.isPresenting;
+const guide=fieldGuide($('header a'),current);
+const dash=cockpit(renderer,rig,act,()=>null,()=>{});
+const weather=valley(scene,renderer);
+const {clamp,lerp,smoothstep}=T.MathUtils;
+const reset=gestures(canvas,camera,()=>!ready||rolling||xr(),{
+  start(e){drag={x:e.clientX,y:e.clientY,yaw:rig.rotation.y,pitch}},
+  move(e){
+    if(!drag)return;
+    rig.rotation.y=drag.yaw-(e.clientX-drag.x)*.005/camera.zoom;
+    pitch=clamp(drag.pitch-(e.clientY-drag.y)*.004/camera.zoom,-1.28,1.28);
+  },
+  end(){drag=null},cancel(){drag=null}
+});
+
+// Match the seat and lenses of the full tour. In a headset only the Jeep
+// moves. Its dashboard stays on the passenger-side instrument mount.
+function seat(at){
+  const spec=stops[at],family=families.get(at).root;
+  const target=family.localToWorld(new T.Vector3(0,lookHeight(spec),0));
+  const position=new T.Vector3(eyeLine(at),seatHeight,roadZ(at));
+  target.sub(position);
+  return {position,yaw:seatYaw(at,camera.aspect,xr(),spec.distance),
+    tilt:Math.atan2(target.y,Math.hypot(target.x,target.z))-.044,
+    fov:roadLens(at,spec,camera.aspect)};
+}
+function pose(frame){
+  rig.position.copy(frame.position);
+  rig.rotation.y=frame.yaw;
+  pitch=frame.tilt;
+  camera.fov=frame.fov;
+  if(!xr())camera.updateProjectionMatrix();
+  car.position.set(shoulder(id)+cabinOffset(id),0,rig.position.z);
+  car.visible=view==='jeep';
+}
+function frameFamily(){
+  const {root}=families.get(id),spec=stops[id];
+  if(view==='jeep')return pose(seat(id));
+  const [height,x,z]=spec.young;
+  const center=id===first?0:x+height*.42;
+  const range=spec.distance/Math.sqrt(root.scale.x);
+  const target=root.localToWorld(view==='side'?
+    new T.Vector3(0,lookHeight(spec),0):new T.Vector3(center,height*.56,z));
+  const position=root.localToWorld(view==='side'?
+    new T.Vector3(-.74*range,.92/root.scale.y,.58*range):
+    new T.Vector3(center,.85/root.scale.y,z+(id===first?2.94:2.38)));
+  target.sub(position);
+  pose({position,yaw:Math.atan2(-target.x,-target.z),
+    tilt:Math.atan2(target.y,Math.hypot(target.x,target.z)),fov:fieldOfView(spec.key,camera.aspect,false)});
+}
+function update(){
+  const spec=stops[id],info=record(id,spec),last=id===second;
+  scanner.set(info);
+  $('footer small').textContent='Stop 01  ·  Amber Coast  ·  Free visit';
+  $('h1').textContent=spec.title;
+  $('#tip').textContent=last?'Next stop · Triceratops with a web pass':'Look for the little plates at the edge of the water.';
+  $('#era-strip').hidden=$('#profile').hidden=false;
+  $('#back').hidden=!last;
+  $('#baby').textContent=view==='jeep'?'Baby view':'Jeep view';
+  $('#next span').textContent=rolling?'Jump →':last?'Next stop':'Roll ahead →';
+  $('#next svg').toggleAttribute('hidden',!last||!!rolling);
+  $('#next').setAttribute('aria-label',rolling?'Jump to the other family':last?'Next stop · Triceratops · Web pass':'Roll ahead to Ornithomimus');
+  $('#baby').disabled=$('#back').disabled=!!rolling;
+  $('#sound').setAttribute('aria-pressed',String(sound));
+  $('#sound').title=sound?'Mute':'Turn on sound';
+  $('header a').href='guide.html'+href(id);
+  guide.refresh();
+  const actions=rolling?[['next','Jump']]:[
+    ['next',last?'Next stop':'Roll ahead'],[last?'back':'cycle',last?'Back':'Recenter'],
+    ['guide','Guide'],['sound',sound?'Mute':'Sound']
+  ];
+  dash.set(rolling?'On the move':spec.title,actions,{stats:rolling?null:info});
+}
+function arrive(at,mode='jeep',push=true){
+  id=at;rolling=null;drag=null;
+  view=!xr()&&['baby','side'].includes(mode)?mode:'jeep';
+  reset();
+  if(view==='baby')families.get(id).settle(time);
+  frameFamily();
+  address(id,stops[id].title,view,push);
+  update();
+}
+function roll(at){
+  guide.dismiss();
+  if(xr()||view!=='jeep'||still.matches||params.get('travel')==='instant')return arrive(at);
+  reset();drag=null;
+  rolling={at,start:time,from:{position:rig.position.clone(),yaw:rig.rotation.y,tilt:pitch,fov:camera.fov},to:seat(at)};
+  update();
+}
+function move(){
+  const {from,to,start,at}=rolling;
+  const u=smoothstep(time,start,start+3.6);
+  if(u>=1)return arrive(at);
+  const angle=to.yaw-from.yaw;
+  pose({position:new T.Vector3().lerpVectors(from.position,to.position,u),
+    yaw:from.yaw+u*Math.atan2(Math.sin(angle),Math.cos(angle)),
+    tilt:lerp(from.tilt,to.tilt,u),fov:lerp(from.fov,to.fov,u)});
+}
+
+function toggleSound(){
+  chosen=true;
+  sound=audio.toggle();
+  update();
+}
+function listen(){
+  if(!sound)toggleSound();
+  if(!audio.levels.guide)audio.setLevel('guide',.85);
+  audio.resume();
+  audio.pronounce(id);
+}
+async function act(key){
+  if(!ready)return;
+  if(key==='sound'){toggleSound();return}
+  if(!chosen)toggleSound();else audio.resume();
+  if(key==='sayName'){listen();return}
+  if(key==='guide'){dash.guide(record(id,stops[id]));return}
+  dash.dismiss();
+  if(rolling){
+    if(key==='next')arrive(rolling.at);
+    return;
+  }
+  switch(key){
+    case 'back': if(id===second)roll(first); break;
+    case 'baby': arrive(id,view==='jeep'?'baby':'jeep',false); break;
+    case 'cycle': arrive(id,'jeep',false); break;
+    case 'closeMenu': update(); break;
+    case 'next':
+      if(id===first)return roll(second);
+      if(!xr())return location.assign(nextStop);
+      dash.set('Triceratops',[['closeMenu','Stay here'],['pass','Web pass']],
+        {note:'Leave VR to unlock the tour or restore your pass.'});
+      break;
+    case 'pass':
+      try{await renderer.xr.getSession()?.end()}
+      catch{update();return}
+      location.assign(nextStop);
+  }
+}
+for(const key of ['back','baby','next','sound','sayName'])$('#'+key).onclick=()=>act(key);
+$('#profile').onclick=guide.open;
+for(const key of ['map-tool','guide-map'])$('#'+key).onclick=()=>location.assign('map.html'+href(id));
+canvas.addEventListener('pointerdown',()=>{
+  if(ready&&!chosen)toggleSound();
+  else audio.resume();
+});
+addEventListener('keydown',e=>{
+  if(!ready||xr()||e.repeat||e.altKey||e.ctrlKey||e.metaKey||$('dialog[open]'))return;
+  if(e.key==='ArrowRight')act('next');
+  if(e.key==='ArrowLeft')act('back');
+});
+function resize(){
+  if(xr())return;
+  reset();
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  if(ready){
+    if(rolling)arrive(rolling.at);
+    else frameFamily();
+  }
+}
+resize();
+addEventListener('resize',resize);
+addEventListener('popstate',()=>{
+  if(!ready||xr())return location.reload();
+  const url=new URLSearchParams(location.search);
+  if(![first,second].includes(requestedId(url)))return location.reload();
+  arrive(start(url),url.get('view'),false);
+  if(url.has('guide'))guide.open();else guide.dismiss();
+});
+// Returning from the pass screen after a purchase must ask the server
+// again, even if the browser kept the WebGL scene in the back/forward cache.
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+addEventListener('pagehide',()=>{if(xr())dash.leave()});
+const clock=new T.Clock();
+renderer.xr.addEventListener('sessionstart',()=>{
+  guide.dismiss();
+  audio.session(renderer.xr.getSession());
+  arrive(rolling?.at??id,'jeep',false);
+});
+renderer.xr.addEventListener('sessionend',()=>{
+  audio.session(null);
+  dash.dismiss();
+  update();
+  clock.getDelta();
+});
+let drawn=false;
+function tick(){
+  const dt=Math.min(.08,clock.getDelta());
+  if((!xr()&&document.hidden)||renderer.xr.getSession()?.visibilityState==='hidden')return;
+  time+=dt;
+  if(rolling)move();
+  if(!xr()){camera.position.set(0,0,0);camera.rotation.set(pitch,0,0)}
+  weather(time,rig.position.x,rig.position.z,null,id,false);
+  for(const group of families.values())group.tick(time,dt,-Infinity,rig.position);
+  dash.dock(scanner.tick(time,view==='jeep',xr()?'passenger':null));
+  dash.tick();
+  audio.identify(id,!rolling);
+  audio.tick(xr()?dash.listener:camera,id,bank,false,null,families.get(id).voices,0,'',0,null,view);
+  renderer.render(scene,camera);
+  if(!drawn){
+    drawn=true;
+    window.zooLoad.finish();
+  }
+}
+async function visit(){
+  window.zooLoad.report('Finding '+stops[id].title+'…');
+  const pair=[first,second];
+  const residents=await Promise.all(pair.map(k=>build(k,weather.ocean)));
+  residents.forEach((family,n)=>{
+    families.set(pair[n],family);
+    scene.add(family.root);
+    family.root.updateMatrixWorld(true);
+    family.arrive(time);
+  });
+  ready=true;
+  arrive(id,params.get('view'),false);
+  if(params.has('guide'))guide.open();
+  headset(renderer,resize,()=>slug(id))(params);
+  renderer.setAnimationLoop(tick);
+}
+visit().catch(error=>{console.error(error);window.zooLoad.error()});
+
+</script>
+</html>

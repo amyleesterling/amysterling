@@ -1,4 +1,4 @@
-import {mkdir, readFile, writeFile, copyFile, access} from 'node:fs/promises';
+import {mkdir, readFile, writeFile, copyFile} from 'node:fs/promises';
 import {resolve, join, dirname} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
@@ -6,13 +6,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const site = resolve(here,'..');
 const text = file => readFile(file,'utf8');
 
-export async function players() {
+export async function players(root=join(here,'players')) {
   const output = {};
   for (const [name, controller] of [['trex','main.js'],['nursery','ride.js']]) {
-    // Keep using the development players until the Pages cutover moves
-    // these four files out of the publicly served directories.
-    let folder = join(here,'players',name);
-    try { await access(folder); } catch { folder = join(site,'vr',name); }
+    // The full controllers belong in a private build workspace only.
+    const folder = join(root,name);
     let html = await text(join(folder,'index.html'));
     let js = await text(join(folder,controller));
     if (/<\/script/i.test(js)) throw Error('Unexpected script terminator in ' + controller);
