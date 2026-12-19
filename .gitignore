@@ -7,7 +7,5 @@ node_modules/
 .vercel/
 .env*
 
-# Full zoo players live in the private pass build.
+# Keep private checkout build inputs out of Pages.
 /_dino-pass/players/
-/vr/nursery/ride.js
-/vr/trex/main.js
