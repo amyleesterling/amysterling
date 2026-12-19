@@ -49,14 +49,18 @@ function publicPage(file,html){
   '<link rel="canonical" href="'+address+'">'
  ]
  if(file==='index.html')meta.push(
-  '<meta name="description" content="Shape a pot at the market, sail the Nile and meet King Menkaure. Play in VR or in your browser.">',
+  '<meta name="description" content="Shape a pot at the market, sail the Nile and meet King Menkaure. Play all 11 stops free in your browser or in VR.">',
   '<meta property="og:title" content="Ancient Egypt · Sophie’s Time Machine">',
-  '<meta property="og:description" content="Sail the Nile to the palace. Can you spot the crocodile swimming beside your boat?">',
+  '<meta property="og:description" content="Can you spot the crocodile swimming beside your boat? Explore all 11 stops for free on a phone, computer or VR headset.">',
   '<meta property="og:site_name" content="Soph &amp; Coco">',
   '<meta property="og:type" content="website">',
   '<meta property="og:url" content="'+address+'">',
-  '<meta property="og:image" content="'+address+'sphinx.webp">',
-  '<meta property="og:image:alt" content="The Great Sphinx and pyramids at Giza">',
+  '<meta property="og:image" content="'+address+'share.jpg">',
+  '<meta property="og:image:type" content="image/jpeg">',
+  '<meta property="og:image:width" content="1664">',
+  '<meta property="og:image:height" content="936">',
+  '<meta property="og:image:alt" content="Sophie’s Time Machine · Ancient Egypt. Travelers pass the Great Sphinx and a sunlit pyramid.">',
+  '<meta name="twitter:image" content="'+address+'share.jpg">',
   '<meta name="twitter:card" content="summary_large_image">')
  return html.replace(/<meta charset="utf-8">/i,tag=>tag+'\n'+meta.join('\n')+'\n')
 }
