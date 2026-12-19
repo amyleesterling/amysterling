@@ -1,4 +1,4 @@
-> **Public entrances updated December 18, 2026.** The original nursery and T. rex pages now route to the same pass service as the share link. Only the free clearing is hosted on Pages. Sales and pass enforcement are separate. Run `node --test _dino-pass/public-entrances.test.mjs` from the repository root to check these routes. Keep the full controllers and current checkout service in the private studio workspace. This older service snapshot and its cutover instructions are historical. Do not deploy it or commit private players here.
+> **Free admission.** Both original pages and the Soph & Coco link open the full zoo without payment or sign-in. The Quest launch opens the complete game in the same origin. The public controllers are the original pre-pass scripts. Run `node --test _dino-pass/public-entrances.test.mjs` to check the entry points. The checkout example below is historical. Keep private payment code and credentials off Pages.
 
 # Dino Safari web pass
 
