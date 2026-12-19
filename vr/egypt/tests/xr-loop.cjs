@@ -49,7 +49,7 @@ async function enter(){
  T.Scene.prototype.onBeforeRender=function(renderer,scene,camera,...rest){
   if(renderer.xr.isPresenting&&camera.isArrayCamera){
    testXR.draws++
-   Object.assign(testXR,{scene,xr:renderer.xr,eyes:camera.cameras.length})
+   Object.assign(testXR,{scene,renderer,xr:renderer.xr,eyes:camera.cameras.length})
   }
   return before.call(this,renderer,scene,camera,...rest)
  }
@@ -85,6 +85,7 @@ async function exercise(inject){
    if(s.missing)return null
    const p=s.pos.clone()
    if(jointName==='wrist')p.z+=.13
+   if(s.curled&&/^(middle|ring|pinky)-finger-tip$/.test(jointName))p.z+=.069
    if(jointName==='index-finger-tip')p.x+=s.span/2
    if(jointName==='thumb-tip')p.x-=s.span/2
    return pose(p)
@@ -101,6 +102,12 @@ async function exercise(inject){
  }
  tick()
  const {xr,scene}=testXR,rig=xr.getController(0).parent
+ let refreshes=0
+ const shadows=testXR.renderer.shadowMap,renderShadow=shadows.render
+ shadows.render=function(...args){
+  if(this.needsUpdate)refreshes++
+  return renderShadow.apply(this,args)
+ }
  const pos=()=>rig.position.clone()
  const name=s=>rig.getObjectByName(s)
  const dot=i=>xr.getController(i).children.find(o=>o.geometry?.type==='RingGeometry')
@@ -158,6 +165,51 @@ async function exercise(inject){
  check(!object.userData.away,'Opening hand did not return the object')
  console.info('Pickup, move, loss of a hand pose, recovery and release passed')
 
+ const select=(inputSource,type)=>headset.emit(type,{frame:sensor,inputSource})
+ // A headset can recognize a pinch even if the estimated centers of the
+ // two tips never get close enough to trigger Three's joint threshold.
+ away(right)
+ for(const kind of ['select','squeeze']){
+  aim(left,object);left.span=.033;tick()
+  select(left,kind+'start');tick()
+  check(object.userData.away,kind+'start from a tracked hand did not lift the artifact')
+  left.pos.y+=.045;left.span=.039;tick()
+  check(object.userData.away,'Joint jitter overrode the active '+kind)
+  left.span=.054;select(left,kind);select(left,kind+'end');tick()
+  check(!object.userData.away&&pos().equals(initial),'Native release also activated something else')
+  left.pos.y-=.045
+ }
+ console.info('Native tracked-hand pinch and squeeze lifted the same artifact')
+ // Recover if the browser drops an end event, but never on a single
+ // noisy frame with a larger gap between finger tips.
+ aim(left,object);left.span=.033;tick()
+ select(left,'selectstart');tick()
+ left.span=.055;tick()
+ check(object.userData.away,'One noisy sample dropped a native grip')
+ for(let i=0;i<5;i++)tick()
+ check(!object.userData.away,'Lost selectend left the hand locked')
+
+ // Pinch just before touching a shelf, with the aim ray pointing past it.
+ const openPos=left.pos.clone(),point=rig.worldToLocal(object.getWorldPosition(v()))
+ away(left)
+ left.pos.copy(point);left.pos.y+=.54;tick()
+ left.span=.012;tick()
+ left.pos.copy(point);tick()
+ check(object.userData.away,'Closing fingers before contact missed the artifact')
+ left.span=.056;tick()
+ check(!object.userData.away,'Opening the early pinch did not put it back')
+ left.curled=true;tick()
+ check(object.userData.away,'Wrapping fingers around an artifact did not lift it')
+ left.curled=false;tick()
+ check(!object.userData.away,'Opening the fist did not put it back')
+ left.pos.copy(openPos);tick()
+ left.curled=true;aim(left,object);tick()
+ check(!object.userData.away,'A distant fist took an artifact from the shelf')
+ left.curled=false;away(left);tick()
+ check(refreshes===0,'The market rebuilt its sun shadows during pickup')
+ shadows.render=renderShadow
+ console.info('Early pinch and direct grip work without a pointing ray')
+
  // Force a single world hit-test failure in the left hand. Verify the
  // right hand, the view and the next frame without touching any controls.
  if(inject){
@@ -175,6 +227,17 @@ async function exercise(inject){
    aim(left,step);tick()
    check(dot(0).visible&&dot(1).visible,'Hands failed to recover automatically')
   }finally{T.Raycaster.prototype.intersectObjects=original}
+  // Three schedules another animation frame after the callback returns.
+  // One interrupted frame after drawing must also leave the session alive.
+  const after=scene.onAfterRender
+  let late=0
+  scene.onAfterRender=()=>{
+   late++
+   throw Error('simulated interrupted market sample after drawing')
+  }
+  try{tick()}finally{scene.onAfterRender=after}
+  tick()
+  check(late===1&&dot(0).visible&&dot(1).visible,'Did not recover from a late frame error')
   console.info('Fault injection passed')
  }
  const a=source(-1,false),b=source(1,false)
@@ -184,7 +247,6 @@ async function exercise(inject){
   check(dot(0).visible&&dot(1).visible,'Controller hover failed on '+button.name)
  }
  // Actual select and release events from the runtime rather than a menu call.
- const select=(inputSource,type)=>headset.emit(type,{frame:sensor,inputSource})
  aim(a,object);tick()
  select(a,'selectstart');tick()
  check(object.userData.away,'Controller grip failed')
@@ -234,7 +296,7 @@ async function run(){
   await p.waitForFunction(()=>window.headset?.next&&!document.body.classList.contains('changing')&&document.body.classList.contains('market'))
   const result=await p.evaluate(exercise,true)
   assert.deepEqual(errors,[])
-  assert.equal(warnings,1)
+  assert.ok(warnings>=1&&warnings<=2,'Transient errors should be logged with throttling')
   assert.equal(result.requested,result.stereoFrames+1)
   console.log('PASS',result)
  }finally{await browser.close()}

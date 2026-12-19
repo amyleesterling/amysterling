@@ -2,7 +2,7 @@ import * as T from './three.module.min.js'
 import {relics,sculptures} from './relics.js?v=14'
 import {artisan} from './workshop.js?v=14'
 import {studyModel} from './models.js?v=14'
-import {soundStage} from './voices/stage.js?v=21'
+import {soundStage} from './voices/stage.js?v=25'
 import {soundEffect} from './music.js?v=14'
 const V=(...p)=>new T.Vector3(...p),Q=()=>new T.Quaternion(),clamp=T.MathUtils.clamp
 const $=id=>document.getElementById(id)
@@ -21,7 +21,10 @@ export function stock(hit,object,shade,options={}){
  if(options.market){
   // Some vessels have projecting handles. Include their rendered, rotated
   // silhouette in the pick box, while keeping small targets easy to touch.
+  // The stall is stationary. Reuse this measurement at pickup instead
+  // of walking the vertices of a detailed vessel on the input frame.
   const {diameter,center}=measure(object)
+  hit.userData.goods.restBounds={diameter,center}
   const size=bounds.getSize(V()),{width,height,depth}=hit.geometry.parameters
   const pad=diameter>.5?.035:.006
   hit.position.copy(center)
@@ -83,7 +86,7 @@ export function createHandling({rig,cam,texture,dirty,showInfo,cancelWalk,inVR,i
   const object=good.object
   if(!object.parent)return false
   cancelWalk();empty()
-  const {diameter,center:middle}=measure(object)
+  const {diameter,center:middle}=good.restBounds||measure(object)
   if(!Number.isFinite(diameter)||diameter<.001)return false
   const parent=object.parent
   const r=record={hit,object,hand,parent,position:object.position.clone(),quaternion:object.quaternion.clone(),scale:object.scale.clone(),diameter,shadows:[]}
@@ -247,8 +250,8 @@ export function createHandling({rig,cam,texture,dirty,showInfo,cancelWalk,inVR,i
   get inspecting(){return !!record&&!carry&&!record.hand},
   get active(){return record?.hit},
   get pivot(){return pivot},
-  closest(p){
-   let best,score=.097
+  closest(p,margin=.097){
+   let best,score=margin
    for(const hit of items()){
     if(!hit.userData.goods||hit.userData.away)continue
     let box=hit.userData.goods.touchBounds

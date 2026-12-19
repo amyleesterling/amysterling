@@ -196,12 +196,12 @@ export function orchard(scene,tools,seed=4112){
    meshes.push(mesh)
    if(fine||afar[id])detail.push([mesh,id,fine])
   }
-  const update=(t,pos)=>{
+  const update=(t,pos,xrMarket=false)=>{
    wind.value=t
    for(const [f,id,fine] of detail){
     const d=f.boundingBox.distanceToPoint(pos)
-    f.visible=!fine||d<15
-    if(afar[id])f.geometry=d>(id===7?19:31)?afar[id]:geo[id]
+    f.visible=!fine||d<(xrMarket?8:15)
+    if(afar[id])f.geometry=d>(xrMarket?8:id===7?19:31)?afar[id]:geo[id]
    }
   }
   update.dispose=()=>{

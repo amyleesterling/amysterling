@@ -227,13 +227,14 @@ export function courtPeople(scene,texture,entries,ao,block,pick,patrol=true){
   const hit=personHit(pick,actor,x,.94,z,.65,1.881,.54)
   return {actor,x,z,phase,name,hit}
  }).filter(Boolean)
- const animate=(t,pos)=>{
+ const animate=(t,pos,xrMarket=false)=>{
   for(const p of people){
    const d=p.position.distanceTo(pos)
    p.visible=d<65
    if(p.visible){
-    p.setDetail(d<(patrol?6:5.74))
-    if(d<22||p.lastPose===undefined||Math.abs(t-p.lastPose)>.108){p.wave(t);p.lastPose=t}
+    p.setDetail(d<(xrMarket?2.85:patrol?6:5.74))
+    const interval=xrMarket&&d<11 ? .054 : .108
+    if(d<(xrMarket?4.6:22)||p.lastPose===undefined||Math.abs(t-p.lastPose)>interval){p.wave(t);p.lastPose=t}
    }
   }
   for(const {actor,x,z,phase,name,hit} of walkers){

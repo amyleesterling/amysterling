@@ -39,9 +39,11 @@ function observe(animated){
   }
  })
  addEventListener('egypt-caption',e=>{
+  const last=calls.at(-1)
+  if(last&&!last.endedAt)last.endedAt=performance.now()
   if(e.detail&&!e.detail.unavailable){
    console.debug('voice-check',e.detail.id)
-   calls.push({id:e.detail.id,x:latest.x})
+   calls.push({id:e.detail.id,x:latest.x,at:performance.now()})
    latest.id=e.detail.id
    // With continuous animation, a software renderer can take seconds for a
    // frame. Keep this one transient click inside the page on those runs.
@@ -130,6 +132,8 @@ async function verify(){
   await p.evaluate(()=>checkVoice.walkToGrain())
   await wait('grainseller')
   assert.deepEqual((await calls()).slice(0,5),['potter','potter','jeweler','lady','grainseller'])
+  const timed=await p.evaluate(()=>calls.slice(1,4))
+  for(const line of timed)assert.ok(line.endedAt-line.at>=6750,line.id+' caption vanished too quickly')
   console.log('Directional sound, caption replay and the grain exchange passed.')
   await toggle()
   assert.ok(await p.evaluate(()=>speech.hidden&&!talking))
