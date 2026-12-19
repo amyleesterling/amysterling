@@ -11,18 +11,29 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
  bar.rotation.x=-.35
  let buttons=[]
  let tag,subtitle,sound,expires=0,turnStart=null,initial=true
- function tile(text,sub,width,height,gold){
-  const c=document.createElement('canvas')
-  c.width=Math.round(width*1400);c.height=Math.round(height*1400)
+ // Repaint one surface for each frequently changing caption or pickup tip.
+ // Do not create/dispose GPU textures on every pinch.
+ const messages=new Map()
+ function tile(text,sub,width,height,gold,key){
+  const previous=messages.get(key)
+  const c=previous?.material.map.image||document.createElement('canvas')
+  if(!previous){c.width=Math.round(width*1400);c.height=Math.round(height*1400)}
   const g=c.getContext('2d'),w=c.width,h=c.height
+  g.clearRect(0,0,w,h)
   g.fillStyle=gold?'#ffd584':'#19242bf2';g.strokeStyle='#ffda96';g.lineWidth=5
   g.beginPath();g.roundRect(4,4,w-8,h-8,h*.36);g.fill();g.stroke()
   g.fillStyle=gold?'#211509':'#ffefd0';g.textAlign='center';g.textBaseline='middle'
   g.font='bold '+Math.floor(h*.38)+'px Arial';g.fillText(text,w*.5,h*(sub?.35:.5),w*.85)
   if(sub){g.font='bold '+Math.floor(h*.24)+'px Arial';g.fillText(sub,w*.5,h*.73,w*.85)}
+  if(previous){
+   previous.material.map.needsUpdate=true
+   bar.add(previous)
+   return previous
+  }
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
   const mat=new T.MeshBasicMaterial({map,transparent:true,depthTest:false,depthWrite:false,toneMapped:false})
   const mesh=new T.Mesh(new T.PlaneGeometry(width,height),mat)
+  if(key){mesh.userData.reusable=true;messages.set(key,mesh)}
   mesh.renderOrder=1000;bar.add(mesh)
   return mesh
  }
@@ -203,7 +214,9 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
   refresh()
  }
  function remove(mesh){
-  mesh.removeFromParent();mesh.geometry.dispose();mesh.material.map.dispose();mesh.material.dispose()
+  mesh.removeFromParent()
+  if(mesh.userData.reusable)return
+  mesh.geometry.dispose();mesh.material.map.dispose();mesh.material.dispose()
  }
  const facing=new T.Vector3()
  return {
@@ -265,14 +278,14 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
    if(subtitle){remove(subtitle);subtitle=null}
    if(tag)tag.position.y=stepBack||line?-.172:.155
    if(!line||inspection)return
-   subtitle=tile(line.meaning,line.name+'   ·   '+(line.unavailable?'Audio unavailable':line.reading),1.12,.15,false)
+   subtitle=tile(line.meaning,line.name+'   ·   '+(line.unavailable?'Audio unavailable':line.reading),1.12,.15,false,'translation')
    subtitle.name='Egyptian translation'
    subtitle.position.y=.17
   },
   message(text){
    if(inspection)return
    if(tag)remove(tag)
-   tag=tile(text,'',.76,.115,false)
+   tag=tile(text,'',.76,.115,false,'tip')
    tag.position.y=stepBack||subtitle?-.172:.155
    expires=performance.now()+2800
   },
@@ -281,6 +294,8 @@ export function createNavigation(rig,{toggleSound,soundOn,action,destination,pre
    for(const b of buttons)remove(b)
    if(tag)remove(tag)
    if(subtitle)remove(subtitle)
+   for(const mesh of messages.values()){mesh.userData.reusable=false;remove(mesh)}
+   messages.clear()
    root.removeFromParent()
   }
  }

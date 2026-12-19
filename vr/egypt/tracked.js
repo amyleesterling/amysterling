@@ -54,6 +54,20 @@ function drawPalm(handedness,slot){
 }
 const get=(s,name)=>s.hand.joints[name]?.visible?s.hand.joints[name]:null
 const tmp=V(),point=V(),wavePoint=V(),pinchWorld=V()
+// A child can wrap their fingers around a nearby object without bringing
+// thumb and index together. Size the gesture to the person's own knuckles.
+const fingers=['middle','ring','pinky'].map(id=>[id+'-finger-tip',id+'-finger-phalanx-proximal'])
+function curled(s){
+ const wrist=get(s,'wrist').position
+ let count=0
+ for(const [tip,base] of fingers){
+  const end=get(s,tip),knuckle=get(s,base)
+  if(!end||!knuckle)continue
+  const length=wrist.distanceTo(knuckle.position)
+  if(length>.035&&wrist.distanceTo(end.position)<length*(s.closed ? .99 : .89))count++
+ }
+ return count>=2
+}
 export function updatePose(s){
  const hand=!!s.source?.hand
  if(hand){
@@ -89,10 +103,11 @@ export function reportXRInputError(error){
 }
 export function trackedInput(renderer,rig,controllers,carrying,tools){
  const xr=renderer.xr,ray=new T.Raycaster(),slots=[]
+ let hinted=false
  const cancel=s=>{
   tools.clay?.()?.cancel(s);s.crafting=s.lastStudio=null
   carrying.releaseHand(s);s.lock=false
-  s.pinched=false;s.pressed=null;s.suppress=0;s.wave.reset()
+  s.pinched=s.closed=false;s.pressed=s.native=s.focus=null;s.suppress=s.reaching=s.openTime=0;s.wave.reset()
   s.dot.visible=s.beam.visible=false
  }
  const pointRay=s=>{
@@ -101,9 +116,12 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
   ray.setFromXRController(s.controller)
   return ray
  }
- function grab(s,kind){
+ const nearPoint=s=>pinchWorld.copy(s.position).applyMatrix4(rig.matrixWorld)
+ const nearHit=s=>carrying.closest(nearPoint(s),s.source.hand&&tools.market() ? .127 : .097)
+ const margin=new T.Box3()
+ function grab(s,kind,direct=false){
   if(!xr.isPresenting||!tools.enabled()||!updatePose(s)||carrying.isHolding(s)||tools.busy())return false
-  const r=pointRay(s)
+  const r=direct?null:pointRay(s)
   rig.updateWorldMatrix(true,false)
   if(carrying.holding){
    // A free hand can deliberately step back with a jar. Suppress other
@@ -112,16 +130,22 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
    if(control?.userData.stepBack)control.userData.click()
    else if(!carrying.join(s,r))return false
   }else{
-   const close=carrying.closest(pinchWorld.copy(s.position).applyMatrix4(rig.matrixWorld))
+   const close=nearHit(s)
    // With a controller, grab the highlighted object even when the grip
    // brushes a different basket. With tracked fingers, direct touch wins.
    if(r&&(!close||!s.source.hand)&&tools.button(r))return false
    const aim=r&&tools.nearest(r)
-   const pointed=aim?.object.userData.goods&&aim.distance<=carrying.reach(aim.object)?aim.object:null
+   let pointed=aim?.object.userData.goods&&aim.distance<=carrying.reach(aim.object)?aim.object:null
+   // Closing a pinch moves the hand ray. Keep the last highlighted piece
+   // only for a tiny miss, never through a control, person or another hit.
+   const recent=s.focus?.userData.goods?.touchBounds
+   if(!aim&&r&&recent&&!s.focus.userData.away&&performance.now()<s.focusUntil&&
+      recent.distanceToPoint(r.ray.origin)<=carrying.reach(s.focus)&&
+      r.ray.intersectsBox(margin.copy(recent).expandByScalar(.085)))pointed=s.focus
    const hit=s.source.hand?close||pointed:pointed||close
    if(!hit||!carrying.grab(hit,s))return false
   }
-  s.pressed=kind;s.suppress=performance.now()+550;s.wave.reset()
+  s.focus=null;s.reaching=0;s.pressed=kind;s.suppress=performance.now()+550;s.wave.reset()
   s.source?.gamepad?.hapticActuators?.[0]?.pulse?.(.28,48)?.catch?.(()=>{})
   return true
  }
@@ -137,7 +161,8 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
   const dot=new T.Mesh(new T.RingGeometry(.65,1,24),new T.MeshBasicMaterial({color:0xffe6a6,transparent:true,opacity:.92,side:T.DoubleSide,depthTest:false,depthWrite:false,toneMapped:false}))
   dot.renderOrder=958;controller.add(beam,dot)
   beam.visible=dot.visible=false
-  const s={controller,grip,hand,beam,dot,wave:waveDetector(),position:V(),forward:V(),quaternion:Q(),pinched:false,source:null,suppress:0,pressed:null,index:i,lock:false}
+  const s={controller,grip,hand,beam,dot,wave:waveDetector(),position:V(),forward:V(),quaternion:Q(),pinched:false,source:null,suppress:0,pressed:null,index:i,lock:false,
+   native:null,closed:false,reaching:0,focus:null,focusUntil:0,openTime:0}
   slots.push(s)
   controller.addEventListener('connected',e=>{
    s.source=e.data
@@ -153,7 +178,23 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
   })
   for(const kind of ['select','squeeze']){
    controller.addEventListener(kind+'start',()=>{
-    if(s.source?.hand)return
+    // WebXR can recognize a pinch even if estimated fingertip centers
+    // never cross the joint threshold. One signal owns each pickup.
+    if(s.source?.hand){
+     if(!tools.market()||tools.clay?.()||s.native||tools.busy()||!tools.enabled())return
+     if(s.pressed&&s.pressed!=='pinch')return
+     if(carrying.isHolding(s)||((!s.pinched||s.reaching>0)&&grab(s,'pinch'))){
+      s.native=kind;s.pinched=true;s.openTime=0
+     }else if(!s.pinched&&updatePose(s)&&carrying.closest(nearPoint(s),.31)){
+      // Native pinch just short of a shelf. Allow contact to complete
+      // it, but don't capture a pinch aimed at the navigation controls.
+      const r=pointRay(s)
+      if(!r||(!tools.button(r)&&!tools.nearest(r))){
+       s.native=kind;s.pinched=true;s.openTime=0;s.reaching=.44
+      }
+     }
+     return
+    }
     const clay=tools.clay?.()
     if(clay){
      if(s.crafting||!tools.enabled()||carrying.holding||!updatePose(s))return
@@ -164,6 +205,12 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
     grab(s,kind)
    })
    controller.addEventListener(kind+'end',()=>{
+    if(s.native===kind){
+     s.native=null;s.openTime=0;letGo(s,'pinch')
+     // The end event may precede the first open joint sample.
+     s.pinched=true;s.reaching=0
+     return
+    }
     if(s.crafting===kind){
      s.crafting=null;s.suppress=performance.now()+375
      if(carrying.isHolding(s))carrying.releaseHand(s)
@@ -210,7 +257,7 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
    cradle=null;return
   }
   if(!ready||carrying.holding||!tools.market()||tools.busy()||!tools.enabled()||
-     a.pinched||b.pinched||a.span<.034||b.span<.034){cradle=null;return}
+     a.pinched||b.pinched||a.closed||b.closed||a.span<.034||b.span<.034){cradle=null;return}
   const gap=a.position.distanceTo(b.position)
   if(gap<.18||gap>1.16||Math.abs(a.position.y-b.position.y)>.23){cradle=null;return}
   rig.updateWorldMatrix(true,false)
@@ -241,7 +288,8 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
   carrying.lost(s,dt)
   // A closed pinch seen again after an occlusion isn't a new press.
   // Wait for it to open before grabbing or activating anything else.
-  if(!carrying.isHolding(s)){s.pressed=null;s.lock=false}
+  s.focus=null;s.reaching=0
+  if(!carrying.isHolding(s)){s.pressed=s.native=null;s.lock=false}
   if(clay){s.crafting=null;s.lastStudio=null;clay.cancel(s)}
  }
  function sample(s,t,dt,camera,clay,previewed){
@@ -271,19 +319,50 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
    return
   }
   s.lastStudio=null
-  if(isHand&&s.pressed!=='cradle'){
-   if(!s.pinched&&s.span<.021){
+  const market=isHand&&tools.market()&&tools.enabled()&&!tools.busy()
+  if(s.native){
+   // Some devices lose the end event after a tracking interruption.
+   // Require a sustained, clearly open hand before overriding the device.
+   s.openTime=s.span>.05&&!curled(s) ? s.openTime+Math.min(.06,dt) : 0
+   if(s.openTime>.15){
+    s.native=null;s.pinched=s.closed=false;s.reaching=s.openTime=0
+    letGo(s,'pinch')
+   }
+  }
+  if(market&&!s.native&&s.pressed!=='cradle'){
+   const closed=curled(s)
+   if(closed&&!s.closed&&!s.pinched&&s.span>=.027){
+    if(!grab(s,'curl',true))s.reaching=.44
+   }else if(s.closed&&!closed){
+    if(s.pressed==='curl')letGo(s,'curl')
+    s.reaching=0
+   }
+   s.closed=closed
+  }
+  if(isHand&&!s.native&&s.pressed!=='cradle'&&s.pressed!=='curl'){
+   if(!s.pinched&&s.span<(market ? .027 : .021)){
     s.pinched=true
-    if(!grab(s,'pinch')&&pointRay(s)&&!carrying.holding){
-     // Some browsers send only joint poses for a pinch. Deliver one
-     // selection here, then suppress the browser's duplicate select.
-     if(performance.now()>s.suppress)tools.choose(ray)
-     s.suppress=performance.now()+400
+    if(!grab(s,'pinch')){
+     const aim=pointRay(s)
+     // If the hand is reaching the shelf, don't teleport to the floor
+     // behind it. Allow a short approach, with direct contact only.
+     const approaching=market&&(!aim||!tools.button(aim)&&!tools.nearest(aim))
+     if(approaching)s.reaching=.44
+     if(aim&&!carrying.holding&&!(approaching&&carrying.closest(nearPoint(s),.31))){
+      // Some browsers send only joint poses for a pinch. Deliver one
+      // selection here, then suppress the browser's duplicate select.
+      if(performance.now()>s.suppress)tools.choose(ray)
+      s.suppress=performance.now()+400
+     }
     }
-   }else if(s.pinched&&s.span>.035){
-    s.pinched=false;letGo(s,'pinch')
+   }else if(s.pinched&&s.span>(market ? .042 : .035)){
+    s.pinched=false;s.reaching=0;letGo(s,'pinch')
     s.suppress=performance.now()+220
    }
+  }
+  if(market&&s.reaching>0&&!s.pressed&&(s.pinched||s.closed)){
+   s.reaching=Math.max(0,s.reaching-dt)
+   grab(s,s.pinched?'pinch':'curl',true)
   }
   if(carrying.isHolding(s))carrying.updateGrip(s)
   if(tools.onBoat()){
@@ -313,11 +392,16 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
   // false, so hovering a control cannot throw and stop the XR frame loop.
   const menu=tools.button(r),hit=menu?null:tools.nearest(r)
   const onItem=hit?.object.userData.goods&&hit.distance<=carrying.reach(hit.object)
+  if(market&&onItem&&!carrying.holding&&hit.object.userData.goods.touchBounds){
+   s.focus=hit.object;s.focusUntil=performance.now()+170
+   if(!hinted){hinted=true;tools.tip('Pinch and hold to lift')}
+  }else if(menu||hit)s.focus=null
   const length=menu?.distance??hit?.distance??2.6
   s.beam.scale.z=Math.min(length,onItem?8:5.5)
   s.beam.material.opacity=isHand?.29:.53
   if(onItem||menu){
    s.dot.visible=true
+   s.dot.material.color.setHex(onItem?0x77ffda:0xffe6a6)
    s.dot.position.z=-length+.012
    s.dot.scale.setScalar(Math.max(.007,.008*length))
   }
@@ -341,5 +425,5 @@ export function trackedInput(renderer,rig,controllers,carrying,tools){
   else cradle=null
   if(!previewed||carrying.holding)tools.floor(null)
  }
- return {slots,frame,reset(){cradle=null;for(const s of slots)cancel(s)}}
+ return {slots,frame,reset(){cradle=null;hinted=false;for(const s of slots)cancel(s)}}
 }

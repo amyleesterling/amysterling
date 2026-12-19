@@ -1,8 +1,8 @@
 # Sophie’s Time Machine · Ancient Egypt
 
-[Play the journey](https://amysterling.org/vr/egypt/) · [Listen to the soundtrack](https://amysterling.org/vr/egypt/soundtrack/) · [All VR experiences](https://amysterling.org/vr/) · [Controls, historical references and credits](README.md)
+[Play on Soph & Coco](https://sophandcoco.com/ancientegypt/) · [Original VR collection copy](https://amysterling.org/vr/egypt/) · [Listen to the soundtrack](https://sophandcoco.com/ancientegypt/soundtrack/) · [All VR experiences](https://amysterling.org/vr/) · [Controls, historical references and credits](README.md)
 
-**Development handoff · December 16, 2026**
+**Development handoff · December 19, 2026**
 
 A child should be able to follow the gold **Next** button all the way home. Each place should also reward slowing down, walking over to something interesting, looking closely and trying a real activity. Keep labels short, leave the middle of the view open and make every activity optional.
 
@@ -15,6 +15,8 @@ The tour now includes 18 rigged people, a 56-second animated Nile voyage, an esc
 The grain seller, dockworker, harpist, flute player and eight motion clips are already in the build. The last asset batch used 164 Meshy credits. Reuse these files. Check motion and grip in a physical headset before declaring the experience headset-tested.
 
 ### Voices of Giza
+
+English captions stay up for at least seven seconds during normal playback. Longer lines get extra time. The next automatic voice waits until the translation clears. Replaying a line restarts the reading time. Changing rooms or muting still clears it immediately.
 
 [Listen on a phone](https://amysterling.org/vr/egypt/voices/) · [The potter’s stall](https://amysterling.org/vr/egypt/?stop=market&speaker=potter) · [An audience with the king](https://amysterling.org/vr/egypt/?stop=king) · [The gift bearer](https://amysterling.org/vr/egypt/?stop=king&speaker=envoy)
 
@@ -78,7 +80,7 @@ A real pot must dry before going into a kiln. Firing is compressed here. The sig
 
 - **Walk and return.** Tap the ground, then tap **Step back** to retrace that move even after turning. A short arrow tap takes one step. Hold an arrow to keep walking. **Previous** leaves the market. **Explore → Hide arrows** clears more of the view.
 - **Phone and mouse.** Tap a vessel to inspect it. Drag to turn it. Pinch or scroll to zoom. Two fingertips can also start on opposite sides of a large item. Choose **Carry** to keep the object with you as you walk.
-- **Tracked hands.** Put both open hands on opposite sides of a large piece, lift together and spread your hands apart to put it back. Alternatively, pinch with one or both hands. With pinches, opening one hand leaves the object in the other.
+- **Tracked hands.** Aim for a mint ring and pinch to lift. Up close, wrap your fingers around an item or pinch as you reach it. Open your hand to put it back. A second pinch can hold the same jar. Opening one hand leaves it in the other. You can also put both open hands on opposite sides of a large piece, lift together and spread your hands apart to put it back.
 - **Controllers.** Aim and hold a trigger or grip. Use the other controller on the same item, then lift or twist. A free controller can select **Step back** with the trigger. Reverse a thumbstick flick directly without having to pause in the middle. The two menu groups leave a gap for aiming at the jar.
 
 [First Light at the Market](https://amysterling.org/vr/egypt/soundtrack/first-light/) is a 20-bar, 82 BPM guide for Suno. The page has an MP3 download and a copyable style prompt. [Preview it in the market](https://amysterling.org/vr/egypt/?stop=market&score=first-light) by tapping the speaker. **Follow the journey** restores the regular scene music. The guide uses acoustic instrument samples from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e), released under [CC0](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE). The regular seven tracks remain unchanged.
@@ -164,6 +166,10 @@ To rebuild the 36 WebP files, put all seven sets of 2K JPG maps in one working d
 Set the story around Giza during the Fourth Dynasty. A working Nile branch and a busy settlement give the plateau context. The palace, ceremonial procession, garden, precise outfits, conversations and gift are imaginative choices. Distinguish job evidence from invented stories. The Great Pyramid belongs to Khufu, earlier than Menkaure. Its surviving King's Chamber is uninscribed granite. No intact set of burial goods was found there. Explain that the recreated objects and linen figures are teaching models. The passage heights and widths are increased for standing visitors. The modern steps, lights and route through the granite plugs are visitor aids. The figures, gift types and comparisons span different periods. The 24 model gifts and eight garden animal studies reuse pieces of the 150-item collection. Keep the museum comparisons and source notes in the [project guide](README.md).
 
 ## Release checklist
+
+Soph & Coco hosts the game at `/ancientegypt/`. From this folder run `node tools/export-soph.mjs /path/to/first-grade-reading-game` after an Egypt change. Repeat with `--check` to compare the export. The tool writes the playable files and an explicit Pages list. The source, tests and documentation stay here. Check the staged changes, run the receiving site's release checks and publish both sites. The two addresses have separate local storage. Pottery and necklace saves on the original domain remain available there.
+
+In the VR market the sun map is built once on entry. People and pickups use separate contact shading so lifting an item leaves no shadow on the shelf. Near pieces and held objects retain their fine geometry. Check that the two hands still move while passing over controls, after a lost release event and after the visitor switches between VR and the flat view. The automated checks use simulated poses. Validate performance and hand feel on the headset as well.
 
 Run `node tests/flute.cjs` with Playwright and the local server. It checks both the Nile and palace musicians over a minute of movement with full and lightweight textures. The reed tracks the skin of the lower lip. If the flutist mesh changes, recheck the four lip vertices in the test and the grip in profile.
 

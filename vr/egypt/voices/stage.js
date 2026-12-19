@@ -49,6 +49,10 @@ function show(line){
  caption=line
  say('egypt-caption',subtitles?line:null)
 }
+// Give young readers time to find the speaker, then read the English
+// line. Replaying it restarts the clock. Neither muting nor moving to
+// another room has to wait for it.
+const readingTime=(line,duration=0)=>Math.max(7,duration+4,3+line.meaning.split(/\s+/).length*.75)
 function finishVoice(){
  if(current){
   current.who.face?.set(0)
@@ -161,14 +165,14 @@ function start(who,manual=false){
    if(!manual)heard.add(id)
    if(manual)say('egypt-voice-unavailable',id)
    show({...line,unavailable:true})
-   until=t+4
+   until=t+readingTime(line)
    return
   }
   heard.add(id)
   current=emit(clip,who,true,manual,(id==='menkaure'||manual) ? .91 : .8)
   say('egypt-speaking',true)
   show(line)
-  until=t+(id==='lady'?2.93:Math.max(3.41,clip.buffer.duration+1.47))
+  until=t+readingTime(line,clip.buffer.duration)
  })
 }
 function selectSpeaker(gift){
@@ -303,7 +307,7 @@ export const soundStage={
    }
   }
   if(profile)return
-  if(auto&&!request&&!current&&t>=next){
+  if(auto&&!request&&!current&&t>=next&&(!subtitles||!caption)){
    const who=selectSpeaker(gift)
    if(who)start(who)
    else next=t+.15

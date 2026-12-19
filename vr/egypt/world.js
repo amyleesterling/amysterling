@@ -1,16 +1,16 @@
-import {soundStage} from './voices/stage.js?v=21'
+import {soundStage} from './voices/stage.js?v=25'
 import {relics,sculptures} from './relics.js?v=14'
-import {atTable} from './gallery.js?v=21'
+import {atTable} from './gallery.js?v=25'
 import {artisan} from './workshop.js?v=14'
 import {prepareModels,modelCopy,exhibit,studyModel,compact,surfaceURL} from './models.js?v=14'
 import {natureViews} from './arbor.js?v=14'
 import {buildChamber,chamberViews} from './chamber.js?v=14'
-import {pyramidViews,segment,steps,tiltOnPath,pyramidFloor,endPassage,buildPyramid} from './pyramid.js?v=14'
-import {bakery} from './bakery.js?v=24'
+import {pyramidViews,segment,steps,tiltOnPath,pyramidFloor,endPassage,buildPyramid} from './pyramid.js?v=25'
+import {bakery} from './bakery.js?v=25'
 import {masonry} from './masonry.js?v=14'
-import {orchard} from './orchard.js?v=14'
-import {palace,palaceFloor} from './palace.js?v=24'
-import {createNavigation} from './xr-navigation.js?v=23'
+import {orchard} from './orchard.js?v=25'
+import {palace,palaceFloor} from './palace.js?v=25'
+import {createNavigation} from './xr-navigation.js?v=25'
 import {objects} from './treasures.js?v=16'
 import {houseSkin,sunMap,vesselSurface,hollowShade,tableLinen} from './surfaces.js?v=16'
 import {homes,courtyard,foldedCloth} from './street.js?v=16'
@@ -18,16 +18,16 @@ import {pottersWheel,homePot} from './potter.js?v=20'
 import {HDRLoader} from './HDRLoader.js'
 import {collect,found,medallion} from './seal.js?v=14'
 import {riverSurface} from './current.js?v=16'
-import {buildNile,ship} from './nile.js?v=24'
-import {buildVoyage,duration} from './voyage.js?v=24'
+import {buildNile,ship} from './nile.js?v=25'
+import {buildVoyage,duration} from './voyage.js?v=25'
 import {pigments} from './paint.js?v=14'
-import {courtPeople} from './attendants.js?v=24'
+import {courtPeople} from './attendants.js?v=25'
 import {carve} from './sphinx.js?v=14'
 import * as T from './three.module.min.js'
 import {mergeGeometries} from './merge.js'
 let masonryBatches=[],scenery=[],courtMotion,courtTime=0,lastShadow=0
 import {necklace,pendant,souvenirs} from './jewels.js?v=14'
-import {createHandling,stock} from './handling.js?v=21'
+import {createHandling,stock} from './handling.js?v=25'
 import {biography,jobRing} from './roles.js?v=14'
 let hologram=null,selectedActor=null
 const who=id=>document.getElementById('who'+id)
@@ -71,7 +71,7 @@ function profile(actor){
  el.hidden=false
  window.dispatchEvent(new Event('egypt-role-opened'))
 }
-import {trackedInput,reportXRInputError} from './tracked.js?v=23'
+import {trackedInput,reportXRInputError} from './tracked.js?v=25'
 let hands=null,makingLot=false,tracking=null
 import {footsteps} from './footpaths.js?v=14'
 import {soundEffect,musician,gardenMusic} from './music.js?v=14'
@@ -581,7 +581,9 @@ function gathering(parent,entries,ao,block,pick){
  const crowd=courtPeople(parent,texture,entries,ao,block,pick,false)
  let last=-Infinity
  courtMotion={update(t,pos,renderer,force,cast){
-  crowd(cast,pos)
+  const xrMarket=stop===8&&renderer.xr.isPresenting
+  crowd(cast,pos,xrMarket)
+  if(xrMarket)return
   if(stop!==8&&force||cast<last||cast-last>.37){last=cast;renderer.shadowMap.needsUpdate=true}
  }}
 }
@@ -1013,16 +1015,33 @@ function market(){
   leave:leaveWheel,
   redraw(shadow=false){
    dirty=true
-   if(shadow)renderer.shadowMap.needsUpdate=true
+   if(shadow&&!inVR())renderer.shadowMap.needsUpdate=true
   },
   lift:(hit,slot)=>hands.grab(hit,slot)
  })
  m.finish('Market houses')
+ food(-1.09,0,-5.13,true);food(1.14,0,-4.85,false)
+ merchandise('urn',-1.336,0,-5.826,.843,.563);merchandise('nilotic',1.385,0,-5.693,.645,-.76)
+ food(1.8,0,-7.2,true);food(-1.75,0,-6.5,false)
+ // Reuse the sun shadow for buildings, tables and awnings in the headset.
+ // Movers retain their contact shadows. Exclude them from the cached pass
+ // so a lifted vessel never leaves its silhouette behind on the stall.
+ const movers=new Set()
+ const moving=o=>o?.traverse(m=>{if(m.isMesh&&m.castShadow)movers.add(m)})
+ for(const o of scene.children)if(o.userData.job||o.name==='Clay on a wheel')moving(o)
+ for(const hit of items)moving(hit.userData.goods?.object)
+ moving(ferry)
+ let immersive=false
  const wind=plants.finish(),people=courtMotion.update
  courtMotion={
   wheel,
   update(t,p,r,force,cast,dt){
-   wheel.update(dt);people(t,p,r,force,cast);wind(t,p)
+   if(immersive!==r.xr.isPresenting){
+    immersive=r.xr.isPresenting
+    for(const mesh of movers)mesh.castShadow=!immersive
+    r.shadowMap.needsUpdate=true
+   }
+   wheel.update(dt);people(t,p,r,force,cast);wind(t,p,immersive)
    ferry.animate(cast,false)
    ferry.position.y=-.205+.027*Math.sin(1.31*t)
    pool.update(t,null,ferry)
@@ -1030,9 +1049,6 @@ function market(){
   reflect(r,cam,t,p){if(p.z<-13.6)pool.reflect(r,cam,false,t)},
   dispose(){wheel.dispose();wind.dispose();pool.dispose()}
  }
- food(-1.09,0,-5.13,true);food(1.14,0,-4.85,false)
- merchandise('urn',-1.336,0,-5.826,.843,.563);merchandise('nilotic',1.385,0,-5.693,.645,-.76)
- food(1.8,0,-7.2,true);food(-1.75,0,-6.5,false)
 }
 function panelText(text,x,y,z,w,h,sign=false){
  const cv=document.createElement('canvas');cv.width=1024;cv.height=224;let ctx=cv.getContext('2d')
@@ -1420,7 +1436,10 @@ function init(){
  cam=new T.PerspectiveCamera(65,1,.025,400);rig=new T.Group();rig.add(cam)
  resize();window.addEventListener('resize',resize)
  let tap=null
- hands=createHandling({rig,cam,texture,dirty:()=>{dirty=true;renderer.shadowMap.needsUpdate=true},showInfo:(a,b,c)=>inspect(a,b,c),cancelWalk:()=>{walk=0;keys.clear();navigator3D?.cancel()},inVR,items:()=>items,notify:t=>xrMenu?.message(t)})
+ hands=createHandling({rig,cam,texture,dirty:()=>{
+  dirty=true
+  if(stop!==8||!inVR())renderer.shadowMap.needsUpdate=true
+ },showInfo:(a,b,c)=>inspect(a,b,c),cancelWalk:()=>{walk=0;keys.clear();navigator3D?.cancel()},inVR,items:()=>items,notify:t=>xrMenu?.message(t)})
  canvas.onwheel=e=>{if(!workshop())hands.wheel(e)}
  const touches=new Map()
  canvas.onpointerdown=e=>{
@@ -1548,6 +1567,13 @@ function travel(dx,dz){
 }
 window.addEventListener('egypt-caption',e=>xrMenu?.subtitle(e.detail))
 function frame(t){
+ if(!inVR())return drawFrame(t)
+ // WebXR requests its next frame only after this callback returns. A
+ // transient error outside the hand loop must not strand the headset.
+ try{drawFrame(t)}
+ catch(error){dirty=true;reportXRInputError(error)}
+}
+function drawFrame(t){
  const elapsed=Math.max(0,(t-then)/1000),dt=Math.min(.1,elapsed);then=t
  if(!scene||(preparingMaps||mode==='photo')&&!inVR())return
  const clear=!document.hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('changing')
@@ -1589,7 +1615,8 @@ function frame(t){
   if(stop===6)gardenMusic(rig.position.z)
   if(stop===6||stop===5)musician(Math.hypot(rig.position.x+4.09,rig.position.z+33.35))
   if(stop===7)musician(Math.hypot(rig.position.x+4.62,rig.position.z-4.36))
-  for(const prop of scenery)prop.setDetail(prop.position.distanceTo(rig.position)<(prop.name==='throne'?11:compact?6.5:9.5))
+  const detail=stop===8&&inVR()?2.6:compact?6.5:9.5
+  for(const prop of scenery)prop.setDetail(prop.parent!==scene||prop.position.distanceTo(rig.position)<(prop.name==='throne'?11:detail))
   for(const adjust of masonryBatches)adjust(rig.position)
   if(courtMotion) courtMotion.reflect?.(renderer,cam,courtTime,rig.position)
  }

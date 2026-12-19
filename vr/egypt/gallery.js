@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {stock} from './handling.js?v=21'
+import {stock} from './handling.js?v=25'
 import {relics,families} from './relics.js?v=14'
 import {artisan} from './workshop.js?v=14'
 

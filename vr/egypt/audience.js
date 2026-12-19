@@ -1,9 +1,9 @@
 import * as T from './three.module.min.js'
 import {masonry,patch,seedRandom,TAU,vec} from './masonry.js?v=14'
-import {curtain} from './palace.js?v=24'
-import {procession} from './gift.js?v=24'
+import {curtain} from './palace.js?v=25'
+import {procession} from './gift.js?v=25'
 import {personHit} from './roles.js?v=14'
-import {visitor} from './attendants.js?v=24'
+import {visitor} from './attendants.js?v=25'
 import {object3D} from './models.js?v=14'
 const {sin,cos,PI}=Math
 
