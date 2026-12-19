@@ -4,13 +4,17 @@
 
 **Development handoff · December 19, 2026**
 
+Share [the free trip](https://sophandcoco.com/ancientegypt/) or the [one-minute trailer](https://youtu.be/dYU-VAIaVMc). All 11 stops work without an account. The two sites store each visitor’s pots, beads and settings separately. Keep the original VR collection link available for returning visitors.
+
+The link preview uses [the wide title card](share.jpg). Its fine ivory lettering matches the trailer. Leave the game’s own `sphinx.webp` free of lettering because the live title and controls sit over it. The poster is for sharing and never needs to load when someone plays.
+
 A child should be able to follow the gold **Next** button all the way home. Each place should also reward slowing down, walking over to something interesting, looking closely and trying a real activity. Keep labels short, leave the middle of the view open and make every activity optional.
 
 ## Release status
 
-The tour now includes 18 rigged people, a 56-second animated Nile voyage, an escorted disembarkation, an explorable palace and garden, 150 palace treasures, a redesigned Sphinx face and an optional breadmaking demonstration. All eleven stops can be visited through the map. [Start in the market](https://amysterling.org/vr/egypt/?stop=market).
+The tour now includes 18 rigged people, a 56-second animated Nile voyage, an escorted disembarkation, an explorable palace and garden, 150 palace treasures, a redesigned Sphinx face and an optional breadmaking demonstration. All eleven stops can be visited through the map. [Start in the market](https://sophandcoco.com/ancientegypt/?stop=market).
 
-**Try these on a phone.** Pick up an object and press **Carry** before walking away. Tap a worker for a job card. [String beads](https://amysterling.org/vr/egypt/?stop=beads) and choose **Keep it**. At the [audience](https://amysterling.org/vr/egypt/?stop=king), wait for the pendant, turn it over and keep it. At [home](https://amysterling.org/vr/egypt/?stop=home), check your keepsakes beside the dial. [Visit the flute player](https://amysterling.org/vr/egypt/?stop=nile&view=music) and [watch the baker](https://amysterling.org/vr/egypt/?stop=baker&view=bake).
+**Try these on a phone.** Pick up an object and press **Carry** before walking away. Tap a worker for a job card. [String beads](https://sophandcoco.com/ancientegypt/?stop=beads) and choose **Keep it**. At the [audience](https://sophandcoco.com/ancientegypt/?stop=king), wait for the pendant, turn it over and keep it. At [home](https://sophandcoco.com/ancientegypt/?stop=home), check your keepsakes beside the dial. [Visit the flute player](https://sophandcoco.com/ancientegypt/?stop=nile&view=music) and [watch the baker](https://sophandcoco.com/ancientegypt/?stop=baker&view=bake).
 
 The grain seller, dockworker, harpist, flute player and eight motion clips are already in the build. The last asset batch used 164 Meshy credits. Reuse these files. Check motion and grip in a physical headset before declaring the experience headset-tested.
 
@@ -18,7 +22,7 @@ The grain seller, dockworker, harpist, flute player and eight motion clips are a
 
 English captions stay up for at least seven seconds during normal playback. Longer lines get extra time. The next automatic voice waits until the translation clears. Replaying a line restarts the reading time. Changing rooms or muting still clears it immediately.
 
-[Listen on a phone](https://amysterling.org/vr/egypt/voices/) · [The potter’s stall](https://amysterling.org/vr/egypt/?stop=market&speaker=potter) · [An audience with the king](https://amysterling.org/vr/egypt/?stop=king) · [The gift bearer](https://amysterling.org/vr/egypt/?stop=king&speaker=envoy)
+[Listen on a phone](https://sophandcoco.com/ancientegypt/voices/) · [The potter’s stall](https://sophandcoco.com/ancientegypt/?stop=market&speaker=potter) · [An audience with the king](https://sophandcoco.com/ancientegypt/?stop=king) · [The gift bearer](https://sophandcoco.com/ancientegypt/?stop=king&speaker=envoy)
 
 At the market choose **Hear voices** and walk from the potter towards the river. The trader asks for grain and the grain measurer answers across the lane. Each person calls once within earshot during a visit. The baker also speaks at the oven. At the audience choose **Hear the king**. Menkaure welcomes the visitor and the attendant gives her blessing when she offers the pendant. **Explore → Receive the king’s gift** restarts the exchange. No microphone, account or speech service is needed.
 
@@ -34,14 +38,14 @@ The written evidence comes from several periods. Much Egyptian writing omits vow
 
 | Speaker | Words to look up | Meaning in the scene |
 | --- | --- | --- |
-| [Potter](https://amysterling.org/vr/egypt/voices/#potter) | [ḥnw](https://en.wiktionary.org/wiki/ḥnw#Egyptian) [nfr](https://en.wiktionary.org/wiki/nfr#Egyptian) · ḥnw n [mw](https://en.wiktionary.org/wiki/mw#Egyptian) | A fine bowl! A bowl for water! |
-| [Bead maker](https://amysterling.org/vr/egypt/voices/#jeweler) | [nbw](https://en.wiktionary.org/wiki/nbw#Egyptian) · [ḥḏ](https://en.wiktionary.org/wiki/ḥḏ#Egyptian) · nbw | Gold! Silver! Gold! |
-| [Trader](https://amysterling.org/vr/egypt/voices/#lady) | [sšr](https://en.wiktionary.org/wiki/sšr#Egyptian) · [bdt](https://en.wiktionary.org/wiki/bdt#Egyptian) | Grain? Emmer wheat? |
-| [Grain measurer](https://amysterling.org/vr/egypt/voices/#grainseller) | bdt · sšr nfr | Emmer wheat! Fine grain! |
-| [Linen keeper](https://amysterling.org/vr/egypt/voices/#steward) | [mnḫt](https://en.wiktionary.org/wiki/mnḫt#Egyptian) [nfrt](https://en.wiktionary.org/wiki/nfrt#Egyptian) | Fine clothes! |
-| [Baker](https://amysterling.org/vr/egypt/voices/#baker) | [t](https://en.wiktionary.org/wiki/t#Egyptian) · t nfr | Bread! Good bread! |
-| [Boat captain](https://amysterling.org/vr/egypt/voices/#captain) | [dpt](https://en.wiktionary.org/wiki/dpt#Egyptian) nfrt | A fine boat! |
-| [Dockworker](https://amysterling.org/vr/egypt/voices/#dockworker) | dpt ḥr [jtrw](https://en.wiktionary.org/wiki/jtrw#Egyptian) | A boat on the Nile! |
+| [Potter](https://sophandcoco.com/ancientegypt/voices/#potter) | [ḥnw](https://en.wiktionary.org/wiki/ḥnw#Egyptian) [nfr](https://en.wiktionary.org/wiki/nfr#Egyptian) · ḥnw n [mw](https://en.wiktionary.org/wiki/mw#Egyptian) | A fine bowl! A bowl for water! |
+| [Bead maker](https://sophandcoco.com/ancientegypt/voices/#jeweler) | [nbw](https://en.wiktionary.org/wiki/nbw#Egyptian) · [ḥḏ](https://en.wiktionary.org/wiki/ḥḏ#Egyptian) · nbw | Gold! Silver! Gold! |
+| [Trader](https://sophandcoco.com/ancientegypt/voices/#lady) | [sšr](https://en.wiktionary.org/wiki/sšr#Egyptian) · [bdt](https://en.wiktionary.org/wiki/bdt#Egyptian) | Grain? Emmer wheat? |
+| [Grain measurer](https://sophandcoco.com/ancientegypt/voices/#grainseller) | bdt · sšr nfr | Emmer wheat! Fine grain! |
+| [Linen keeper](https://sophandcoco.com/ancientegypt/voices/#steward) | [mnḫt](https://en.wiktionary.org/wiki/mnḫt#Egyptian) [nfrt](https://en.wiktionary.org/wiki/nfrt#Egyptian) | Fine clothes! |
+| [Baker](https://sophandcoco.com/ancientegypt/voices/#baker) | [t](https://en.wiktionary.org/wiki/t#Egyptian) · t nfr | Bread! Good bread! |
+| [Boat captain](https://sophandcoco.com/ancientegypt/voices/#captain) | [dpt](https://en.wiktionary.org/wiki/dpt#Egyptian) nfrt | A fine boat! |
+| [Dockworker](https://sophandcoco.com/ancientegypt/voices/#dockworker) | dpt ḥr [jtrw](https://en.wiktionary.org/wiki/jtrw#Egyptian) | A boat on the Nile! |
 
 The linked lexical entries and inscription translation are credited to Wiktionary contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Each entry’s history lists its contributors.
 
@@ -56,11 +60,11 @@ Run `python3 tools/market-sounds.py` to render the seven original effects into `
 
 ### The working wheel
 
-[Open the wheel](https://amysterling.org/vr/egypt/?stop=market&view=potter), tap the potter’s clay or choose **Make a pot** under **Explore** or on the potter’s job card. In VR, **View** cycles to the wheel after **Big jar**.
+[Open the wheel](https://sophandcoco.com/ancientegypt/?stop=market&view=potter), tap the potter’s clay or choose **Make a pot** under **Explore** or on the potter’s job card. In VR, **View** cycles to the wheel after **Big jar**.
 
 - **Shape** starts with an open jar. Switch to a bowl or flask at any time. Press to indent a band, pull outward on either side to widen it and drag up to raise the wall. The wheel models a rotating profile. A pressure change goes all the way around. Turn it by dragging beside the pot or using the curved arrows. The left and right arrow keys work too.
 - **Paint** lets you draw with six colors, erase, stamp six individual Egyptian signs and wrap four repeating bands around the pot. Tap the size control to cycle through three weights. Drag a stamp or a border to place it. Switch back to shaping and the design moves with the clay. Undo and redo cover up to 48 edits. Ctrl or Command with Z undoes an edit. Add Shift to redo.
-- **Fire pot** locks the design. Use **Pick up** to inspect the real mesh. The market has 56 regular pickups plus the new vessel. **New clay** starts another piece. The latest fired pot appears beside the dial on the final visit to [Maker Station](https://amysterling.org/vr/egypt/?stop=home).
+- **Fire pot** locks the design. Use **Pick up** to inspect the real mesh. The market has 56 regular pickups plus the new vessel. **New clay** starts another piece. The latest fired pot appears beside the dial on the final visit to [Maker Station](https://sophandcoco.com/ancientegypt/?stop=home).
 - **In VR** the two palettes stand beside the wheel. The workbench sits within reach based on the first head pose. Reach in with an index fingertip, or pinch at the wall to grip and pull. Two hands can press different heights at once. Touch the outside to paint. Point and pinch to choose a tool. Point and hold a trigger or grip with controllers. After firing, pinch or grip the pot and let go to put it back. Choose **Back to market** to resume the tour.
 - **Saving** uses `sophieGizaPot2` in local storage on this origin. It holds the latest profile, rotation and drawing commands. The older `sophieGizaClay1` template still loads with a simple zigzag. Unsaved work stays on the wheel while the market is open. Storage-disabled visits retain the fired piece in memory until the page closes or reloads. There is no account sync or server upload.
 
@@ -76,30 +80,30 @@ A real pot must dry before going into a kiln. Firing is compressed here. The sig
 
 ### Market walking and two-handed pickup
 
-[Start at the big jar](https://amysterling.org/vr/egypt/?stop=market&view=jar) or use **Explore → Big jar**. The two calcite jars by the river gate have sculpted loop handles. Their shapes and the way visitors can lift such heavy objects are playful interpretations.
+[Start at the big jar](https://sophandcoco.com/ancientegypt/?stop=market&view=jar) or use **Explore → Big jar**. The two calcite jars by the river gate have sculpted loop handles. Their shapes and the way visitors can lift such heavy objects are playful interpretations.
 
 - **Walk and return.** Tap the ground, then tap **Step back** to retrace that move even after turning. A short arrow tap takes one step. Hold an arrow to keep walking. **Previous** leaves the market. **Explore → Hide arrows** clears more of the view.
 - **Phone and mouse.** Tap a vessel to inspect it. Drag to turn it. Pinch or scroll to zoom. Two fingertips can also start on opposite sides of a large item. Choose **Carry** to keep the object with you as you walk.
 - **Tracked hands.** Aim for a mint ring and pinch to lift. Up close, wrap your fingers around an item or pinch as you reach it. Open your hand to put it back. A second pinch can hold the same jar. Opening one hand leaves it in the other. You can also put both open hands on opposite sides of a large piece, lift together and spread your hands apart to put it back.
 - **Controllers.** Aim and hold a trigger or grip. Use the other controller on the same item, then lift or twist. A free controller can select **Step back** with the trigger. Reverse a thumbstick flick directly without having to pause in the middle. The two menu groups leave a gap for aiming at the jar.
 
-[First Light at the Market](https://amysterling.org/vr/egypt/soundtrack/first-light/) is a 20-bar, 82 BPM guide for Suno. The page has an MP3 download and a copyable style prompt. [Preview it in the market](https://amysterling.org/vr/egypt/?stop=market&score=first-light) by tapping the speaker. **Follow the journey** restores the regular scene music. The guide uses acoustic instrument samples from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e), released under [CC0](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE). The regular seven tracks remain unchanged.
+[First Light at the Market](https://sophandcoco.com/ancientegypt/soundtrack/first-light/) is a 20-bar, 82 BPM guide for Suno. The page has an MP3 download and a copyable style prompt. [Preview it in the market](https://sophandcoco.com/ancientegypt/?stop=market&score=first-light) by tapping the speaker. **Follow the journey** restores the regular scene music. The guide uses acoustic instrument samples from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e), released under [CC0](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE). The regular seven tracks remain unchanged.
 
 ### Maker Station and music update
 
-[Play all seven tracks on a phone](https://amysterling.org/vr/egypt/soundtrack/). The listening page has its own single audio element, transport controls, repeat, per-track MP3 download and scene links. It can run without loading Three.js. A hash selects a track without playing it automatically. Try [the garden](https://amysterling.org/vr/egypt/soundtrack/#garden) or [the bakery](https://amysterling.org/vr/egypt/soundtrack/#bakery).
+[Play all seven tracks on a phone](https://sophandcoco.com/ancientegypt/soundtrack/). The listening page has its own single audio element, transport controls, repeat, per-track MP3 download and scene links. It can run without loading Three.js. A hash selects a track without playing it automatically. Try [the garden](https://sophandcoco.com/ancientegypt/soundtrack/#garden) or [the bakery](https://sophandcoco.com/ancientegypt/soundtrack/#bakery).
 
-[Check the final station](https://amysterling.org/vr/egypt/?stop=home) or [start at the dial](https://amysterling.org/vr/egypt/?stop=station). The end portal and gold **More VR experiences** button now open the collection. **Play again** starts a fresh journey. Tap the speaker to turn on sound. Under **Options → Background music**, choose **Follow the journey** or one piece to play anywhere. The volume slider is independent of the river ambience. The site streams its own files after opt-in, crossfades between places, pauses hidden tabs and softens music for spoken clues.
+[Check the final station](https://sophandcoco.com/ancientegypt/?stop=home) or [start at the dial](https://sophandcoco.com/ancientegypt/?stop=station). The end portal and gold **More VR experiences** button now open the collection. **Play again** starts a fresh journey. Tap the speaker to turn on sound. Under **Options → Background music**, choose **Follow the journey** or one piece to play anywhere. The volume slider is independent of the river ambience. The site streams its own files after opt-in, crossfades between places, pauses hidden tabs and softens music for spoken clues.
 
 | Listen | Automatic placement |
 | --- | --- |
-| [Where the Lotus Opens](https://amysterling.org/vr/egypt/estate/lotus.mp3) | Maker Station, boat, Nile and home |
-| [Morning at the Bread Stalls](https://amysterling.org/vr/egypt/estate/market.mp3) | Village market |
-| [Sun on the Throne](https://amysterling.org/vr/egypt/estate/palace.mp3) | Palace and audience |
-| [Shade of the Vines](https://amysterling.org/vr/egypt/estate/garden.mp3) | Outdoor palace garden, with a transition at the steps |
-| [Lion of the Horizon](https://amysterling.org/vr/egypt/estate/sphinx.mp3) | Sphinx |
-| [A Thread of Light](https://amysterling.org/vr/egypt/estate/pyramid.mp3) | Pyramid approach, gallery and burial chamber |
-| [Bread for the Journey](https://amysterling.org/vr/egypt/estate/bakery.mp3) | Baker. Each rhythmic phrase lasts as long as the 14-second demonstration. |
+| [Where the Lotus Opens](https://sophandcoco.com/ancientegypt/estate/lotus.mp3) | Maker Station, boat, Nile and home |
+| [Morning at the Bread Stalls](https://sophandcoco.com/ancientegypt/estate/market.mp3) | Village market |
+| [Sun on the Throne](https://sophandcoco.com/ancientegypt/estate/palace.mp3) | Palace and audience |
+| [Shade of the Vines](https://sophandcoco.com/ancientegypt/estate/garden.mp3) | Outdoor palace garden, with a transition at the steps |
+| [Lion of the Horizon](https://sophandcoco.com/ancientegypt/estate/sphinx.mp3) | Sphinx |
+| [A Thread of Light](https://sophandcoco.com/ancientegypt/estate/pyramid.mp3) | Pyramid approach, gallery and burial chamber |
+| [Bread for the Journey](https://sophandcoco.com/ancientegypt/estate/bakery.mp3) | Baker. Each rhythmic phrase lasts as long as the 14-second demonstration. |
 
 The first track was made with Suno. The other six use original scores and synthesized plucked strings, reed melodies, hand drums and resonances. All seven are contemporary interpretations. No account or streaming service is required to listen.
 
@@ -110,16 +114,16 @@ Test the short route with the gold **Next** button first. On a second visit try 
 | Stop | What a visitor should be able to do |
 | --- | --- |
 | Maker Station | Start at the dial. Return with bread and any keepsakes, then use the portal or **More VR experiences** to go to [/vr/](https://amysterling.org/vr/). Replay remains a separate choice. |
-| [Village market](https://amysterling.org/vr/egypt/?stop=market) | Point at the ground to walk. Pick up a real item, move it, see its underside and put it back. String a necklace at the bead stall. Tap the potter and make a jar. |
-| [Nile voyage](https://amysterling.org/vr/egypt/?stop=boat) | Wait at the berth. The gold **Set Sail to the Royal Dock** button starts the voyage. The woman looks up and waves. The same button pauses and resumes. **Skip ride** is separate on screen and in VR. Look astern for uninterrupted water. Ride at a slower pace, wave to crews using tracked hands or a controller, or tap. Spot [the crocodile](https://amysterling.org/vr/egypt/?stop=boat&view=crocodile). |
+| [Village market](https://sophandcoco.com/ancientegypt/?stop=market) | Point at the ground to walk. Pick up a real item, move it, see its underside and put it back. String a necklace at the bead stall. Tap the potter and make a jar. |
+| [Nile voyage](https://sophandcoco.com/ancientegypt/?stop=boat) | Wait at the berth. The gold **Set Sail to the Royal Dock** button starts the voyage. The woman looks up and waves. The same button pauses and resumes. **Skip ride** is separate on screen and in VR. Look astern for uninterrupted water. Ride at a slower pace, wave to crews using tracked hands or a controller, or tap. Spot [the crocodile](https://sophandcoco.com/ancientegypt/?stop=boat&view=crocodile). |
 | Royal landing | Watch two greeters approach on foot, then choose Palace. Rise from the boat and follow them through the open doors. Allow skipping and avoid forcing headset motion. |
-| [Royal palace](https://amysterling.org/vr/egypt/?stop=palace) | Aim a floor circle and move to open ground. Inspect treasures in hand, see musicians play, select people to learn what their work involved. Check every column for overlap. |
-| [Garden](https://amysterling.org/vr/egypt/?stop=palace&view=garden) | Reach the fountains, side paths, planted terraces and river vista on foot. Choose [Vines](https://amysterling.org/vr/egypt/?stop=palace&view=vines) for the grape arbor, then [Animals](https://amysterling.org/vr/egypt/?stop=palace&view=animals). Look for eight animal models, two bunches of grapes and a lily cup. Listen for the score change when leaving the palace. |
-| [Audience](https://amysterling.org/vr/egypt/?stop=king) | See Menkaure gesture. An attendant should approach with a precious gift the visitor can hold and take home. Keep the queen and her companions visible. |
-| [Nile bank](https://amysterling.org/vr/egypt/?stop=nile) | Stay as long as desired, hear a musician by the water and explore more natural vegetation and ground. Keep the three medal discoveries reachable. |
-| [Sphinx](https://amysterling.org/vr/egypt/?stop=sphinx) | Inspect the sculpted face from front, profile, close-up and ground level. The reconstructed nose, eyes, jaw and nemes should read as carved limestone from all four. |
-| [Pyramid](https://amysterling.org/vr/egypt/?stop=pyramid) and [chamber](https://amysterling.org/vr/egypt/?stop=chamber) | Climb to the opening, point to walk along the passage, look back through an actual doorway. Try [Mummies](https://amysterling.org/vr/egypt/?stop=chamber&view=mummies), pick up the 24 models on the two tables, then choose Plain room to hide the displays. From [Door](https://amysterling.org/vr/egypt/?stop=chamber&view=door), tap the arch to return to the gallery. |
-| [Bakery](https://amysterling.org/vr/egypt/?stop=baker) | Play and replay a short breadmaking demonstration. Take the loaf home. |
+| [Royal palace](https://sophandcoco.com/ancientegypt/?stop=palace) | Aim a floor circle and move to open ground. Inspect treasures in hand, see musicians play, select people to learn what their work involved. Check every column for overlap. |
+| [Garden](https://sophandcoco.com/ancientegypt/?stop=palace&view=garden) | Reach the fountains, side paths, planted terraces and river vista on foot. Choose [Vines](https://sophandcoco.com/ancientegypt/?stop=palace&view=vines) for the grape arbor, then [Animals](https://sophandcoco.com/ancientegypt/?stop=palace&view=animals). Look for eight animal models, two bunches of grapes and a lily cup. Listen for the score change when leaving the palace. |
+| [Audience](https://sophandcoco.com/ancientegypt/?stop=king) | See Menkaure gesture. An attendant should approach with a precious gift the visitor can hold and take home. Keep the queen and her companions visible. |
+| [Nile bank](https://sophandcoco.com/ancientegypt/?stop=nile) | Stay as long as desired, hear a musician by the water and explore more natural vegetation and ground. Keep the three medal discoveries reachable. |
+| [Sphinx](https://sophandcoco.com/ancientegypt/?stop=sphinx) | Inspect the sculpted face from front, profile, close-up and ground level. The reconstructed nose, eyes, jaw and nemes should read as carved limestone from all four. |
+| [Pyramid](https://sophandcoco.com/ancientegypt/?stop=pyramid) and [chamber](https://sophandcoco.com/ancientegypt/?stop=chamber) | Climb to the opening, point to walk along the passage, look back through an actual doorway. Try [Mummies](https://sophandcoco.com/ancientegypt/?stop=chamber&view=mummies), pick up the 24 models on the two tables, then choose Plain room to hide the displays. From [Door](https://sophandcoco.com/ancientegypt/?stop=chamber&view=door), tap the arch to return to the gallery. |
+| [Bakery](https://sophandcoco.com/ancientegypt/?stop=baker) | Play and replay a short breadmaking demonstration. Take the loaf home. |
 
 ## Code map
 
@@ -138,7 +142,7 @@ This is a static Three.js and WebXR site. From the repository root run `python3 
 | [models.js](models.js), [attendants.js](attendants.js) | Per-stop model loading, lower-resolution phone textures, shared geometry, separate skeletons and character movement. |
 | [voyage.js](voyage.js), [nile.js](nile.js), [current.js](current.js) | The crossing, the separate riverbank stop and water rendering. The VR collection embeds a muted preview using `?stop=boat&preview=1`. |
 | [palace.js](palace.js), [audience.js](audience.js), [offerings.js](offerings.js), [garden.js](garden.js), [arbor.js](arbor.js) | Hall, dais, attendants, instruments, displays and grounds. Check both standing and seated eye heights. |
-| [gallery.js](gallery.js), [relics.js](relics.js), [workshop.js](workshop.js) | Table placements and the [150 treasures](https://amysterling.org/vr/egypt/?stop=treasures). Maintain object identities when switching between table and close inspection. |
+| [gallery.js](gallery.js), [relics.js](relics.js), [workshop.js](workshop.js) | Table placements and the [150 treasures](https://sophandcoco.com/ancientegypt/?stop=treasures). Maintain object identities when switching between table and close inspection. |
 | [sphinx.js](sphinx.js), [bakery.js](bakery.js), [baking.js](baking.js) | Limestone carving, bakehouse and breadmaking demonstration. |
 | [footpaths.js](footpaths.js), [handling.js](handling.js), [tracked.js](tracked.js) | Collision-aware routes, physical object handling, hand and controller input. |
 | [roles.js](roles.js), [jewels.js](jewels.js), [bench.js](bench.js), [gift.js](gift.js) | Job cards, local keepsakes, craft activity and the king’s gift. |
