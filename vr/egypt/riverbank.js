@@ -3,7 +3,7 @@ import {sunMap} from './surfaces.js?v=16'
 import {masonry,patch,seedRandom} from './masonry.js?v=14'
 import {orchard} from './orchard.js?v=14'
 import {lilyGarden} from './lilies.js?v=16'
-import {visitor} from './attendants.js?v=14'
+import {visitor} from './attendants.js?v=24'
 import {personHit} from './roles.js?v=14'
 
 const {sin,cos,abs,PI}=Math

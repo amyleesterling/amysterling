@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js'
 import {personHit} from './roles.js?v=14'
 import {playPose} from './performance.js?v=14'
-import {performanceInstrument} from './instruments.js?v=14'
+import {performanceInstrument} from './instruments.js?v=24'
 import {modelCopy,object3D} from './models.js?v=14'
 
 const {sin,cos,PI,max,min,abs,sqrt}=Math
@@ -102,7 +102,7 @@ export function visitor(texture,role,phase=0,tone=0){
  group.add(model)
  group.setDetail=model.setDetail
  group.hands=arms.map(a=>a.hand)
- const play=playPose(j),instrument=performanceInstrument(role,group,j,arms)
+ const play=playPose(j),instrument=performanceInstrument(role,j,arms)
  group.stridePose=play.stride
  group.motion=play.sample
  group.worldHand=(idx,target)=>arms[idx].hand.getWorldPosition(target)

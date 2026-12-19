@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {visitor} from './attendants.js?v=14'
+import {visitor} from './attendants.js?v=24'
 import {pendant,remember} from './jewels.js?v=14'
 import {charactersOn,reduced} from './motion.js?v=14'
 import {personHit} from './roles.js?v=14'
