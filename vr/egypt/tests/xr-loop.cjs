@@ -83,6 +83,7 @@ async function exercise(inject){
   getPose:({s})=>pose(s.pos,s.rot),
   getJointPose({s,jointName}){
    if(s.missing)return null
+   if(s.pose)return pose(s.pos.clone().add(s.pose.get(jointName)))
    const p=s.pos.clone()
    if(jointName==='wrist')p.z+=.13
    if(s.curled&&/^(middle|ring|pinky)-finger-tip$/.test(jointName))p.z+=.069
@@ -206,6 +207,41 @@ async function exercise(inject){
  left.curled=true;aim(left,object);tick()
  check(!object.userData.away,'A distant fist took an artifact from the shelf')
  left.curled=false;away(left);tick()
+ // Use the shipped hand skeletons to compare pointing and wrapping
+ // at the same contact point, including smaller hands. A relaxed jar
+ // grip does not bring each fingertip all the way back to the wrist.
+ for(const hand of [left,right]){
+  const data=await (await fetch('estate/hands/'+hand.handedness+'.glb')).arrayBuffer()
+  const size=new DataView(data).getUint32(12,true)
+  const {nodes}=JSON.parse(new TextDecoder().decode(new Uint8Array(data,20,size)))
+  const sign=hand===left?1:-1,axis=v(0,0,sign)
+  const rest=hand.pos.clone()
+  function posture(scale,gesture){
+   const points=new Map(nodes.filter(n=>jointNames.includes(n.name)).map(n=>[n.name,v(...n.translation)]))
+   for(const digit of ['index','middle','ring','pinky']){
+    if(gesture==='open'||gesture==='point'&&digit==='index')continue
+    const chain=['phalanx-proximal','phalanx-intermediate','phalanx-distal','tip'].map(id=>points.get(digit+'-finger-'+id))
+    for(const [k,angle] of [60,70,40].entries()){
+     const center=chain[k]
+     for(const joint of chain.slice(k+1))joint.sub(center).applyAxisAngle(axis,angle*Math.PI/180).add(center)
+    }
+   }
+   const center=v().lerpVectors(points.get('index-finger-tip'),points.get('thumb-tip'),.5)
+   for(const p of points.values())p.sub(center).multiplyScalar(scale)
+   hand.pose=points
+   tick()
+  }
+  hand.pos.copy(point);away(hand)
+  for(const scale of [.68,1,1.16]){
+   posture(scale,'open');posture(scale,'point')
+   check(!object.userData.away,'Pointing took the jar')
+   posture(scale,'grip')
+   check(object.userData.away,'A relaxed '+hand.handedness+' grip missed the jar at scale '+scale)
+   posture(scale,'open')
+   check(!object.userData.away,'Uncurling the hand did not release the jar')
+  }
+  hand.pose=null;hand.pos.copy(rest);tick()
+ }
  check(refreshes===0,'The market rebuilt its sun shadows during pickup')
  shadows.render=renderShadow
  console.info('Early pinch and direct grip work without a pointing ray')

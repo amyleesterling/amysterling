@@ -56,15 +56,22 @@ const get=(s,name)=>s.hand.joints[name]?.visible?s.hand.joints[name]:null
 const tmp=V(),point=V(),wavePoint=V(),pinchWorld=V()
 // A child can wrap their fingers around a nearby object without bringing
 // thumb and index together. Size the gesture to the person's own knuckles.
-const fingers=['middle','ring','pinky'].map(id=>[id+'-finger-tip',id+'-finger-phalanx-proximal'])
+const fingers=['index','middle','ring','pinky'].map(id=>[id+'-finger-tip',id+'-finger-phalanx-proximal'])
 function curled(s){
  const wrist=get(s,'wrist').position
+ // A grip around a jar leaves the fingertips a little beyond the
+ // knuckles. Ignore an outstretched pointing finger and collapsed joints.
+ const limit=s.closed?1.43:1.24
  let count=0
  for(const [tip,base] of fingers){
   const end=get(s,tip),knuckle=get(s,base)
   if(!end||!knuckle)continue
-  const length=wrist.distanceTo(knuckle.position)
-  if(length>.035&&wrist.distanceTo(end.position)<length*(s.closed ? .99 : .89))count++
+  const lengthSq=wrist.distanceToSquared(knuckle.position)
+  if(lengthSq<.03**2||end.position.distanceToSquared(knuckle.position)<.01**2)continue
+  const bent=wrist.distanceToSquared(end.position)<lengthSq*limit*limit
+  if(tip==='index-finger-tip'){
+   if(!bent)return false
+  }else if(bent)count++
  }
  return count>=2
 }
