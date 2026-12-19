@@ -165,6 +165,8 @@ Set the story around Giza during the Fourth Dynasty. A working Nile branch and a
 
 ## Release checklist
 
+Run `node tests/flute.cjs` with Playwright and the local server. It checks both the Nile and palace musicians over a minute of movement with full and lightweight textures. The reed tracks the skin of the lower lip. If the flutist mesh changes, recheck the four lip vertices in the test and the grip in profile.
+
 Run `node tests/voices.cjs` on a server with byte ranges. Repeat with `WEBKIT=1` and with `NORMAL=1`. This checks silence before opt-in, directional audio, translated replay, the grain exchange, manual playback with automatic calls off, returning a jar, muting a late audio response, the two royal greetings and the simulated headset buttons. On a real headset check the positions by turning around, then verify that spoken words remain intelligible over the score. Check the opening consonants on a cold phone as well.
 
 Run `node --no-warnings tests/gestures.mjs` in this folder. With Playwright and Chromium installed, run `node tests/visit.cjs` against the local server above. Set `CHROMIUM` for a system executable or `EGYPT_URL` to check a staged or live tour. The tour test uses a 375-pixel touch viewport and reduced motion. Separately check animated movement and the headset.

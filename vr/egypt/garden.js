@@ -4,8 +4,8 @@ import {gardenWalk} from './arbor.js?v=14'
 import {orchard} from './orchard.js?v=14'
 import {waterworks} from './waterworks.js?v=16'
 import {lilyGarden} from './lilies.js?v=16'
-import {capital,steps,curtain} from './palace.js?v=21'
-import {flock,ship} from './nile.js?v=16'
+import {capital,steps,curtain} from './palace.js?v=24'
+import {flock,ship} from './nile.js?v=24'
 const {PI,sin,cos}=Math
 
 // Model each curved leaf separately. Share geometry and only draw the finer

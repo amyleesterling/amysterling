@@ -1,43 +1,86 @@
 import * as T from './three.module.min.js'
 const {sin,cos,PI}=Math
 const V=(...a)=>new T.Vector3(...a)
-export function performanceInstrument(role,group,j,arms){
+export function performanceInstrument(role,j,arms){
  if(role==='flutist'){
-  // The instrument pivots at the player's mouth. Both hands are solved
-  // along its shaft rather than moving the tube independently of the lips.
-  const pipe=new T.Group(),head=j.Head.o
-  const reed=new T.MeshStandardMaterial({color:0xba7a39,roughness:.6})
+  // The wrists are solved in the unposed shoulder frame. Make the pipe a
+  // child of the same moving chest so swaying rotates all three together.
+  const chest=j.Spine2.o,head=j.Head.o,neck=j.Neck.o
+  const rack=new T.Group(),pipe=new T.Group()
+  rack.matrix.copy(chest.matrixWorld).invert()
+  rack.matrixAutoUpdate=false
+  chest.add(rack)
+  pipe.name='End-blown reed flute';rack.add(pipe)
+  const reed=new T.MeshStandardMaterial({color:0xb67b41,roughness:.61})
   const gold=new T.MeshStandardMaterial({color:0xeab15e,metalness:.7,roughness:.33})
   const hole=new T.MeshStandardMaterial({color:0x28170f,roughness:.8})
-  function part(wood,h,y,r,x=0,z=0){
-   const mesh=new T.Mesh(new T.CylinderGeometry(r,r,h,16),wood)
-   mesh.position.set(x,-y,z);pipe.add(mesh)
+  function part(material,h,y,r,z=0,bottom=r){
+   const mesh=new T.Mesh(new T.CylinderGeometry(r,bottom,h,20),material)
+   mesh.position.set(0,-y,z);pipe.add(mesh)
    return mesh
   }
-  pipe.name='End-blown reed flute';group.add(pipe)
-  part(reed,.708,.354,.0155)
-  for(const a of [.027,.049,.266,.484,.653,.689])part(gold,.009,a,.0172)
-  for(const a of [.316,.357,.39,.445,.509,.542])part(hole,.003,a,.0046,0,.0156).rotation.x=PI/2
-  part(hole,.002,.709,.0129)
-  const mouth=j.Head.pos.clone().add(V(-.003,.021,.131))
-  const rest=j.Head.pos.clone()
-  return t=>{
-   const breath=sin(t*1.53),lift=sin(t*.77)
-   const origin=mouth.clone().add(V(.008*lift,.008*breath,.01*lift))
-   const line=V(-.173+.033*breath,-.66+.057*lift,.735).normalize()
-   pipe.position.copy(origin)
-   pipe.quaternion.setFromUnitVectors(V(0,-1,0),line)
-   for(const a of arms){
-    const s=a.side,point=origin.clone().addScaledVector(line,s>0?.208:.366)
-    const w=point.add(V(s*.114,-.043,-.049))
-    const pose=a.pose(w,V(s,-.92,-.54),V(-s,.39,.571),V(-s,-.55,-.81))
-    a.apply(pose,pose,0,.018*sin(t*5+s))
-    const hand=s>0?'Left':'Right'
-    for(const [i,b] of ['Index','Middle','Ring'].entries()){
-     const k=j[hand+'Hand'+b+'1']
-     if(k)k.o.quaternion.copy(k.bind).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),.177+.088*sin(t*4.9+i*1.84+s)))
+  part(reed,.708,.354,.011,0,.013)
+  for(const dist of [.028,.036,.145,.298,.306,.506,.657,.684,.691]){
+   part(gold,.0045,dist,.0118+.002*dist/.708)
+  }
+  part(hole,.001,.708,.0104)
+  // In this rig the lower lip is skinned to Head and Neck. Track the
+  // same point on both bones after the player has nodded or turned.
+  const lip=j.Head.pos.clone().add(V(-.003,.062,.1165))
+  const onHead=head.worldToLocal(lip.clone()),onNeck=neck.worldToLocal(lip.clone())
+  const support=V(),line=V(),down=V(0,-1,0)
+  const grips=arms.map(a=>{
+   const s=a.side,key=s>0?'LeftHand':'RightHand',center=s>0?.225:.383
+   const joint=name=>j[key+name]
+   const finger=joint('Middle1'),up=V(-s*sin(.56),0,cos(.56)),normal=V(-s*cos(.56),0,-sin(.56))
+   const wrist=V(s*.041,-center,.006).addScaledVector(up,-(finger?finger.pos.distanceTo(j[key].pos):.117))
+   const pole=V(s,-.92,-.54),w=V(),dir=V(),palm=V()
+   for(const d of [-.023,-.002,.019]){
+    const y=center+d
+    part(hole,.0014,y,.0042,.011+.002*y/.708).rotation.x=PI/2
+   }
+   // Curl the three finger joints around the reed. The thumb stays
+   // underneath while each fingertip can lift off its own tone hole.
+   const curls=s>0?[[-.282,.651,.909],[-.301,1.02,.686],[.017,.637,.678],[.243,.147,.455]]
+                  :[[-.034,.354,.663],[-.129,.82,.702],[-.243,.959,.745],[.281,.11,.359]]
+   const joints=[]
+   if(finger&&joint('Pinky1')&&joint('Index1')){
+    const d=finger.pos.clone().sub(j[key].pos).normalize()
+    const thumb=joint('Index1').pos.clone().sub(joint('Pinky1').pos)
+    const back=V().crossVectors(d,thumb).multiplyScalar(s).normalize()
+    const axis=V().crossVectors(d,back)
+    const bend=(name,amount,bendAxis,phase)=>{
+     const b=joint(name)
+     if(!b)return
+     const local=bendAxis.clone().applyQuaternion(b.rot.clone().invert())
+     const closed=b.bind.clone().multiply(new T.Quaternion().setFromAxisAngle(local,amount))
+     const open=closed.clone().multiply(new T.Quaternion().setFromAxisAngle(local,-.21))
+     joints.push({bone:b.o,closed,open,phase})
+    }
+    bend('Thumb1',s>0?-.53:.41,back)
+    for(const [i,name] of ['Index','Middle','Ring','Pinky'].entries()){
+     for(let k=0;k<3;k++)bend(name+(k+1),curls[i][k],axis,k===0&&i<3?i*1.84+s:undefined)
     }
    }
+   return t=>{
+    const q=pipe.quaternion
+    w.copy(wrist).applyQuaternion(q).add(pipe.position)
+    const pose=a.pose(w,pole,dir.copy(up).applyQuaternion(q),palm.copy(normal).applyQuaternion(q))
+    a.apply(pose,pose,0)
+    for(const {bone,closed,open,phase} of joints){
+     bone.quaternion.copy(closed)
+     if(phase!==undefined)bone.quaternion.slerp(open,T.MathUtils.smoothstep(sin(t*4.9+phase),.27,.98))
+    }
+   }
+  })
+  return t=>{
+   head.updateWorldMatrix(true,false)
+   pipe.position.copy(onHead).applyMatrix4(head.matrixWorld)
+    .lerp(support.copy(onNeck).applyMatrix4(neck.matrixWorld),.05)
+   rack.worldToLocal(pipe.position)
+   line.set(-.158+.022*sin(t*1.53),-.654+.04*sin(t*.77),.749).normalize()
+   pipe.quaternion.setFromUnitVectors(down,line)
+   for(const grip of grips)grip(t)
   }
  }
  if(role==='harpist'){

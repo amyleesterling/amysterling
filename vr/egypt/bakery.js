@@ -2,7 +2,7 @@ import * as T from './three.module.min.js'
 import {masonry,seedRandom,TAU,patch} from './masonry.js?v=14'
 import {baking} from './baking.js?v=14'
 import {orchard} from './orchard.js?v=14'
-import {courtPeople} from './attendants.js?v=14'
+import {courtPeople} from './attendants.js?v=24'
 import {artisan} from './workshop.js?v=14'
 import {relics} from './relics.js?v=14'
 const {PI,cos,sin}=Math
