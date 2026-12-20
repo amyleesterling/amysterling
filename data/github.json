@@ -1,6 +1,6 @@
 {
  "owner": "amyleesterling",
- "updated": "2026-12-19T15:14:52Z",
+ "updated": "2026-12-20T15:29:08Z",
  "year": 2026,
  "commit_rule": "Commits on each default branch since Jan 1 2026 authored by amyleesterling. Bot commits are not counted.",
  "rooms": {
@@ -49,11 +49,11 @@
    "room": "toys",
    "repo": "https://github.com/amyleesterling/63-astra-lab",
    "live": "",
-   "pushed": "2026-12-19",
+   "pushed": "2026-12-20",
    "created": "2026-12-14",
    "stars": 0,
    "fork": false,
-   "commits": 41,
+   "commits": 46,
    "months": [
     0,
     0,
@@ -66,7 +66,35 @@
     0,
     0,
     0,
-    41
+    46
+   ]
+  },
+  {
+   "name": "ng-extend",
+   "title": "EyeWire II",
+   "description": "The Neuroglancer extension that EyeWire II is built on, forked from the Seung Lab.",
+   "language": "Vue",
+   "room": "brains",
+   "repo": "https://github.com/amyleesterling/ng-extend",
+   "live": "",
+   "pushed": "2026-12-20",
+   "created": "2025-03-24",
+   "stars": 0,
+   "fork": true,
+   "commits": 1083,
+   "months": [
+    0,
+    6,
+    177,
+    82,
+    0,
+    0,
+    75,
+    136,
+    368,
+    239,
+    0,
+    0
    ]
   },
   {
@@ -98,6 +126,34 @@
    ]
   },
   {
+   "name": "findmytown",
+   "title": "FindMyTown",
+   "description": "A real estate dashboard that searches thirty seven towns north of Boston every morning at seven.",
+   "language": "HTML",
+   "room": "tools",
+   "repo": "https://github.com/amyleesterling/findmytown",
+   "live": "https://amyleesterling.github.io/findmytown/",
+   "pushed": "2026-12-19",
+   "created": "2026-03-21",
+   "stars": 0,
+   "fork": false,
+   "commits": 46,
+   "months": [
+    0,
+    0,
+    38,
+    0,
+    0,
+    0,
+    0,
+    8,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
    "name": "interactive-worlds",
    "title": "interactive worlds",
    "description": "interactive documentaries",
@@ -126,34 +182,6 @@
    ]
   },
   {
-   "name": "ng-extend",
-   "title": "EyeWire II",
-   "description": "The Neuroglancer extension that EyeWire II is built on, forked from the Seung Lab.",
-   "language": "Vue",
-   "room": "brains",
-   "repo": "https://github.com/amyleesterling/ng-extend",
-   "live": "",
-   "pushed": "2026-12-19",
-   "created": "2025-03-24",
-   "stars": 0,
-   "fork": true,
-   "commits": 1083,
-   "months": [
-    0,
-    6,
-    177,
-    82,
-    0,
-    0,
-    75,
-    136,
-    368,
-    239,
-    0,
-    0
-   ]
-  },
-  {
    "name": "seunglabdata",
    "title": "Pyr",
    "description": "A game to map the brain, the sequel to Eyewire.",
@@ -179,34 +207,6 @@
     44,
     50,
     5
-   ]
-  },
-  {
-   "name": "findmytown",
-   "title": "FindMyTown",
-   "description": "A real estate dashboard that searches thirty seven towns north of Boston every morning at seven.",
-   "language": "HTML",
-   "room": "tools",
-   "repo": "https://github.com/amyleesterling/findmytown",
-   "live": "https://amyleesterling.github.io/findmytown/",
-   "pushed": "2026-12-18",
-   "created": "2026-03-21",
-   "stars": 0,
-   "fork": false,
-   "commits": 46,
-   "months": [
-    0,
-    0,
-    38,
-    0,
-    0,
-    0,
-    0,
-    8,
-    0,
-    0,
-    0,
-    0
    ]
   },
   {
