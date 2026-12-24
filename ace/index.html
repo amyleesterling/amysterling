@@ -57,7 +57,9 @@
 
   <h2>Look</h2>
   <label>Exposure <input type="range" id="exp" min="0.1" max="2" step="0.01" value="0.6"></label>
-  <label>Cell glow <input type="range" id="psize" min="0.008" max="0.08" step="0.001" value="0.028"></label>
+  <label>Cell glow <input type="range" id="psize" min="0.002" max="0.08" step="0.0005" value="0.028"></label>
+  <label>Detail <output id="lod-out"></output><input type="range" id="lod" min="100000" max="4000000" step="50000" value="1000000"></label>
+  <p class="hint">Zoomed out, a random subset of cells is drawn and brightened to match. Everything is drawn once you zoom in, and in exports.</p>
 
   <div class="cell" id="cell" hidden>
     <h2>Selected cell</h2>
@@ -73,7 +75,7 @@
   <button type="button" id="import">Import point table</button>
   <button type="button" id="reset">Reset data</button>
   <button type="button" id="sources">About &amp; sources</button>
-  <input type="file" id="file" accept="application/json,.json" hidden>
+  <input type="file" id="file" accept=".json,.f32,.u8,.bin,application/json" multiple hidden>
 </footer>
 
 <dialog id="about">
@@ -92,6 +94,8 @@
   "channels": ["marker A", "marker B"],
   "cells": [[x, y, z, intensityA, intensityB], ...] }</pre>
   <p>Up to 16 channels. Each channel is scaled to its own maximum, so brightness is not comparable between channels. Files are read locally and never uploaded.</p>
+  <h3>Large cell sets</h3>
+  <p>For millions of cells, convert a CSV or Parquet table with <code>tools/convert_cells.py</code>. It writes a small manifest plus two binary files. Select all three with “Import point table”, or host them and open this page with <code>?data=</code> followed by the manifest URL.</p>
   <form method="dialog"><button>Close</button></form>
 </dialog>
 

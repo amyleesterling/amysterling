@@ -67,3 +67,6 @@ body.cover #gl { position: static; width: auto; height: calc(100vh - 150px); asp
   .scalebar { left: 16px; bottom: calc(30vh + 76px); }
   h1 span { display: none; }
 }
+
+.cell { margin-top: 16px; }
+dialog code { font: 12px "IBM Plex Mono", monospace; color: var(--accent); }

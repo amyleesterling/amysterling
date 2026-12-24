@@ -201,5 +201,79 @@
     };
   }
 
-  window.ACEData = { generate, fromTable };
+  // Binary cell set written by tools/convert_cells.py:
+  // a manifest (format "ace-cells/1"), float32 positions (n x 3) and uint8 intensities (n x nch).
+  function fromBinary(man, posBuf, intBuf) {
+    const n = man.n | 0, nch = Math.min(16, man.nch | 0);
+    if (man.format !== 'ace-cells/1' || n < 1 || nch < 1) throw new Error('Not an ace-cells/1 manifest.');
+    if (posBuf.byteLength !== n * 12) throw new Error('Positions file is ' + posBuf.byteLength + ' bytes, expected ' + n * 12 + '.');
+    if (intBuf.byteLength !== n * man.nch) throw new Error('Intensities file is ' + intBuf.byteLength + ' bytes, expected ' + n * man.nch + '.');
+    const scale = man.units === 'um' ? 0.001 : 1;
+    const pos = new Float32Array(posBuf), src = new Uint8Array(intBuf);
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < n; i++) for (let d = 0; d < 3; d++) {
+      const v = pos[i * 3 + d] * scale;
+      if (v < min[d]) min[d] = v; if (v > max[d]) max[d] = v;
+    }
+    if (!min.concat(max).every(isFinite)) throw new Error('Positions contain non-finite values.');
+    const ctr = [0, 1, 2].map(d => (min[d] + max[d]) / 2);
+    for (let i = 0; i < n; i++) for (let d = 0; d < 3; d++) pos[i * 3 + d] = pos[i * 3 + d] * scale - ctr[d];
+    let inten = src;
+    if (man.nch !== 16) {
+      inten = new Uint8Array(n * 16);
+      for (let i = 0; i < n; i++) for (let c = 0; c < nch; c++) inten[i * 16 + c] = src[i * man.nch + c];
+    }
+    const channels = [];
+    for (let c = 0; c < nch; c++) {
+      const m = (man.channels && man.channels[c]) || {};
+      channels.push({
+        name: String(m.name || 'Ch ' + (c + 1)).slice(0, 40),
+        note: m.scale_max != null ? '255 = ' + (+m.scale_max).toPrecision(4) + ' in source units' : 'imported',
+        color: CHANNELS[c].color, on: c < 6, thr: 0.25, gain: 1
+      });
+    }
+    return {
+      n, pos, inten, nch, channels, shuffled: !!man.shuffled,
+      bounds: { min: min.map((v, d) => v - ctr[d]), max: max.map((v, d) => v - ctr[d]) },
+      provenance: 'dataset', label: String(man.name || 'dataset').slice(0, 60),
+      source: String(man.provenance || 'provenance not stated').slice(0, 120)
+    };
+  }
+
+  // Random order makes "the first k cells" a uniform subsample, which is what
+  // the level-of-detail drawing relies on.
+  function shuffle(d) {
+    if (d.shuffled) return d;
+    const rand = rng(1234), p = d.pos, t = d.inten, tmp = new Uint8Array(16);
+    for (let i = d.n - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      for (let k = 0; k < 3; k++) { const v = p[i * 3 + k]; p[i * 3 + k] = p[j * 3 + k]; p[j * 3 + k] = v; }
+      tmp.set(t.subarray(i * 16, i * 16 + 16)); t.copyWithin(i * 16, j * 16, j * 16 + 16); t.set(tmp, j * 16);
+    }
+    d.shuffled = true; return d;
+  }
+
+  // Uniform 3D grid, about 16 cells per bin, for picking and radius queries.
+  function buildGrid(d) {
+    const mn = d.bounds.min, ext = [0, 1, 2].map(k => Math.max(d.bounds.max[k] - mn[k], 1e-6));
+    const b = Math.cbrt(ext[0] * ext[1] * ext[2] / Math.max(1, d.n / 16));
+    const dim = ext.map(e => Math.max(1, Math.min(400, Math.ceil(e / b))));
+    const inv = dim.map((m, k) => m / ext[k]);
+    const bin = (i) => {
+      let id = 0, mul = 1;
+      for (let k = 0; k < 3; k++) {
+        id += Math.max(0, Math.min(dim[k] - 1, Math.floor((d.pos[i * 3 + k] - mn[k]) * inv[k]))) * mul; mul *= dim[k];
+      }
+      return id;
+    };
+    const nb = dim[0] * dim[1] * dim[2], start = new Uint32Array(nb + 1), order = new Uint32Array(d.n);
+    for (let i = 0; i < d.n; i++) start[bin(i) + 1]++;
+    for (let k = 0; k < nb; k++) start[k + 1] += start[k];
+    const fill = start.slice(0, nb);
+    for (let i = 0; i < d.n; i++) order[fill[bin(i)]++] = i;
+    d.grid = { dim, inv, min: mn, start, order, size: ext.map((e, k) => e / dim[k]) };
+    return d;
+  }
+
+  window.ACEData = { generate, fromTable, fromBinary, shuffle, buildGrid };
 })();
