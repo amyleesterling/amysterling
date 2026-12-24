@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ACE: The Molecular Landscape · concept viewer</title>
+<meta name="description" content="A concept viewer for volumetric, highly multiplexed molecular imaging. All data shown is synthetic.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#05070c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <canvas id="gl" aria-label="3D view of a simulated tissue slab. Drag to orbit, scroll to zoom, click a cell to inspect it."></canvas>
+  <div class="ring" id="ring" hidden></div>
+  <div class="scalebar" id="scalebar"><i></i><span></span></div>
+</div>
+
+<header class="top">
+  <h1>ACE <span>The Molecular Landscape</span></h1>
+  <p class="badge" id="badge">Synthetic demonstration data · not research findings</p>
+</header>
+
+<aside class="panel left" aria-label="Channels">
+  <h2>Channels <button type="button" id="solo-none" class="link">all off</button></h2>
+  <ul id="channels"></ul>
+  <div class="sel">
+    <p id="sel-name"></p>
+    <label>Threshold <input type="range" id="thr" min="0" max="0.95" step="0.01"></label>
+    <label>Gain <input type="range" id="gain" min="0.2" max="3" step="0.05"></label>
+  </div>
+</aside>
+
+<aside class="panel right" aria-label="View">
+  <h2>Scale</h2>
+  <div class="seg" id="scales">
+    <button type="button" data-scale="tissue" class="on">Tissue</button>
+    <button type="button" data-scale="hood">Neighborhood</button>
+    <button type="button" data-scale="cell">Cell</button>
+  </div>
+
+  <h2>Optical slice</h2>
+  <label>Depth <output id="zc-out"></output><input type="range" id="zc" min="0" max="1" step="0.005" value="0.5"></label>
+  <label>Thickness <output id="zt-out"></output><input type="range" id="zt" min="0.02" max="1" step="0.01" value="1"></label>
+
+  <h2>Amplification through depth</h2>
+  <div class="seg" id="amp">
+    <button type="button" data-amp="0" class="on">Uniform</button>
+    <button type="button" data-amp="1">Depth-limited</button>
+  </div>
+  <p class="hint">An illustration of the problem the method addresses: signal fading toward the middle of thick tissue. The falloff is a made-up curve, not a measurement.</p>
+
+  <h2>Look</h2>
+  <label>Exposure <input type="range" id="exp" min="0.1" max="2" step="0.01" value="0.6"></label>
+  <label>Cell glow <input type="range" id="psize" min="0.002" max="0.08" step="0.0005" value="0.028"></label>
+  <label>Detail <output id="lod-out"></output><input type="range" id="lod" min="100000" max="4000000" step="50000" value="1000000"></label>
+  <p class="hint">Zoomed out, a random subset of cells is drawn and brightened to match. Everything is drawn once you zoom in, and in exports.</p>
+
+  <div class="cell" id="cell" hidden>
+    <h2>Selected cell</h2>
+    <p id="cell-meta"></p>
+    <div id="finger" class="finger"></div>
+    <p class="hint" id="hood-meta"></p>
+  </div>
+</aside>
+
+<footer class="bar">
+  <button type="button" id="cover">Cover composition</button>
+  <button type="button" id="export">Export PNG</button>
+  <button type="button" id="import">Import point table</button>
+  <button type="button" id="reset">Reset data</button>
+  <button type="button" id="sources">About &amp; sources</button>
+  <input type="file" id="file" accept=".json,.f32,.u8,.bin,application/json" multiple hidden>
+</footer>
+
+<dialog id="about">
+  <h2>About this viewer</h2>
+  <p>This is a concept viewer. Every cell, position and intensity on screen is generated procedurally in the browser. It is not imaging data, and the channel patterns are stand-ins, not the markers used in the study.</p>
+  <h3>What the preprint reports</h3>
+  <ul>
+    <li>63-plex protein and RNA imaging in thin sections.</li>
+    <li>22-plex protein imaging in 200&nbsp;µm mouse brain sections.</li>
+    <li>16-plex protein imaging in 1&nbsp;mm-thick brain tissue encompassing over three million cells.</li>
+    <li>Per-round target-switching time in millimeter-thick tissue reduced from multiple days to less than eight hours.</li>
+  </ul>
+  <p class="cite">Sheng K, Su H, Gowri G, et al. High-plex protein imaging across thick tissue by synchronized amplification. bioRxiv (2026). <a href="https://doi.org/10.64898/2026.10.12.757405" rel="noopener">doi:10.64898/2026.10.12.757405</a></p>
+  <h3>Importing a point table</h3>
+  <pre>{ "units": "um",
+  "channels": ["marker A", "marker B"],
+  "cells": [[x, y, z, intensityA, intensityB], ...] }</pre>
+  <p>Up to 16 channels. Each channel is scaled to its own maximum, so brightness is not comparable between channels. Files are read locally and never uploaded.</p>
+  <h3>Large cell sets</h3>
+  <p>For millions of cells, convert a CSV or Parquet table with <code>tools/convert_cells.py</code>. It writes a small manifest plus two binary files. Select all three with “Import point table”, or host them and open this page with <code>?data=</code> followed by the manifest URL.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<p class="nogl" id="nogl" hidden>This viewer needs WebGL, which is not available in this browser.</p>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
