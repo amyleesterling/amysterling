@@ -1042,7 +1042,7 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();recover()});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
 const clock=new T.Clock();
 renderer.setAnimationLoop(()=>{
- if(!onscreen&&!xr()&&document.hidden){clock.getDelta();return}
+ if((!onscreen||document.hidden)&&!xr()){clock.getDelta();return}
  const visibility=xr()&&renderer.xr.getSession()?.visibilityState;
  if(visibility&&visibility!=='visible'){clock.getDelta();return}
  if(opening){
