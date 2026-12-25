@@ -249,7 +249,7 @@ def main():
         dek = " ".join(text.split()[:28]) + ("…" if words > 28 else "")
         prev = posts[i - 1] if i else None
         nxt = posts[i + 1] if i + 1 < len(posts) else None
-        nav = lambda q, label: (f'<a href="../{q["path"]}">{label} {html.escape(html.unescape(q["title"]).strip() or "Untitled")}</a>' if q else "<span></span>")
+        nav = lambda q, label: (f'<a href="../{urllib.parse.quote(q["path"])}">{label} {html.escape(html.unescape(q["title"]).strip() or "Untitled")}</a>' if q else "<span></span>")
         page = PAGE.format(
             title_txt=html.escape(shown), title_html=html.escape(shown), desc=html.escape(dek),
             path=p["path"], edit_path=urllib.parse.quote(p["path"], safe=""), date_long=date_long, body=body, url=html.escape(p["URL"]), site=SITE,

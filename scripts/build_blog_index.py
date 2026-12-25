@@ -8,6 +8,7 @@ import datetime as dt
 import html
 import json
 import os
+import urllib.parse
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,7 +25,7 @@ for year in sorted(by_year, reverse=True):
     out.append(f'    <h3 class="arch-year">{year} <span class="fine">{len(posts)}</span></h3>\n    <ol class="arch-list">')
     for p in posts:
         d = dt.date.fromisoformat(p["date"])
-        href = p["path"].removeprefix("blog/")
+        href = urllib.parse.quote(p["path"].removeprefix("blog/"))  # a "%" in a file name must reach the server as %25
         long = p["words"] >= 500
         dek = f'<span class="arch-dek">{html.escape(p["dek"])}</span>' if long else ""
         cls = ' class="long"' if long else ""
