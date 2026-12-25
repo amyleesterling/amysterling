@@ -126,10 +126,11 @@
     button.disabled=true;button.textContent='Submitting…';status.hidden=true;
     try{
       const response=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
-      const result=await response.json();
-      if(!response.ok||!result.ok)throw new Error(result.error||'Unable to save your idea.');
+      // An HTML error page or a dropped connection must not put a raw parser or network message in front of a visitor.
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.ok)throw Object.assign(new Error(result.error||'Unable to save your idea.'),{shown:true});
       form.reset();status.classList.remove('error');status.textContent='Thank you! Your idea has been received.';status.hidden=false;
-    }catch(error){status.classList.add('error');status.textContent=error.message||'Unable to submit. Please try again.';status.hidden=false;}
+    }catch(error){status.classList.add('error');status.textContent=error.shown?error.message:'Unable to submit. Please try again.';status.hidden=false;}
     finally{button.disabled=false;button.textContent='Submit request ↗';}
   });
 })();
