@@ -217,8 +217,8 @@ $('full').append('Full screen')
 if(!document.fullscreenEnabled)$('full').hidden=true
 $('full').onclick=async()=>{
  $('settings').close()
- if(document.fullscreenElement)await document.exitFullscreen()
- else await body.requestFullscreen()
+ if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{})
+ else await body.requestFullscreen().catch(()=>{})
 }
 document.addEventListener('fullscreenchange',()=>{$('full').lastChild.textContent=document.fullscreenElement?'Exit full screen':'Full screen'})
 $('vr').onclick=async()=>{try{$('settings').close();await enterVR();go(index===0?1:index,'reset')}catch(e){note('Headset mode','Open this link in a WebXR browser on a compatible headset, such as Meta Quest Browser. On this device, choose Start journey to explore with touch or a mouse.','Enter VR')}}
