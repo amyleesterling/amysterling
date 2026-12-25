@@ -59,6 +59,7 @@
         #canvas {
             display: block;
             cursor: crosshair;
+            touch-action: none;
         }
 
         .info {
@@ -99,10 +100,22 @@
             radius: 150
         };
 
-        window.addEventListener('mousemove', (e) => {
-            mouse.x = e.x;
-            mouse.y = e.y;
-        });
+        // Pointer events cover mouse, pen and touch. Lifting a finger clears the
+        // point, so the particles settle instead of staying parted at the last tap.
+        function pointAt(e) {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        }
+        function release(e) {
+            if (e.pointerType !== 'mouse') {
+                mouse.x = null;
+                mouse.y = null;
+            }
+        }
+        window.addEventListener('pointerdown', pointAt);
+        window.addEventListener('pointermove', pointAt);
+        window.addEventListener('pointerup', release);
+        window.addEventListener('pointercancel', release);
 
         window.addEventListener('resize', () => {
             canvas.width = window.innerWidth;
@@ -141,7 +154,7 @@
                 let directionX = forceDirectionX * force * this.density * 2.5;
                 let directionY = forceDirectionY * force * this.density * 2.5;
 
-                if (distance < mouse.radius) {
+                if (mouse.x !== null && distance < mouse.radius) {  // no pointer yet: null would act as (0, 0)
                     // Add turbulence
                     let turbulence = (Math.random() - 0.5) * 3;
                     this.vx = -directionX + turbulence;
@@ -173,6 +186,8 @@
             img.src = 'images/Pyramidal 2.png';
             
             img.onload = function() {
+                // Several resize events can each start a load; keep only the last set.
+                particleArray = [];
                 // Create temporary canvas to read image data
                 const tempCanvas = document.createElement('canvas');
                 const tempCtx = tempCanvas.getContext('2d');
