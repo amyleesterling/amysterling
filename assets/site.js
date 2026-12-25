@@ -221,7 +221,8 @@ function activity() {
 
 /* ---------- gallery ---------- */
 async function gallery() {
-  const items = await fetch("data/gallery.json").then((r) => r.json());
+  // If the gallery data fails to load, still wire the viewer: the covers and zoo posters use it too.
+  const items = await fetch("data/gallery.json").then((r) => r.json()).catch(() => []);
   $("#masonry").innerHTML = items.map((g, i) => {
     const w = 720, h = Math.round((g.h / g.w) * 720);
     return `<button type="button" data-i="${i}" aria-label="View ${esc(g.title)}"><img src="media/thumb/${g.slug}.webp" alt="${esc(g.title)}" loading="lazy" width="${w}" height="${h}"><span class="cap">${esc(g.title)}</span></button>`;
