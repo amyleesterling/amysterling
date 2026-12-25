@@ -41,7 +41,8 @@ export async function encounter(renderer,rig,camera,audio,listener){
    orbitAngle=Math.atan2(-offset.x,-offset.z);
  };
  function angle(x,y,z,tx,ty,tz){
-   rig.position.copy(local(x,y,z));aim.copy(local(tx,ty,tz));look();
+   // Called every frame by the beach and Dad cameras. Convert in place, with no temporary vectors.
+   root.localToWorld(rig.position.set(x,y,z));root.localToWorld(aim.set(tx,ty,tz));look();
  }
  function lens(fov){
    if(xr()||camera.fov===fov)return;
