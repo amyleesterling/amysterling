@@ -39,6 +39,7 @@ function resize(){
   camera.aspect=aspect;camera.updateProjectionMatrix()
 }
 resize();window.addEventListener('resize',resize);
+const angles=new T.Spherical();
 function pose(instant=false){
   if(xr.isPresenting)return;
   if(instant)transition=0;
@@ -67,7 +68,7 @@ function pose(instant=false){
     focus.y+=narrow*.09;
   }
   const offset=origin.sub(focus);
-  const angles=new T.Spherical().setFromVector3(offset);
+  angles.setFromVector3(offset);
   angles.theta+=azimuth;
   angles.phi=T.MathUtils.clamp(angles.phi+tilt,.15,Math.PI-.15);
   eye.setFromSpherical(angles).add(focus);

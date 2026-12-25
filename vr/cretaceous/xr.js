@@ -98,8 +98,12 @@ export function headset({renderer,rig,camera,state,select,doAction,play,toggle,p
     $('#vrNote').textContent=supported?'This browser reports a headset is available.':'No compatible headset detected in this browser. You can explore all five views on this screen.'
   }
   detect();navigator.xr?.addEventListener('devicechange',detect);
+  let starting=false;
   $('#vr').onclick=async()=>{
     if(!supported){guide(true);return}
+    // A second press while a session is starting or running would reject and reset the rig.
+    if(starting||xr.isPresenting)return;
+    starting=true;
     let session;
     try{
       session=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']});
@@ -110,7 +114,7 @@ export function headset({renderer,rig,camera,state,select,doAction,play,toggle,p
       rig.position.set(0,0,0);rig.rotation.set(0,0,0);pose(true);
       $('#vrNote').textContent='The headset session did not start. Check the site’s VR permission and floor tracking, then try again.';
       guide(true)
-    }
+    }finally{starting=false}
   };
   xr.addEventListener('sessionstart',()=>{centered=0;xr.setFoveation(.7)});
   xr.addEventListener('sessionend',()=>{
