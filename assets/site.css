@@ -537,7 +537,7 @@ html { scrollbar-color: rgba(110, 168, 255, 0.35) var(--bg); }
 .arch-list li.long .arch-title { font-size: 21px; }
 
 /* imported post bodies */
-.post-html { font-family: var(--serif); font-size: 20px; line-height: 1.6; color: var(--ink-2); max-width: 66ch; }
+.post-html { font-family: var(--serif); font-size: 20px; line-height: 1.6; color: var(--ink-2); max-width: 66ch; overflow-wrap: break-word; }
 .post-html p, .post-html ul, .post-html ol, .post-html blockquote { margin: 0 0 1em; }
 .post-html h2, .post-html h3, .post-html h4 { color: var(--ink); margin: 1.4em 0 0.5em; }
 .post-html h2 { font-size: 30px; } .post-html h3 { font-size: 24px; } .post-html h4 { font-size: 20px; }
