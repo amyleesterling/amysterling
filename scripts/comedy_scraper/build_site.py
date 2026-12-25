@@ -490,6 +490,7 @@ footer a {{ color:var(--muted); }}
 
 @media (max-width: 520px) {{
   .wrap {{ padding:32px 16px 64px; }}
+  h1.month {{ font-size:13vw; }}  /* 72px minimum overflowed phones for long months (DECEMBER, SEPTEMBER) */
   .shows a {{ grid-template-columns:80px 1fr; grid-template-areas:"date venue" "date city"; }}
   .show-time {{ display:none; }}
   .avatar {{ width:48px; height:48px; }}
