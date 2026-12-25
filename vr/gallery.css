@@ -59,6 +59,9 @@ body{background:var(--bg)}.site-header{position:absolute;z-index:5;left:0;right:
 .brain-caption, .form-note, label span, .screen-only { font-size: .875rem }
 .peek, .launch, .motion-toggle, .description, .brain-more, label, footer a { font-size: 1rem }
 .card-actions, .brain-caption, .chooser { flex-wrap: wrap }
+/* Touch targets: the arrows were 42px and the two pill buttons about 40px tall. */
+.chooser button { width: 44px; height: 44px }
+.peek, .motion-toggle { min-height: 44px }
 @media (max-width: 760px) {
   #cover[src*="/nursery.webp"] {
     top: 56px;
