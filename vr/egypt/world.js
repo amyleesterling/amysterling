@@ -1651,7 +1651,10 @@ export async function enterVR(){
  if(!await navigator.xr?.isSessionSupported('immersive-vr'))throw Error('No XR')
  if(!renderer)init()
  const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']})
- renderer.xr.setReferenceSpaceType('local-floor');await renderer.xr.setSession(session)
+ // local-floor is only optional above. If the runtime withholds it, close the
+ // session instead of leaving the visitor in a headset that never draws.
+ try{renderer.xr.setReferenceSpaceType('local-floor');await renderer.xr.setSession(session)}
+ catch(error){await session.end().catch(()=>{});throw error}
 }
 export async function show(n,img,next,note,options){
  closeRole();hands?.release(true);tracking?.reset();clearXR();timer.reset();navigator3D?.cancel()
