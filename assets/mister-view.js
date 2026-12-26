@@ -21,6 +21,7 @@ if (
     { rootMargin: "750px" },
   );
   observer.observe(document.querySelector("#diagram"));
+  observer.observe(document.querySelector("#parts"));
 }
 function init() {
   const canvas = document.createElement("canvas");
