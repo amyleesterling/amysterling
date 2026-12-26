@@ -1,4 +1,20 @@
 (() => {
+  // Tap a part in a drawing to jump to it, and its number to jump back.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lit;
+  if (!document.querySelector('[contenteditable="true"]')) document.addEventListener('click', e => {
+    const link = e.target.closest('a[href^="#part-"], a[href^="#spot-"]');
+    const goal = link && document.getElementById(link.getAttribute('href').slice(1));
+    if (!goal || e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    lit?.classList.remove('flash');
+    lit = goal;
+    goal.classList.add('flash');
+    (goal.querySelector('circle') || goal).scrollIntoView({block: 'center', behavior: calm ? 'auto' : 'smooth'});
+    const focus = goal.matches('a') ? goal : goal.querySelector('a.mm-buy, a:not(.mm-chip), a');
+    focus?.focus({preventScroll: true});
+    setTimeout(() => goal.classList.remove('flash'), 3500);
+  });
   const bench = document.getElementById('mm-bench'), list = document.querySelector('.mm-steps');
   if (!bench || !list || document.querySelector('[contenteditable="true"]')) return;
   const steps = [...list.children].map(li => {
@@ -6,7 +22,7 @@
     return {name, text: li.textContent.slice(name.length).trim()};
   });
   // Where each piece waits before it is fitted, relative to its place.
-  const away = [[0, -190], [70, 90], [40, -230], [-10, -250], [80, -260], [150, -240], [60, 70], [20, -300], [-120, -190], [30, 120]];
+  const away = [[0, -190], [70, 90], [40, -230], [-10, -270], [80, -260], [150, -240], [60, 70], [20, -300], [-120, -190], [30, 120]];
   const NS = 'http://www.w3.org/2000/svg';
   let drops = '';
   for (const x of [265, 450, 635]) for (let i = 0; i < 34; i++) {
@@ -48,11 +64,11 @@
     bench.querySelectorAll('.mb-dots i').forEach((d, i) => d.classList.toggle('on', i < at));
     q('.mb-count').textContent = end ? 'Built' : `Step ${at + 1} of ${steps.length}`;
     q('h3').textContent = end ? 'Give it a spray' : steps[at].name;
-    q('.mb-text').textContent = end ? 'Press Mist now and watch the spray reach both rows of roots.' : steps[at].text;
+    q('.mb-text').textContent = end ? 'Press Mist now and watch it reach both rows.' : steps[at].text;
     main.textContent = end ? 'Build it again' : 'Fit this piece';
     mist.hidden = at < 9;
     back.disabled = !at;
-    q('.mb-hint').textContent = end ? '' : 'Drag the piece onto its outline, or press the button.';
+    q('.mb-hint').textContent = end ? '' : 'Drag it onto the outline, or press the button.';
   }
   function fit() {
     if (at === steps.length) { at = 0; draw(); return; }
@@ -108,7 +124,7 @@
     dd[0].textContent = n / 2;
     dd[1].textContent = n / 2 * 9 + ' in';
     dd[2].textContent = (oz < 10 ? oz.toFixed(1) : Math.round(oz)) + ' oz';
-    dd[3].textContent = days >= 7 ? 'Past weekly cleaning' : days + (days === 1 ? ' day' : ' days');
+    dd[3].textContent = days >= 7 ? 'Over a week' : days + (days === 1 ? ' day' : ' days');
   };
   dial.addEventListener('input', size);
   size();
