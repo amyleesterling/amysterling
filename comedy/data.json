@@ -1,212 +1,8 @@
 {
-  "generated_at": "2026-12-02T11:27:06.455915",
-  "month": "December",
-  "year": 2026,
+  "generated_at": "2027-01-01T20:38:40.264465",
+  "month": "January",
+  "year": 2027,
   "comedians": [
-    {
-      "name": "Gabby Bryan",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Gabby Bryan",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-12-04T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": []
-    },
-    {
-      "name": "Dirty Disney",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Dirty Disney",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-12-04T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        },
-        {
-          "comedian": "Dirty Disney",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-12-18T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": [
-        {
-          "title": "Sammy Presents Dirty Disney",
-          "video_id": "WGXRxDN5Fjs",
-          "thumbnail": "https://i.ytimg.com/vi/WGXRxDN5Fjs/hqdefault.jpg",
-          "views": 2372,
-          "duration": 25
-        }
-      ]
-    },
-    {
-      "name": "Sarper G\u00fcven",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Sarper G\u00fcven",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-12-06T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": []
-    },
-    {
-      "name": "Stone Cold and The Jackal",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Stone Cold and The Jackal",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-12-08T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": [
-        {
-          "title": "Steve And Brad FINALLY Reunite On Set!",
-          "video_id": "8Rag20pHuxg",
-          "thumbnail": "https://i.ytimg.com/vi/8Rag20pHuxg/hqdefault.jpg",
-          "views": 15891,
-          "duration": 24
-        },
-        {
-          "title": "Merry Christmas from Steve Burton & Bradford Anderson",
-          "video_id": "5sfuFdLQ1wI",
-          "thumbnail": "https://i.ytimg.com/vi/5sfuFdLQ1wI/hqdefault.jpg",
-          "views": 4391,
-          "duration": 28
-        }
-      ]
-    },
-    {
-      "name": "Peter Liu",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Peter Liu",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-12-10T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": [
-        {
-          "title": "Peter Liu is from the NOT Politically Corrupt China | Virtual Stand Up",
-          "video_id": "qqpnSdGU4Lg",
-          "thumbnail": "https://i.ytimg.com/vi/qqpnSdGU4Lg/hqdefault.jpg",
-          "views": 100,
-          "duration": 18
-        }
-      ]
-    },
-    {
-      "name": "Jeff Dye",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Jeff Dye",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-12-11T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": []
-    },
-    {
-      "name": "Matt Lopes",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Matt Lopes",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-12-17T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": []
-    },
-    {
-      "name": "Leah Rudick",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Leah Rudick",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-12-18T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": []
-    },
-    {
-      "name": "Success Jr.",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "Success Jr.",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-12-20T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": [
-        {
-          "title": "Haitian Parents Always Think You\u2019re Trying To Be Like Someone - Success Jr",
-          "video_id": "ixLyPqRFK_Q",
-          "thumbnail": "https://i.ytimg.com/vi/ixLyPqRFK_Q/hqdefault.jpg",
-          "views": 45365,
-          "duration": 60
-        },
-        {
-          "title": "Bringing a Friends To A Haitian Home - Success Jr",
-          "video_id": "VwvOfEDxhO8",
-          "thumbnail": "https://i.ytimg.com/vi/VwvOfEDxhO8/hqdefault.jpg",
-          "views": 43343,
-          "duration": 60
-        }
-      ]
-    },
-    {
-      "name": "New Year's Eve Best in Boston Showcase",
-      "photo": null,
-      "shows": [
-        {
-          "comedian": "New Year's Eve Best in Boston Showcase",
-          "venue": "Laugh Boston",
-          "venue_city": "Boston",
-          "date": "2026-12-31T00:00:00",
-          "url": "https://laughboston.com/",
-          "source": "laughboston.com"
-        }
-      ],
-      "clips": []
-    },
     {
       "name": "Chris Tabb",
       "photo": null,
@@ -225,7 +21,7 @@
           "title": "Chris Tabb does his hilarious \"Slinky Toy\" bit at Niagara Coffee Haus 1/24/16",
           "video_id": "U8Sezn0sF1U",
           "thumbnail": "https://i.ytimg.com/vi/U8Sezn0sF1U/hqdefault.jpg",
-          "views": 91,
+          "views": 117,
           "duration": 69
         },
         {
@@ -267,18 +63,11 @@
       ],
       "clips": [
         {
-          "title": "Kyle Kinane - The Quandary of an Unsliced Pizza",
-          "video_id": "CGOQ6TiCtM0",
-          "thumbnail": "https://i.ytimg.com/vi/CGOQ6TiCtM0/hqdefault.jpg",
-          "views": 10198,
-          "duration": 65
-        },
-        {
-          "title": "Kyle Kinane - Mass Shooting Wardrobe",
-          "video_id": "oBxDrBCkS9A",
-          "thumbnail": "https://i.ytimg.com/vi/oBxDrBCkS9A/hqdefault.jpg",
-          "views": 5941,
-          "duration": 37
+          "title": "\"I got a direct flight on orbitz, and that's not supposed to happen.\" \ud83c\udfa4: Kyle Kinane #shorts",
+          "video_id": "4s5LsTDxwNI",
+          "thumbnail": "https://i.ytimg.com/vi/4s5LsTDxwNI/hqdefault.jpg",
+          "views": 6582,
+          "duration": 61
         }
       ]
     },
@@ -313,6 +102,89 @@
       "clips": []
     },
     {
+      "name": "Dirty Disney",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Dirty Disney",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-15T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": [
+        {
+          "title": "Robin Williams on Donald Trump from 2012",
+          "video_id": "kupZj_TN_XI",
+          "thumbnail": "https://i.ytimg.com/vi/kupZj_TN_XI/hqdefault.jpg",
+          "views": 3732783,
+          "duration": 68
+        },
+        {
+          "title": "..do you see it?! \ud83d\ude31\ud83d\ude31\ud83d\ude31 #mickeymouse #disney #shorts",
+          "video_id": "uKzCxscPt_I",
+          "thumbnail": "https://i.ytimg.com/vi/uKzCxscPt_I/hqdefault.jpg",
+          "views": 3273737,
+          "duration": 41
+        }
+      ]
+    },
+    {
+      "name": "Joe Machi",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Joe Machi",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-15T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": [
+        {
+          "title": "Joe Machi",
+          "video_id": "longcBR1gYo",
+          "thumbnail": "https://i.ytimg.com/vi/longcBR1gYo/hqdefault.jpg",
+          "views": 48551,
+          "duration": 57
+        },
+        {
+          "title": "Best joke",
+          "video_id": "Gs4TIfRnleU",
+          "thumbnail": "https://i.ytimg.com/vi/Gs4TIfRnleU/hqdefault.jpg",
+          "views": 46702,
+          "duration": 42
+        }
+      ]
+    },
+    {
+      "name": "Pedro Gonzalez",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Pedro Gonzalez",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-16T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": [
+        {
+          "title": "What is it about the car that makes couples crazy? #marriagehumor #beingmarried  #marriagecomedy",
+          "video_id": "vbGr6LZBJ1g",
+          "thumbnail": "https://i.ytimg.com/vi/vbGr6LZBJ1g/hqdefault.jpg",
+          "views": 2698,
+          "duration": 64
+        }
+      ]
+    },
+    {
       "name": "Steve Furey",
       "photo": null,
       "shows": [
@@ -325,7 +197,38 @@
           "source": "laughboston.com"
         }
       ],
-      "clips": []
+      "clips": [
+        {
+          "title": "The Shocking Truth About Mexican Sweets You Never Knew #shorts",
+          "video_id": "njyN0cDGhP4",
+          "thumbnail": "https://i.ytimg.com/vi/njyN0cDGhP4/hqdefault.jpg",
+          "views": 16,
+          "duration": 33
+        }
+      ]
+    },
+    {
+      "name": "Nate Jackson",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Nate Jackson",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-20T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": [
+        {
+          "title": "Nate Jackson Netflix Special Trailer",
+          "video_id": "K_xA6ZqIKIc",
+          "thumbnail": "https://i.ytimg.com/vi/K_xA6ZqIKIc/hqdefault.jpg",
+          "views": 131600,
+          "duration": 69
+        }
+      ]
     },
     {
       "name": "Chris Kattan",
@@ -342,18 +245,18 @@
       ],
       "clips": [
         {
-          "title": "Funny Chris Kattan Sketch | Another Annoying Afternoon",
-          "video_id": "aJQu6Bdgeew",
-          "thumbnail": "https://i.ytimg.com/vi/aJQu6Bdgeew/hqdefault.jpg",
-          "views": 87177,
-          "duration": 61
+          "title": "SNL - No Too Sexy",
+          "video_id": "6ADAh-gOmig",
+          "thumbnail": "https://i.ytimg.com/vi/6ADAh-gOmig/hqdefault.jpg",
+          "views": 27508,
+          "duration": 19
         },
         {
-          "title": "Chris Kattan Sketch | That tastes awful! #shorts",
-          "video_id": "LbzTvY5f63g",
-          "thumbnail": "https://i.ytimg.com/vi/LbzTvY5f63g/hqdefault.jpg",
-          "views": 14081,
-          "duration": 61
+          "title": "Chris Kattan standup. Tinder joke.",
+          "video_id": "KUgb31L6OtQ",
+          "thumbnail": "https://i.ytimg.com/vi/KUgb31L6OtQ/hqdefault.jpg",
+          "views": 13636,
+          "duration": 69
         }
       ]
     },
@@ -366,6 +269,172 @@
           "venue": "Laugh Boston",
           "venue_city": "Boston",
           "date": "2027-01-22T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": [
+        {
+          "title": "IAN DO: COMING JANUARY 20th | Ian Fidance Stand Up Comedy",
+          "video_id": "2UxyqkB_nS8",
+          "thumbnail": "https://i.ytimg.com/vi/2UxyqkB_nS8/hqdefault.jpg",
+          "views": 954,
+          "duration": 50
+        }
+      ]
+    },
+    {
+      "name": "Ify Nwadiwe",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Ify Nwadiwe",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-23T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": []
+    },
+    {
+      "name": "Colum Tyrrell",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Colum Tyrrell",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-24T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": [
+        {
+          "title": "Jeffrey Dahmer Escapes Cops",
+          "video_id": "8D1pqo_c0rc",
+          "thumbnail": "https://i.ytimg.com/vi/8D1pqo_c0rc/hqdefault.jpg",
+          "views": 523,
+          "duration": 64
+        }
+      ]
+    },
+    {
+      "name": "Tara Cannistraci",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Tara Cannistraci",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-27T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": [
+        {
+          "title": "Italian Mother-in-Law Day| Tara Cannistraci AKA Tara Jokes",
+          "video_id": "uWqp6c9E__A",
+          "thumbnail": "https://i.ytimg.com/vi/uWqp6c9E__A/hqdefault.jpg",
+          "views": 10290,
+          "duration": 69
+        },
+        {
+          "title": "Great savior but...| Tara Cannistraci AKA Tara Jokes",
+          "video_id": "lt6W5boM9io",
+          "thumbnail": "https://i.ytimg.com/vi/lt6W5boM9io/hqdefault.jpg",
+          "views": 9561,
+          "duration": 70
+        }
+      ]
+    },
+    {
+      "name": "Syd and Olivia Talk Sh*t Podcast",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Syd and Olivia Talk Sh*t Podcast",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-28T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": []
+    },
+    {
+      "name": "Alaire Thomas",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Alaire Thomas",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-29T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": []
+    },
+    {
+      "name": "Alfred Kainga",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Alfred Kainga",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-30T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": []
+    },
+    {
+      "name": "The Portuguese Kids",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "The Portuguese Kids",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-01-31T00:00:00",
+          "url": "https://laughboston.com/",
+          "source": "laughboston.com"
+        }
+      ],
+      "clips": [
+        {
+          "title": "The Portuguese Kids: Vav\u00f3's Last Words",
+          "video_id": "-ApwGNm9Dq4",
+          "thumbnail": "https://i.ytimg.com/vi/-ApwGNm9Dq4/hqdefault.jpg",
+          "views": 59504,
+          "duration": 61
+        },
+        {
+          "title": "The Portuguese Kids: Turn Down For Joao",
+          "video_id": "XirPdH0vjCY",
+          "thumbnail": "https://i.ytimg.com/vi/XirPdH0vjCY/hqdefault.jpg",
+          "views": 18142,
+          "duration": 47
+        }
+      ]
+    },
+    {
+      "name": "Michael Rowland",
+      "photo": null,
+      "shows": [
+        {
+          "comedian": "Michael Rowland",
+          "venue": "Laugh Boston",
+          "venue_city": "Boston",
+          "date": "2027-02-04T00:00:00",
           "url": "https://laughboston.com/",
           "source": "laughboston.com"
         }
